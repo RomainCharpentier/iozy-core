@@ -34,15 +34,3 @@ export function boardPreviewRows(board: GeneralBoardDto | undefined, maxRows = 3
     .slice(0, maxRows)
     .map((r) => ({ rank: r.rank, covers: r.entries.slice(0, maxCoversPerRow).map((e) => e.coverImageUrl) }))
 }
-
-/** Covers of the first N ranked works (all ranks together, S->F order) -
- * for a compact "Tier Lists preview" row (see ProfilePage) where the rank
- * itself is not shown, just "X classés" + a visual preview. Different from
- * boardPreviewRows (which groups BY rank) - here we want a flat stream of
- * covers, whatever the rank. */
-export function flatRankedCovers(board: GeneralBoardDto | undefined, max = 3): (string | null)[] {
-  if (!board) return []
-  return RANKS.flatMap((rank) => board.ranked[rank] ?? [])
-    .slice(0, max)
-    .map((e) => e.coverImageUrl)
-}

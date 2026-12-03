@@ -120,18 +120,6 @@ export function yearMonthLocal(date: Date): string {
 }
 
 /**
- * What a release represents for the collection, said as an action or a
- * state - "à acheter" is what you do with a missing volume, not a statement
- * of lack. An unknown relation is displayed as it is rather than
- * disappearing.
- */
-export const LIBELLES_RELATION: Record<string, string> = {
-  OWNED: 'Possédé',
-  MISSING: 'À acheter',
-  WANTED: 'Envie',
-}
-
-/**
  * From today to the day before the same day next year, in local dates - the
  * window of the list of everything that is coming. One day less than a full
  * year: the server refuses 366 days and more, and a leap year has 366.

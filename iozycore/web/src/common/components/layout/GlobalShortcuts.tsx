@@ -61,7 +61,7 @@ const GROUPE = 'iozy-verre flex h-[52px] items-center gap-0.5 rounded-full px-1'
  * <h2>The initials of the pseudo, and its color (2026-08-29)</h2>
  * The avatar used to show "IO" hard-coded - the initials of the application, on the
  * button that leads to someone's account. It now carries the initials of the
- * pseudo, on a tint derived from it (see {@code theme/avatar}): on an
+ * pseudo, on a tint derived from it: on an
  * instance with several people, two accounts are no longer told apart only by
  * two letters one reads, but by a color one recognizes without reading.
  *

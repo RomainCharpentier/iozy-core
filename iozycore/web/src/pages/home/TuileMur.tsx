@@ -251,6 +251,7 @@ export function TuileMur({
           {tuile.images.map((image) => (
             <Image key={image.cle} image={image} grande={grande} teinter={!dosMonte} />
           ))}
+          {tuile.images.length > 1 && <span aria-hidden="true" className="mur-groupe pointer-events-none absolute inset-0" />}
           <span
             aria-hidden="true"
             className={`mur-nom absolute top-0 left-0 max-w-[calc(100%-2.75rem)] truncate bg-[rgb(22_18_15/0.88)] px-2.5 py-1.5 text-[12px] font-bold ${CLAIR}`}

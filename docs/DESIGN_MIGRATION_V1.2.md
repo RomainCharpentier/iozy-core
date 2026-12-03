@@ -2338,3 +2338,16 @@ sans réseau (lot 240). Le propriétaire a choisi de la retirer : le dossier `io
 dépôt, son code reste dans l'historique git (dernier état : commit `f18a8cae`). Les README, les
 `CLAUDE.md`, la conception et le `.gitignore` ne la citent plus que comme retirée ; le README
 d'IozyCore perd sa partie iOS et ses dépannages Xcode.
+
+### Lot 244 — Un liseré autour des groupes du mur
+
+Sur le mur, les tuiles se touchent sans joint. Une série à compléter (sa jaquette et les tomes qui
+manquent) se lisait mal comme un seul groupe à côté des tuiles voisines. Le propriétaire a choisi,
+parmi trois planches (liseré, joints entre toutes les tuiles, bandeau sous le groupe), le liseré :
+un cadre de 3 px dans la teinte de la jaquette (`--mur-fond`) entoure les tuiles à plusieurs
+jaquettes, et elles seules. Le mur reste collé, le groupe se lit d'un coup d'œil. Le cadre passe
+sous le nom qui glisse au survol et ne prend pas le clic.
+
+Vérifié par la mesure, sur une page d'essai retirée ensuite : le cadre couvre toute la tuile
+groupée, la tuile à une jaquette n'en a pas, le clic au bord retourne la tuile. 778 tests web,
+typecheck, lint ; l'image web reconstruite sert la règle.

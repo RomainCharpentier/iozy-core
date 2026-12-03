@@ -1,5 +1,6 @@
 package com.iozycore.core.api.config;
 
+import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -34,7 +35,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(allowedOriginsCsv.split(","))
+                .allowedOrigins(allowedOrigins())
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE")
                 .allowedHeaders("*")
                 // Since there is a session: without this, a browser
@@ -45,5 +46,14 @@ public class CorsConfig implements WebMvcConfigurer {
                 // served under the same origin), decisive if they
                 // ever end up on two domains.
                 .allowCredentials(true);
+    }
+
+    // "https://a, https://b" is how people write a list: drop the spaces and
+    // the empty items, or the second origin never matches.
+    private String[] allowedOrigins() {
+        return Arrays.stream(allowedOriginsCsv.split(","))
+                .map(String::strip)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new);
     }
 }

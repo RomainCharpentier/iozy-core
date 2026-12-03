@@ -1,5 +1,5 @@
 import { get, post, put } from './client'
-import type { AcquiredDto, BudgetDto, MonthSpendingDto, ToBuyLineDto } from '../types/api'
+import type { AcquiredDto, BudgetDto, MonthSpendingDto, ToBuyLineDto } from '@/common/types/api'
 
 /** The one list of what to buy: soonest release first, then the work closest to complete. */
 export function listToBuy(): Promise<ToBuyLineDto[]> {

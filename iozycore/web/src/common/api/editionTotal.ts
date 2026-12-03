@@ -1,5 +1,5 @@
 import { put } from './client'
-import type { EditionTotalDto } from '../types/api'
+import type { EditionTotalDto } from '@/common/types/api'
 
 /**
  * The volume count of an edition, typed by a person (lot 207): stored as MANUAL,

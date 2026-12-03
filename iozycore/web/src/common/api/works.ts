@@ -6,7 +6,7 @@ import type {
   PocketWorkDto,
   WorkDto,
   WorkProgressDto,
-} from '../types/api'
+} from '@/common/types/api'
 
 /** One work with its elements and counts - the single entity page, for every type
  *  (a custom type gets its variants, or the work itself). 404 for an unknown work. */

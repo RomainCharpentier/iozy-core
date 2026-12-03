@@ -8,6 +8,7 @@ import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EDITION_TIERS, EDITION_TIER_LABELS, type EditionTier, type MangaEditionDto } from '@/common/types/purchaseAnalysis'
 import { formaterEuros } from '@/common/lib/formats'
+import { useAuth } from '@/common/hooks/useAuth'
 
 const CONFIDENCE_LABELS = { HIGH: 'haute', MEDIUM: 'moyenne', LOW: 'faible' } as const
 
@@ -33,6 +34,7 @@ export function EditionReferenceLookup({
   onResolved: (edition: MangaEditionDto | null) => void
 }) {
   const queryClient = useQueryClient()
+  const { compte } = useAuth()
   const [expanded, setExpanded] = useState(false)
   const [tier, setTier] = useState<EditionTier>('STANDARD')
   const [publisher, setPublisher] = useState('')
@@ -130,6 +132,17 @@ export function EditionReferenceLookup({
   }
 
   // notFound === true from here on.
+  // A reference edition is shared by all accounts: only an administrator adds one
+  // (the server answers 403 to the others). The analysis goes on without it.
+  if (compte?.admin !== true) {
+    return (
+      <p className="flex items-center gap-1.5 text-xs text-textDim">
+        <CircleAlert size={13} />
+        Édition inconnue - l'analyse continue sans elle. Seul un administrateur peut l'ajouter.
+      </p>
+    )
+  }
+
   if (!expanded) {
     return (
       <button type="button" onClick={() => setExpanded(true)} className="flex items-center gap-1.5 text-xs text-textDim underline">

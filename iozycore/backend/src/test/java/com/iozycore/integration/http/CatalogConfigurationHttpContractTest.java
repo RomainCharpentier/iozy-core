@@ -93,7 +93,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
     void creates_a_type_and_makes_it_appear_in_the_list_clients_read() throws Exception {
         String code = unCode();
 
-        String corps = mockMvc.perform(post("/api/entity-types").contentType("application/json")
+        String corps = mockMvc.perform(post("/api/entity-types").with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"code\":\"" + code + "\",\"label\":\"Vinyles\","
                                 + "\"allowedExperienceTypes\":[\"LISTENED\"],\"customFieldKeys\":[\"artiste\"]}"))
                 .andExpect(status().isCreated())
@@ -123,7 +123,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
     void refuses_a_duplicate_code_with_409_and_leaves_the_existing_type_untouched() throws Exception {
         long avant = entityTypeRepository.findAll().size();
 
-        mockMvc.perform(post("/api/entity-types").contentType("application/json")
+        mockMvc.perform(post("/api/entity-types").with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"code\":\"MANGA\",\"label\":\"Un autre manga\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").isNotEmpty());
@@ -139,7 +139,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
     void rejects_a_type_without_code_or_label_with_400_and_never_500() throws Exception {
         for (String corps : new String[] {"{}", "{\"label\":\"Sans code\"}", "{\"code\":\"   \",\"label\":\"x\"}",
                                           "{\"code\":\"X\",\"label\":\"  \"}", "", "{pas du json"}) {
-            mockMvc.perform(post("/api/entity-types").contentType("application/json").content(corps))
+            mockMvc.perform(post("/api/entity-types").with(user(IDENTITE_ADMIN)).contentType("application/json").content(corps))
                     .andExpect(status().isBadRequest());
         }
     }
@@ -150,7 +150,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
         EntityType type = entityTypeRepository.save(EntityType.create(code, "Avant", java.util.Set.of("READ"),
                 java.util.Set.of(), null, null, null));
 
-        mockMvc.perform(patch("/api/entity-types/{id}", type.id()).contentType("application/json")
+        mockMvc.perform(patch("/api/entity-types/{id}", type.id()).with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"label\":\"Après\",\"allowedExperienceTypes\":[\"READ\"]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.label").value("Après"))
@@ -163,7 +163,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
     void returns_a_deterministic_error_when_updating_or_reading_a_type_that_does_not_exist() throws Exception {
         mockMvc.perform(get("/api/entity-types/{id}", ABSENT)).andExpect(status().isNotFound());
         // The PATCH answers 404 like the GET: an unknown type is not a bad request.
-        mockMvc.perform(patch("/api/entity-types/{id}", ABSENT).contentType("application/json")
+        mockMvc.perform(patch("/api/entity-types/{id}", ABSENT).with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"label\":\"x\"}"))
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/entity-types/{id}", MALFORME))
@@ -183,7 +183,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
         long oeuvresAvant = entityRepository.findAllByType(UUID.fromString(MANGA)).size();
         assertThat(oeuvresAvant).isPositive();
 
-        mockMvc.perform(delete("/api/entity-types/{id}", MANGA))
+        mockMvc.perform(delete("/api/entity-types/{id}", MANGA).with(user(IDENTITE_ADMIN)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").isNotEmpty());
 
@@ -202,7 +202,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
         org.junit.jupiter.api.Assumptions.assumeTrue(
                 entityRepository.findAllByType(EntityTypeFixtures.VIDEO_GAME.id()).isEmpty());
 
-        mockMvc.perform(delete("/api/entity-types/{id}", EntityTypeFixtures.VIDEO_GAME.id()))
+        mockMvc.perform(delete("/api/entity-types/{id}", EntityTypeFixtures.VIDEO_GAME.id()).with(user(IDENTITE_ADMIN)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").isNotEmpty());
 
@@ -214,7 +214,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
         EntityType inutilise = entityTypeRepository.save(EntityType.create(unCode(), "Éphémère",
                 java.util.Set.of("READ"), java.util.Set.of(), null, null, null));
 
-        mockMvc.perform(delete("/api/entity-types/{id}", inutilise.id()))
+        mockMvc.perform(delete("/api/entity-types/{id}", inutilise.id()).with(user(IDENTITE_ADMIN)))
                 .andExpect(status().isNoContent());
         assertThat(entityTypeRepository.findById(inutilise.id())).isEmpty();
         mockMvc.perform(get("/api/entity-types/{id}", inutilise.id())).andExpect(status().isNotFound());

@@ -44,12 +44,13 @@ function section(titre: string) {
 
 describe('"Ma collection"', () => {
   it('only groups what DESCRIBES the collection', () => {
-    ecranPour(false)
+    ecranPour(true)
 
     const maCollection = section('Ma collection')
     expect(within(maCollection).getByRole('link', { name: /Catégories de collection/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Éditions de référence/ })).toBeInTheDocument()
-    expect(within(maCollection).getAllByRole('link')).toHaveLength(2)
+    expect(within(maCollection).getByRole('link', { name: /Tags/ })).toBeInTheDocument()
+    expect(within(maCollection).getAllByRole('link')).toHaveLength(3)
   })
 
   it('no longer contains the export, which belongs to the account', () => {
@@ -89,8 +90,11 @@ describe('"Cette instance"', () => {
 
     expect(screen.queryByRole('region', { name: 'Cette instance' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Comptes/ })).not.toBeInTheDocument()
-    // The rest of the screen, for its part, is for everybody.
-    expect(section('Ma collection')).toBeInTheDocument()
+    // Nor the shared catalog: categories, editions and tags are set by an
+    // administrator only. The screen says so instead of offering doors that 403.
+    expect(screen.queryByRole('region', { name: 'Ma collection' })).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('link')).toHaveLength(0)
+    expect(screen.getByText('Réservé à l’administrateur')).toBeInTheDocument()
   })
 
   it('does not exist as long as we do not know yet who is here', () => {

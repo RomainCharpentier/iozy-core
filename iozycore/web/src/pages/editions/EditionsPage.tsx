@@ -11,6 +11,8 @@ import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
+import { ReserveeAdministrateur } from '@/common/components/ReserveeAdministrateur'
+import { useAuth } from '@/common/hooks/useAuth'
 
 /**
   * "Reference editions" - the only overview of the MangaEdition
@@ -29,6 +31,7 @@ import { Squelette } from '@/common/components/Squelette'
   * duplicate a form that already exists in two places.
   */
 export function EditionsPage() {
+  const { compte } = useAuth()
   const queryClient = useQueryClient()
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
 
@@ -54,6 +57,8 @@ export function EditionsPage() {
     }
     return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'))
   }, [editionsQuery.data])
+
+  if (compte?.admin !== true) return <ReserveeAdministrateur titre="Éditions de référence" />
 
   return (
     <div className="flex flex-col gap-5">

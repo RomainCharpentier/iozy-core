@@ -10,6 +10,8 @@ import { iconFor } from '@/common/theme/icon'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
+import { ReserveeAdministrateur } from '@/common/components/ReserveeAdministrateur'
+import { useAuth } from '@/common/hooks/useAuth'
 
 /** Dynamic type editor: list of the collection categories (the
  * 3 historical MVP types + any type created by the user). Reachable
@@ -17,6 +19,7 @@ import { Squelette } from '@/common/components/Squelette'
  * no 6th tab in the thumb bar, technical configuration touched once
  * then forgotten, not a tool consulted at every session. */
 export function EntityTypesPage() {
+  const { compte } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const entityTypesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
@@ -47,6 +50,8 @@ export function EntityTypesPage() {
       }
     },
   })
+
+  if (compte?.admin !== true) return <ReserveeAdministrateur titre="Gérer les types" />
 
   return (
     <div className="flex flex-col gap-4">

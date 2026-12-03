@@ -10,6 +10,8 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
+import { ReserveeAdministrateur } from '@/common/components/ReserveeAdministrateur'
+import { useAuth } from '@/common/hooks/useAuth'
 
 interface EntityTypeFormPageProps {
   mode: 'create' | 'edit'
@@ -41,6 +43,11 @@ export function EntityTypeFormPage({ mode }: EntityTypeFormPageProps) {
   const { id } = useParams<{ id: string }>()
   const entityTypesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
   const existing = mode === 'edit' ? entityTypesQuery.data?.find((t) => t.id === id) : undefined
+  const { compte } = useAuth()
+
+  if (compte?.admin !== true) {
+    return <ReserveeAdministrateur titre={mode === 'edit' ? 'Modifier le type' : 'Nouveau type'} />
+  }
 
   // The early return is the right choice here - rendering the form during
   // loading would show empty fields that would fill up under the fingers

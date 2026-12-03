@@ -373,6 +373,15 @@ public class SecurityConfig {
                         // of all the others.
                         .requestMatchers(HttpMethod.GET, "/api/tags/**").authenticated()
                         .requestMatchers("/api/tags/**").hasRole("ADMIN")
+                        // Same rule, same reason, for the two other parts of the
+                        // shared catalog: the collection categories and the
+                        // reference editions. Everyone reads them; only an
+                        // administrator creates, changes or removes them.
+                        .requestMatchers(HttpMethod.GET, "/api/entity-types/**").authenticated()
+                        .requestMatchers("/api/entity-types/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/purchase-analysis/editions").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/purchase-analysis/editions/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/purchase-analysis/editions/*").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 // An API answers 401, it does not redirect to a
                 // sign-in page: the client decides what to show.

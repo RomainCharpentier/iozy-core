@@ -20,6 +20,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -130,15 +131,15 @@ class EditionTotalHttpContractTest extends HttpContractTestBase {
                 .withProviderTotal(12, false, Instant.parse("2026-11-01T00:00:00Z")));
         String patchUrl = "/api/purchase-analysis/editions/" + provider.id();
 
-        mockMvc.perform(patch(patchUrl).contentType("application/json")
+        mockMvc.perform(patch(patchUrl).with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"publisher\":\"Kana\",\"totalVolumes\":12}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalVolumes").value(12))
                 .andExpect(jsonPath("$.totalSource").value("PROVIDER"));
-        mockMvc.perform(patch(patchUrl).contentType("application/json").content("{\"totalVolumes\":null}"))
+        mockMvc.perform(patch(patchUrl).with(user(IDENTITE_ADMIN)).contentType("application/json").content("{\"totalVolumes\":null}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalVolumes").value(12));
-        mockMvc.perform(patch(patchUrl).contentType("application/json").content("{\"totalVolumes\":14}"))
+        mockMvc.perform(patch(patchUrl).with(user(IDENTITE_ADMIN)).contentType("application/json").content("{\"totalVolumes\":14}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalSource").value("MANUAL"));
     }

@@ -579,8 +579,11 @@ export function EntityDetailPage() {
     champsSaisis: entity?.champsSaisis ?? AUCUN,
     customFieldKeys: entityType?.customFieldKeys ?? AUCUN,
     clesSourceProposees: isManga ? CLES_SOURCE_MANGA : AUCUN,
+    // The reference edition belongs to the shared catalog: only an administrator
+    // edits it (the server answers 403 to the others). Without an edition here,
+    // the inspector neither shows its fields nor tries to save them.
     edition:
-      groupeActif && groupeActif.editionName !== ''
+      compte?.admin === true && groupeActif && groupeActif.editionName !== ''
         ? { nom: groupeActif.editionName, info: editionInfoQuery.isSuccess ? editionInfoQuery.data : null }
         : null,
   })

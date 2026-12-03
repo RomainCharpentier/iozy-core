@@ -49,8 +49,8 @@ beforeEach(() => {
 })
 
 /** Renders the header for a given account, once it is known. */
-async function avatarDe(pseudo: string) {
-  api.lireCompte.mockResolvedValue({ id: 'u1', email: 'qui@example.com', pseudo, admin: false, invite: false })
+async function avatarDe(pseudo: string, admin = false) {
+  api.lireCompte.mockResolvedValue({ id: 'u1', email: 'qui@example.com', pseudo, admin, invite: false })
   render(<GlobalShortcuts />, { wrapper: enrobage })
   return screen.findByRole('link', { name: `Mon profil — ${pseudo}` })
 }
@@ -91,7 +91,7 @@ describe('the avatar', () => {
 
 describe('the Administration button', () => {
   it('is a direct access, next to the avatar and not inside it', async () => {
-    await avatarDe('kenshin')
+    await avatarDe('kenshin', true)
 
     const administration = screen.getByRole('link', { name: 'Administration' })
     expect(administration).toHaveAttribute('href', '/administration')
@@ -102,11 +102,19 @@ describe('the Administration button', () => {
 
   it('is not put away behind the profile', async () => {
     // Three times in a row, it was. This test is here for the fourth.
-    await avatarDe('kenshin')
+    await avatarDe('kenshin', true)
 
     const acces = screen.getAllByRole('link')
     expect(acces).toHaveLength(2)
     expect(acces.map((a) => a.getAttribute('href'))).toEqual(['/administration', '/profile'])
+  })
+
+  it('is not offered to a regular account, which can change nothing there', async () => {
+    // Categories, reference editions and tags are the shared catalog: only an
+    // administrator sets them, and the server refuses the others.
+    await avatarDe('kenshin')
+
+    expect(screen.queryByRole('link', { name: 'Administration' })).not.toBeInTheDocument()
   })
 })
 

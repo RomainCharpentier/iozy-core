@@ -25,6 +25,7 @@ import {
 } from '@/common/lib/preferencesCollection'
 
 import { useModalA11y } from '@/common/hooks/useModalA11y'
+import { useAuth } from '@/common/hooks/useAuth'
 import { useNow } from '@/common/hooks/useNow'
 import { AplatChiffre, PageAffiche } from '@/common/components/PageAffiche'
 import { EtatVide } from '@/common/components/EtatVide'
@@ -86,6 +87,7 @@ function messageVide(filtre: FiltreCollection, filtresActifs: boolean): { titre:
  */
 export function ShelfPage() {
   const navigate = useNavigate()
+  const { compte } = useAuth()
   const filtres = useFiltresCollection()
   const preferences = usePreferencesCollection()
   const [hubMenuOpen, setHubMenuOpen] = useState(false)
@@ -390,28 +392,33 @@ export function ShelfPage() {
               <BarChart3 size={17} />
               Valeur de la collection
             </button>
-            {/* "Catégories de collection" here rather than only under
-                Administration: a category STRUCTURES this
-                screen (one rail per type), so this is where one realizes
-                that one is missing - reported by the user, "pas logique de
-                passer par le profil". The screen stays reachable from
-                Administration: this is not a move but a second
-                path, shorter, placed where the need is born. */}
-            <button
-              type="button"
-              onClick={() => {
-                setHubMenuOpen(false)
-                // The origin travels with the navigation: without it, the back link
-                // of this screen would offer Administration, its natural
-                // parent - a detour, for someone who comes from here.
-                navigate('/types', { state: { retour: RETOUR_COLLECTION } })
-              }}
-              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
-            >
-              <Layers size={17} />
-              Catégories de collection
-              <span className="ml-auto text-xs font-normal text-textDim">{entityTypes.length}</span>
-            </button>
+            {/* Categories are set by an administrator only (shared catalog). */}
+            {compte?.admin === true && (
+              <>
+              {/* "Catégories de collection" here rather than only under
+                  Administration: a category STRUCTURES this
+                  screen (one rail per type), so this is where one realizes
+                  that one is missing - reported by the user, "pas logique de
+                  passer par le profil". The screen stays reachable from
+                  Administration: this is not a move but a second
+                  path, shorter, placed where the need is born. */}
+              <button
+                type="button"
+                onClick={() => {
+                  setHubMenuOpen(false)
+                  // The origin travels with the navigation: without it, the back link
+                  // of this screen would offer Administration, its natural
+                  // parent - a detour, for someone who comes from here.
+                  navigate('/types', { state: { retour: RETOUR_COLLECTION } })
+                }}
+                className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
+              >
+                <Layers size={17} />
+                Catégories de collection
+                <span className="ml-auto text-xs font-normal text-textDim">{entityTypes.length}</span>
+              </button>
+              </>
+            )}
             {/* Shortcut to the common sharing, not a second mechanism:
                 collection and wishes are shared by the SAME link, and this
                 shortcut leads to the "Partager" page (lot 217), like the bar.

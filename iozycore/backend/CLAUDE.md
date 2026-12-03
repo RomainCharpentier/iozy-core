@@ -77,6 +77,7 @@ Le seul franchissement légitime est le lien de partage (`readOnBehalfOf.run(pro
 ## Sécurité et sessions
 
 - Tout répond 401 sans session, sauf `GET /api/auth/etat`, `POST /api/auth/login`, `POST /api/auth/register` et `/api/public/**`. Swagger est fermé aussi.
+- Le catalogue partagé s'écrit en administrateur seulement : tags, catégories de collection (`/api/entity-types`) et éditions de référence (`/api/purchase-analysis/editions`). Tout compte les lit. Le web cache l'écran Administration aux autres comptes.
 - Le visiteur (« Visiter sans compte ») n'a aucun propriétaire. Il est en lecture seule côté serveur (`SecurityConfig` refuse tout sauf `GET`) et ne voit que le catalogue.
 - CSRF : le jeton est dans le cookie lisible `XSRF-TOKEN`, renvoyé en `X-XSRF-TOKEN`. Le `CsrfTokenRequestAttributeHandler` explicite de `SecurityConfig` est nécessaire. Ne le retire pas.
 - Un 404 repasse par la chaîne de sécurité (`dispatcherTypeMatchers(ERROR).permitAll()`). Seul `PorteSurUnVraiServeurTest` voit ce cas (MockMvc ne le rejoue pas).

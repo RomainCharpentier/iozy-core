@@ -115,19 +115,23 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
           carried by `aria-label` AND `title` - title alone is the last
           resort of the accessible name algorithm, and does not exist with a finger
           (see Batch 29). */}
-      <Link
-        to="/administration"
-        title="Administration"
-        aria-label="Administration"
-        aria-current={surAdministration ? 'page' : undefined}
-        className={`flex ${taille} shrink-0 items-center justify-center rounded-full transition-colors ${
-          surAdministration
-            ? 'bg-textPrimary text-background'
-            : 'text-textDim hover:bg-rowHover hover:text-textPrimary'
-        }`}
-      >
-        <Wrench size={17} />
-      </Link>
+      {/* The whole Administration screen is for administrators: it sets the
+          shared catalog and the instance. A regular account has no door to it. */}
+      {compte?.admin === true && (
+        <Link
+          to="/administration"
+          title="Administration"
+          aria-label="Administration"
+          aria-current={surAdministration ? 'page' : undefined}
+          className={`flex ${taille} shrink-0 items-center justify-center rounded-full transition-colors ${
+            surAdministration
+              ? 'bg-textPrimary text-background'
+              : 'text-textDim hover:bg-rowHover hover:text-textPrimary'
+          }`}
+        >
+          <Wrench size={17} />
+        </Link>
+      )}
 
       <BoutonSortie compact={compact} />
       </div>

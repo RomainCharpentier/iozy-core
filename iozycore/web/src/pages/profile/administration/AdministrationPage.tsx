@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Tags, ChevronRight, BookMarked, Users, Hash } from 'lucide-react'
+import { Tags, ChevronRight, BookMarked, Users, Hash, Lock } from 'lucide-react'
+import { EtatVide } from '@/common/components/EtatVide'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { useAuth } from '@/common/hooks/useAuth'
 
@@ -92,8 +93,18 @@ export function AdministrationPage() {
         sousTitre="Ce qui décrit ta collection, et la machine qui l'héberge — à toucher rarement."
       />
 
-      <Groupe titre="Ma collection" liens={compte?.admin ? [...MA_COLLECTION, TAGS] : MA_COLLECTION} />
-      {compte?.admin && <Groupe titre="Cette instance" liens={CETTE_INSTANCE} />}
+      {compte?.admin === true ? (
+        <>
+          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS]} />
+          <Groupe titre="Cette instance" liens={CETTE_INSTANCE} />
+        </>
+      ) : (
+        <EtatVide
+          icone={Lock}
+          titre="Réservé à l’administrateur"
+          detail="Catégories, éditions de référence et tags décrivent le catalogue partagé par tous les comptes : seul un administrateur de l’instance les règle."
+        />
+      )}
     </div>
   )
 }

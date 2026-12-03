@@ -1,6 +1,6 @@
 # Iozy
 
-IozyCore et le site des apps Iozy : des apps personnelles, auto-hébergées, servies à une seule adresse. IozyTest ([dépôt](https://github.com/RomainCharpentier/iozytest)) et IozyKit ([dépôt](https://github.com/RomainCharpentier/IozyKit)) ont chacun leur dépôt depuis le 2026-11-13.
+IozyCore et le site des apps Iozy : des apps personnelles, auto-hébergées, servies à une seule adresse. IozyTest ([dépôt](https://github.com/RomainCharpentier/iozy-test)) et IozyKit ([dépôt](https://github.com/RomainCharpentier/iozy-kit)) ont chacun leur dépôt depuis le 2026-11-13.
 
 | Dossier | Ce que c'est | Où ça vit sur le site |
 |---|---|---|
@@ -25,7 +25,7 @@ cd iozycore/backend && docker compose up --build
 IozyTest est facultatif. Pour l'avoir aussi, clone-le à côté de ce dépôt (la pile le construit depuis `../iozytest`), puis lance la pile avec son profil :
 
 ```bash
-git clone https://github.com/RomainCharpentier/iozytest.git ../iozytest
+git clone https://github.com/RomainCharpentier/iozy-test.git ../iozytest
 ```
 
 ```bash

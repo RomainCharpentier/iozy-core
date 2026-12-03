@@ -11,7 +11,7 @@ disable-model-invocation: true
    - `iozycore/web/` : `npm test`, `npm run typecheck`, `npm run lint` (plus `npm run check:contrast` si une couleur a bougé, `npm run check:deploiement` si nginx ou le Dockerfile ont bougé).
    - `iozycore/backend/` : suite complète via le skill `test-backend`. Si des paquets ont bougé, `ModulesTest` d'abord.
    - nginx, Dockerfile, compose, workflows : voir la ligne « nginx, Dockerfile, compose » du `CLAUDE.md` racine.
-   - IozyTest et IozyKit ont leur propre dépôt depuis le 2026-11-13 (`../iozytest`, `../iozykit`) : leurs commits et leurs contrôles se font là-bas.
+   - IozyTest a son propre dépôt depuis le 2026-11-13 (`../iozytest`) : ses commits et ses contrôles se font là-bas. La charte (ex-IozyKit) est dans `iozycore/web/src/common/theme/charte/` : elle se commite ici.
    - Lis le **code de sortie** de chaque commande, pas un `grep` des lignes vertes : Vitest peut afficher tous les tests passés et sortir en 1 (rejets non gérés), et la CI casse alors que le terminal semblait vert.
 3. Branche : le propriétaire commite sur `main`. Pour tout le reste, une branche, jamais de push forcé.
 4. Message, **en anglais simple** (sujet comme corps) :

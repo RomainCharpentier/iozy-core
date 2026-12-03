@@ -1,7 +1,7 @@
 {
   "name": "iozy",
   "private": true,
-  "description": "Root shortcuts only. IozyTest and IozyKit have their own repositories since 2026-11-13.",
+  "description": "Root shortcuts only. IozyTest has its own repository since 2026-11-13.",
   "engines": {
     "node": ">=22"
   },

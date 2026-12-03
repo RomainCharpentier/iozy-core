@@ -1,4 +1,4 @@
-import kit from 'iozykit/tokens.json'
+import kit from '@/common/theme/charte/tokens.json'
 import type { Couleur } from './couleursJaquette'
 
 /**
@@ -22,7 +22,7 @@ import type { Couleur } from './couleursJaquette'
  * links). The lightness is moved step by step until they do. The `encre` is
  * the kit ink of the accent, so a vivid fill reads like the terracotta one.
  *
- * All the numbers come from iozykit/tokens.json: the kit check
+ * All the numbers come from charte/tokens.json: the kit check
  * (`npm run check:contrast` there) proves the same layers with a neutral veil.
  */
 export type ThemeTeinte = 'dark' | 'light'

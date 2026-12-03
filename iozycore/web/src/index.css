@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
-/* The Iozy charter (IozyKit), as the `iozykit` package pinned
-   on a commit in package.json (package-lock.json names the commit). To
-   change a charter value: edit IozyKit/tokens.json, run `npm test` there
-   (it checks the contrast), push, then move the pin to the new commit.
+/* The Iozy charter, in src/common/theme/charte (it was the IozyKit package
+   until 2026-12; it now belongs to this app). To change a charter value: edit
+   charte/tokens.json, run `npm run charte` (it writes tokens.css), then
+   `npm test` and `npm run check:contrast`.
 
    The three files go into Tailwind's layers ON PURPOSE. Unlayered CSS beats
    every layered rule, whatever its specificity: left outside, the kit's
    `h1 { font-weight: 700 }` would override `font-semibold` on every heading
    of the app. In `base`, the kit sits above Preflight and below the
    utilities, which is where a global rule belongs. */
-@import "iozykit/css/tokens.css" layer(theme);
-@import "iozykit/css/base.css" layer(base);
-@import "iozykit/css/components.css" layer(components);
+@import "./common/theme/charte/tokens.css" layer(theme);
+@import "./common/theme/charte/base.css" layer(base);
+@import "./common/theme/charte/components.css" layer(components);
 
 /* Tailwind design tokens.
 
@@ -40,7 +40,7 @@
 
   /* `-ink` goes ON a fill (primary button, selected chip); `-text` is the
      color AS text on a neutral background. The two were mixed up before
-     (`bg-accent text-accentText`, 1.47:1 in dark): see IozyKit/CHARTE.md. */
+     (`bg-accent text-accentText`, 1.47:1 in dark): see docs/CHARTE.md. */
   /* Since lot 210 the accent is the VIVID tone of the cover on screen (see
      the --teinte-* block below and lib/teinte/derivation.ts), terracotta when
      there is none. The derivation keeps it AA as text on every background and
@@ -266,7 +266,7 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* The interactions themselves come from the kit (iozykit/css/base.css):
+/* The interactions themselves come from the kit (charte/base.css):
    the hand cursor on what is clickable, the hover by brightness (never by
    opacity - opacity says "disabled"), the 2 px accent focus ring on
    :focus-visible only, the colors of a <select> list, and the stop of motion
@@ -486,7 +486,7 @@ button, a, input, textarea, select {
    downloaded. Each change is now said once here, short (180 to 280 ms) and
    with the same ease-out, so that the interface feels continuous without
    ever making anyone wait. The kit already stops all of it under
-   prefers-reduced-motion (iozykit/css/base.css).
+   prefers-reduced-motion (charte/base.css).
 
    Only `opacity` and `transform` move: both are composited, neither one
    triggers a layout. The screen entrance moves `opacity` ALONE - a

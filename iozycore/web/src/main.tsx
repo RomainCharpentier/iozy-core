@@ -4,8 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 
 // The fonts of the charter, self-hosted. The weights to load are listed in
-// tokens.json of the iozykit package (fonts.packages); the families reach the CSS
-// through the kit's --iozy-font-* variables (see index.css).
+// charte/tokens.json (fonts.packages); the families reach the CSS
+// through the charter's --iozy-font-* variables (see index.css).
 import '@fontsource/space-grotesk/500.css'
 import '@fontsource/space-grotesk/700.css'
 import '@fontsource/inter/400.css'

@@ -1,12 +1,12 @@
 // The home page: its stylesheet, and the two brand files of the
-// charter (the `iozykit` package, linked from the root of the repository).
+// charter (src/common/theme/charte, shared with the app).
 // Imported here rather than written in the HTML, because Vite only rewrites
 // <img src> at build time: in dev, a path out of this folder would never
 // reach the browser. An import gives a URL that works in both (/@fs/ in
 // dev, inlined or hashed in the build).
 import './home.css'
-import iozycore from 'iozykit/brand/iozycore.svg'
-import iozytest from 'iozykit/brand/iozytest.svg'
+import iozycore from '../src/common/theme/charte/brand/iozycore.svg'
+import iozytest from '../src/common/theme/charte/brand/iozytest.svg'
 
 // IozyCore lives under the base of this build (/core/ in the Docker image, /
 // in dev): its links follow it instead of a path written by hand.

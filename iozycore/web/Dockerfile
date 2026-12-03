@@ -1,6 +1,5 @@
-# Built from THIS folder (iozycore/web). The IozyKit charter is a dependency
-# pinned on a tag of its own repository (an HTTPS archive in package.json):
-# npm downloads it, nothing is copied from a sibling folder.
+# Built from THIS folder (iozycore/web). The charter lives in
+# src/common/theme/charte: nothing is fetched from another repository.
 
 # --- Build step ---
 FROM node:24-alpine AS build

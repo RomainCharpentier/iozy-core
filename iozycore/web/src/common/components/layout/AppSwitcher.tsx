@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
-import iozycoreMark from 'iozykit/brand/iozycore.svg'
-import iozytestMark from 'iozykit/brand/iozytest.svg'
+import iozycoreMark from '@/common/theme/charte/brand/iozycore.svg'
+import iozytestMark from '@/common/theme/charte/brand/iozytest.svg'
 
 /**
  * The brand in the header opens the other Iozy apps: this app, IozyTest, and a last
@@ -12,7 +12,7 @@ import iozytestMark from 'iozykit/brand/iozytest.svg'
  *
  * <p>A <details>, so the menu opens and closes without a script; the effect
  * only closes it on a click elsewhere or on Escape. The styles are the
- * charter's (`.iozy-apps`, iozykit/css/components.css), the same in
+ * charter's (`.iozy-apps`, charte/components.css), the same in
  * IozyTest.
  */
 export function AppSwitcher({ compact = false }: { compact?: boolean }) {

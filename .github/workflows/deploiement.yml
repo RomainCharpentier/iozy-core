@@ -172,7 +172,7 @@ jobs:
       # The owner name is put in lower case: GHCR requires it, and
       # `RomainCharpentier` is not. The image names are written out
       # (iozycore-api, iozycore-web), and the NAS follows them by these names.
-      # IozyTest and IozyKit have their own repositories since 2026-11-13.
+      # IozyTest has its own repository since 2026-11-13.
       - name: Owner name in lower case
         id: depot
         run: echo "proprietaire=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
  *
  * <h2>The shape says the state</h2>
  * No "Manquant" written under it: an outline in the vivid tone of the cover,
- * which breathes (iozykit `.iozy-manque`; still under reduced motion). The
+ * which breathes (charte `.iozy-manque`; still under reduced motion). The
  * label inside is the element itself ("12", "Marins"), and the accessible
  * name says what a click does: "<label> : je l'ai".
  *

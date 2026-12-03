@@ -1,9 +1,9 @@
 # IozyCore
 
-Le dépôt d'IozyCore et du site. IozyTest et IozyKit l'ont partagé du 2026-10-17 au 2026-11-13 ; ils ont repris leur propre dépôt, avec leur historique, et se clonent **à côté** de celui-ci (`Projets/iozytest`, `Projets/iozykit`).
+Le dépôt d'IozyCore et du site. IozyTest l'a partagé du 2026-10-17 au 2026-11-13 ; il a repris son propre dépôt, avec son historique, et se clone **à côté** de celui-ci (`Projets/iozytest`). La charte IozyKit a fait de même, puis est revenue dans IozyCore en décembre 2026 : IozyCore ne dépend plus d'aucun dépôt voisin pour se construire.
 
 - `iozycore/` : IozyCore, le catalogue de collection (backend Spring Boot, client web React installable sur le téléphone, maquettes). Son `CLAUDE.md` décrit l'architecture ; lis-le quand tu y travailles.
-- IozyKit, la charte commune : une dépendance du web épinglée sur un tag (archive HTTPS `iozy-kit/archive/refs/tags/vX.Y.Z.tar.gz` dans `iozycore/web/package.json`). Changer la charte : un commit et un tag dans IozyKit, puis la nouvelle adresse ici et `npm install`.
+- La charte Iozy (couleurs, CSS de base, composants, logos) : `iozycore/web/src/common/theme/charte/`, décrite dans `docs/CHARTE.md`. Changer une couleur : `tokens.json`, puis `npm run charte` (qui réécrit `tokens.css`).
 - IozyTest, le blindtest, une app voisine : la pile Docker locale le construit depuis le clone voisin `../iozytest`.
 - `docs/` : les documents communs (déploiement, exploitation, conception, journal des lots).
 - `tools/` : outillage personnel, hors produit (lab Claude, Nomik). Aucune app n'en dépend.
@@ -13,7 +13,7 @@ Le site reste une seule adresse : `/` la page d'accueil, `/core/` IozyCore, `/te
 ## Règles qui valent partout
 
 - **Langue** :
-  - **En anglais** : le code et tout ce qui s'y rattache (identifiants nouveaux, commentaires, noms de tests, messages de log) et les **messages de commit**. Anglais simple : phrases courtes, mots courants, pas d'idiomes. (IozyTest et IozyKit, dans leurs dépôts, gardent leurs commentaires et commits en français.)
+  - **En anglais** : le code et tout ce qui s'y rattache (identifiants nouveaux, commentaires, noms de tests, messages de log) et les **messages de commit**. Anglais simple : phrases courtes, mots courants, pas d'idiomes. (IozyTest, dans son dépôt, garde ses commentaires et commits en français.)
   - **En français** : **tous les fichiers `.md`**, les **textes que lit l'utilisateur** (libellés, messages, aides) et la discussion avec le propriétaire.
   - Les identifiants existants sont en partie français. **Ne renomme pas en masse** : le nouveau code est en anglais, et en modifiant une ligne existante tu n'anglicises que ce que tu touches déjà.
   - Un nom déjà public ou stocké reste tel quel : une route, une clé d'URL, une colonne livrée. Ne modifie jamais une migration Flyway déjà livrée.
@@ -28,7 +28,7 @@ Le site reste une seule adresse : `/` la page d'accueil, `/core/` IozyCore, `/te
 | `iozycore/web/` | `npm test`, `npm run typecheck`, `npm run lint` (voir `iozycore/web/CLAUDE.md`) |
 | `iozycore/backend/` | un sous-ensemble ciblé de tests (voir `iozycore/backend/CLAUDE.md`) |
 | un parcours d'écran | `npm run test:e2e` dans `iozycore/web/` |
-| la version du kit | `npm install` dans `iozycore/web/`, puis `npm test`, `npm run check:contrast` |
+| la charte (`src/common/theme/charte/`) | `npm run charte` dans `iozycore/web/`, puis `npm test`, `npm run check:contrast` |
 | nginx, Dockerfile, compose | `docker compose up --build` dans `iozycore/backend/`, puis `npm run check:deploiement http://localhost:8081` dans `iozycore/web/` |
 
 Une vérification qui ne s'exécute pas ne vaut rien : plusieurs commandes évidentes ne contrôlent rien ici (`npx tsc --noEmit`, `mvn` sans Docker). Voir les pièges dans chaque sous-dossier.

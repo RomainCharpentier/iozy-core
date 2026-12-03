@@ -4,8 +4,8 @@ name: IozyCore web
 # backend-tests.yml for the backend.
 # Without it, a pull request that only touches iozycore/web got no check at
 # all: the same steps ran only on `main`, in deploiement.yml.
-# The charter is pinned on a tag of the IozyKit repository: a new charter
-# arrives as a change of package.json, which runs these checks.
+# The charter lives in iozycore/web/src/common/theme/charte: a colour change
+# is a change of this folder, which runs these checks.
 on:
   pull_request:
     paths:

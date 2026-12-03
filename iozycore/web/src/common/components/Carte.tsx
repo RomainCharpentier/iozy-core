@@ -23,7 +23,7 @@ import type { ReactNode } from 'react'
  * The page is now the blurred cover of the moment (see pleinCadre): an
  * opaque card would cut a hole in it. The card is a pane of the kit's strong
  * glass (`.iozy-verre--fort`), on which every text role of the theme keeps AA
- * over the worst cover (iozykit check:contrast). The light glass line keeps
+ * over the worst cover (check-contrast-charte.mjs). The light glass line keeps
  * the edge the border used to draw.
  */
 // Lot 232, direction "fond nu, un aplat": a card is a group on the backdrop, a rule above it.

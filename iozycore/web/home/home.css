@@ -1,8 +1,8 @@
 /* The home page of the site: the charter only (tokens, base, components) and the
    same two typefaces as the apps. No Tailwind, no app code. */
-@import 'iozykit/css/tokens.css';
-@import 'iozykit/css/base.css';
-@import 'iozykit/css/components.css';
+@import '../src/common/theme/charte/tokens.css';
+@import '../src/common/theme/charte/base.css';
+@import '../src/common/theme/charte/components.css';
 @import '@fontsource/space-grotesk/600.css';
 @import '@fontsource/space-grotesk/700.css';
 @import '@fontsource/inter/400.css';

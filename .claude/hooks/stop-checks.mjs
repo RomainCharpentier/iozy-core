@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 // One entry per app of this repository: its folder and the npm scripts that
-// must pass. IozyTest and IozyKit have their own repositories since 2026-11-13.
+// must pass. IozyTest has its own repository since 2026-11-13; the charter is in iozycore/web.
 // Backend tests need Docker and are too slow here.
 const apps = [{ dir: 'iozycore/web', scripts: ['typecheck', 'lint'] }]
 

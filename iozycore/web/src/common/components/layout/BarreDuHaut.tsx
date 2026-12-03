@@ -11,7 +11,7 @@ import { useAuth } from '@/common/hooks/useAuth'
  * over the blurred cover in three pieces of glass, like the validated
  * prototype - the capsule of the brand and the destinations, the
  * "Chercher ou ajouter" field, and the shortcuts with the avatar. The same
- * classes (iozykit `.iozy-barre`) draw the bar of IozyTest and of the home
+ * classes (charte `.iozy-barre`) draw the bar of IozyTest and of the home
  * page of the site.
  *
  * <p>The destinations are NAV_ITEMS, the list the thumb bar reads too.

@@ -1,12 +1,12 @@
-// The interface colors are NOT mirrored here: they live in the IozyKit charter
-// (tokens.json of the iozykit package, pinned in package.json) and reach the code
+// The interface colors are NOT mirrored here: they live in the charter
+// (charte/tokens.json, next to this file) and reach the code
 // through the Tailwind classes of src/index.css (bg-surface, text-textDim...)
 // or `var(--color-*)` in an inline style. A hex value written here would be a
-// second source, out of phase with the kit at the first change.
+// second source, out of phase with the charter at the first change.
 //
 // Gradient pairs for the cover tiles (no real cover images, rights not
 // available) and the avatar badges (see avatar.ts): warm and muted tones, in
-// the register of the terracotta charter (IozyKit/CHARTE.md), rather than
+// the register of the terracotta charter (docs/CHARTE.md), rather than
 // saturated neon next to the accent. Content colors, not interface roles, so
 // they are not kit tokens. See gradient.ts for the selection algorithm
 // (deterministic by title). `check:contrast` reads this list: each pair must

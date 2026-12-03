@@ -1,0 +1,107 @@
+/* Iozy charter — global rules shared by the Iozy apps.
+   Expects tokens.css to be loaded first. Does not set the body background
+   or font: the app does that (each app loads its fonts with @fontsource, see
+   tokens.json > fonts.packages). */
+
+/* Headings in Space Grotesk, set tight. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--iozy-font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Hand cursor on what can be clicked; `:not(:disabled)` keeps `not-allowed` on a disabled button. */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='switch']:not([aria-disabled='true']),
+summary,
+label:has(input:not(:disabled)) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Hover changes the BRIGHTNESS (lighter in dark theme, darker in light theme),
+   never the opacity: opacity means "disabled". `filter` does not clash
+   with any background or shadow. `@media (hover: hover)`: a touch screen
+   keeps the :hover state on the last element touched. */
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a:hover {
+    filter: brightness(var(--iozy-hover-brightness));
+  }
+}
+
+/* Keyboard focus ring: 2 px of accent with a 2 px offset, never the browser
+   blue; on :focus-visible only. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--iozy-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--iozy-accent) 30%, transparent);
+}
+
+/* Native sliders use the theme accent. */
+input[type='range'] {
+  accent-color: var(--iozy-accent);
+}
+
+/* Dropdown options use the surface colors. */
+select option {
+  background-color: var(--iozy-surface);
+  color: var(--iozy-text);
+}
+
+/* A block that waits for its data: the shape of what will come. */
+.iozy-skeleton {
+  background: var(--iozy-surface2);
+  border-radius: var(--iozy-radius-control);
+  animation: iozy-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes iozy-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Text for screen readers only. */
+.iozy-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Fixed-width digits: counters do not jump. */
+.iozy-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Motion goes away for users who asked for it in their system settings. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

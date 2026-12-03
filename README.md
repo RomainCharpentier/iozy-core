@@ -1,6 +1,6 @@
 # Iozy
 
-IozyCore et le site des apps Iozy : des apps personnelles, auto-hébergées, servies à une seule adresse. IozyTest ([dépôt](https://github.com/RomainCharpentier/iozy-test)) et IozyKit ([dépôt](https://github.com/RomainCharpentier/iozy-kit)) ont chacun leur dépôt depuis le 2026-11-13.
+IozyCore et le site des apps Iozy : des apps personnelles, auto-hébergées, servies à une seule adresse. IozyTest ([dépôt](https://github.com/RomainCharpentier/iozy-test)) a son propre dépôt depuis le 2026-11-13. La charte graphique, un temps dans le dépôt IozyKit, fait partie d'IozyCore (`docs/CHARTE.md`).
 
 | Dossier | Ce que c'est | Où ça vit sur le site |
 |---|---|---|
@@ -34,7 +34,7 @@ cd iozycore/backend && docker compose --profile iozytest up --build
 
 Depuis la racine, `npm run up` lance la même pile en arrière-plan et `npm run check` lance les contrôles du web d'IozyCore (après un `npm ci` dans `iozycore/web`).
 
-Pour développer avec rechargement à chaud, lis `iozycore/README.md` (le guide de démarrage complet d'IozyCore) ; IozyTest et IozyKit ont le leur dans leur dépôt.
+Pour développer avec rechargement à chaud, lis `iozycore/README.md` (le guide de démarrage complet d'IozyCore) ; IozyTest a le sien dans son dépôt.
 
 ## Mettre en ligne et faire tourner
 

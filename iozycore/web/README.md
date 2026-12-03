@@ -67,15 +67,13 @@ plutôt que du style en dur, et les classes Tailwind de `src/index.css`
 visuellement cohérent avec le reste de l'app. Une route de plus dans
 `app/App.tsx`, et c'est tout.
 
-**Changer une couleur** : les deux thèmes viennent de la charte Iozy
-Iozy (IozyKit), installée comme paquet `iozykit` épinglé sur un commit dans
-`package.json` (`github:RomainCharpentier/IozyKit#<sha>` ; `package-lock.json`
-dit lequel). Rien du kit n'est copié dans ce dépôt. `src/index.css` ne fait
-que relier les noms de l'app aux variables `--iozy-*` du kit ; seuls les rôles
-que le kit n'a pas (couleurs d'univers, échelle des rangs, voiles) y gardent
-leurs deux thèmes. Une couleur de la charte se change dans `tokens.json` du
-kit, `npm test` là-bas (contraste), push, puis on avance le sha dans
-`package.json` et `npm install`.
+**Changer une couleur** : les deux thèmes viennent de la charte Iozy, dans
+`src/common/theme/charte/` (elle était le paquet IozyKit jusqu'en décembre 2026 ;
+voir `docs/CHARTE.md` à la racine). `src/index.css` ne fait que relier les noms
+de l'app aux variables `--iozy-*` de la charte ; seuls les rôles que la charte
+n'a pas (couleurs d'univers, échelle des rangs, voiles) y gardent leurs deux
+thèmes. Une couleur de la charte se change dans `charte/tokens.json`, puis
+`npm run charte` (réécrit `tokens.css`), `npm test` et `npm run check:contrast`.
 
 **Écrire un test** : Vitest + Testing Library, dans un `*.test.ts(x)` posé
 **à côté du module qu'il vérifie** — pas dans un dossier `__tests__` à part,

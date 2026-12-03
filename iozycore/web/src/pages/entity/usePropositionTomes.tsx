@@ -196,7 +196,9 @@ export function usePropositionTomes({
           <p className="text-sm text-textDim">
             {proposes.enCours
               ? 'Recherche des tomes disponibles...'
-              : proposes.fournisseurMuet
+              : proposes.aEchoue
+                ? 'La recherche des tomes n’a pas abouti. Tu peux ajouter un tome à la main, ou réessayer.'
+                : proposes.fournisseurMuet
                 ? "Nos fournisseurs n'ont pas répondu pour le moment — impossible de vérifier les éditions françaises. Tu peux ajouter un tome à la main, ou réessayer plus tard."
                 : 'Aucun tome trouvé pour cette œuvre chez nos fournisseurs. Tu peux les ajouter à la main.'}
           </p>
@@ -217,8 +219,18 @@ export function usePropositionTomes({
             </button>
             {/* "Réessayer plus tard" without a button to retry: the
                 sentence above promised it, nothing allowed it. */}
+            {proposes.aEchoue && !proposes.enCours && (
+              <button type="button" onClick={proposes.relancer} className="btn-secondaire">
+                Réessayer
+              </button>
+            )}
             {peutActualiser && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
           </div>
+          {proposes.erreurAction && (
+            <p role="alert" className="text-xs text-dangerText">
+              {proposes.erreurAction}
+            </p>
+          )}
           <AddVolumeSection
             entityId={entityId}
             entityTypeId={entityTypeId}
@@ -254,6 +266,11 @@ export function usePropositionTomes({
             the "no volume at all" case was announced. Seen on
             "Doubt", whose double edition only exists at Google Books,
             with its quota used up that day (Batch 123). */}
+        {proposes.erreurAction && (
+          <p role="alert" className="text-xs text-dangerText">
+            {proposes.erreurAction}
+          </p>
+        )}
         {proposes.fournisseurMuet && (
           <p className="text-xs text-textDim">
             Une de nos sources n’a pas répondu : il manque peut-être des tomes ou une édition. « Actualiser depuis la

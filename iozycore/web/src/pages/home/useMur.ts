@@ -19,7 +19,7 @@ export function useMur() {
   const aAcheter = useQuery({ queryKey: queryKeys.purchases.toBuy, queryFn: listToBuy })
   const mois = useQuery({ queryKey: queryKeys.purchases.month, queryFn: fetchMonthSpending })
   const resume = useQuery({ queryKey: queryKeys.works.summary, queryFn: fetchCollectionSummary })
-  const { idees, enCours } = useIdees()
+  const { idees, enCours, absence, enEchec, reessayer: reessayerIdees } = useIdees()
 
   const mur = useMemo(
     () =>
@@ -45,5 +45,11 @@ export function useMur() {
       void aAcheter.refetch()
     },
     reessaiEnCours: oeuvres.isFetching || aAcheter.isFetching,
+    /** Why the ideas did not come, or null. */
+    ideesAbsentes: absence,
+    ideesEnEchec: enEchec,
+    reessayerIdees,
+    /** The total and the month do not stop the wall, but their failure is said. */
+    incomplet: mois.isError || resume.isError,
   }
 }

@@ -19,7 +19,8 @@ import { useMur } from './useMur'
  * over to say why it is there and to act on it without leaving the page.
  */
 export function HomePage() {
-  const { mur, totalObjets, chargement, erreur, reessayer, reessaiEnCours } = useMur()
+  const { mur, totalObjets, chargement, erreur, reessayer, reessaiEnCours, ideesAbsentes, ideesEnEchec, reessayerIdees, incomplet } =
+    useMur()
   const jeLAi = useJeLAi()
   const envies = useWishlist()
   const [ouverte, setOuverte] = useState<string | null>(null)
@@ -90,6 +91,21 @@ export function HomePage() {
             />
           ))}
         </ul>
+        {ideesAbsentes && (
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-textDim">
+            {ideesAbsentes}
+            {ideesEnEchec && (
+              <button type="button" onClick={reessayerIdees} className="btn-discret">
+                Réessayer
+              </button>
+            )}
+          </p>
+        )}
+        {incomplet && (
+          <p className="mt-2 text-xs text-textDim">
+            Le total de ta collection ou tes dépenses du mois n’ont pas pu être chargés.
+          </p>
+        )}
       </section>
     </div>
   )

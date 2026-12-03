@@ -719,11 +719,20 @@ export function EntityDetailPage() {
 
   /** Undoing an add: the copies were just created, so nothing is lost with them. */
   async function annulerAjout(variantes: string[]) {
-    const copies = await listOwnerships(entityId)
-    for (const copie of copies) {
-      if (copie.variantId && variantes.includes(copie.variantId)) await deleteOwnership(copie.id)
+    try {
+      const copies = await listOwnerships(entityId)
+      for (const copie of copies) {
+        if (copie.variantId && variantes.includes(copie.variantId)) await deleteOwnership(copie.id)
+      }
+      toast('Ajout annulé')
+    } catch {
+      // Called from a toast action with `void`: without this, a failure left the
+      // volumes in place while the person believed the add was undone.
+      toast('L’annulation a échoué : vérifie tes tomes, certains sont peut-être encore là.')
+    } finally {
+      // Some copies may have gone before the failure: the screens follow either way.
+      invaliderApresPossession(queryClient)
     }
-    invaliderApresPossession(queryClient)
   }
 
   function basculerEnvieDuTome(numero: number) {

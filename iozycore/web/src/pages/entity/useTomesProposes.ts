@@ -80,7 +80,13 @@ export function useTomesProposes({
     fournisseurMuet: requete.data?.quotaExceeded ?? false,
     enCours: requete.isFetching || actualisation.isPending || approfondissement.isPending,
     aEchoue: requete.isError,
-    relancer: requete.refetch,
+    relancer: () => void requete.refetch(),
+    /** A failed "Actualiser" or "Chercher d'autres éditions": the list stays as it was, and says so. */
+    erreurAction: actualisation.isError
+      ? 'L’actualisation depuis la source a échoué : la liste n’a pas changé. Réessaie plus tard.'
+      : approfondissement.isError
+        ? 'La recherche d’autres éditions a échoué : la liste n’a pas changé. Réessaie plus tard.'
+        : null,
     actualiser: () => actualisation.mutate(),
     actualisationEnCours: actualisation.isPending,
     chercherPlusEditions: () => approfondissement.mutate(),

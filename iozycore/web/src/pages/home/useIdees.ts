@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchRecommendations, type RecommendationsDto } from '@/common/api/home'
 import { useAuth } from '@/common/hooks/useAuth'
+import { queryKeys } from '@/common/lib/queryKeys'
 import type { Idee } from './mur'
 
 const CLE = 'iozycore.recommandations.v2'
@@ -28,12 +29,13 @@ function garder(donnees: RecommendationsDto): void {
  * The ideas "pour toi": works the account does not own and may like (a model
  * proposes them, a catalog source confirms each one). Slow the first time of
  * the day (30 to 45 s), then instant. The wall shows them as they arrive and
- * never waits for them; without a model there are simply none.
+ * never waits for them. When none come, `absence` says why (the server's note,
+ * or a failed request), so the waiting tiles do not just vanish without a word.
  */
 export function useIdees() {
   const { estInvite } = useAuth()
   const idees = useQuery({
-    queryKey: ['home', 'recommendations'],
+    queryKey: queryKeys.home.recommendations,
     queryFn: async () => {
       const donnees = await fetchRecommendations()
       if (donnees.items.length > 0) garder(donnees)
@@ -50,5 +52,18 @@ export function useIdees() {
     () => (items ?? []).map((i) => ({ title: i.title, imageUrl: i.imageUrl, entityTypeId: i.entityTypeId, why: i.why })),
     [items],
   )
-  return { idees: liste, enCours: idees.isFetching }
+  const absence = idees.isFetching
+    ? null
+    : idees.isError
+      ? 'Les idées du jour n’ont pas pu être chargées.'
+      : idees.data && idees.data.items.length === 0
+        ? idees.data.note
+        : null
+  return {
+    idees: liste,
+    enCours: idees.isFetching,
+    absence,
+    enEchec: idees.isError,
+    reessayer: () => void idees.refetch(),
+  }
 }

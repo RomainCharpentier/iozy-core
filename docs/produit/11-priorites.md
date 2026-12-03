@@ -36,7 +36,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 
 | Id | Proposition | Val | Fréq | Coh | Strat | Diff | Effort | Risque | Dépend de | Confiance | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | proposée |
+| F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | en cours |
 | F-04 | Remettre le socle à jour | 2 | 1 | 2 | 3 | 1 | M | moyen | — | moyenne | proposée |
 | F-01 | Cloisonner envies, classement, statistiques | 3 | 3 | 3 | 3 | 1 | S-M | moyen | — | forte | livrée |
 | F-03 | Protéger le catalogue commun | 3 | 2 | 3 | 3 | 1 | M | faible | F-01 | forte | proposée |

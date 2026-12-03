@@ -1,23 +1,46 @@
-#!/usr/bin/env bash
-# Daily backup of the IozyCore database.
-# Schedule it with the DSM Task Scheduler (Synology), for example every
-# day at 3:00. The files it makes are then picked up by
-# Hyper Backup to external storage or cold cloud storage (step 20).
+#!/bin/sh
+# One backup of the IozyCore database: a gzipped pg_dump, then the cleanup of
+# old files, then the date of the last success.
+#
+# It runs inside the `backup` service of docker-compose.nas.yml (the postgres
+# image, so pg_dump always matches the server). It reads the usual libpq
+# variables: PGHOST, PGUSER, PGPASSWORD, PGDATABASE.
+#
+# The dump is written under a temporary name and renamed at the end, so a
+# crash never leaves a half file that looks like a backup. LAST_SUCCESS is
+# written only after the rename: its date is the proof that a good file exists.
 
-set -euo pipefail
+set -eu
 
-BACKUP_DIR="${BACKUP_DIR:-/volume1/backups/iozycore}"
-CONTAINER_NAME="${CONTAINER_NAME:-iozycore-postgres-1}"
-DB_NAME="${DB_NAME:-iozycore}"
-DB_USER="${DB_USER:-iozycore}"
-TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+BACKUP_DIR="${BACKUP_DIR:-/backups}"
+KEEP_DAYS="${KEEP_DAYS:-30}"
+STAMP="$(date +%Y%m%d_%H%M%S)"
+FINAL="$BACKUP_DIR/iozycore_${STAMP}.sql.gz"
+TMP="$FINAL.part"
 
 mkdir -p "$BACKUP_DIR"
 
-docker exec "$CONTAINER_NAME" pg_dump -U "$DB_USER" "$DB_NAME" \
-    | gzip > "$BACKUP_DIR/iozycore_${TIMESTAMP}.sql.gz"
+# `set -o pipefail` does not exist in every sh: check pg_dump's own status.
+if ! pg_dump --no-owner --clean --if-exists | gzip > "$TMP"; then
+    rm -f "$TMP"
+    echo "Backup FAILED" >&2
+    exit 1
+fi
+if ! gzip -t "$TMP"; then
+    rm -f "$TMP"
+    echo "Backup FAILED: the file is not a valid gzip" >&2
+    exit 1
+fi
+# A dump that lost its end (pg_dump died inside the pipe) has no final marker.
+# Recent pg_dump versions add a `\unrestrict` line after it: look at the last 10.
+if ! gzip -dc "$TMP" | tail -n 10 | grep -q "PostgreSQL database dump complete"; then
+    rm -f "$TMP"
+    echo "Backup FAILED: the dump is cut short" >&2
+    exit 1
+fi
 
-# Keep the last 30 days of local backups.
-find "$BACKUP_DIR" -name "iozycore_*.sql.gz" -mtime +30 -delete
+mv "$TMP" "$FINAL"
+find "$BACKUP_DIR" -name "iozycore_*.sql.gz" -mtime +"$KEEP_DAYS" -delete
+date -u +%Y-%m-%dT%H:%M:%SZ > "$BACKUP_DIR/LAST_SUCCESS"
 
-echo "Backup done : $BACKUP_DIR/iozycore_${TIMESTAMP}.sql.gz"
+echo "Backup done: $FINAL"

@@ -190,7 +190,9 @@ docker compose down -v     # arrête et supprime aussi les volumes (repart à z�
 - `docker-compose.synology.yml` — déploiement réel sur le NAS (reverse proxy
   Traefik + HTTPS Let's Encrypt automatique) : nécessite un `.env` rempli
   (voir `.env.example`) et un vrai nom de domaine pointant vers le NAS.
-- `scripts/backup.sh` — sauvegarde PostgreSQL, à planifier en prod uniquement.
+- `scripts/backup.sh`, `backup-nightly.sh`, `restore.sh` — la sauvegarde de nuit
+  et la restauration de la pile du NAS (service `backup` de
+  `docker-compose.nas.yml`). Mode d'emploi : `docs/EXPLOITATION.md`, §4.
 
 ## Types de collection dynamiques
 

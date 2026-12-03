@@ -35,3 +35,6 @@ graphify-out/
 
 # Codex local config (absolute paths)
 .codex/
+
+# Local backup folder of the NAS compose file
+iozycore/backend/backups/

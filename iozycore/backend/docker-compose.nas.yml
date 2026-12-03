@@ -201,6 +201,35 @@ services:
       timeout: 5s
       retries: 10
 
+  # The nightly backup: a pg_dump at BACKUP_HOUR (default 04), kept 30 days,
+  # plus a first one at start-up when the last good one is older than a day.
+  # The files go to a FOLDER OF THE NAS (BACKUP_DIR), not to a Docker volume:
+  # a backup that lives in the same volume store as the data is lost with it.
+  # Hyper Backup can then pick that folder up. The dumps hold the hashed
+  # passwords: keep the folder out of any shared or served folder.
+  # `LAST_SUCCESS` in that folder holds the date of the last good backup.
+  # No watchtower label: it uses the same image as `postgres`, and that one
+  # is never updated by itself.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["sh", "/scripts/backup-nightly.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${DB_USER:-iozycore}
+      PGPASSWORD: ${DB_PASSWORD:?erreur - définir DB_PASSWORD dans .env}
+      PGDATABASE: ${DB_NAME:-iozycore}
+      BACKUP_HOUR: ${BACKUP_HOUR:-04}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+      - ./scripts:/scripts:ro
+    networks:
+      - internal
+
 networks:
   internal:
 

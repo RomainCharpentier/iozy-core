@@ -2373,3 +2373,17 @@ moins régulier).
 Vérifié par la mesure, sur une page d'essai retirée ensuite : 240 × 240 pour « le dernier qui te
 manque », 120 × 120 et « 12 +4 » pour cinq tomes manquants, une jaquette chacune. 779 tests web
 (deux règles prouvées par mutation : la grande tuile, le « +N »), typecheck, lint, frontières.
+
+### Lot 246 — Sauvegarde de nuit et restauration (F-02)
+
+Le service `backup` de `docker-compose.nas.yml` fait un `pg_dump` compressé chaque nuit à 4 h, le garde 30 jours et
+écrit `LAST_SUCCESS` seulement après avoir relu le fichier (gzip valide, fin du dump présente). Il rattrape au démarrage
+si la dernière sauvegarde a plus d'un jour. `restore.sh` rejoue un fichier en une transaction. Procédure pas à pas dans
+`docs/EXPLOITATION.md`, §4. Un `.gitattributes` force la fin de ligne LF des `.sh` (un CRLF casse le script dans le conteneur).
+
+Vérifié sur une pile jetable : 1 000 lignes sauvegardées, rejouées dans une seconde base vide (1 000 lignes, mêmes
+valeurs), un fichier corrompu refusé (code 1), un redémarrage sans nouvelle sauvegarde quand la dernière est récente.
+Un premier essai a échoué sur une vraie erreur : le marqueur de fin de dump est suivi d'une ligne `\unrestrict` (pg 16).
+
+**Reste pour clore F-02** : la restauration sur le vrai NAS, l'affichage de la date dans l'app (F-05), la sauvegarde
+avant migration. Statut laissé « en cours » dans `docs/produit/11-priorites.md`.

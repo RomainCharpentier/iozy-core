@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.net.URI;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -132,7 +133,10 @@ class VisiteHttpContractTest extends PostgresIntegrationTest {
                 "/api/metadata/lookup-barcode?barcode=9782723442275",
                 "/api/metadata/volumes?query=naruto",
                 "/api/wishlist/lookup?query=naruto",
-                "/api/purchase-analysis/editions/search?query=naruto"}) {
+                "/api/purchase-analysis/editions/search?query=naruto",
+                // Gemini: what a work is about, and the ideas of the home screen.
+                "/api/works/" + UUID.randomUUID() + "/story",
+                "/api/home/recommendations"}) {
             mockMvc.perform(get(route).session(visite))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.error").value(Matchers.containsString("fournisseurs externes")));

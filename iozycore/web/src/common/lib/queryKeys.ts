@@ -29,6 +29,9 @@ export const queryKeys = {
     detail: (entityId: string) => ['works', 'detail', entityId] as const,
     /** The home page "ta semaine" (lot 212): under 'works', so every ownership or wish refreshes it. */
     home: ['works', 'home'] as const,
+    /** What a work is about (Gemini). Under 'works': the reminder stops at the last
+     *  volume owned, so an ownership change asks for it again (the server caches it). */
+    story: (entityId: string) => ['works', 'story', entityId] as const,
     /** The pocket copy (offline check). NOT under 'works': every add would recompute all
      *  the works for a copy that only matters without network. Read at opening and on focus. */
     pocket: ['pocket'] as const,

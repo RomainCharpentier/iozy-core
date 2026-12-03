@@ -3,13 +3,15 @@ import { BookOpenText } from 'lucide-react'
 import { useState } from 'react'
 import { fetchWorkStory } from '@/common/api/works'
 import { useAuth } from '@/common/hooks/useAuth'
+import { queryKeys } from '@/common/lib/queryKeys'
 
 /**
- * What the work is about, and where the collector stopped. Asked on demand: a
- * language model writes it (GET /api/works/{id}/story), so nothing is fetched
- * until the person opens it. The reminder stops at the last volume owned; the
- * text says that an AI wrote it and that it may be wrong. When no text can be
- * given, the reason is shown instead.
+ * What the work is about, and where the collector stopped. A language model
+ * writes it (GET /api/works/{id}/story). The panel is open from the start, so
+ * the text is asked when the page opens - never for a visitor, who has no
+ * collection and whose session the server refuses on this route. The reminder
+ * stops at the last volume owned; the text says that an AI wrote it and that it
+ * may be wrong. When no text can be given, the reason is shown instead.
  */
 export function ResumeOeuvre({ entityId }: { entityId: string }) {
   const { estInvite } = useAuth()
@@ -18,9 +20,11 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
   // each text in memory, so a page opened twice asks the model once.
   const [ouvert, setOuvert] = useState(true)
   const histoire = useQuery({
-    queryKey: ['works', entityId, 'story'],
+    queryKey: queryKeys.works.story(entityId),
     queryFn: () => fetchWorkStory(entityId),
-    enabled: ouvert,
+    // The hook runs before the visitor return below: without this, the request
+    // left anyway and its answer was thrown away.
+    enabled: ouvert && !estInvite,
     staleTime: Infinity,
     retry: false,
   })

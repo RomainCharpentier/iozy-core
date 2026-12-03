@@ -32,6 +32,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
@@ -166,7 +167,16 @@ public class SecurityConfig {
                 "/api/metadata",
                 "/api/wishlist/lookup",
                 "/api/listing-metadata",
-                "/api/purchase-analysis");
+                "/api/purchase-analysis",
+                // Ideas of the home screen: Gemini.
+                "/api/home/recommendations");
+
+        /** Same rule, for routes whose provider call sits under a work id. */
+        static final List<String> OUTGOING_CALL_PATTERNS = List.of(
+                // What a work is about: Gemini, for any work of the catalog.
+                "/api/works/*/story");
+
+        private static final AntPathMatcher PATHS = new AntPathMatcher();
 
         @Override
         protected void doFilterInternal(HttpServletRequest requete, HttpServletResponse reponse, FilterChain chaine)
@@ -194,7 +204,8 @@ public class SecurityConfig {
 
         static boolean callsAProvider(String path) {
             return OUTGOING_CALL_PREFIXES.stream()
-                    .anyMatch(prefix -> path.equals(prefix) || path.startsWith(prefix + "/"));
+                    .anyMatch(prefix -> path.equals(prefix) || path.startsWith(prefix + "/"))
+                    || OUTGOING_CALL_PATTERNS.stream().anyMatch(pattern -> PATHS.match(pattern, path));
         }
 
         private static void refuser(HttpServletResponse reponse, String message) throws IOException {

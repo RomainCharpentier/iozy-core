@@ -36,6 +36,8 @@ export interface ImageTuile {
   etat: EtatImage
   /** A figure on the cover now and then: the days to a release, the number of a missing volume. */
   chiffre: string | null
+  /** How many more there are, set small beside the figure: "+4". */
+  plus?: string | null
 }
 
 export interface Idee {
@@ -273,26 +275,32 @@ export function composerMur(entrees: EntreesMur): Mur {
     )
   })
 
+  // One tile per series, with the cover of the next volume it lacks. The
+  // last one missing makes a big tile: that purchase finishes a series.
   g.completer.slice(0, MAX.COMPLETER).forEach((ligne) => {
     const n = ligne.elements.length
-    const manquants = ligne.elements.slice(0, 2).map((element, i) => ({
-      cle: element.key,
-      src: element.coverImageUrl ?? ligne.coverImageUrl,
-      titre: `${ligne.title} ${element.label}`,
-      etat: 'aAcheter' as const,
-      // The last shown says how many more there are, when they do not fit.
-      chiffre: i === 1 && n > 2 ? `+${n - 1}` : element.number != null ? String(element.number) : null,
-    }))
+    const premier = ligne.elements[0]
+    const grande = n === 1
     files.COMPLETER.push(
       tuileDeBase({
         cle: `completer-${ligne.entityId}`,
         genre: 'COMPLETER',
-        largeur: (1 + manquants.length) as 2 | 3,
+        largeur: grande ? 2 : 1,
+        hauteur: grande ? 2 : 1,
         titre: ligne.title,
         etat: n === 1 ? 'Le dernier qui te manque' : `Il t’en manque ${n}`,
         detail: `${libelleElements(ligne.elements)}.`,
         lien: `/entity/${ligne.entityId}`,
-        images: [{ cle: 'oeuvre', src: ligne.coverImageUrl, titre: ligne.title, etat: 'possede', chiffre: null }, ...manquants],
+        images: [
+          {
+            cle: premier.key,
+            src: couverture(ligne),
+            titre: `${ligne.title} ${premier.label}`,
+            etat: 'aAcheter',
+            chiffre: premier.number != null ? String(premier.number) : null,
+            plus: n > 1 ? `+${n - 1}` : null,
+          },
+        ],
         action: { type: 'jeLAi', ligne, libelle: libelleJeLAi(ligne) },
       }),
     )

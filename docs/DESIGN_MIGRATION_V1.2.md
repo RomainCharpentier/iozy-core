@@ -2351,3 +2351,25 @@ sous le nom qui glisse au survol et ne prend pas le clic.
 Vérifié par la mesure, sur une page d'essai retirée ensuite : le cadre couvre toute la tuile
 groupée, la tuile à une jaquette n'en a pas, le clic au bord retourne la tuile. 778 tests web,
 typecheck, lint ; l'image web reconstruite sert la règle.
+
+### Lot 245 — Une seule tuile par série à compléter
+
+Le liseré du lot 244 soulignait un groupe qui apportait peu : quand un tome n'a pas sa propre
+jaquette, la tuile répétait celle de la série, assombrie, deux ou trois fois côte à côte. Le
+propriétaire a choisi, parmi trois planches, une tuile par série dont la taille veut dire quelque
+chose :
+
+- la tuile montre la jaquette du prochain tome qui manque (celle de la série s'il n'en a pas), avec
+  son numéro, et « +4 » en petit quand il en manque d'autres ;
+- il n'en manque qu'un : la tuile est grande (2 × 2), car cet achat termine la série ; sinon elle
+  est petite (1 × 1) ;
+- la tuile prend la teinte de la jaquette qu'elle montre.
+
+Les tuiles à plusieurs jaquettes disparaissent du mur, et le liseré avec elles. Écartées : une
+tuile qui grandit avec le nombre de tomes manquants (le mur montrerait les plus gros trous, rarement
+les achats les plus pressés) et un groupe gardé seulement quand le tome a sa propre jaquette (un mur
+moins régulier).
+
+Vérifié par la mesure, sur une page d'essai retirée ensuite : 240 × 240 pour « le dernier qui te
+manque », 120 × 120 et « 12 +4 » pour cinq tomes manquants, une jaquette chacune. 779 tests web
+(deux règles prouvées par mutation : la grande tuile, le « +N »), typecheck, lint, frontières.

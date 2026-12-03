@@ -82,7 +82,7 @@ function Image({ image, grande, teinter }: { image: ImageTuile; grande: boolean;
           <span aria-hidden="true" className={`mur-teinte absolute inset-0 ${FOND}`} />
         </>
       )}
-      {image.chiffre && (
+      {(image.chiffre || image.plus) && (
         <span
           aria-hidden="true"
           className={`absolute bottom-2 left-3 font-display leading-[0.85] font-bold tracking-[-0.05em] [text-shadow:0_2px_16px_rgb(0_0_0/0.75)] ${CLAIR} ${
@@ -90,6 +90,7 @@ function Image({ image, grande, teinter }: { image: ImageTuile; grande: boolean;
           }`}
         >
           {image.chiffre}
+          {image.plus && <span className={`text-[0.4em] tracking-normal ${image.chiffre ? 'ml-1' : ''}`}>{image.plus}</span>}
         </span>
       )}
     </span>
@@ -251,7 +252,6 @@ export function TuileMur({
           {tuile.images.map((image) => (
             <Image key={image.cle} image={image} grande={grande} teinter={!dosMonte} />
           ))}
-          {tuile.images.length > 1 && <span aria-hidden="true" className="mur-groupe pointer-events-none absolute inset-0" />}
           <span
             aria-hidden="true"
             className={`mur-nom absolute top-0 left-0 max-w-[calc(100%-2.75rem)] truncate bg-[rgb(22_18_15/0.88)] px-2.5 py-1.5 text-[12px] font-bold ${CLAIR}`}

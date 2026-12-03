@@ -86,17 +86,24 @@ describe('the wall of the home page', () => {
     expect(sorties[0].images[0]).toMatchObject({ etat: 'aVenir', chiffre: '6 j' })
   })
 
-  it('sets a series to complete as one block: its cover, then the missing volumes and how many more', () => {
+  it('sets a series to complete as one cover: the next missing volume, and how many more', () => {
     const { tuiles } = mur({ aAcheter: [ligne({ elements: [tome(100), tome(101), tome(102), tome(103)] })] })
-    const bloc = tuiles.find((t) => t.genre === 'COMPLETER')!
-    expect(bloc.largeur).toBe(3)
-    expect(bloc.images.map((i) => [i.etat, i.chiffre])).toEqual([
-      ['possede', null],
-      ['aAcheter', '100'],
-      ['aAcheter', '+3'],
+    const tuile = tuiles.find((t) => t.genre === 'COMPLETER')!
+    expect([tuile.largeur, tuile.hauteur]).toEqual([1, 1])
+    expect(tuile.images.map((i) => [i.src, i.etat, i.chiffre, i.plus])).toEqual([['/c/100.jpg', 'aAcheter', '100', '+3']])
+    expect(tuile.etat).toBe('Il t’en manque 4')
+    expect(tuile.action).toMatchObject({ type: 'jeLAi', libelle: 'J’ai le tome 100' })
+  })
+
+  it('makes the last missing volume a big tile: that purchase finishes the series', () => {
+    const { tuiles } = mur({
+      aAcheter: [ligne({ entityId: 'op', elements: [tome(108)] }), ligne({ entityId: 'fr', title: 'Frieren', elements: [tome(12), tome(13)] })],
+    })
+    const tailles = tuiles.filter((t) => t.genre === 'COMPLETER').map((t) => [t.titre, t.largeur, t.hauteur, t.images[0].plus])
+    expect(tailles).toEqual([
+      ['One Piece', 2, 2, null],
+      ['Frieren', 1, 1, '+1'],
     ])
-    expect(bloc.etat).toBe('Il t’en manque 4')
-    expect(bloc.action).toMatchObject({ type: 'jeLAi', libelle: 'J’ai le tome 100' })
   })
 
   it('never shows a dropped series, even when it lacks volumes', () => {
@@ -175,8 +182,8 @@ describe('the wall of the home page', () => {
     expect(couleur['pave-completer']).toBe('/c/op.jpg')
     // The budget talks about no work: the colour of the page.
     expect(couleur['pave-budget']).toBeNull()
-    // A tile with a cover wears its own.
-    expect(couleur['completer-op']).toBe('/c/op.jpg')
+    // A tile with a cover wears its own: the next volume it lacks.
+    expect(couleur['completer-op']).toBe('/c/108.jpg')
   })
 
   it('counts on the poster what the wall follows, in works', () => {

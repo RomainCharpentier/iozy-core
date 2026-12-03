@@ -49,6 +49,9 @@ class StatsServiceTest {
         entityRepository.save(deathNote);
 
         Entity hollowKnight = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Hollow Knight");
+        Tag metroidvania = new Tag(UUID.randomUUID(), "metroidvania");
+        hollowKnight.addTag(metroidvania.id());
+        tagRepository.save(metroidvania);
         entityRepository.save(hollowKnight);
 
         ownershipRepository.save(Ownership.acquire(deathNote.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
@@ -68,7 +71,9 @@ class StatsServiceTest {
 
         StatsSummary summary = statsService.computeSummary();
 
-        assertThat(summary.totalEntities()).isEqualTo(2);
+        // Works owned now, not rows of the catalogue: Hollow Knight is in the
+        // catalogue (shared by all accounts) but no longer on this shelf.
+        assertThat(summary.totalEntities()).isEqualTo(1);
         assertThat(summary.totalActiveOwnerships()).isEqualTo(1); // Hollow Knight sold, no longer counts
         assertThat(summary.wishlistCount()).isEqualTo(1);
         assertThat(summary.experiencesThisYear()).isEqualTo(2);
@@ -81,9 +86,11 @@ class StatsServiceTest {
 
         StatsSummary.TypeStats videoGameStats = summary.byType().stream()
                 .filter(s -> s.entityTypeCode().equals("VIDEO_GAME")).findFirst().orElseThrow();
+        assertThat(videoGameStats.entityCount()).isEqualTo(0);
         assertThat(videoGameStats.activeOwnershipCount()).isEqualTo(0);
         assertThat(videoGameStats.averageRating()).isNull(); // no rated experience
 
+        // The tag of a work that is not owned does not count either.
         assertThat(summary.topTags()).hasSize(1);
         assertThat(summary.topTags().get(0).label()).isEqualTo("seinen");
         assertThat(summary.topTags().get(0).count()).isEqualTo(1);

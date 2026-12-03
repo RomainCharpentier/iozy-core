@@ -68,12 +68,25 @@ public class StatsService {
     public StatsSummary computeSummary() {
         List<Ownership> allOwnerships = ownershipRepository.findAll();
         List<Experience> allExperiences = experienceRepository.findAll();
-        List<Entity> allEntities = new ArrayList<>();
+        // "My works" are the works I own now. The catalogue is shared by all
+        // accounts: counting its rows showed the works of the others in my
+        // statistics, and an empty account saw a full collection. Ownerships
+        // are read for the current account only, so they draw the border.
+        Set<UUID> ownedEntityIds = allOwnerships.stream()
+                .filter(Ownership::isActive)
+                .map(Ownership::entityId)
+                .collect(Collectors.toSet());
+        List<Entity> ownedEntities = new ArrayList<>();
 
         List<StatsSummary.TypeStats> byType = new ArrayList<>();
         for (EntityType type : entityTypeRepository.findAll()) {
             List<Entity> entitiesOfType = entityRepository.findAllByType(type.id());
-            allEntities.addAll(entitiesOfType);
+            List<Entity> ownedOfType = entitiesOfType.stream()
+                    .filter(entity -> ownedEntityIds.contains(entity.id()))
+                    .toList();
+            ownedEntities.addAll(ownedOfType);
+            // The whole type, owned or not: it only sorts MY ownerships and MY
+            // experiences by type. An experience on a work I sold still counts.
             Set<UUID> entityIds = entitiesOfType.stream().map(Entity::id).collect(Collectors.toSet());
 
             long activeOwnershipCount = allOwnerships.stream()
@@ -92,7 +105,7 @@ public class StatsService {
                     .stream().boxed().findFirst().orElse(null);
 
             byType.add(new StatsSummary.TypeStats(
-                    type.code(), type.label(), entitiesOfType.size(), activeOwnershipCount,
+                    type.code(), type.label(), ownedOfType.size(), activeOwnershipCount,
                     experiencesOfType.size(), averageRating));
         }
 
@@ -105,7 +118,7 @@ public class StatsService {
                 .filter(e -> e.occurredAt().getYear() == currentYear)
                 .count();
 
-        List<StatsSummary.TagCount> topTags = computeTopTags(allEntities);
+        List<StatsSummary.TagCount> topTags = computeTopTags(ownedEntities);
 
         return new StatsSummary(totalEntities, totalActiveOwnerships, wishlistCount, experiencesThisYear, byType, topTags);
     }
@@ -294,8 +307,8 @@ public class StatsService {
         return new CollectionValue(totalKnownValue, pricedCount, activeOwnerships.size(), byType);
     }
 
-    private List<StatsSummary.TagCount> computeTopTags(List<Entity> allEntities) {
-        Map<UUID, Long> usageCounts = allEntities.stream()
+    private List<StatsSummary.TagCount> computeTopTags(List<Entity> ownedEntities) {
+        Map<UUID, Long> usageCounts = ownedEntities.stream()
                 .flatMap(e -> e.tagIds().stream())
                 .collect(Collectors.groupingBy(id -> id, Collectors.counting()));
 

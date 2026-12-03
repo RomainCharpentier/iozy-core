@@ -5,13 +5,18 @@ import com.iozycore.core.domain.follow.FollowedWorkRepository;
 
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.application.insights.OwnedWorks;
+import com.iozycore.core.application.insights.StatsService;
 import com.iozycore.core.application.auth.Invite;
 import com.iozycore.core.application.auth.Visite;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.catalog.Tag;
+import com.iozycore.core.domain.catalog.TagRepository;
+import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.experience.ExperienceRepository;
+import com.iozycore.core.domain.insights.StatsSummary;
 import com.iozycore.manga.domain.followededition.FollowedEdition;
 import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import com.iozycore.core.domain.ownership.Ownership;
@@ -43,6 +48,7 @@ import com.iozycore.manga.domain.deals.PurchaseAnalysis;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -54,10 +60,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * <b>Everyone in their own place.</b>
@@ -110,11 +118,14 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
     @Autowired private PurchaseAnalysisService purchaseAnalysis;
     @Autowired private MangaEditionRepository mangaEditions;
     @Autowired private OwnedWorks ownedWorks;
+    @Autowired private StatsService stats;
+    @Autowired private TagRepository tags;
 
     /** What this test created, to be erased: nothing will be rolled back for it. */
     private final List<UUID> oeuvresCreees = new ArrayList<>();
     private final List<UUID> createdAnalyses = new ArrayList<>();
     private final List<UUID> createdEditions = new ArrayList<>();
+    private final List<UUID> createdTags = new ArrayList<>();
 
     @AfterEach
     void nettoyerEtRefermerLaSession() {
@@ -137,6 +148,8 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
             jdbc.update("DELETE FROM manga_edition WHERE id = ?", edition);
         }
         createdEditions.clear();
+        createdTags.forEach(tags::supprimer);
+        createdTags.clear();
         SecurityContextHolder.clearContext();
     }
 
@@ -258,6 +271,119 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
         connecte(BOB);
         assertThat(classements.findByEntityId(serie.id())).isEmpty();
         assertThat(classements.findByEntityIds(Set.of(serie.id()))).isEmpty();
+    }
+
+    // ------------------------------------------------------------------
+    // The same work, wished and ranked by two accounts
+    // ------------------------------------------------------------------
+    //
+    // Not seeing the data of someone else is half of the rule. The other half:
+    // what someone else did must not BLOCK me. The catalogue is shared, so two
+    // accounts will want the same volume and rank the same work.
+
+    @Test
+    void two_accounts_can_wish_the_same_work() {
+        Entity jeu = oeuvre("Hollow Knight");
+
+        connecte(ALICE);
+        envies.save(WishlistEntry.add(jeu.id(), LocalDate.now()));
+
+        connecte(BOB);
+        envies.save(WishlistEntry.add(jeu.id(), LocalDate.now()));
+        assertThat(envies.findByEntityId(jeu.id())).isPresent();
+
+        connecte(ALICE);
+        assertThat(envies.findByEntityId(jeu.id())).isPresent();
+    }
+
+    @Test
+    void two_accounts_can_wish_the_same_volume() {
+        Entity serie = oeuvre("Berserk");
+        Variant tome = serie.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        catalogue.save(serie);
+
+        connecte(ALICE);
+        envies.save(WishlistEntry.addVariant(serie.id(), tome.id(), LocalDate.now()));
+
+        connecte(BOB);
+        envies.save(WishlistEntry.addVariant(serie.id(), tome.id(), LocalDate.now()));
+        assertThat(envies.findByVariantId(tome.id())).isPresent();
+
+        connecte(ALICE);
+        assertThat(envies.findByVariantId(tome.id())).isPresent();
+    }
+
+    @Test
+    void one_account_still_cannot_wish_the_same_thing_twice() {
+        // The rule did not go away: it now counts per account.
+        Entity serie = oeuvre("Gunnm");
+        Variant tome = serie.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        catalogue.save(serie);
+
+        connecte(BOB);
+        envies.save(WishlistEntry.add(serie.id(), LocalDate.now()));
+        envies.save(WishlistEntry.addVariant(serie.id(), tome.id(), LocalDate.now()));
+
+        assertThatThrownBy(() -> envies.save(WishlistEntry.add(serie.id(), LocalDate.now())))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> envies.save(WishlistEntry.addVariant(serie.id(), tome.id(), LocalDate.now())))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void two_accounts_rank_the_same_work_each_with_their_own_rank() {
+        Entity serie = oeuvre("Monster");
+
+        connecte(ALICE);
+        classements.save(EntityRank.assign(serie.id(), Rank.S));
+
+        connecte(BOB);
+        classements.save(EntityRank.assign(serie.id(), Rank.C));
+        assertThat(classements.findByEntityId(serie.id())).map(EntityRank::rank).contains(Rank.C);
+
+        connecte(ALICE);
+        assertThat(classements.findByEntityId(serie.id())).map(EntityRank::rank).contains(Rank.S);
+        // Ranking again replaces my rank: still one row for me, and Bob keeps his.
+        classements.save(EntityRank.assign(serie.id(), Rank.A));
+        assertThat(classements.findByEntityIds(Set.of(serie.id())))
+                .extracting(EntityRank::rank).containsExactly(Rank.A);
+
+        connecte(BOB);
+        assertThat(classements.findByEntityId(serie.id())).map(EntityRank::rank).contains(Rank.C);
+        // Bob takes his rank off: Alice keeps hers.
+        classements.deleteByEntityId(serie.id());
+        assertThat(classements.findByEntityId(serie.id())).isEmpty();
+
+        connecte(ALICE);
+        assertThat(classements.findByEntityId(serie.id())).map(EntityRank::rank).contains(Rank.A);
+    }
+
+    @Test
+    void statistics_count_what_the_account_owns_not_the_shared_catalogue() {
+        Tag tag = tags.save(new Tag(UUID.randomUUID(), "seinen " + UUID.randomUUID()));
+        createdTags.add(tag.id());
+        Entity serie = oeuvre("20th Century Boys");
+        serie.addTag(tag.id());
+        catalogue.save(serie);
+
+        connecte(ALICE);
+        ownerships.save(Ownership.acquire(serie.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
+
+        // Bob owns nothing: the catalogue is full of the works of others, and
+        // his statistics must still say zero.
+        connecte(BOB);
+        StatsSummary chezBob = stats.computeSummary();
+        assertThat(chezBob.totalEntities()).isZero();
+        assertThat(chezBob.totalActiveOwnerships()).isZero();
+        assertThat(chezBob.byType()).allMatch(type -> type.entityCount() == 0);
+        assertThat(chezBob.topTags()).isEmpty();
+
+        connecte(ALICE);
+        StatsSummary chezAlice = stats.computeSummary();
+        assertThat(chezAlice.totalEntities()).isGreaterThanOrEqualTo(1);
+        assertThat(chezAlice.byType())
+                .filteredOn(type -> type.entityTypeCode().equals(EntityTypeFixtures.MANGA.code()))
+                .allMatch(type -> type.entityCount() >= 1);
     }
 
     @Test

@@ -11,16 +11,19 @@ import java.util.List;
  * event-sourcing had already been dismissed as disproportionate).
  */
 public record StatsSummary(
+        /** Works the account owns now - never the size of the shared catalogue. */
         long totalEntities,
         long totalActiveOwnerships,
         long wishlistCount,
         long experiencesThisYear,
         List<TypeStats> byType,
+        /** The most frequent tags among the works the account owns. */
         List<TagCount> topTags
 ) {
     public record TypeStats(
             String entityTypeCode,
             String entityTypeLabel,
+            /** Works of this type the account owns now. */
             long entityCount,
             long activeOwnershipCount,
             long experienceCount,

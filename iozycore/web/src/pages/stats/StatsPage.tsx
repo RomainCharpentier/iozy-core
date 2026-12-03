@@ -62,7 +62,7 @@ export function StatsPage() {
                 copies are the poster; the other three read in big on the backdrop. */}
             <dl className="grid grid-cols-1 border-t border-ligneVerre sm:grid-cols-3">
               {[
-                [stats.totalEntities, 'Œuvres au catalogue'],
+                [stats.totalEntities, 'Œuvres dans ma collection'],
                 [stats.wishlistCount, 'Envies'],
                 [stats.experiencesThisYear, 'Expériences cette année'],
               ].map(([valeur, libelle]) => (

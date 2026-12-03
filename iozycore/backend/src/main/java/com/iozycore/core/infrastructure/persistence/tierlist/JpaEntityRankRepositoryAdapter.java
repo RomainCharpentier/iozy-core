@@ -17,14 +17,11 @@ import java.util.stream.Collectors;
 interface EntityRankJpaRepository extends JpaRepository<EntityRankJpaEntity, UUID> {
 
     /**
-     * Load by id, but THROUGH A QUERY.
+     * The rank the CURRENT account gave to this work, through a query.
      *
-     * <p>JPA {@code findById} loads by primary key without a query:
-     * Hibernate does not apply the owner isolation there
-     * (see ProprietaireCourant), and the row of ANOTHER account comes back -
-     * found while writing the isolation test, which passed on the lists and
-     * failed on loads by id. This variant is a derived
-     * query, so it is filtered like the others.
+     * <p>A derived query is filtered by owner (see ProprietaireCourant); a
+     * load by primary key is not. Every read and every write of this adapter
+     * starts here, so that a rank is always looked up as "this work, for me".
      */
     Optional<EntityRankJpaEntity> findOneByEntityId(UUID entityId);
     List<EntityRankJpaEntity> findByEntityIdIn(Set<UUID> entityIds);
@@ -39,8 +36,20 @@ class JpaEntityRankRepositoryAdapter implements EntityRankRepository {
 
     @Override
     public EntityRank save(EntityRank entityRank) {
-        EntityRankJpaEntity saved = jpaRepository.save(toJpa(entityRank));
-        return toDomain(saved);
+        // Find MY row for this work first, then change it or create it.
+        // Saving a new object with the work as its key (as before V50) merged
+        // by primary key, without the owner filter: the second account to rank
+        // a work silently changed the rank of the first one.
+        String rank = entityRank.rank().name();
+        EntityRankJpaEntity row = jpaRepository.findOneByEntityId(entityRank.entityId())
+                .map(existing -> {
+                    existing.rerank(rank, entityRank.rankedAt());
+                    return existing;
+                })
+                // The owner is left empty: Hibernate fills it on insert.
+                .orElseGet(() -> new EntityRankJpaEntity(
+                        UUID.randomUUID(), entityRank.entityId(), null, rank, entityRank.rankedAt()));
+        return toDomain(jpaRepository.save(row));
     }
 
     @Override
@@ -64,10 +73,6 @@ class JpaEntityRankRepositoryAdapter implements EntityRankRepository {
         // no trace (found by the isolation test). Nothing to delete is
         // also the normal case: the port contract is idempotent.
         jpaRepository.findOneByEntityId(entityId).ifPresent(jpaRepository::delete);
-    }
-
-    private static EntityRankJpaEntity toJpa(EntityRank rank) {
-        return new EntityRankJpaEntity(rank.entityId(), rank.ownerId(), rank.rank().name(), rank.rankedAt());
     }
 
     private static EntityRank toDomain(EntityRankJpaEntity jpa) {

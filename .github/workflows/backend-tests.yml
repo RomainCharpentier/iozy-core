@@ -2,8 +2,8 @@ name: Backend tests
 
 # The gate for BRANCHES. On `main`, the deploy workflow runs this same suite
 # again, just before it publishes the images: leaving it here too would run
-# 1099 tests twice per push - about ten minutes of runner time billed for the
-# same answer twice (private repository).
+# 1099 tests twice per push - about ten minutes of runner time for the same
+# answer twice.
 #
 # Testcontainers needs the Docker daemon, which is available natively on
 # GitHub-hosted runners - no need for the "Docker-in-Docker" mount used

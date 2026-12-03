@@ -39,7 +39,7 @@ version: "3.9"
 # the tests refuse.
 #
 # ─── Getting started ─────────────────────────────────────────────────────
-#   1. Log in once to GHCR (private repository):
+#   1. Log in once to GHCR (the images are private):
 #        docker login ghcr.io -u <your-github-login>
 #      (password = a GitHub personal token with the `read:packages` scope)
 #   2. Create .env next to this file (see .env.example):
@@ -170,7 +170,7 @@ services:
     restart: unless-stopped
     command: --label-enable --cleanup --interval 300
     environment:
-      # The repository is private: without these two values, watchtower queries GHCR
+      # The images are private: without these two values, watchtower queries GHCR
       # anonymously, gets a refusal, and goes quiet. A READ-only token
       # (`read:packages`) is enough - it publishes nothing.
       REPO_USER: ${GHCR_USER:?erreur - définir GHCR_USER dans .env}

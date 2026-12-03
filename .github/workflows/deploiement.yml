@@ -236,7 +236,7 @@ jobs:
 
   # ──────────────────────────────────────────────────────────── Cleanup
   #
-  # A PRIVATE repository only has 500 MB of package storage on the free plan,
+  # PRIVATE packages (our images) only have 500 MB of storage on the free plan,
   # and each publication adds a layer (the jar is ~60 MB). Without this
   # cleanup, the quota is reached in a handful of deployments and the following
   # pushes fail - on a quota error that does not say it comes

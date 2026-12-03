@@ -186,6 +186,11 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
     }
 
     @Override
+    public long countVariantsOfMangaEdition(UUID mangaEditionId) {
+        return variantJpaRepository.countByMangaEditionId(mangaEditionId);
+    }
+
+    @Override
     public void deleteById(UUID id) {
         entityJpaRepository.deleteById(id);
     }

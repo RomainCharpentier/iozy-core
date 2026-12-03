@@ -45,5 +45,17 @@ public interface EntityRepository {
      */
     List<Entity> search(String titleQuery, UUID entityTypeId, UUID tagId);
 
+    /**
+     * Counts the volumes, of every work, linked to this manga edition. The
+     * default reads the whole catalogue: the real adapter overrides it with one
+     * count query.
+     */
+    default long countVariantsOfMangaEdition(UUID mangaEditionId) {
+        return search(null, null, null).stream()
+                .flatMap(entity -> entity.variants().stream())
+                .filter(variant -> mangaEditionId.equals(variant.mangaEditionId()))
+                .count();
+    }
+
     void deleteById(UUID id);
 }

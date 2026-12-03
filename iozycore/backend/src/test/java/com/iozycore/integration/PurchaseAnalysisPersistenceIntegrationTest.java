@@ -176,6 +176,21 @@ class PurchaseAnalysisPersistenceIntegrationTest extends PostgresIntegrationTest
     }
 
     @Test
+    void an_edition_that_a_volume_refers_to_is_kept() {
+        MangaEdition edition = mangaEditionRepository.save(MangaEdition.create("Blue Period " + UUID.randomUUID(),
+                "Standard", EditionTier.STANDARD, "Pika", 16, new BigDecimal("7.20"), false, false, null));
+        Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), edition.seriesTitle());
+        Variant volume = entity.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        entity.linkVariantToEdition(volume.id(), edition.id());
+        entityRepository.save(entity);
+
+        var blocages = purchaseAnalysisService.deleteEdition(edition.id());
+
+        assertThat(blocages.linkedVolumes()).isEqualTo(1);
+        assertThat(mangaEditionRepository.findById(edition.id())).isPresent();
+    }
+
+    @Test
     void an_edition_that_nothing_refers_to_is_deleted() {
         MangaEdition edition = mangaEditionRepository.save(MangaEdition.create("Vinland Saga " + UUID.randomUUID(),
                 "Standard", EditionTier.STANDARD, "Kurokawa", 27, new BigDecimal("7.65"), false, false, null));

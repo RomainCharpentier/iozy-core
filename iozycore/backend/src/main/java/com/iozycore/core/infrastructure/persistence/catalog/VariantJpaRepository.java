@@ -13,4 +13,6 @@ public interface VariantJpaRepository extends JpaRepository<VariantJpaEntity, UU
      * (one per work), on the busiest path of the app - see
      * JpaEntityRepositoryAdapter.withVariants. */
     List<VariantJpaEntity> findByEntityIdIn(Collection<UUID> entityIds);
+
+    long countByMangaEditionId(UUID mangaEditionId);
 }

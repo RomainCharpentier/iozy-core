@@ -467,10 +467,7 @@ public class PurchaseAnalysisService {
      *         did take place.
      */
     public EditionDeletionBlockers deleteEdition(UUID editionId) {
-        long linkedVolumes = entityRepository.search(null, null, null).stream()
-                .flatMap(entity -> entity.variants().stream())
-                .filter(variant -> editionId.equals(variant.mangaEditionId()))
-                .count();
+        long linkedVolumes = entityRepository.countVariantsOfMangaEdition(editionId);
         // All accounts together: an edition is shared, and deleting it
         // would break the observations of another account as much as one's own.
         int linkedObservations = marketPriceObservationRepository.countByEditionIdAllOwners(editionId);

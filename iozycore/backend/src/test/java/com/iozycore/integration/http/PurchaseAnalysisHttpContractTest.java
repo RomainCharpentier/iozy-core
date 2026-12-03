@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -348,7 +349,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
     void creates_an_edition_and_finds_it_again_by_series_and_name() throws Exception {
         String serie = "Vagabond " + UUID.randomUUID();
 
-        mockMvc.perform(post(BASE + "/editions").contentType("application/json")
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"seriesTitle\":\"" + serie + "\",\"editionName\":\"VIZBIG\","
                                 + "\"editionTier\":\"INTEGRAL\",\"publisher\":\"Kodansha\","
                                 + "\"totalVolumes\":12,\"retailPriceNewPerVolume\":25.0,"
@@ -384,7 +385,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         // message matters as much as the status: the client replaces the one of any
         // 404 with a generic fallback, so that with a 404 "Série introuvable"
         // would never reach the screen.
-        mockMvc.perform(post(BASE + "/editions").contentType("application/json")
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"entityId\":\"" + ABSENT + "\",\"seriesTitle\":\"Une série\","
                                 + "\"editionName\":\"Standard\",\"editionTier\":\"STANDARD\","
                                 + "\"outOfPrint\":false,\"betterEditionAnnounced\":false}"))
@@ -400,7 +401,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         Entity serie = catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(),
                 "Monster " + UUID.randomUUID(), Map.of()).entity();
 
-        mockMvc.perform(post(BASE + "/editions").contentType("application/json")
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"entityId\":\"" + serie.id() + "\",\"seriesTitle\":\"" + serie.title() + "\","
                                 + "\"editionName\":\"Standard\",\"editionTier\":\"STANDARD\","
                                 + "\"outOfPrint\":false,\"betterEditionAnnounced\":false}"))
@@ -413,11 +414,11 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         String serie = "Naruto " + UUID.randomUUID();
         String corps = "{\"seriesTitle\":\"" + serie + "\",\"editionName\":\"Standard\","
                 + "\"editionTier\":\"STANDARD\",\"outOfPrint\":false,\"betterEditionAnnounced\":false}";
-        mockMvc.perform(post(BASE + "/editions").contentType("application/json").content(corps))
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json").content(corps))
                 .andExpect(status().isCreated());
 
         // A double click on "Enregistrer": real conflict, so a legitimate 409.
-        mockMvc.perform(post(BASE + "/editions").contentType("application/json").content(corps))
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json").content(corps))
                 .andExpect(status().isConflict());
     }
 
@@ -425,7 +426,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
     void rejects_an_edition_without_a_series_title_with_400_instead_of_crashing() throws Exception {
         // The second door of the same defect as the analysis without series: the trim()
         // of SeriesMatcher ran before any guard.
-        mockMvc.perform(post(BASE + "/editions").contentType("application/json")
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"editionName\":\"Standard\",\"editionTier\":\"STANDARD\","
                                 + "\"outOfPrint\":false,\"betterEditionAnnounced\":false}"))
                 .andExpect(status().isBadRequest())
@@ -436,7 +437,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
     void updates_an_edition_partially_leaving_untouched_what_the_body_omits() throws Exception {
         MangaEdition edition = uneEdition(14);
 
-        mockMvc.perform(patch(BASE + "/editions/{id}", edition.id()).contentType("application/json")
+        mockMvc.perform(patch(BASE + "/editions/{id}", edition.id()).with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"publisher\":\"Glénat corrigé\",\"outOfPrint\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.publisher").value("Glénat corrigé"))
@@ -448,7 +449,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
 
     @Test
     void returns_404_when_updating_an_edition_that_does_not_exist() throws Exception {
-        mockMvc.perform(patch(BASE + "/editions/{id}", ABSENT).contentType("application/json")
+        mockMvc.perform(patch(BASE + "/editions/{id}", ABSENT).with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"publisher\":\"x\"}"))
                 .andExpect(status().isNotFound());
     }
@@ -456,7 +457,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
     @Test
     void deletes_an_unused_edition_and_refuses_one_that_prices_reference() throws Exception {
         MangaEdition libre = uneEdition(5);
-        mockMvc.perform(delete(BASE + "/editions/{id}", libre.id())).andExpect(status().isNoContent());
+        mockMvc.perform(delete(BASE + "/editions/{id}", libre.id()).with(user(IDENTITE_ADMIN))).andExpect(status().isNoContent());
         assertThat(mangaEditionRepository.findById(libre.id())).isEmpty();
 
         MangaEdition referencee = uneEdition(5);
@@ -465,7 +466,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
 
         // An observation documents this edition: erasing it would take away the
         // reference data without saying so.
-        mockMvc.perform(delete(BASE + "/editions/{id}", referencee.id()))
+        mockMvc.perform(delete(BASE + "/editions/{id}", referencee.id()).with(user(IDENTITE_ADMIN)))
                 .andExpect(status().isConflict());
         assertThat(mangaEditionRepository.findById(referencee.id())).isPresent();
     }

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { mergeEntityAttributes, removeEntityAttribute } from '@/common/api/entities'
 import { createEdition, updateEdition } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { invalidateAfterReferenceEdition } from '@/common/lib/invalidations'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import type { MangaEditionDto } from '@/common/types/purchaseAnalysis'
 
@@ -279,17 +280,15 @@ export function useBrouillonInspecteur({
               ...commun,
             })
         queryClient.setQueryData(queryKeys.purchaseAnalysis.edition(entityTitle, edition.nom), enregistree)
-        // Prefix WITHOUT `volumes` (last element of the key, varying with
-        // what is owned), see queryKeys.purchaseAnalysis.completeness.
-        queryClient.invalidateQueries({ queryKey: ['purchaseAnalysis', 'completeness', entityTitle, edition.nom] })
-        // And PROGRESS: the number of volumes of an edition is what
-        // makes "X/Y" possible, and it comes from the server (insights/progress).
-        queryClient.invalidateQueries({ queryKey: queryKeys.insights.progress })
+        // Completeness, progress ("X/Y"), the edition lists and pickers: all read it.
+        invalidateAfterReferenceEdition(queryClient)
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
+      // The work lists show the author, the year and the other attributes too.
+      queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
     },
   })
 

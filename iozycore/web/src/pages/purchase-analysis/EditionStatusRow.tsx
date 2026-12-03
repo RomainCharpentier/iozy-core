@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { searchEditionsForSeries } from '@/common/api/purchaseAnalysis'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { EditionPicker, EDITION_INCONNUE } from './EditionPicker'
 
 /**
@@ -41,7 +42,7 @@ export function EditionStatusRow({
   const serie = seriesTitle.trim()
 
   const editionsQuery = useQuery({
-    queryKey: ['purchase-analysis', 'editions', 'search', serie.toLowerCase()],
+    queryKey: queryKeys.purchaseAnalysis.editionSearch(serie),
     queryFn: () => searchEditionsForSeries(serie),
     enabled: serie.length >= 3,
     staleTime: 5 * 60 * 1000,

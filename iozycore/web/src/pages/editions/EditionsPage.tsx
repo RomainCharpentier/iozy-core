@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, Trash2 } from 'lucide-react'
 import { deleteEdition, listAllEditions } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { invalidateAfterReferenceEdition } from '@/common/lib/invalidations'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EditionObservations } from './EditionObservations'
 import type { MangaEditionDto } from '@/common/types/purchaseAnalysis'
@@ -40,7 +41,7 @@ export function EditionsPage() {
   const deleteMutation = useMutation({
     mutationFn: deleteEdition,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.purchaseAnalysis.allEditions })
+      invalidateAfterReferenceEdition(queryClient)
       setConfirmingId(null)
     },
   })

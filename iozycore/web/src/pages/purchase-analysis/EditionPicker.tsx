@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { searchEditionsForSeries } from '@/common/api/purchaseAnalysis'
 
 /**
@@ -43,7 +44,7 @@ export function EditionPicker({
   const serie = seriesTitle.trim()
 
   const editionsQuery = useQuery({
-    queryKey: ['purchase-analysis', 'editions', 'search', serie.toLowerCase()],
+    queryKey: queryKeys.purchaseAnalysis.editionSearch(serie),
     queryFn: () => searchEditionsForSeries(serie),
     // Nothing to search while the series is not named, and no need to
     // ask the server for two letters.

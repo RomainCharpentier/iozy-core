@@ -4,6 +4,7 @@ import { CircleCheck, CircleAlert, Loader2, Sparkles } from 'lucide-react'
 import { ApiError } from '@/common/api/client'
 import { createEdition, findEdition, suggestEditionReferenceData } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { invalidateAfterReferenceEdition } from '@/common/lib/invalidations'
 import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EDITION_TIERS, EDITION_TIER_LABELS, type EditionTier, type MangaEditionDto } from '@/common/types/purchaseAnalysis'
@@ -99,6 +100,7 @@ export function EditionReferenceLookup({
       }),
     onSuccess: (created) => {
       queryClient.setQueryData(queryKeys.purchaseAnalysis.edition(trimmedSeries, trimmedEdition), created)
+      invalidateAfterReferenceEdition(queryClient)
       onResolved(created)
       setExpanded(false)
     },

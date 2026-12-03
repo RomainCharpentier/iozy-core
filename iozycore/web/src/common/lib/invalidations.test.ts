@@ -15,8 +15,11 @@ import { describe, expect, it, vi } from 'vitest'
 import type { QueryClient } from '@tanstack/react-query'
 import {
   invalidateAfterCollectorStatus,
+  invalidateAfterFollowedEdition,
   invalidateAfterMarketObservation,
   invalidateAfterPurchaseAnalysis,
+  invalidateAfterReferenceEdition,
+  invalidateAfterWorkLooks,
   invaliderApresEnvie,
   invaliderApresPossession,
   invaliderApresSuivi,
@@ -142,5 +145,42 @@ describe('after a collector status', () => {
     invalidateAfterCollectorStatus(client)
 
     expect(prefixes()).toEqual(['works', 'purchases/toBuy'])
+  })
+})
+
+describe('after a followed edition', () => {
+  it('invalidates what the edition decides: missing volumes, what to buy, releases', () => {
+    const { client, prefixes } = clientEspion()
+
+    invalidateAfterFollowedEdition(client, 'e1')
+
+    expect(prefixes()).toEqual(
+      expect.arrayContaining(['followedEdition/e1', 'works', 'purchases/toBuy', 'insights/releases', 'insights/progress']),
+    )
+  })
+})
+
+describe('after a reference edition', () => {
+  it('invalidates every edition list and picker, the lookups and the X/Y', () => {
+    const { client, prefixes } = clientEspion()
+
+    invalidateAfterReferenceEdition(client)
+
+    // The prefix covers both the full list and the per-series search of the picker.
+    expect(queryKeys.purchaseAnalysis.allEditions.slice(0, 2).join('/')).toBe('purchaseAnalysis/editions')
+    expect(queryKeys.purchaseAnalysis.editionSearch('Naruto').slice(0, 2).join('/')).toBe('purchaseAnalysis/editions')
+    expect(prefixes()).toEqual(
+      expect.arrayContaining(['purchaseAnalysis/editions', 'purchaseAnalysis/edition', 'insights/progress', 'works']),
+    )
+  })
+})
+
+describe('after a new title or cover', () => {
+  it('invalidates the work lists, not only the work page', () => {
+    const { client, prefixes } = clientEspion()
+
+    invalidateAfterWorkLooks(client, 'e1')
+
+    expect(prefixes()).toEqual(['entities/e1', 'works'])
   })
 })

@@ -106,3 +106,37 @@ export function invalidateAfterCollectorStatus(queryClient: QueryClient) {
   // A paused or dropped work no longer counts in what to buy.
   queryClient.invalidateQueries({ queryKey: queryKeys.purchases.toBuy })
 }
+
+/**
+ * A reference edition was created, changed or deleted. It is shared by all accounts
+ * and feeds the edition lists and pickers, the lookups of the purchase analysis, the
+ * "X/Y" of a series and its missing volumes.
+ */
+export function invalidateAfterReferenceEdition(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: ['purchaseAnalysis', 'editions'] })
+  queryClient.invalidateQueries({ queryKey: ['purchaseAnalysis', 'edition'] })
+  invalidateCostToComplete(queryClient)
+  queryClient.invalidateQueries({ queryKey: queryKeys.insights.progress })
+  queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
+}
+
+/**
+ * The followed edition of a series changed. It decides which volumes are missing,
+ * what to buy and which releases show, on this page and everywhere else.
+ */
+export function invalidateAfterFollowedEdition(queryClient: QueryClient, entityId: string) {
+  queryClient.invalidateQueries({ queryKey: queryKeys.followedEdition(entityId) })
+  queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.purchases.toBuy })
+  queryClient.invalidateQueries({ queryKey: ['insights', 'releases'] })
+  queryClient.invalidateQueries({ queryKey: queryKeys.insights.progress })
+}
+
+/**
+ * The title or the cover of a work changed. The work lists (home, collection) carry
+ * both, not only the work page.
+ */
+export function invalidateAfterWorkLooks(queryClient: QueryClient, entityId: string) {
+  queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
+  queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
+}

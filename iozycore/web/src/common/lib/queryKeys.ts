@@ -91,6 +91,10 @@ export const queryKeys = {
     edition: (seriesTitle: string, editionName: string) =>
       ['purchaseAnalysis', 'edition', seriesTitle, editionName] as const,
     allEditions: ['purchaseAnalysis', 'editions', 'all'] as const,
+    /** The known editions of one series (edition picker). Same 'editions' prefix as
+     *  `allEditions`, so one invalidation refreshes both. */
+    editionSearch: (seriesTitle: string) =>
+      ['purchaseAnalysis', 'editions', 'search', seriesTitle.trim().toLowerCase()] as const,
     completeness: (seriesTitle: string, editionName: string, volumes: number[]) =>
       ['purchaseAnalysis', 'completeness', seriesTitle, editionName, volumes] as const,
     nearCompleteSuggestions: ['purchaseAnalysis', 'nearCompleteSuggestions'] as const,

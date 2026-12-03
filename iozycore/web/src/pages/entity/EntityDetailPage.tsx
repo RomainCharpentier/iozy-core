@@ -50,7 +50,12 @@ import { Carte } from '@/common/components/Carte'
 import { retourDepuis } from '@/common/lib/retour'
 import { useToast } from '@/common/lib/toast'
 import { ArrowLeft, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
-import { invaliderApresPossession } from '@/common/lib/invalidations'
+import {
+  invalidateAfterCollectorStatus,
+  invalidateAfterFollowedEdition,
+  invalidateAfterWorkLooks,
+  invaliderApresPossession,
+} from '@/common/lib/invalidations'
 import { SqueletteFiche } from '@/common/components/Squelette'
 import { consolesDeLOeuvre } from '@/common/lib/consoles'
 import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
@@ -347,7 +352,7 @@ export function EntityDetailPage() {
 
   const statutMutation = useMutation({
     mutationFn: (statut: CollectorStatus) => setCollectorStatus(entityId, statut),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.works.all }),
+    onSuccess: () => invalidateAfterCollectorStatus(queryClient),
   })
 
   /** The total of the edition the work is counted in, typed or cleared by hand (lot 207's route). */
@@ -366,7 +371,7 @@ export function EntityDetailPage() {
   const renameMutation = useMutation({
     mutationFn: (title: string) => renameEntity(entityId, title),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
+      invalidateAfterWorkLooks(queryClient, entityId)
       setEditingTitle(false)
     },
   })
@@ -466,17 +471,17 @@ export function EntityDetailPage() {
   const coverMutation = useMutation({
     mutationFn: (url: string) => mergeEntityAttributes(entityId, { [COVER_IMAGE_ATTRIBUTE_KEY]: url }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
+      invalidateAfterWorkLooks(queryClient, entityId)
       setEditingCover(false)
     },
   })
   const suivreMutation = useMutation({
     mutationFn: (nom: string) => followEdition(entityId, nom),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.followedEdition(entityId) }),
+    onSuccess: () => invalidateAfterFollowedEdition(queryClient, entityId),
   })
   const nePlusSuivreMutation = useMutation({
     mutationFn: () => unfollowEdition(entityId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.followedEdition(entityId) }),
+    onSuccess: () => invalidateAfterFollowedEdition(queryClient, entityId),
   })
 
   // Everything below lives BEFORE the early returns: a Hook cannot

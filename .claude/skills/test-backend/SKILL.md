@@ -20,6 +20,8 @@ cd iozycore/backend && MSYS_NO_PATHCONV=1 docker run --rm \
   mvn -o -q -B surefire:test -Dtest='ClasseATest,ClasseBTest'
 ```
 
+Sur Mac ou Linux, enlève `MSYS_NO_PATHCONV=1` et écris `$(pwd)` au lieu de `$(pwd -W)` (`-W` n'existe que sous Git Bash).
+
 **Variantes** :
 - Logique unitaire seule : `-Dtest='!*IntegrationTest,!*HttpContractTest'`.
 - Suite complète (avant commit, ~95 s) : remplace la dernière ligne par `mvn -B -o test`.

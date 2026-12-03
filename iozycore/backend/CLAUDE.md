@@ -39,6 +39,8 @@ MSYS_NO_PATHCONV=1 docker run --rm \
   mvn -o -q -B surefire:test -Dtest='ClasseATest,ClasseBTest'
 ```
 
+Sur Mac ou Linux, enlève `MSYS_NO_PATHCONV=1` et écris `$(pwd)` au lieu de `$(pwd -W)` (`-W` n'existe que sous Git Bash).
+
 - **Itère sur un sous-ensemble**, pas sur la suite complète. `surefire:test` seul (sans cycle de compilation) tient un plancher d'environ 4 s contre 52 s. Séparateur : la virgule (`+` ne marche pas). Après avoir modifié des sources, lance d'abord `mvn -o test-compile` (~15 s). Toujours `-o` (le volume `maven_repo_cache` a déjà tout).
 - Seule la logique unitaire a bougé : `-Dtest='!*IntegrationTest,!*HttpContractTest'` (la moitié rapide).
 - **Suite complète seulement avant un commit** : même commande avec `mvn -B -o test` (~95 s). Les tests d'intégration partagent un seul conteneur via `PostgresIntegrationTest`. Garde cette base commune : un `PostgreSQLContainer` par classe casse le cache de contextes Spring (341 s contre 80 s).

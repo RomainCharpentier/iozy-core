@@ -226,16 +226,19 @@ class WorkReadModelTest {
         Variant one = serie.addVariant("Tome 1", Map.of("volumeNumber", 1));
         entities.save(serie);
         Entity game = entities.save(Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Jeu ancien"));
+        // Creation times use NOW, the instant of the test clock. acquire() would use the
+        // real time, and the test would fail as soon as the real month is not November 2026.
         // Two copies of the same volume are two objects.
-        ownerships.save(Ownership.acquire(serie.id(), one.id(), OwnershipCondition.NEW, TODAY, null));
-        ownerships.save(Ownership.acquire(serie.id(), one.id(), OwnershipCondition.USED, TODAY, null));
+        ownerships.save(Ownership.reconstitute(UUID.randomUUID(), serie.id(), one.id(), null, OwnershipCondition.NEW,
+                OwnershipStatus.OWNED, TODAY, null, null, NOW));
+        ownerships.save(Ownership.reconstitute(UUID.randomUUID(), serie.id(), one.id(), null, OwnershipCondition.USED,
+                OwnershipStatus.OWNED, TODAY, null, null, NOW));
         // Added long ago, bought long ago: an object, not an addition of this month.
         ownerships.save(Ownership.reconstitute(UUID.randomUUID(), game.id(), null, null, OwnershipCondition.NEW,
                 OwnershipStatus.OWNED, LocalDate.of(2020, 1, 1), null, null, Instant.parse("2020-01-01T00:00:00Z")));
-        // Sold: not an object any more.
-        Ownership sold = Ownership.acquire(game.id(), null, OwnershipCondition.NEW, TODAY, null);
-        sold.markSold();
-        ownerships.save(sold);
+        // Sold, even if added this month: not an object any more, not an addition either.
+        ownerships.save(Ownership.reconstitute(UUID.randomUUID(), game.id(), null, null, OwnershipCondition.NEW,
+                OwnershipStatus.SOLD, TODAY, null, null, NOW));
         wishes.save(WishlistEntry.add(entities.save(Entity.create(FIGURINES.id(), "Voulu")).id(), TODAY));
 
         CollectionSummary summary = readModel().summary();

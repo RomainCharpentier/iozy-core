@@ -159,7 +159,12 @@ server:
   # request reaches the application in clear text: without reading the
   # `X-Forwarded-*` headers, it thinks it is on HTTP and refuses to set a
   # `Secure` session cookie. Nobody would stay logged in, with no error anywhere.
-  forward-headers-strategy: framework
+  # `native` (Tomcat's RemoteIpValve), not `framework`: the client address is
+  # read from the RIGHT of `X-Forwarded-For`, past the proxies of the private
+  # network (nginx, a NAS reverse proxy). `framework` took the LEFT end, which
+  # the client writes itself: changing it at each try walked around the
+  # sign-in brake (see PorteSurUnVraiServeurTest).
+  forward-headers-strategy: native
   servlet:
     session:
       cookie:

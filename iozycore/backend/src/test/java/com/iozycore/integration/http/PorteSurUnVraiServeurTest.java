@@ -1,14 +1,21 @@
 package com.iozycore.integration.http;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -58,6 +65,9 @@ class PorteSurUnVraiServeurTest {
     @Autowired
     private TestRestTemplate http;
 
+    @LocalServerPort
+    private int port;
+
     @Test
     void un_lien_de_partage_inconnu_rend_404_a_un_visiteur_anonyme_et_non_401() {
         ResponseEntity<String> reponse = http.getForEntity("/api/public/share/jeton-qui-n-existe-pas", String.class);
@@ -78,5 +88,41 @@ class PorteSurUnVraiServeurTest {
     void l_etat_de_l_instance_reste_lisible_sans_compte() {
         assertThat(http.getForEntity("/api/auth/etat", String.class).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
+    }
+
+    /**
+     * The sign-in brake counts failures per client address. nginx APPENDS the
+     * real address to {@code X-Forwarded-For} and keeps what the client wrote
+     * before it. The address must come from the right end of that list, past
+     * the trusted proxies: read from the left, a script changes it at each try
+     * and never meets the brake. Only a real server runs Tomcat's reading of
+     * this header, which MockMvc skips.
+     */
+    @Test
+    void the_sign_in_brake_ignores_an_address_written_by_the_client() throws Exception {
+        ResponseEntity<String> etat = http.getForEntity("/api/auth/etat", String.class);
+        String xsrf = etat.getHeaders().get(HttpHeaders.SET_COOKIE).stream()
+                .filter(cookie -> cookie.startsWith("XSRF-TOKEN="))
+                .map(cookie -> cookie.substring("XSRF-TOKEN=".length(), cookie.indexOf(';')))
+                .findFirst().orElseThrow();
+
+        // java.net.http and not TestRestTemplate: the JDK client behind the latter
+        // throws on a 401 answer to a POST instead of returning it.
+        HttpClient client = HttpClient.newHttpClient();
+        int last = 0;
+        for (int attempt = 0; attempt < 6; attempt++) {
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/auth/login"))
+                    .header("Content-Type", "application/json")
+                    .header("Cookie", "XSRF-TOKEN=" + xsrf)
+                    .header("X-XSRF-TOKEN", xsrf)
+                    // What nginx sends: a forged address from the client, then the real one.
+                    .header("X-Forwarded-For", "198.51.100." + attempt + ", 203.0.113.77")
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                            "{\"email\":\"personne@exemple.test\",\"motDePasse\":\"pas-le-bon\"}"))
+                    .build();
+            last = client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+        }
+
+        assertThat(last).isEqualTo(HttpStatus.TOO_MANY_REQUESTS.value());
     }
 }

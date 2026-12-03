@@ -220,6 +220,14 @@ les fonctionnalités correspondantes s'absentent proprement (voir
 `PORT` est posé par Railway : l'application l'écoute déjà (`server.port` dans
 `application.yml`).
 
+L'API ne croit les en-têtes `X-Forwarded-*` (adresse du client, HTTPS) que
+s'ils viennent d'un proxy du réseau privé (10.x, 172.16-31.x, 192.168.x,
+100.64.x…) : c'est ce qui empêche un client d'écrire sa propre adresse pour
+contourner le frein de connexion. Si, derrière Railway, la session ne tient pas
+(connexion acceptée puis aussitôt perdue), le proxy de Railway n'est pas dans
+ces plages : pose `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` avec une expression
+régulière qui couvre ses adresses (vues dans les journaux de l'API).
+
 > **Ne pas passer à plusieurs répliques.** Les sessions vivent en mémoire (choix
 > assumé, voir `SecurityConfig`) : deux instances renverraient les gens à
 > l'écran de connexion une requête sur deux, sans erreur nulle part.

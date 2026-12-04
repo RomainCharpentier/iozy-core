@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Tags, ChevronRight, BookMarked, Users, Hash, Lock } from 'lucide-react'
 import { EtatVide } from '@/common/components/EtatVide'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { useAuth } from '@/common/hooks/useAuth'
+import { BackupCard } from './BackupCard'
 
 interface AdminLink {
   to: string
@@ -25,8 +27,8 @@ interface AdminLink {
  * commits all the accounts (see TagController). Reading them, on the other hand, is
  * open - it is what makes the filter of Ma collection usable.
  *
- * <p><b>Cette instance</b>: the machine, not the data. A single entry -
- * the accounts - and it only appears for an administrator.
+ * <p><b>Cette instance</b>: the machine, not the data - the state of the nightly
+ * backup (lot 249), then the accounts. It only appears for an administrator.
  *
  * <h2>What left this screen</h2>
  * The <b>export</b>: it lived here, next to the collection categories, as
@@ -96,7 +98,9 @@ export function AdministrationPage() {
       {compte?.admin === true ? (
         <>
           <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS]} />
-          <Groupe titre="Cette instance" liens={CETTE_INSTANCE} />
+          <Groupe titre="Cette instance" liens={CETTE_INSTANCE}>
+            <BackupCard />
+          </Groupe>
         </>
       ) : (
         <EtatVide
@@ -109,7 +113,7 @@ export function AdministrationPage() {
   )
 }
 
-function Groupe({ titre, liens }: { titre: string; liens: AdminLink[] }) {
+function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[]; children?: ReactNode }) {
   // `aria-labelledby` and not a simple visual title: without an accessible name, a
   // <section> is not a landmark - a screen reader goes through it without being able to
   // jump from one group to another, and the two scales become a single flat
@@ -120,6 +124,7 @@ function Groupe({ titre, liens }: { titre: string; liens: AdminLink[] }) {
       <h2 id={id} className="font-display text-lg font-semibold text-textPrimary">
         {titre}
       </h2>
+      {children}
       <ul className="flex flex-col gap-2">
         {liens.map(({ to, label, description, icon: Icon }) => (
           <li key={to}>

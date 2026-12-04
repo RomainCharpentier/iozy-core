@@ -31,7 +31,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 **Statuts** : `proposée`, `acceptée`, `en cours`, `livrée`, `reportée`, `refusée`, et depuis la révision `remplacée` (suivi de l'identifiant qui prend la suite). Au 2026-12-04, tout est `proposée`, sauf :
 
 - F-01, `livrée` le 2026-12-03 (pas encore vérifiée sur l'installation réelle) ;
-- F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246) ; il reste la sauvegarde avant migration, la restauration sur l'installation réelle et la date à l'écran ;
+- F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246), sa date est à l'écran (lot 249) ; il reste la sauvegarde avant migration et la restauration sur l'installation réelle ;
 - F-10, `livrée` le 2026-12-04 : `main` se construit de nouveau (lot 247), et la fin de lot contrôle le commit lui-même avant de le pousser (lot 248) ;
 - les quinze propositions du bas de page.
 
@@ -156,7 +156,7 @@ Effort court, effet immédiat. À faire en premier, quel que soit le reste.
 | Id | Proposition | Pourquoi maintenant |
 |---|---|---|
 | F-10 | Un `main` qui se construit | Rien ne se livre sans cela |
-| F-02 (fin) | Sauvegarde avant migration, restauration sur l'installation réelle | Trois points pour clore |
+| F-02 (fin) | Sauvegarde avant migration, restauration sur l'installation réelle | Deux points pour clore |
 | A-22 (premier écran) | Sorties : un appui n'écrit plus | Seul écran qui écrit par accident (l'ancien A-03) |
 | A-28 | Des chiffres qui disent ce qu'ils couvrent | Un chiffre faux est affiché en grand |
 | A-05 | Un seul vocabulaire | Chaque écran neuf aggrave le mélange |

@@ -39,7 +39,7 @@ Les phases 1 à 3 se suivent : chacune s'appuie sur la précédente. Les phases 
 | Ordre | Id | Proposition | Pourquoi ici |
 |---|---|---|---|
 | 1 | F-10 | Un `main` qui se construit | Rien ne se livre tant que le dépôt ne se construit pas. Livrée le 2026-12-04 : F-10.1 au lot 247, F-10.2 au lot 248 |
-| 2 | F-02 (fin) | La sauvegarde avant chaque migration, la restauration sur l'installation réelle, la date de la dernière sauvegarde à l'écran | La sauvegarde de nuit est livrée (lot 246) ; il reste ces trois points pour la clore |
+| 2 | F-02 (fin) | La sauvegarde avant chaque migration, la restauration sur l'installation réelle | La sauvegarde de nuit est livrée (lot 246), sa date est à l'écran (lot 249) ; il reste ces deux points pour la clore |
 | 3 | A-28 | Des chiffres qui disent ce qu'ils couvrent | « Valeur 29,80 € » s'affiche en grand alors que le prix est connu pour 2 objets sur 96 |
 | 4 | A-15 | Brancher ou retirer ce qui est muet | Règle du dépôt : « livré mais inatteignable » |
 | 5 | A-05 | Un seul vocabulaire | Les mots de la cible (objet, série, catégorie) se posent avant de redessiner les écrans |

@@ -117,6 +117,12 @@ iozycore:
       games-per-run: ${VIDEO_GAME_FRANCHISES_BACKFILL_GAMES_PER_RUN:10}
       pause-ms: 1000
       refresh-after-days: 30
+  backup:
+    # The folder where the `backup` service of the NAS stack writes its dumps and
+    # LAST_SUCCESS (lot 246), mounted read-only into the API: Administration says
+    # from it when the last good backup was made (lot 249). Empty - the dev and
+    # e2e stacks - means that no backup is set up here, and the screen says so.
+    dir: ${IOZYCORE_BACKUP_DIR:}
 
 spring:
   application:

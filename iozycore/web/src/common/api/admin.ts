@@ -45,3 +45,26 @@ export function listerComptes(): Promise<CompteAdministre[]> {
 export function supprimerCompte(id: string): Promise<void> {
   return del<void>(`/admin/comptes/${id}`)
 }
+
+/**
+ * The nightly backup (lot 249), as the server reads it in the backup folder:
+ * dates, a size, a count - never the content of a backup.
+ */
+export interface BackupStatus {
+  /** False when no backup folder is set on this installation. */
+  configured: boolean
+  /** False when the folder is set but cannot be read. */
+  readable: boolean
+  /** ISO 8601: when the last good backup was made; null when none has succeeded yet. */
+  lastSuccess: string | null
+  /** What the newest backup weighs, in bytes; null without any. */
+  lastSizeBytes: number | null
+  /** How many backups the folder keeps. */
+  kept: number
+  /** ISO 8601: when the oldest kept backup was written; null without any. */
+  oldest: string | null
+}
+
+export function readBackupStatus(): Promise<BackupStatus> {
+  return get<BackupStatus>('/admin/backup')
+}

@@ -116,8 +116,12 @@ services:
       VIDEO_GAME_FRANCHISES_BACKFILL_ENABLED: ${VIDEO_GAME_FRANCHISES_BACKFILL_ENABLED:-${RELEASES_REFRESH_ENABLED:-true}}
       VIDEO_GAME_FRANCHISES_BACKFILL_GAMES_PER_RUN: ${VIDEO_GAME_FRANCHISES_BACKFILL_GAMES_PER_RUN:-10}
       COVERS_CACHE_MAX_MB: ${COVERS_CACHE_MAX_MB:-500}
+      # The folder of the `backup` service below, read-only: Administration
+      # says from it when the last good backup was made (lot 249).
+      IOZYCORE_BACKUP_DIR: /backups
     volumes:
       - media_data:/app/media
+      - ${BACKUP_DIR:-./backups}:/backups:ro
     networks:
       - internal
     labels:

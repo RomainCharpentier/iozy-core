@@ -2415,3 +2415,18 @@ vus, alors que la copie de travail passe. Sur `e424648c`, les six étapes passen
 
 Le backend n'a pas d'équivalent local (il demande Docker) : sa garde reste la CI du commit poussé. **F-10 est close** :
 `main` se construit (CI verte depuis `e424648c`), et la fin de lot contrôle le commit lui-même avant de le pousser.
+
+### Lot 249 — La date de la dernière sauvegarde dans l'app (F-02)
+
+**Administration ▸ Cette instance** montre la dernière sauvegarde valide, ce qu'elle pèse et combien sont gardées
+(« Cette nuit, 4 h · 48 Mo »). L'API (`GET /api/admin/backup`, administrateurs seulement) lit en lecture seule le
+dossier du service de sauvegarde (`IOZYCORE_BACKUP_DIR`, monté par `docker-compose.nas.yml`) ; l'heure vient de
+`LAST_SUCCESS`, jamais d'un fichier seul. Aucun dossier réglé, un dossier illisible, aucune réussite : l'écran le dit
+et demande un regard. Une nuit manquée suffit (26 h), plus tôt que les 48 h de la fiche : la sauvegarde rattrape seule
+un NAS éteint à 4 h, une nuit sans sauvegarde est donc une panne. La carte renvoie alors au guide d'exploitation, § 4.
+
+Vérifié : les tests du lecteur (6) et du contrat (403 pour un compte ordinaire), 12 tests de la phrase (deux mutations
+attrapées). Sur une pile jetable avec le service de sauvegarde : « Aujourd’hui, 12 h 57 · 1 Ko », puis, le dossier
+vieilli de quatre jours, « Rien depuis 4 nuits » en alerte, en bureau et mobile, sombre et clair.
+
+**Reste pour clore F-02** : la sauvegarde avant chaque migration, et une restauration sur l'installation réelle.

@@ -339,9 +339,9 @@ Les quatorze propositions ajoutées par la révision, chacune avec sa fiche comp
 
 - **Besoin** : savoir si l'installation va bien ; gérer les comptes ; soigner le catalogue.
 - **Problème actuel (vu)** : cinq pages (administration, comptes, tags, catégories, éditions), trois façons de les titrer.
-- **Ce qui existe (lu)** : ces cinq pages, réservées aux administrateurs. La sauvegarde de nuit (F-02, en cours).
+- **Ce qui existe (lu)** : ces cinq pages, réservées aux administrateurs. La sauvegarde de nuit (F-02, en cours), dont la date s'affiche dans « Cette instance » (lot 249).
 - **Solution** : une page, trois vues. **Santé** : la sauvegarde (la dernière, le nombre gardé, le dernier essai de restauration), les sources, l'IA, la base, la version. **Comptes** : qui, depuis quand, les invitations. **Catalogue** : les catégories, les doublons à fusionner, les éditions, les tags.
-- **Fonctionnement** : ce qui demande une action remonte en tête. Une sauvegarde de plus de 48 heures passe en attention.
+- **Fonctionnement** : ce qui demande une action remonte en tête. Une nuit sans sauvegarde passe en attention (26 h, lot 249).
 - **Maquettes** : `haute-fidelite/administration.html` (sante, attention, erreur, restauration, comptes, invitation, retirer-compte, catalogue, fusion).
 - **Avant / après** : avant, cinq pages et aucune vue d'ensemble. Après, une page qui dit d'abord si tout va bien.
 - **Parcours** : « Tenir l'installation ».

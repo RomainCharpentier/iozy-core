@@ -15,6 +15,7 @@
  * broke. And the opposite error - the link missing for an administrator - makes
  * the screen unfindable except by typing the URL.
  */
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,11 +25,30 @@ import { AdministrationPage } from './AdministrationPage'
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
 
+const apiAdmin = vi.hoisted(() => ({ readBackupStatus: vi.fn() }))
+vi.mock('@/common/api/admin', () => apiAdmin)
+
 function enrobage({ children }: { children: ReactNode }) {
-  return <MemoryRouter>{children}</MemoryRouter>
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>{children}</MemoryRouter>
+    </QueryClientProvider>
+  )
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  // Like the dev and test stacks: no backup folder is set.
+  apiAdmin.readBackupStatus.mockResolvedValue({
+    configured: false,
+    readable: false,
+    lastSuccess: null,
+    lastSizeBytes: null,
+    kept: 0,
+    oldest: null,
+  })
+})
 
 function ecranPour(admin: boolean | null) {
   auth.useAuth.mockReturnValue({
@@ -73,10 +93,12 @@ describe('"Ma collection"', () => {
 })
 
 describe('"Cette instance"', () => {
-  it('exists for an administrator, and only carries the accounts', () => {
+  it('exists for an administrator: the backup, then the accounts', async () => {
     ecranPour(true)
 
     const instance = section('Cette instance')
+    // No backup folder here: the card says so, it never makes up a date.
+    expect(await within(instance).findByText('Aucune sauvegarde réglée ici')).toBeInTheDocument()
     expect(within(instance).getByRole('link', { name: /Comptes/ })).toHaveAttribute(
       'href',
       '/administration/comptes',
@@ -95,6 +117,8 @@ describe('"Cette instance"', () => {
     expect(screen.queryByRole('region', { name: 'Ma collection' })).not.toBeInTheDocument()
     expect(screen.queryAllByRole('link')).toHaveLength(0)
     expect(screen.getByText('Réservé à l’administrateur')).toBeInTheDocument()
+    // Nor does it knock on the backup state, which the server would refuse.
+    expect(apiAdmin.readBackupStatus).not.toHaveBeenCalled()
   })
 
   it('does not exist as long as we do not know yet who is here', () => {

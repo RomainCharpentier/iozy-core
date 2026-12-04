@@ -128,6 +128,8 @@ export const queryKeys = {
   /** The administration of the instance - never anyone's data. */
   admin: {
     comptes: ['admin', 'comptes'] as const,
+    /** The nightly backup (lot 249): read when Administration opens. */
+    backup: ['admin', 'backup'] as const,
   },
   tierLists: {
     general: (entityTypeId: string) => ['tierLists', 'general', entityTypeId] as const,

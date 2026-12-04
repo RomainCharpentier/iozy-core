@@ -59,7 +59,7 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Risques** : place sur le disque. Un fichier de sauvegarde contient les mots de passe hachés : à ranger hors du dossier servi.
 - **Priorité** : **P0**.
 - **Confiance** : forte.
-- **Suivi (2026-12-04)** : la sauvegarde de nuit et le script de restauration sont livrés (lot 246), essayés sur une pile jetable. Restent, pour clore : la sauvegarde avant chaque migration, une restauration sur l'installation réelle, la date de la dernière sauvegarde à l'écran (vue Santé d'A-27).
+- **Suivi (2026-12-04)** : la sauvegarde de nuit et le script de restauration sont livrés (lot 246), essayés sur une pile jetable. La date de la dernière sauvegarde est à l'écran (lot 249, dans Administration ▸ Cette instance en attendant la vue Santé d'A-27), en attention dès qu'une nuit manque. Restent, pour clore : la sauvegarde avant chaque migration, une restauration sur l'installation réelle.
 
 ## F-03 - Protéger le catalogue commun
 

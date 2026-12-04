@@ -207,7 +207,7 @@ Gardés tels quels, avec leurs numéros. L'ordre des épopées est celui de la f
 
 ### Fonction : sauvegarde et restauration (F-02)
 
-*Suivi (2026-12-04) : 1.1 est livré (lot 246). 1.3 est fait sur une pile jetable ; il reste l'installation réelle. 1.2 et 1.4 restent. Phase 0.*
+*Suivi (2026-12-04) : 1.1 est livré (lot 246), 1.4 aussi (lot 249), avec l'avertissement dès la première nuit manquée plutôt qu'à 48 h. 1.3 est fait sur une pile jetable ; il reste l'installation réelle. 1.2 reste. Phase 0.*
 
 | N° | Récit | Fait quand |
 |---|---|---|

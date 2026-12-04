@@ -12,7 +12,7 @@ Chaque phase livre quelque chose d'utile toute seule : on peut s'arrêter après
 |---|---|---|
 | Deux lots de fond pour un lot de surface ; dix à treize lots de fond avant le premier gain visible | **Dans chaque phase, un lot sur deux se voit.** Chaque fondation voyage avec le gain qui en a besoin | C'est la règle du propriétaire, notée avant l'audit : « la moitié des lots doivent se voir » |
 | Tout tournait autour d'A-01 (la vie d'un exemplaire) : sept propositions en dépendaient | Tout tourne autour d'**A-19** (le prochain) et d'**A-22** (choisir, puis agir) | A-01 demande de décrire chaque objet à la main ; la règle du produit est « zéro saisie » |
-| Une phase « Trancher » avant d'écrire une ligne | Les questions sont dans [14](14-questions-ouvertes.md) ; chacune est rattachée à la phase qu'elle bloque | Aucune ne bloque les phases 0 et 1, sauf l'accord pour F-10 |
+| Une phase « Trancher » avant d'écrire une ligne | Les questions sont dans [14](14-questions-ouvertes.md) ; chacune est rattachée à la phase qu'elle bloque | Aucune ne bloque les phases 0 et 1 ; l'accord pour F-10 est donné (2026-12-04) |
 | Une phase « Unifier » qui attendait des planches | Les planches existent : chaque phase renvoie à ses maquettes | — |
 | Rien sur l'état du dépôt | Une phase 0 : `main` ne se construit plus | Vu en lançant l'app pour la révision |
 
@@ -38,7 +38,7 @@ Les phases 1 à 3 se suivent : chacune s'appuie sur la précédente. Les phases 
 
 | Ordre | Id | Proposition | Pourquoi ici |
 |---|---|---|---|
-| 1 | F-10 | Un `main` qui se construit | Rien ne se livre tant que le dépôt ne se construit pas. **Touche le code de l'app : attend ton accord** |
+| 1 | F-10 | Un `main` qui se construit | Rien ne se livre tant que le dépôt ne se construit pas. Accord donné le 2026-12-04 : F-10.1 faite au lot 247, F-10.2 reste |
 | 2 | F-02 (fin) | La sauvegarde avant chaque migration, la restauration sur l'installation réelle, la date de la dernière sauvegarde à l'écran | La sauvegarde de nuit est livrée (lot 246) ; il reste ces trois points pour la clore |
 | 3 | A-28 | Des chiffres qui disent ce qu'ils couvrent | « Valeur 29,80 € » s'affiche en grand alors que le prix est connu pour 2 objets sur 96 |
 | 4 | A-15 | Brancher ou retirer ce qui est muet | Règle du dépôt : « livré mais inatteignable » |

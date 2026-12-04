@@ -81,7 +81,7 @@ Chaque constat porte l'un de ces trois niveaux :
 ## Ce que ce dossier n'a pas pu vérifier
 
 - **Les écrans d'un compte connecté ont été vus pour la révision**, sur une pile locale jetable, avec une copie des données : ordinateur en sombre et en clair, largeur de téléphone, et un compte vide. La v1 ne les avait lus que dans le code.
-- **`main` ne se construit pas** (voir F-10). L'app a été vue avec le fichier manquant restauré dans la pile jetable seulement.
+- **`main` ne se construisait pas** pendant la révision (voir F-10) : l'app a été vue avec le fichier manquant restauré dans la pile jetable seulement. Le fichier est rétabli dans le dépôt depuis le lot 247.
 - **Les maquettes ne sont pas l'app.** Elles montrent des données fictives. Aucune n'a été essayée avec la vraie collection, ni par quelqu'un d'autre que leur auteur.
 - **Ce qui a été contrôlé sur les maquettes** : les 163 planches se capturent sans erreur de script, sans image cassée et sans débordement ; la galerie a été vérifiée par un script (visionneuse, filtre, ancres, deux largeurs) ; chaque planche a été relue à l'œil et les huit scénarios rejoués de bout en bout ; le contraste des tons de jaquette a été calculé ; le mur a été mesuré sur quatre états et cinq largeurs. **Ce qui ne l'a pas été** : un lecteur d'écran, l'ordre de tabulation, le zoom à 200 %, Firefox et Safari, un vrai téléphone.
 - **Les estimations en lots** de la feuille de route (80 à 112 lots) sont des ordres de grandeur, pas des devis.

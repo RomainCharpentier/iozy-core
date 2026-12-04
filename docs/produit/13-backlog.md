@@ -32,8 +32,8 @@ Une épopée par phase. Chaque ligne dit où sont les récits.
 
 | N° | Récit | Fait quand |
 |---|---|---|
-| F-10.1 | En tant que mainteneur, je veux que `main` se construise | La construction du web passe ; les contrôles automatiques sont verts |
-| F-10.2 | Je veux qu'un lot ne se termine pas sur une construction rouge | Un import cassé fait échouer la fin de lot |
+| F-10.1 | En tant que mainteneur, je veux que `main` se construise | La construction du web passe ; les contrôles automatiques sont verts. **Livrée au lot 247** ; la CI sera verte au prochain envoi |
+| F-10.2 | Je veux qu'un lot ne se termine pas sur une construction rouge | Un import cassé dans le commit fait échouer la fin de lot, même quand la copie de travail passe ses contrôles |
 
 ### Fonction : des chiffres qui disent ce qu'ils couvrent (A-28)
 

@@ -2387,3 +2387,18 @@ Un premier essai a échoué sur une vraie erreur : le marqueur de fin de dump es
 
 **Reste pour clore F-02** : la restauration sur le vrai NAS, l'affichage de la date dans l'app (F-05), la sauvegarde
 avant migration. Statut laissé « en cours » dans `docs/produit/11-priorites.md`.
+
+### Lot 247 — `main` se construit de nouveau (F-10)
+
+Le commit du lot 245 (`cd5a8d22`) avait supprimé `AppSwitcher.tsx` par erreur. Trois fichiers l'importent encore
+(`BarreDuHaut.tsx`, `EnTeteMobile.tsx`, `AuthPage.tsx`) : depuis, la CI de `main` échouait au contrôle de types (TS2307).
+Le fichier revient tel qu'il était avant sa suppression ; rien d'autre ne change.
+
+Vérifié : 779 tests web, typecheck, lint, frontières, build. Puis le sélecteur dans Chromium, sur une construction
+sous `/core/` avec une API simulée : page de connexion, barre du bureau, en-tête du téléphone. Il ouvre ses trois liens
+(IozyCore, IozyTest, toutes les apps) ; Échap et un clic ailleurs le ferment. En local, deux faux échecs sans rapport :
+un `node_modules` en retard (`npm ci`) et un `tokens.css` que git avait réécrit en CRLF (`npm run charte`).
+
+La note du lot 245 dit le typecheck passé, ce qui est impossible sans ce fichier : la suppression est entrée dans le
+commit après les contrôles. **Reste pour clore F-10** : une garde qui contrôle le commit lui-même, ou la CI après
+l'envoi (F-10.2).

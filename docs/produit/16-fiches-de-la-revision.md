@@ -43,7 +43,8 @@ Les quatorze propositions ajoutées par la révision, chacune avec sa fiche comp
 - **Complexité** : S. Une restauration, une ligne dans un skill.
 - **Critères d'acceptation** : la construction du web passe sur `main`. La CI est verte. Un essai avec un import cassé fait échouer la fin de lot.
 - **Priorité** : **P0**.
-- **Questions ouvertes** : la suppression du sélecteur d'apps était-elle voulue ? (Voir [14](14-questions-ouvertes.md).)
+- **Questions ouvertes** : aucune. La suppression était un accident (R1, tranchée le 2026-12-04, voir [14](14-questions-ouvertes.md)).
+- **Statut** : F-10.1 livrée au lot 247. F-10.2 reste, et la réparation l'a précisée : la suppression est entrée dans le commit après des contrôles verts. La garde doit donc contrôler le commit lui-même, ou la CI après l'envoi, pas seulement la copie de travail.
 
 ---
 

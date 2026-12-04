@@ -32,6 +32,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 
 - F-01, `livrée` le 2026-12-03 (pas encore vérifiée sur l'installation réelle) ;
 - F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246) ; il reste la sauvegarde avant migration, la restauration sur l'installation réelle et la date à l'écran ;
+- F-10, `en cours` : `main` se construit de nouveau (lot 247) ; il reste la garde qui contrôle le commit lui-même (F-10.2) ;
 - les quinze propositions du bas de page.
 
 Les statuts `remplacée`, `refusée` et `reportée` posés par la révision sont des **propositions de l'audit** : ils attendent ton accord, comme le reste.
@@ -48,7 +49,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 
 | Id | Proposition | Val | Fréq | Coh | Strat | Diff | Effort | Risque | Dépend de | Confiance | Phase | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **F-10** | Un `main` qui se construit | 2 | 3 | 2 | 3 | 1 | S | faible | ton accord | forte | 0 | proposée |
+| **F-10** | Un `main` qui se construit | 2 | 3 | 2 | 3 | 1 | S | faible | — | forte | 0 | en cours |
 | F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | 0 | en cours |
 | F-04 | Remettre le socle à jour | 2 | 1 | 2 | 3 | 1 | M | moyen | — | moyenne | 1 | proposée |
 | F-01 | Cloisonner envies, classement, statistiques | 3 | 3 | 3 | 3 | 1 | S-M | moyen | — | forte | — | livrée |
@@ -180,7 +181,7 @@ Le détail de chaque question est dans [14](14-questions-ouvertes.md).
 
 | Proposition | La décision |
 |---|---|
-| F-10 | Ton accord pour toucher le code. La suppression du sélecteur d'apps était-elle voulue ? |
+| F-10 | Tranché le 2026-12-04 : la suppression était un accident, le fichier est rétabli (lot 247) |
 | A-19 | Les trois mots de l'intention ; le seuil de six mois |
 | N-14 | Accepter une question de prix par série quand les sources ne le donnent pas |
 | A-21, A-22 | L'état « commandé » existe-t-il ? |

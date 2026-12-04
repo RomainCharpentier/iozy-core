@@ -25,6 +25,8 @@ Classées par la phase qu'elles bloquent ([12](12-feuille-de-route.md)). Les maq
 
 **Recommandation : restaurer.** Les maquettes gardent le sélecteur (« Iozy Core ⌄ ») : il mène à IozyTest. Dans les deux cas, il faut **ton accord** : c'est du code de l'app.
 
+**Tranché le 2026-12-04 : un accident.** Le fichier est rétabli tel qu'il était, au lot 247.
+
 ### R2 - Les mots de l'intention sur une série (phase 1, A-19)
 
 **Pourquoi ça compte.** L'état existe : « En cours », « En pause », « Abandonnée ». « En pause » désigne aussi la parution d'une série, sur la même fiche. « Abandonnée » se lit comme un reproche pour une série dont on a gardé trois tomes par choix.

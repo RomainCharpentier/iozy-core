@@ -46,7 +46,13 @@ export function StatsPage() {
           <AplatChiffre
             titre="Statistiques"
             chiffre={stats ? stats.totalActiveOwnerships : '…'}
-            legende={stats ? `exemplaire${stats.totalActiveOwnerships > 1 ? 's' : ''} possédé${stats.totalActiveOwnerships > 1 ? 's' : ''}` : 'Chargement…'}
+            legende={
+              !stats
+                ? 'Chargement…'
+                : stats.totalActiveOwnerships === 0
+                  ? 'Aucun exemplaire possédé'
+                  : `exemplaire${stats.totalActiveOwnerships > 1 ? 's' : ''} possédé${stats.totalActiveOwnerships > 1 ? 's' : ''}`
+            }
           />
         </>
       }
@@ -68,9 +74,14 @@ export function StatsPage() {
               ].map(([valeur, libelle]) => (
                 <div key={libelle} className="flex flex-col-reverse gap-1 py-5">
                   <dt className="text-secondaire text-textDim">{libelle}</dt>
-                  <dd className="font-display text-[clamp(3.5rem,6vw,5.5rem)] leading-[0.85] font-bold tracking-[-0.06em] text-textPrimary tabular-nums">
-                    {valeur}
-                  </dd>
+                  {/* A zero is never written in large type (A-28): it is a word. */}
+                  {valeur === 0 ? (
+                    <dd className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Aucune.</dd>
+                  ) : (
+                    <dd className="font-display text-[clamp(3.5rem,6vw,5.5rem)] leading-[0.85] font-bold tracking-[-0.06em] text-textPrimary tabular-nums">
+                      {valeur}
+                    </dd>
+                  )}
                 </div>
               ))}
             </dl>
@@ -90,14 +101,18 @@ export function StatsPage() {
                   {stats.byType.map((type) => (
                     <li key={type.entityTypeCode} className="flex flex-col gap-1">
                       <p className="text-section font-bold text-textPrimary">{type.entityTypeLabel}</p>
-                      <p className="flex items-baseline gap-2">
-                        <span className="font-display text-outil font-bold tracking-[-0.05em] text-textPrimary tabular-nums">
-                          {type.activeOwnershipCount}
-                        </span>
-                        <span className="text-secondaire text-textDim">
-                          exemplaire{type.activeOwnershipCount > 1 ? 's' : ''} possédé{type.activeOwnershipCount > 1 ? 's' : ''}
-                        </span>
-                      </p>
+                      {type.activeOwnershipCount === 0 ? (
+                        <p className="text-secondaire text-textDim">Aucun exemplaire possédé.</p>
+                      ) : (
+                        <p className="flex items-baseline gap-2">
+                          <span className="font-display text-outil font-bold tracking-[-0.05em] text-textPrimary tabular-nums">
+                            {type.activeOwnershipCount}
+                          </span>
+                          <span className="text-secondaire text-textDim">
+                            exemplaire{type.activeOwnershipCount > 1 ? 's' : ''} possédé{type.activeOwnershipCount > 1 ? 's' : ''}
+                          </span>
+                        </p>
+                      )}
                       {/* "Fiches" (a series) and "exemplaires" (a volume) are two units, never mixed under one word. */}
                       <p className="text-secondaire text-textDim">
                         {type.entityCount} fiche{type.entityCount > 1 ? 's' : ''} · {type.experienceCount} expérience

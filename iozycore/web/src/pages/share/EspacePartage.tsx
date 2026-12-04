@@ -12,6 +12,7 @@ import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
 import { formaterEuros } from '@/common/lib/formats'
 import { detailValeur, libelleValidite, resumeEspace, titreEspace } from './libelles'
+import { estBienCouvert, montantEstime } from '@/common/lib/couverture'
 
 /**
  * The shared space as a visitor sees it (lot 217): the same component for the
@@ -53,14 +54,20 @@ export function EspacePartage({ data, enApercu = false }: { data: SharedSpaceDto
         </Titre>
         <p className="text-base text-textDim">{resumeEspace(data)}</p>
         {data.giftList && data.expiresAt && <p className="text-sm text-textDim">{libelleValidite(data.expiresAt)}</p>}
-        {data.value && (
-          <p className="flex flex-col">
-            <span className="font-display text-5xl leading-none font-bold tracking-[-0.04em] text-textPrimary">
-              {formaterEuros(data.value.totalKnownValue)}
-            </span>
-            <span className="mt-1 text-sm text-textDim">Valeur estimée, {detailValeur(data.value)}</span>
-          </p>
-        )}
+        {/* Large only when it covers enough (A-28); otherwise one line that says what it covers. */}
+        {data.value &&
+          (estBienCouvert(data.value.pricedCount, data.value.totalCount) ? (
+            <p className="flex flex-col">
+              <span className="font-display text-5xl leading-none font-bold tracking-[-0.04em] text-textPrimary">
+                {montantEstime(data.value.totalKnownValue, data.value.pricedCount, data.value.totalCount)}
+              </span>
+              <span className="mt-1 text-sm text-textDim">Valeur estimée, {detailValeur(data.value)}</span>
+            </p>
+          ) : (
+            <p className="text-sm text-textDim">
+              Valeur estimée : {formaterEuros(data.value.totalKnownValue)}, {detailValeur(data.value)}
+            </p>
+          ))}
       </header>
 
       {data.pinned && data.pinned.length > 0 && (

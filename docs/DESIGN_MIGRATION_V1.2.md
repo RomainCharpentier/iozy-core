@@ -2476,3 +2476,18 @@ semée de vraies jaquettes : appui sans écriture, précommande (1 exemplaire, u
 
 **Reste d'A-22** : la barre d'actions et la sélection multiple, puis les autres écrans (fiche, À acheter, accueil). Les
 gestes « Le mettre de côté » et « Ajouter à mon agenda » de la maquette viendront avec eux.
+
+### Lot 252 — Des chiffres qui disent ce qu'ils couvrent (A-28)
+
+Statistiques affichait « 21,60 € » en grand pour une valeur connue sur 3 objets de 24, et À acheter un « 0,00 € » géant
+alors que les 24 achats du mois n'avaient pas de prix. Une règle commune (`common/lib/couverture.ts`) : un total n'est
+en grand que si 80 % des objets ont un prix, avec « ≈ » tant qu'il en manque et la ligne « Prix connu pour 132 objets
+sur 145 ». En dessous, c'est une phrase (« Le prix neuf n'est connu que pour 3 de tes 24 objets : 21,60 € pour
+ceux-là. »), et l'administrateur, qui seul renseigne les prix neufs, a le lien « Renseigner les prix neufs ». La page
+publique suit la même règle. Un zéro ne s'écrit plus jamais en grand : le mois sans achat dit « Rien encore. », le mois
+sans prix « Sans prix. », un aplat à zéro porte un mot, et Statistiques écrit « Aucune. » ou « Aucun exemplaire
+possédé. » au lieu de « 0 ».
+
+Vérifié : 809 tests web, typecheck, lint, frontières, e2e (29 sur 29). En direct sur une pile jetable semée de vraies
+jaquettes (8 séries, 24 objets) : couverture faible (3 sur 24), puis complète (24 sur 24, sans « ≈ »), captures avant
+et après sur ordinateur et téléphone.

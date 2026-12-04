@@ -208,7 +208,9 @@ export function ShelfPage() {
         <AplatChiffre
           titre="Ma collection"
           chiffre={isLoading ? '…' : objetsPossedes}
-          legende={isLoading ? 'Chargement...' : `${objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection`}
+          legende={
+            isLoading ? 'Chargement...' : objetsPossedes === 0 ? 'Aucun objet dans ta collection' : `${objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection`
+          }
         >
           <p className="text-secondaire font-medium opacity-80">
             {!isLoading ? (

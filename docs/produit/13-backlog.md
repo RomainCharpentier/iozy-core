@@ -37,6 +37,8 @@ Une épopée par phase. Chaque ligne dit où sont les récits.
 
 ### Fonction : des chiffres qui disent ce qu'ils couvrent (A-28)
 
+*Suivi (2026-12-04) : A-28.1 à A-28.3 sont livrés (lot 252). Le geste pour compléter n'est offert qu'à l'administrateur, seul à renseigner les prix neufs.*
+
 | N° | Récit | Fait quand |
 |---|---|---|
 | A-28.1 | Je veux lire, à côté d'un chiffre, ce qu'il couvre | « Valeur estimée : 1 240 €, sur 131 de tes 145 objets », dans la même taille de lecture |

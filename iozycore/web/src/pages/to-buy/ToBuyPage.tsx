@@ -15,6 +15,8 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
 import { Squelette, SqueletteListe } from '@/common/components/Squelette'
 import { formaterEuros } from '@/common/lib/formats'
+import { grandeLigneDuMois } from './grandeLigneDuMois'
+import type { MonthSpendingDto } from '@/common/types/api'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { queryKeys } from '@/common/lib/queryKeys'
 
@@ -25,6 +27,18 @@ import { queryKeys } from '@/common/lib/queryKeys'
  */
 function tailleDuMontant(montant: string): string {
   return `min(150px, calc(100cqi / ${(montant.length * 0.58).toFixed(2)}))`
+}
+
+function GrandeLigneDuMois({ mois }: { mois: MonthSpendingDto }) {
+  const ligne = grandeLigneDuMois(mois)
+  if (ligne.genre === 'montant' && !ligne.complet) {
+    return <p className="font-display text-outil leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">{ligne.texte}</p>
+  }
+  return (
+    <p className="font-display leading-[0.85] font-bold tracking-[-0.06em] whitespace-nowrap" style={{ fontSize: tailleDuMontant(ligne.texte) }}>
+      {ligne.genre === 'montant' ? <NombreAnime valeur={mois.spent} format={formaterEuros} /> : ligne.texte}
+    </p>
+  )
 }
 
 /**
@@ -73,9 +87,7 @@ export function ToBuyPage() {
           <ErrorBanner message={mois.error.message} />
         ) : (
           <>
-            <p className="font-display leading-[0.85] font-bold tracking-[-0.06em] whitespace-nowrap" style={{ fontSize: tailleDuMontant(formaterEuros(mois.data.spent)) }}>
-              <NombreAnime valeur={mois.data.spent} format={formaterEuros} />
-            </p>
+            <GrandeLigneDuMois mois={mois.data} />
             <p className="text-base font-medium">{detailDepense(mois.data.pricedCount, mois.data.unpricedCount)}</p>
             <div className="mt-3">
               <BlocBudget

@@ -22,12 +22,16 @@ export function PageAffiche({ affiche, children }: { affiche: ReactNode; childre
  * The one flat block of colour of a screen, and its figure: square corners,
  * the vivid tone of the cover, a giant number. The title of the page sits
  * above the number in small capitals, so the block names the page too.
+ *
+ * <p>A zero is never written in large type (A-28): the block then holds a
+ * word ("Rien encore."), and the caller says the rest in its caption.
  */
 export function AplatChiffre({
   titre,
   niveau = 1,
   chiffre,
   legende,
+  motSiZero = 'Rien encore.',
   children,
 }: {
   titre: ReactNode
@@ -35,13 +39,19 @@ export function AplatChiffre({
   niveau?: 1 | 2
   chiffre: ReactNode
   legende: ReactNode
+  /** What the block says instead of a zero. */
+  motSiZero?: string
   children?: ReactNode
 }) {
   const Titre = niveau === 1 ? 'h1' : 'h2'
   return (
     <section className="aplat flex flex-col gap-3 p-7 lg:p-8">
       <Titre className="text-mention font-bold tracking-[0.16em] uppercase">{titre}</Titre>
-      <p className="font-display text-[clamp(5.5rem,12vw,9.5rem)] leading-[0.82] font-bold tracking-[-0.065em] tabular-nums">{chiffre}</p>
+      {chiffre === 0 ? (
+        <p className="font-display text-[clamp(3rem,6vw,4.5rem)] leading-[0.9] font-bold tracking-[-0.05em]">{motSiZero}</p>
+      ) : (
+        <p className="font-display text-[clamp(5.5rem,12vw,9.5rem)] leading-[0.82] font-bold tracking-[-0.065em] tabular-nums">{chiffre}</p>
+      )}
       <p className="text-section font-semibold tracking-[-0.01em]">{legende}</p>
       {children}
     </section>

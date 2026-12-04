@@ -4,6 +4,9 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { formaterEuros } from '@/common/lib/formats'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Squelette } from '@/common/components/Squelette'
+import { useAuth } from '@/common/hooks/useAuth'
+import { Link } from 'react-router-dom'
+import { estBienCouvert, ligneCouverture, montantEstime, phraseCouverture } from '@/common/lib/couverture'
 
 /**
  * What the collection is worth, at the NEW price.
@@ -20,10 +23,17 @@ import { Squelette } from '@/common/components/Squelette'
  * (X/Y volumes whose edition has a new price) stays visible next to it, even
  * when low - never invented data nor presented as more certain
  * than it is.
+ *
+ * <h2>Large only when it covers enough (A-28)</h2>
+ * Under 80 % of objects with a price, the total is a sentence, not a large
+ * number: "29,80 €" in large type for 2 objects out of 96 read as the value of
+ * the collection. The administrator, who fills in the new prices, gets the way
+ * to complete them.
  */
 export function CollectionValueSection() {
   const valueQuery = useQuery({ queryKey: queryKeys.insights.value, queryFn: getCollectionValue })
 
+  const { compte } = useAuth()
   // "Valeur de la collection" buttons land here: a failed or slow load must
   // say so, not leave the section out as if there were nothing to show.
   if (valueQuery.isError || valueQuery.isPending) {
@@ -41,18 +51,29 @@ export function CollectionValueSection() {
   if (valueQuery.data.totalActiveOwnershipCount === 0) return null
 
   const { totalKnownValue, pricedOwnershipCount, totalActiveOwnershipCount, byType } = valueQuery.data
-  const fullyCovered = pricedOwnershipCount === totalActiveOwnershipCount
+  const bienCouvert = estBienCouvert(pricedOwnershipCount, totalActiveOwnershipCount)
 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Valeur de la collection</h2>
       <div>
-        <p className="font-display text-outil font-bold tracking-[-0.05em] text-textPrimary tabular-nums">{formaterEuros(totalKnownValue)}</p>
-        <p className="text-secondaire mt-2 text-textDim">
-          {fullyCovered
-            ? `Au prix neuf, sur les ${totalActiveOwnershipCount} possession${totalActiveOwnershipCount > 1 ? 's' : ''} actuelles`
-            : `Prix neuf connu sur ${pricedOwnershipCount}/${totalActiveOwnershipCount} — le total réel est plus élevé`}
-        </p>
+        {bienCouvert ? (
+          <>
+            <p className="font-display text-outil font-bold tracking-[-0.05em] text-textPrimary tabular-nums">
+              {montantEstime(totalKnownValue, pricedOwnershipCount, totalActiveOwnershipCount)}
+            </p>
+            <p className="text-secondaire mt-2 text-textDim">
+              Au prix neuf. {ligneCouverture(pricedOwnershipCount, totalActiveOwnershipCount)}.
+            </p>
+          </>
+        ) : (
+          <p className="text-base text-textPrimary">{phraseCouverture(totalKnownValue, pricedOwnershipCount, totalActiveOwnershipCount)}</p>
+        )}
+        {!bienCouvert && compte?.admin === true && (
+          <Link to="/editions" className="btn-secondaire mt-3">
+            Renseigner les prix neufs
+          </Link>
+        )}
         {byType.length > 1 && (
           <ul className="text-secondaire mt-3 flex flex-col gap-0.5 text-textDim">
             {byType.map((type) => (

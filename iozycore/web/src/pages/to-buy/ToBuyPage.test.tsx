@@ -219,6 +219,9 @@ describe('the to-buy page', () => {
 
     expect(await screen.findByText('Rien à acheter pour l’instant.')).toBeInTheDocument()
     expect(await screen.findByText('Aucun achat noté ce mois-ci')).toBeInTheDocument()
+    // A zero is never written in large type (A-28): the slot holds a word.
+    expect(screen.getByText('Rien encore.')).toBeInTheDocument()
+    expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
   })
 
   it('opens the listing analysis in a side panel and closes it', async () => {

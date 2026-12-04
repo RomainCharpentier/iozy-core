@@ -52,12 +52,23 @@ describe('SharedSpacePage', () => {
   it('shows the value only when the server sent it, with what it rests on', async () => {
     vi.mocked(getSharedSpace).mockResolvedValue({
       ...collection,
+      value: { totalKnownValue: 1234.5, pricedCount: 18, totalCount: 20 },
+    })
+    ouvrir()
+
+    expect(await screen.findByText(/^≈ 1\s234,50\s€$/)).toBeInTheDocument()
+    expect(screen.getByText('Valeur estimée, d’après le prix neuf de 18 objets sur 20')).toBeInTheDocument()
+  })
+
+  it('does not show in large type a value that covers too little (A-28)', async () => {
+    vi.mocked(getSharedSpace).mockResolvedValue({
+      ...collection,
       value: { totalKnownValue: 1234.5, pricedCount: 12, totalCount: 20 },
     })
     ouvrir()
 
-    expect(await screen.findByText(/^1\s234,50\s€$/)).toBeInTheDocument()
-    expect(screen.getByText('Valeur estimée, d’après le prix neuf de 12 objets sur 20')).toBeInTheDocument()
+    expect(await screen.findByText(/^Valeur estimée : 1\s234,50\s€, d’après le prix neuf de 12 objets sur 20$/)).toBeInTheDocument()
+    expect(screen.queryByText(/^≈?\s?1\s234,50\s€$/)).not.toBeInTheDocument()
   })
 
   it('shows no value at all when none was sent', async () => {

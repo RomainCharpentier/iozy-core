@@ -34,6 +34,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 - F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246), sa date est à l'écran (lot 249) ; il reste la sauvegarde avant migration et la restauration sur l'installation réelle ;
 - F-10, `livrée` le 2026-12-04 : `main` se construit de nouveau (lot 247), et la fin de lot contrôle le commit lui-même avant de le pousser (lot 248) ;
 - A-22, `en cours` : sur Sorties, un appui ouvre le volet et n'écrit plus (lot 251) ; restent la barre d'actions et les autres écrans ;
+- A-28, `livrée` le 2026-12-04 : un chiffre peu couvert devient une phrase, et un zéro ne s'écrit plus en grand (lot 252) ;
 - les quinze propositions du bas de page.
 
 Les statuts `remplacée`, `refusée` et `reportée` posés par la révision sont des **propositions de l'audit** : ils attendent ton accord, comme le reste.
@@ -60,7 +61,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 
 | Id | Proposition | Val | Fréq | Coh | Strat | Diff | Effort | Risque | Dépend de | Confiance | Phase | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **A-28** | Des chiffres qui disent ce qu'ils couvrent | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
+| **A-28** | Des chiffres qui disent ce qu'ils couvrent | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | livrée |
 | A-15 | Brancher ou retirer ce qui est muet | 2 | 2 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
 | A-05 | Un seul vocabulaire | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
 | **A-19** | Le prochain, pas le reste | 3 | 3 | 3 | 3 | 2 | M | moyen | — | forte | 1 | proposée |

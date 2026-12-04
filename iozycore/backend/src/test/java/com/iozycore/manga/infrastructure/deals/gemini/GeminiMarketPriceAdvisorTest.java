@@ -3,6 +3,7 @@ package com.iozycore.manga.infrastructure.deals.gemini;
 import com.iozycore.manga.domain.deals.AiPriceEstimate;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.ConfidenceLevel;
+import com.iozycore.core.testing.GeminiClients;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -30,7 +31,7 @@ class GeminiMarketPriceAdvisorTest {
 
     @Test
     void no_api_key_configured_means_no_call_and_an_empty_result() {
-        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor();
+        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor(GeminiClients.withoutKey());
 
         Optional<AiPriceEstimate> estimate = advisor.estimateMarketPrice("Vinland Saga", "Deluxe", Condition.GOOD);
 
@@ -39,7 +40,7 @@ class GeminiMarketPriceAdvisorTest {
 
     @Test
     void parses_a_generate_content_response_into_a_price_estimate() throws Exception {
-        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor();
+        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor(GeminiClients.withoutKey());
 
         Optional<AiPriceEstimate> estimate = advisor.parseEstimate(SAMPLE_RESPONSE);
 
@@ -51,7 +52,7 @@ class GeminiMarketPriceAdvisorTest {
 
     @Test
     void a_null_price_never_invents_a_figure() throws Exception {
-        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor();
+        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor(GeminiClients.withoutKey());
 
         Optional<AiPriceEstimate> estimate = advisor.parseEstimate("""
                 {
@@ -73,7 +74,7 @@ class GeminiMarketPriceAdvisorTest {
 
     @Test
     void an_unparseable_or_empty_response_yields_an_empty_result_never_an_exception() throws Exception {
-        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor();
+        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor(GeminiClients.withoutKey());
 
         assertThat(advisor.parseEstimate("""
                 { "candidates": [] }

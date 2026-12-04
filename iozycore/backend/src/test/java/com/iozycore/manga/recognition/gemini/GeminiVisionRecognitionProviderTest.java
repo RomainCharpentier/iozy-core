@@ -4,6 +4,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.manga.recognition.RecognitionResult;
 import com.iozycore.manga.recognition.RecognizedBox;
 import com.iozycore.manga.recognition.RecognizedItem;
+import com.iozycore.core.testing.GeminiClients;
+import com.iozycore.core.testing.InMemoryAiResponseCache;
+import com.iozycore.core.testing.ScriptedGeminiTransport;
+import com.iozycore.manga.recognition.RecognitionContext;
+import com.iozycore.manga.recognition.RecognitionImage;
+import com.iozycore.manga.recognition.RecognitionStatus;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,5 +79,62 @@ class GeminiVisionRecognitionProviderTest {
 
         assertThat(resultat.items()).isEmpty();
         assertThat(resultat.unidentifiedCount()).isEqualTo(2);
+    }
+
+    private static final String READING = """
+            {"items":[{"seriesTitle":"Bleach","volumeNumber":62,"confidence":"HIGH","sourceImages":[0]}],
+             "unidentifiedCount":0}""";
+
+    private static List<RecognitionImage> photos(String content) {
+        return List.of(new RecognitionImage(0, "https://example.test/0.jpg",
+                content.getBytes(StandardCharsets.UTF_8), "image/jpeg"));
+    }
+
+    @Test
+    void the_same_photos_read_again_are_not_sent_a_second_time() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer(READING));
+        UUID alice = UUID.randomUUID();
+        GeminiVisionRecognitionProvider provider = new GeminiVisionRecognitionProvider(
+                GeminiClients.scripted(gemini, new InMemoryAiResponseCache(), () -> alice, Clock.systemUTC()));
+
+        RecognitionResult first = provider.recognize(photos("pile"), RecognitionContext.forManga());
+        RecognitionResult second = provider.recognize(photos("pile"), RecognitionContext.forManga());
+
+        assertThat(gemini.sends()).isEqualTo(1);
+        assertThat(second.status()).isEqualTo(RecognitionStatus.OK);
+        assertThat(second.items()).extracting(RecognizedItem::seriesTitleRaw).containsExactly("Bleach");
+        assertThat(first.items()).hasSize(1);
+    }
+
+    @Test
+    void the_reading_of_a_photo_stays_with_the_account_that_sent_it() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer(READING));
+        InMemoryAiResponseCache cache = new InMemoryAiResponseCache();
+        AtomicReference<UUID> owner = new AtomicReference<>(UUID.randomUUID());
+        GeminiVisionRecognitionProvider provider = new GeminiVisionRecognitionProvider(
+                GeminiClients.scripted(gemini, cache, owner::get, Clock.systemUTC()));
+
+        provider.recognize(photos("pile"), RecognitionContext.forManga());
+        owner.set(UUID.randomUUID());
+        provider.recognize(photos("pile"), RecognitionContext.forManga());
+
+        assertThat(gemini.sends()).isEqualTo(2);
+        assertThat(cache.rowsOf(null)).isZero();
+    }
+
+    @Test
+    void a_quota_reached_is_said_as_such_and_not_kept() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport()
+                .then(ScriptedGeminiTransport.status(429))
+                .then(ScriptedGeminiTransport.answer(READING));
+        UUID alice = UUID.randomUUID();
+        GeminiVisionRecognitionProvider provider = new GeminiVisionRecognitionProvider(
+                GeminiClients.scripted(gemini, new InMemoryAiResponseCache(), () -> alice, Clock.systemUTC()));
+
+        assertThat(provider.recognize(photos("pile"), RecognitionContext.forManga()).status())
+                .isEqualTo(RecognitionStatus.QUOTA_EXCEEDED);
+        assertThat(provider.recognize(photos("pile"), RecognitionContext.forManga()).status())
+                .isEqualTo(RecognitionStatus.OK);
+        assertThat(gemini.sends()).isEqualTo(2);
     }
 }

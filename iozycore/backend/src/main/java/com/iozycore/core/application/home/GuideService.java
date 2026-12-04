@@ -9,16 +9,13 @@ import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataDetailsService;
 import com.iozycore.core.metadata.MetadataSearchService;
 import com.iozycore.core.domain.work.WorkView;
-import com.iozycore.core.gemini.GeminiRequests;
+import com.iozycore.core.gemini.AiAnswer;
+import com.iozycore.core.gemini.GeminiClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.net.http.HttpClient;
-import java.net.http.HttpResponse;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.text.Normalizer;
@@ -27,6 +24,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -48,22 +46,17 @@ public class GuideService {
     private final EntityTypeRepository entityTypes;
     private final MetadataSearchService search;
     private final MetadataDetailsService details;
+    private final GeminiClient gemini;
     private final Clock clock;
-    private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${gemini.api-key:}")
-    private String apiKey;
-
-    @Value("${gemini.model:}")
-    private String model;
-
     public GuideService(WorkReadModel works, EntityTypeRepository entityTypes, MetadataSearchService search,
-                        MetadataDetailsService details) {
+                        MetadataDetailsService details, GeminiClient gemini) {
         this.works = works;
         this.entityTypes = entityTypes;
         this.search = search;
         this.details = details;
+        this.gemini = gemini;
         this.clock = Clock.system(ZONE);
     }
 
@@ -111,7 +104,7 @@ public class GuideService {
         if (owned.isEmpty()) {
             return new Recommendations(List.of(), false, "Ajoute quelques œuvres pour recevoir des recommandations.");
         }
-        if (apiKey == null || apiKey.isBlank()) {
+        if (!gemini.isConfigured()) {
             return new Recommendations(List.of(), false, "Les recommandations demandent une clé Gemini, absente ici.");
         }
         Map<UUID, EntityType> typesById = entityTypes.findAll().stream()
@@ -126,23 +119,16 @@ public class GuideService {
         String wished = known.stream().filter(work -> work.ownedCount() == 0 && work.wishedCount() > 0)
                 .map(WorkView::title).collect(Collectors.joining(", "));
         String collection = wished.isEmpty() ? lines : lines + "\nDÉJÀ DANS SES ENVIES (à ne pas proposer) : " + wished;
-        try {
-            HttpResponse<String> response = GeminiRequests.send(httpClient, objectMapper, apiKey, model,
-                    RECOMMEND.formatted(ASKED, labels, collection));
-            if (response.statusCode() != 200) {
-                log.warn("Gemini ({}) answered {} to the recommendations: {}", GeminiRequests.effectiveModel(model),
-                        response.statusCode(), GeminiRequests.snippet(response.body()));
-                return new Recommendations(List.of(), false, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
-            }
-            JsonNode proposed = objectMapper.readTree(GeminiRequests.extractText(objectMapper, response.body()))
-                    .path("recommandations");
-            List<Recommendation> kept = verified(proposed, usedTypes, known);
-            return new Recommendations(kept, true,
-                    kept.isEmpty() ? "Rien de sûr cette fois : redemande d'autres idées." : null);
-        } catch (Exception e) {
-            log.warn("Recommendations failed: {}", e.getMessage());
+        // Never cached: the question carries the account's collection, and asking again is
+        // how the screen gets other ideas.
+        AiAnswer<JsonNode> answer = gemini.ask(null, RECOMMEND.formatted(ASKED, labels, collection),
+                text -> Optional.of(objectMapper.readTree(text).path("recommandations")));
+        if (!answer.hasValue()) {
             return new Recommendations(List.of(), false, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
         }
+        List<Recommendation> kept = verified(answer.value(), usedTypes, known);
+        return new Recommendations(kept, true,
+                kept.isEmpty() ? "Rien de sûr cette fois : redemande d'autres idées." : null);
     }
 
     private List<Recommendation> verified(JsonNode proposed, List<EntityType> usedTypes, List<WorkView> owned) {

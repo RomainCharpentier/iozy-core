@@ -56,7 +56,8 @@ public class JdbcDonneesParProprietaire implements DonneesParProprietaire {
             "work_collector_status",
             "calendar_subscription",
             "purchase_budget",
-            "account_preferences");
+            "account_preferences",
+            "ai_response_cache");
 
     /**
      * Five counts, one single query.

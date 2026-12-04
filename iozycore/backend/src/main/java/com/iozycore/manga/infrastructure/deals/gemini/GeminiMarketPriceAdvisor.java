@@ -6,15 +6,11 @@ import com.iozycore.manga.domain.deals.AiMarketPriceAdvisor;
 import com.iozycore.manga.domain.deals.AiPriceEstimate;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.ConfidenceLevel;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.net.http.HttpClient;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.Optional;
+import com.iozycore.core.gemini.GeminiClient;
 import com.iozycore.core.gemini.GeminiRequests;
 
 /**
@@ -26,7 +22,6 @@ import com.iozycore.core.gemini.GeminiRequests;
  * {@link GeminiEditionAdvisor}.
  */
 @Component
-@Slf4j
 public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
 
     private static final String PROMPT_TEMPLATE = """
@@ -42,40 +37,31 @@ public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
             Règle impérative : ne JAMAIS inventer un chiffre plausible. Mets null pour pricePerVolume si tu n'es pas \
             raisonnablement certain plutôt que de deviner - une valeur absente est bien plus utile qu'une valeur fausse ici.""";
 
-    @Value("${gemini.api-key:}")
-    private String apiKey;
-
-    @Value("${gemini.model:}")
-    private String model;
-
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    private final GeminiClient gemini;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    public GeminiMarketPriceAdvisor(GeminiClient gemini) {
+        this.gemini = gemini;
+    }
+
+    /**
+     * No cache policy here: the purchase analysis already keeps these answers in its own
+     * table ({@code ai_price_estimate_cache}, V23), keyed on the series, the edition and the
+     * condition. A second cache in front would only keep the same answer twice.
+     */
     @Override
     public Optional<AiPriceEstimate> estimateMarketPrice(String seriesTitle, String editionName, Condition condition) {
-        if (apiKey == null || apiKey.isBlank()) {
-            return Optional.empty();
-        }
-        try {
-            HttpResponse<String> response = GeminiRequests.send(httpClient, objectMapper, apiKey, model,
-                    PROMPT_TEMPLATE.formatted(seriesTitle, editionName, condition.name()));
-            if (response.statusCode() != 200) {
-                log.warn("Gemini ({}) answered {} for edition '{}' / '{}': {}", GeminiRequests.effectiveModel(model),
-                        response.statusCode(), seriesTitle, editionName, GeminiRequests.snippet(response.body()));
-                return Optional.empty();
-            }
-            return parseEstimate(response.body());
-        } catch (Exception e) {
-            log.warn("Call to Gemini failed for '{}' / '{}': {}", seriesTitle, editionName, e.getMessage());
-            return Optional.empty();
-        }
+        return gemini.ask(null, PROMPT_TEMPLATE.formatted(seriesTitle, editionName, condition.name()),
+                this::readEstimate).optional();
     }
 
     /** Package-private for direct unit testing with a canned response body, bypassing HTTP. */
     Optional<AiPriceEstimate> parseEstimate(String generateContentResponseBody) throws Exception {
-        String content = GeminiRequests.extractText(objectMapper, generateContentResponseBody);
+        return readEstimate(GeminiRequests.extractText(objectMapper, generateContentResponseBody));
+    }
+
+    /** The model's text (the JSON object it was asked for) as an estimate. */
+    Optional<AiPriceEstimate> readEstimate(String content) throws Exception {
         if (content == null || content.isBlank()) {
             return Optional.empty();
         }

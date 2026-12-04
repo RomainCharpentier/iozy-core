@@ -6,18 +6,15 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.work.WorkElement;
 import com.iozycore.core.domain.work.WorkView;
-import com.iozycore.core.gemini.GeminiRequests;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import com.iozycore.core.gemini.AiAnswer;
+import com.iozycore.core.gemini.AiCachePolicy;
+import com.iozycore.core.gemini.GeminiClient;
 import org.springframework.stereotype.Service;
 
-import java.net.http.HttpClient;
-import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.Map;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What a work is about, and where the collector stopped: a short summary
@@ -30,16 +27,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * the text as written by an AI. Without a key, or when the call fails, there
  * is no text and the answer says why.
  *
- * <h2>Kept in memory</h2>
+ * <h2>Kept for months</h2>
  * The text depends on the title, the type and the volume only, not on the
- * account: it is kept in memory so that a page opened twice asks once.
+ * account: {@link GeminiClient} keeps it in the database for all accounts,
+ * 180 days, so that a page opened twice, or after a restart, asks once. The
+ * answer then says when it was written.
  */
 @Service
 public class WorkStoryService {
 
-    private static final Logger log = LoggerFactory.getLogger(WorkStoryService.class);
     static final int MAX_TEXT = 900;
-    static final int MAX_KEPT = 500;
 
     static final String PROMPT = """
             Œuvre : « %s » (catégorie : %s).
@@ -60,65 +57,56 @@ public class WorkStoryService {
 
     static final String NO_SO_FAR = "- « jusquIci » : null.";
 
-    /** The texts, the volume the reminder stops at, whether a model wrote them, and why they may be absent. */
-    public record Story(String summary, String soFar, Integer upTo, boolean ai, String note) {
+    /**
+     * The texts, the volume the reminder stops at, whether a model wrote them, why they may be
+     * absent, and when they were written if they come from the cache (null when just written).
+     */
+    public record Story(String summary, String soFar, Integer upTo, boolean ai, String note, Instant cachedAt) {
     }
+
+    /** What a work is about does not change: one answer for all accounts, kept 180 days. */
+    static final AiCachePolicy CACHE = AiCachePolicy.shared("WORK_STORY", 1, Duration.ofDays(180));
 
     private final WorkReadModel works;
     private final EntityTypeRepository entityTypes;
-    private final Map<String, Story> kept = new ConcurrentHashMap<>();
-    private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private final GeminiClient gemini;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${gemini.api-key:}")
-    private String apiKey;
-
-    @Value("${gemini.model:}")
-    private String model;
-
-    public WorkStoryService(WorkReadModel works, EntityTypeRepository entityTypes) {
+    public WorkStoryService(WorkReadModel works, EntityTypeRepository entityTypes, GeminiClient gemini) {
         this.works = works;
         this.entityTypes = entityTypes;
+        this.gemini = gemini;
     }
 
     public Story story(UUID entityId) {
         WorkView work = works.work(entityId);
-        if (apiKey == null || apiKey.isBlank()) {
-            return new Story(null, null, null, false, "Les résumés demandent une clé Gemini, absente ici.");
+        if (!gemini.isConfigured()) {
+            return new Story(null, null, null, false, "Les résumés demandent une clé Gemini, absente ici.", null);
         }
         Integer upTo = lastOwnedVolume(work);
         String type = entityTypes.findById(work.entityTypeId()).map(EntityType::label).orElse("œuvre");
-        String key = work.entityTypeId() + "|" + work.title().toLowerCase() + "|" + upTo;
-        Story known = kept.get(key);
-        if (known != null) {
-            return known;
+        String soFar = upTo == null ? NO_SO_FAR : SO_FAR.formatted(upTo, upTo);
+        AiAnswer<Story> answer = gemini.ask(CACHE, PROMPT.formatted(work.title(), type, soFar),
+                text -> Optional.of(read(objectMapper.readTree(text), upTo)));
+        if (!answer.hasValue()) {
+            return new Story(null, null, null, false, "L'IA ne répond pas pour l'instant : réessaie plus tard.", null);
         }
-        try {
-            String soFar = upTo == null ? NO_SO_FAR : SO_FAR.formatted(upTo, upTo);
-            HttpResponse<String> response = GeminiRequests.send(httpClient, objectMapper, apiKey, model,
-                    PROMPT.formatted(work.title(), type, soFar));
-            if (response.statusCode() != 200) {
-                log.warn("Gemini ({}) answered {} to the story of '{}': {}", GeminiRequests.effectiveModel(model),
-                        response.statusCode(), work.title(), GeminiRequests.snippet(response.body()));
-                return new Story(null, null, null, false, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
-            }
-            JsonNode answer = objectMapper.readTree(GeminiRequests.extractText(objectMapper, response.body()));
-            String summary = clean(answer.path("resume").asText(""));
-            if (!answer.path("connue").asBoolean(false) || summary.isEmpty()) {
-                return new Story(null, null, null, true, "Pas de résumé fiable pour cette œuvre.");
-            }
-            String reminder = clean(answer.path("jusquIci").asText(""));
-            Story story = new Story(summary, reminder.isEmpty() ? null : reminder,
-                    reminder.isEmpty() ? null : upTo, true, null);
-            if (kept.size() >= MAX_KEPT) {
-                kept.clear();
-            }
-            kept.put(key, story);
-            return story;
-        } catch (Exception e) {
-            log.warn("The story of '{}' failed: {}", work.title(), e.getMessage());
-            return new Story(null, null, null, false, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
+        Story story = answer.value();
+        return new Story(story.summary(), story.soFar(), story.upTo(), story.ai(), story.note(), answer.cachedAt());
+    }
+
+    /**
+     * The model's answer as a story. "I do not know this work" is an answer too, kept like the
+     * others: the prompt asks the model to say it rather than to guess.
+     */
+    static Story read(JsonNode answer, Integer upTo) {
+        String summary = clean(answer.path("resume").asText(""));
+        if (!answer.path("connue").asBoolean(false) || summary.isEmpty()) {
+            return new Story(null, null, null, true, "Pas de résumé fiable pour cette œuvre.", null);
         }
+        String reminder = clean(answer.path("jusquIci").asText(""));
+        return new Story(summary, reminder.isEmpty() ? null : reminder, reminder.isEmpty() ? null : upTo, true, null,
+                null);
     }
 
     /** The highest numbered element owned, when the work has several numbered elements; null otherwise. */

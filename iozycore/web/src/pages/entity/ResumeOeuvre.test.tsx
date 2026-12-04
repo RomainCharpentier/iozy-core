@@ -24,7 +24,7 @@ function enrobage({ children }: { children: ReactNode }) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  api.fetchWorkStory.mockResolvedValue({ summary: 'Un résumé.', soFar: null, upTo: null, ai: true, note: null })
+  api.fetchWorkStory.mockResolvedValue({ summary: 'Un résumé.', soFar: null, upTo: null, ai: true, note: null, cachedAt: null })
 })
 
 describe('the summary of a work', () => {
@@ -45,5 +45,17 @@ describe('the summary of a work', () => {
 
     await screen.findByText(/Un résumé\./)
     expect(api.fetchWorkStory).toHaveBeenCalledWith('e1')
+    expect(screen.getByText(/^Écrit par une IA :/)).toBeTruthy()
+  })
+
+  it('says when a kept text was written', async () => {
+    auth.useAuth.mockReturnValue({ estInvite: false, compte: { id: 'u1', admin: false } })
+    api.fetchWorkStory.mockResolvedValue({
+      summary: 'Un résumé.', soFar: null, upTo: null, ai: true, note: null, cachedAt: '2026-11-03T10:00:00Z',
+    })
+
+    render(<ResumeOeuvre entityId="e1" />, { wrapper: enrobage })
+
+    expect(await screen.findByText(/Écrit par une IA le 3 novembre 2026/)).toBeTruthy()
   })
 })

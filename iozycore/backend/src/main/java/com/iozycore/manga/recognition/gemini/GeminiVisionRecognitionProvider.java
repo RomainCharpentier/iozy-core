@@ -2,6 +2,9 @@ package com.iozycore.manga.recognition.gemini;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.iozycore.core.gemini.AiAnswer;
+import com.iozycore.core.gemini.AiCachePolicy;
+import com.iozycore.core.gemini.GeminiClient;
 import com.iozycore.core.gemini.GeminiRequests;
 import com.iozycore.manga.recognition.ImageRecognitionProvider;
 import com.iozycore.manga.recognition.RecognitionConfidence;
@@ -9,16 +12,13 @@ import com.iozycore.manga.recognition.RecognitionContext;
 import com.iozycore.manga.recognition.RecognitionImage;
 import com.iozycore.manga.recognition.RecognitionResult;
 import com.iozycore.manga.recognition.RecognizedItem;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.net.http.HttpClient;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -50,7 +50,6 @@ import java.util.Set;
  * universe code.
  */
 @Component
-@Slf4j
 public class GeminiVisionRecognitionProvider implements ImageRecognitionProvider {
 
     /** Several megabytes of images to upload: a text timeout is not enough. */
@@ -92,24 +91,23 @@ public class GeminiVisionRecognitionProvider implements ImageRecognitionProvider
             voisin, ni la rangée entière. Si tu ne sais pas le situer, mets box_2d à null.
             - Rien ne t'est dit du contenu attendu : décris uniquement ce que tu vois.""";
 
-    @Value("${gemini.api-key:}")
-    private String apiKey;
+    /**
+     * The same photos read again give the same books. They belong to the account that sent
+     * them: the reading is kept for this account only, 30 days (the time a listing stays
+     * open), and the photos are not sent to Google a second time.
+     */
+    static final AiCachePolicy CACHE = AiCachePolicy.perAccount("SHELF_PHOTOS", 1, Duration.ofDays(30));
 
-    @Value("${gemini.model:}")
-    private String model;
-
-    /** The model that takes over when the main one is saturated - see GeminiRequests.avecRepli. */
-    @Value("${gemini.fallback-model:}")
-    private String fallbackModel;
-
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    private final GeminiClient gemini;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public GeminiVisionRecognitionProvider(GeminiClient gemini) {
+        this.gemini = gemini;
+    }
 
     @Override
     public boolean isAvailable() {
-        return apiKey != null && !apiKey.isBlank();
+        return gemini.isConfigured();
     }
 
     @Override
@@ -129,38 +127,19 @@ public class GeminiVisionRecognitionProvider implements ImageRecognitionProvider
             return RecognitionResult.noEngine();
         }
 
-        try {
-            List<GeminiRequests.InlineImage> jointes = images.stream()
-                    .map(image -> new GeminiRequests.InlineImage(image.mediaType(), image.bytes()))
-                    .toList();
-
-            HttpResponse<String> response = GeminiRequests.send(httpClient, objectMapper, apiKey, model, fallbackModel,
-                    PROMPT.formatted(images.size()), jointes, TIMEOUT);
-
-            if (response.statusCode() != 200) {
-                log.warn("Gemini vision ({}) answered {} for {} photo(s): {}",
-                        GeminiRequests.effectiveModel(model), response.statusCode(), images.size(),
-                        GeminiRequests.snippet(response.body()));
-                // A 429 that remains after the retries of GeminiRequests is no
-                // longer a load spike: it is the quota. Trying again right away
-                // would be useless, and the screen must say something else.
-                return response.statusCode() == 429
-                        ? RecognitionResult.quotaExceeded()
-                        : RecognitionResult.unavailable();
-            }
-
-            String json = GeminiRequests.extractText(objectMapper, response.body());
-            return json == null ? RecognitionResult.unavailable() : parse(objectMapper, json);
-
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return RecognitionResult.unavailable();
-        } catch (Exception e) {
-            // Never the body of the request in the logs: it contains the
-            // images in base64.
-            log.warn("Gemini vision unavailable: {}", e.getClass().getSimpleName());
-            return RecognitionResult.unavailable();
+        List<GeminiRequests.InlineImage> jointes = images.stream()
+                .map(image -> new GeminiRequests.InlineImage(image.mediaType(), image.bytes()))
+                .toList();
+        // Never the images in the logs: GeminiClient only logs the status and the error type.
+        AiAnswer<RecognitionResult> answer = gemini.ask(CACHE, PROMPT.formatted(images.size()), jointes, TIMEOUT,
+                json -> Optional.of(parse(objectMapper, json)));
+        if (answer.hasValue()) {
+            return answer.value();
         }
+        // A 429 that remains after the retries of GeminiRequests is no
+        // longer a load spike: it is the quota. Trying again right away
+        // would be useless, and the screen must say something else.
+        return answer.quotaExceeded() ? RecognitionResult.quotaExceeded() : RecognitionResult.unavailable();
     }
 
     /** Package-private and static: reading the JSON can be tested without a network. */

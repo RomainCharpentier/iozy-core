@@ -2430,3 +2430,31 @@ attrapées). Sur une pile jetable avec le service de sauvegarde : « Aujourd’h
 vieilli de quatre jours, « Rien depuis 4 nuits » en alerte, en bureau et mobile, sombre et clair.
 
 **Reste pour clore F-02** : la sauvegarde avant chaque migration, et une restauration sur l'installation réelle.
+
+### Lot 250 — Les réponses de l'IA gardées en base
+
+Cinq appels à Gemini, recensés : la fiche d'une édition, l'estimation d'un prix d'occasion, le résumé d'une œuvre,
+la lecture des photos d'une annonce et les recommandations de l'accueil. Les quatre premiers ont une entrée fixe
+(même série, même œuvre jusqu'au même tome, mêmes photos : même réponse) ; ils passent désormais par `GeminiClient`
+(module `core`), qui garde la réponse dans `ai_response_cache` (V51). La clé est l'empreinte SHA-256 du type d'appel,
+de la version du prompt, du modèle, du compte quand il le faut et de l'entrée normalisée (casse, espaces, Unicode,
+octets des images). Seule une réponse lisible est gardée : un 429, un 503, une panne réseau ou un texte illisible ne
+laissent rien, et l'appel suivant redemande. Une base qui ne répond pas fait seulement sauter le cache.
+
+| Appel | Portée | Durée |
+|---|---|---|
+| Fiche d'édition | partagée | 90 jours |
+| Résumé d'une œuvre (remplace le cache en mémoire, perdu à chaque redémarrage) | partagée | 180 jours |
+| Lecture des photos | le compte qui les envoie (`owner_id` en SQL natif) | 30 jours |
+| Estimation de prix | partagée, dans sa table existante (V23), qui n'expirait jamais | 60 jours |
+| Recommandations | jamais gardées : la question porte la collection, et redemander doit donner d'autres idées | — |
+
+Les réponses d'un compte partent avec lui à sa suppression. Le résumé gardé le dit : « Écrit par une IA le
+3 novembre 2026 ». Les autres ne l'affichent pas : la fiche d'édition est un brouillon relu, la lecture des photos
+est vérifiée une par une. Les appels de texte suivent aussi `GEMINI_FALLBACK_MODEL` désormais (avant, le repli par
+défaut seulement).
+
+Vérifié : `GeminiClientTest` (13 tests, un faux transport qui compte les envois, sans Mockito ni réseau : un deuxième
+appel identique n'envoie rien, refus et texte illisible jamais gardés, expiration, cloison entre comptes), les
+appelants (fiche, photos, résumé) et `AiResponseCacheIntegrationTest` sur un vrai PostgreSQL (un client neuf, comme
+après un redémarrage, ne redemande pas).

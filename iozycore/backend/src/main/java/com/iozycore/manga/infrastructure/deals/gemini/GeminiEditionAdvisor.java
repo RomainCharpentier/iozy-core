@@ -6,15 +6,13 @@ import com.iozycore.manga.domain.deals.AiEditionAdvisor;
 import com.iozycore.manga.domain.deals.ConfidenceLevel;
 import com.iozycore.manga.domain.deals.EditionSuggestion;
 import com.iozycore.manga.domain.EditionTier;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.net.http.HttpClient;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Optional;
+import com.iozycore.core.gemini.AiCachePolicy;
+import com.iozycore.core.gemini.GeminiClient;
 import com.iozycore.core.gemini.GeminiRequests;
 
 /**
@@ -26,7 +24,6 @@ import com.iozycore.core.gemini.GeminiRequests;
  * simply means this capability is off, never an error surfaced to the user.
  */
 @Component
-@Slf4j
 public class GeminiEditionAdvisor implements AiEditionAdvisor {
 
     private static final String PROMPT_TEMPLATE = """
@@ -47,40 +44,32 @@ public class GeminiEditionAdvisor implements AiEditionAdvisor {
             pas raisonnablement certain plutôt que de deviner - une valeur absente est bien plus utile qu'une \
             valeur fausse ici.""";
 
-    @Value("${gemini.api-key:}")
-    private String apiKey;
+    /**
+     * An edition sheet only depends on the series and the edition: one answer for all
+     * accounts, kept 90 days (an edition can go out of print or get a new one).
+     */
+    static final AiCachePolicy CACHE = AiCachePolicy.shared("EDITION_SHEET", 1, Duration.ofDays(90));
 
-    @Value("${gemini.model:}")
-    private String model;
-
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    private final GeminiClient gemini;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public GeminiEditionAdvisor(GeminiClient gemini) {
+        this.gemini = gemini;
+    }
 
     @Override
     public Optional<EditionSuggestion> suggestReferenceData(String seriesTitle, String editionName) {
-        if (apiKey == null || apiKey.isBlank()) {
-            return Optional.empty();
-        }
-        try {
-            HttpResponse<String> response = GeminiRequests.send(httpClient, objectMapper, apiKey, model,
-                    PROMPT_TEMPLATE.formatted(seriesTitle, editionName));
-            if (response.statusCode() != 200) {
-                log.warn("Gemini ({}) answered {} for edition '{}' / '{}': {}", GeminiRequests.effectiveModel(model),
-                        response.statusCode(), seriesTitle, editionName, GeminiRequests.snippet(response.body()));
-                return Optional.empty();
-            }
-            return parseSuggestion(response.body());
-        } catch (Exception e) {
-            log.warn("Call to Gemini failed for '{}' / '{}': {}", seriesTitle, editionName, e.getMessage());
-            return Optional.empty();
-        }
+        return gemini.ask(CACHE, PROMPT_TEMPLATE.formatted(seriesTitle, editionName), this::readSuggestion)
+                .optional();
     }
 
     /** Package-private for direct unit testing with a canned response body, bypassing HTTP. */
     Optional<EditionSuggestion> parseSuggestion(String generateContentResponseBody) throws Exception {
-        String content = GeminiRequests.extractText(objectMapper, generateContentResponseBody);
+        return readSuggestion(GeminiRequests.extractText(objectMapper, generateContentResponseBody));
+    }
+
+    /** The model's text (the JSON object it was asked for) as a suggestion. */
+    Optional<EditionSuggestion> readSuggestion(String content) throws Exception {
         if (content == null || content.isBlank()) {
             return Optional.empty();
         }

@@ -50,6 +50,8 @@ export interface WorkStoryDto {
   upTo: number | null
   ai: boolean
   note: string | null
+  /** When the text was written, if the server kept it from an earlier visit (ISO instant); null when just written. */
+  cachedAt: string | null
 }
 
 /** The summary of a work, written by a language model on the server. Slow: ask it on demand. */

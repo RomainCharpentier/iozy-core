@@ -13,11 +13,16 @@ import { queryKeys } from '@/common/lib/queryKeys'
  * stops at the last volume owned; the text says that an AI wrote it and that it
  * may be wrong. When no text can be given, the reason is shown instead.
  */
+/** "3 décembre 2026": the day a kept text was written. */
+function dateDeRedaction(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 export function ResumeOeuvre({ entityId }: { entityId: string }) {
   const { estInvite } = useAuth()
   // Open from the start since lot 227 (the detail page "les tomes d'abord"): what the
   // work is about reads under its volumes, not behind a button. The server keeps
-  // each text in memory, so a page opened twice asks the model once.
+  // each text for months, so a page opened twice asks the model once.
   const [ouvert, setOuvert] = useState(true)
   const histoire = useQuery({
     queryKey: queryKeys.works.story(entityId),
@@ -60,7 +65,10 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
               <p className="mt-2 max-w-[70ch] text-corps text-textDim">{histoire.data.soFar}</p>
             </div>
           )}
-          <p className="text-mention text-faint md:col-span-2">Écrit par une IA : le texte peut contenir des erreurs, surtout sur le découpage par tome.</p>
+          <p className="text-mention text-faint md:col-span-2">
+            {histoire.data.cachedAt ? `Écrit par une IA le ${dateDeRedaction(histoire.data.cachedAt)}` : 'Écrit par une IA'} : le texte
+            peut contenir des erreurs, surtout sur le découpage par tome.
+          </p>
         </>
       )}
     </section>

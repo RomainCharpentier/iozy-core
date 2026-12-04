@@ -6,9 +6,137 @@ Pour chacune : la question, pourquoi elle compte, les réponses possibles, et ce
 
 **Quand tu tranches**, note la date et la réponse sous la question. Au lot suivant, la question passe dans « Décisions prises », en bas du fichier.
 
+**Révisé le 2026-12-04.** La révision ajoute onze questions (R1 à R11) et sept réglages. Elle propose aussi une réponse à plusieurs questions de la v1 : une ligne « Révision » le dit sous chacune. Aucune de ces réponses n'est une décision : elles attendent la tienne.
+
 ---
 
-## Les quatre qui fixent l'ordre
+## Les questions de la révision
+
+Classées par la phase qu'elles bloquent ([12](12-feuille-de-route.md)). Les maquettes citées s'ouvrent depuis la [galerie](maquettes/index.html).
+
+### R1 - Le sélecteur d'apps : sa suppression était-elle voulue ? (phase 0, F-10)
+
+**Pourquoi ça compte.** Le commit `cd5a8d22` a supprimé `AppSwitcher.tsx`, que trois fichiers importent encore : `main` ne se construit plus. Le commit portait sur les tuiles de l'accueil ; la suppression ressemble à un accident.
+
+| Réponse | Conséquence |
+|---|---|
+| **Un accident** | On restaure le fichier depuis le commit précédent. Un lot court |
+| **Voulue** | On retire les trois imports et le sélecteur disparaît de la barre et de l'écran de connexion |
+
+**Recommandation : restaurer.** Les maquettes gardent le sélecteur (« Iozy Core ⌄ ») : il mène à IozyTest. Dans les deux cas, il faut **ton accord** : c'est du code de l'app.
+
+### R2 - Les mots de l'intention sur une série (phase 1, A-19)
+
+**Pourquoi ça compte.** L'état existe : « En cours », « En pause », « Abandonnée ». « En pause » désigne aussi la parution d'une série, sur la même fiche. « Abandonnée » se lit comme un reproche pour une série dont on a gardé trois tomes par choix.
+
+| Réponse | Conséquence |
+|---|---|
+| **La première personne** : « Je continue », « Je fais une pause », « Je la garde telle quelle » | Les mots changent ; la parution devient « Parution en pause » |
+| Garder les mots actuels | Seule la parution change de mot |
+
+**Recommandation : la première personne.** Maquette : Fiche, état `serie`.
+
+### R3 - Le seuil qui range une série dans « Telles quelles » (phase 1, A-19)
+
+**Pourquoi ça compte.** Sans rien d'enregistré, une série est supposée continuée si tu as son dernier tome sorti ou si tu en as ajouté un depuis six mois. Trop court, le seuil cache des séries que tu suis lentement. Trop long, la liste d'achats reste longue.
+
+**Recommandation : six mois, puis vérifier sur ta collection.** Avant de coder, compter combien de séries tombent de chaque côté pour trois, six et douze mois, et te montrer les listes. Un choix fait à la main n'est jamais recalculé.
+
+### R4 - L'enveloppe : accepter une question de prix par série ? (phase 1, N-14)
+
+**Pourquoi ça compte.** L'enveloppe compte au prix neuf de l'édition. Dans la copie vue, ce prix est connu pour 2 objets sur 96. Sans lui, l'enveloppe ne compte presque rien.
+
+| Réponse | Conséquence |
+|---|---|
+| **Oui : une question, une fois par série** (« 7,20 € le tome ? ») | L'enveloppe marche dès le premier mois. C'est la seule saisie que la cible ajoute |
+| Non : seulement ce que les sources donnent | À mesurer d'abord. Si la couverture reste faible, l'enveloppe reste une phrase (A-28) |
+| Retirer le budget | Le bloc disparaît d'À acheter |
+
+**Recommandation : oui, après avoir mesuré** ce que les sources donnent (récit N-14.7). Question liée : compter au prix neuf un objet payé moins cher te convient-il ? La règle d'août 2026 (« la valeur est le prix neuf ») dit oui.
+
+### R5 - Faut-il un état « commandé » ? (phase 2, A-21 et A-22)
+
+**Pourquoi ça compte.** Aujourd'hui, un exemplaire d'un tome pas encore paru **est** une précommande (lot 215) : aucun état à part. Rien ne dit « acheté en ligne, pas encore arrivé » pour un tome déjà paru.
+
+**Recommandation : aucun état nouveau.** Garder la règle actuelle. Le geste « Je l'ai précommandé » passe dans le volet des Sorties : il n'est plus sur le premier appui. Maquette : Sorties, état `choix`.
+
+### R6 - Sur téléphone, que fait le bouton central ? (phase 3, A-23 et N-13)
+
+| Réponse | Conséquence |
+|---|---|
+| **Il ouvre la palette**, dont le premier geste est « Scanner » | Chercher à un appui, scanner à deux |
+| Il ouvre le scan | Scanner à un appui ; chercher passe par le champ du haut, hors de portée du pouce |
+
+**Recommandation : la palette.** À confirmer sur un vrai téléphone : rien ne mesure lequel des deux gestes est le plus fréquent.
+
+### R7 - « Partager » peut-il quitter la capsule du téléphone ? (phase 3, A-23)
+
+**Pourquoi ça compte.** « Partager » est un des quatre caps du produit. Sur téléphone, la capsule porte six cibles d'environ 59 px. La cible en garde cinq : « Partager » se rejoint par le profil et par la palette, en deux appuis. Sur ordinateur, rien ne change : cinq destinations dans la barre.
+
+| Réponse | Conséquence |
+|---|---|
+| **Oui, sur téléphone seulement** | Cinq places, des cibles d'environ 72 px |
+| Non | La capsule garde six cibles ; « Chercher » reste une cible comme les autres |
+
+**Recommandation : oui.** On partage rarement, et rarement depuis le téléphone. C'est ton cap : à toi de dire.
+
+**Dessiné.** Sur téléphone, une section « Partager » en tête du Profil, et le geste « Partager ma collection » dans la palette. La première version des maquettes ne donnait aucun chemin : c'est le scénario « Montrer à Noël », rejoué au téléphone, qui l'a montré.
+
+### R8 - Où vont les listes de classement personnelles ? (phase 3, A-26)
+
+**Pourquoi ça compte.** La vue Classement de Collection remplace trois écrans. Les maquettes couvrent le classement général par catégorie. Les listes personnelles (`/tier-lists/:id`) ne sont pas dessinées.
+
+| Réponse | Conséquence |
+|---|---|
+| **Un sélecteur dans la vue Classement** (« Général », puis tes listes) | Une vue, plusieurs listes |
+| Les fondre dans les étiquettes personnelles (N-11) | Un seul outil pour ranger à sa façon ; plus de travail |
+| Les retirer | Si elles ne servent pas |
+
+**Recommandation : le sélecteur.** À confirmer par un fait : combien de listes personnelles existent, et servent-elles ?
+
+### R9 - Qui peut inviter ? (phase 5, A-27)
+
+Aujourd'hui, un code d'invitation commun, réglé par le responsable de l'installation.
+
+**Recommandation : le responsable seul, par un lien nominatif à usage unique** (récit 6.21). Maquette : Administration, état `invitation`.
+
+### R10 - Un compte neuf voit-il tout le catalogue commun ? (phase 5, N-15)
+
+**Pourquoi ça compte.** « Premiers pas » propose de cocher ce qu'on a parmi ce que l'installation connaît. On y voit les œuvres, jamais qui les possède. Mais le catalogue dit, en creux, ce que les autres collectionnent.
+
+**Recommandation : oui, sans jamais dire qui.** À demander aux autres comptes avant de livrer.
+
+**Une limite à connaître.** Avec deux comptes seulement, une œuvre du catalogue qui n'est pas chez toi est chez l'autre : le « sans dire qui » ne protège qu'à partir de trois comptes. Les maquettes n'y changent rien ; c'est à dire aux comptes concernés.
+
+### R11 - La surprise d'un cadeau repose-t-elle sur la bonne foi ? (phase 5, A-12)
+
+**Pourquoi ça compte.** Un visiteur réserve une envie avec un prénom, sans compte. Les autres visiteurs voient ce prénom. La personne qui partage ne voit ni qui, ni quoi : seulement « 2 réservés ». Mais rien ne l'empêche d'ouvrir son propre lien, comme un visiteur.
+
+| Réponse | Conséquence |
+|---|---|
+| **La bonne foi** | Rien à construire de plus. La page le dit en une phrase |
+| Un lien différent pour les visiteurs et pour soi | Une seconde adresse à tenir, et un oubli possible |
+| Cacher aussi les prénoms aux visiteurs | Deux proches ne savent plus qui s'occupe de quoi |
+
+**Recommandation : la bonne foi.** C'est une liste entre proches. Maquettes : Page publique, états `prenom` et `reserve` ; Partager, état `cadeaux`.
+
+### Les réglages
+
+Ils ne bloquent rien. Une valeur est proposée ; dis-le si tu en veux une autre.
+
+| Réglage | Proposition | Valeur proposée |
+|---|---|---|
+| La part couverte au-dessous de laquelle un chiffre ne s'affiche plus en grand | A-28 | 80 % |
+| Le nombre de tuiles du mur au-delà de deux cents objets | A-24 | 120, tirées chaque jour, puis « Voir toute la collection » |
+| Le temps d'affichage du message et de son « Annuler » | A-22 | 6 secondes ; le geste se défait ensuite depuis le journal (N-10) |
+| La place des réglages rares de la fiche (changer d'édition, fusionner) | A-20 | Derrière « Corriger », sur la page |
+| Le nombre d'analyses d'annonce gardées | A-25 | Toutes ; les dix dernières visibles |
+| Le nombre de tuiles sous lequel le mur passe à cinq colonnes | A-24 | Trente tuiles |
+| Ce que fait un ajout en nombre d'un objet déjà chez toi | N-15, N-07 | Il ne l'ajoute pas, et le dit (« déjà chez toi »). Un second exemplaire s'ajoute à la main, depuis la fiche |
+
+---
+
+## Les quatre qui fixaient l'ordre de la v1
 
 ### Q1 - L'installation sert-elle plusieurs personnes ?
 
@@ -40,9 +168,13 @@ Pour chacune : la question, pourquoi elle compte, les réponses possibles, et ce
 
 **Recommandation.** Essaie une semaine sur papier : note chaque soir ce que tu as lu. Si tu tiens, N-05 vaut son prix.
 
+**Révision (2026-12-04).** Tu as retiré « À lire » avant l'audit. La révision le lit comme un « non » et propose de refuser N-05. **À confirmer.**
+
 ### Q4 - Prêtes-tu ? Revends-tu ?
 
 **Pourquoi ça compte.** N-02 (prêts) et D-05 (revente) ont été écartés ou jamais ouverts. Ils ne valent que pour un usage réel.
+
+**Révision (2026-12-04).** Les deux sont reportées, avec tout ce qui demande de décrire chaque exemplaire. La question reste ouverte : un « oui » les ferait revenir.
 
 ---
 
@@ -54,17 +186,23 @@ Le bloc existe et tourne à vide (aucun prix n'est saisi). Deux issues cohérent
 
 **Recommandation : le finir.** Il ouvre le plan d'achat (D-01) et enrichit le bilan.
 
+**Révision (2026-12-04).** Toujours « le finir », mais sans saisie : N-14 remplace N-03. Voir R4.
+
 ### Q6 - L'accueil : le geler ?
 
 Cinq formes en cinq semaines. Proposition : corriger le geste (A-04), puis ne plus y toucher pendant trois mois.
 
 **Recommandation : oui.**
 
+**Révision (2026-12-04).** Recommandation retirée. Tu as fixé la forme de l'accueil le 2026-11-12 (un mur toujours plein, « un peu de tout », dans un ordre tiré au hasard), et l'accueil actuel ne la tient pas encore. A-24 la dessine. Le gel vaudra **après**.
+
 ### Q7 - « Partager » dans la barre, ou « Moi » ?
 
 Voir [08](08-decisions-a-revoir.md), point 4. Demande des planches.
 
 **Recommandation : « Moi »**, si N-05 est accepté. Sinon, garder la barre et ajouter des liens.
+
+**Révision (2026-12-04).** Garder « Partager ». A-06 est refusée : les classements et les chiffres deviennent des vues de Collection (A-26). Voir R7 pour le téléphone.
 
 ### Q8 - Découvrir : le rebrancher ou le retirer ?
 
@@ -83,6 +221,8 @@ Un assistant à question libre a été livré puis retiré en novembre. Il reste
 
 **Recommandation.** Pas avant la phase 8. Et sous la forme de D-07 : des réponses calculées, l'IA seulement pour comprendre la phrase.
 
+**Révision (2026-12-04).** Non. Deux essais ont été retirés. La palette (N-13) donne des réponses calculées, sans conversation ni personnage.
+
 ### Q10 - Les types personnalisés : les laisser minces ?
 
 Voir [08](08-decisions-a-revoir.md), point 8. Dépend de ce que tu collectionnes d'autre.
@@ -98,6 +238,8 @@ Voir [08](08-decisions-a-revoir.md), point 8. Dépend de ce que tu collectionnes
 | Message vers un service au choix | Moyen | Un réglage de plus |
 
 **Recommandation.** Commencer par le résumé. Décider de la suite après un mois d'usage.
+
+**Révision (2026-12-04).** Le premier pas est plus petit encore : le compteur de l'onglet Sorties et le chiffre de l'accueil (A-21). La notification vient ensuite, si le compteur ne suffit pas.
 
 ### Q12 - Les photos partent chez Google : est-ce acceptable pour un proche ?
 
@@ -145,7 +287,9 @@ Ces points changeraient certaines recommandations. Tu es le seul à pouvoir y r�
 3. **Quels écrans ouvres-tu vraiment ?** Statistiques, Classements, Partager : leur place dépend de la réponse.
 4. **Combien de fois as-tu utilisé l'analyse d'annonce ?** C'est la fonction la plus originale. Si elle sert souvent, la boucle d'achat (A-11, D-03, D-05) remonte.
 5. **As-tu déjà perdu des données ou eu peur d'en perdre ?**
-6. **Le but est-il seulement de s'en servir, ou aussi le plaisir de construire ?** Les deux sont légitimes. Mais la réponse change la règle « deux lots de fond pour un de surface ».
+6. **Le but est-il seulement de s'en servir, ou aussi le plaisir de construire ?** Les deux sont légitimes. Mais la réponse change la règle « deux lots de fond pour un de surface ». *Révision : cette règle est retirée. Ta règle, notée avant l'audit, est « la moitié des lots doivent se voir » ; la feuille de route v2 la suit.*
+7. **Combien d'éditions portent un prix neuf ?** Vu sur la copie : 2 objets sur 96. Ce que les sources de métadonnées savent donner n'a pas été mesuré. C'est ce qui décide de la forme de l'enveloppe (R4).
+8. **Les listes de classement personnelles servent-elles ?** (R8)
 
 **Proposition liée (F-09)** : une trace d'usage **locale et privée** (combien de fois chaque écran est ouvert, par semaine), visible du seul administrateur, sans rien envoyer nulle part. Elle répondrait aux questions 1 à 4 par des faits.
 

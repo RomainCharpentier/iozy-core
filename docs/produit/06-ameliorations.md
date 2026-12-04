@@ -8,6 +8,8 @@ Ce qui existe déjà et doit être réparé, terminé ou simplifié. Les fonctio
 
 Les propositions les plus lourdes ont une fiche complète. Les autres ont une fiche courte.
 
+**Révision du 2026-12-04.** Les fiches ci-dessous sont celles de la v1 : aucune n'est effacée. Une ligne « Révision » dit ce que chacune devient quand elle change. Les dix améliorations ajoutées par la révision (F-10, A-19 à A-28) sont dans [16](16-fiches-de-la-revision.md).
+
 ---
 
 # Partie 1 - Fondations
@@ -57,6 +59,7 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Risques** : place sur le disque. Un fichier de sauvegarde contient les mots de passe hachés : à ranger hors du dossier servi.
 - **Priorité** : **P0**.
 - **Confiance** : forte.
+- **Suivi (2026-12-04)** : la sauvegarde de nuit et le script de restauration sont livrés (lot 246), essayés sur une pile jetable. Restent, pour clore : la sauvegarde avant chaque migration, une restauration sur l'installation réelle, la date de la dernière sauvegarde à l'écran (vue Santé d'A-27).
 
 ## F-03 - Protéger le catalogue commun
 
@@ -92,6 +95,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : moyenne sur le calendrier de maintenance, forte sur le reste.
 
 ## F-05 - Une page « Santé de l'installation »
+
+> **Révision (2026-12-04)** : gardée. Elle vit dans la vue Santé d'A-27 ([16](16-fiches-de-la-revision.md)). Maquette : Administration, états `sante`, `attention`, `erreur`.
 
 - **Constat (vérifié)** : aucune sonde, aucune mesure, aucun indicateur. Une panne se découvre à l'écran. Le serveur sait pourtant déjà des choses utiles : chaque passe de nuit est tracée (`release_refresh_run`).
 - **Besoin** : celui qui fait tourner l'installation veut savoir d'un coup d'œil si tout va bien.
@@ -160,6 +165,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-01 - La vie d'un exemplaire
 
+> **Révision (2026-12-04)** : `reportée`. Elle demande de décrire chaque objet à la main, contre la règle « zéro saisie ». Seul le prix réellement payé est gardé, et il vient d'une annonce achetée (A-25). Voir le [journal des évolutions](revision/02-journal-des-evolutions.md).
+
 - **Constat (vérifié)** : un exemplaire naît « neuf, aujourd'hui, sans prix », et ne se modifie plus : aucune route, aucun champ. Vendre, perdre et récupérer existent côté serveur sans écran. Avoir deux exemplaires dépend du chemin pris.
 - **Besoin** : décrire l'objet réel : son état, ce qu'il a coûté, ce qu'il est devenu.
 - **Proposition** : une petite fiche d'exemplaire, ouverte en touchant un tome possédé.
@@ -182,6 +189,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-02 - Gérer son compte
 
+> **Révision (2026-12-04)** : gardée. Maquette : Profil.
+
 - **Constat (vérifié)** : on peut changer de pseudo, rien d'autre. Pas de changement de mot de passe ni d'adresse, pas de mot de passe oublié, pas de suppression de son compte. Un seul code d'invitation, commun et réutilisable. Un second administrateur demande du SQL.
 - **Besoin** : qu'un compte invité soit autonome.
 - **Proposition** :
@@ -201,6 +210,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-03 - Sorties : un appui n'écrit plus
 
+> **Révision (2026-12-04)** : `remplacée` par A-22, « Choisir, puis agir » ([16](16-fiches-de-la-revision.md)). Le principe vaut pour tous les écrans ; le premier lot d'A-22 est exactement cette fiche.
+
 - **Constat (vérifié)** : toucher une sortie non possédée crée aussitôt un exemplaire « précommandé », sans annulation, sans passer par la fiche (`pages/releases/ReleasesPage.tsx`, `useJeLAiSortie.ts`). La frise se fait défiler au doigt : l'écriture par accident est probable.
 - **Besoin** : feuilleter les sorties sans rien changer.
 - **Proposition** : l'appui ouvre la fiche. « Précommandé » devient un bouton à part, avec « Annuler » dans le toast. En mode visiteur, le message devient « Connecte-toi pour voir les sorties de ta collection ».
@@ -211,6 +222,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : forte.
 
 ## A-04 - Un accueil qui ne bouge plus
+
+> **Révision (2026-12-04)** : `remplacée` par A-24, « Le mur plein ». L'appui ouvre le volet. La bande « À faire » est écartée : un arriéré en tête d'écran. Le gel de l'accueil aussi : il contredit la forme que le propriétaire a retenue le 2026-11-12.
 
 - **Constat (vérifié)** : l'accueil a pris cinq formes en cinq semaines. Aujourd'hui, un appui retourne la tuile au lieu d'ouvrir l'œuvre, et la consigne à l'écran (« appui long ») ne correspond à aucun geste codé. Sur téléphone, les détails sont masqués.
 - **Besoin** : ouvrir l'app et voir ce qui demande mon attention.
@@ -235,6 +248,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-06 - Rendre trouvables Statistiques et Classements
 
+> **Révision (2026-12-04)** : `refusée`. Elle retire « Partager » de la barre, que le cap du produit pose comme essentiel. Le besoin (trouver ses classements et ses chiffres) est servi par A-26, « Collection : trois vues ».
+
 - **Constat (vérifié)** : Statistiques et Tier Lists n'ont que trois lignes en bas du profil. Partager, geste rare, a une place dans la barre.
 - **Proposition** : remplacer la destination « Partager » par **« Moi »** : statistiques, classements, bilan, journal de lecture, et le partage comme une action de cet espace. Le profil (réglages du compte) reste derrière l'avatar.
 - **Alternatives** : garder cinq destinations et ajouter des liens dans le menu « Plus d'outils ». Plus léger, mais ne règle pas la place de Partager.
@@ -245,6 +260,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : moyenne. La fréquence réelle de ces écrans n'est pas mesurée.
 
 ## A-07 - Le mode « En boutique »
+
+> **Révision (2026-12-04)** : gardée. Maquette : En boutique.
 
 - **Constat (vérifié)** : scanner demande quatre appuis avant de viser. « Tu l'as déjà » n'arrive qu'après l'ajout, qui crée un doublon sans annulation. L'écran hors ligne est vide tant qu'on ne tape rien, limité à 40 résultats, sans code-barres, et porte un texte fautif (« Un title… »).
 - **Besoin** : debout dans une boutique, une main prise, répondre en deux secondes à « est-ce que je le prends ? ».
@@ -270,6 +287,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-08 - Chercher, trier et filtrer dans ma collection
 
+> **Révision (2026-12-04)** : `remplacée` par N-13 (la palette, pour chercher partout) et A-26 (filtrer et trier dans Collection).
+
 - **Constat (vérifié)** : aucune recherche dans sa propre collection, aucun tri au choix, un seul tag à la fois. L'affichage « Lignes » ignore les filtres. La recherche ne lit ni les notes ni les tomes.
 - **Proposition** : un champ « Filtrer ma collection » dans la barre d'outils, un tri (récent, titre, le plus de manquants, le mieux classé), plusieurs tags. La recherche générale donne deux groupes : « Dans ta collection » d'abord, « Dans le catalogue et les sources » ensuite.
 - **Critères d'acceptation** : taper un titre montre d'abord ce que je possède. L'affichage « Lignes » respecte la vue et les tags.
@@ -278,6 +297,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : forte.
 
 ## A-09 - Une liste d'achats qui s'organise
+
+> **Révision (2026-12-04)** : `remplacée` par A-19, « Le prochain, pas le reste ». Trois champs à remplir par envie étaient une saisie de plus ; l'ordre vient de l'intention posée sur la série.
 
 - **Constat (vérifié)** : la liste « À trouver » n'a ni tri, ni filtre, ni regroupement. Une envie n'a qu'une date.
 - **Proposition** : sur une envie : priorité (trois niveaux), prix visé, note. Sur la liste : tri par priorité, par série, par prix ; groupes « Sorti, pas encore acheté », « Presque fini », « Envies ».
@@ -288,6 +309,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-10 - Mettre les jeux au niveau du manga
 
+> **Révision (2026-12-04)** : gardée. Elle ne dépend plus d'A-01 mais d'A-20 (la fiche selon la nature de l'objet).
+
 - **Constat (vérifié)** : hors manga, l'app est un catalogue avec fiche, possession et envie. Pas de valeur, pas de progression, pas de code-barres, pas d'aide à l'achat. Le libellé d'un élément est toujours « Tome N », quel que soit le type.
 - **Proposition** : pour les jeux vidéo : état de la boîte (complet, sans notice, cartouche seule), région, support (physique ou dématérialisé). Pour les jeux de société : extensions possédées, état, nombre de joueurs sur la fiche. Un libellé d'élément par catégorie (tome, jeu, extension, numéro).
 - **Critères d'acceptation** : un jeu vidéo porte son état de boîte. La fiche d'un jeu de société montre ses extensions possédées et manquantes.
@@ -297,6 +320,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : moyenne. Dépend de la place réelle des jeux dans la collection.
 
 ## A-11 - Analyse d'annonce : coller suffit, et « je l'ai acheté »
+
+> **Révision (2026-12-04)** : gardée. Elle vit dans la page unique d'A-25. Maquette : Analyser une annonce.
 
 - **Constat (vérifié)** : douze champs à remplir. Le même écran à deux adresses. Après l'achat, rien : les tomes sont à ajouter à la main.
 - **Besoin** : passer de « ça vaut le coup » à « c'est dans ma collection » sans ressaisie.
@@ -315,6 +340,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 
 ## A-12 - Liste de cadeaux avec réservation
 
+> **Révision (2026-12-04)** : gardée. Maquettes : Partager, Page publique. Les maquettes ont précisé qui voit quoi : le visiteur donne un prénom, sans compte ; les autres visiteurs voient ce prénom ; la personne qui partage ne voit ni qui, ni quoi, seulement combien. La surprise repose sur la bonne foi (question R11).
+
 - **Constat (vérifié)** : le lien cadeaux vaut 30 jours. Personne ne peut réserver : deux proches peuvent offrir la même chose.
 - **Proposition** : sur la page publique, « Je m'en occupe » à côté de chaque envie, sans compte. Le propriétaire ne voit pas qui a réservé quoi, sauf s'il le demande.
 - **Critères d'acceptation** : une envie réservée apparaît réservée aux autres visiteurs du lien. Le propriétaire garde la surprise.
@@ -332,6 +359,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : forte.
 
 ## A-14 - Simplifier la fiche
+
+> **Révision (2026-12-04)** : gardée. A-20 lui donne sa forme. Maquette : Fiche.
 
 - **Constat (vérifié)** : 1 679 lignes. Le volet « Notes, tags et outils » porte des gestes courants (changer d'édition, classer, envie par tome) à côté de gestes rares (renommer, supprimer). Deux grilles de tomes. Des blocs en double selon le mode Éditer. Deux jugements (lettre et note sur 10). Le volet n'est pas déclaré comme une fenêtre.
 - **Proposition** :
@@ -383,6 +412,8 @@ Les propositions les plus lourdes ont une fiche complète. Les autres ont une fi
 - **Confiance** : forte.
 
 ## A-18 - Soigner les doublons du catalogue
+
+> **Révision (2026-12-04)** : gardée. Elle vit dans la vue Catalogue d'A-27. Maquette : Administration, états `catalogue`, `fusion`.
 
 - **Constat (vérifié)** : « Pokemon » et « Pokémon » créent deux œuvres. Deux œuvres du même nom fusionnent sans le dire. Aucun moyen de fusionner ni de séparer. Aucune règle d'unicité en base.
 - **Proposition** : une seule règle de comparaison (sans casse, sans accents) partout. À l'ajout d'un titre proche d'un existant : « C'est la même œuvre ? ». Un geste d'administrateur « Fusionner ces deux fiches ».

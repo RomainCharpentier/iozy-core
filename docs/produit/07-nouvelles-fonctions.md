@@ -1,6 +1,6 @@
 # 07 - Nouvelles fonctions
 
-Ce qui n'existe pas encore. Trois familles :
+Ce qui n'existe pas encore. Trois groupes :
 
 - **N** : fonctions attendues d'une app de collection, absentes aujourd'hui.
 - **D** : idées différenciantes, qui feraient d'IozyCore autre chose qu'un catalogue de plus.
@@ -15,6 +15,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 # Partie 1 - Fonctions attendues
 
 ## N-01 - Le rangement : où est l'objet
+
+> **Révision (2026-12-04)** : `reportée`. Reviendrait avec plusieurs lieux de stockage.
 
 - **Constat (vérifié)** : rien ne dit où un objet est rangé. Le mot « emplacement » n'apparaît dans aucun document.
 - **Besoin** : retrouver un objet, surtout quand la collection est répartie (plusieurs pièces, cartons, cave, chez un parent).
@@ -34,6 +36,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## N-02 - Les prêts
 
+> **Révision (2026-12-04)** : `reportée`. Reviendrait si tu prêtes souvent (question ouverte).
+
 - **Constat (vérifié)** : retirés en août (table supprimée), parce que l'écran n'était lié depuis nulle part et qu'aucune ligne n'avait été saisie.
 - **Besoin** : savoir à qui j'ai prêté quoi, et depuis quand.
 - **Proposition** : le prêt devient un **état de l'exemplaire**, pas un écran à part : « Prêté à … depuis le … ».
@@ -48,6 +52,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 - **Confiance** : moyenne. À confirmer : prêtes-tu vraiment ? Voir [14](14-questions-ouvertes.md).
 
 ## N-03 - Un budget qui dit vrai
+
+> **Révision (2026-12-04)** : `remplacée` par N-14, « L'enveloppe du mois » ([16](16-fiches-de-la-revision.md)). Elle dépendait d'un prix saisi par exemplaire ; l'enveloppe compte seule, au prix neuf.
 
 - **Constat (vérifié)** : le budget du mois et la dépense existent. Mais la dépense additionne des prix payés qu'aucun écran ne saisit. Le bloc affiche des achats « sans prix, non comptés ».
 - **Besoin** : savoir ce que la collection coûte, et ce que le mois qui vient va coûter.
@@ -67,6 +73,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## N-04 - Être prévenu des sorties
 
+> **Révision (2026-12-04)** : gardée. Son premier pas devient le compteur de l'onglet Sorties (A-21).
+
 - **Constat (vérifié)** : aucune notification. Le flux d'agenda est le seul canal sortant. Le journal du projet note « Suivi et notifications : non construit ».
 - **Besoin** : ne pas avoir à ouvrir l'app pour savoir qu'un tome sort.
 - **Proposition** : trois canaux, du plus simple au plus riche, chacun facultatif.
@@ -85,6 +93,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 - **Confiance** : forte sur le besoin.
 
 ## N-05 - Lire : état, pile, journal
+
+> **Révision (2026-12-04)** : `refusée`. Le propriétaire a retiré « À lire ». Le marque-page « Où j'en étais » existe déjà.
 
 - **Constat (vérifié)** : les « expériences » existent depuis l'origine (date, note, commentaire), mais sont rangées dans le mode Éditer de la fiche. Pas d'état « en cours », pas de pile à lire, pas de journal. Le résumé « jusqu'ici » s'arrête au dernier tome possédé.
 - **Besoin** : savoir ce que j'ai lu, ce qu'il me reste, et reprendre une série sans me faire divulgâcher.
@@ -109,6 +119,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## N-06 - Jouer : parties, joueurs, jeux en cours
 
+> **Révision (2026-12-04)** : `reportée`. Reviendrait avec une place plus grande des jeux.
+
 - **Constat (vérifié)** : une expérience n'a ni joueurs, ni score, ni durée. Un jeu vidéo n'a pas d'état « en cours, fini, abandonné ».
 - **Besoin** : garder la trace de ses parties et de ses jeux finis.
 - **Proposition** :
@@ -122,6 +134,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 - **Confiance** : moyenne. Dépend de la place des jeux chez toi.
 
 ## N-07 - Arriver avec sa collection
+
+> **Révision (2026-12-04)** : gardée. N-15 (cocher dans le catalogue commun) passe avant. Maquette : Premiers pas. Une règle ajoutée par les maquettes : un ajout en nombre n'ajoute jamais deux fois ce qui est déjà chez soi ; il le montre à part (« déjà chez toi »), et le bilan le compte.
 
 - **Constat (vérifié)** : les seules entrées en masse sont la photo d'étagère (manga) et BoardGameGeek (jeux possédés). Aucun import depuis un tableur. Le document de conception décrit un import générique, volontairement non construit « tant qu'aucune source ne le justifie ».
 - **Besoin** : ne pas ressaisir 300 objets.
@@ -155,6 +169,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## N-09 - Le bilan de l'année, de retour
 
+> **Révision (2026-12-04)** : gardée. Elle dépend maintenant de N-14.
+
 - **Constat (vérifié)** : le serveur calcule un bilan annuel. L'écran a été retiré en novembre ; il reste une image dans Partager. `docs/USER_JOURNEYS.md` note : « toujours sans rappel saisonnier, reste ouvert ».
 - **Besoin** : revoir son année, et la montrer.
 - **Proposition** : un bilan qui apparaît de lui-même en décembre, en quelques cartes : tomes ajoutés, séries finies, dépense, ce que j'ai le plus lu, mon meilleur achat d'occasion. Chaque carte s'enregistre en image.
@@ -166,6 +182,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 - **Confiance** : forte.
 
 ## N-10 - Journal, annulation, corbeille
+
+> **Révision (2026-12-04)** : gardée, et passe en **P1** : A-22 promet un retour sur chaque geste. Maquette : Formes communes, « Message, retour, secours ». La corbeille (ce qui a été retiré, à remettre d'un geste pendant 30 jours) vit dans Profil ▸ Mes données : maquette Profil, état `corbeille`.
 
 - **Constat (vérifié)** : aucun journal des changements. L'annulation n'existe que dans quelques toasts. Une suppression est définitive. Le serveur a des événements de domaine, dont trois sur cinq ne sont jamais publiés.
 - **Besoin** : se tromper sans conséquence, et savoir ce qui a changé.
@@ -212,6 +230,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## D-01 - Le plan d'achat : « avec 30 €, quoi prendre ? »
 
+> **Révision (2026-12-04)** : `remplacée` par A-19 et N-14. « Les prochains » et l'enveloppe montrent le plan sans calculateur.
+
 - **Constat** : l'app sait déjà tout ce qu'il faut : ce qui manque, ce qui sort, le prix neuf, les séries presque finies, le budget. Elle ne réunit pas ces données.
 - **Besoin** : décider quoi acheter ce mois-ci, sans feuilleter cinq écrans.
 - **Proposition** : sur À acheter, un bouton **« Mon plan du mois »**. L'app propose un panier qui tient dans le budget, et dit pourquoi.
@@ -230,6 +250,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## D-02 - La cote d'occasion et l'inventaire
 
+> **Révision (2026-12-04)** : `reportée`. Elle dépend d'A-01.
+
 - **Constat (vérifié)** : la valeur de la collection est au prix neuf, pour le manga seulement. L'app relève pourtant des prix d'occasion à chaque analyse d'annonce.
 - **Besoin** : savoir ce que vaut ma collection aujourd'hui, et pouvoir le prouver.
 - **Proposition** :
@@ -244,6 +266,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 - **Confiance** : moyenne. La qualité dépend du nombre de relevés, faible au début.
 
 ## D-03 - Chercher d'occasion en un geste
+
+> **Révision (2026-12-04)** : gardée. Le geste vit dans le volet et dans la barre d'actions (A-22).
 
 - **Constat** : l'app refuse, par principe, de lire Leboncoin ou l'API privée de Vinted. Elle ne peut donc pas surveiller les annonces.
 - **Besoin** : trouver en occasion ce qui me manque.
@@ -268,6 +292,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## D-05 - Le cycle de revente
 
+> **Révision (2026-12-04)** : `reportée`. Reviendrait si tu revends souvent (question ouverte).
+
 - **Constat** : acheter un lot produit des doublons. L'app les compte, puis les oublie.
 - **Besoin** : revendre ce qui est en double, et savoir ce que le lot a vraiment coûté.
 - **Proposition** :
@@ -284,6 +310,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 
 ## D-06 - Entre proches de la même installation
 
+> **Révision (2026-12-04)** : gardée, en attente. Son premier pas est N-15.
+
 - **Constat (vérifié)** : plusieurs comptes vivent sur la même installation sans jamais se voir. Le seul partage passe par un lien public.
 - **Besoin** : dans un foyer ou entre amis, savoir qui a quoi.
 - **Proposition** : un lien **choisi** entre deux comptes, que chacun accepte.
@@ -291,7 +319,7 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
   - Éviter le doublon : « … l'a déjà » au moment d'acheter.
   - Prêter à un compte : le prêt apparaît des deux côtés.
   - Offrir : la liste d'envies d'un proche, avec réservation.
-- **Justification** : c'est ce que le multi-comptes rend possible, et ce qu'aucune app à un seul utilisateur ne peut faire. C'est aussi la raison d'être d'une installation familiale.
+- **Justification** : c'est ce que le multi-comptes rend possible, et ce qu'aucune app à un seul utilisateur ne peut faire. C'est aussi la raison d'être d'une installation partagée.
 - **Alternatives** : ne rien faire et rester sur le lien public.
 - **Critères d'acceptation** : rien n'est visible sans accord des deux côtés. Chaque section (collection, envies) s'ouvre séparément.
 - **Dépendances** : F-01, F-03, N-02.
@@ -301,6 +329,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 - **Confiance** : moyenne. Reste à savoir si ces personnes veulent se voir entre elles.
 
 ## D-07 - Un assistant qui agit
+
+> **Révision (2026-12-04)** : `refusée`. Le propriétaire a retiré « Demander à ma collection ». La palette (N-13) répond sans conversation.
 
 - **Constat (vérifié)** : l'aide de la fiche propose deux questions écrites d'avance. Un assistant à question libre a été livré puis retiré en novembre. Le journal écrit : « l'IA améliore IozyCore, IozyCore ne dépend pas de l'IA ».
 - **Besoin** : poser une question sur sa collection, ou demander un geste, sans chercher l'écran.
@@ -343,6 +373,12 @@ Ces idées méritent une discussion ou un essai avant tout travail.
 | X-05 | **Objectifs personnels** : « finir trois séries cette année », « pas plus de 40 € par mois » | Donne une direction, alimente le bilan | Risque de gadget. À essayer sous forme d'une seule ligne sur l'accueil |
 | X-06 | **L'étagère fidèle** : ranger virtuellement ses tomes comme dans la vraie pièce | Prolonge le plaisir de « feuilleter ses étagères », l'un des quatre moments d'usage | Beaucoup de travail d'interface pour un bénéfice surtout esthétique |
 | X-07 | **Une vitrine publique figée** : une page exportée, sans serveur | Montrer sa collection même quand le NAS dort | Le lien de partage suffit-il déjà ? |
+
+---
+
+# Ajoutées par la révision du 2026-12-04
+
+Trois fonctions nouvelles ont leur fiche dans [16](16-fiches-de-la-revision.md) : **N-13** (la palette), **N-14** (l'enveloppe du mois), **N-15** (premiers pas depuis le catalogue commun). Ce que la révision change aux fiches ci-dessus est dit par une ligne « Révision » sous leur titre, et rassemblé dans le [journal des évolutions](revision/02-journal-des-evolutions.md).
 
 ---
 

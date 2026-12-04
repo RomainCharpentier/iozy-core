@@ -50,11 +50,12 @@ test('a new wall is empty, then follows a series to complete until it is', async
 
     // The poster counts it, and the wall shows the series as one block.
     await expect(accueil.getByRole('heading', { name: '1 chose à suivre' })).toBeVisible()
-    await expect(accueil.getByText('tome à acheter pour finir 1 série.')).toBeVisible()
+    // A series to continue, never a total of missing volumes (A-19).
+    await expect(accueil.getByText('série à continuer, un tome à la fois.')).toBeVisible()
     const bloc = accueil.getByRole('button', { name: `${titre} : Le dernier qui te manque` })
     await expect(bloc).toBeVisible()
     // A block of colour says the same in a figure, and leads to what there is to buy.
-    await expect(accueil.getByRole('link', { name: `1 tome et ${titre} est à jour.` })).toBeVisible()
+    await expect(accueil.getByRole('link', { name: `Tome 4 et ${titre} est à jour.` })).toBeVisible()
 
     // --- A click on the cover turns the tile: why it is there, and its one action
     await bloc.click()

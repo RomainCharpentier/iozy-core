@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
-import { detailDepense, etatBudget, libelleElements, libelleMoisDepense, sousTitreLigne, titreLigne } from './libellesAchat'
+import { apresLeProchain, detailDepense, etatBudget, libelleElements, libelleMoisDepense, sousTitreLigne, titreLigne } from './libellesAchat'
 
 function tome(n: number, state: ToBuyElementDto['state'] = 'MISSING'): ToBuyElementDto {
   return { key: `volume-${n}`, label: `Tome ${n}`, number: n, coverImageUrl: null, state, releaseDate: null }
@@ -35,8 +35,21 @@ describe('the words of the to-buy page', () => {
     expect(libelleElements([marins, villes])).toBe('Marins et Villes et Chevaliers')
   })
 
+  it('titles a series to continue by its next volume, never by the whole gap (A-19)', () => {
+    const kingdom = ligne({ title: 'Kingdom', elements: Array.from({ length: 75 }, (_, i) => tome(i + 3)) })
+    expect(titreLigne(kingdom)).toBe('Kingdom, tome 3')
+    expect(libelleElements(apresLeProchain(kingdom))).toBe('Tomes 4 à 77')
+    expect(sousTitreLigne(kingdom)).toBe('la suite de ta série')
+  })
+
+  it('keeps every volume of a wish: each one was chosen', () => {
+    const envie = ligne({ kind: 'WISH', elements: [tome(11, 'WANTED'), tome(12, 'WANTED')] })
+    expect(titreLigne(envie)).toBe('Frieren, tomes 11 et 12')
+    expect(apresLeProchain(envie)).toEqual([])
+  })
+
   it('titles a line with its work, and a whole work with its title alone', () => {
-    expect(titreLigne(ligne({ elements: [tome(11), tome(12)] }))).toBe('Frieren, tomes 11 et 12')
+    expect(titreLigne(ligne({ elements: [tome(11)] }))).toBe('Frieren, tome 11')
     const entiere = ligne({ title: 'Catan', elements: [{ ...tome(0), key: 'work', label: 'Catan', number: null }] })
     expect(titreLigne(entiere)).toBe('Catan')
   })
@@ -45,7 +58,7 @@ describe('the words of the to-buy page', () => {
     const switchVersion = { ...tome(0), key: 'variant-s', label: 'Switch', number: null }
     expect(titreLigne(ligne({ title: 'Mario Kart', elements: [switchVersion] }))).toBe('Mario Kart, Switch')
     const marins = { ...tome(0), key: 'variant-a', label: 'Marins', number: null }
-    expect(titreLigne(ligne({ title: 'Catan', elements: [marins, tome(2)] }))).toBe('Catan, Marins et Tome 2')
+    expect(titreLigne(ligne({ kind: 'WISH', title: 'Catan', elements: [marins, tome(2)] }))).toBe('Catan, Marins et Tome 2')
   })
 
   it('says why the line is there', () => {
@@ -54,7 +67,7 @@ describe('the words of the to-buy page', () => {
     const precommande = ligne({ kind: 'UPCOMING', releaseDate: '2026-12', releasePrecision: 'MONTH', elements: [tome(4, 'WANTED')] })
     expect(sousTitreLigne(precommande)).toBe('en décembre 2026 · dans tes envies')
     expect(sousTitreLigne(ligne({ kind: 'WISH', elements: [tome(3, 'WANTED')] }))).toBe('dans tes envies')
-    expect(sousTitreLigne(ligne({ elements: [tome(11), tome(12)] }))).toBe('il t’en manque 2')
+    expect(sousTitreLigne(ligne({ elements: [tome(12)] }))).toBe('le dernier qui te manque')
   })
 
   it('says what the big number counts, and what it cannot', () => {

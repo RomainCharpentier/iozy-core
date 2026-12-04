@@ -91,7 +91,8 @@ describe('the wall of the home page', () => {
     const tuile = tuiles.find((t) => t.genre === 'COMPLETER')!
     expect([tuile.largeur, tuile.hauteur]).toEqual([1, 1])
     expect(tuile.images.map((i) => [i.src, i.etat, i.chiffre, i.plus])).toEqual([['/c/100.jpg', 'aAcheter', '100', '+3']])
-    expect(tuile.etat).toBe('Il t’en manque 4')
+    expect(tuile.etat).toBe('La suite de ta série')
+    expect(tuile.detail).toBe('Tome 100, puis tomes 101 à 103.')
     expect(tuile.action).toMatchObject({ type: 'jeLAi', libelle: 'J’ai le tome 100' })
   })
 
@@ -162,7 +163,8 @@ describe('the wall of the home page', () => {
     })
     const paves = Object.fromEntries(avec.tuiles.filter((t) => t.genre === 'PAVE').map((t) => [t.cle, t.pave]))
     expect(paves['pave-sortie']).toEqual({ grand: 'Auj.', petit: 'Blue Lock, tome 27 sort aujourd’hui.' })
-    expect(paves['pave-completer']).toEqual({ grand: '2 tomes', petit: 'et One Piece est à jour.' })
+    // Its next volume, not how many are missing (A-19).
+    expect(paves['pave-completer']).toEqual({ grand: 'Tome 108', petit: 'le prochain de One Piece.' })
     expect(paves['pave-budget']?.grand).toMatch(/^7,70\s€$/)
     expect(paves['pave-budget']?.petit).toBe('de budget restant ce mois-ci.')
   })
@@ -197,7 +199,8 @@ describe('the wall of the home page', () => {
     expect(total).toBe(3)
     expect(lignes.map((l) => `${l.valeur} ${l.texte}`)).toEqual([
       '1 idée pour toi, choisie par une IA.',
-      '3 tomes à acheter pour finir 2 séries.',
+      // No total of missing volumes (A-19): two series, each by its next volume.
+      '2 séries à continuer, un tome à la fois.',
     ])
   })
 

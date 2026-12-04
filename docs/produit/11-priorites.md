@@ -35,6 +35,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 - F-10, `livrée` le 2026-12-04 : `main` se construit de nouveau (lot 247), et la fin de lot contrôle le commit lui-même avant de le pousser (lot 248) ;
 - A-22, `en cours` : sur Sorties, un appui ouvre le volet et n'écrit plus (lot 251) ; restent la barre d'actions et les autres écrans ;
 - A-28, `livrée` le 2026-12-04 : un chiffre peu couvert devient une phrase, et un zéro ne s'écrit plus en grand (lot 252) ;
+- A-19, `en cours` : une série n'apporte que son prochain tome, et aucun écran ne titre un total de manquants (lot 253) ; restent la valeur de départ (R3) et les mots (R2) ;
 - les quinze propositions du bas de page.
 
 Les statuts `remplacée`, `refusée` et `reportée` posés par la révision sont des **propositions de l'audit** : ils attendent ton accord, comme le reste.
@@ -64,7 +65,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | **A-28** | Des chiffres qui disent ce qu'ils couvrent | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | livrée |
 | A-15 | Brancher ou retirer ce qui est muet | 2 | 2 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
 | A-05 | Un seul vocabulaire | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
-| **A-19** | Le prochain, pas le reste | 3 | 3 | 3 | 3 | 2 | M | moyen | — | forte | 1 | proposée |
+| **A-19** | Le prochain, pas le reste | 3 | 3 | 3 | 3 | 2 | M | moyen | — | forte | 1 | en cours |
 | **A-21** | « Sorti, pas encore chez toi » | 3 | 3 | 3 | 3 | 2 | M | moyen | A-19, fraîcheur des sorties | forte | 1 | proposée |
 | **N-14** | L'enveloppe du mois | 3 | 2 | 3 | 3 | 2 | M | moyen | A-19, prix neuf des éditions | moyenne | 1 | proposée |
 | **A-24** | Le mur plein | 3 | 3 | 3 | 3 | 2 | M | moyen | A-21 ; A-22 pour le volet | forte | 1 | proposée |

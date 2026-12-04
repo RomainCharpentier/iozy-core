@@ -158,13 +158,18 @@ describe('the to-buy page', () => {
   it('lists what to buy, each line with what it is and why', async () => {
     afficher()
 
-    expect(await screen.findByText('Frieren, tomes 11 et 12')).toBeInTheDocument()
-    expect(screen.getByText('il t’en manque 2')).toBeInTheDocument()
+    // The next one, not the gap (A-19): the rest unfolds under the line.
+    expect(await screen.findByText('Frieren, tome 11')).toBeInTheDocument()
+    expect(screen.getByText('la suite de ta série')).toBeInTheDocument()
+    expect(screen.queryByText(/il t’en manque/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'et 1 autre' }))
+    expect(screen.getByText('Ensuite : tome 12.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Replier' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Catan : Marins')).toBeInTheDocument()
     expect(screen.getByText('dans tes envies')).toBeInTheDocument()
   })
 
-  it('says what finishing a series costs, and keeps the line as it was when nothing is priced', async () => {
+  it('says what the next volume costs, and keeps the line as it was when nothing is priced', async () => {
     analyse.getNearCompleteSuggestions.mockResolvedValue([
       {
         entityId: 'frieren', seriesTitle: 'Frieren', editionName: 'Ki-oon', ownedCount: 10, totalVolumes: 12, missingCount: 2,
@@ -172,7 +177,8 @@ describe('the to-buy page', () => {
       },
     ])
     afficher()
-    expect(await screen.findByText(/^il t’en manque 2 · ~15,90\s€ \(marché\)$/)).toBeInTheDocument()
+    // 15,90 € for the two missing: the next one alone is half of it.
+    expect(await screen.findByText(/^la suite de ta série · ~7,95\s€ \(marché\)$/)).toBeInTheDocument()
     expect(screen.getByText('dans tes envies')).toBeInTheDocument()
   })
 

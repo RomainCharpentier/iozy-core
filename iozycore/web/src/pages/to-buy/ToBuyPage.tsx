@@ -8,6 +8,7 @@ import { useAcheter } from './useAcheter'
 import { BlocBudget } from './BlocBudget'
 import { LigneAAcheter } from './LigneAAcheter'
 import { coutPourFinir } from './coutPourFinir'
+import { prochain } from '@/common/lib/libellesAchat'
 import { PanneauLateral } from './PanneauLateral'
 import { detailDepense, libelleMoisDepense } from '@/common/lib/libellesAchat'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
@@ -136,7 +137,7 @@ export function ToBuyPage() {
                 key={cleLigne(ligne)}
                 ligne={ligne}
                 type={types.data?.find((t) => t.id === ligne.entityTypeId)}
-                cout={coutPourFinir(ligne, couts)}
+                cout={coutPourFinir(prochain(ligne), couts)}
                 onJeLAi={() => jeLAi.mutate(ligne)}
               />
             ))}

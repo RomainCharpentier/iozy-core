@@ -51,6 +51,8 @@ Une épopée par phase. Chaque ligne dit où sont les récits.
 
 ### Fonction : l'intention sur la série (A-19)
 
+*Suivi (2026-12-04) : A-19.2 et A-19.6 sont livrés (lot 253). A-19.1 attend la mesure d'A-19.7 sur la vraie collection.*
+
 | N° | Récit | Fait quand |
 |---|---|---|
 | A-19.1 | Je veux que chaque série ait une intention sans rien saisir | Valeur de départ déduite ; un choix fait à la main n'est jamais recalculé |

@@ -2491,3 +2491,19 @@ possédé. » au lieu de « 0 ».
 Vérifié : 809 tests web, typecheck, lint, frontières, e2e (29 sur 29). En direct sur une pile jetable semée de vraies
 jaquettes (8 séries, 24 objets) : couverture faible (3 sur 24), puis complète (24 sur 24, sans « ≈ »), captures avant
 et après sur ordinateur et téléphone.
+
+### Lot 253 — Le prochain, pas le reste (A-19, premier lot)
+
+À acheter titrait chaque série par tout ce qui lui manque (« Kingdom, tomes 4 à 77 · il t'en manque 74 · ~532,80 € »),
+et l'accueil ouvrait sur « 245 tomes à acheter pour finir 6 séries » : une dette, pas une liste de courses. Une série
+qu'on continue n'apporte plus que son prochain tome (« Kingdom, tome 4 · la suite de ta série · ~7,20 € ») ; « et 73
+autres » déplie le reste sous la ligne. L'accueil dit « 6 séries à continuer, un tome à la fois. », et son pavé « Tome 4,
+le prochain de Frieren. ». Une envie garde tous ses tomes : chacun a été choisi. Aucun écran ne titre plus un total de
+tomes manquants (A-19.2 et A-19.6).
+
+Vérifié : 811 tests web, typecheck, lint, frontières, e2e (29 sur 29). En direct sur une pile jetable semée de vraies
+jaquettes (6 séries, de 14 à 110 tomes, 3 possédés chacune) : captures avant et après d'À acheter, dépliée ou non, et de
+l'accueil, sur ordinateur et téléphone.
+
+**Reste d'A-19** : la valeur de départ déduite (« Je continue » ou « Telle quelle »), qui attend la mesure sur ta
+collection (question R3) ; les mots à la première personne (R2) ; les groupes repliés « En pause » et « Telles quelles ».

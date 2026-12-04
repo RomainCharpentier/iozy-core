@@ -39,11 +39,32 @@ function oeuvreEntiere(ligne: ToBuyLineDto): boolean {
 }
 
 /**
+ * The next one, not the rest (A-19): a line that continues a series is
+ * titled by the next volume it lacks, never by the whole gap ("tomes 3 à
+ * 77"). The others stay one tap away ("et 2 autres"). A wish is a choice
+ * made volume by volume: it keeps all its volumes.
+ */
+export function prochain(ligne: ToBuyLineDto): ToBuyLineDto {
+  return ligne.kind === 'COMPLETE' && ligne.elements.length > 1 ? { ...ligne, elements: [ligne.elements[0]] } : ligne
+}
+
+/** "tomes 4 à 77", "Marins et Villes": a list that goes on a sentence, after a comma or a colon. */
+export function suiteElements(elements: ToBuyElementDto[]): string {
+  return libelleElements(elements).replace(/^Tome/, 'tome')
+}
+
+/** What comes after the next one, in a line that continues a series: what "et 2 autres" unfolds. */
+export function apresLeProchain(ligne: ToBuyLineDto): ToBuyElementDto[] {
+  return ligne.kind === 'COMPLETE' ? ligne.elements.slice(1) : []
+}
+
+/**
  * "Vinland Saga, tome 15" - the title of the line. Only the "Tome"/"Tomes"
  * this page writes itself goes lower case after the comma; a label that
  * comes from the catalog ("Switch", "Marins") is kept as it is written.
  */
-export function titreLigne(ligne: ToBuyLineDto): string {
+export function titreLigne(tout: ToBuyLineDto): string {
+  const ligne = prochain(tout)
   if (oeuvreEntiere(ligne)) return ligne.title
   const quoi = libelleElements(ligne.elements)
   const queDesTomes = ligne.elements.every((e) => TOME.test(e.label) && e.number != null)
@@ -68,8 +89,8 @@ export function sousTitreLigne(ligne: ToBuyLineDto): string {
     return `${libelleSortie(ligne.releaseDate)} · ${voulu ? 'dans tes envies' : 'à suivre dans ta collection'}`
   }
   if (ligne.kind === 'WISH') return 'dans tes envies'
-  const n = ligne.elements.length
-  return n === 1 ? 'le dernier qui te manque' : `il t’en manque ${n}`
+  // Never the size of the gap (A-19): it reads as a debt, not as what to buy now.
+  return ligne.elements.length === 1 ? 'le dernier qui te manque' : 'la suite de ta série'
 }
 
 /** The accessible name of "Je l'ai": what the click adds, said in full. */

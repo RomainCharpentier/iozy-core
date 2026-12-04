@@ -1,5 +1,5 @@
 import { formaterEuros } from '@/common/lib/formats'
-import { libelleElements, libelleSortie, titreLigne } from '@/common/lib/libellesAchat'
+import { libelleSortie, suiteElements, titreLigne } from '@/common/lib/libellesAchat'
 import { parseReleaseDate } from '@/common/lib/releaseDate'
 import type { MonthSpendingDto, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
 
@@ -288,8 +288,9 @@ export function composerMur(entrees: EntreesMur): Mur {
         largeur: grande ? 2 : 1,
         hauteur: grande ? 2 : 1,
         titre: ligne.title,
-        etat: n === 1 ? 'Le dernier qui te manque' : `Il t’en manque ${n}`,
-        detail: `${libelleElements(ligne.elements)}.`,
+        // The next one, not the gap (A-19).
+        etat: n === 1 ? 'Le dernier qui te manque' : 'La suite de ta série',
+        detail: n === 1 ? `${premier.label}.` : `${premier.label}, puis ${suiteElements(ligne.elements.slice(1))}.`,
         lien: `/entity/${ligne.entityId}`,
         images: [
           {
@@ -375,7 +376,6 @@ export function composerMur(entrees: EntreesMur): Mur {
     )
   }
 
-  const tomes = g.completer.reduce((s, l) => s + l.elements.length, 0)
   const premiere = g.sorties[0]?.sortie
   const lignes: LigneAffiche[] = [
     g.idees.length > 0 && {
@@ -392,9 +392,11 @@ export function composerMur(entrees: EntreesMur): Mur {
             ? `, la première dans ${premiere.jours} ${pluriel(premiere.jours, 'jour', 'jours')}.`
             : '.'),
     },
-    tomes > 0 && {
-      valeur: tomes,
-      texte: `${pluriel(tomes, 'tome', 'tomes')} à acheter pour finir ${g.completer.length} ${pluriel(g.completer.length, 'série', 'séries')}.`,
+    // No total of missing volumes on the home page (A-19): the series to
+    // continue, each one by its next volume.
+    g.completer.length > 0 && {
+      valeur: g.completer.length,
+      texte: `${pluriel(g.completer.length, 'série à continuer', 'séries à continuer')}, un tome à la fois.`,
     },
     g.envies.length > 0 && {
       valeur: g.envies.length,
@@ -431,9 +433,9 @@ function paves(g: ReturnType<typeof parGenre>, mois: MonthSpendingDto | null, no
   }
   const proche = g.completer[0]
   if (proche) {
-    const n = proche.elements.length
-    const queDesTomes = proche.elements.every((e) => TOME.test(e.label))
-    const combien = queDesTomes ? `${n} ${pluriel(n, 'tome', 'tomes')}` : String(n)
+    // Its next volume, not how many are missing (A-19).
+    const grand = proche.elements[0].label
+    const petit = proche.elements.length === 1 ? `et ${proche.title} est à jour.` : `le prochain de ${proche.title}.`
     paves.push(
       tuileDeBase({
         cle: 'pave-completer',
@@ -441,9 +443,9 @@ function paves(g: ReturnType<typeof parGenre>, mois: MonthSpendingDto | null, no
         genre: 'PAVE',
         largeur: 2,
         titre: 'À acheter',
-        etat: `${combien} et ${proche.title} est à jour.`,
+        etat: `${grand}, ${petit}`,
         lien: '/to-buy',
-        pave: { grand: combien, petit: `et ${proche.title} est à jour.` },
+        pave: { grand, petit },
       }),
     )
   }

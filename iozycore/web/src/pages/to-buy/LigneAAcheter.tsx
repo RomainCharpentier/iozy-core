@@ -1,93 +1,89 @@
-import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
+import { formaterEuros } from '@/common/lib/formats'
+import { titreLigne } from '@/common/lib/libellesAchat'
 import type { EntityTypeDto, ToBuyLineDto } from '@/common/types/api'
-import { apresLeProchain, nomJeLAi, sousTitreLigne, suiteElements, titreLigne } from '@/common/lib/libellesAchat'
+import { BandeDeDos } from './BandeDeDos'
 
 /**
- * One thing to buy: its cover, what it is, why it is there, and "Je l'ai".
- * No state label under it: the line itself is what is missing, and its
- * outline in the vivid tone says so (lot 210).
+ * One thing to buy (maquette `a-acheter.html`): a round to choose it, its
+ * cover, what it is, why it is there, where the series stands, and its price
+ * on the right.
  *
- * <p>A series one continues shows its next volume only (A-19); "et 2 autres"
- * unfolds the rest, under the line, without leaving the page.
+ * <p>A tap on the round only chooses (A-22): the gesture is in the bar at the
+ * bottom of the page. A tap on the rest opens the work. A guest, who cannot
+ * write, has no round.
  */
 export function LigneAAcheter({
   ligne,
   type,
-  cout = null,
-  onJeLAi,
+  raison,
+  prix,
+  bande,
+  choisie,
+  onChoisir,
 }: {
   ligne: ToBuyLineDto
   /** The type of the work: its `aspectKey` gives the shape of the cover. Unknown while loading. */
   type: EntityTypeDto | undefined
-  /** What the next volume costs, with its basis ("~9,00 € (théorique)"); null when unknown. */
-  cout?: string | null
-  onJeLAi: () => void
+  /** Why the line is there: "sorti le 27 novembre", "et 16 autres ensuite". */
+  raison: string
+  /** What the next element costs, when an edition gives a price; an estimate. */
+  prix: { montant: number; base: string | null } | null
+  /** The volumes of the series, for the strip of spines; null when it is not a series. */
+  bande: { possedes: number[]; total: number } | null
+  choisie: boolean
+  /** Absent for a guest. */
+  onChoisir?: () => void
 }) {
   const couverture = ligne.elements[0]?.coverImageUrl ?? ligne.coverImageUrl
   const titre = titreLigne(ligne)
-  const autres = apresLeProchain(ligne)
-  const [deplie, setDeplie] = useState(false)
-  const idAutres = useId()
-  // Same height for every line; the width follows the shape of the type
-  // (a book is tall, a board game box is square).
-  const forme = `h-[74px] max-w-[132px] shrink-0 ${getEntityTypeVisual(type).aspectClassName}`
+  // Same height for every line; the width follows the shape of the type.
+  const forme = `h-[68px] max-w-[120px] shrink-0 ${getEntityTypeVisual(type).aspectClassName}`
   return (
-    <li className="border-b border-ligneVerre py-2.5 last:border-b-0">
-      <div className="flex items-center gap-3 sm:gap-4">
-        <Link
-          to={`/entity/${ligne.entityId}`}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl sm:gap-4"
-          aria-label={`${titre} : ouvrir la fiche`}
-        >
-          <Jaquette
-            src={couverture}
-            className={`${forme} object-cover`}
-            repli={
-              <span
-                aria-hidden="true"
-                className={`${forme} flex items-center justify-center bg-surface2 font-display text-lg font-bold text-textDim`}
-              >
-                {ligne.title.charAt(0).toUpperCase()}
-              </span>
-            }
-          />
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-[15px] font-bold text-textPrimary sm:text-base">{titre}</span>
-            <span className="truncate text-[13px] text-textDim">
-              {sousTitreLigne(ligne)}
-              {cout && ` · ${cout}`}
-            </span>
-          </span>
-        </Link>
+    <li className={`flex items-center gap-3 border-b border-ligneVerre py-3 last:border-b-0 sm:gap-4 ${choisie ? 'bg-accentTint/40' : ''}`}>
+      {onChoisir && (
         <button
           type="button"
-          onClick={onJeLAi}
-          aria-label={nomJeLAi(ligne)}
-          className="iozy-teinte inline-flex min-h-11 shrink-0 items-center rounded-full border border-vive px-4 text-sm font-bold text-accentText transition hover:bg-accentTint active:scale-[0.98]"
+          role="checkbox"
+          aria-checked={choisie}
+          aria-label={`Choisir ${titre}`}
+          onClick={onChoisir}
+          className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full"
         >
-          Je l’ai
-        </button>
-      </div>
-      {autres.length > 0 && (
-        <div className="mt-1 flex flex-col items-start gap-1 pl-[calc(49px+0.75rem)] sm:pl-[calc(49px+1rem)]">
-          <button
-            type="button"
-            aria-expanded={deplie}
-            aria-controls={idAutres}
-            onClick={() => setDeplie((d) => !d)}
-            className="min-h-8 text-[13px] font-semibold text-textDim underline decoration-dotted underline-offset-4 hover:text-textPrimary"
+          <span
+            aria-hidden="true"
+            className={`flex size-6 items-center justify-center rounded-full transition ${
+              choisie ? 'bg-accent text-accentInk' : 'ring-2 ring-textDim/50 ring-inset hover:ring-textPrimary'
+            }`}
           >
-            {deplie ? 'Replier' : `et ${autres.length} ${autres.length > 1 ? 'autres' : 'autre'}`}
-          </button>
-          {deplie && (
-            <p id={idAutres} className="text-[13px] text-textDim">
-              Ensuite : {suiteElements(autres)}.
-            </p>
-          )}
-        </div>
+            {choisie && <Check size={15} strokeWidth={3} />}
+          </span>
+        </button>
+      )}
+      <Link to={`/entity/${ligne.entityId}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl sm:gap-4" aria-label={`${titre} : ouvrir la fiche`}>
+        <Jaquette
+          src={couverture}
+          className={`${forme} object-cover`}
+          repli={
+            <span aria-hidden="true" className={`${forme} flex items-center justify-center bg-surface2 font-display text-lg font-bold text-textDim`}>
+              {ligne.title.charAt(0).toUpperCase()}
+            </span>
+          }
+        />
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="text-[15px] leading-tight font-bold text-textPrimary sm:text-base">{titre}</span>
+          {bande && <BandeDeDos possedes={bande.possedes} total={bande.total} prochain={ligne.elements[0]?.number ?? null} />}
+          <span className="text-[13px] leading-snug text-textDim">{raison}</span>
+        </span>
+      </Link>
+      {prix && (
+        <p className="shrink-0 text-right">
+          <span className="font-display text-lg font-bold whitespace-nowrap text-textPrimary tabular-nums">≈ {formaterEuros(prix.montant)}</span>
+          {prix.base && <span className="sr-only"> ({prix.base})</span>}
+        </p>
       )}
     </li>
   )

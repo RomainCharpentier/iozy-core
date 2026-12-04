@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchMonthSpending, listToBuy, setBudget } from '@/common/api/purchases'
 import { getNearCompleteSuggestions } from '@/common/api/purchaseAnalysis'
-import { useJeLAi } from '@/common/hooks/useJeLAi'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
 
 /**
- * The data of the "À acheter" page and its two gestures (lot 216): "Je l'ai"
- * (shared with the home page, see useJeLAi) and the monthly budget.
+ * The data of the "À acheter" page and its monthly budget (lot 216). "Je les
+ * ai" lives in useJeLesAi (lot 254).
  */
 export function useAcheter() {
   const queryClient = useQueryClient()
@@ -18,7 +17,6 @@ export function useAcheter() {
   const mois = useQuery({ queryKey: queryKeys.purchases.month, queryFn: fetchMonthSpending, refetchOnMount: 'always' })
   // What finishing a series costs (lot 223): optional, a line without it reads as before.
   const couts = useQuery({ queryKey: queryKeys.purchaseAnalysis.nearCompleteSuggestions, queryFn: getNearCompleteSuggestions, retry: false })
-  const jeLAi = useJeLAi()
 
   const budget = useMutation({
     mutationFn: (montant: number | null) => setBudget(montant),
@@ -29,5 +27,5 @@ export function useAcheter() {
     onError: (error) => toast(`Impossible d'enregistrer le budget : ${error.message}`),
   })
 
-  return { liste, mois, couts: couts.data ?? [], jeLAi, budget }
+  return { liste, mois, couts: couts.data ?? [], budget }
 }

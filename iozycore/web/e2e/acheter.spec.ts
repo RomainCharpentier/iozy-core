@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { jetonCsrf, serieAvecEdition } from './amorcage'
 
 /**
- * <b>"À acheter" (lot 216): wish something, see it to buy, then "Je l'ai".</b>
+ * <b>"À acheter" (lot 216): wish something, see it to buy, then choose it and say "Je l'ai".</b>
  *
  * The starting state goes through the API, with a type created for the
  * occasion: the list is read from the generic works, so a type nobody
@@ -30,12 +30,16 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   await page.getByRole('navigation').getByRole('link', { name: 'À acheter' }).first().click()
   await expect(page).toHaveURL(/\/to-buy$/)
   await expect(page.getByRole('heading', { name: /^Dépensé en / })).toBeVisible()
-  const jeLAi = page.getByRole('button', { name: `${titre} : je l'ai` })
-  await expect(jeLAi).toBeVisible()
+  const rond = page.getByRole('checkbox', { name: `Choisir ${titre}` })
+  await expect(rond).toBeVisible()
 
-  // --- "Je l'ai": the line leaves at once, and the copy exists
-  await jeLAi.click()
-  await expect(jeLAi).toHaveCount(0)
+  // --- Choose, then act from the bar (A-22): the line leaves at once, and the copy exists
+  await rond.click()
+  const barre = page.getByRole('region', { name: 'Ce que tu as choisi' })
+  await expect(barre).toContainText('1 choisi')
+  await barre.getByRole('button', { name: 'Je l’ai' }).click()
+  await expect(rond).toHaveCount(0)
+  await expect(barre).toHaveCount(0)
   await expect(page.getByText(`${titre} : dans ta collection`)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeVisible()
   await expect
@@ -47,13 +51,13 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   // The wish it closed is gone too: it no longer comes back on reload.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'À acheter', level: 1 })).toBeAttached()
-  await expect(page.getByRole('heading', { name: 'À trouver', level: 2 })).toBeVisible()
-  await expect(page.getByRole('button', { name: `${titre} : je l'ai` })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /^Dépensé en / })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: `Choisir ${titre}` })).toHaveCount(0)
 })
 
 test('the listing analysis opens beside the list, and closes back to it', async ({ page }) => {
   await page.goto('/to-buy')
-  await page.getByRole('link', { name: 'Analyser une annonce' }).click()
+  await page.getByRole('link', { name: /^Analyser une annonce/ }).click()
   await expect(page).toHaveURL(/\/to-buy\/analyse$/)
   const panneau = page.getByRole('dialog', { name: 'Analyser une annonce' })
   await expect(panneau.getByRole('textbox', { name: 'Série' })).toBeVisible()
@@ -67,16 +71,16 @@ test('the listing analysis opens beside the list, and closes back to it', async 
   await expect(page.getByRole('heading', { name: 'Analyser une annonce' })).toBeVisible()
 })
 
-test('a series to continue shows its next volume, what it costs, and the rest one tap away', async ({ page }) => {
+test('a series to continue shows its next volume, where the series stands, and what it costs', async ({ page }) => {
   // The next one, not the gap (A-19): one volume at 9 € of reference price,
-  // with no market reading, and the basis is NAMED (lot 223).
+  // with no market reading; the basis is NAMED for a screen reader (lot 223).
   const titre = `Pluto ${Date.now()}`
   await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 8, tomesPossedes: [1, 2, 3, 4, 5, 6], prixNeufAuTome: 9 })
 
   await page.goto('/to-buy')
   const ligne = page.getByRole('link', { name: `${titre}, tome 7 : ouvrir la fiche` })
-  await expect(ligne).toContainText(/la suite de ta série · ~9,00\s€ \(théorique\)/)
+  await expect(ligne).toContainText('6 sur 8 chez toi')
+  await expect(ligne).toContainText('et 1 autre ensuite')
   const item = page.getByRole('listitem').filter({ has: ligne })
-  await item.getByRole('button', { name: 'et 1 autre' }).click()
-  await expect(item.getByText('Ensuite : tome 8.')).toBeVisible()
+  await expect(item).toContainText(/≈ 9,00\s€ \(théorique\)/)
 })

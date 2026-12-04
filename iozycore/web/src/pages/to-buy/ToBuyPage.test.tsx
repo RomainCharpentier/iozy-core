@@ -31,6 +31,10 @@ vi.mock('@/common/api/purchaseAnalysis', () => analyse)
 vi.mock('@/common/api/ownerships', () => possessions)
 vi.mock('@/common/api/wishlist', () => envies)
 vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: vi.fn().mockResolvedValue([]) }))
+const oeuvres = vi.hoisted(() => ({ listWorks: vi.fn(), fetchPocket: vi.fn(), setCollectorStatus: vi.fn() }))
+vi.mock('@/common/api/works', () => oeuvres)
+const auth = vi.hoisted(() => ({ estInvite: false }))
+vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: auth.estInvite }) }))
 
 const messages: { texte: string; action?: ToastAction }[] = []
 
@@ -89,6 +93,9 @@ beforeEach(() => {
   api.listToBuy.mockResolvedValue([FRIEREN, CATAN])
   api.fetchMonthSpending.mockResolvedValue(mois())
   analyse.getNearCompleteSuggestions.mockResolvedValue([])
+  oeuvres.listWorks.mockResolvedValue([])
+  oeuvres.fetchPocket.mockResolvedValue([])
+  auth.estInvite = false
 })
 
 describe('the to-buy page', () => {
@@ -155,21 +162,32 @@ describe('the to-buy page', () => {
     expect(screen.getByLabelText('Budget du mois (€)')).toHaveValue('120')
   })
 
-  it('lists what to buy, each line with what it is and why', async () => {
+  it('sorts what to buy by reason, each line with why it is there', async () => {
     afficher()
 
-    // The next one, not the gap (A-19): the rest unfolds under the line.
-    expect(await screen.findByText('Frieren, tome 11')).toBeInTheDocument()
-    expect(screen.getByText('la suite de ta série')).toBeInTheDocument()
-    expect(screen.queryByText(/il t’en manque/)).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'et 1 autre' }))
-    expect(screen.getByText('Ensuite : tome 12.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Replier' })).toHaveAttribute('aria-expanded', 'true')
+    // The next one, not the gap (A-19): the rest is a count.
+    expect(await screen.findByRole('heading', { name: 'La suite de tes séries' })).toBeInTheDocument()
+    expect(screen.getByText('Frieren, tome 11')).toBeInTheDocument()
+    expect(screen.getByText('et 1 autre ensuite')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Tes envies' })).toBeInTheDocument()
     expect(screen.getByText('Catan : Marins')).toBeInTheDocument()
     expect(screen.getByText('dans tes envies')).toBeInTheDocument()
+    // An empty group says nothing.
+    expect(screen.queryByRole('heading', { name: 'Bientôt' })).not.toBeInTheDocument()
   })
 
-  it('says what the next volume costs, and keeps the line as it was when nothing is priced', async () => {
+  it('puts a volume out in the last weeks first, with its date', async () => {
+    const hier = new Date(Date.now() - 86_400_000)
+    const iso = `${hier.getFullYear()}-${String(hier.getMonth() + 1).padStart(2, '0')}-${String(hier.getDate()).padStart(2, '0')}`
+    api.listToBuy.mockResolvedValue([{ ...FRIEREN, elements: [{ ...FRIEREN.elements[0], releaseDate: iso }] }])
+    afficher()
+
+    expect(await screen.findByRole('heading', { name: 'Sortis, pas encore chez toi' })).toBeInTheDocument()
+    expect(screen.getByText(/^sorti le \d+ \p{L}+$/u)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'La suite de tes séries' })).not.toBeInTheDocument()
+  })
+
+  it('says what the next volume costs, and no price when nothing is known', async () => {
     analyse.getNearCompleteSuggestions.mockResolvedValue([
       {
         entityId: 'frieren', seriesTitle: 'Frieren', editionName: 'Ki-oon', ownedCount: 10, totalVolumes: 12, missingCount: 2,
@@ -178,44 +196,80 @@ describe('the to-buy page', () => {
     ])
     afficher()
     // 15,90 € for the two missing: the next one alone is half of it.
-    expect(await screen.findByText(/^la suite de ta série · ~7,95\s€ \(marché\)$/)).toBeInTheDocument()
-    expect(screen.getByText('dans tes envies')).toBeInTheDocument()
+    expect(await screen.findByText(/^≈ 7,95\s€$/)).toBeInTheDocument()
+    expect(screen.getAllByText(/≈/)).toHaveLength(1)
   })
 
-  it('"Je l\'ai" takes the first element at once, and "Annuler" really undoes it', async () => {
+  it('chooses lines, then "Je les ai" takes them at once, and "Annuler" undoes all', async () => {
     let repondre: (valeur: unknown) => void = () => {}
-    api.acquireElement.mockReturnValue(new Promise((r) => (repondre = r)))
+    api.acquireElement
+      .mockResolvedValueOnce({ ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false })
+      .mockReturnValueOnce(new Promise((r) => (repondre = r)))
     possessions.deleteOwnership.mockResolvedValue(undefined)
     envies.addToWishlist.mockResolvedValue({})
     afficher()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Catan : Marins : je l\'ai' }))
-    // Before the server answers, the line is gone.
-    await waitFor(() => expect(screen.queryByText('Catan : Marins')).not.toBeInTheDocument())
-    expect(api.acquireElement).toHaveBeenCalledWith('catan', 'work')
+    // Choosing does nothing yet (A-22): the gesture is in the bar.
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Frieren, tome 11' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Choisir Catan : Marins' }))
+    expect(api.acquireElement).not.toHaveBeenCalled()
+    const barre = screen.getByRole('region', { name: 'Ce que tu as choisi' })
+    expect(barre).toHaveTextContent('2 choisis')
 
-    repondre({ ownershipId: 'o1', entityId: 'catan', variantId: null, wishRemoved: true })
-    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Catan : Marins : dans ta collection'))
+    await userEvent.click(screen.getByRole('button', { name: 'Je les ai' }))
+    // Before the server answers, both lines are gone, and the next volume shows.
+    await waitFor(() => expect(screen.queryByText('Catan : Marins')).not.toBeInTheDocument())
+    expect(screen.getByText('Frieren, tome 12')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Ce que tu as choisi' })).not.toBeInTheDocument()
+
+    repondre({ ownershipId: 'o2', entityId: 'catan', variantId: null, wishRemoved: true })
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('2 ajouts dans ta collection'))
     messages.at(-1)!.action!.onAction()
     await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan' }))
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o1')
+    expect(possessions.deleteOwnership).toHaveBeenCalledWith('o2')
   })
 
-  it('keeps the rest of a grouped line after "Je l\'ai"', async () => {
-    api.acquireElement.mockReturnValue(new Promise(() => {}))
+  it('empties the choice on Escape', async () => {
     afficher()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Frieren, Tome 11 : je l\'ai' }))
-    expect(await screen.findByText('Frieren, tome 12')).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
+    expect(screen.getByRole('button', { name: 'Je l’ai' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Ce que tu as choisi' })).not.toBeInTheDocument()
   })
 
   it('puts the line back and says why when the server refuses', async () => {
     api.acquireElement.mockRejectedValue(new Error('Tu as déjà « Catan : Marins »'))
     afficher()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Catan : Marins : je l\'ai' }))
-    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Impossible de l\'ajouter : Tu as déjà « Catan : Marins »'))
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Impossible d\'ajouter Catan : Marins : Tu as déjà « Catan : Marins »'))
     expect(await screen.findByText('Catan : Marins')).toBeInTheDocument()
+  })
+
+  it('gives a guest no round to choose', async () => {
+    auth.estInvite = true
+    afficher()
+
+    expect(await screen.findByText('Catan : Marins')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('folds the paused series at the bottom, and "Je reprends" brings one back', async () => {
+    oeuvres.listWorks.mockResolvedValue([
+      { entityId: 'opm', title: 'One Punch Man', coverImageUrl: null, collectorStatus: 'PAUSED', ownedCount: 20, totalCount: 30, missingCount: 10 },
+    ])
+    oeuvres.setCollectorStatus.mockResolvedValue({})
+    afficher()
+
+    expect(await screen.findByText('En pause · 1 série')).toBeInTheDocument()
+    expect(screen.getByText('Jamais comptées dans tes achats :')).toBeInTheDocument()
+    await userEvent.click(screen.getByText('En pause · 1 série'))
+    await userEvent.click(screen.getByRole('button', { name: 'Je reprends One Punch Man' }))
+    await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('opm', 'ONGOING'))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Tu continues One Punch Man'))
   })
 
   it('says when there is nothing to buy and nothing bought', async () => {
@@ -233,7 +287,7 @@ describe('the to-buy page', () => {
   it('opens the listing analysis in a side panel and closes it', async () => {
     afficher()
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Analyser une annonce' }))
+    await userEvent.click((await screen.findAllByRole('link', { name: /^Analyser une annonce/ }))[0])
     expect(await screen.findByRole('dialog', { name: 'Analyser une annonce' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Fermer l’analyse' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

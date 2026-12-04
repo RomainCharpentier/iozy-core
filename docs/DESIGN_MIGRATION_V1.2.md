@@ -2506,4 +2506,21 @@ jaquettes (6 séries, de 14 à 110 tomes, 3 possédés chacune) : captures avant
 l'accueil, sur ordinateur et téléphone.
 
 **Reste d'A-19** : la valeur de départ déduite (« Je continue » ou « Telle quelle »), qui attend la mesure sur ta
-collection (question R3) ; les mots à la première personne (R2) ; les groupes repliés « En pause » et « Telles quelles ».
+collection (question R3) ; les mots à la première personne (R2).
+
+### Lot 254 — À acheter selon la maquette (A-19, A-21, A-22)
+
+À acheter suivait les règles de l'audit, pas sa mise en page : une seule liste, un « Je l'ai » par ligne qui écrivait au
+premier appui. La page reprend la maquette `a-acheter.html`. À gauche, le mois, puis deux portes : « Analyser une
+annonce » et « En boutique » (le scan en rayon). À droite, quatre groupes, chacun avec sa raison : « Sortis, pas encore
+chez toi » (sorti depuis moins de trois mois, « sorti le 27 novembre »), « La suite de tes séries » (« et 8 autres
+ensuite »), « Tes envies » (le type) et « Bientôt » (« sort le 9 décembre · dans 6 jours »). Chaque ligne d'une série
+montre une bande de dos (un trait par tome, le prochain en couleur) et son prix à droite quand on le connaît. Les séries
+en pause ou laissées telles quelles sont repliées en bas, « jamais comptées dans tes achats », avec « Je reprends ».
+
+Un appui sur le rond choisit, il n'écrit rien (A-22) : la barre fixe du bas dit « 2 choisis · ≈ 15,45 € » et porte
+« Je les ai ». Les lignes partent tout de suite, un seul message, et « Annuler » défait tout l'ensemble. Échap vide le
+choix. Un visiteur n'a pas de rond. Sur téléphone, la liste passe avant les deux portes.
+
+Vérifié : 819 tests web, typecheck, lint, frontières, e2e (29 sur 29). Sur la copie d'aperçu (données réelles, 98
+exemplaires) : captures sur ordinateur et téléphone, comparées à la maquette.

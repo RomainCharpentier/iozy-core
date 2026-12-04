@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coutPourFinir } from './coutPourFinir'
+import { estimerCout } from './coutPourFinir'
 import type { ToBuyLineDto } from '@/common/types/api'
 import type { NearCompleteSuggestionDto } from '@/common/types/purchaseAnalysis'
 
@@ -34,26 +34,26 @@ function suggestion(patch: Partial<NearCompleteSuggestionDto> = {}): NearComplet
   }
 }
 
-describe('coutPourFinir', () => {
+describe('estimerCout', () => {
   it('says what the missing volumes cost, and on what basis', () => {
-    expect(coutPourFinir(ligne([7, 8]), [suggestion()])).toMatch(/^~18,00\s€ \(théorique\)$/)
+    expect(estimerCout(ligne([7, 8]), [suggestion()])).toEqual({ montant: 18, base: 'théorique' })
   })
 
   it('prices only the volumes of the line, when the edition misses more (some not out yet)', () => {
     // 4 missing in the edition for 36 €, 2 of them out: 18 € for the line.
     const quatre = suggestion({ missingCount: 4, missingVolumeNumbers: [7, 8, 9, 10], estimatedCostToComplete: 36 })
-    expect(coutPourFinir(ligne([7, 8]), [quatre])).toMatch(/^~18,00\s€/)
+    expect(estimerCout(ligne([7, 8]), [quatre])?.montant).toBe(18)
   })
 
   it('takes the edition that holds the volumes of the line', () => {
     const autre = suggestion({ editionName: 'Deluxe', missingVolumeNumbers: [1, 2], estimatedCostToComplete: 50, costToCompleteBasis: 'OBSERVED_MARKET' })
-    expect(coutPourFinir(ligne([7, 8]), [autre, suggestion()])).toMatch(/théorique/)
+    expect(estimerCout(ligne([7, 8]), [autre, suggestion()])?.base).toBe('théorique')
   })
 
   it('says nothing without a priced edition, and nothing on a wish', () => {
-    expect(coutPourFinir(ligne([7, 8]), [])).toBeNull()
-    expect(coutPourFinir(ligne([7, 8]), [suggestion({ estimatedCostToComplete: null })])).toBeNull()
-    expect(coutPourFinir(ligne([7, 8]), [suggestion({ entityId: 'autre' })])).toBeNull()
-    expect(coutPourFinir(ligne([7, 8], { kind: 'WISH' }), [suggestion()])).toBeNull()
+    expect(estimerCout(ligne([7, 8]), [])).toBeNull()
+    expect(estimerCout(ligne([7, 8]), [suggestion({ estimatedCostToComplete: null })])).toBeNull()
+    expect(estimerCout(ligne([7, 8]), [suggestion({ entityId: 'autre' })])).toBeNull()
+    expect(estimerCout(ligne([7, 8], { kind: 'WISH' }), [suggestion()])).toBeNull()
   })
 })

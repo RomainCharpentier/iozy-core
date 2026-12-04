@@ -44,7 +44,7 @@ Les quatorze propositions ajoutées par la révision, chacune avec sa fiche comp
 - **Critères d'acceptation** : la construction du web passe sur `main`. La CI est verte. Un essai avec un import cassé fait échouer la fin de lot.
 - **Priorité** : **P0**.
 - **Questions ouvertes** : aucune. La suppression était un accident (R1, tranchée le 2026-12-04, voir [14](14-questions-ouvertes.md)).
-- **Statut** : F-10.1 livrée au lot 247. F-10.2 reste, et la réparation l'a précisée : la suppression est entrée dans le commit après des contrôles verts. La garde doit donc contrôler le commit lui-même, ou la CI après l'envoi, pas seulement la copie de travail.
+- **Statut** : livrée. F-10.1 au lot 247 : la CI de `main` est verte depuis `e424648c`. F-10.2 au lot 248 : la suppression était entrée dans le commit après des contrôles verts, donc la fin de lot contrôle le commit lui-même (`npm run check:commit`) avant de le pousser, puis lit la CI de ce commit.
 
 ---
 

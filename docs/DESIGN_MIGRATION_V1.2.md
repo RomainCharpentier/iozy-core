@@ -2402,3 +2402,16 @@ un `node_modules` en retard (`npm ci`) et un `tokens.css` que git avait réécri
 La note du lot 245 dit le typecheck passé, ce qui est impossible sans ce fichier : la suppression est entrée dans le
 commit après les contrôles. **Reste pour clore F-10** : une garde qui contrôle le commit lui-même, ou la CI après
 l'envoi (F-10.2).
+
+### Lot 248 — La fin de lot contrôle le commit lui-même (F-10.2)
+
+`npm run check:commit` (dans `iozycore/web/`) extrait le commit seul dans un dossier jetable, avec les fins de ligne LF
+du runner, l'installe depuis son verrou et rejoue les étapes du job « Contrôles web » telles que ce commit les écrit
+dans `deploiement.yml`. La copie de travail et son `node_modules` restent intacts. La fin de lot le lance entre le
+commit et l'envoi, puis lit le run de la CI de ce commit (`.claude/skills/fin-de-lot`).
+
+Vérifié : sur `cd5a8d22`, le commit du lot 245, il s'arrête au contrôle de types sur les trois TS2307 que la CI avait
+vus, alors que la copie de travail passe. Sur `e424648c`, les six étapes passent en 1 min 9 s. Aucun dossier ne reste.
+
+Le backend n'a pas d'équivalent local (il demande Docker) : sa garde reste la CI du commit poussé. **F-10 est close** :
+`main` se construit (CI verte depuis `e424648c`), et la fin de lot contrôle le commit lui-même avant de le pousser.

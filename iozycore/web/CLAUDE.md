@@ -13,6 +13,7 @@ npm run typecheck        # tsc -b --noEmit : LE contrôle de types
 npm run lint             # oxlint : doit n'afficher RIEN (zéro avertissement)
 npm run check:contrast   # tous les couples de couleurs des deux thèmes >= 4.5:1 (WCAG AA)
 npm run check:frontieres # règles d'import entre pages et common
+npm run check:commit     # le commit seul, tel que la CI le verra : avant de pousser
 npm run build            # tsc -b && vite build
 npm run test:e2e         # Playwright, sa propre pile Docker (API :8090), ~45 s
 npm run check:pwa        # manifeste et icônes tiennent leurs promesses

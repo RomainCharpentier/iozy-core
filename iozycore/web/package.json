@@ -13,6 +13,7 @@
     "check:contrast": "node scripts/check-contrast-charte.mjs && node scripts/check-contrast.mjs",
     "charte": "node scripts/build-charte.mjs",
     "check:frontieres": "node scripts/check-frontieres.mjs",
+    "check:commit": "node scripts/check-commit.mjs",
     "check:pwa": "node scripts/check-pwa.mjs",
     "check:deploiement": "node scripts/verifier-deploiement.mjs",
     "preview": "vite preview",

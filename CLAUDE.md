@@ -28,6 +28,7 @@ Le site reste une seule adresse : `/` la page d'accueil, `/core/` IozyCore, `/te
 | `iozycore/web/` | `npm test`, `npm run typecheck`, `npm run lint` (voir `iozycore/web/CLAUDE.md`) |
 | `iozycore/backend/` | un sous-ensemble ciblé de tests (voir `iozycore/backend/CLAUDE.md`) |
 | un parcours d'écran | `npm run test:e2e` dans `iozycore/web/` |
+| `iozycore/web/`, au moment de pousser | `npm run check:commit` dans `iozycore/web/` : le commit seul, tel que la CI le verra |
 | la charte (`src/common/theme/charte/`) | `npm run charte` dans `iozycore/web/`, puis `npm test`, `npm run check:contrast` |
 | nginx, Dockerfile, compose | `docker compose up --build` dans `iozycore/backend/`, puis `npm run check:deploiement http://localhost:8081` dans `iozycore/web/` |
 

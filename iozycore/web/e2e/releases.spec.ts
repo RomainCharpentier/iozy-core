@@ -70,10 +70,16 @@ test('date a work on its detail page, then find it again in Sorties and in the a
   await expect(ceQuiSort).toBeVisible()
   const filtres = page.getByRole('group', { name: 'Filtrer par catégorie' })
   if (await filtres.isVisible()) await filtres.getByRole('button', { name: new RegExp(univers) }).click()
-  //     Owned: nothing to pre-order, the release leads to its detail page.
+  //     A tap only chooses (lot 251): the panel says it is owned, offers no
+  //     pre-order, and leads to the detail page. Escape closes it.
   await expect(ceQuiSort.getByRole('listitem')).toHaveCount(1)
-  await expect(ceQuiSort.getByRole('link', { name: `${oeuvre}, dans 20 jours` })).toBeVisible()
-  await expect(ceQuiSort.getByRole('button', { name: /je l'ai précommandé/ })).toHaveCount(0)
+  await ceQuiSort.getByRole('button', { name: `${oeuvre}, dans 20 jours` }).click()
+  const volet = page.getByRole('region', { name: 'Sortie choisie' })
+  await expect(volet.getByText('Chez toi.')).toBeVisible()
+  await expect(volet.getByRole('button', { name: /précommandé/ })).toHaveCount(0)
+  await expect(volet.getByRole('link', { name: /Ouvrir la fiche/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(volet).toHaveCount(0)
 
   // --- 3b. The agenda subscription: a secret link, read with no session, cut by "Nouveau lien"
   await page.getByRole('button', { name: "S'abonner dans mon agenda" }).click()
@@ -103,7 +109,7 @@ test('date a work on its detail page, then find it again in Sorties and in the a
   await expect(page.getByText("Les sources de sorties n'ont pas encore été consultées.")).toBeVisible()
   await page.getByRole('button', { name: 'Mettre à jour maintenant' }).click()
   await expect(page.getByText("Sorties mises à jour à l'instant")).toBeVisible()
-  await expect(ceQuiSort.getByRole('link', { name: `${oeuvre}, dans 20 jours` })).toBeVisible()
+  await expect(ceQuiSort.getByRole('button', { name: `${oeuvre}, dans 20 jours` })).toBeVisible()
 
   // --- 5. Découvrir left with the redesign (lot 222): its old address leads home.
   await page.goto('/discover')

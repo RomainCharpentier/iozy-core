@@ -33,6 +33,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 - F-01, `livrée` le 2026-12-03 (pas encore vérifiée sur l'installation réelle) ;
 - F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246), sa date est à l'écran (lot 249) ; il reste la sauvegarde avant migration et la restauration sur l'installation réelle ;
 - F-10, `livrée` le 2026-12-04 : `main` se construit de nouveau (lot 247), et la fin de lot contrôle le commit lui-même avant de le pousser (lot 248) ;
+- A-22, `en cours` : sur Sorties, un appui ouvre le volet et n'écrit plus (lot 251) ; restent la barre d'actions et les autres écrans ;
 - les quinze propositions du bas de page.
 
 Les statuts `remplacée`, `refusée` et `reportée` posés par la révision sont des **propositions de l'audit** : ils attendent ton accord, comme le reste.
@@ -67,7 +68,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | **N-14** | L'enveloppe du mois | 3 | 2 | 3 | 3 | 2 | M | moyen | A-19, prix neuf des éditions | moyenne | 1 | proposée |
 | **A-24** | Le mur plein | 3 | 3 | 3 | 3 | 2 | M | moyen | A-21 ; A-22 pour le volet | forte | 1 | proposée |
 | F-06 | Tenir avec une grande collection (mesurer d'abord) | 2 | 1 | 2 | 2 | 1 | S puis M-L | moyen | mesure d'abord | moyenne | 1 | proposée |
-| **A-22** | Choisir, puis agir | 3 | 3 | 3 | 3 | 1 | M | moyen | N-10 pour l'annulation groupée | forte | 2 | proposée |
+| **A-22** | Choisir, puis agir | 3 | 3 | 3 | 3 | 1 | M | moyen | N-10 pour l'annulation groupée | forte | 2 | en cours |
 | N-10 | Journal, annulation, corbeille | 3 | 2 | 3 | 3 | 2 | L | moyen | événements publiés | forte | 2 | proposée |
 | **A-20** | La fiche selon la nature de l'objet | 3 | 3 | 3 | 3 | 2 | L | fort | A-19, A-22 | forte | 2 | proposée |
 | **N-13** | La palette | 3 | 3 | 3 | 3 | 2 | M-L | moyen | recherche chez soi, A-18, N-12 | forte | 3 | proposée |

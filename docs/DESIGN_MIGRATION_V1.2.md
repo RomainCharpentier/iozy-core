@@ -2458,3 +2458,21 @@ Vérifié : `GeminiClientTest` (13 tests, un faux transport qui compte les envoi
 appel identique n'envoie rien, refus et texte illisible jamais gardés, expiration, cloison entre comptes), les
 appelants (fiche, photos, résumé) et `AiResponseCacheIntegrationTest` sur un vrai PostgreSQL (un client neuf, comme
 après un redémarrage, ne redemande pas).
+
+### Lot 251 — Sorties : un appui choisit, le volet agit (A-22, premier écran)
+
+Toucher une sortie manquante la précommandait aussitôt, sans retour possible, sur une frise qu'on fait défiler au
+doigt. Désormais un appui choisit la sortie et ouvre son volet (`VoletSortie`) : à la place d'une colonne sur
+ordinateur, en feuille sur téléphone, comme la maquette `haute-fidelite/sorties.html`. Le volet dit où en est la
+sortie (chez toi, dans tes envies, pas encore chez toi), quand elle sort et d'où vient la date, et porte les gestes :
+« Je l'ai précommandé » (le seul bouton plein, jamais pour une sortie possédée ni pour un visiteur) et « Ouvrir la
+fiche ». Le message de la précommande propose « Annuler », qui rétablit l'état exact : l'exemplaire créé part, l'envie
+que la précommande avait close revient. Le focus entre dans le volet et revient sur la sortie à Échap.
+
+Vérifié : 794 tests web (dont l'appui qui n'écrit rien et l'annulation exacte), typecheck, lint, frontières, e2e (28
+sur 29 ; `collection.spec` a échoué une fois et passe seul : instable, sans rapport). En direct sur une pile jetable
+semée de vraies jaquettes : appui sans écriture, précommande (1 exemplaire, une envie de moins), « Annuler » (retour à
+0 et à l'envie), captures avant et après sur ordinateur et téléphone.
+
+**Reste d'A-22** : la barre d'actions et la sélection multiple, puis les autres écrans (fiche, À acheter, accueil). Les
+gestes « Le mettre de côté » et « Ajouter à mon agenda » de la maquette viendront avec eux.

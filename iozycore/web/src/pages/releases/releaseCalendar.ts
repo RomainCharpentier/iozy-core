@@ -99,3 +99,18 @@ export function liensAbonnement(feedPath: string, origine: string): { https: str
   const https = `${origine}${feedPath}`
   return { https, webcal: https.replace(/^https?:\/\//, 'webcal://') }
 }
+
+const JOUR_LONG = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const MOIS_LONG = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "le jeudi 10 décembre, dans 6 jours", "aujourd'hui", "en janvier 2027, date à préciser". */
+export function quandSort(entry: Pick<ReleaseEntryDto, 'date' | 'precision'>, aujourdHui: string): string {
+  if (entry.precision !== 'DAY') {
+    const [a, m] = entry.date.split('-').map(Number)
+    return `en ${MOIS_LONG.format(new Date(Date.UTC(a, m - 1, 1)))}, date à préciser`
+  }
+  const jours = joursAvant(entry.date, aujourdHui)
+  const jour = JOUR_LONG.format(new Date(`${entry.date}T00:00:00Z`))
+  if (jours <= 0) return `aujourd'hui, ${jour}`
+  return `le ${jour}, dans ${jours} jour${jours > 1 ? 's' : ''}`
+}

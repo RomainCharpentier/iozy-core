@@ -4,7 +4,8 @@
  *
  * <p>What breaks silently here: releases out of order or with the wrong days, a category
  * that gets no chip because it is not one of the known universes, a missing
- * release that no longer offers the pre-order, an owned one that offers it,
+ * tap that writes (lot 251: a tap only chooses, the panel acts), a pre-order whose
+ * "Annuler" does not put back the exact state, an owned release that offers it,
  * an empty year that says "nothing" when the sources were never read, a
  * subscription link written with the wrong scheme.
  */
@@ -15,6 +16,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { ReleasesPage } from './ReleasesPage'
+import { ToastProvider } from '@/common/components/Toast'
 import { liensAbonnement } from './releaseCalendar'
 import { typeDeCollection } from '@/test/fixtures'
 import { isoLocal } from '@/common/lib/releaseDate'
@@ -26,6 +28,10 @@ const types = vi.hoisted(() => ({ listEntityTypes: vi.fn() }))
 vi.mock('@/common/api/entityTypes', () => types)
 const entities = vi.hoisted(() => ({ quickAdd: vi.fn() }))
 vi.mock('@/common/api/entities', () => entities)
+const ownerships = vi.hoisted(() => ({ listOwnerships: vi.fn(), deleteOwnership: vi.fn() }))
+vi.mock('@/common/api/ownerships', () => ownerships)
+const wishlist = vi.hoisted(() => ({ addToWishlist: vi.fn() }))
+vi.mock('@/common/api/wishlist', () => wishlist)
 const calendar = vi.hoisted(() => ({ subscribeToCalendar: vi.fn(), revokeCalendarSubscription: vi.fn() }))
 vi.mock('@/common/api/calendar', () => calendar)
 const auth = vi.hoisted(() => ({ estInvite: false }))
@@ -71,7 +77,9 @@ function rendre() {
   function enrobage({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/releases']}>{children}</MemoryRouter>
+        <MemoryRouter initialEntries={['/releases']}>
+          <ToastProvider>{children}</ToastProvider>
+        </MemoryRouter>
       </QueryClientProvider>
     )
   }
@@ -99,8 +107,8 @@ describe('ReleasesPage', () => {
     rendre()
 
     expect(await ceQuiSort()).toEqual([
-      "Vinland Saga, Tome 15 · Kurokawa, dans 5 jours : je l'ai précommandé",
-      "Frieren, Tome 15 · Ki-oon, dans 12 jours : je l'ai précommandé",
+      'Vinland Saga, Tome 15 · Kurokawa, dans 5 jours',
+      'Frieren, Tome 15 · Ki-oon, dans 12 jours',
       'Random Access Memories, dans 40 jours',
     ])
     expect(insights.getReleaseCalendar).toHaveBeenCalledWith(dans(0), expect.any(String))
@@ -118,13 +126,29 @@ describe('ReleasesPage', () => {
     expect(await ceQuiSort()).toEqual(['Random Access Memories, dans 40 jours'])
   })
 
-  it('pre-orders a missing release in one click through quick-add, and leaves an owned one as a link', async () => {
-    entities.quickAdd.mockResolvedValue({ entityId: 'frieren', matchedExistingEntity: true, variantId: 'v', matchedExistingVariant: false })
+  it('writes nothing on a tap: the tap opens the panel of the release', async () => {
     servir([VINLAND, FRIEREN, DISQUE])
     rendre()
 
-    const frieren = await screen.findByRole('button', { name: /^Frieren, Tome 15 · Ki-oon, .* : je l'ai précommandé$/ })
-    await userEvent.click(frieren)
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren, Tome 15 · Ki-oon, dans 12 jours$/ }))
+
+    expect(entities.quickAdd).not.toHaveBeenCalled()
+    const volet = screen.getByRole('region', { name: 'Sortie choisie' })
+    expect(within(volet).getByRole('heading', { name: 'Frieren' })).toHaveFocus()
+    expect(within(volet).getByText('Dans tes envies, pas encore chez toi.')).toBeInTheDocument()
+    expect(within(volet).getByRole('link', { name: /Ouvrir la fiche/ })).toHaveAttribute('href', '/entity/frieren')
+  })
+
+  it('pre-orders from the panel, and "Annuler" puts back the exact state: no copy, the wish again', async () => {
+    ownerships.listOwnerships.mockResolvedValueOnce([{ id: 'ancien' }]).mockResolvedValueOnce([{ id: 'ancien' }, { id: 'nouveau' }])
+    entities.quickAdd.mockResolvedValue({ entityId: 'frieren', matchedExistingEntity: true, variantId: 'v', matchedExistingVariant: false })
+    ownerships.deleteOwnership.mockResolvedValue(undefined)
+    wishlist.addToWishlist.mockResolvedValue({})
+    servir([VINLAND, FRIEREN, DISQUE])
+    rendre()
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren, Tome 15/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai précommandé' }))
     expect(entities.quickAdd).toHaveBeenCalledWith({
       entityTypeId: MANGA.id,
       title: 'Frieren',
@@ -133,8 +157,27 @@ describe('ReleasesPage', () => {
       edition: 'Ki-oon',
     })
 
-    expect(screen.getByRole('link', { name: 'Random Access Memories, dans 40 jours' })).toHaveAttribute('href', '/entity/ram')
-    expect(screen.queryByRole('button', { name: /Random Access Memories.*je l'ai/ })).not.toBeInTheDocument()
+    expect(await screen.findByText('Frieren, Tome 15 · Ki-oon : précommandé')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    await vi.waitFor(() => expect(wishlist.addToWishlist).toHaveBeenCalledWith({ entityId: 'frieren', volumeNumber: 15, edition: 'Ki-oon' }))
+    // Only the copy this gesture made goes: the one that was there before stays.
+    expect(ownerships.deleteOwnership).toHaveBeenCalledTimes(1)
+    expect(ownerships.deleteOwnership).toHaveBeenCalledWith('nouveau')
+  })
+
+  it('offers no pre-order for an owned release, and Escape gives the focus back to it', async () => {
+    servir([VINLAND, DISQUE])
+    rendre()
+
+    const disque = await screen.findByRole('button', { name: 'Random Access Memories, dans 40 jours' })
+    await userEvent.click(disque)
+    const volet = screen.getByRole('region', { name: 'Sortie choisie' })
+    expect(within(volet).getByText('Chez toi.')).toBeInTheDocument()
+    expect(within(volet).queryByRole('button', { name: 'Je l’ai précommandé' })).not.toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Sortie choisie' })).not.toBeInTheDocument()
+    expect(disque).toHaveFocus()
   })
 
   it('lets a guest look without writing', async () => {
@@ -142,8 +185,10 @@ describe('ReleasesPage', () => {
     servir([VINLAND, FRIEREN])
     rendre()
 
-    expect(await screen.findByRole('link', { name: /^Frieren, Tome 15/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /je l'ai précommandé/i })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren, Tome 15/ }))
+    const volet = screen.getByRole('region', { name: 'Sortie choisie' })
+    expect(within(volet).getByRole('link', { name: /Ouvrir la fiche/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /précommandé/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "S'abonner dans mon agenda" })).not.toBeInTheDocument()
   })
 

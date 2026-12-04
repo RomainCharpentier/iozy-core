@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -23,6 +23,7 @@ import type { ReleaseEntryDto, WorkProgressDto } from '@/common/types/api'
 import { AbonnementAgenda } from './AbonnementAgenda'
 import { cleDeSortie, compterParCategorie, estManquante, grouperParMois, joursAvant } from './releaseCalendar'
 import { useJeLAiSortie, nomDeSortie } from './useJeLAiSortie'
+import { VoletSortie } from './VoletSortie'
 
 const RETOUR = { to: '/releases', libelle: 'Sorties' }
 const ENTRES_MAX = 6
@@ -51,9 +52,15 @@ function libelleIlYA(isoInstant: string, now: Date): string {
  * sideways; the filters, read from the data, keep only the categories that
  * have a release.
  *
- * <p>What the collection does not have yet is outlined in the vivid tone (a
- * click says "je l'ai précommandé"); what it has is a plain cover. Nothing is
- * written under a cover but its title and its day. The state of the sources is
+ * <p>What the collection does not have yet is outlined in the vivid tone; what
+ * it has is a plain cover. Nothing is written under a cover but its title and
+ * its day.
+ *
+ * <h2>A tap chooses, the panel acts (lot 251, A-22)</h2>
+ * A tap on a release never writes: it opens the panel of that release (a column
+ * on a computer, a sheet on a phone), where "Je l'ai précommandé" is a button of
+ * its own, with "Annuler" in the message that follows. The row is scrolled with
+ * a finger: a write on a mere tap was bound to happen by accident. The state of the sources is
  * one line, and the agenda subscription replaces the .ics file.
  */
 export function ReleasesPage() {
@@ -115,11 +122,33 @@ export function ReleasesPage() {
   }, [aVenir.length, entrees.length])
 
   const jeLAi = useJeLAiSortie()
-  const onJeLAi = estInvite ? undefined : (entry: ReleaseEntryDto) => jeLAi.mutate(entry)
-  const enCours = (entry: ReleaseEntryDto) => jeLAi.isPending && jeLAi.variables === entry
+  // The chosen release, by its key: a filter that hides it closes the panel.
+  const [cleChoisie, setCleChoisie] = useState<string | null>(null)
+  const choisie = aVenir.find((e) => cleDeSortie(e) === cleChoisie) ?? null
+  const fermer = useCallback(() => {
+    const cle = cleChoisie
+    setCleChoisie(null)
+    // The focus goes back to the release that was chosen.
+    if (cle) rangee.current?.querySelector<HTMLElement>(`[data-cle="${CSS.escape(cle)}"]`)?.focus()
+  }, [cleChoisie])
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className={choisie ? 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-8' : ''}>
+      {choisie && (
+        <>
+          {/* On a phone the sheet covers the page: a tap beside it closes it. */}
+          <div aria-hidden="true" onClick={fermer} className="fixed inset-0 z-40 bg-black/40 lg:hidden" />
+          <VoletSortie
+            entry={choisie}
+            aujourdHui={aujourdHui}
+            categorie={typesParId.get(choisie.entityTypeId)?.label ?? null}
+            onFermer={fermer}
+            onPrecommander={estInvite ? undefined : () => jeLAi.mutate(choisie)}
+            enCours={jeLAi.isPending}
+          />
+        </>
+      )}
+    <div className="flex min-w-0 flex-col gap-10">
       {/* An empty year still opens on the name of the page, like every destination (lot 224). */}
       {calendrierQuery.isSuccess && toutes.length === 0 && <GrandTitre titre="Sorties" />}
 
@@ -212,8 +241,8 @@ export function ReleasesPage() {
                       entry={entry}
                       aujourdHui={aujourdHui}
                       grande={entry === premiere}
-                      onJeLAi={onJeLAi}
-                      enCours={enCours(entry)}
+                      choisie={cleDeSortie(entry) === cleChoisie}
+                      onChoisir={() => setCleChoisie(cleDeSortie(entry))}
                     />
                   </li>
                 ))}
@@ -232,22 +261,23 @@ export function ReleasesPage() {
         {!firstSearch && <ReleaseRefreshLine />}
       </div>
     </div>
+    </div>
   )
 }
 
-/** One release on the timeline: its cover, its days in big, its title. A missing one is outlined and clickable. */
+/** One release on the timeline: its cover, its days in big, its title. A tap chooses it; nothing is written. */
 function Sortie({
   entry,
   aujourdHui,
   grande,
-  onJeLAi,
-  enCours,
+  choisie,
+  onChoisir,
 }: {
   entry: ReleaseEntryDto
   aujourdHui: string
   grande: boolean
-  onJeLAi?: (entry: ReleaseEntryDto) => void
-  enCours: boolean
+  choisie: boolean
+  onChoisir: () => void
 }) {
   const manquante = estManquante(entry)
   const auJour = entry.precision === 'DAY'
@@ -255,10 +285,17 @@ function Sortie({
   const [a, m] = entry.date.split('-').map(Number)
   const mois = MOIS_COURT.format(new Date(Date.UTC(a, m - 1, 1)))
   const largeur = grande ? 'w-52 md:w-60' : 'w-36 md:w-44'
-  const nom = `${nomDeSortie(entry)}, ${auJour ? (jours === 0 ? "aujourd'hui" : `dans ${jours} jour${(jours ?? 0) > 1 ? 's' : ''}`) : `en ${mois}, date à préciser`}${manquante && onJeLAi ? " : je l'ai précommandé" : ''}`
+  const nom = `${nomDeSortie(entry)}, ${auJour ? (jours === 0 ? "aujourd'hui" : `dans ${jours} jour${(jours ?? 0) > 1 ? 's' : ''}`) : `en ${mois}, date à préciser`}`
 
-  const contenu = (
-    <>
+  return (
+    <button
+      type="button"
+      onClick={onChoisir}
+      aria-label={nom}
+      aria-pressed={choisie}
+      data-cle={cleDeSortie(entry)}
+      className={`group block rounded-xl text-left ${largeur} ${choisie ? 'ring-2 ring-textPrimary ring-offset-4 ring-offset-transparent' : ''}`}
+    >
       <span className={`block aspect-[2/3] overflow-hidden ${manquante ? 'iozy-manque iozy-teinte rounded-lg p-1' : ''}`}>
         <Jaquette
           src={entry.coverImageUrl}
@@ -296,20 +333,6 @@ function Sortie({
           {new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${entry.date}T00:00:00Z`))}
         </span>
       )}
-    </>
-  )
-
-  if (manquante && onJeLAi) {
-    return (
-      <button type="button" onClick={() => onJeLAi(entry)} disabled={enCours} aria-label={nom} title={nom} className={`group block text-left disabled:opacity-60 ${largeur}`}>
-        {contenu}
-      </button>
-    )
-  }
-  return (
-    <Link to={`/entity/${entry.entityId}`} state={{ retour: RETOUR }} aria-label={nom} className={`group block ${largeur}`}>
-      {contenu}
-    </Link>
+    </button>
   )
 }
-

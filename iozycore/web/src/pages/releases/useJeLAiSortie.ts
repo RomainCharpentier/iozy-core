@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { quickAdd } from '@/common/api/entities'
-import { invaliderApresPossession } from '@/common/lib/invalidations'
+import { deleteOwnership, listOwnerships } from '@/common/api/ownerships'
+import { addToWishlist } from '@/common/api/wishlist'
+import { invaliderApresEnvie, invaliderApresPossession } from '@/common/lib/invalidations'
 import { useToast } from '@/common/lib/toast'
 import type { ReleaseEntryDto } from '@/common/types/api'
 
@@ -10,29 +12,58 @@ export function nomDeSortie(entry: Pick<ReleaseEntryDto, 'entityTitle' | 'label'
 }
 
 /**
- * "Je l'ai précommandé" on a release the collection does not have yet (lot 215).
+ * "Je l'ai précommandé" on a release the collection does not have yet (lot 215),
+ * now a gesture of the panel and never a single tap (lot 251, A-22).
  *
  * <p>The same path as everywhere else: `quick-add` finds the work by its title
  * and its category, and the volume by its number and edition when the release
- * is a volume. Nothing new is invented here. A copy of a release still to come
- * IS a pre-order: the calendar then shows it as owned, its outline stops
- * breathing.
+ * is a volume. A copy of a release still to come IS a pre-order: the calendar
+ * then shows it as owned.
+ *
+ * <h2>Undo puts back the exact state</h2>
+ * Quick-add does not name the copy it creates, and it closes the wish of what it
+ * acquired. So the copies of the work are read before and after: the new ones are
+ * what "Annuler" deletes. A release that was a wish (WANTED) gets its wish back.
  */
 export function useJeLAiSortie() {
   const queryClient = useQueryClient()
   const toast = useToast()
+
+  const annuler = async (entry: ReleaseEntryDto, creees: string[]) => {
+    try {
+      for (const id of creees) await deleteOwnership(id)
+      if (entry.relation === 'WANTED') {
+        await addToWishlist(
+          entry.volumeNumber !== null
+            ? { entityId: entry.entityId, volumeNumber: entry.volumeNumber, edition: entry.editionName ?? undefined }
+            : { entityId: entry.entityId },
+        )
+      }
+    } catch (error) {
+      toast(`Impossible d'annuler : ${(error as Error).message}`)
+    } finally {
+      invaliderApresPossession(queryClient)
+      invaliderApresEnvie(queryClient)
+    }
+  }
+
   return useMutation({
-    mutationFn: (entry: ReleaseEntryDto) =>
-      quickAdd({
+    mutationFn: async (entry: ReleaseEntryDto) => {
+      const avant = new Set((await listOwnerships(entry.entityId)).map((o) => o.id))
+      const ajout = await quickAdd({
         entityTypeId: entry.entityTypeId,
         title: entry.entityTitle,
         condition: 'NEW',
         volumeNumber: entry.volumeNumber ?? undefined,
         edition: entry.editionName ?? undefined,
-      }),
-    onSuccess: (_resultat, entry) => {
+      })
+      const apres = await listOwnerships(ajout.entityId)
+      return apres.filter((o) => !avant.has(o.id)).map((o) => o.id)
+    },
+    onSuccess: (creees, entry) => {
       invaliderApresPossession(queryClient)
-      toast(`${nomDeSortie(entry)} : précommandé`)
+      invaliderApresEnvie(queryClient)
+      toast(`${nomDeSortie(entry)} : précommandé`, { label: 'Annuler', onAction: () => void annuler(entry, creees) })
     },
   })
 }

@@ -99,6 +99,8 @@ Une épopée par phase. Chaque ligne dit où sont les récits.
 
 ### Fonction : une seule façon d'agir (A-22)
 
+*Suivi (2026-12-04) : A-22.1 est livré (lot 251), avec le volet de Sorties (A-22.2 pour cet écran) et l'annulation de la précommande (A-22.4 pour ce geste).*
+
 | N° | Récit | Fait quand |
 |---|---|---|
 | A-22.1 | Je veux feuilleter les Sorties sans rien modifier | Un appui ouvre le volet (reprend 2.1 et 2.2) |

@@ -45,7 +45,7 @@ test('a new wall is empty, then follows a series to complete until it is', async
     await expect(accueil.getByRole('link', { name: 'Chercher un titre' })).toBeVisible()
 
     // --- Three volumes out of four: the fourth is missing
-    await serieAvecEdition(accueil, { titre, edition: 'Standard', totalVolumes: 4, tomesPossedes: [1, 2, 3] })
+    await serieAvecEdition(accueil, { titre, edition: 'Standard', totalVolumes: 4, tomesPossedes: [1, 2, 3], administrateur: page })
     await accueil.goto('/')
 
     // The poster counts it, and the wall shows the series as one block.

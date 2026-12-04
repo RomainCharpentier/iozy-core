@@ -61,6 +61,7 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
     totalVolumes: 4,
     tomesPossedes: [1, 2],
     prixNeufAuTome: 12.5,
+    administrateur: page,
   })
   // The console of a copy goes along: the shelves depend on it.
   const copies = (await (await avant.page.request.get(`/api/ownerships?entityId=${entityId}`)).json()) as { id: string }[]

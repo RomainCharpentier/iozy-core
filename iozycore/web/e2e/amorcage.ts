@@ -105,6 +105,9 @@ export async function serieSansReference(
  * @param prixNeufAuTome optional: what gives a price reference, therefore a
  *                       cost to complete and a listing verdict other than
  *                       "I know nothing about the price".
+ * @param administrateur the page of an administrator, when `page` is an ordinary
+ *                       account: since F-03 only an administrator completes a
+ *                       reference edition (403 otherwise), as in real life.
  */
 export async function serieAvecEdition(
   page: Page,
@@ -115,6 +118,7 @@ export async function serieAvecEdition(
     tomePossede?: number
     tomesPossedes?: number[]
     prixNeufAuTome?: number
+    administrateur?: Page
   },
 ) {
   const { entityId, editionId } = await serieSansReference(page, {
@@ -125,7 +129,7 @@ export async function serieAvecEdition(
 
   // We COMPLETE the edition created by the quick add, we do not recreate it -
   // the server refuses a duplicate with 409, and it is right.
-  await modifier(page, `/purchase-analysis/editions/${editionId}`, {
+  await modifier(options.administrateur ?? page, `/purchase-analysis/editions/${editionId}`, {
     publisher: 'Éditeur de test',
     totalVolumes: options.totalVolumes,
     ...(options.prixNeufAuTome === undefined ? {} : { retailPriceNewPerVolume: options.prixNeufAuTome }),

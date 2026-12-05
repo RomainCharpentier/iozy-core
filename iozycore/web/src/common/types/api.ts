@@ -540,7 +540,8 @@ export interface CollectorStatusDto {
   collectorStatus: CollectorStatus
 }
 
-export interface TypeCountDto {
+/** One type in the summary of the collection; not the TypeCountDto of the stats, which carries a label. */
+export interface WorkTypeCountDto {
   entityTypeId: UUID
   count: number
 }
@@ -551,8 +552,8 @@ export interface TypeCountDto {
 export interface CollectionSummaryDto {
   totalObjects: number
   addedThisMonth: number
-  addedThisMonthByType: TypeCountDto[]
-  byType: TypeCountDto[]
+  addedThisMonthByType: WorkTypeCountDto[]
+  byType: WorkTypeCountDto[]
 }
 
 // --- Calendar subscription (lot 215) ---

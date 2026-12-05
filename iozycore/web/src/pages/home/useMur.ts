@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchMonthSpending, listToBuy } from '@/common/api/purchases'
 import { fetchCollectionSummary, listWorks } from '@/common/api/works'
+import { listEntityTypes } from '@/common/api/entityTypes'
 import { useNow } from '@/common/hooks/useNow'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { composerMur } from './mur'
@@ -19,6 +20,7 @@ export function useMur() {
   const aAcheter = useQuery({ queryKey: queryKeys.purchases.toBuy, queryFn: listToBuy })
   const mois = useQuery({ queryKey: queryKeys.purchases.month, queryFn: fetchMonthSpending })
   const resume = useQuery({ queryKey: queryKeys.works.summary, queryFn: fetchCollectionSummary })
+  const types = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
   const { idees, enCours, absence, enEchec, reessayer: reessayerIdees } = useIdees()
 
   const mur = useMemo(
@@ -29,15 +31,16 @@ export function useMur() {
         idees,
         ideesEnCours: enCours,
         mois: mois.data ?? null,
+        resume: resume.data ?? null,
+        types: types.data ?? [],
         now,
       }),
-    [oeuvres.data, aAcheter.data, idees, enCours, mois.data, now],
+    [oeuvres.data, aAcheter.data, idees, enCours, mois.data, resume.data, types.data, now],
   )
 
   const erreur = oeuvres.error ?? aAcheter.error
   return {
     mur,
-    totalObjets: resume.data?.totalObjects ?? null,
     chargement: oeuvres.isPending || aAcheter.isPending,
     erreur,
     reessayer: () => {

@@ -2524,3 +2524,22 @@ choix. Un visiteur n'a pas de rond. Sur téléphone, la liste passe avant les de
 
 Vérifié : 819 tests web, typecheck, lint, frontières, e2e (29 sur 29). Sur la copie d'aperçu (données réelles, 98
 exemplaires) : captures sur ordinateur et téléphone, comparées à la maquette.
+
+### Lot 255 — L'accueil en mur plein (A-24)
+
+L'accueil ne montrait que « ce qui bouge » : quelques jaquettes, des pavés de couleur, des idées sans image (des cases
+vides avec une étoile), et « 18 choses à suivre » en titre. Il reprend la maquette `accueil.html`. Le mur est toute la
+collection, au naturel, la plus récente d'abord. En grand : un tome sorti et pas encore chez toi (encadré, « Tome 17 ·
+sorti le 12 nov. »), la prochaine sortie (en gris, avec son jour) et la première idée. Les envies, les autres sorties et
+les idées s'intercalent en petit ; une idée sans jaquette ne prend plus de place. Le dos d'une série qu'on continue dit
+« Le prochain : tome 4. » et porte « J'ai le tome 4 ».
+
+À gauche, un aplat dit la chose à savoir : « 2 sorties t'attendent. Spy x Family 17 et Frieren 14 sont en boutique. »,
+ou à défaut la prochaine sortie, les séries à continuer, ce qu'on a. Dessous, des lignes qui mènent chacune à sa page :
+la prochaine sortie (« 9 déc. · Dandadan 17 · sort dans 6 jours »), l'enveloppe du mois (« ≈ » si des prix manquent),
+les séries à continuer, et ce qu'il y a chez toi par type (« 82 mangas, 8 jeux vidéo, 6 jeux de société »). Au passage,
+`TypeCountDto` était déclaré deux fois dans `api.ts` et TypeScript fusionnait les deux formes : celle du résumé devient
+`WorkTypeCountDto`.
+
+Vérifié : 820 tests web, typecheck, lint, frontières, e2e (29 sur 29, `porte.spec` reconnaît l'accueil par son mur). Sur
+la copie d'aperçu (données réelles) : captures sur ordinateur et téléphone, comparées à la maquette.

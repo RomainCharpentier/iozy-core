@@ -20,12 +20,13 @@ const CLAIR = 'text-[var(--mur-clair)]'
 /** What each state does to a cover: an idea keeps its colours under its tint. */
 const FILTRE: Record<EtatImage, string> = {
   possede: 'none',
+  attend: 'none',
   idee: 'contrast(1.05)',
   aAcheter: 'brightness(0.42) saturate(0.85)',
   aVenir: 'grayscale(1) brightness(0.5)',
 }
 
-const COLONNES: Record<Tuile['largeur'], string> = { 1: 'col-span-1', 2: 'col-span-2', 3: 'col-span-3' }
+const COLONNES: Record<Tuile['largeur'], string> = { 1: 'col-span-1', 2: 'col-span-2' }
 const RANGEES: Record<Tuile['hauteur'], string> = { 1: 'row-span-1', 2: 'row-span-2' }
 
 function mouvementAutorise(): boolean {
@@ -82,7 +83,7 @@ function Image({ image, grande, teinter }: { image: ImageTuile; grande: boolean;
           <span aria-hidden="true" className={`mur-teinte absolute inset-0 ${FOND}`} />
         </>
       )}
-      {(image.chiffre || image.plus) && (
+      {image.chiffre && (
         <span
           aria-hidden="true"
           className={`absolute bottom-2 left-3 font-display leading-[0.85] font-bold tracking-[-0.05em] [text-shadow:0_2px_16px_rgb(0_0_0/0.75)] ${CLAIR} ${
@@ -90,43 +91,9 @@ function Image({ image, grande, teinter }: { image: ImageTuile; grande: boolean;
           }`}
         >
           {image.chiffre}
-          {image.plus && <span className={`text-[0.4em] tracking-normal ${image.chiffre ? 'ml-1' : ''}`}>{image.plus}</span>}
         </span>
       )}
     </span>
-  )
-}
-
-/** The size of the big figure of a block, so a long amount still fits its square. */
-function tailleDuGrand(grand: string, large: boolean): string {
-  if (grand.length <= 3) return large ? 'text-[4rem]' : 'text-[3.25rem]'
-  if (grand.length <= 7) return large ? 'text-[3.25rem]' : 'text-[2rem]'
-  return large ? 'text-[2.25rem]' : 'text-[1.5rem]'
-}
-
-/** A block of colour: a figure and a few words, a way into the page that says more. */
-function Pave({ tuile }: { tuile: Tuile }) {
-  const pave = tuile.pave!
-  const contenu = (
-    <>
-      <span aria-hidden="true" className={`font-display leading-[0.9] font-bold tracking-[-0.05em] ${tailleDuGrand(pave.grand, tuile.largeur > 1)}`}>
-        {pave.grand}
-      </span>
-      <span aria-hidden="true" className="text-[13px] leading-snug font-semibold">
-        {pave.petit}
-      </span>
-    </>
-  )
-  const classes = `mur-pave flex h-full w-full flex-col justify-between p-3.5 ${ENCRE} ${FOND}`
-  return tuile.lien ? (
-    <Link to={tuile.lien} aria-label={`${pave.grand} ${pave.petit}`} className={classes}>
-      {contenu}
-    </Link>
-  ) : (
-    <p className={classes}>
-      <span className="sr-only">{`${pave.grand} ${pave.petit}`}</span>
-      {contenu}
-    </p>
   )
 }
 
@@ -185,13 +152,6 @@ export function TuileMur({
   const style = { ...couleurs, '--rang': rang } as CSSProperties
   const classeCase = `mur-case relative ${vu ? 'mur-case--vue' : ''} ${placement}`
 
-  if (tuile.genre === 'PAVE') {
-    return (
-      <li ref={ref} style={style} className={classeCase}>
-        <Pave tuile={tuile} />
-      </li>
-    )
-  }
   if (tuile.genre === 'AJOUTER') {
     return (
       <li ref={ref} style={style} className={classeCase}>
@@ -252,6 +212,19 @@ export function TuileMur({
           {tuile.images.map((image) => (
             <Image key={image.cle} image={image} grande={grande} teinter={!dosMonte} />
           ))}
+          {/* Out and not here yet: framed, as a place kept on the shelf. */}
+          {tuile.genre === 'ATTEND' && (
+            <span aria-hidden="true" className="pointer-events-none absolute inset-2.5 border-2 border-dashed border-[#f4eee7]/85" />
+          )}
+          {tuile.legende && (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 bottom-0 flex flex-col bg-gradient-to-t from-[rgb(22_18_15/0.82)] to-transparent px-5 pt-14 pb-4 ${CLAIR}`}
+            >
+              <span className="font-display text-[1.6rem] leading-none font-bold tracking-[-0.03em]">{tuile.legende.grand}</span>
+              <span className="mt-1.5 text-[13px] leading-tight font-semibold">{tuile.legende.petit}</span>
+            </span>
+          )}
           <span
             aria-hidden="true"
             className={`mur-nom absolute top-0 left-0 max-w-[calc(100%-2.75rem)] truncate bg-[rgb(22_18_15/0.88)] px-2.5 py-1.5 text-[12px] font-bold ${CLAIR}`}

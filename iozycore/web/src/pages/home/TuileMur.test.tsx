@@ -7,8 +7,8 @@ import { TuileMur } from './TuileMur'
 import type { Tuile } from './mur'
 
 const tuile: Tuile = {
-  cle: 'completer-frieren',
-  genre: 'COMPLETER',
+  cle: 'possede-frieren',
+  genre: 'POSSEDE',
   largeur: 2,
   hauteur: 1,
   titre: 'Frieren',
@@ -18,7 +18,7 @@ const tuile: Tuile = {
   lien: '/entity/frieren',
   images: [{ cle: 'frieren', src: null, titre: 'Frieren', etat: 'possede', chiffre: null }],
   action: null,
-  pave: null,
+  legende: null,
 }
 
 function Mur() {

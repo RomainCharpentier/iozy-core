@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { MonthSpendingDto, ToBuyElementDto, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
-import { composerMur, type EntreesMur, type Idee } from './mur'
+import type { CollectionSummaryDto, MonthSpendingDto, ToBuyElementDto, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
+import { composerMur, typeAuPluriel, type EntreesMur, type Idee } from './mur'
 
 // A Friday at noon, local time: "today" for every test.
 const NOW = new Date(2026, 10, 13, 12, 0, 0)
@@ -49,164 +49,138 @@ function mur(patch: Partial<EntreesMur>) {
   return composerMur({ oeuvres: [], aAcheter: [], idees: [], ideesEnCours: false, mois: null, now: NOW, ...patch })
 }
 
+const genres = (m: ReturnType<typeof mur>) => m.tuiles.map((t) => t.genre)
+const tome1Sorti = (n: number, date: string): ToBuyElementDto => ({ ...tome(n), releaseDate: date })
+
 describe('the wall of the home page', () => {
-  it('leaves out what is simply owned: a finished series or one that did not move this month', () => {
-    const { tuiles, total } = mur({
-      oeuvres: [oeuvre({ lastMovedAt: '2026-08-01T10:00:00Z' }), oeuvre({ entityId: 'w2', title: 'Monster', lastMovedAt: null })],
-    })
-    expect(tuiles).toEqual([])
-    expect(total).toBe(0)
+  it('shows the whole collection: every work one owns, in its own colours', () => {
+    const m = mur({ oeuvres: [oeuvre({ entityId: 'a', title: 'A' }), oeuvre({ entityId: 'b', title: 'B' }), oeuvre({ entityId: 'c', title: 'C', ownedCount: 0 })] })
+    expect(m.tuiles.filter((t) => t.genre === 'POSSEDE').map((t) => t.titre)).toEqual(['A', 'B'])
+    expect(m.tuiles.every((t) => t.images.every((i) => i.etat === 'possede'))).toBe(true)
   })
 
-  it('shows an arrival of the last thirty days, the newest one big', () => {
-    const { tuiles } = mur({
+  it('puts the newest arrival first, and says when it came', () => {
+    const m = mur({
       oeuvres: [
-        oeuvre({ entityId: 'a', title: 'Ancien', lastMovedAt: '2026-11-02T10:00:00Z' }),
-        oeuvre({ entityId: 'b', title: 'Frieren', lastMovedAt: '2026-11-12T10:00:00Z' }),
+        oeuvre({ entityId: 'vieux', title: 'Vieux', lastMovedAt: '2025-01-01T10:00:00Z' }),
+        oeuvre({ entityId: 'neuf', title: 'Neuf', lastMovedAt: '2026-11-12T10:00:00Z' }),
       ],
     })
-    const arrivees = tuiles.filter((t) => t.genre === 'ARRIVEE')
-    expect(arrivees.map((t) => [t.titre, t.etat, t.largeur])).toEqual([
-      ['Frieren', 'Arrivé hier', 2],
-      ['Ancien', 'Arrivé le 2 novembre', 1],
-    ])
+    expect(m.tuiles[0].titre).toBe('Neuf')
+    expect(m.tuiles[0].etat).toBe('Arrivé hier')
+    expect(m.tuiles[1].etat).toBe('14 sur 14 chez toi')
   })
 
-  it('puts the days to go on a release known to the day, and keeps far releases off the wall', () => {
-    const { tuiles } = mur({
+  it('offers the next volume on the back of a series one continues', () => {
+    const m = mur({
+      oeuvres: [oeuvre({ entityId: 'e1', title: 'One Piece', ownedCount: 107, totalCount: 110 })],
+      aAcheter: [ligne({ elements: [tome(108), tome(109)] })],
+    })
+    const serie = m.tuiles.find((t) => t.genre === 'POSSEDE')!
+    expect(serie.detail).toBe('Le prochain : tome 108.')
+    expect(serie.action?.libelle).toBe('J’ai le tome 108')
+  })
+
+  it('shows a volume out and not here yet in large, framed, with its date', () => {
+    const m = mur({
+      oeuvres: [oeuvre({ entityId: 'e1', title: 'One Piece' })],
+      aAcheter: [ligne({ elements: [tome1Sorti(108, '2026-11-07'), tome(109)] })],
+    })
+    const grand = m.tuiles[0]
+    expect(grand.genre).toBe('ATTEND')
+    expect([grand.largeur, grand.hauteur]).toEqual([2, 2])
+    expect(grand.legende).toEqual({ grand: 'Tome 108', petit: 'sorti le 7 nov.' })
+    expect(grand.action?.libelle).toBe('J’ai le tome 108')
+    // The series is not shown a second time beside it.
+    expect(m.tuiles.filter((t) => t.titre === 'One Piece')).toHaveLength(0)
+  })
+
+  it('says on the left how many volumes are waiting, and names them', () => {
+    const m = mur({
       aAcheter: [
-        ligne({ entityId: 'bl', title: 'Blue Lock', kind: 'UPCOMING', releaseDate: '2026-11-19', elements: [tome(27, 'UPCOMING')] }),
-        ligne({ entityId: 'far', title: 'Loin', kind: 'UPCOMING', releaseDate: '2027-06-01', elements: [tome(3, 'UPCOMING')] }),
+        ligne({ entityId: 'a', title: 'Spy x Family', elements: [tome1Sorti(17, '2026-11-12')] }),
+        ligne({ entityId: 'b', title: 'Frieren', elements: [tome1Sorti(14, '2026-11-01')] }),
       ],
     })
-    const sorties = tuiles.filter((t) => t.genre === 'SORTIE')
-    expect(sorties).toHaveLength(1)
-    expect(sorties[0].titre).toBe('Blue Lock, tome 27')
-    expect(sorties[0].etat).toBe('Sort jeudi 19 novembre')
-    expect(sorties[0].images[0]).toMatchObject({ etat: 'aVenir', chiffre: '6 j' })
+    expect(m.aplat).toMatchObject({ grand: '2', petit: 'sorties t’attendent.', detail: 'Spy x Family 17 et Frieren 14 sont en boutique.', lien: '/to-buy' })
   })
 
-  it('sets a series to complete as one cover: the next missing volume, and how many more', () => {
-    const { tuiles } = mur({ aAcheter: [ligne({ elements: [tome(100), tome(101), tome(102), tome(103)] })] })
-    const tuile = tuiles.find((t) => t.genre === 'COMPLETER')!
-    expect([tuile.largeur, tuile.hauteur]).toEqual([1, 1])
-    expect(tuile.images.map((i) => [i.src, i.etat, i.chiffre, i.plus])).toEqual([['/c/100.jpg', 'aAcheter', '100', '+3']])
-    expect(tuile.etat).toBe('La suite de ta série')
-    expect(tuile.detail).toBe('Tome 100, puis tomes 101 à 103.')
-    expect(tuile.action).toMatchObject({ type: 'jeLAi', libelle: 'J’ai le tome 100' })
-  })
-
-  it('makes the last missing volume a big tile: that purchase finishes the series', () => {
-    const { tuiles } = mur({
-      aAcheter: [ligne({ entityId: 'op', elements: [tome(108)] }), ligne({ entityId: 'fr', title: 'Frieren', elements: [tome(12), tome(13)] })],
+  it('shows the next release in large, grey, and the others small with their days to go', () => {
+    const m = mur({
+      aAcheter: [
+        ligne({ entityId: 'a', kind: 'UPCOMING', title: 'Dandadan', elements: [{ ...tome(17), releaseDate: '2026-11-19' }] }),
+        ligne({ entityId: 'b', kind: 'UPCOMING', title: 'Kagurabachi', elements: [{ ...tome(5), releaseDate: '2026-11-27' }] }),
+        ligne({ entityId: 'c', kind: 'UPCOMING', title: 'Loin', elements: [{ ...tome(1), releaseDate: '2027-06-01' }] }),
+      ],
     })
-    const tailles = tuiles.filter((t) => t.genre === 'COMPLETER').map((t) => [t.titre, t.largeur, t.hauteur, t.images[0].plus])
-    expect(tailles).toEqual([
-      ['One Piece', 2, 2, null],
-      ['Frieren', 1, 1, '+1'],
-    ])
+    const sorties = m.tuiles.filter((t) => t.genre === 'SORTIE')
+    expect(sorties.map((t) => t.titre)).toEqual(['Dandadan, tome 17', 'Kagurabachi, tome 5'])
+    expect(sorties[0].legende).toEqual({ grand: 'Tome 17', petit: 'jeudi 19 novembre' })
+    expect(sorties[1].images[0]).toMatchObject({ etat: 'aVenir', chiffre: '14 j' })
+    // With nothing waiting, the next release heads the page.
+    expect(m.aplat).toMatchObject({ grand: '6 j', petit: 'avant Dandadan 17.', lien: '/releases' })
   })
 
   it('never shows a dropped series, even when it lacks volumes', () => {
-    const { tuiles } = mur({ aAcheter: [ligne({ collectorStatus: 'DROPPED' })] })
-    expect(tuiles).toEqual([])
+    const m = mur({ aAcheter: [ligne({ collectorStatus: 'DROPPED', elements: [tome1Sorti(5, '2026-11-01')] })] })
+    expect(genres(m)).not.toContain('ATTEND')
   })
 
-  it('does not show a work twice: a series to complete is not also an arrival', () => {
-    const { tuiles } = mur({
-      oeuvres: [oeuvre({ entityId: 'e1', title: 'One Piece', lastMovedAt: '2026-11-12T10:00:00Z' })],
-      aAcheter: [ligne({ entityId: 'e1' })],
+  it('drops an idea once it is in the collection, and one without a cover', () => {
+    const m = mur({
+      oeuvres: [oeuvre({ title: 'Blue Period' })],
+      idees: [idee('Blue Period'), idee('Dorohedoro'), { ...idee('Sans image'), imageUrl: null }],
     })
-    expect(tuiles.filter((t) => t.titre === 'One Piece').map((t) => t.genre)).toEqual(['COMPLETER'])
+    expect(m.tuiles.filter((t) => t.genre === 'IDEE').map((t) => t.titre)).toEqual(['Dorohedoro'])
   })
 
-  it('drops an idea once it is in the collection or the wishes', () => {
-    const { tuiles } = mur({
-      oeuvres: [oeuvre({ title: 'Dandadan', ownedCount: 0, wishedCount: 1 })],
-      idees: [idee('Dandadan'), idee('Monster')],
-    })
-    expect(tuiles.filter((t) => t.genre === 'IDEE').map((t) => t.titre)).toEqual(['Monster'])
+  it('makes the first idea large when there are several', () => {
+    const m = mur({ oeuvres: [oeuvre({})], idees: [idee('Dorohedoro'), idee('Pluto')] })
+    const grande = m.tuiles.find((t) => t.genre === 'IDEE' && t.largeur === 2)
+    expect(grande?.titre).toBe('Dorohedoro')
+    expect(grande?.legende?.grand).toBe('Une idée')
   })
 
-  it('gives ideas at least a third of the wall when they are there', () => {
-    const { tuiles } = mur({
-      oeuvres: [oeuvre({ entityId: 'n', title: 'Neuf', lastMovedAt: '2026-11-10T10:00:00Z' })],
-      aAcheter: [
-        ligne({ entityId: 's1', kind: 'UPCOMING', releaseDate: '2026-11-20', elements: [tome(5, 'UPCOMING')] }),
-        ligne({ entityId: 's2', kind: 'UPCOMING', releaseDate: '2026-11-25', elements: [tome(6, 'UPCOMING')] }),
-        ligne({ entityId: 'c1' }),
-        ligne({ entityId: 'w', kind: 'WISH', elements: [{ ...tome(1, 'WANTED'), key: 'work' }] }),
-      ],
-      idees: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(idee),
-    })
-    const oeuvres = tuiles.filter((t) => !['PAVE', 'AJOUTER', 'ATTENTE'].includes(t.genre))
-    const idees = oeuvres.filter((t) => t.genre === 'IDEE')
-    expect(idees.length / oeuvres.length).toBeGreaterThanOrEqual(0.3)
+  it('spreads small tiles of other kinds among the owned covers', () => {
+    const oeuvres = Array.from({ length: 10 }, (_, i) => oeuvre({ entityId: `w${i}`, title: `W${i}` }))
+    const m = mur({ oeuvres, aAcheter: [ligne({ entityId: 'x', kind: 'WISH', title: 'Envie', elements: [tome(1, 'WANTED')] })] })
+    expect(genres(m).indexOf('ENVIE')).toBe(5)
   })
 
   it('keeps the places of the ideas with waiting tiles while they are asked', () => {
-    const { tuiles } = mur({ aAcheter: [ligne({})], ideesEnCours: true })
-    expect(tuiles.filter((t) => t.genre === 'ATTENTE')).toHaveLength(4)
+    expect(genres(mur({ oeuvres: [oeuvre({})], ideesEnCours: true }))).toContain('ATTENTE')
   })
 
-  it('makes a block of colour only for a figure that exists', () => {
-    const sansRien = mur({ aAcheter: [ligne({ kind: 'WISH', elements: [{ ...tome(1, 'WANTED'), key: 'work' }] })] })
-    expect(sansRien.tuiles.filter((t) => t.genre === 'PAVE')).toEqual([])
-
-    const mois: MonthSpendingDto = { month: '2026-11', spent: 42.3, pricedCount: 3, unpricedCount: 0, monthlyBudget: 50 }
-    const avec = mur({
-      aAcheter: [
-        ligne({ entityId: 'bl', title: 'Blue Lock', kind: 'UPCOMING', releaseDate: '2026-11-13', elements: [tome(27, 'UPCOMING')] }),
-        ligne({ entityId: 'op', elements: [tome(108), tome(109)] }),
-      ],
-      mois,
-    })
-    const paves = Object.fromEntries(avec.tuiles.filter((t) => t.genre === 'PAVE').map((t) => [t.cle, t.pave]))
-    expect(paves['pave-sortie']).toEqual({ grand: 'Auj.', petit: 'Blue Lock, tome 27 sort aujourd’hui.' })
-    // Its next volume, not how many are missing (A-19).
-    expect(paves['pave-completer']).toEqual({ grand: 'Tome 108', petit: 'le prochain de One Piece.' })
-    expect(paves['pave-budget']?.grand).toMatch(/^7,70\s€$/)
-    expect(paves['pave-budget']?.petit).toBe('de budget restant ce mois-ci.')
+  it('says the envelope of the month in a line, an estimate when prices are missing', () => {
+    const mois: MonthSpendingDto = { month: '2026-11', spent: 14.4, pricedCount: 2, unpricedCount: 1, monthlyBudget: 60 }
+    const m = mur({ oeuvres: [oeuvre({})], mois })
+    expect(m.lignes).toContainEqual({ grand: expect.stringMatching(/^≈ 45,60\s€$/), titre: 'sur ton enveloppe', detail: expect.stringMatching(/^de novembre, 60,00\s€ au départ$/), lien: '/to-buy' })
   })
 
-  it('colours each tile from a cover: its own, or the one of the work a block talks about (lot 233)', () => {
-    const mois: MonthSpendingDto = { month: '2026-11', spent: 42.3, pricedCount: 3, unpricedCount: 0, monthlyBudget: 50 }
-    const { tuiles } = mur({
-      aAcheter: [
-        ligne({ entityId: 'bl', title: 'Blue Lock', coverImageUrl: '/c/bl.jpg', kind: 'UPCOMING', releaseDate: '2026-11-13', elements: [tome(27, 'UPCOMING')] }),
-        ligne({ entityId: 'op', elements: [tome(108), tome(109)] }),
+  it('says what is at home, by type', () => {
+    const resume: CollectionSummaryDto = {
+      totalObjects: 31,
+      addedThisMonth: 0,
+      addedThisMonthByType: [],
+      byType: [
+        { entityTypeId: 'jv', count: 8 },
+        { entityTypeId: 'm', count: 17 },
+        { entityTypeId: 'js', count: 6 },
       ],
-      mois,
-    })
-    const couleur = Object.fromEntries(tuiles.map((t) => [t.cle, t.couleurDe]))
-    // The block of the next release wears the cover of that volume, the block to complete the series'.
-    expect(couleur['pave-sortie']).toBe('/c/27.jpg')
-    expect(couleur['pave-completer']).toBe('/c/op.jpg')
-    // The budget talks about no work: the colour of the page.
-    expect(couleur['pave-budget']).toBeNull()
-    // A tile with a cover wears its own: the next volume it lacks.
-    expect(couleur['completer-op']).toBe('/c/108.jpg')
+    }
+    const types = [{ id: 'm', label: 'Manga' }, { id: 'jv', label: 'Jeu vidéo' }, { id: 'js', label: 'Jeu de société' }]
+    const m = mur({ oeuvres: [oeuvre({})], aAcheter: [ligne({})], resume, types })
+    expect(m.lignes.at(-1)).toEqual({ grand: '31', titre: 'objets chez toi', detail: '17 mangas, 8 jeux vidéo, 6 jeux de société', lien: '/collection' })
   })
 
-  it('counts on the poster what the wall follows, in works', () => {
-    const { lignes, total } = mur({
-      aAcheter: [
-        ligne({ entityId: 'op', elements: [tome(108), tome(109)] }),
-        ligne({ entityId: 'vs', title: 'Vinland Saga', elements: [tome(12)] }),
-      ],
-      idees: [idee('Monster')],
-    })
-    expect(total).toBe(3)
-    expect(lignes.map((l) => `${l.valeur} ${l.texte}`)).toEqual([
-      '1 idée pour toi, choisie par une IA.',
-      // No total of missing volumes (A-19): two series, each by its next volume.
-      '2 séries à continuer, un tome à la fois.',
-    ])
+  it('says a type in the plural', () => {
+    expect(typeAuPluriel('Manga', 2)).toBe('mangas')
+    expect(typeAuPluriel('Jeu de société', 3)).toBe('jeux de société')
+    expect(typeAuPluriel('Jeu vidéo', 1)).toBe('jeu vidéo')
   })
 
   it('ends with the tile to add a work, and only when there is a wall', () => {
     expect(mur({}).tuiles).toEqual([])
-    const { tuiles } = mur({ idees: [idee('Monster')] })
-    expect(tuiles[tuiles.length - 1].genre).toBe('AJOUTER')
+    expect(mur({ oeuvres: [oeuvre({})] }).tuiles.at(-1)?.genre).toBe('AJOUTER')
   })
 })

@@ -68,7 +68,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | **A-19** | Le prochain, pas le reste | 3 | 3 | 3 | 3 | 2 | M | moyen | — | forte | 1 | en cours |
 | **A-21** | « Sorti, pas encore chez toi » | 3 | 3 | 3 | 3 | 2 | M | moyen | A-19, fraîcheur des sorties | forte | 1 | en cours |
 | **N-14** | L'enveloppe du mois | 3 | 2 | 3 | 3 | 2 | M | moyen | A-19, prix neuf des éditions | moyenne | 1 | proposée |
-| **A-24** | Le mur plein | 3 | 3 | 3 | 3 | 2 | M | moyen | A-21 ; A-22 pour le volet | forte | 1 | proposée |
+| **A-24** | Le mur plein | 3 | 3 | 3 | 3 | 2 | M | moyen | A-21 ; A-22 pour le volet | forte | 1 | livrée (lot 255) |
 | F-06 | Tenir avec une grande collection (mesurer d'abord) | 2 | 1 | 2 | 2 | 1 | S puis M-L | moyen | mesure d'abord | moyenne | 1 | proposée |
 | **A-22** | Choisir, puis agir | 3 | 3 | 3 | 3 | 1 | M | moyen | N-10 pour l'annulation groupée | forte | 2 | en cours |
 | N-10 | Journal, annulation, corbeille | 3 | 2 | 3 | 3 | 2 | L | moyen | événements publiés | forte | 2 | proposée |

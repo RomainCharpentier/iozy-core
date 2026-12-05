@@ -11,15 +11,15 @@ import { TuileMur } from './TuileMur'
 import { useMur } from './useMur'
 
 /**
- * The home page, "le mur" (lot 219): what moves in the collection, and ideas.
+ * The home page, "le mur" (lot 219, full since lot 255): the collection,
+ * and in large what waits for the collector.
  *
- * On the left, a poster: how many things there are to follow, and what they
- * are. On the right, a mosaic of square covers and blocks of colour, set by
- * mur.ts. A click on a cover opens the work; its small round button turns it
+ * On the left, what to know first, then a few lines. On the right, the
+ * mosaic of covers set by mur.ts. A click on a cover opens the work; its small round button turns it
  * over to say why it is there and to act on it without leaving the page.
  */
 export function HomePage() {
-  const { mur, totalObjets, chargement, erreur, reessayer, reessaiEnCours, ideesAbsentes, ideesEnEchec, reessayerIdees, incomplet } =
+  const { mur, chargement, erreur, reessayer, reessaiEnCours, ideesAbsentes, ideesEnEchec, reessayerIdees, incomplet } =
     useMur()
   const jeLAi = useJeLAi()
   const envies = useWishlist()
@@ -72,7 +72,7 @@ export function HomePage() {
   const enAttente = mur.tuiles.some((t) => t.genre === 'ATTENTE')
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:gap-12">
-      <Affiche total={mur.total} lignes={mur.lignes} totalObjets={totalObjets} />
+      <Affiche aplat={mur.aplat} lignes={mur.lignes} />
 
       <section aria-label="Ton mur" className="min-w-0 [container-type:inline-size]">
         <p aria-live="polite" className="sr-only">

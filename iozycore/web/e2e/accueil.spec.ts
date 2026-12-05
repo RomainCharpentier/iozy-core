@@ -13,7 +13,7 @@ import { CODE_INVITATION } from './compte'
  *
  * <p>The stack has no model key: no idea comes, and the wall says nothing of
  * them. What is checked is the journey of a series to complete, from its
- * block to "J'ai le tome 4" on the back of the tile.
+ * cover on the wall to "J'ai le tome 4" on the back of the tile.
  */
 const COMPTE_ACCUEIL = {
   email: 'accueil-e2e@iozycore.test',
@@ -48,19 +48,18 @@ test('a new wall is empty, then follows a series to complete until it is', async
     await serieAvecEdition(accueil, { titre, edition: 'Standard', totalVolumes: 4, tomesPossedes: [1, 2, 3], administrateur: page })
     await accueil.goto('/')
 
-    // The poster counts it, and the wall shows the series as one block.
-    await expect(accueil.getByRole('heading', { name: '1 chose à suivre' })).toBeVisible()
-    // A series to continue, never a total of missing volumes (A-19).
-    await expect(accueil.getByText('série à continuer, un tome à la fois.')).toBeVisible()
-    const bloc = accueil.getByRole('button', { name: `${titre} : Le dernier qui te manque` })
+    // The left column says what to know first: a series to continue,
+    // never a total of missing volumes (A-19).
+    await expect(accueil.getByRole('heading', { name: '1 série à continuer.' })).toBeVisible()
+    await expect(accueil.getByText('Un tome à la fois.')).toBeVisible()
+    // The wall is the collection (A-24): the series, in its own colours.
+    const bloc = accueil.getByRole('button', { name: `${titre} : Arrivé aujourd’hui` })
     await expect(bloc).toBeVisible()
-    // A block of colour says the same in a figure, and leads to what there is to buy.
-    await expect(accueil.getByRole('link', { name: `Tome 4 et ${titre} est à jour.` })).toBeVisible()
 
-    // --- A click on the cover turns the tile: why it is there, and its one action
+    // --- A click on the cover turns the tile: its next volume, and its one action
     await bloc.click()
     const dos = accueil.getByRole('group', { name: titre })
-    await expect(dos.getByText('Tome 4.')).toBeVisible()
+    await expect(dos.getByText('Le prochain : tome 4.')).toBeVisible()
     // The focus goes to the back, and Escape turns it back.
     await expect(dos.getByRole('link', { name: titre })).toBeFocused()
     await accueil.keyboard.press('Escape')
@@ -70,12 +69,12 @@ test('a new wall is empty, then follows a series to complete until it is', async
     await accueil.getByRole('group', { name: titre }).getByRole('button', { name: 'J’ai le tome 4' }).click()
     await expect(accueil.getByText(`${titre}, tome 4 : dans ta collection`)).toBeVisible()
 
-    // Complete now: no longer a series to complete, an arrival of today.
-    await expect(bloc).toHaveCount(0)
-    await expect(accueil.getByRole('button', { name: `${titre} : Arrivé aujourd’hui` })).toBeVisible()
+    // Complete now: nothing to continue, the left column says what is at home.
+    await expect(accueil.getByRole('heading', { name: /objets? chez toi\.$/ })).toBeVisible()
+    await accueil.getByRole('button', { name: `${titre} : Arrivé aujourd’hui` }).click()
+    await expect(accueil.getByRole('group', { name: titre }).getByRole('button')).toHaveCount(0)
 
     // The title on the back opens the work.
-    await accueil.getByRole('button', { name: `${titre} : Arrivé aujourd’hui` }).click()
     await accueil.getByRole('group', { name: titre }).getByRole('link', { name: titre }).click()
     await expect(accueil).toHaveURL(/\/entity\/[0-9a-f-]{36}$/)
     await expect(accueil.getByRole('heading', { name: titre })).toBeVisible()

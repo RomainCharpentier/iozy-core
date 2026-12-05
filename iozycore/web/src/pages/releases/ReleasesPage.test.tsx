@@ -10,7 +10,7 @@
  * subscription link written with the wrong scheme.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,7 +20,7 @@ import { ToastProvider } from '@/common/components/Toast'
 import { liensAbonnement } from './releaseCalendar'
 import { typeDeCollection } from '@/test/fixtures'
 import { isoLocal } from '@/common/lib/releaseDate'
-import type { ReleaseEntryDto } from '@/common/types/api'
+import type { ReleaseEntryDto, ToBuyLineDto } from '@/common/types/api'
 
 const insights = vi.hoisted(() => ({ getReleaseCalendar: vi.fn(), getReleaseRefreshStatus: vi.fn(), startReleaseRefresh: vi.fn() }))
 vi.mock('@/common/api/insights', () => insights)
@@ -34,6 +34,8 @@ const wishlist = vi.hoisted(() => ({ addToWishlist: vi.fn() }))
 vi.mock('@/common/api/wishlist', () => wishlist)
 const calendar = vi.hoisted(() => ({ subscribeToCalendar: vi.fn(), revokeCalendarSubscription: vi.fn() }))
 vi.mock('@/common/api/calendar', () => calendar)
+const purchases = vi.hoisted(() => ({ listToBuy: vi.fn(), acquireElement: vi.fn() }))
+vi.mock('@/common/api/purchases', () => purchases)
 const auth = vi.hoisted(() => ({ estInvite: false }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => auth }))
 
@@ -68,6 +70,19 @@ const VINLAND = sortie({})
 const DISQUE = sortie({ date: dans(40), entityId: 'ram', entityTitle: 'Random Access Memories', entityTypeId: VINYLE.id, label: '', volumeNumber: null, editionName: null, relation: 'OWNED', source: 'MANUAL' })
 const FRIEREN = sortie({ date: dans(12), entityId: 'frieren', entityTitle: 'Frieren', label: 'Tome 15 · Ki-oon', editionName: 'Ki-oon', relation: 'WANTED' })
 
+/** Out eight days ago, not here yet: the first group of "À acheter". */
+const DANDADAN: ToBuyLineDto = {
+  entityId: 'dandadan',
+  entityTypeId: MANGA.id,
+  title: 'Dandadan',
+  coverImageUrl: null,
+  kind: 'COMPLETE',
+  collectorStatus: 'ONGOING',
+  releaseDate: null,
+  releasePrecision: null,
+  elements: [{ key: 'volume-17', label: 'Tome 17', number: 17, coverImageUrl: null, state: 'MISSING', releaseDate: dans(-8) }],
+}
+
 function servir(entries: ReleaseEntryDto[]) {
   insights.getReleaseCalendar.mockImplementation(async (from: string, to: string) => ({ from, to, entries }))
 }
@@ -98,6 +113,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   auth.estInvite = false
   types.listEntityTypes.mockResolvedValue([MANGA, VINYLE])
+  purchases.listToBuy.mockResolvedValue([])
   insights.getReleaseRefreshStatus.mockResolvedValue({ available: false, running: false, lastRun: null })
 })
 
@@ -112,6 +128,32 @@ describe('ReleasesPage', () => {
       'Random Access Memories, dans 40 jours',
     ])
     expect(insights.getReleaseCalendar).toHaveBeenCalledWith(dans(0), expect.any(String))
+  })
+
+  it('opens on the next release in big, and counts what is announced and what is out and not here yet (A-21)', async () => {
+    servir([FRIEREN, VINLAND, sortie({ date: dans(0).slice(0, 7) === dans(60).slice(0, 7) ? dans(90).slice(0, 7) : dans(60).slice(0, 7), precision: 'MONTH', entityId: 'berserk', entityTitle: 'Berserk', label: 'Tome 43', volumeNumber: 43 })])
+    purchases.listToBuy.mockResolvedValue([DANDADAN])
+    rendre()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sorties : 5 jours avant Vinland Saga 15.' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '1 sortie pas encore chez toi : Dandadan 17' })).toBeInTheDocument()
+    expect(screen.getByText('annoncées').closest('li')).toHaveTextContent(/^3annoncées/)
+    expect(screen.getByRole('button', { name: /^1 date à préciser : Berserk 43, en / })).toBeInTheDocument()
+  })
+
+  it('outlines what is out and not here yet, and "Je l’ai" takes it out of the list', async () => {
+    servir([VINLAND])
+    purchases.listToBuy.mockResolvedValueOnce([DANDADAN]).mockResolvedValue([])
+    purchases.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'dandadan', variantId: null, wishRemoved: false })
+    rendre()
+
+    const groupe = await screen.findByRole('region', { name: 'Sortis, pas encore chez toi' })
+    expect(within(groupe).getByText('en boutique depuis 8 jours')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dandadan 17, sorti, pas encore chez toi' })).toBeInTheDocument()
+
+    await userEvent.click(within(groupe).getByRole('button', { name: "Dandadan, Tome 17 : je l'ai" }))
+    expect(purchases.acquireElement).toHaveBeenCalledWith('dandadan', 'volume-17')
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Sortis, pas encore chez toi' })).not.toBeInTheDocument())
   })
 
   it('offers one chip per category that has a release, a custom type included', async () => {

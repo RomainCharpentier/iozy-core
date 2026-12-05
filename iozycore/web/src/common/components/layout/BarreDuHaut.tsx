@@ -5,6 +5,7 @@ import { GlobalShortcuts } from './GlobalShortcuts'
 import { LienNav } from './LienNav'
 import { destinationsPour } from './navItems'
 import { useAuth } from '@/common/hooks/useAuth'
+import { useSortisPasChezToi } from '@/common/hooks/useSortisPasChezToi'
 
 /**
  * The top bar of the "plein cadre" redesign (lot 210), from 1024 px: it floats
@@ -20,6 +21,7 @@ export function BarreDuHaut() {
   const { pathname } = useLocation()
   const { estInvite } = useAuth()
   const destinations = destinationsPour(estInvite)
+  const sortis = useSortisPasChezToi()
 
   return (
     <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden">
@@ -31,7 +33,7 @@ export function BarreDuHaut() {
         </div>
         <nav className="iozy-barre__nav" aria-label="Navigation principale">
           {destinations.map((item) => (
-            <LienNav key={item.cle} item={item} active={item.activeWhen(pathname)} className="iozy-barre__lien iozy-teinte">
+            <LienNav key={item.cle} item={item} active={item.activeWhen(pathname)} compte={item.cle === 'sorties' ? sortis.length : null} className="iozy-barre__lien iozy-teinte">
               {item.label}
             </LienNav>
           ))}

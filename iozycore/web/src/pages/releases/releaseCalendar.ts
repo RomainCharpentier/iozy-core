@@ -1,4 +1,4 @@
-import type { ReleaseEntryDto } from '@/common/types/api'
+import type { ReleaseEntryDto, ToBuyLineDto } from '@/common/types/api'
 import { libelleMois } from '@/common/lib/releaseDate'
 
 /**
@@ -113,4 +113,46 @@ export function quandSort(entry: Pick<ReleaseEntryDto, 'date' | 'precision'>, au
   const jour = JOUR_LONG.format(new Date(`${entry.date}T00:00:00Z`))
   if (jours <= 0) return `aujourd'hui, ${jour}`
   return `le ${jour}, dans ${jours} jour${jours > 1 ? 's' : ''}`
+}
+
+/** "Dandadan 17", "Hades II": the short name the lists of the column join. */
+export function nomCourt(entry: Pick<ReleaseEntryDto, 'entityTitle' | 'volumeNumber'>): string {
+  return entry.volumeNumber != null ? `${entry.entityTitle} ${entry.volumeNumber}` : entry.entityTitle
+}
+
+/** "Spy × Family 17": the short name of a line to buy, for the lists of the column. */
+export function nomCourtLigne(ligne: ToBuyLineDto): string {
+  const numero = ligne.elements[0]?.number
+  return numero != null ? `${ligne.title} ${numero}` : ligne.title
+}
+
+/** "mars 2027": a month inside a sentence. */
+export function moisDansLaPhrase(date: string): string {
+  return libelleMois(date.slice(0, 7)).toLocaleLowerCase('fr')
+}
+
+export interface ResumeSorties {
+  /** The next release known to the day, or null: a month alone cannot be counted down. */
+  prochaine: ReleaseEntryDto | null
+  annoncees: number
+  /** The month of the last release announced ("mars 2027"), or null when nothing is. */
+  jusquA: string | null
+  /** The releases known to the month only, in calendar order. */
+  aPreciser: ReleaseEntryDto[]
+}
+
+/**
+ * The column of the page (A-21, maquette `sorties.html`): the next release in
+ * big, how many are announced and until when, which dates the publisher has not
+ * given yet. Read from what the filters keep.
+ */
+export function resumerSorties(entries: ReleaseEntryDto[], aujourdHui: string): ResumeSorties {
+  const ordre = grouperParMois(entries).flatMap((m) => m.entries)
+  const derniere = ordre.at(-1)
+  return {
+    prochaine: ordre.find((e) => e.precision === 'DAY' && e.date >= aujourdHui) ?? null,
+    annoncees: ordre.length,
+    jusquA: derniere ? moisDansLaPhrase(derniere.date) : null,
+    aPreciser: ordre.filter((e) => e.precision === 'MONTH'),
+  }
 }

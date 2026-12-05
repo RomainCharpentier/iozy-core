@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleDeSortie, compteARebours, compterParCategorie, estManquante, grouperParMois, joursAvant, prochaineSortie } from './releaseCalendar'
+import { cleDeSortie, compteARebours, compterParCategorie, estManquante, grouperParMois, joursAvant, prochaineSortie, resumerSorties } from './releaseCalendar'
 import type { ReleaseEntryDto } from '@/common/types/api'
 
 function sortie(date: string, precision: 'DAY' | 'MONTH' = 'DAY', entityTypeId = 'type-manga'): ReleaseEntryDto {
@@ -91,5 +91,19 @@ describe('compteARebours', () => {
     expect(compteARebours(sortie('2026-11-09'), '2026-11-08')).toEqual({ nombre: 'Demain', mot: '' })
     expect(compteARebours(sortie('2026-11-08'), '2026-11-08')).toEqual({ nombre: "Aujourd'hui", mot: '' })
     expect(compteARebours(sortie('2026-12', 'MONTH'), '2026-11-08')).toEqual({ nombre: 'Décembre 2026', mot: 'date à préciser' })
+  })
+})
+
+describe('the column of the page (A-21)', () => {
+  it('counts down only a release known to the day, and says until when the year is announced', () => {
+    const resume = resumerSorties([sortie('2027-03', 'MONTH'), sortie('2026-12-09'), sortie('2026-12-01')], '2026-12-03')
+    expect(resume.prochaine?.date).toBe('2026-12-09')
+    expect(resume.annoncees).toBe(3)
+    expect(resume.jusquA).toBe('mars 2027')
+    expect(resume.aPreciser.map((e) => e.date)).toEqual(['2027-03'])
+  })
+
+  it('has no next release when only months are known', () => {
+    expect(resumerSorties([sortie('2027-01', 'MONTH')], '2026-12-03').prochaine).toBeNull()
   })
 })

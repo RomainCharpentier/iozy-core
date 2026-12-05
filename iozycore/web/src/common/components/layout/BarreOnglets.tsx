@@ -5,6 +5,7 @@ import { ChampRecherche } from './ChampRecherche'
 import { LienNav } from './LienNav'
 import { destinationsPour } from './navItems'
 import { useAuth } from '@/common/hooks/useAuth'
+import { useSortisPasChezToi } from '@/common/hooks/useSortisPasChezToi'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
 
 /**
@@ -19,6 +20,7 @@ export function BarreOnglets() {
   // IozyTest, the other app, has its button in the top of the screen on a phone:
   // six tabs fit the thumb, seven do not.
   const destinations = destinationsPour(estInvite)
+  const sortis = useSortisPasChezToi()
   const [recherche, setRecherche] = useState(false)
   const feuille = useModalA11y<HTMLDivElement>(recherche, () => setRecherche(false))
 
@@ -29,7 +31,7 @@ export function BarreOnglets() {
           const Icone = item.icon
           const active = item.activeWhen(pathname)
           return (
-            <LienNav key={item.cle} item={item} active={active} className="iozy-onglets__onglet iozy-teinte">
+            <LienNav key={item.cle} item={item} active={active} compte={item.cle === 'sorties' ? sortis.length : null} className="iozy-onglets__onglet iozy-teinte">
               <Icone size={20} strokeWidth={active ? 2.15 : 1.75} aria-hidden="true" />
               <span>{item.labelCourt}</span>
             </LienNav>

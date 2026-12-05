@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getReleaseCalendar } from '@/common/api/insights'
 import { listEntityTypes } from '@/common/api/entityTypes'
@@ -19,9 +19,13 @@ import { ReleaseRefreshLine } from '@/common/components/ReleaseRefreshLine'
 import { Squelette } from '@/common/components/Squelette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { useReleaseRefresh } from '@/common/hooks/useReleaseRefresh'
+import { useJeLAi } from '@/common/hooks/useJeLAi'
+import { useSortisPasChezToi } from '@/common/hooks/useSortisPasChezToi'
 import type { ReleaseEntryDto, WorkProgressDto } from '@/common/types/api'
 import { AbonnementAgenda } from './AbonnementAgenda'
-import { cleDeSortie, compterParCategorie, estManquante, grouperParMois, joursAvant } from './releaseCalendar'
+import { cleDeSortie, compterParCategorie, estManquante, grouperParMois, joursAvant, moisDansLaPhrase, nomCourtLigne, resumerSorties } from './releaseCalendar'
+import { CalendrierSorties } from './CalendrierSorties'
+import { ColonneSorties } from './ColonneSorties'
 import { useJeLAiSortie, nomDeSortie } from './useJeLAiSortie'
 import { VoletSortie } from './VoletSortie'
 
@@ -37,17 +41,9 @@ function dernieresEntrees(oeuvres: WorkProgressDto[]): WorkProgressDto[] {
     .slice(0, ENTRES_MAX)
 }
 
-function libelleIlYA(isoInstant: string, now: Date): string {
-  const jours = Math.max(0, Math.round((now.getTime() - new Date(isoInstant).getTime()) / 86_400_000))
-  if (jours === 0) return "aujourd'hui"
-  if (jours === 1) return 'hier'
-  if (jours < 60) return `il y a ${jours} jours`
-  return `il y a ${Math.round(jours / 30)} mois`
-}
-
 /**
- * Sorties, as a timeline: today is a vertical line. On its left, what came
- * in (the last works the collector got); on its right, what comes out, in the
+ * Sorties, as a timeline: today is a vertical line. On its left, what is
+ * out and not here yet (outlined, A-21); on its right, what comes out, in the
  * order of the dates, with the days left in big numbers. A row to scroll
  * sideways; the filters, read from the data, keep only the categories that
  * have a release.
@@ -76,6 +72,7 @@ export function ReleasesPage() {
   })
   const typesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
   const oeuvresQuery = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks, enabled: !estInvite })
+  const sortis = useSortisPasChezToi()
   const typesParId = useMemo(() => new Map((typesQuery.data ?? []).map((t) => [t.id, t])), [typesQuery.data])
   const { status: etatMiseAJour, launch: startRefresh } = useReleaseRefresh()
   const jamaisConsultees = !!etatMiseAJour?.available && !etatMiseAJour.lastRun
@@ -102,7 +99,7 @@ export function ReleasesPage() {
   const aujourdhuiRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (rangee.current && aujourdhuiRef.current) rangee.current.scrollLeft = Math.max(0, aujourdhuiRef.current.offsetLeft - 150)
-  }, [aVenir.length, entrees.length])
+  }, [aVenir.length, sortis.length])
 
   // The wheel moves the row sideways while the pointer is over it, so one can
   // scroll it without a trackpad. At either end the wheel goes back to the page.
@@ -119,7 +116,7 @@ export function ReleasesPage() {
     }
     element.addEventListener('wheel', surRoulette, { passive: false })
     return () => element.removeEventListener('wheel', surRoulette)
-  }, [aVenir.length, entrees.length])
+  }, [aVenir.length, sortis.length])
 
   const jeLAi = useJeLAiSortie()
   // The chosen release, by its key: a filter that hides it closes the panel.
@@ -132,8 +129,17 @@ export function ReleasesPage() {
     if (cle) rangee.current?.querySelector<HTMLElement>(`[data-cle="${CSS.escape(cle)}"]`)?.focus()
   }, [cleChoisie])
 
+  const jeLAiSorti = useJeLAi()
+  const resume = resumerSorties(visibles, aujourdHui)
+  const moisDeSorties = grouperParMois(visibles)
+  const arrives = entrees.filter((o) => o.lastMovedAt && isoLocal(new Date(o.lastMovedAt)).slice(0, 7) === aujourdHui.slice(0, 7))
+  const derniere = aVenir.at(-1)
+  const aDuContenu = toutes.length > 0 || sortis.length > 0
+  const versLesSortis = () => document.getElementById('sortis-pas-chez-toi')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const defiler = (sens: 1 | -1) => rangee.current?.scrollBy({ left: sens * 480, behavior: 'smooth' })
+
   return (
-    <div className={choisie ? 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-8' : ''}>
+    <div className={aDuContenu ? 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-10' : ''}>
       {choisie && (
         <>
           {/* On a phone the sheet covers the page: a tap beside it closes it. */}
@@ -148,9 +154,22 @@ export function ReleasesPage() {
           />
         </>
       )}
+      {/* The panel takes the place of the column on a computer; on a phone it is a sheet over the page. */}
+      {aDuContenu && (
+        <div className={`mb-10 lg:mb-0 ${choisie ? 'lg:hidden' : ''}`}>
+          <ColonneSorties
+            resume={resume}
+            sortis={sortis}
+            aujourdHui={aujourdHui}
+            onChoisir={(entry) => setCleChoisie(cleDeSortie(entry))}
+            versLesSortis={versLesSortis}
+            pied={!estInvite && <div className="mt-6"><AbonnementAgenda /></div>}
+          />
+        </div>
+      )}
     <div className="flex min-w-0 flex-col gap-10">
       {/* An empty year still opens on the name of the page, like every destination (lot 224). */}
-      {calendrierQuery.isSuccess && toutes.length === 0 && <GrandTitre titre="Sorties" />}
+      {calendrierQuery.isSuccess && !aDuContenu && <GrandTitre titre="Sorties" />}
 
       {calendrierQuery.isError && <ErrorBanner message={calendrierQuery.error.message} />}
       {calendrierQuery.isLoading && <Squelette lignes={4} />}
@@ -187,11 +206,21 @@ export function ReleasesPage() {
 
       {toutes.length > 0 && (
         <>
-          <GrandTitre
-            titre="Sorties"
-            sousTitre={`${visibles.length} à venir sur l’année · ${entrees.length > 0 ? `${entrees.length} entrées récentes` : 'aucune entrée récente'}`}
-            action={
-              comptes.size > 1 && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-textPrimary md:text-3xl">
+                {derniere ? `Du ${jourDansLaPhrase(aujourdHui, aujourdHui)} ${derniere.precision === 'DAY' ? `au ${jourDansLaPhrase(derniere.date, aujourdHui)}` : `à ${moisDansLaPhrase(derniere.date)}`}` : 'Sorties'}
+              </h2>
+              <div className="hidden shrink-0 gap-2 md:flex">
+                <button type="button" onClick={() => defiler(-1)} aria-label="Plus tôt sur la frise" className="iozy-verre grid h-11 w-11 place-items-center rounded-full text-textPrimary">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => defiler(1)} aria-label="Plus tard sur la frise" className="iozy-verre grid h-11 w-11 place-items-center rounded-full text-textPrimary">
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            {comptes.size > 1 && (
               <div className="defilement-discret flex max-w-full gap-2 overflow-x-auto" role="group" aria-label="Filtrer par catégorie">
                 <Chip label="Tout" isActive={categorieActive === null} onClick={() => setCategorie(null)} count={toutes.length} />
                 {[...comptes.entries()].map(([typeId, compte]) => (
@@ -204,26 +233,25 @@ export function ReleasesPage() {
                   />
                 ))}
               </div>
-              )
-            }
-          />
+            )}
+          </div>
 
-          <section aria-label="Frise des sorties" className="relative -mx-4 [mask-image:linear-gradient(90deg,transparent,#000_24px,#000_calc(100%-56px),transparent)] md:-mx-6">
+          <section aria-label="Frise des sorties" className="relative -mx-4 [mask-image:linear-gradient(90deg,transparent,#000_24px,#000_calc(100%-56px),transparent)] md:-mx-6 lg:mx-0">
             <div ref={rangee} className="defilement-discret flex items-end gap-5 overflow-x-auto px-4 pb-6 md:px-6">
-              {entrees.length > 0 && (
-                <ul aria-label="Ce qui est entré" className="flex shrink-0 items-end gap-4 opacity-80">
-                  {entrees.slice().reverse().map((oeuvre) => (
-                    <li key={oeuvre.entityId} className="w-28 shrink-0 md:w-32">
-                      <Link to={`/entity/${oeuvre.entityId}`} state={{ retour: RETOUR }} className="group block" aria-label={`${oeuvre.title}, entré ${libelleIlYA(oeuvre.lastMovedAt!, now)}`}>
-                        <span className="block aspect-[2/3] overflow-hidden">
+              {sortis.length > 0 && (
+                <ul aria-label="Déjà sortis" className="flex shrink-0 items-end gap-4">
+                  {sortis.map((ligne) => (
+                    <li key={`${ligne.entityId}:${ligne.elements[0]?.key ?? ''}`} className="w-28 shrink-0 md:w-32">
+                      <Link to={`/entity/${ligne.entityId}`} state={{ retour: RETOUR }} className="group block" aria-label={`${nomCourtLigne(ligne)}, sorti, pas encore chez toi`}>
+                        <span className="iozy-manque iozy-teinte block aspect-[2/3] overflow-hidden rounded-lg p-1">
                           <Jaquette
-                            src={oeuvre.coverImageUrl}
-                            className="h-full w-full object-cover brightness-75 transition duration-500 group-hover:scale-105 group-hover:brightness-100"
+                            src={ligne.elements[0]?.coverImageUrl ?? ligne.coverImageUrl}
+                            className="h-full w-full rounded-[5px] object-cover transition duration-500 group-hover:scale-105"
                             repli={<span className="block h-full w-full bg-surface2" />}
                           />
                         </span>
-                        <span className="mt-2 block line-clamp-2 font-display text-[15px] leading-tight font-bold text-textPrimary">{oeuvre.title}</span>
-                        <span className="block text-xs text-textDim">entré {libelleIlYA(oeuvre.lastMovedAt!, now)}</span>
+                        <span className="mt-2 block line-clamp-2 font-display text-[15px] leading-tight font-bold text-textPrimary">{nomCourtLigne(ligne)}</span>
+                        <span className="block text-xs text-textDim">sorti, pas encore chez toi</span>
                       </Link>
                     </li>
                   ))}
@@ -255,14 +283,49 @@ export function ReleasesPage() {
         </>
       )}
 
-      <div className="flex flex-col gap-4">
-        {!estInvite && <AbonnementAgenda />}
-        {/* The empty state already asks for the first search: the line would say it twice. */}
-        {!firstSearch && <ReleaseRefreshLine />}
-      </div>
+      {aDuContenu && (
+        <CalendrierSorties
+          sortis={sortis}
+          mois={moisDeSorties}
+          aujourdHui={aujourdHui}
+          cleChoisie={cleChoisie}
+          onChoisir={(entry) => setCleChoisie(cleDeSortie(entry))}
+          onJeLAi={estInvite ? undefined : (ligne) => jeLAiSorti.mutate(ligne)}
+          enCours={jeLAiSorti.isPending}
+        />
+      )}
+
+      {arrives.length > 0 && (
+        <p className="text-sm text-textDim">
+          Arrivés chez toi en {moisDansLaPhrase(aujourdHui).replace(/ \d{4}$/, '')} :{' '}
+          {arrives.map((oeuvre, i) => (
+            <span key={oeuvre.entityId}>
+              {i > 0 && ', '}
+              <Link to={`/entity/${oeuvre.entityId}`} state={{ retour: RETOUR }} className="font-semibold text-textPrimary hover:underline">
+                {oeuvre.title}
+              </Link>
+            </span>
+          ))}
+          .
+        </p>
+      )}
+
+      {/* Only once the calendar is read: an agenda opened before would move into the column and close. */}
+      {calendrierQuery.isSuccess && !aDuContenu && !estInvite && <AbonnementAgenda />}
+      {/* The empty state already asks for the first search: the line would say it twice. */}
+      {!firstSearch && <ReleaseRefreshLine />}
     </div>
     </div>
   )
+}
+
+const JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+const JOUR_MOIS_AN = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "5 décembre", "18 mars 2027": the year only when it is not this one. */
+function jourDansLaPhrase(jour: string, aujourdHui: string): string {
+  const date = new Date(`${jour}T00:00:00Z`)
+  return (jour.slice(0, 4) === aujourdHui.slice(0, 4) ? JOUR_MOIS : JOUR_MOIS_AN).format(date)
 }
 
 /** One release on the timeline: its cover, its days in big, its title. A tap chooses it; nothing is written. */

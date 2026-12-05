@@ -2562,3 +2562,24 @@ Limite connue : le calendrier des sorties ne suit que les choix enregistrés, pa
 
 Vérifié : 1 667 tests backend, 821 tests web, typecheck, lint, frontières, e2e (29 sur 29 ; `import-photo` a échoué une
 fois sur le choix d'édition puis est passé seul, instable et sans lien avec ce lot).
+
+### Lot 257 — Sorti, pas encore chez toi (A-21, fin)
+
+L'onglet Sorties porte le compte de ce qui est sorti et pas encore chez toi (« Sorties 2 », A-21.3), sur la barre du
+haut comme sur celle du pouce. Il lit la même liste qu'À acheter : « Je l'ai », où qu'on le dise, le fait baisser tout
+de suite. Rien à zéro, rien pour un visiteur.
+
+L'écran Sorties suit la maquette `sorties.html`. À gauche, un aplat donne la prochaine sortie en grand (« 20 jours
+avant … »), puis trois lignes : ce qui est sorti et pas encore chez toi, combien de sorties sont annoncées et jusqu'à
+quand, les dates que l'éditeur n'a pas encore données. Le volet d'une sortie choisie prend la place de cette colonne.
+À droite, la frise : avant le trait d'aujourd'hui, ce qui est sorti et pas encore chez toi, encadré en tirets comme
+sur l'accueil et dans À acheter (A-21.2) ; après, ce qui sort. Dessous, un calendrier en deux colonnes : d'abord
+« Sortis, pas encore chez toi » avec « en boutique depuis 8 jours » et « Je l'ai », puis un groupe par mois. Les
+entrées récentes passent en pied de page (« Arrivés chez toi en décembre : … »).
+
+Ce qui est sorti vient de la liste d'achats, pas du calendrier : celui-ci part d'aujourd'hui.
+
+Vérifié : 828 tests web, typecheck, lint, frontières, contrastes, e2e (29 sur 29). La copie d'aperçu n'a ni sortie
+annoncée ni tome paru récemment : l'écran vide est inchangé, sans pastille. Le rendu complet a été vu sur la pile e2e,
+avec deux lignes « sorties il y a 8 et 21 jours » substituées à la réponse d'À acheter pour la capture, sur ordinateur
+et téléphone. Reste d'A-21 : la mesure de ce que savent les sources (A-21.5).

@@ -38,11 +38,15 @@ Classées par la phase qu'elles bloquent ([12](12-feuille-de-route.md)). Les maq
 
 **Recommandation : la première personne.** Maquette : Fiche, état `serie`.
 
+**Tranché le 2026-12-05 : la première personne** (« fais tout »), livrée au lot 256.
+
 ### R3 - Le seuil qui range une série dans « Telles quelles » (phase 1, A-19)
 
 **Pourquoi ça compte.** Sans rien d'enregistré, une série est supposée continuée si tu as son dernier tome sorti ou si tu en as ajouté un depuis six mois. Trop court, le seuil cache des séries que tu suis lentement. Trop long, la liste d'achats reste longue.
 
 **Recommandation : six mois, puis vérifier sur ta collection.** Avant de coder, compter combien de séries tombent de chaque côté pour trois, six et douze mois, et te montrer les listes. Un choix fait à la main n'est jamais recalculé.
+
+**Tranché le 2026-12-05 : six mois.** Sur la copie (14 séries), trois mois en rangeait 4 touchées fin août (Death Note, Jujutsu Kaisen, One Punch-Man, Naruto) ; six et douze mois, aucune. Livré au lot 256.
 
 ### R4 - L'enveloppe : accepter une question de prix par série ? (phase 1, N-14)
 

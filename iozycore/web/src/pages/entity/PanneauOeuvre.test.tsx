@@ -42,6 +42,7 @@ function oeuvre(options: Partial<WorkDto> = {}): WorkDto {
     elements: [tome(1, 'OWNED'), tome(2, 'MISSING')],
     nextRelease: null,
     lastMovedAt: null,
+    collectorStatusChosen: true,
     elementsSource: null,
     ...options,
   }
@@ -114,7 +115,7 @@ describe('the panel of a work', () => {
     const work = oeuvre({ collectorStatus: 'PAUSED', missingCount: 0 })
     render(<PanneauOeuvre avecGeste work={work} consultation={false} total={null} grille={grille(work)} />)
     expect(screen.queryByText(/Il t’en manque/)).not.toBeInTheDocument()
-    expect(screen.getByText('En pause : ce qui manque ne compte plus')).toBeInTheDocument()
+    expect(screen.getByText('Tu fais une pause : ce qui manque ne compte plus')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeInTheDocument()
   })
 
@@ -205,8 +206,8 @@ describe('the collector status', () => {
   it('names the three choices and sends the one picked', () => {
     const onChoisir = vi.fn()
     render(<StatutCollection statut="ONGOING" enCours={false} onChoisir={onChoisir} />)
-    expect(screen.getByRole('radio', { name: 'En cours' })).toBeChecked()
-    fireEvent.click(screen.getByRole('radio', { name: 'Abandonnée' }))
+    expect(screen.getByRole('radio', { name: 'Je continue' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Je la garde telle quelle' }))
     expect(onChoisir).toHaveBeenCalledWith('DROPPED')
   })
 })

@@ -81,14 +81,14 @@ public final class WorkDtos {
                                CollectorStatus collectorStatus, int ownedCount, Integer totalCount,
                                int missingCount, boolean totalKnown, List<WorkElementResponse> elements,
                                NextReleaseResponse nextRelease, Instant lastMovedAt,
-                               ElementsSourceResponse elementsSource) {
+                               ElementsSourceResponse elementsSource, boolean collectorStatusChosen) {
 
         public static WorkResponse from(WorkView view) {
             return new WorkResponse(view.entityId(), view.entityTypeId(), view.title(), view.coverImageUrl(),
                     view.collectorStatus(), view.ownedCount(), view.totalCount(), view.missingCount(),
                     view.totalKnown(), view.elements().stream().map(WorkElementResponse::from).toList(),
                     NextReleaseResponse.from(view.nextRelease()), view.lastMovedAt(),
-                    ElementsSourceResponse.from(view.elementsOrigin()));
+                    ElementsSourceResponse.from(view.elementsOrigin()), view.collectorStatusChosen());
         }
     }
 

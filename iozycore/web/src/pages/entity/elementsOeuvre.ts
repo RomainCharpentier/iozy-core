@@ -56,11 +56,17 @@ export function possedableEnUnClic(element: WorkElementDto): boolean {
   return element.variantId !== null || element.number === null
 }
 
-/** The status of the collector, in the words of the page. */
+/** The intention of the collector, in the first person (A-19.3): never a reproach. */
 export const LIBELLES_STATUT: Record<CollectorStatus, string> = {
-  ONGOING: 'En cours',
-  PAUSED: 'En pause',
-  DROPPED: 'Abandonnée',
+  ONGOING: 'Je continue',
+  PAUSED: 'Je fais une pause',
+  DROPPED: 'Je la garde telle quelle',
+}
+
+/** The same intention, said back to the collector. */
+const STATUT_DIT: Record<Exclude<CollectorStatus, 'ONGOING'>, string> = {
+  PAUSED: 'Tu fais une pause',
+  DROPPED: 'Tu la gardes telle quelle',
 }
 
 /**
@@ -69,7 +75,9 @@ export const LIBELLES_STATUT: Record<CollectorStatus, string> = {
  */
 export function phraseDesManques(work: WorkDto): string {
   if (work.collectorStatus !== 'ONGOING') {
-    return `${LIBELLES_STATUT[work.collectorStatus]} : ce qui manque ne compte plus`
+    // A status nobody chose says where it comes from (A-19.1).
+    if (!work.collectorStatusChosen) return 'Rien ajouté depuis six mois : tu la gardes telle quelle, ce qui manque ne compte plus'
+    return `${STATUT_DIT[work.collectorStatus]} : ce qui manque ne compte plus`
   }
   // Without a known total, only the gaps before the last volume owned are
   // counted: the series may go on, so it is a floor, not the number missing.

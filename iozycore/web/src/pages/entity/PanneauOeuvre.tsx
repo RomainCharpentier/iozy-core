@@ -173,7 +173,7 @@ export function TotalOeuvre({
   )
 }
 
-/** En cours / En pause / Abandonnée: what the collector does with this work. */
+/** Je continue / Je fais une pause / Je la garde telle quelle: what the collector does with this work. */
 export function StatutCollection({
   statut,
   onChoisir,

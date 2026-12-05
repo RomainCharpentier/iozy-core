@@ -24,11 +24,13 @@ import java.util.UUID;
  * listed, but neither part of the total nor counted as missing ({@link WorkElements#followedCount}).
  *
  * @param elementsOrigin where the derived elements come from, or {@code null} (see {@link WorkElementsOrigin})
+ * @param collectorStatusChosen the collector chose the status; false when it is deduced
+ *                              ({@link DefaultCollectorStatus})
  */
 public record WorkView(UUID entityId, UUID entityTypeId, String title, String coverImageUrl,
                        CollectorStatus collectorStatus, int ownedCount, Integer totalCount, int missingCount,
                        int wishedCount, List<CountedElement> elements, ReleaseEntry nextRelease, Instant lastMovedAt,
-                       WorkElementsOrigin elementsOrigin) {
+                       WorkElementsOrigin elementsOrigin, boolean collectorStatusChosen) {
 
     /** An element and whether it counts in the missing total. */
     public record CountedElement(WorkElement element, boolean countedAsMissing) {
@@ -45,7 +47,8 @@ public record WorkView(UUID entityId, UUID entityTypeId, String title, String co
     public static WorkView of(UUID entityId, UUID entityTypeId, String title, String coverImageUrl,
                               WorkElements workElements, CollectorStatus status, int wishedCount,
                               ReleaseEntry nextRelease, Instant lastMovedAt, LocalDate today) {
-        CollectorStatus effective = status == null ? CollectorStatus.ONGOING : status;
+        CollectorStatus effective = status != null ? status
+                : DefaultCollectorStatus.of(workElements.elements(), lastMovedAt, today);
         List<CountedElement> counted = workElements.elements().stream()
                 .map(element -> new CountedElement(element,
                         effective.countsMissing() && element.isLacking(today)))
@@ -54,6 +57,6 @@ public record WorkView(UUID entityId, UUID entityTypeId, String title, String co
         int missing = (int) counted.stream().filter(CountedElement::countedAsMissing).count();
         return new WorkView(entityId, entityTypeId, title, coverImageUrl, effective, owned,
                 workElements.totalCount(), missing, wishedCount, counted, nextRelease, lastMovedAt,
-                workElements.origin());
+                workElements.origin(), status != null);
     }
 }

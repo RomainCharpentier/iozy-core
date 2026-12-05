@@ -51,7 +51,7 @@ Une épopée par phase. Chaque ligne dit où sont les récits.
 
 ### Fonction : l'intention sur la série (A-19)
 
-*Suivi (2026-12-04) : A-19.2 et A-19.6 sont livrés (lot 253). A-19.1 attend la mesure d'A-19.7 sur la vraie collection.*
+*Suivi (2026-12-05) : A-19.2 et A-19.6 livrés au lot 253, A-19.4 au lot 254 ; A-19.1, A-19.3, A-19.5 et A-19.7 au lot 256 (seuil de six mois, mesuré sur la copie de la collection).*
 
 | N° | Récit | Fait quand |
 |---|---|---|

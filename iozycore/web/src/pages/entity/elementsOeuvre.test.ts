@@ -48,6 +48,7 @@ function oeuvre(options: Partial<WorkDto> = {}): WorkDto {
     elements: [],
     nextRelease: null,
     lastMovedAt: null,
+    collectorStatusChosen: true,
     elementsSource: null,
     ...options,
   }
@@ -92,10 +93,16 @@ describe('the line under the count', () => {
 
   it('says a paused or dropped work counts nothing, even with gaps', () => {
     expect(phraseDesManques(oeuvre({ collectorStatus: 'PAUSED', missingCount: 0 }))).toBe(
-      'En pause : ce qui manque ne compte plus',
+      'Tu fais une pause : ce qui manque ne compte plus',
     )
     expect(phraseDesManques(oeuvre({ collectorStatus: 'DROPPED', missingCount: 0 }))).toBe(
-      'Abandonnée : ce qui manque ne compte plus',
+      'Tu la gardes telle quelle : ce qui manque ne compte plus',
+    )
+  })
+
+  it('says where a status nobody chose comes from (A-19.1)', () => {
+    expect(phraseDesManques(oeuvre({ collectorStatus: 'DROPPED', collectorStatusChosen: false, missingCount: 0 }))).toBe(
+      'Rien ajouté depuis six mois : tu la gardes telle quelle, ce qui manque ne compte plus',
     )
   })
 

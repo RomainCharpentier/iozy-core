@@ -499,6 +499,8 @@ export interface WorkDto {
   nextRelease: WorkNextReleaseDto | null
   /** ISO instant: latest ownership created, wish added or catalog change. */
   lastMovedAt: string | null
+  /** False when nobody chose the status: the server deduced it (A-19.1, six months without an add). */
+  collectorStatusChosen: boolean
   /** Null when the type has no derived elements (manga, custom types). */
   elementsSource: WorkElementsSourceDto | null
 }

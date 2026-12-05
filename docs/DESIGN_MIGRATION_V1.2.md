@@ -2543,3 +2543,22 @@ les séries à continuer, et ce qu'il y a chez toi par type (« 82 mangas, 8 jeu
 
 Vérifié : 820 tests web, typecheck, lint, frontières, e2e (29 sur 29, `porte.spec` reconnaît l'accueil par son mur). Sur
 la copie d'aperçu (données réelles) : captures sur ordinateur et téléphone, comparées à la maquette.
+
+### Lot 256 — L'intention sur la série (A-19, fin)
+
+Les mots passent à la première personne (R2) : « Je continue », « Je fais une pause », « Je la garde telle quelle »,
+et la fiche répond « Tu fais une pause : ce qui manque ne compte plus ». « Abandonnée » disparaît, et la pause d'une
+parution devient « Parution en pause », pour ne plus se confondre avec celle du collectionneur.
+
+Une série sans choix enregistré reçoit une valeur de départ (A-19.1, `DefaultCollectorStatus`) : elle est continuée si
+tu as son dernier tome sorti ou si tu y as ajouté quelque chose depuis six mois ; sinon tu la gardes telle quelle, et
+ses manques sortent de la liste d'achats. La fiche dit d'où vient ce statut (« Rien ajouté depuis six mois : … »). Un
+choix fait à la main est enregistré et jamais recalculé. Mesure faite avant de coder (A-19.7, R3) sur la copie de ta
+collection : 14 séries ; à trois mois, 4 seraient rangées (Death Note, Jujutsu Kaisen, One Punch-Man, Naruto, toutes
+touchées fin août) ; à six et douze mois, aucune. Ajouter un tome à une série en pause ou gardée telle quelle propose
+« Tome 2 ajouté. Tu continues Berserk ? » avec « Je continue », sans décider (A-19.5).
+
+Limite connue : le calendrier des sorties ne suit que les choix enregistrés, pas la valeur déduite.
+
+Vérifié : 1 667 tests backend, 821 tests web, typecheck, lint, frontières, e2e (29 sur 29 ; `import-photo` a échoué une
+fois sur le choix d'édition puis est passé seul, instable et sans lien avec ce lot).

@@ -52,7 +52,7 @@ describe('libelleStatutSerie', () => {
     expect(libelleStatutSerie('Finished')).toBe('Terminée')
     expect(libelleStatutSerie('RELEASING')).toBe('En cours')
     expect(libelleStatutSerie('currently_publishing')).toBe('En cours')
-    expect(libelleStatutSerie('on_hiatus')).toBe('En pause')
+    expect(libelleStatutSerie('on_hiatus')).toBe('Parution en pause')
     expect(libelleStatutSerie('NOT_YET_RELEASED')).toBe('À paraître')
   })
 
@@ -69,7 +69,7 @@ describe('libelleStatutSerie', () => {
 
 describe('statutAffiche', () => {
   it('says a series on hiatus is paused, instead of showing nothing', () => {
-    expect(statutAffiche({ seriesStatus: 'on_hiatus' })?.libelle).toBe('En pause')
+    expect(statutAffiche({ seriesStatus: 'on_hiatus' })?.libelle).toBe('Parution en pause')
   })
 
   it('shows nothing when the source said nothing', () => {

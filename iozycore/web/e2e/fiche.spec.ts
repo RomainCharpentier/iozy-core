@@ -61,7 +61,7 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await expect(page.getByRole('button', { name: new RegExp(`${titre}.*2/6 tomes`) })).toBeVisible()
 })
 
-test('a paused series keeps its gaps drawn, but no longer counts them', async ({ page }) => {
+test('a paused series keeps its gaps drawn, no longer counts them, and asks on an add', async ({ page }) => {
   const titre = `Berserk ${Date.now()}`
   const { entityId } = await serieAvecEdition(page, {
     titre,
@@ -73,20 +73,24 @@ test('a paused series keeps its gaps drawn, but no longer counts them', async ({
   await page.goto(`/entity/${entityId}`)
   await expect(page.getByText('Il t’en manque 3')).toBeVisible()
 
-  await page.getByRole('radio', { name: 'En pause' }).click()
-  await expect(page.getByText('En pause : ce qui manque ne compte plus')).toBeVisible()
+  await page.getByRole('radio', { name: 'Je fais une pause' }).click()
+  await expect(page.getByText('Tu fais une pause : ce qui manque ne compte plus')).toBeVisible()
   await expect(page.getByText(/Il t’en manque/)).toHaveCount(0)
   // Still drawn, still a click away.
   await expect(page.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeVisible()
 
   // The status is the collector's word, kept by the server.
   await page.reload()
-  await expect(page.getByRole('radio', { name: 'En pause' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Je fais une pause' })).toBeChecked()
   await expect(page.getByText(/Il t’en manque/)).toHaveCount(0)
 
-  // Back to "en cours": the gaps count again.
-  await page.getByRole('radio', { name: 'En cours' }).click()
-  await expect(page.getByText('Il t’en manque 3')).toBeVisible()
+  // A volume added to a paused series: the message asks, it does not decide (A-19.5).
+  await page.getByRole('button', { name: "Tome 2 : je l'ai" }).click()
+  await expect(page.getByText(`Tome 2 ajouté. Tu continues ${titre} ?`)).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Je fais une pause' })).toBeChecked()
+  await page.getByRole('button', { name: 'Je continue' }).click()
+  await expect(page.getByRole('radio', { name: 'Je continue' })).toBeChecked()
+  await expect(page.getByText('Il t’en manque 2')).toBeVisible()
 })
 
 test('set every missing volume aside in one click', async ({ page }) => {

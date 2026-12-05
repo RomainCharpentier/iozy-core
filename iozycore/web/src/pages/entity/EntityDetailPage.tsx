@@ -346,6 +346,7 @@ export function EntityDetailPage() {
     mutationFn: (element: WorkElementDto) => ownWorkElement(entityId, element.key),
     onSuccess: (_work, element) => {
       invaliderApresPossession(queryClient)
+      if (proposerDeContinuer(element.label)) return
       toast(`${element.label} ajouté`)
     },
   })
@@ -707,6 +708,7 @@ export function EntityDetailPage() {
         edition: edition || undefined,
         quandEcrit: (resultat) => {
           quandFini?.()
+          if (proposerDeContinuer(`Tome ${numero}`)) return
           toast(`Tome ${numero} ajouté`, {
             label: 'Annuler',
             onAction: () => void annulerAjout(resultat.variantId ? [resultat.variantId] : []),
@@ -715,6 +717,16 @@ export function EntityDetailPage() {
       },
       { onError: () => quandFini?.() },
     )
+  }
+
+  /**
+   * A volume added to a series one paused or keeps as it is (A-19.5): the
+   * message asks, it never decides. True when it was said.
+   */
+  function proposerDeContinuer(libelle: string): boolean {
+    if (!work || work.collectorStatus === 'ONGOING' || !work.collectorStatusChosen) return false
+    toast(`${libelle} ajouté. Tu continues ${work.title} ?`, { label: 'Je continue', onAction: () => statutMutation.mutate('ONGOING') })
+    return true
   }
 
   /** Undoing an add: the copies were just created, so nothing is lost with them. */

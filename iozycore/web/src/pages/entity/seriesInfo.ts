@@ -37,8 +37,9 @@ const LIBELLES_STATUT: Record<string, string> = {
   publishing: 'En cours',
   currentlypublishing: 'En cours',
   releasing: 'En cours',
-  onhiatus: 'En pause',
-  hiatus: 'En pause',
+  // "Parution": not to be read as the pause of the collector (A-19.3).
+  onhiatus: 'Parution en pause',
+  hiatus: 'Parution en pause',
   discontinued: 'Arrêtée',
   cancelled: 'Arrêtée',
   notyetpublished: 'À paraître',

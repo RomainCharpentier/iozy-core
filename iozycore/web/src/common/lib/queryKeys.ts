@@ -13,6 +13,8 @@ export const queryKeys = {
    * ownerships(entityId) above so that they never collide in the cache. */
   allOwnerships: ['ownerships', 'all'] as const,
   experiences: (entityId: string) => ['experiences', entityId] as const,
+  /** Every experience of the account (the home page), read again at each visit of the page. */
+  allExperiences: ['experiences', 'all'] as const,
   tags: {
     all: ['tags'] as const,
   },

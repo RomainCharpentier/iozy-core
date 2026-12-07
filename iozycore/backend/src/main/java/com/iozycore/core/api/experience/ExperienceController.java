@@ -44,9 +44,10 @@ public class ExperienceController {
         experienceService.delete(id);
     }
 
-    @Operation(summary = "List the Experiences of an Entity")
+    @Operation(summary = "List the Experiences of an Entity, or all of the account without entityId "
+            + "(the home page reads them in one call)")
     @GetMapping
-    public List<ExperienceResponse> byEntity(@RequestParam UUID entityId) {
+    public List<ExperienceResponse> byEntity(@RequestParam(required = false) UUID entityId) {
         return experienceService.ofEntity(entityId).stream()
                 .map(ExperienceResponse::from)
                 .collect(Collectors.toList());

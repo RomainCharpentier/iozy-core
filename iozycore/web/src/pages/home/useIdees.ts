@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchRecommendations, type RecommendationsDto } from '@/common/api/home'
 import { useAuth } from '@/common/hooks/useAuth'
 import { queryKeys } from '@/common/lib/queryKeys'
-import type { Idee } from './mur'
+import type { Idee } from './scene'
 
 const CLE = 'iozycore.recommandations.v2'
 

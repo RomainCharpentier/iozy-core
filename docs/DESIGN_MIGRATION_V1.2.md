@@ -2583,3 +2583,22 @@ Vérifié : 828 tests web, typecheck, lint, frontières, contrastes, e2e (29 sur
 annoncée ni tome paru récemment : l'écran vide est inchangé, sans pastille. Le rendu complet a été vu sur la pile e2e,
 avec deux lignes « sorties il y a 8 et 21 jours » substituées à la réponse d'À acheter pour la capture, sur ordinateur
 et téléphone. Reste d'A-21 : la mesure de ce que savent les sources (A-21.5).
+
+### Lot 258 — L'accueil en scène
+
+L'accueil montre une chose à la fois, en plein cadre : sa jaquette en grand, une étiquette (« En cours · 1 sur 5 »),
+le titre, une phrase (« Commencé en juillet 2025. Tu en as 5 sur 43. Le prochain : tome 6. »), une action et « Ouvrir
+la fiche ». « Chez toi » montre les numéros possédés et la place du prochain, ou, sans numéros, ta note, combien de
+fois et la dernière fois. La file « Ensuite » (flèches sur téléphone) ne fait que montrer : seul un bouton écrit
+(« J'ai le tome 6 », « J'ai joué », « Je l'ai fini »). Dessous : Nouveau, À prendre, Des idées, puis Ta collection.
+
+Une seule interface pour tous les profils : les scènes viennent de ce que le type permet (`allowedExperienceTypes`) et
+de ce que l'œuvre a, jamais d'une liste de codes. Dans l'ordre : en cours, arrivé depuis moins de 30 jours, à ressortir
+(un type sans « en cours », pas vécu depuis six mois, le mieux noté d'abord), puis une suite à continuer, à défaut la
+dernière arrivée. Une bande vide se cache. Le mur du lot 219 (tuiles, affiche) est retiré.
+
+API : `GET /api/experiences` sans `entityId` rend toutes les expériences du compte (filtrées par propriétaire) ; il
+répondait 400.
+
+Vérifié : 1 668 tests backend, 816 tests web, typecheck, lint, frontières, e2e accueil et porte. Captures connectées sur la copie
+d'aperçu, ordinateur puis téléphone : Elden Ring en cours, Berserk « Le prochain : tome 6 », Wingspan à ressortir.

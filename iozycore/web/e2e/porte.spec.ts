@@ -17,7 +17,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 
 /** The home page, empty or with its wall: what only a signed-in collector sees. */
 function accueil(page: Page) {
-  return page.getByRole('heading', { name: /Ta première jaquette/ }).or(page.getByRole('region', { name: 'Ton mur' }))
+  return page.getByRole('heading', { name: /Ta première jaquette/ }).or(page.getByRole('region', { name: 'Ton accueil' }))
 }
 
 test('without an account, nothing of the collection is displayed', async ({ page }) => {

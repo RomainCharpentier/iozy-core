@@ -259,6 +259,7 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
 
         connecte(BOB);
         assertThat(experiences.findByEntityId(serie.id())).isEmpty();
+        assertThat(experiences.findAll()).noneMatch(e -> e.entityId().equals(serie.id()));
     }
 
     @Test

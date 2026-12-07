@@ -1,0 +1,112 @@
+/**
+ * <b>One home for every collection.</b> The scene comes from what the type
+ * allows and what the work has, never from a list of codes: a board game
+ * asleep is "à ressortir", a manga in progress shows its volumes and the
+ * place of the next, and nothing is promised without data.
+ */
+import { describe, expect, it } from 'vitest'
+import { typeDeCollection } from '@/test/fixtures'
+import type { ExperienceResponse, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
+import { composerAccueil, type EntreesAccueil } from './scene'
+
+const NOW = new Date('2026-12-07T18:00:00')
+const MANGA = { ...typeDeCollection('MANGA', 'Manga'), allowedExperienceTypes: ['IN_PROGRESS', 'READ', 'ABANDONED'] }
+const JEU = { ...typeDeCollection('BOARD_GAME', 'Jeu de société'), allowedExperienceTypes: ['PLAYED'] }
+
+function oeuvre(titre: string, type: string, patch: Partial<WorkProgressDto> = {}): WorkProgressDto {
+  return {
+    entityId: `id-${titre}`,
+    entityTypeId: type,
+    title: titre,
+    coverImageUrl: null,
+    collectorStatus: 'ONGOING',
+    ownedCount: 1,
+    totalCount: null,
+    missingCount: 0,
+    wishedCount: 0,
+    nextReleaseDate: null,
+    lastMovedAt: '2025-01-10T10:00:00Z',
+    ...patch,
+  } as WorkProgressDto
+}
+
+function vecu(titre: string, experienceType: string, occurredAt: string, rating: number | null = null): ExperienceResponse {
+  return { id: `${titre}-${occurredAt}`, entityId: `id-${titre}`, variantId: null, experienceType, occurredAt, rating, comment: null }
+}
+
+function suite(titre: string, numero: number): ToBuyLineDto {
+  return {
+    entityId: `id-${titre}`,
+    entityTypeId: MANGA.id,
+    title: titre,
+    coverImageUrl: null,
+    kind: 'COMPLETE',
+    collectorStatus: 'ONGOING',
+    releaseDate: null,
+    releasePrecision: null,
+    elements: [{ key: `v${numero}`, label: `Tome ${numero}`, number: numero, coverImageUrl: null, state: 'MISSING', releaseDate: null }],
+  }
+}
+
+function accueil(patch: Partial<EntreesAccueil>) {
+  return composerAccueil({ oeuvres: [], experiences: [], aAcheter: [], poche: [], idees: [], types: [MANGA, JEU], now: NOW, ...patch })
+}
+
+describe('composerAccueil', () => {
+  it('puts what one reads first, with the volumes at home and the place of the next', () => {
+    const a = accueil({
+      oeuvres: [oeuvre('Berserk', MANGA.id, { ownedCount: 5, totalCount: 43 })],
+      experiences: [vecu('Berserk', 'IN_PROGRESS', '2025-07-01')],
+      aAcheter: [suite('Berserk', 6)],
+      poche: [{ entityId: 'id-Berserk', entityTypeId: MANGA.id, title: 'Berserk', ownedCount: 5, totalCount: 43, wishedCount: 0, ownedNumbers: [1, 2, 3, 4, 5], missingNumbers: [6], ownedLabels: [] }],
+    })
+    const [s] = a.scenes
+    expect(s.etiquette).toBe('En cours')
+    expect(s.phrase).toBe('Commencé en juillet 2025. Tu en as 5 sur 43. Le prochain : tome 6.')
+    expect(s.action?.libelle).toBe('J’ai le tome 6')
+    expect(s.chezToi).toEqual({ type: 'elements', titre: 'Chez toi : 5 sur 43', numeros: [1, 2, 3, 4, 5], prochain: 6 })
+  })
+
+  it('wakes a game asleep for months, the best liked first, and offers to note a game', () => {
+    const a = accueil({
+      oeuvres: [oeuvre('Azul', JEU.id), oeuvre('Wingspan', JEU.id), oeuvre('Catan', JEU.id)],
+      experiences: [vecu('Azul', 'PLAYED', '2025-08-01', 7), vecu('Wingspan', 'PLAYED', '2025-08-01', 8), vecu('Catan', 'PLAYED', '2026-11-30', 9)],
+    })
+    // Catan was played last week: not asleep.
+    expect(a.scenes.map((s) => s.titre)).toEqual(['Wingspan', 'Azul'])
+    expect(a.scenes[0].resume).toBe('Pas joué depuis 16 mois')
+    expect(a.scenes[0].action).toMatchObject({ type: 'vecu', experienceType: 'PLAYED', libelle: 'J’ai joué' })
+    expect(a.scenes[0].chezToi).toMatchObject({ type: 'faits', faits: [{ grand: '8 sur 10', petit: 'ta note' }, { grand: '1', petit: 'fois joué' }, { petit: 'la dernière fois' }] })
+  })
+
+  it('never wakes a manga: only types without "in progress" sleep; the page still opens on the last one', () => {
+    const a = accueil({ oeuvres: [oeuvre('Pluto', MANGA.id)], experiences: [vecu('Pluto', 'READ', '2024-01-01')] })
+    expect(a.scenes.map((s) => [s.genre, s.titre])).toEqual([['DERNIER', 'Pluto']])
+  })
+
+  it('shows a recent arrival, with its next volume, and lists it as new', () => {
+    const a = accueil({
+      oeuvres: [oeuvre('One Piece', MANGA.id, { ownedCount: 3, lastMovedAt: '2026-12-05T10:00:00Z' })],
+      aAcheter: [suite('One Piece', 4)],
+    })
+    expect(a.scenes[0]).toMatchObject({ genre: 'ARRIVEE', etiquette: 'Arrivé le 5 décembre', phrase: 'Tu en as 3. Pas encore lu. Le prochain : tome 4.' })
+    expect(a.nouveau.map((o) => o.titre)).toEqual(['One Piece'])
+  })
+
+  it('falls back on a series to continue when nothing else asks', () => {
+    const a = accueil({ oeuvres: [oeuvre('Monster', MANGA.id, { ownedCount: 9, totalCount: 18 })], aAcheter: [suite('Monster', 10)] })
+    expect(a.scenes[0]).toMatchObject({ genre: 'A_CONTINUER', phrase: 'Tu en as 9 sur 18. Le prochain : tome 10.' })
+  })
+
+  it('drops an idea already owned, and one without a cover', () => {
+    const a = accueil({
+      oeuvres: [oeuvre('Vagabond', MANGA.id)],
+      idees: [
+        { title: 'vagabond', imageUrl: 'x', entityTypeId: MANGA.id, why: '' },
+        { title: 'Hunter x Hunter', imageUrl: null, entityTypeId: MANGA.id, why: '' },
+        { title: 'Cascadia', imageUrl: 'c', entityTypeId: JEU.id, why: 'Comme Azul' },
+      ],
+    })
+    expect(a.idees.map((i) => i.titre)).toEqual(['Cascadia'])
+  })
+})

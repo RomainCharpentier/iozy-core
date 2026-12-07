@@ -64,7 +64,8 @@ public class ExperienceService {
         experienceRepository.deleteById(id);
     }
 
+    /** The experiences of a work, or all of the account when {@code entityId} is null. */
     public List<Experience> ofEntity(UUID entityId) {
-        return experienceRepository.findByEntityId(entityId);
+        return entityId != null ? experienceRepository.findByEntityId(entityId) : experienceRepository.findAll();
     }
 }

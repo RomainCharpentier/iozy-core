@@ -5,6 +5,11 @@ export function listExperiences(entityId: string): Promise<ExperienceResponse[]>
   return get<ExperienceResponse[]>(`/experiences${buildQuery({ entityId })}`)
 }
 
+/** Every experience of the account, in one call: the home page reads them all. */
+export function listAllExperiences(): Promise<ExperienceResponse[]> {
+  return get<ExperienceResponse[]>('/experiences')
+}
+
 export function recordExperience(body: RecordExperienceRequest): Promise<ExperienceResponse> {
   return post<ExperienceResponse>('/experiences', body)
 }

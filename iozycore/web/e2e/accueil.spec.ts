@@ -3,17 +3,17 @@ import { serieAvecEdition } from './amorcage'
 import { CODE_INVITATION } from './compte'
 
 /**
- * The home page, "le mur" (lot 219), on an account of its own.
+ * The home page, "la scène" (lot 258), on an account of its own.
  *
- * <p>The account of the suite is shared by every journey: its wall is
+ * <p>The account of the suite is shared by every journey: its home is
  * whatever the other files added before this one. A new account is the only
- * place where the wall is surely empty, then surely filled by what this test
+ * place where the home is surely empty, then surely filled by what this test
  * adds. It is deleted at the end, by the administrator, as in
  * import.spec.ts - which counts on being the only account to delete.
  *
- * <p>The stack has no model key: no idea comes, and the wall says nothing of
- * them. What is checked is the journey of a series to complete, from its
- * cover on the wall to "J'ai le tome 4" on the back of the tile.
+ * <p>The stack has no model key: no idea comes. What is checked is the
+ * journey of a series to complete: it arrives, the scene shows it with its
+ * volumes and the place of the next, and "J'ai le tome 4" fills that place.
  */
 const COMPTE_ACCUEIL = {
   email: 'accueil-e2e@iozycore.test',
@@ -34,8 +34,8 @@ async function creerLeCompte(browser: Browser) {
   return { contexte, page }
 }
 
-test('a new wall is empty, then follows a series to complete until it is', async ({ page, browser }) => {
-  const titre = `Mur ${Date.now()}`
+test('a new home is empty, then shows a series that arrived until it is complete', async ({ page, browser }) => {
+  const titre = `Scène ${Date.now()}`
   const compte = await creerLeCompte(browser)
   try {
     const accueil = compte.page
@@ -48,34 +48,23 @@ test('a new wall is empty, then follows a series to complete until it is', async
     await serieAvecEdition(accueil, { titre, edition: 'Standard', totalVolumes: 4, tomesPossedes: [1, 2, 3], administrateur: page })
     await accueil.goto('/')
 
-    // The left column says what to know first: a series to continue,
-    // never a total of missing volumes (A-19).
-    await expect(accueil.getByRole('heading', { name: '1 série à continuer.' })).toBeVisible()
-    await expect(accueil.getByText('Un tome à la fois.')).toBeVisible()
-    // The wall is the collection (A-24): the series, in its own colours.
-    const bloc = accueil.getByRole('button', { name: `${titre} : Arrivé aujourd’hui` })
-    await expect(bloc).toBeVisible()
+    // The scene: the series that just arrived, what is at home, the place of the next.
+    const scene = accueil.getByRole('region', { name: `À la une : ${titre}` })
+    await expect(scene.getByRole('heading', { name: titre })).toBeVisible()
+    await expect(scene.getByText('Arrivé aujourd’hui')).toBeVisible()
+    await expect(scene.getByRole('list', { name: 'Chez toi : 3 sur 4' })).toBeVisible()
+    await expect(scene.getByRole('listitem', { name: 'Le prochain : 4' })).toBeVisible()
+    // It is new, and it is in the collection.
+    await expect(accueil.getByRole('region', { name: 'Nouveau' }).getByRole('link', { name: new RegExp(titre) })).toBeVisible()
 
-    // --- A click on the cover turns the tile: its next volume, and its one action
-    await bloc.click()
-    const dos = accueil.getByRole('group', { name: titre })
-    await expect(dos.getByText('Le prochain : tome 4.')).toBeVisible()
-    // The focus goes to the back, and Escape turns it back.
-    await expect(dos.getByRole('link', { name: titre })).toBeFocused()
-    await accueil.keyboard.press('Escape')
-    await expect(bloc).toBeFocused()
-
-    await bloc.click()
-    await accueil.getByRole('group', { name: titre }).getByRole('button', { name: 'J’ai le tome 4' }).click()
+    // --- Its one gesture: the next volume
+    await scene.getByRole('button', { name: 'J’ai le tome 4' }).click()
     await expect(accueil.getByText(`${titre}, tome 4 : dans ta collection`)).toBeVisible()
+    await expect(scene.getByRole('list', { name: 'Chez toi : 4 sur 4' })).toBeVisible()
+    await expect(scene.getByRole('button', { name: 'J’ai le tome 4' })).toHaveCount(0)
 
-    // Complete now: nothing to continue, the left column says what is at home.
-    await expect(accueil.getByRole('heading', { name: /objets? chez toi\.$/ })).toBeVisible()
-    await accueil.getByRole('button', { name: `${titre} : Arrivé aujourd’hui` }).click()
-    await expect(accueil.getByRole('group', { name: titre }).getByRole('button')).toHaveCount(0)
-
-    // The title on the back opens the work.
-    await accueil.getByRole('group', { name: titre }).getByRole('link', { name: titre }).click()
+    // "Ouvrir la fiche" opens the work.
+    await scene.getByRole('link', { name: 'Ouvrir la fiche' }).click()
     await expect(accueil).toHaveURL(/\/entity\/[0-9a-f-]{36}$/)
     await expect(accueil.getByRole('heading', { name: titre })).toBeVisible()
   } finally {

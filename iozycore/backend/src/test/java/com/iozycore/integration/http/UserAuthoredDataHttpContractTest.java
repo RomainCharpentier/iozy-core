@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -213,6 +214,24 @@ class UserAuthoredDataHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void lists_every_experience_of_the_account_without_an_entity() throws Exception {
+        Entity lue = uneOeuvre("Pluto");
+        Entity jouee = uneOeuvre("Monster");
+        for (Entity oeuvre : List.of(lue, jouee)) {
+            mockMvc.perform(post("/api/experiences").contentType("application/json")
+                            .content("{\"entityId\":\"" + oeuvre.id() + "\",\"experienceType\":\"READ\","
+                                    + "\"occurredAt\":\"2026-08-01\"}"))
+                    .andExpect(status().isCreated());
+        }
+
+        // Other tests of the class write to the same account: check ours are there.
+        mockMvc.perform(get("/api/experiences"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].entityId").value(org.hamcrest.Matchers.hasItems(
+                        lue.id().toString(), jouee.id().toString())));
+    }
+
+    @Test
     void records_an_experience_attached_to_one_volume() throws Exception {
         QuickAddService.QuickAddResult possedee = uneOeuvrePossedee();
 
@@ -329,8 +348,8 @@ class UserAuthoredDataHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void listing_experiences_requires_an_entity_and_answers_empty_for_an_unknown_one() throws Exception {
-        mockMvc.perform(get("/api/experiences")).andExpect(status().isBadRequest());
+    void listing_experiences_rejects_a_malformed_entity_and_answers_empty_for_an_unknown_one() throws Exception {
+        // Without entityId the list is the whole account (see lists_every_experience_of_the_account_without_an_entity).
         mockMvc.perform(get("/api/experiences").param("entityId", MALFORME))
                 .andExpect(status().isBadRequest());
         // No experience is a normal state, not an error.

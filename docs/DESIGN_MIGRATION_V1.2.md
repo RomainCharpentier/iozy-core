@@ -2625,3 +2625,12 @@ lettres ne compte pas comme cité (« Go » se lit dans « gourmand »). Le type
 Vérifié : 3 tests sur la règle, suite backend complète (1 671 tests), et un appel en direct sur la copie d'aperçu reconstruite :
 8 idées sur 8 gardées, chacune cite une ou deux œuvres de la collection. Limite : le test garde la règle, pas son
 appel dans `GuideService` (le tester en entier demanderait de monter `WorkReadModel` et de faux fournisseurs).
+
+### Lot 261 — Le logo se touche sans viser
+
+Le logo « IozyCore » de la barre du haut, qui ouvre le choix des apps, faisait 28 px de haut : il en fait au moins
+44, sur toutes les pages. C'était la dernière cible trop petite de l'accueil.
+
+Vérifié : `check:commit`. Captures connectées de l'accueil sur la copie d'aperçu, ordinateur et téléphone : aucune
+cible sous 40 px. Ce compte est réglé en clair et le thème suit le compte : le sombre n'a pas été capturé (il aurait
+fallu changer sa préférence), ses contrastes restent gardés par `check:contrast`.

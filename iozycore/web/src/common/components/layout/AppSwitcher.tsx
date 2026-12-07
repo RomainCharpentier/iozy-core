@@ -43,7 +43,7 @@ export function AppSwitcher({ compact = false }: { compact?: boolean }) {
       Iozy<span className="text-accent">Core</span>
     </>
   )
-  const classes = `flex h-full items-center font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'text-base' : 'text-lg'}`
+  const classes = `flex h-full min-h-11 items-center font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'text-base' : 'text-lg'}`
 
   if (standalone) {
     return (

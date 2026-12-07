@@ -2614,3 +2614,14 @@ sous celles de « Nouveau ».
 
 Vérifié : typecheck, lint, tests de l'accueil, `check:commit`. Captures connectées sur la copie d'aperçu, ordinateur
 puis téléphone, pendant l'attente et après l'arrivée des idées.
+
+### Lot 260 — Une idée dit pourquoi, ou ne s'affiche pas
+
+Une idée de l'accueil est montrée seulement si sa raison cite une œuvre de la collection, comme la consigne au modèle
+le demande. « Arcane » était apparu avec la raison « Non applicable… » : une raison vide, un refus ou une phrase qui ne
+nomme rien de ce que tu as écarte maintenant l'idée, avant toute recherche dans les sources. Un titre de moins de trois
+lettres ne compte pas comme cité (« Go » se lit dans « gourmand »). Le type était déjà vérifié.
+
+Vérifié : 3 tests sur la règle, suite backend complète (1 671 tests), et un appel en direct sur la copie d'aperçu reconstruite :
+8 idées sur 8 gardées, chacune cite une ou deux œuvres de la collection. Limite : le test garde la règle, pas son
+appel dans `GuideService` (le tester en entier demanderait de monter `WorkReadModel` et de faux fournisseurs).

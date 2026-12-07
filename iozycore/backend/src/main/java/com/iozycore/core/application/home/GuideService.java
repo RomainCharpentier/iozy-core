@@ -153,7 +153,8 @@ public class GuideService {
             EntityType type = usedTypes.stream()
                     .filter(candidate -> normalized(candidate.label()).equals(normalized(item.path("type").asText(""))))
                     .findFirst().orElse(null);
-            if (type == null || wanted.length() < 2 || ownedTitles.contains(wanted) || !seen.add(wanted)) {
+            if (type == null || wanted.length() < 2 || ownedTitles.contains(wanted)
+                    || !citesAWork(item.path("pourquoi").asText(""), ownedTitles) || !seen.add(wanted)) {
                 continue;
             }
             try {
@@ -200,6 +201,16 @@ public class GuideService {
     /** The source title is the proposed one, or one contains the other (a subtitle, an edition). */
     static boolean sameWork(String wanted, String found) {
         return !found.isEmpty() && (found.equals(wanted) || found.contains(wanted) || wanted.contains(found) && found.length() >= 4);
+    }
+
+    /**
+     * The reason names a work of the collection, as the prompt asks. A reason that
+     * names none ("Non applicable", a refusal, an empty field) says nothing true to
+     * the person, so its idea is not shown.
+     */
+    static boolean citesAWork(String why, Set<String> collectionTitles) {
+        String text = normalized(why);
+        return collectionTitles.stream().anyMatch(title -> title.length() >= 3 && text.contains(title));
     }
 
     /** Plain text, one paragraph, bounded: what the screen shows as is. */

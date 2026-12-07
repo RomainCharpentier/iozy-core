@@ -55,7 +55,8 @@ export function HomePage() {
     { titre: 'Nouveau', objets: a.accueil.nouveau, lien: null },
     { titre: 'À prendre', objets: a.accueil.aPrendre, lien: { vers: '/to-buy', texte: 'À acheter' } },
     { titre: 'Des idées', objets: a.accueil.idees, lien: null },
-  ].filter((b) => b.objets.length > 0)
+    // The ideas take about a minute the first time of the day: their band keeps its place and says why it waits.
+  ].filter((b) => b.objets.length > 0 || (b.titre === 'Des idées' && (a.ideesEnCours || a.ideesAbsentes)))
 
   return (
     <section aria-label="Ton accueil" className="flex flex-col gap-10">
@@ -75,7 +76,7 @@ export function HomePage() {
         <div className="grid gap-8 lg:grid-cols-3">
           {bandes.map((b) => (
             <section key={b.titre} aria-label={b.titre} className="min-w-0">
-              <div className="mb-3 flex items-baseline gap-3">
+              <div className="mb-3 flex min-h-11 items-center gap-3">
                 <h2 className="font-display text-lg font-bold">{b.titre}</h2>
                 {b.lien && (
                   <Link to={b.lien.vers} className="ml-auto inline-flex min-h-11 items-center text-sm text-textDim hover:text-textPrimary">
@@ -83,25 +84,28 @@ export function HomePage() {
                   </Link>
                 )}
               </div>
-              <Rangee objets={b.objets} aspectDe={aspect} />
+              {b.objets.length > 0 ? (
+                <Rangee objets={b.objets} aspectDe={aspect} />
+              ) : (
+                <p className="flex flex-wrap items-center gap-2 text-sm text-textDim" aria-live="polite">
+                  {a.ideesEnCours
+                    ? 'Une IA cherche des idées pour toi. La première fois du jour, cela prend environ une minute.'
+                    : a.ideesAbsentes}
+                  {a.ideesEnEchec && (
+                    <button type="button" onClick={a.reessayerIdees} className="btn-discret">
+                      Réessayer
+                    </button>
+                  )}
+                </p>
+              )}
             </section>
           ))}
         </div>
       )}
-      {(a.ideesEnCours || a.ideesAbsentes) && (
-        <p className="-mt-6 flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
-          {a.ideesEnCours ? 'Une IA cherche des idées pour toi.' : a.ideesAbsentes}
-          {a.ideesEnEchec && (
-            <button type="button" onClick={a.reessayerIdees} className="btn-discret">
-              Réessayer
-            </button>
-          )}
-        </p>
-      )}
 
       {a.accueil.collection.length > 0 && (
         <section aria-label="Ta collection" className="min-w-0">
-          <div className="mb-3 flex items-baseline gap-3">
+          <div className="mb-3 flex min-h-11 items-center gap-3">
             <h2 className="font-display text-lg font-bold">Ta collection</h2>
             {a.total != null && (
               <span className="text-sm text-textDim">

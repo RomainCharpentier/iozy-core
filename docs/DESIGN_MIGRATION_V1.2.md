@@ -2602,3 +2602,15 @@ répondait 400.
 
 Vérifié : 1 668 tests backend, 816 tests web, typecheck, lint, frontières, e2e accueil et porte. Captures connectées sur la copie
 d'aperçu, ordinateur puis téléphone : Elden Ring en cours, Berserk « Le prochain : tome 6 », Wingspan à ressortir.
+
+### Lot 259 — Les idées gardent leur place
+
+La première demande d'idées du jour prend environ une minute (mesuré : 56 s sur la copie d'aperçu, 8 idées, toutes
+avec jaquette), puis le navigateur les garde pour la journée. Pendant ce temps, la colonne « Des idées » restait
+absente et la phrase d'attente tombait sous « Nouveau ». La colonne garde maintenant sa place et dit pourquoi elle
+attend (« La première fois du jour, cela prend environ une minute. ») ; sans idées, elle donne la raison et
+« Réessayer ». Les trois en-têtes de colonne ont la même hauteur : les jaquettes d'« À prendre » ne descendent plus
+sous celles de « Nouveau ».
+
+Vérifié : typecheck, lint, tests de l'accueil, `check:commit`. Captures connectées sur la copie d'aperçu, ordinateur
+puis téléphone, pendant l'attente et après l'arrivée des idées.

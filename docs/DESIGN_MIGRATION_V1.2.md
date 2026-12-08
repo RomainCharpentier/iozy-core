@@ -2649,3 +2649,19 @@ ce modèle lit aussi le calendrier, l'injection est paresseuse.
 Vérifié : suite backend complète (1 672 tests), dont un test qui tombe si le statut déduit est ignoré (mutation faite). La copie
 d'aperçu n'a aucune sortie annoncée : l'effet ne s'y voit pas, seul le démarrage de l'API reconstruite et la réponse
 du calendrier ont été vérifiés en direct.
+
+### Mesure A-21.5 — Ce que savent les sources de sorties
+
+Mesuré le 2026-12-08 sur la copie de ta collection, en lecture seule : 29 séries continuées (toutes « Je continue »,
+choisi ou déduit), aucune avec une prochaine date.
+
+| Univers | Séries | Prochaine date | Ce qui est connu |
+|---|---|---|---|
+| Manga (Google Books, cache des tomes) | 17 | 0 | 12 séries ont des dates au jour, toutes passées (la plus récente : One Piece, 2 décembre) ; Monster et [Oshi no Ko] n'ont que l'année (BnF) ; Fullmetal Alchemist, Pluto et Death Note n'ont aucune entrée en cache |
+| Jeux vidéo (IGDB) | 6 | 0 | les 6 ont leur date de sortie, déjà passée |
+| Jeux de société (BGG) | 6 | 0 | aucune date |
+
+Lecture : sur cette collection, le calendrier et la partie « ce qui sort » de l'écran Sorties restent vides ; ce qui
+marche est « sorti, pas encore chez toi », qui part des tomes parus et manquants. L'écran vide du lot 257 le dit déjà
+sans rien promettre : rien à simplifier. À refaire quand une précommande française apparaît dans Google Books, pour
+savoir si la source annonce les tomes à l'avance ou seulement à leur sortie.

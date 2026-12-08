@@ -11,9 +11,7 @@ import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
-import com.iozycore.core.domain.work.WorkCollectorStatus;
-import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -60,7 +58,6 @@ import com.iozycore.core.domain.insights.ReleaseEntry;
  * would cost 300 queries (batch 141).
  */
 @Service
-@RequiredArgsConstructor
 public class ReleaseCalendarService {
 
     /** The attribute of a work that carries its release date typed by hand: "2026-10-14" or "2026-10". */
@@ -86,8 +83,23 @@ public class ReleaseCalendarService {
     private final OwnershipRepository ownershipRepository;
     private final WishlistEntryRepository wishlistEntryRepository;
     private final FollowedWorkRepository followedWorkRepository;
-    private final WorkCollectorStatusRepository collectorStatusRepository;
+    private final CollectorIntentions intentions;
     private final List<ReleaseSource> sources;
+
+    /** {@code intentions} is lazy: the works read model that answers it reads this calendar too. */
+    public ReleaseCalendarService(EntityTypeRepository entityTypeRepository, EntityRepository entityRepository,
+                                  OwnershipRepository ownershipRepository,
+                                  WishlistEntryRepository wishlistEntryRepository,
+                                  FollowedWorkRepository followedWorkRepository,
+                                  @Lazy CollectorIntentions intentions, List<ReleaseSource> sources) {
+        this.entityTypeRepository = entityTypeRepository;
+        this.entityRepository = entityRepository;
+        this.ownershipRepository = ownershipRepository;
+        this.wishlistEntryRepository = wishlistEntryRepository;
+        this.followedWorkRepository = followedWorkRepository;
+        this.intentions = intentions;
+        this.sources = sources;
+    }
 
     /** True when a universe can date the releases of this category without them being typed. */
     public boolean hasReleaseSource(EntityType entityType) {
@@ -139,12 +151,10 @@ public class ReleaseCalendarService {
             return List.of();
         }
 
-        // A paused or dropped work no longer counts as missing: its releases the
-        // collector does not own or want are not "to buy", so they leave the calendar.
-        Set<UUID> notCollected = collectorStatusRepository.findAll().stream()
-                .filter(status -> !status.status().countsMissing())
-                .map(WorkCollectorStatus::entityId)
-                .collect(Collectors.toSet());
+        // A paused or dropped work no longer counts as missing, whether the collector chose it
+        // or it is deduced: its releases the collector does not own or want are not "to buy",
+        // so they leave the calendar, as they leave the list of what to buy.
+        Set<UUID> notCollected = intentions.notCollected(ofInterest);
 
         List<ReleaseEntry> entries = new ArrayList<>();
         for (EntityType entityType : entityTypeRepository.findAll()) {

@@ -1,6 +1,7 @@
 package com.iozycore.core.application.work;
 
 import com.iozycore.core.application.NotFoundException;
+import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
@@ -76,7 +77,7 @@ import java.util.stream.Stream;
  */
 @Service
 @Transactional(readOnly = true)
-public class WorkReadModel {
+public class WorkReadModel implements CollectorIntentions {
 
     /** One year minus a day: the longest period the release sources accept. */
     private static final int RELEASE_HORIZON_DAYS = 365;
@@ -205,6 +206,15 @@ public class WorkReadModel {
                 .map(existing -> existing.changeTo(status, now))
                 .orElseGet(() -> WorkCollectorStatus.create(entityId, status, now));
         return statusRepository.save(saved).status();
+    }
+
+    /** The status chosen or deduced, as the list of what to buy reads it: for the release calendar. */
+    @Override
+    public Set<UUID> notCollected(Set<UUID> workIds) {
+        return works(workIds).stream()
+                .filter(work -> !work.collectorStatus().countsMissing())
+                .map(WorkView::entityId)
+                .collect(Collectors.toSet());
     }
 
     /** See {@link CollectionSummary} for the one definition of an object. */

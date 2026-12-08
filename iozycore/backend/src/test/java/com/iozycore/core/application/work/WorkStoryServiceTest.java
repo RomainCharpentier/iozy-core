@@ -1,5 +1,6 @@
 package com.iozycore.core.application.work;
 
+import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
@@ -38,7 +39,7 @@ class WorkStoryServiceTest {
     private final InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
     private final WorkReadModel works = new WorkReadModel(entities, types, ownerships, wishes, statuses,
             new ReleaseCalendarService(types, entities, ownerships, wishes, new InMemoryFollowedWorkRepository(),
-                    statuses, List.of()),
+                    CollectorIntentions.stored(statuses), List.of()),
             List.of(), Clock.fixed(NOW, ZoneOffset.UTC));
     private final ScriptedGeminiTransport gemini = new ScriptedGeminiTransport();
     private final WorkStoryService service = new WorkStoryService(works, types,

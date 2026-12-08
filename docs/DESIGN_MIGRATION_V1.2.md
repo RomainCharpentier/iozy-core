@@ -2634,3 +2634,18 @@ Le logo « IozyCore » de la barre du haut, qui ouvre le choix des apps, faisait
 Vérifié : `check:commit`. Captures connectées de l'accueil sur la copie d'aperçu, ordinateur et téléphone : aucune
 cible sous 40 px. Ce compte est réglé en clair et le thème suit le compte : le sombre n'a pas été capturé (il aurait
 fallu changer sa préférence), ses contrastes restent gardés par `check:contrast`.
+
+### Lot 262 — Le calendrier suit l'intention déduite (A-19, limite levée)
+
+Une série que tu n'as jamais réglée, sans rien d'ajouté depuis six mois, est gardée telle quelle (lot 256) : ses
+manques sortaient d'À acheter, du compte de l'onglet Sorties et de « À prendre », mais ses prochains tomes restaient
+au calendrier. Le calendrier lit maintenant le même statut, choisi ou déduit, que la liste d'achats : une sortie que
+tu n'as ni ne veux quitte le calendrier, le flux d'agenda et les dernières sorties. Ce que tu as précommandé ou mis en
+envie y reste.
+
+Le calendrier demande ce statut au modèle des œuvres (`CollectorIntentions`, que `WorkReadModel` implémente) ; comme
+ce modèle lit aussi le calendrier, l'injection est paresseuse.
+
+Vérifié : suite backend complète (1 672 tests), dont un test qui tombe si le statut déduit est ignoré (mutation faite). La copie
+d'aperçu n'a aucune sortie annoncée : l'effet ne s'y voit pas, seul le démarrage de l'API reconstruite et la réponse
+du calendrier ont été vérifiés en direct.

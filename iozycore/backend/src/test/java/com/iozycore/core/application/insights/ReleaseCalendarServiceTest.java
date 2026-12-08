@@ -49,8 +49,8 @@ class ReleaseCalendarServiceTest {
     private final InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
 
     private ReleaseCalendarService service(ReleaseSource... sources) {
-        return new ReleaseCalendarService(types, entities, ownerships, wishlist, followed, statuses,
-                List.of(sources));
+        return new ReleaseCalendarService(types, entities, ownerships, wishlist, followed,
+                CollectorIntentions.stored(statuses), List.of(sources));
     }
 
     // ------------------------------------------------------------ Dates entered on a detail page

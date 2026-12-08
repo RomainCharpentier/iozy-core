@@ -1,5 +1,6 @@
 package com.iozycore.core.application.home;
 
+import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.domain.catalog.Entity;
@@ -41,7 +42,7 @@ class HomeWeekServiceTest {
     private final InMemoryFollowedWorkRepository followed = new InMemoryFollowedWorkRepository();
     private final InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
     private final ReleaseCalendarService calendar = new ReleaseCalendarService(types, entities, ownerships, wishes,
-            followed, statuses, List.of());
+            followed, CollectorIntentions.stored(statuses), List.of());
     private final WorkReadModel works = new WorkReadModel(entities, types, ownerships, wishes,
             statuses, calendar, List.of(), PARIS.getId());
     private final HomeWeekService service = new HomeWeekService(works, followed, PARIS.getId());

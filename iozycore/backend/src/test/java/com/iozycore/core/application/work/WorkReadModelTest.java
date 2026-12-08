@@ -1,5 +1,6 @@
 package com.iozycore.core.application.work;
 
+import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.domain.catalog.Entity;
@@ -53,7 +54,7 @@ class WorkReadModelTest {
     private final InMemoryWishlistEntryRepository wishes = new InMemoryWishlistEntryRepository();
     private final InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
     private final ReleaseCalendarService calendar = new ReleaseCalendarService(types, entities, ownerships, wishes,
-            new InMemoryFollowedWorkRepository(), statuses, List.of());
+            new InMemoryFollowedWorkRepository(), CollectorIntentions.stored(statuses), List.of());
 
     private WorkReadModel readModel(WorkElementsSource... sources) {
         return readModel(Clock.fixed(NOW, ZoneOffset.UTC), sources);
@@ -261,6 +262,45 @@ class WorkReadModelTest {
         Entity statue = entities.save(Entity.create(FIGURINES.id(), "Statue"));
         assertThatThrownBy(() -> readModel.setCollectorStatus(statue.id(), null))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void a_series_kept_as_it_is_by_default_leaves_the_release_calendar_as_it_leaves_the_list_to_buy() {
+        Entity serie = entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Laissée de côté"));
+        // Volume 1 added more than six months ago, volume 2 out and missing, nothing chosen:
+        // the series is kept as it is (A-19.1), and its next volume is not "to buy".
+        ownerships.save(Ownership.reconstitute(UUID.randomUUID(), serie.id(), null, null, OwnershipCondition.NEW,
+                OwnershipStatus.OWNED, TODAY.minusYears(1), null, null, NOW.minusSeconds(400L * 24 * 3600)));
+        com.iozycore.core.domain.insights.ReleaseDate soon =
+                com.iozycore.core.domain.insights.ReleaseDate.ofDay(TODAY.plusDays(20));
+        WorkElementsSource elements = new FixedSource(EntityTypeFixtures.MANGA, serie.id(), List.of(
+                new WorkElement("volume-1", "Tome 1", 1, null, WorkElement.State.OWNED, null, null, null),
+                new WorkElement("volume-2", "Tome 2", 2, null, WorkElement.State.MISSING, null, null, null),
+                new WorkElement("volume-3", "Tome 3", 3, null, WorkElement.State.UPCOMING, soon, null, null)), 3);
+        com.iozycore.core.application.insights.ReleaseSource releases = new com.iozycore.core.application.insights.ReleaseSource() {
+            @Override
+            public boolean supports(EntityType entityType) {
+                return entityType.id().equals(EntityTypeFixtures.MANGA.id());
+            }
+
+            @Override
+            public List<com.iozycore.core.domain.insights.ReleaseEntry> releasesBetween(
+                    com.iozycore.core.domain.insights.ReleaseContext context) {
+                return List.of(new com.iozycore.core.domain.insights.ReleaseEntry(soon, serie.id(), serie.title(),
+                        serie.entityTypeId(), "Tome 3", 3, null, null,
+                        com.iozycore.core.domain.insights.ReleaseEntry.Relation.MISSING, "TEST"));
+            }
+        };
+        // The calendar asks the read model, which reads the calendar: wired as in Spring, lazily.
+        WorkReadModel[] model = new WorkReadModel[1];
+        ReleaseCalendarService wired = new ReleaseCalendarService(types, entities, ownerships, wishes,
+                new InMemoryFollowedWorkRepository(), ids -> model[0].notCollected(ids), List.of(releases));
+        model[0] = new WorkReadModel(entities, types, ownerships, wishes, statuses, wired, List.of(elements),
+                Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertThat(model[0].work(serie.id()).collectorStatus()).isEqualTo(CollectorStatus.DROPPED);
+        assertThat(wired.releasesBetween(TODAY, TODAY.plusDays(60)).entries()).isEmpty();
+        assertThat(wired.latest(10)).isEmpty();
     }
 
     /** A universe that answers fixed elements for one work. */

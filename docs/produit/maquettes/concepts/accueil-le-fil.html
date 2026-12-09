@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil, le fil · proposition non retenue · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* A proposal that was not retained (concept C): one time axis for what comes out, what was
+     bought and what arrived. Today is the flat block; the collection waits on the side. */
+  .fil { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 64px; align-items: start; }
+  .fil-tete { display: flex; align-items: center; gap: 16px; margin: 0 0 6px 200px; }
+  .fil-axe { display: grid; }
+  /* One event: its date, its mark on the axis, the object, the sum. The row is chosen, then the panel acts. */
+  .fil-rang { position: relative; display: grid; grid-template-columns: 136px 64px minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 108px; padding: 7px 0; border: 0; background: none; text-align: left; }
+  button.fil-rang { cursor: pointer; }
+  .fil-rang::before { content: ''; position: absolute; left: 167px; top: 0; bottom: 0; border-left: 2px solid var(--iozy-line-strong); }
+  .fil-rang--futur::before, .fil-rang--loin::before { border-left-style: dashed; }
+  .fil-date { text-align: right; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .fil-date small { display: block; font-family: var(--iozy-font-body); font-weight: 400; font-size: 13px; letter-spacing: 0; color: var(--iozy-text-muted); }
+  .fil-noeud { position: relative; z-index: 1; justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: var(--iozy-text); box-shadow: 0 0 0 6px var(--iozy-bg); }
+  .fil-rang--futur .fil-noeud { background: var(--iozy-bg); border: 2px solid var(--iozy-text-muted); }
+  .fil-rang--sorti .fil-noeud { width: 20px; height: 20px; background: var(--iozy-bg); border: 2px dashed var(--teinte-vive); }
+  .fil-corps { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .fil-jaquettes { position: relative; flex: none; display: flex; }
+  .fil-jaquettes img { height: 94px; width: auto; max-width: none; }
+  .fil-jaquettes img + img { margin-left: -44px; box-shadow: -3px 0 0 var(--iozy-bg); }
+  .fil-rang--futur .fil-jaquettes img { filter: grayscale(1) brightness(0.62); }
+  .fil-rang--sorti .fil-jaquettes::after { content: ''; position: absolute; inset: 5px; border: 2px dashed #fff; pointer-events: none; }
+  .fil-titre { display: block; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+  .fil-mot { display: block; margin-top: 3px; font-size: 14px; color: var(--iozy-text-dim); }
+  .fil-rang--futur .fil-titre { color: var(--iozy-text-dim); }
+  .fil-rang--sorti .fil-mot { color: var(--teinte-vive); font-weight: 600; }
+  .fil-somme { padding-left: 24px; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fil-rang--futur .fil-somme { color: var(--iozy-text-muted); }
+  .fil-rang--sorti .fil-somme { color: var(--teinte-vive); }
+  .fil-rang[aria-pressed='true'] { background: color-mix(in srgb, var(--teinte-vive) 12%, transparent); }
+  /* The far future and the older past are folded: one line each, on the axis. */
+  .fil-rang--loin, .fil-rang--mois { min-height: 52px; }
+  .fil-rang--loin .fil-noeud { display: grid; place-items: center; width: 28px; height: 28px; background: var(--iozy-bg); color: var(--iozy-text-dim); box-shadow: none; }
+  .fil-rang--loin .fil-corps { font-size: 14px; font-weight: 600; color: var(--iozy-text-dim); }
+  .fil-rang--mois .fil-noeud { width: 10px; height: 10px; border-radius: 0; background: var(--iozy-text-muted); }
+  .fil-rang--mois .fil-date { font-family: var(--iozy-font-body); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--iozy-text-muted); }
+  .fil-rang--mois .fil-corps { font-size: 14px; color: var(--iozy-text-dim); }
+  .fil-rang--mois .fil-somme { color: var(--iozy-text-dim); }
+  /* Today: the flat block lies across the axis, on the same columns as the events. */
+  .fil-jour { display: grid; grid-template-columns: 136px 64px auto minmax(0, 1fr) auto; align-items: center; margin: 10px 0; padding: 26px 30px 28px 0; }
+  .fil-jour__date { text-align: right; }
+  .fil-jour__date b { display: block; margin-top: 6px; font-family: var(--iozy-font-display); font-size: 1.25rem; line-height: 1.2; }
+  .fil-jour__date small { display: block; font-size: 13px; }
+  .fil-jour .m-aplat__chiffre { margin: 0 26px 0 -6px; }
+  .fil-jour__enveloppe { width: 232px; padding-left: 28px; border-left: 1px solid color-mix(in srgb, var(--teinte-encre) 30%, transparent); }
+  .fil-jour__enveloppe b { display: block; font-family: var(--iozy-font-display); font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .fil-jour__enveloppe small { display: block; margin: 4px 0 12px; font-size: 14px; line-height: 1.35; }
+  /* Behind the thread: the collection, small and dimmed, one click away. */
+  .fil-derriere { position: sticky; top: 108px; display: grid; gap: 18px; }
+  .fil-derriere__tete { display: grid; gap: 6px; text-decoration: none; }
+  .fil-mosaique { mask-image: linear-gradient(180deg, #000 55%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  .fil-mosaique .m-tuile img { filter: brightness(0.72) saturate(0.85); }
+  .fil-derriere .iozy-btn { justify-self: start; margin-top: -64px; position: relative; }
+  @media (max-width: 1023px) {
+    .fil { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .fil-tete { margin-left: 0; }
+    .fil-rang { grid-template-columns: 62px 34px minmax(0, 1fr); }
+    .fil-rang::before { left: 78px; }
+    .fil-date { font-size: 1rem; }
+    .fil-somme { grid-column: 3; padding: 4px 0 0; font-size: 1rem; }
+    .fil-jaquettes img { height: 72px; }
+    .fil-jour { grid-template-columns: auto minmax(0, 1fr); padding: 20px; gap: 6px 16px; }
+    .fil-jour__date { grid-column: 1 / -1; text-align: left; }
+    .fil-jour > i { display: none; }
+    .fil-jour__enveloppe { grid-column: 1 / -1; width: auto; padding: 14px 0 0; border-left: 0; }
+    .fil-derriere { position: static; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, url } = Iozy
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+const jour = (iso) => JOURS[new Date(iso + 'T12:00:00').getDay()]
+const sortie = (id, n) => D.releases.find((r) => r.work === id && r.volume === n)
+
+// One event on the axis. `genre`: futur (announced), sorti (out, not at home), arrive (at home).
+function rang(genre, date, id, tomes, titre, mot, somme) {
+  const w = work(id)
+  const jaquettes = (tomes.length ? tomes : [0]).map((n) => (n ? imgTome(w, n, '') : img(w, ''))).join('')
+  return `<button class="fil-rang fil-rang--${genre}" data-id="${id}">
+    <span class="fil-date">${fmt.date(date)}<small>${jour(date)}</small></span><i class="fil-noeud"></i>
+    <span class="fil-corps"><span class="fil-jaquettes">${jaquettes}</span><span><span class="fil-titre">${titre}</span><span class="fil-mot">${mot}</span></span></span>
+    <span class="fil-somme">${somme}</span></button>`
+}
+const moins = (n) => '− ' + fmt.eur(n)
+
+function fil() {
+  const [csm, ddd17, frieren, ddd16, gta, bp, spy] = [sortie('chainsaw-man', 20), sortie('dandadan', 17), sortie('frieren', 14), sortie('dandadan', 16), sortie('grand-theft-auto-vi', null), sortie('blue-period', 15), sortie('spy-x-family', 17)]
+  const attendent = [frieren, spy]
+  const reste = D.budget.envelope - D.budget.spent
+  return `<div class="fil-tete"><div class="m-segment iozy-verre" role="group" aria-label="Ce que montre le fil">
+        <button class="m-segment__choix" aria-pressed="true">Tout</button><button class="m-segment__choix" aria-pressed="false">Sorties</button><button class="m-segment__choix" aria-pressed="false">Achats</button></div>
+      <span class="t-secondaire t-dim">Le temps monte : ce qui vient est au-dessus d’aujourd’hui.</span></div>
+    <div class="fil-axe">
+      <button class="fil-rang fil-rang--loin"><span></span><i class="fil-noeud">${icon('arrow-up', 16)}</i><span class="fil-corps">Plus loin : 5 sorties annoncées, jusqu’en mars 2027</span><span></span></button>
+      ${rang('futur', csm.date, 'chainsaw-man', [1], 'Chainsaw Man, tome 20', `sort ${fmt.dans(csm.date)}`, fmt.eur(csm.price))}
+      ${rang('futur', ddd17.date, 'dandadan', [2], 'Dandadan, tome 17', `sort ${fmt.dans(ddd17.date)}`, fmt.eur(ddd17.price))}
+      <div class="m-aplat fil-jour">
+        <span class="fil-jour__date"><span class="t-sur">Aujourd’hui</span><b>${fmt.date(D.today)}</b><small>${jour(D.today)}</small></span><i></i>
+        <span class="m-aplat__chiffre">${attendent.length}</span>
+        <div><p class="m-aplat__phrase">sorties t’attendent en boutique.</p><p class="m-aplat__detail">Frieren 14 et Spy × Family 17 : ${fmt.eur(frieren.price + spy.price)} à eux deux.</p></div>
+        <div class="fil-jour__enveloppe"><b>${fmt.eur(reste)}</b><small>restent sur ton enveloppe de ${D.budget.month}</small><div class="m-jauge"><i style="width:${Math.round((D.budget.spent / D.budget.envelope) * 100)}%"></i></div></div>
+      </div>
+      ${rang('arrive', '2026-12-01', 'spy-x-family', [8, 8], 'Spy × Family, tomes 15 et 16', 'achetés en boutique, rangés chez toi', moins(D.budget.spent))}
+      <div class="fil-rang fil-rang--mois"><span class="fil-date">Novembre</span><i class="fil-noeud"></i><span class="fil-corps">3 arrivées, 2 sorties encore en boutique · 34,89 € au-dessus de ton enveloppe</span><span class="fil-somme">${moins(bp.price + gta.price + ddd16.price)}</span></div>
+      ${rang('sorti', frieren.date, 'frieren', [0], 'Frieren, tome 14', 'sorti, pas encore chez toi', fmt.eur(frieren.price))}
+      ${rang('arrive', ddd16.date, 'dandadan', [6], 'Dandadan, tome 16', 'sorti le matin, chez toi le soir', moins(ddd16.price))}
+      ${rang('arrive', gta.date, 'grand-theft-auto-vi', [], 'Grand Theft Auto VI', 'arrivé chez toi, précommandé en octobre', moins(gta.price))}
+      ${rang('arrive', bp.date, 'blue-period', [3], 'Blue Period, tome 15', 'arrivé chez toi', moins(bp.price))}
+      ${rang('sorti', spy.date, 'spy-x-family', [0], 'Spy × Family, tome 17', 'sorti, pas encore chez toi', fmt.eur(spy.price))}
+      <button class="fil-rang fil-rang--loin" style="--x:0"><span></span><i class="fil-noeud">${icon('arrow-down', 16)}</i><span class="fil-corps">Plus tôt : octobre, 4 arrivées</span><span></span></button>
+    </div>`
+}
+
+function derriere() {
+  const tomes = D.works.reduce((n, w) => n + (w.series ? w.series.owned.length : 0), 0)
+  const objets = tomes + D.works.filter((w) => !w.series && w.owned).length
+  const chez = Iozy.melange(D.works.filter(Iozy.chezMoi)).slice(0, 20)
+  return `<aside class="fil-derriere">
+    <a class="fil-derriere__tete" href="${url('collection.html')}"><span class="t-sur t-dim">Derrière le fil</span><span class="t-bloc">Ta collection</span>
+      <span class="t-secondaire t-dim">${objets} objets chez toi, ${D.works.filter(Iozy.chezMoi).length} titres. Elle ne s’ouvre plus d’elle-même : il faut y aller.</span></a>
+    <div class="m-mur fil-mosaique" style="--cols:4">${chez.map((w) => `<button class="m-tuile" data-id="${w.id}">${img(w, '')}</button>`).join('')}</div>
+    <a class="iozy-btn m-btn--verre" href="${url('collection.html')}">Ouvrir la collection${icon('arrow-right', 16)}</a>
+  </aside>`
+}
+
+Iozy.page({
+  titre: 'Accueil, le fil',
+  courant: 'accueil',
+  etats: [['normal', 'Proposition non retenue (concept C) : un seul axe du temps']],
+  teinte: null,
+  rendre: () => `<div class="fil"><div>${fil()}</div>${derriere()}</div>`,
+  apres(etat, ecran) {
+    // Choose, then act: an event or a cover opens the panel; nothing is written by the click.
+    ecran.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-id]')
+      if (!el) return
+      Iozy.volet.ouvrir(Iozy.voletOeuvre(work(el.dataset.id)))
+      ecran.querySelectorAll('.fil-rang[aria-pressed]').forEach((r) => r.removeAttribute('aria-pressed'))
+      if (el.classList.contains('fil-rang')) el.setAttribute('aria-pressed', 'true')
+    })
+    document.addEventListener('iozy:volet-ferme', () => ecran.querySelectorAll('.fil-rang[aria-pressed]').forEach((r) => r.removeAttribute('aria-pressed')))
+  },
+})
+</script>
+</body>
+</html>

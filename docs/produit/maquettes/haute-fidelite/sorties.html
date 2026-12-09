@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorties · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The frise: a plank that is the axis of time. Covers stand on it at their date.
+     Out, not at home: full size, with the dashed outline of what is missing.
+     Arrived: natural and smaller, it is behind you. Coming: grey.
+     Date not fixed yet: grey, smaller and set back. */
+  .frise-cadre { margin-bottom: 40px; }
+  .frise__tete { margin-bottom: 18px; align-items: center; }
+  .frise__fleches { display: flex; gap: 8px; }
+  .frise__fleches button:disabled { opacity: 0.35; cursor: default; }
+  .frise__fleches[hidden] { display: none; }
+  .frise { --g: 0px; --d: 48px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--g), #000 calc(100% - var(--d)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--g), #000 calc(100% - var(--d)), transparent); }
+  .frise[data-avant] { --g: 48px; }
+  .frise[data-fin] { --d: 0px; }
+  .frise::-webkit-scrollbar { display: none; }
+  .frise__piste { position: relative; min-width: 100%; }
+  .frise__planche { position: absolute; left: 0; right: 0; bottom: 62px; height: 10px; border-radius: 2px;
+    background: color-mix(in srgb, var(--teinte-vive) 22%, var(--iozy-surface2)); border-top: 1px solid color-mix(in srgb, var(--teinte-vive) 40%, var(--iozy-line-strong));
+    box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.55); transition: background-color 0.7s ease, border-color 0.7s ease; }
+  .frise__mois { position: absolute; top: 0; bottom: 72px; padding: 1px 0 0 10px; border-left: 1px solid var(--iozy-line); color: var(--iozy-text-muted); white-space: nowrap; }
+  .frise__mois--debut { border-left: 0; padding-left: 0; }
+  .frise__objet { position: absolute; bottom: 72px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 220ms var(--sortie), opacity 220ms ease; }
+  .frise__objet img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px 4px 1px 1px; box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--teinte-vive) 55%, transparent); transition: filter 280ms ease; }
+  .frise__objet--out::after { content: ''; position: absolute; inset: 6px; border: 2px dashed #fff; pointer-events: none; }
+  .frise__objet--coming img { filter: grayscale(1) brightness(0.62); box-shadow: none; }
+  .frise__objet--flou { opacity: 0.6; }
+  /* Set aside or pre-ordered: the full outline of the tone, as on a shelf. */
+  .frise__objet--reserve::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--teinte-vive); pointer-events: none; }
+  .frise__objet[aria-pressed='true'] { transform: translateY(-10px); opacity: 1; z-index: 1; }
+  .frise__objet[aria-pressed='true'] img { filter: none; outline: 3px solid var(--teinte-vive); }
+  .frise[data-choix] .frise__objet:not([aria-pressed='true']) { opacity: 0.45; }
+  .frise__date { position: absolute; left: 0; top: calc(100% + 22px); text-align: left; white-space: nowrap; font-size: 12px; line-height: 1.35; color: var(--iozy-text-dim); }
+  .frise__date b { display: block; font-size: 14px; font-weight: 600; color: var(--iozy-text); font-variant-numeric: tabular-nums; }
+  .frise__objet[aria-pressed='true'] .frise__date { transform: translateY(10px); }
+  .frise__auj { position: absolute; top: 26px; bottom: 62px; width: 2px; margin-left: -1px; background: var(--teinte-vive); transition: background-color 0.7s ease; }
+  .frise__auj span { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-size: 12px; line-height: 1.35; color: var(--iozy-text-dim); }
+  .frise__auj b { display: block; margin-bottom: 2px; color: var(--teinte-vive); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+  .frise__vide { position: absolute; bottom: 72px; display: grid; align-content: end; padding: 16px; border: 1.5px dashed var(--iozy-line-strong); }
+
+  /* The same releases as a list by month: precise, and readable without the picture. */
+  .calendrier { columns: 2; column-gap: 56px; }
+  .calendrier .m-bloc { break-inside: avoid; margin-bottom: 30px; }
+  .calendrier .m-rang { grid-template-columns: 50px auto minmax(0, 1fr) auto; }
+  .calendrier .m-rang > svg { color: var(--iozy-text-muted); }
+  .m-rang__titre, .m-rang__detail { display: block; }
+  .jour { display: block; font-size: 12px; line-height: 1.2; color: var(--iozy-text-dim); }
+  .jour b { display: block; margin-bottom: 2px; font-family: var(--iozy-font-display); font-size: 1.75rem; line-height: 1; letter-spacing: -0.03em; color: var(--iozy-text); font-variant-numeric: tabular-nums; }
+  .arrives { margin-top: 4px; }
+  .calendrier.idees .m-rang { grid-template-columns: auto minmax(0, 1fr) auto; break-inside: avoid; }
+  .suivre { display: grid; justify-items: start; gap: 12px; }
+
+  /* Under 1024 px the frise stands up: the axis runs down the screen, today cuts across it. */
+  .fil { position: relative; display: grid; }
+  .fil::before { content: ''; position: absolute; left: 45px; top: 6px; bottom: 6px; width: 2px; background: var(--iozy-line-strong); }
+  .fil__mois { padding: 16px 0 6px 62px; color: var(--iozy-text-muted); }
+  .fil__objet { display: grid; grid-template-columns: 40px 56px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; padding: 7px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+  .fil__objet .jour b { font-size: 1.375rem; }
+  .fil__jaquette { position: relative; display: block; margin-left: 10px; width: 56px; height: 84px; }
+  .fil__jaquette img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px 3px 1px 1px; }
+  .fil__objet--out .fil__jaquette::after { content: ''; position: absolute; inset: 4px; border: 2px dashed #fff; }
+  .fil__objet--coming .fil__jaquette img { filter: grayscale(1) brightness(0.62); }
+  .fil__objet--flou { opacity: 0.6; }
+  .fil__objet--reserve .fil__jaquette::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--teinte-vive); }
+  .fil__texte { min-width: 0; margin-left: 10px; }
+  .fil__texte b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fil__texte span { display: block; font-size: 13px; color: var(--iozy-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fil__prix { font-family: var(--iozy-font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* What is already at home takes one small line. */
+  .fil__objet--arrived { padding: 3px 0; }
+  .fil__objet--arrived .fil__jaquette { width: 28px; height: 42px; margin-left: 24px; }
+  .fil__objet--arrived .jour, .fil__objet--arrived .jour b { display: inline; font-family: var(--iozy-font-body); font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--iozy-text-muted); }
+  .fil__objet--arrived .fil__texte b { font-weight: 500; font-size: 14px; color: var(--iozy-text-dim); }
+  .fil__objet[aria-pressed='true'] { background: color-mix(in srgb, var(--teinte-vive) 14%, transparent); box-shadow: -12px 0 0 color-mix(in srgb, var(--teinte-vive) 14%, transparent), 12px 0 0 color-mix(in srgb, var(--teinte-vive) 14%, transparent); }
+  .fil__auj { position: relative; margin: 8px 0 8px 46px; padding: 7px 0 0 16px; border-top: 2px solid var(--teinte-vive); font-size: 13px; color: var(--iozy-text-dim); }
+  .fil__auj b { color: var(--teinte-vive); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+  .fil__vide { margin: 6px 0 0 62px; padding: 18px; border: 1.5px dashed var(--iozy-line-strong); display: grid; gap: 10px; justify-items: start; }
+  @media (max-width: 1023px) {
+    .sorties-lignes .m-ligne:not(:first-child) { display: none; }
+    .sorties-lignes { border-top: 0; }
+    .sorties-lignes .m-ligne { padding: 4px 0 12px; }
+    .m-bandeau { border-radius: 20px; align-items: flex-start; }
+    .abonner { display: none; }
+    .calendrier { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, work, esc } = Iozy
+
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+const TEINTE = 'dandadan' // the page takes the tone of the next release
+const jour = (iso) => new Date((iso.length === 7 ? iso + '-15' : iso) + 'T12:00:00')
+const AUJ = jour(D.today)
+const cle = (r) => `${r.work}:${r.volume || 0}`
+const flou = (r) => r.precision === 'month' // the publisher only gave the month
+const quoi = (r, w) => (r.volume ? `Tome ${r.volume}` : w.platform || Iozy.TYPES[w.type][0])
+const titre = (r, w) => w.title + (r.volume ? `, tome ${r.volume}` : '')
+const nomMois = (d, annee) => MOIS[d.getMonth()] + (annee && d.getFullYear() !== AUJ.getFullYear() ? ' ' + d.getFullYear() : '')
+const maj = (t) => t[0].toUpperCase() + t.slice(1)
+const min = (t) => t[0].toLowerCase() + t.slice(1)
+// What this visit noted (the mockup keeps it in memory only).
+const precommandes = new Set()
+const suivies = new Set()
+const reserve = (r, w) => r.state === 'coming' && (precommandes.has(cle(r)) || (w.series ? w.series.wished.includes(r.volume) : !!w.wished))
+
+function sorties(etat) {
+  const tout = D.releases.slice().sort((a, b) => jour(a.date) - jour(b.date))
+  return etat === 'vide' ? tout.filter((r) => r.state === 'arrived') : tout
+}
+
+// ---- the column: the countdown, then three figures ----
+function colonne(rs) {
+  const sortis = rs.filter((r) => r.state === 'out')
+  const annoncees = rs.filter((r) => r.state === 'coming' && !r.idea)
+  const prochaine = annoncees.find((r) => !flou(r))
+  const aPreciser = annoncees.filter(flou)
+  if (!prochaine)
+    return `<div class="m-aplat"><span class="t-sur">Sorties</span><span class="m-aplat__mot">À jour.</span>
+        <p class="m-aplat__phrase">Aucune sortie annoncée pour tes séries.</p><p class="m-aplat__detail">Et rien ne te manque : tout ce qui est sorti est chez toi.</p></div>
+      <div class="suivre"><p class="t-secondaire t-dim">L’app relit les dates chaque nuit ; la dernière lecture date de cette nuit. Les sorties de ce que tu possèdes arrivent ici toutes seules. Tu peux aussi suivre une œuvre que tu n’as pas encore.</p>
+        <button class="iozy-btn m-btn--primaire" data-palette>${icon('plus', 18)}Suivre une œuvre</button></div>`
+  const w = work(prochaine.work)
+  const j = fmt.jours(prochaine.date)
+  const d = jour(prochaine.date)
+  const dernier = jour(annoncees[annoncees.length - 1].date)
+  const noms = (liste) => liste.map((r) => `${work(r.work).title} ${r.volume}`).join(', ')
+  return `<a class="m-aplat" href="#" data-choisir="${cle(prochaine)}"><span class="t-sur">Prochaine sortie</span><span class="m-aplat__chiffre">${j}</span>
+      <p class="m-aplat__phrase">${j > 1 ? 'jours' : 'jour'} avant ${esc(w.title)}${prochaine.volume ? ' ' + prochaine.volume : ''}.</p>
+      <p class="m-aplat__detail">${maj(JOURS[d.getDay()])} ${fmt.date(prochaine.date, true)} · ${fmt.eur(prochaine.price)}</p></a>
+    <div class="m-lignes sorties-lignes">
+      ${sortis.length ? `<a class="m-ligne" href="#" data-choisir="${cle(sortis[sortis.length - 1])}"><span class="m-ligne__chiffre">${sortis.length}</span><span class="m-ligne__mot">${sortis.length > 1 ? 'sorties pas encore chez toi' : 'sortie pas encore chez toi'}<small>${noms(sortis)}</small></span>${icon('chevron-right', 18)}</a>` : ''}
+      <div class="m-ligne"><span class="m-ligne__chiffre">${annoncees.length}</span><span class="m-ligne__mot">${annoncees.length > 1 ? 'annoncées' : 'annoncée'}<small>jusqu’en ${nomMois(dernier, true)}</small></span></div>
+      ${aPreciser.length ? `<a class="m-ligne" href="#" data-choisir="${cle(aPreciser[0])}"><span class="m-ligne__chiffre">${aPreciser.length}</span><span class="m-ligne__mot">date à préciser<small>${noms(aPreciser)}, en ${nomMois(jour(aPreciser[0].date), true)}</small></span>${icon('chevron-right', 18)}</a>` : ''}
+    </div>
+    <button class="iozy-btn m-btn--verre abonner" data-abonner style="justify-self:start">${icon('calendar-days', 18)}Suivre ces dates dans mon agenda</button>`
+}
+
+// ---- the frise ----
+function frise(rs) {
+  const H = 184
+  const HAUT = 40
+  const echelle = (r) => (r.state === 'arrived' ? 0.72 : flou(r) ? 0.84 : 1)
+  const ecart = (jours) => Math.max(12, Math.min(64, Math.round(jours * 3)))
+  const auj = AUJ.getTime()
+  const its = rs.map((r) => {
+    const w = work(r.work)
+    const h = Math.round(H * echelle(r))
+    return { r, w, h, l: Math.round(h * w.cover.ratio), t: jour(r.date).getTime() }
+  })
+  // Covers follow each other in the order of their dates; the gap between two grows with the
+  // days between them, within limits, so that a quiet month does not empty the screen.
+  const vides = [] // the empty stretches of the axis: [time, x, time, x]
+  let x = 0
+  let xAuj = null
+  its.forEach((it, i) => {
+    const p = its[i - 1]
+    if (p) {
+      const x0 = x
+      if (p.t <= auj && it.t > auj) {
+        const a = ecart((auj - p.t) / 864e5)
+        const b = ecart((it.t - auj) / 864e5)
+        xAuj = x0 + a + 44
+        x = x0 + a + 96 + b
+        vides.push([p.t, x0, auj, xAuj], [auj, xAuj, it.t, x])
+      } else {
+        x += ecart((it.t - p.t) / 864e5)
+        vides.push([p.t, x0, it.t, x])
+      }
+    }
+    it.x = x
+    x += it.l
+  })
+  let attente = ''
+  if (xAuj === null) {
+    // nothing after today: the plank goes on, with the place of the next one
+    xAuj = x + 62
+    x += 124
+    attente = `<div class="frise__vide" style="left:${x}px;width:260px;height:${H}px"><p class="t-secondaire t-dim">La prochaine sortie de tes séries se posera ici, dès qu’un éditeur donnera une date.</p></div>`
+    x += 260
+  }
+  // month marks: the first day of each month, placed in the empty stretch where it falls
+  const mois = [`<span class="frise__mois frise__mois--debut t-sur" style="left:0">${nomMois(new Date(its[0].t), true)}</span>`]
+  for (const [t0, x0, t1, x1] of vides) {
+    const d = new Date(t0)
+    d.setDate(1)
+    d.setMonth(d.getMonth() + 1)
+    while (d.getTime() <= t1) {
+      if (d.getTime() > t0) mois.push(`<span class="frise__mois t-sur" style="left:${Math.round(x0 + ((x1 - x0) * (d.getTime() - t0)) / (t1 - t0))}px">${nomMois(d, d.getMonth() === 0)}</span>`)
+      d.setMonth(d.getMonth() + 1)
+    }
+  }
+  const objets = its.map(({ r, w, h, l, x: gauche }) => {
+    const date = flou(r) ? fmt.date(r.date) : fmt.date(r.date).replace(/ \d{4}$/, '')
+    const cls = [`frise__objet--${r.state}`, flou(r) ? 'frise__objet--flou' : '', reserve(r, w) ? 'frise__objet--reserve' : ''].join(' ')
+    return `<button class="frise__objet ${cls}" data-cle="${cle(r)}" aria-pressed="false" style="left:${gauche}px;width:${l}px;height:${h}px" title="${esc(titre(r, w))}">${img(w, '')}<span class="frise__date"><b>${date}</b>${quoi(r, w)}</span></button>`
+  }).join('')
+  const dAuj = `${JOURS[AUJ.getDay()].slice(0, 3)}. ${fmt.date(D.today)}`
+  const dernier = its[its.length - 1]
+  const etendue = dernier.t > auj ? `Du ${fmt.date(its[0].r.date, true)} au ${flou(dernier.r) ? 'mois de ' : ''}${fmt.date(dernier.r.date, true)}` : `Depuis le ${fmt.date(its[0].r.date, true)}`
+  return `<div class="frise-cadre">
+    <div class="m-section frise__tete"><h2>${etendue}</h2><span class="frise__fleches">
+      <button class="iozy-btn m-btn--verre m-btn--icone" data-defiler="-1" aria-label="Revenir en arrière" disabled>${icon('chevron-left', 20)}</button>
+      <button class="iozy-btn m-btn--verre m-btn--icone" data-defiler="1" aria-label="Voir la suite">${icon('chevron-right', 20)}</button></span></div>
+    <div class="frise" tabindex="0" aria-label="La frise des sorties"><div class="frise__piste" style="width:${x + 40}px;height:${HAUT + H + 72}px">
+      ${mois.join('')}<div class="frise__auj" style="left:${xAuj}px"><span><b>aujourd’hui</b>${dAuj}</span></div>${objets}${attente}<div class="frise__planche"></div>
+    </div></div>
+  </div>`
+}
+
+// ---- the list by month ----
+function calendrier(rs) {
+  const rang = (r) => {
+    const w = work(r.work)
+    const d = jour(r.date)
+    const num = flou(r) ? '—' : d.getDate() === 1 ? '1er' : d.getDate()
+    const sous = flou(r) ? '' : r.state === 'out' ? fmt.date(r.date).split(' ')[1] : JOURS[d.getDay()].slice(0, 3) + '.'
+    const fait = r.state === 'out' ? `en boutique depuis ${-fmt.jours(r.date)} jours`
+      : flou(r) ? 'l’éditeur n’a donné que le mois'
+      : r.idea ? (suivies.has(w.id) ? 'tu suis cette sortie' : 'une idée : ' + min(w.reason.split(',')[0]))
+      : precommandes.has(cle(r)) ? `${fmt.dans(r.date)} · précommandé`
+      : reserve(r, w) ? `${fmt.dans(r.date)} · mis de côté` : fmt.dans(r.date)
+    return `<button class="m-rang" data-cle="${cle(r)}" aria-pressed="false"><span class="jour"><b>${num}</b>${sous}</span>${img(w, 'm-rang__vignette')}
+      <span><span class="m-rang__titre">${esc(titre(r, w))}</span><span class="m-rang__detail">${fait}</span></span><span class="m-rang__chiffre">${fmt.eur(r.price)}</span></button>`
+  }
+  const blocs = []
+  const sortis = rs.filter((r) => r.state === 'out')
+  if (sortis.length) blocs.push(['Sortis, pas encore chez toi', sortis])
+  const parMois = new Map()
+  for (const r of rs.filter((x) => x.state === 'coming')) {
+    const k = nomMois(jour(r.date), true)
+    if (!parMois.has(k)) parMois.set(k, [])
+    parMois.get(k).push(r)
+  }
+  for (const [k, v] of parMois) blocs.push([maj(k), v])
+  const arrives = rs.filter((r) => r.state === 'arrived')
+  return `<div class="calendrier">${blocs.map(([nom, v]) => `<section class="m-bloc"><div class="m-section"><h2>${nom}</h2></div>${v.map(rang).join('')}</section>`).join('')}</div>
+    ${arrives.length ? `<p class="t-secondaire t-dim arrives">Arrivés chez toi en ${nomMois(jour(arrives[0].date))} : ${arrives.map((r) => `${work(r.work).title}${r.volume ? ' ' + r.volume : ''}`).join(', ')}.</p>` : ''}`
+}
+
+// ---- nothing announced: a few works whose releases could be followed ----
+function aSuivre() {
+  const rang = (w) => `<button class="m-rang" data-idee="${w.id}" aria-pressed="false">${img(w, 'm-rang__vignette')}
+    <span><span class="m-rang__titre">${esc(w.title)}</span><span class="m-rang__detail">${suivies.has(w.id) ? 'Tu suis ses sorties' : esc(w.reason)}</span></span>${icon('chevron-right', 18)}</button>`
+  return `<section><div class="m-section"><h2>À suivre, peut-être</h2><button class="iozy-btn m-btn--petit m-btn--verre" data-palette>${icon('search', 16)}Chercher une autre œuvre</button></div>
+    <div class="calendrier idees">${D.ideas.slice(0, 6).map(rang).join('')}</div></section>`
+}
+
+// ---- under 1024 px: the frise stands up ----
+function fil(rs) {
+  let html = ''
+  let courant = null
+  let pose = false
+  const aujourdhui = () => {
+    pose = true
+    return `<li class="fil__auj"><b>aujourd’hui</b> · ${JOURS[AUJ.getDay()]} ${fmt.date(D.today, true)}</li>`
+  }
+  for (const r of rs) {
+    const w = work(r.work)
+    const d = jour(r.date)
+    if (!pose && d > AUJ) html += aujourdhui()
+    const k = d.getFullYear() * 12 + d.getMonth()
+    if (k !== courant && r.state !== 'arrived') {
+      courant = k
+      html += `<li class="fil__mois t-sur">${nomMois(d, true)}</li>`
+    }
+    const num = flou(r) ? '—' : d.getDate()
+    const sous = flou(r) ? '' : r.state === 'coming' ? JOURS[d.getDay()].slice(0, 3) + '.' : fmt.date(r.date).split(' ')[1]
+    const fait = r.state === 'out' ? `${quoi(r, w)} · en boutique`
+      : flou(r) ? `${quoi(r, w)} · date à préciser`
+      : r.idea ? 'Une idée à suivre'
+      : `${quoi(r, w)} · ${fmt.dans(r.date)}`
+    const cls = [`fil__objet--${r.state}`, flou(r) ? 'fil__objet--flou' : '', reserve(r, w) ? 'fil__objet--reserve' : ''].join(' ')
+    html += r.state === 'arrived'
+      ? `<li><button class="fil__objet ${cls}" data-cle="${cle(r)}" aria-pressed="false"><span class="jour"><b>${num}</b> ${sous}</span><span class="fil__jaquette">${img(w, '')}</span><span class="fil__texte"><b>${esc(w.title)}${r.volume ? ' ' + r.volume : ''}</b></span><span></span></button></li>`
+      : `<li><button class="fil__objet ${cls}" data-cle="${cle(r)}" aria-pressed="false"><span class="jour"><b>${num}</b>${sous}</span><span class="fil__jaquette">${img(w, '')}</span><span class="fil__texte"><b>${esc(w.title)}</b><span>${fait}</span></span><span class="fil__prix">${fmt.eur(r.price)}</span></button></li>`
+  }
+  if (!pose) html += aujourdhui() + `<li class="fil__vide"><p class="t-fort">Rien d’annoncé, rien qui manque.</p><p class="t-secondaire t-dim">La prochaine sortie de tes séries se posera ici, dès qu’un éditeur donnera une date.</p></li>`
+  return `<ol class="fil" aria-label="Les sorties, dans l’ordre">${html}</ol>`
+}
+
+function chargement() {
+  const corps = Iozy.mobile
+    ? `<div class="m-pile" style="--gap:10px">${[92, 44, 44, 92, 92, 92].map((h) => `<div class="m-squelette" style="height:${h}px"></div>`).join('')}</div>`
+    : `<div><div class="frise-cadre"><div class="m-squelette" style="height:28px;width:320px;margin-bottom:26px"></div><div class="frise__piste" style="height:296px" aria-busy="true">
+        ${[[0, 117, 184], [135, 93, 132], [240, 99, 132], [357, 84, 132], [453, 117, 184], [702, 117, 184], [840, 80, 184]].map(([x, l, h], i) => `<div class="m-squelette" style="position:absolute;left:${x}px;bottom:72px;width:${l}px;height:${h}px;animation-delay:${i * 90}ms"></div>`).join('')}
+        <div class="frise__planche"></div></div></div>
+      <div class="calendrier">${[0, 1].map(() => `<div class="m-pile" style="--gap:12px;margin-bottom:30px"><div class="m-squelette" style="height:24px;width:40%"></div>${[0, 1].map(() => '<div class="m-squelette" style="height:66px"></div>').join('')}</div>`).join('')}</div></div>`
+  return `<div class="m-destination"><div class="m-destination__colonne"><div class="m-squelette" style="height:${Iozy.mobile ? 190 : 295}px"></div>
+    <div class="m-pile sorties-lignes" style="--gap:12px">${[0, 1, 2].map(() => '<div class="m-squelette m-ligne" style="height:56px;border:0"></div>').join('')}</div></div>${corps}</div>`
+}
+
+const bandeau = `<div class="m-bandeau iozy-verre">${icon('unplug', 18)}<span><b>Les dates n’ont pas pu être relues depuis lundi.</b> Tu vois celles du 30 novembre ; l’app réessaie chaque nuit.</span><button class="iozy-btn m-btn--petit m-btn--verre" data-relire>Réessayer</button></div>`
+
+// What the panel adds for a release: when it was read, and the gestures that fit its state.
+function optionsVolet(r, w, etat) {
+  const lue = ['Date lue', etat === 'source-en-panne' ? 'lundi 30 novembre' : 'cette nuit']
+  if (r.state === 'arrived') return { faits: [['Arrivé chez toi', 'le ' + fmt.date(r.date, true)]], gestes: '' }
+  if (r.state === 'out') return { faits: [['En boutique depuis', `${-fmt.jours(r.date)} jours`], lue] }
+  const agenda = flou(r) ? '' : `<button class="iozy-btn m-btn--verre" data-agenda="${cle(r)}">${icon('calendar-days', 18)}Ajouter à mon agenda</button>`
+  const faits = flou(r) ? [['Date', 'l’éditeur n’a donné que le mois'], lue] : [lue]
+  if (!w.series) faits.unshift(['Sortie', `le ${fmt.date(r.date, true)}, ${fmt.dans(r.date)}`])
+  if (r.idea) {
+    const suivie = suivies.has(w.id)
+    return { faits, gestes: `<button class="iozy-btn iozy-btn--lg m-btn--primaire" data-suivre="${w.id}">${icon(suivie ? 'check' : 'bell', 18)}${suivie ? 'Tu suis cette sortie' : 'Suivre cette sortie'}</button>${agenda}` }
+  }
+  const pre = precommandes.has(cle(r))
+  const gestes = `<button class="iozy-btn iozy-btn--lg m-btn--primaire" data-pre="${cle(r)}">${icon('package-check', 18)}${pre ? 'Précommande notée' : 'Je l’ai précommandé'}</button>
+    ${reserve(r, w) ? '' : `<button class="iozy-btn m-btn--verre" data-geste="envie" data-oeuvre="${w.id}" ${r.volume ? `data-tome="${r.volume}"` : ''}>${icon('bookmark', 18)}Le mettre de côté</button>`}${agenda}`
+  return { faits, gestes }
+}
+
+let premier = true // a state that shows a choice makes it once, at the first drawing
+
+Iozy.page({
+  titre: 'Sorties',
+  courant: 'sorties',
+  etats: [
+    ['normal', 'La frise'],
+    ['choix', 'Une sortie à venir choisie'],
+    ['sorti', 'Une sortie pas encore chez toi choisie'],
+    ['plus-loin', 'La frise, plus loin : une date à préciser'],
+    ['vide', 'Rien d’annoncé, rien qui manque'],
+    ['source-en-panne', 'Une source en panne : les dates de la dernière lecture'],
+    ['chargement', 'Chargement'],
+  ],
+  teinte: (e) => (e === 'vide' ? 'blue-period' : TEINTE),
+  options: (e) => ({ sansCompte: e === 'vide' || e === 'chargement' }),
+  rendre(etat) {
+    if (etat === 'chargement') return chargement()
+    const rs = sorties(etat)
+    const tete = etat === 'source-en-panne' ? bandeau : ''
+    const corps = Iozy.mobile ? `<div>${fil(rs)}${etat === 'vide' ? `<div style="margin-top:32px">${aSuivre()}</div>` : ''}</div>` : `<div>${frise(rs)}${etat === 'vide' ? aSuivre() : calendrier(rs)}</div>`
+    return `${tete}<div class="m-destination"><div class="m-destination__colonne">${colonne(rs)}</div>${corps}</div>`
+  },
+  apres(etat, ecran) {
+    if (etat === 'chargement') return
+    const marquer = (k) => ecran.querySelectorAll('[data-cle], [data-idee]').forEach((e) => e.setAttribute('aria-pressed', (e.dataset.cle || e.dataset.idee) === k))
+    const f = ecran.querySelector('.frise')
+    // Choose, then act: a click chooses a release and opens the panel; nothing is written yet.
+    const choisir = (k) => {
+      const r = sorties(etat).find((x) => cle(x) === k)
+      if (!r) return
+      const w = work(r.work)
+      Iozy.volet.ouvrir(Iozy.voletOeuvre(w, optionsVolet(r, w, etat))) // opening first: closing the previous panel clears the choice
+      marquer(k)
+      const hote = f || ecran.querySelector('.fil')
+      if (hote) hote.dataset.choix = k
+      const o = ecran.querySelector(`.frise__objet[data-cle="${k}"]`)
+      if (o) o.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      Iozy.teinte(w)
+    }
+    const choisirIdee = (id) => {
+      const w = work(id)
+      const suivie = suivies.has(id)
+      Iozy.volet.ouvrir(Iozy.voletOeuvre(w, { gestes: `<button class="iozy-btn iozy-btn--lg m-btn--primaire" data-suivre="${id}">${icon(suivie ? 'check' : 'bell', 18)}${suivie ? 'Tu suis ses sorties' : 'Suivre ses sorties'}</button>` }))
+      marquer(id)
+      Iozy.teinte(w)
+    }
+    const bords = () => {
+      if (!f) return
+      const fin = f.scrollLeft + f.clientWidth >= f.scrollWidth - 4
+      f.toggleAttribute('data-fin', fin)
+      f.toggleAttribute('data-avant', f.scrollLeft > 8)
+      ecran.querySelector('[data-defiler="-1"]').disabled = f.scrollLeft <= 8
+      ecran.querySelector('[data-defiler="1"]').disabled = fin
+      ecran.querySelector('.frise__fleches').hidden = f.scrollWidth <= f.clientWidth + 4 // everything fits: no arrows
+    }
+    if (f) {
+      f.addEventListener('scroll', bords)
+      if (premier && etat === 'plus-loin') f.scrollLeft = f.scrollWidth
+      bords()
+    }
+    ecran.onclick = (e) => {
+      const c = e.target.closest('[data-cle], [data-choisir]')
+      if (c) { e.preventDefault(); return choisir(c.dataset.cle || c.dataset.choisir) }
+      const i = e.target.closest('[data-idee]')
+      if (i) return choisirIdee(i.dataset.idee)
+      const d = e.target.closest('[data-defiler]')
+      if (d && f) f.scrollBy({ left: +d.dataset.defiler * 440, behavior: 'smooth' })
+      if (e.target.closest('[data-abonner]')) Iozy.toast('Lien d’abonnement copié : colle-le dans ton agenda', false)
+      if (e.target.closest('[data-relire]')) Iozy.toast('Nouvelle lecture demandée : les dates se mettront à jour ici', false)
+    }
+    if (premier && etat === 'choix') choisir('dandadan:17')
+    if (premier && etat === 'sorti') choisir('frieren:14')
+    premier = false
+  },
+})
+
+// Gestures of the panel that the kit does not know: a pre-order, a release to follow, a date
+// sent to the calendar. Each one says what it did and can be undone.
+const basculer = (ensemble, k, oui, non) => {
+  const deja = ensemble.has(k)
+  deja ? ensemble.delete(k) : ensemble.add(k)
+  Iozy.volet.fermer()
+  Iozy.redessiner()
+  Iozy.toast(deja ? non : oui, () => { deja ? ensemble.add(k) : ensemble.delete(k); Iozy.redessiner() })
+}
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-pre]')
+  if (p) {
+    const [id, n] = p.dataset.pre.split(':')
+    const nom = `${work(id).title}${+n ? ', tome ' + n : ''}`
+    basculer(precommandes, p.dataset.pre, `${nom} : précommande notée`, `${nom} : précommande retirée`)
+  }
+  const s = e.target.closest('[data-suivre]')
+  if (s) basculer(suivies, s.dataset.suivre, `${work(s.dataset.suivre).title} : tu suis ses sorties`, `${work(s.dataset.suivre).title} : tu ne suis plus ses sorties`)
+  const a = e.target.closest('[data-agenda]')
+  if (a) {
+    const [id, n] = a.dataset.agenda.split(':')
+    Iozy.toast(`${work(id).title}${+n ? ' ' + n : ''} : date envoyée à ton agenda`, false)
+  }
+})
+document.addEventListener('iozy:volet-ferme', () => {
+  document.querySelectorAll('#ecran [aria-pressed="true"]').forEach((e) => e.setAttribute('aria-pressed', 'false'))
+  const f = document.querySelector('#ecran [data-choix]')
+  if (f) delete f.dataset.choix
+  const t = new URLSearchParams(location.search).get('etat') === 'vide' ? 'blue-period' : TEINTE
+  Iozy.teinte(work(t))
+})
+</script>
+</body>
+</html>

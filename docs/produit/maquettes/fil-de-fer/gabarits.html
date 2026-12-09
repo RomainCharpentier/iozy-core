@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les formes communes · fil de fer IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/fil.css">
+<style>#ecran { width: 100%; margin: 0; padding: 0; }</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script src="fil.js"></script>
+<script>
+const { mur, aplat, lignes, etageres, rangs, volet, palette, btn, etapes, carte, z, rep, pile, feuille, plein, centre, fiche } = Fil
+const court = '<div class="f-aplat" style="aspect-ratio:5 / 2"></div>'
+
+const FORMES = {
+  destination: {
+    titre: 'La destination',
+    but: 'Cinq écrans ont la même forme : une colonne qui porte le chiffre de l’écran, et les objets à côté. La forme s’apprend une fois.',
+    bureau: `<div class="f-col">${z(2, aplat())}${z(3, lignes(3))}</div>${z(4, mur(7, 28, [0, 5]))}${rep(1, 'left:1.5%;top:0.6%')}`,
+    mobile: `${z(2, court)}${z(4, mur(3, 12, [0]))}${centre()}${rep(1, 'left:auto;right:5%;top:auto;bottom:7.5%')}`,
+    zones: [
+      ['La barre.', 'Cinq destinations, le champ de la palette, puis ce que l’app a déjà : le thème, l’administration (pour qui administre), la sortie, l’avatar.'],
+      ['L’aplat.', 'Un seul chiffre, qui se traite maintenant. C’est la seule couleur pleine de l’écran.'],
+      ['Les lignes.', 'Trois faits au plus, chacun avec son chiffre. Une ligne se choisit : elle filtre les objets.'],
+      ['Les objets.', 'Des jaquettes et des dos, jamais des cartes. L’état se lit sur l’objet : plein, contour, filet, gris.'],
+    ],
+    regles: [
+      'La colonne reste en place quand les objets défilent.',
+      'Sur téléphone, la colonne devient un bandeau court en haut ; les objets suivent.',
+      'Au-delà de 1 600 px la page ne s’élargit plus : le mur gagne des colonnes.',
+    ],
+  },
+  volet: {
+    titre: 'Le volet',
+    but: 'Ce qu’on choisit s’ouvre toujours au même endroit, sans changer d’écran et sans rien recouvrir.',
+    bureau: `${z(2, `<div class="f-volet"><i class="jaq"></i><i></i><i style="width:60%"></i><i class="btn"></i><i class="btn2"></i><i class="btn2"></i></div>`)}${z(1, mur(7, 28, [0, 5], 10))}${rep(3, 'left:6%;top:47%')}${rep(4, 'left:6%;top:60%')}`,
+    mobile: `${court}${mur(3, 12, [0], 4)}${feuille()}${rep(5, 'left:auto;right:6%;top:42%')}`,
+    zones: [
+      ['L’objet choisi.', 'Il reste visible et cerné ; les autres s’estompent.'],
+      ['Le volet.', 'Il prend la place de la colonne : la jaquette, une phrase, puis les gestes.'],
+      ['Le geste principal.', 'Un seul bouton plein : celui qui fait avancer (« J’ai le tome 14 »).'],
+      ['Les autres gestes.', 'En contour : mettre de côté, ouvrir la fiche.'],
+      ['Sur téléphone.', 'Une feuille qui monte du bas ; un glissement la referme.'],
+    ],
+    regles: [
+      'Un appui choisit, un deuxième geste écrit.',
+      'Échap, la croix ou un appui ailleurs referment ; la colonne revient.',
+      'Essayé puis écarté : posé par-dessus à droite, le volet cachait l’objet qu’on venait de choisir.',
+    ],
+  },
+  selection: {
+    titre: 'La barre d’actions',
+    but: 'Dès qu’on choisit plusieurs choses, une barre apparaît en bas. Elle dit combien, combien ça coûte, et ce qu’on peut en faire.',
+    bureau: `<div class="f-col">${aplat()}${lignes(3)}</div>${z(1, etageres(3, 4))}<div class="f-actions"></div>${rep(2, 'left:28.5%;top:auto;bottom:10%')}${rep(3, 'left:auto;right:28.5%;top:auto;bottom:10%')}`,
+    mobile: `${court}${z(1, rangs(5, 3))}<div class="f-actions" style="left:7%;right:7%;bottom:12%;height:6%"></div>${rep(2, 'left:3%;top:auto;bottom:15%')}`,
+    zones: [
+      ['Une plage.', 'Un appui sur un dos, Maj + appui sur un autre : tout ce qui est entre les deux est choisi. Sur téléphone, un appui long puis on glisse.'],
+      ['La barre.', 'Le compte, le total, puis les gestes : « Je les ai », « Mettre de côté », « Chercher d’occasion ».'],
+      ['La sortie.', 'La croix ou Échap rendent la sélection.'],
+    ],
+    regles: [
+      'La barre est au même endroit sur tous les écrans.',
+      'Aucun geste n’apparaît au survol.',
+      'Sur téléphone elle se pose juste au-dessus des onglets.',
+    ],
+  },
+  palette: {
+    titre: 'La palette',
+    but: 'Un champ, partout : chercher, savoir, ajouter. Elle remplace la page « Catalogue », le deuxième champ de recherche et trois boutons d’import.',
+    bureau: `<div class="f-col">${aplat()}${lignes(3)}</div>${mur(7, 28)}${palette(true)}${rep(1, 'left:20.5%;top:12.5%')}${rep(2, 'left:20.5%;top:30%')}${rep(3, 'left:auto;right:20.5%;top:30%')}`,
+    mobile: `${plein(6)}${rep(4, 'left:3%;top:auto;bottom:8%')}${rep(2, 'left:3%;top:52%')}`,
+    zones: [
+      ['Le champ.', '« frieren 14 », « budget », un code-barres collé. Ctrl K l’ouvre de partout.'],
+      ['Les résultats.', 'Par origine : chez toi, dans le catalogue de l’installation, ailleurs. La première ligne est le geste probable.'],
+      ['L’aperçu.', 'La jaquette et l’état de la ligne choisie, sans ouvrir la fiche.'],
+      ['Sur téléphone.', 'Plein écran, le champ en bas, sous le pouce. Le bouton central l’ouvre.'],
+    ],
+    regles: [
+      'Entrée ouvre, Ctrl + Entrée ajoute.',
+      'Sans rien taper : les gestes (scanner, photo d’étagère, analyser une annonce) et les objets repris récemment.',
+      'Ni personnage ni conversation : des réponses calculées sur la collection.',
+    ],
+  },
+  outil: {
+    titre: 'L’outil',
+    but: 'Une tâche, du haut vers le bas, dans une colonne étroite. Pour ce qui se fait de temps en temps : analyser une annonce, importer, régler son compte.',
+    classeBureau: 'f-cadre--une',
+    bureau: pile(`${z(1, '<div class="f-lignes"><i style="width:22%"></i></div>')}${z(2, '<div class="f-lignes"><i style="height:calc(9 * var(--u));width:58%"></i><i></i></div>')}${z(3, etapes(4, 2))}${z(4, carte(lignes(3) + btn()))}`),
+    mobile: pile(`${z(2, '<div class="f-lignes"><i style="height:calc(9 * var(--u));width:70%"></i><i></i></div>')}${z(3, etapes(4, 2))}${z(4, carte(lignes(3) + btn()))}`),
+    zones: [
+      ['Le retour.', 'D’où l’on vient, en un mot.'],
+      ['Le titre et la consigne.', 'Une phrase dit ce qui va se passer.'],
+      ['Les étapes.', 'Ce qui est fait, ce qui est en cours. On peut quitter : le travail continue et se reprend.'],
+      ['Le résultat.', 'Ce qui a été compris, puis un seul bouton. Rien n’est écrit avant d’avoir confirmé.'],
+    ],
+    regles: [
+      'Pas de colonne. L’aplat n’arrive qu’avec le résultat : le prix d’une annonce, le compte d’une séance.',
+      'Un traitement long ne bloque pas l’app : il se retrouve depuis la palette.',
+    ],
+  },
+  retour: {
+    titre: 'Message, retour, secours',
+    but: 'Chaque écriture se dit en bas, avec « Annuler ». Chaque secours se dit en haut, en une phrase.',
+    bureau: `${z(2, '<div class="f-bandeau"></div>', 'grid-column:1 / -1')}<div class="f-col">${aplat()}${lignes(3)}</div>${mur(7, 21, [0])}<div class="f-toast"></div>${rep(1, 'left:35.5%;top:auto;bottom:9%')}`,
+    mobile: `${z(2, '<div class="f-bandeau"></div>')}${court}${mur(3, 9, [0])}<div class="f-toast" style="left:10%;right:10%;bottom:12%;height:5%"></div>${rep(1, 'left:5%;top:auto;bottom:14%')}${centre()}`,
+    zones: [
+      ['Le message.', '« Tome 14 ajouté. Annuler. » Il reste quelques secondes ; le geste se défait aussi depuis la fiche.'],
+      ['Le bandeau de secours.', '« Hors ligne : tu vois la copie d’hier soir. » Il dit ce qui marche encore, pas ce qui est cassé.'],
+    ],
+    regles: [
+      'Un appui ne détruit jamais : ce qui est retiré se retrouve pendant 30 jours.',
+      'Une erreur dit quoi faire, pas ce qui s’est passé dans la machine.',
+      'Un traitement en cours se dit par ses étapes, jamais par une roue seule.',
+    ],
+  },
+}
+
+Iozy.page({
+  titre: 'Les formes communes',
+  coque: false,
+  etats: [['destination', 'La destination'], ['volet', 'Le volet'], ['selection', 'La barre d’actions'], ['palette', 'La palette'], ['outil', 'L’outil'], ['retour', 'Message, retour, secours']],
+  rendre: (etat) => fiche(FORMES[etat]),
+})
+</script>
+</body>
+</html>

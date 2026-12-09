@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À acheter, la table · proposition non retenue · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* A proposal that was not retained: one dense table that sorts, for those who buy a lot. */
+  .table-aplat .m-aplat__chiffre small { font-size: 0.3em; letter-spacing: -0.03em; margin-left: 4px; }
+  .table-aplat .m-jauge { margin-top: 16px; }
+  .table-outils { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .table-outils .iozy-field { width: 210px; min-height: 44px; font-size: 14px; }
+  .table-clavier { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; color: var(--iozy-text-muted); }
+  .table-clavier span { display: inline-flex; align-items: center; gap: 6px; }
+  /* Dense: one line per object, 42 px high, figures in columns. */
+  .table td { padding: 2px 14px 2px 0; height: 41px; }
+  .table th { padding: 8px 14px 8px 0; }
+  .table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+  .table th[aria-sort] { color: var(--iozy-text); }
+  .table th .m-icone { opacity: 0.55; }
+  .table th[aria-sort] .m-icone { opacity: 1; color: var(--teinte-vive); }
+  .table tbody tr { cursor: pointer; }
+  .table img { width: 22px; height: 33px; }
+  .table td:first-child, .table th:first-child { width: 34px; padding-left: 8px; padding-right: 8px; }
+  .table-case { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--iozy-field-border); border-radius: 5px; color: transparent; }
+  tr[aria-selected='true'] .table-case { background: var(--teinte-vive); border-color: transparent; color: var(--teinte-encre); }
+  .table-titre { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .table-titre b { font-weight: 600; white-space: nowrap; }
+  .table-titre small { display: block; font-size: 12px; line-height: 1.25; color: var(--iozy-text-muted); white-space: nowrap; }
+  .table .sorti { color: var(--teinte-vive); font-weight: 600; }
+  .table .ecart { font-weight: 600; }
+  .table .rien { color: var(--iozy-text-muted); }
+  .table-prio { display: inline-flex; gap: 2px; padding: 6px 0; border: 0; background: none; cursor: pointer; }
+  .table-prio i { width: 7px; height: 14px; background: var(--iozy-line-strong); }
+  .table-prio[data-p='1'] i:nth-child(-n + 1), .table-prio[data-p='2'] i:nth-child(-n + 2), .table-prio[data-p='3'] i { background: var(--iozy-text); }
+  .table tr.pause td { color: var(--iozy-text-muted); }
+  .table tr.pause img { filter: grayscale(1) brightness(0.7); }
+  .table tr.groupe td { height: 34px; padding-top: 12px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--iozy-text-muted); cursor: default; }
+  .table-reste { margin-left: 6px; padding-left: 14px; border-left: 1px solid var(--iozy-glass-line); font-size: 14px; font-weight: 500; color: var(--iozy-text-dim); }
+  @media (max-width: 1023px) {
+    .table-outils { flex-wrap: wrap; }
+    .table-outils .iozy-field { width: 100%; }
+    .table-clavier { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, suite, url } = Iozy
+
+// Second-hand prices seen, and the priority the person gave: invented for the mockup.
+const OCCASION = { 'vinland-saga': 4, 'oshi-no-ko': 4, 'chainsaw-man': 3, 'zelda-tears-of-the-kingdom': 32, monster: 4.5, 'death-note': 9, 'raw-hero': 3.5, 'spirit-island': 48, 'fullmetal-alchemist': 3.5, berserk: 4, 'jujutsu-kaisen': 3 }
+const PRIORITE = { frieren: 3, 'spy-x-family': 3, 'vinland-saga': 2, 'oshi-no-ko': 2, 'chainsaw-man': 2, 'zelda-tears-of-the-kingdom': 2, monster: 1, 'death-note': 1, 'raw-hero': 1, 'spirit-island': 1 }
+const CHOISIES = new Set(['frieren', 'spy-x-family', 'death-note'])
+
+// The next thing to get for each work: the next volume of a series, or a single object set aside.
+function lignes() {
+  const out = []
+  for (const w of D.works) {
+    if (w.series) {
+      const s = suite(w)
+      if (!s.prochain || s.intention === 'asis') continue
+      const sorti = s.nouveau && s.nouveau.volume === s.prochain
+      const voulu = w.series.wished.includes(s.prochain)
+      const reste = s.sortis - s.possedes
+      out.push({ w, n: s.prochain, prix: w.series.price, pause: s.intention === 'paused', sorti,
+        raison: s.intention === 'paused' ? 'en pause' : sorti ? `sorti le ${fmt.date(s.nouveau.date)}` : voulu ? (s.possedes ? 'mis de côté' : 'une envie') : 'la suite',
+        finir: reste === 1 ? 'à jour avec lui' : `${reste} tomes${w.series.done ? '' : ' parus'} · ${fmt.eur(reste * w.series.price)}` })
+    } else if (w.wished) out.push({ w, n: 0, prix: w.price, raison: 'une envie', finir: '' })
+  }
+  for (const l of out) { l.occasion = OCCASION[l.w.id] || 0; l.priorite = PRIORITE[l.w.id] || 0 }
+  // sorted by priority, the paused series last
+  return out.sort((a, b) => (a.pause ? 1 : 0) - (b.pause ? 1 : 0) || b.priorite - a.priorite)
+}
+
+const tri = (nom, cls = '', actif = false) => `<th class="${cls}" ${actif ? 'aria-sort="descending"' : ''}><button>${nom}${icon(actif ? 'arrow-down' : 'chevron-down', 12)}</button></th>`
+
+function table(ls) {
+  const ligne = (l) => {
+    const ecart = l.occasion ? Math.round((1 - l.occasion / l.prix) * 100) : 0
+    return `<tr data-ligne="${l.w.id}" data-prix="${l.prix}" aria-selected="${CHOISIES.has(l.w.id)}" class="${l.pause ? 'pause' : ''}">
+      <td><span class="table-case">${icon('check', 13)}</span></td>
+      <td><span class="table-titre">${l.n ? imgTome(l.w, l.n, '') : img(l.w, '')}<span><b>${l.w.title}${l.n ? `, tome ${l.n}` : ''}</b><small>${l.w.publisher || l.w.platform || (l.w.players ? 'Jeu de société · ' + l.w.players + ' joueurs' : '')}</small></span></span></td>
+      <td class="${l.sorti ? 'sorti' : ''}">${l.raison}</td>
+      <td class="num">${fmt.eur(l.prix)}</td>
+      <td class="num secondaire ${l.occasion ? '' : 'rien'}">${l.occasion ? fmt.eur(l.occasion) : 'trop récent'}</td>
+      <td class="num secondaire ecart">${ecart ? `− ${ecart} %` : ''}</td>
+      <td class="secondaire ${l.finir ? '' : 'rien'}">${l.finir || 'objet unique'}</td>
+      <td class="secondaire">${l.pause ? '' : `<button class="table-prio" data-p="${l.priorite}" aria-label="Priorité ${l.priorite} sur 3"><i></i><i></i><i></i></button>`}</td></tr>`
+  }
+  const actives = ls.filter((l) => !l.pause)
+  const pauses = ls.filter((l) => l.pause)
+  return `<table class="m-table table"><thead><tr><th><span class="table-case"></span></th>${tri('Quoi')}${tri('Raison')}${tri('Neuf', 'num')}${tri('Occasion', 'num secondaire')}${tri('Écart', 'num secondaire')}${tri('Finir la série', 'secondaire')}${tri('Priorité', 'secondaire', true)}</tr></thead>
+    <tbody>${actives.map(ligne).join('')}
+      <tr class="groupe"><td></td><td colspan="7">En pause · ${pauses.length} séries, hors total</td></tr>
+      ${pauses.map(ligne).join('')}</tbody></table>`
+}
+
+function colonne(ls) {
+  const actives = ls.filter((l) => !l.pause)
+  const neuf = actives.reduce((n, l) => n + l.prix, 0)
+  const occ = actives.filter((l) => l.occasion)
+  const reste = D.budget.envelope - D.budget.spent
+  const [euros, cents] = reste.toFixed(2).split('.')
+  return `<div class="m-aplat table-aplat"><span class="t-sur">${D.budget.month}</span><span class="m-aplat__chiffre">${euros}<small>,${cents} €</small></span>
+      <p class="m-aplat__phrase">restent sur ton enveloppe.</p><p class="m-aplat__detail">${fmt.eur(D.budget.spent)} dépensés sur ${D.budget.envelope} €.</p>
+      <div class="m-jauge"><i style="width:${Math.round((D.budget.spent / D.budget.envelope) * 100)}%"></i></div></div>
+    <div class="m-lignes">
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(neuf)}</span><span class="m-ligne__mot">les ${actives.length} lignes, en neuf<small>le prochain de chaque série, et tes envies</small></span></div>
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(occ.reduce((n, l) => n + l.occasion, 0))}</span><span class="m-ligne__mot">${occ.length} d’entre elles, d’occasion<small>au lieu de ${fmt.eur(occ.reduce((n, l) => n + l.prix, 0))} en neuf</small></span></div>
+    </div>
+    <div class="m-ligne-flex"><a class="iozy-btn m-btn--verre" href="${url('analyse.html')}">${icon('clipboard-paste', 18)}Analyser une annonce</a><a class="iozy-btn m-btn--verre" href="${url('boutique.html')}">${icon('scan-barcode', 18)}En boutique</a></div>
+    <p class="table-clavier"><span><kbd class="m-kbd">↑</kbd><kbd class="m-kbd">↓</kbd>parcourir</span><span><kbd class="m-kbd">Espace</kbd>choisir</span><span><kbd class="m-kbd">A</kbd>tout choisir</span><span><kbd class="m-kbd">P</kbd>priorité</span></p>`
+}
+
+Iozy.page({
+  titre: 'À acheter, la table',
+  courant: 'acheter',
+  etats: [['normal', 'Proposition non retenue : une table dense, triable, trois lignes choisies']],
+  teinte: null,
+  rendre() {
+    const ls = lignes()
+    const tout = D.works.reduce((n, w) => n + (w.series && w.series.intent === 'continue' ? w.series.released - w.series.owned.length : !w.series && w.wished ? 1 : 0), 0)
+    return `<div class="m-destination"><div class="m-destination__colonne">${colonne(ls)}</div>
+      <div><div class="table-outils">
+          <div class="m-segment iozy-verre" role="group" aria-label="Ce que montre la table"><button class="m-segment__choix" aria-pressed="true">Les prochains<b>${ls.filter((l) => !l.pause).length}</b></button><button class="m-segment__choix" aria-pressed="false">Tout ce qui manque<b>${tout}</b></button></div>
+          <span class="m-pousse"></span>
+          <input class="iozy-field" type="search" placeholder="Filtrer : un titre, un éditeur" aria-label="Filtrer la table">
+          <button class="iozy-btn m-btn--verre">${icon('sliders-horizontal', 18)}Colonnes</button>
+          <button class="iozy-btn m-btn--discret">${icon('download', 18)}Exporter</button>
+        </div>${table(ls)}</div></div>`
+  },
+  apres(etat, ecran) {
+    // Choose, then act: a click chooses a line; the bar at the bottom says the sum and what can be done.
+    const corps = ecran.querySelector('tbody')
+    const reste = D.budget.envelope - D.budget.spent
+    const dire = () => {
+      const choisies = [...corps.querySelectorAll('tr[aria-selected="true"]')]
+      const somme = choisies.reduce((n, tr) => n + +tr.dataset.prix, 0)
+      Iozy.actions(choisies.length ? `<span class="m-actions__compte"><b>${choisies.length}</b>${choisies.length > 1 ? 'choisis' : 'choisi'} · ${fmt.eur(somme)}<span class="table-reste">${somme > reste ? `${fmt.eur(somme - reste)} au-dessus de ton enveloppe` : `il te resterait ${fmt.eur(reste - somme)}`}</span></span>
+        <button class="iozy-btn m-btn--primaire">${icon('check', 18)}${choisies.length > 1 ? 'Je les ai' : 'Je l’ai'}</button><button class="iozy-btn m-btn--verre">${icon('search', 18)}Chercher d’occasion</button><button class="iozy-btn m-btn--discret">Retirer</button>
+        <button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>` : '')
+    }
+    corps.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-ligne]')
+      if (!tr || e.target.closest('.table-prio')) return
+      tr.setAttribute('aria-selected', tr.getAttribute('aria-selected') !== 'true')
+      dire()
+    })
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-vider]')) return
+      corps.querySelectorAll('tr[aria-selected="true"]').forEach((tr) => tr.setAttribute('aria-selected', 'false'))
+      dire()
+    })
+    // a priority has three steps: a click moves to the next one
+    corps.addEventListener('click', (e) => { const p = e.target.closest('.table-prio'); if (p) p.dataset.p = (+p.dataset.p % 3) + 1 })
+    dire()
+  },
+})
+</script>
+</body>
+</html>

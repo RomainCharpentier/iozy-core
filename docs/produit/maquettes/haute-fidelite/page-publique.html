@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page publique · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* A public page: no app around it, a visitor has no account. The flat block is a band across
+     the top with the owner's name; the favourites stand on its edge. Everything below is read-only. */
+  .m-page { width: 100%; margin: 0; padding-bottom: 64px; }
+  .m-fond { display: none; }
+  .p-cadre { width: min(100% - 64px, 1400px); margin-inline: auto; }
+  .p-bande { background: var(--teinte-vive); color: var(--teinte-encre); transition: background-color 0.7s ease; }
+  .p-bande__dans { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; padding-top: 36px; }
+  .p-nom { display: grid; gap: 14px; padding-bottom: 38px; }
+  .p-nom__mot { font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(5.5rem, 10vw, 10rem); line-height: 0.86; letter-spacing: -0.05em; margin: 4px 0 6px -6px; }
+  .p-nom__mot--phrase { font-size: clamp(4.5rem, 7.4vw, 7.4rem); }
+  .p-nom .iozy-btn { justify-self: start; }
+  .p-encre { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .p-favoris { display: grid; gap: 12px; margin-bottom: -40px; }
+  .p-favoris__rang { display: flex; align-items: flex-end; gap: 10px; }
+  .p-favoris__rang img { height: clamp(112px, 10.4vw, 150px); width: auto; max-width: none; box-shadow: 0 22px 28px -14px rgba(0, 0, 0, 0.7); }
+
+  .p-vues { display: flex; align-items: center; gap: 14px; margin-top: 26px; min-height: 48px; }
+  .p-vues--etroit { max-width: calc(100% - var(--favoris, 0px)); }
+  .p-vues a { text-decoration: none; }
+  .p-cherche { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 380px; height: 48px; padding: 0 18px; border-radius: var(--iozy-radius-pill); color: var(--iozy-text-dim); }
+  .p-cherche input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--iozy-text); font: inherit; }
+  .p-cherche input::placeholder { color: var(--iozy-text-dim); }
+  .p-reponse { margin-top: 22px; }
+
+  /* The bookcase: every series is its cover and its spines; planks are drawn under each row. */
+  .p-nature { margin-top: 44px; }
+  .p-rayon { --h: 150px; --pas: 38px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--pas) 22px; padding-bottom: 10px;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent var(--h), var(--planche) var(--h), var(--planche) calc(var(--h) + 10px), transparent calc(var(--h) + 10px), transparent calc(var(--h) + var(--pas)));
+    --planche: color-mix(in srgb, var(--u) 22%, var(--iozy-surface2)); }
+  .p-rayon .m-etagere { margin: 0; transition: opacity 0.2s ease; }
+  .p-rayon .m-face { margin-right: 3px; }
+  .p-rayon .m-dos--manque, .p-rayon .m-dos--prochain, .p-rayon .m-dos--a-venir { display: none; }
+  .p-rayon[data-cherche] .m-etagere:not([data-trouve]) { opacity: 0.16; }
+
+  /* Wishes: the object, its number in big (a visitor must buy the right volume), one gesture. */
+  .p-envies { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 36px 28px; align-items: start; margin-top: 30px; }
+  /* the three parts of a card (object, words, gesture) line up from one card to the next */
+  .p-envie { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; align-content: start; }
+  .p-envie__texte { display: grid; gap: 6px; align-content: start; }
+  .p-envie__objet { position: relative; justify-self: start; height: 232px; margin-bottom: 8px; }
+  .p-envie__objet img { height: 100%; width: auto; max-width: 100%; object-fit: cover; }
+  /* the number of the volume is cut in the corner of the cover: it is what must not be missed */
+  .p-envie__tome { position: absolute; z-index: 2; left: 0; bottom: 0; display: grid; gap: 2px; padding: 8px 12px 0 0; background: var(--iozy-bg); color: var(--iozy-text);
+    font-family: var(--iozy-font-display); font-weight: 700; font-size: 2.5rem; line-height: 0.8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .p-envie__tome small { font-family: var(--iozy-font-body); font-size: 0.625rem; font-weight: 700; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; color: var(--iozy-text-dim); }
+  .p-envie > .iozy-btn { justify-self: start; align-self: start; margin-top: 6px; }
+  .p-envie form { display: grid; gap: 10px; margin-top: 6px; }
+  /* reserved: the object is wrapped. No label on it, two bands of the tone. */
+  .p-envie--pris .p-envie__objet img { filter: brightness(0.56) saturate(0.55); }
+  .p-envie--pris .p-envie__objet::before, .p-envie--pris .p-envie__objet::after { content: ''; position: absolute; z-index: 1; background: var(--teinte-vive); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+  .p-envie--pris .p-envie__objet::before { top: 0; bottom: 0; left: 62%; width: 14px; }
+  .p-envie--pris .p-envie__objet::after { left: 0; right: 0; top: 30%; height: 14px; }
+
+  .p-rangs { display: grid; gap: 2px; margin-top: 30px; }
+  .p-rangs__ligne { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--iozy-line); }
+  .p-rangs__ligne .m-rang-lettre { width: 48px; height: 48px; font-size: 26px; }
+  .p-rangs__objets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .p-rangs__objets img { height: 104px; width: auto; }
+
+  /* The link was cut: an empty plank, drawn the way the app draws what is missing. */
+  .p-ferme { display: grid; align-content: center; gap: 44px; min-height: calc(100vh - 150px); }
+  .p-ferme__rayon { --h: 168px; display: flex; align-items: flex-end; gap: 3px; height: var(--h); overflow: hidden; border-bottom: 10px solid var(--iozy-surface2); }
+  .p-ferme__rayon i { flex: none; height: 100%; border: 1.5px dashed var(--iozy-text-muted); border-bottom: 0; opacity: 0.55; }
+  .p-ferme h1 { font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(3rem, 6.4vw, 6.4rem); line-height: 0.92; letter-spacing: -0.045em; margin-left: -4px; }
+
+  @media (max-width: 1023px) {
+    .p-cadre { width: calc(100% - 28px); }
+    .p-bande__dans { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 22px; }
+    .p-nom { padding-bottom: 20px; gap: 10px; }
+    .p-nom__mot { font-size: 5rem; margin-left: -4px; }
+    .p-nom__mot--phrase { font-size: 3.6rem; }
+    .p-favoris { margin-bottom: -26px; }
+    .p-favoris__rang { overflow-x: auto; margin-right: -14px; padding: 0 14px 22px 0; scrollbar-width: none; }
+    .p-favoris__rang img { height: 104px; }
+    .p-vues { flex-wrap: wrap; margin-top: 44px; }
+    .p-vues--etroit { max-width: none; }
+    .p-cherche { flex-basis: 100%; max-width: none; }
+    .p-nature { margin-top: 34px; }
+    .p-rayon { --h: 104px; --pas: 32px; --w: 11px; gap: var(--pas) 14px; }
+    .p-rayon .m-dos b { font-size: 10px; bottom: 5px; }
+    .p-envies { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; }
+    .p-envie { grid-row: auto; grid-template-rows: none; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--iozy-line); }
+    .p-envie__objet { grid-row: 1 / span 3; height: auto; width: 104px; margin: 0; }
+    .p-envie__objet img { width: 100%; height: auto; }
+    .p-envie__tome { font-size: 1.75rem; padding: 6px 9px 0 0; }
+    .p-envie > :not(.p-envie__objet) { grid-column: 2; }
+    .p-rangs__ligne { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+    .p-rangs__ligne .m-rang-lettre { width: 40px; height: 40px; font-size: 22px; }
+    .p-rangs__objets img { height: 78px; }
+    .p-ferme { min-height: calc(100vh - 190px); gap: 30px; }
+    .p-ferme__rayon { --h: 112px; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, dos, url } = Iozy
+
+// What the owner chose to show (the preview of the Partager screen passes it in the address).
+const montre = new Set((Iozy.params.get('montre') || 'collection,envies,favoris,cadeaux').split(','))
+if (Iozy.params.get('etat') === 'classements') montre.add('rangs') // the state of the mockup that shows them
+const FAVORIS = (Iozy.params.get('favoris') || 'vinland-saga,monster,berserk,zelda-breath-of-the-wild,hades,terraforming-mars').split(',').map(work).filter(Boolean)
+// The owner looking at their own page (the preview of the Partager screen, or the link opened while
+// signed in): they see it as visitors do, except what was reserved.
+const MOI = Iozy.params.has('moi')
+if (MOI) document.documentElement.style.scrollbarWidth = 'none'
+const ENVIES = D.works.flatMap((w) => (w.series ? w.series.wished.map((n) => ({ w, n })) : w.wished ? [{ w }] : []))
+const PRIS = MOI ? {} : { 'zelda-tears-of-the-kingdom': 'Maël', 'oshi-no-ko': 'Sacha' } // already reserved by other visitors: first names that are not accounts
+const chezElle = D.works.filter(Iozy.chezMoi)
+const tomes = D.works.reduce((s, w) => s + (w.series ? w.series.owned.length : 0), 0)
+const seuls = (t) => chezElle.filter((w) => w.type === t && !w.series).length
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '')
+
+// What the visitor is doing on the wishes view; each state of the mockup starts it somewhere.
+let ouverte = null // the wish whose form is open
+let aMoi = null // the wish this visitor reserved, and the first name given
+let depart = null // the state these two were last set for
+
+// French typography: a line never starts with a colon, a question mark or a closing guillemet
+function typo(el) {
+  const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n; (n = marche.nextNode()); ) n.nodeValue = n.nodeValue.replace(/ ([:;?!»€])/g, ' $1').replace(/« /g, '« ')
+}
+
+function bande(vue) {
+  const libres = ENVIES.filter((e) => !PRIS[e.w.id] && !(aMoi && aMoi.id === e.w.id)).length
+  let nom
+  if (aMoi) {
+    nom = `<p class="t-sur">Pour ${D.me.name}</p><h1 class="p-nom__mot p-nom__mot--phrase">C’est noté.</h1>
+      <p class="m-aplat__phrase">${D.me.name} ne verra ni qui, ni quoi.</p>
+      <p class="t-secondaire" style="max-width:34em">${work(aMoi.id).title} est à ton nom, ${Iozy.esc(aMoi.prenom)}. Les autres visiteurs voient qu’il est pris, et par qui. Changé d’avis ? Tu peux le libérer depuis ce téléphone.</p>
+      <button class="iozy-btn m-btn--petit p-encre" data-liberer>${icon('undo-2', 16)}Le libérer</button>`
+  } else if (vue === 'envies') {
+    nom = `<p class="t-sur">Les envies de</p><h1 class="p-nom__mot">${D.me.name}</h1>
+      <p class="m-aplat__phrase">${fmt.pluriel(ENVIES.length, 'envie')}${montre.has('cadeaux') && !MOI ? `. ${libres} ${libres > 1 ? 'sont encore libres' : 'est encore libre'}.` : '.'}</p>`
+  } else if (vue === 'classements') {
+    nom = `<p class="t-sur">Les classements de</p><h1 class="p-nom__mot">${D.me.name}</h1>
+      <p class="m-aplat__phrase">${chezElle.filter((w) => w.rank).length} œuvres rangées, de S à F.</p>`
+  } else {
+    nom = `<p class="t-sur">La collection de</p><h1 class="p-nom__mot">${D.me.name}</h1>
+      <p class="m-aplat__phrase">${tomes + seuls('game') + seuls('board')} objets : ${tomes} tomes de manga, ${seuls('game')} jeux vidéo, ${seuls('board')} jeux de société.</p>`
+  }
+  const favoris = montre.has('favoris') && FAVORIS.length
+    ? `<div class="p-favoris"><p class="t-sur">Ses incontournables</p><div class="p-favoris__rang">${FAVORIS.map((w) => img(w, '')).join('')}</div></div>` : ''
+  return `<header class="p-bande"><div class="p-cadre p-bande__dans"><div class="p-nom">${nom}</div>${favoris}</div></header>`
+}
+
+function vues(vue, cherche) {
+  const liste = [
+    montre.has('collection') && ['collection', 'Collection', ''],
+    montre.has('envies') && ['envies', 'Envies', ENVIES.length],
+    montre.has('rangs') && ['classements', 'Classements', ''],
+  ].filter(Boolean)
+  const segment = liste.length > 1 ? `<div class="m-segment iozy-verre">${liste.map(([id, nom, n]) => `<a class="m-segment__choix" href="${Iozy.ici({ etat: id })}" ${id === vue ? 'aria-current="true"' : ''}>${nom}${n ? ` <b>${n}</b>` : ''}</a>`).join('')}</div>` : ''
+  const champ = vue === 'collection' ? `<label class="p-cherche iozy-verre">${icon('search', 18)}<input type="text" placeholder="Déjà chez ${D.me.name} ? Tape un titre" value="${cherche || ''}" autocomplete="off" spellcheck="false" aria-label="Chercher dans la collection de ${D.me.name}"></label>` : ''
+  return segment || champ ? `<nav class="p-cadre"><div class="p-vues ${montre.has('favoris') ? 'p-vues--etroit' : ''}">${segment}${champ}</div><p class="p-reponse t-section" hidden></p></nav>` : ''
+}
+
+function collection() {
+  const serie = (w) => `<div class="m-etagere m-etagere--nue" data-titre="${norm(w.title)}" data-id="${w.id}"><span class="m-face">${img(w, '')}</span>${w.series ? dos(w, { chiffres: true }) : ''}</div>`
+  const nature = (type, titre, compte) => {
+    const liste = chezElle.filter((w) => w.type === type)
+    return liste.length ? `<section class="p-cadre p-nature"><div class="m-section"><h2>${titre}</h2><span class="t-secondaire t-dim">${compte(liste)}</span></div>
+      <div class="p-rayon" style="--u:var(--u-${type})">${liste.map(serie).join('')}</div></section>` : ''
+  }
+  return nature('manga', 'Mangas', (l) => `${l.length} séries, ${tomes} tomes`) + nature('game', 'Jeux vidéo', (l) => `${l.length} jeux`) + nature('board', 'Jeux de société', (l) => `${l.length} boîtes`)
+}
+
+function envies() {
+  const cadeaux = montre.has('cadeaux')
+  // what is still free comes first
+  const pris = (e) => (cadeaux && (PRIS[e.w.id] || (aMoi && aMoi.id === e.w.id))) || ''
+  const liste = [...ENVIES].sort((a, b) => !!pris(a) - !!pris(b))
+  const carte = (e) => {
+    const { w, n } = e
+    const qui = cadeaux ? (aMoi && aMoi.id === w.id ? 'toi' : PRIS[w.id]) : null
+    const detail = w.series ? w.publisher : w.platform || `${w.players} joueurs`
+    let geste = ''
+    if (qui) geste = `<p class="t-secondaire t-dim">Réservé par ${qui}</p>`
+    else if (cadeaux && ouverte === w.id) geste = `<form data-reserver="${w.id}"><label class="m-champ">Ton prénom<input class="iozy-field" name="prenom" value="Inès" autocomplete="off"></label>
+        <button class="iozy-btn m-btn--primaire m-btn--large">${icon('gift', 18)}Je le réserve</button>
+        <p class="t-mention t-dim">Pas de compte, pas d’adresse. Les autres visiteurs verront ton prénom ; ${D.me.name} ne verra ni ton prénom, ni ce que tu as pris.</p></form>`
+    else if (cadeaux) geste = `<button class="iozy-btn m-btn--verre" data-ouvrir="${w.id}">${icon('gift', 18)}Réserver</button>`
+    return `<article class="p-envie ${qui ? 'p-envie--pris' : ''}">
+      <div class="p-envie__objet">${n ? imgTome(w, n, 'm-jaquette m-jaquette--nue') : img(w, 'm-jaquette m-jaquette--nue')}${n ? `<span class="p-envie__tome"><small>Tome</small>${n}</span>` : ''}</div>
+      <div class="p-envie__texte"><h3 class="t-section">${w.title}${n ? `, tome ${n}` : ''}</h3>
+        <p class="t-secondaire t-dim">${Iozy.TYPES[w.type][0]} · ${detail}</p></div>
+      ${geste || '<span></span>'}</article>`
+  }
+  const mot = !cadeaux ? '' : MOI
+    ? `<div class="m-avis" style="margin-top:22px">${icon('eye-off', 20)}<div><b>Ce qui est déjà réservé t’est caché.</b>Tes visiteurs, eux, voient ce qui est pris.</div></div>`
+    : `<p class="t-dim" style="max-width:60em;margin-top:26px">Réserve ce que tu comptes offrir : personne d’autre ne le prendra. Ton prénom suffit, sans compte.</p>`
+  return `<section class="p-cadre">${mot}<div class="p-envies">${liste.map(carte).join('')}</div></section>`
+}
+
+function classements() {
+  const lettres = ['S', 'A', 'B', 'C', 'D', 'E', 'F'].filter((r) => chezElle.some((w) => w.rank === r))
+  return `<section class="p-cadre"><div class="p-rangs">${lettres.map((r) => `<div class="p-rangs__ligne"><span class="m-rang-lettre" data-r="${r}">${r}</span>
+    <div class="p-rangs__objets">${chezElle.filter((w) => w.rank === r).map((w) => img(w, 'm-jaquette m-jaquette--nue')).join('')}</div></div>`).join('')}</div></section>`
+}
+
+// The link was cut: nothing of the collection is left on the page, not even a name.
+function ferme() {
+  // an emptied bookcase: the rhythm of covers and spines, with nothing of the owner's in it
+  const rythme = [5, 9, 3, 12, 7, 2, 10, 4, 8, 6, 11, 3]
+  const vide = rythme.map((n) => `<i style="width:calc(var(--h) * 0.66);margin-right:3px"></i>${'<i style="width:15px"></i>'.repeat(n)}<i style="width:0;border:0;margin-right:14px"></i>`).join('')
+  return `<section class="p-cadre p-ferme">
+    <div class="p-ferme__rayon" aria-hidden="true">${vide}</div>
+    <div class="m-pile" style="--gap:20px"><h1>Ce lien n’est plus actif.</h1>
+      <p class="t-dim" style="max-width:34em">La personne qui te l’a envoyé l’a fermé, ou en a changé l’adresse. Pour revoir sa collection, demande-lui le nouveau lien.</p></div>
+  </section>`
+}
+
+const pied = (texte) => `<p class="m-pied p-cadre">${texte}</p>`
+
+Iozy.page({
+  titre: 'Page publique',
+  coque: false, // a visitor has no account: no bar, no tabs
+  etats: [
+    ['collection', 'Sa collection'],
+    ['cherche', 'Un visiteur cherche un titre'],
+    ['envies', 'Ses envies'],
+    ['prenom', 'Réserver : un prénom, pas de compte'],
+    ['reserve', 'C’est noté'],
+    ['classements', 'Ses classements (s’ils sont montrés)'],
+    ['ferme', 'Le lien a été fermé'],
+  ],
+  teinte: (e) => (e === 'ferme' ? null : FAVORIS[0] ? FAVORIS[0].id : 'vinland-saga'),
+  rendre(etat) {
+    if (etat === 'ferme') return ferme() + pied('IozyCore')
+    // each state starts the visitor somewhere; after that the page lives on its own
+    if (depart !== etat) {
+      depart = etat
+      ouverte = etat === 'prenom' ? 'spirit-island' : null
+      aMoi = etat === 'reserve' ? { id: 'spirit-island', prenom: 'Inès' } : null
+    }
+    let vue = etat === 'cherche' ? 'collection' : etat === 'prenom' || etat === 'reserve' ? 'envies' : etat
+    const possibles = [montre.has('collection') && 'collection', montre.has('envies') && 'envies', montre.has('rangs') && 'classements'].filter(Boolean)
+    if (!possibles.includes(vue)) vue = possibles[0]
+    if (!vue) return ferme() + pied('IozyCore')
+    const corps = vue === 'envies' ? envies() : vue === 'classements' ? classements() : collection()
+    return bande(vue) + vues(vue, etat === 'cherche' ? 'vinland' : '') + corps + pied(`Une page IozyCore, en lecture seule : rien ici ne peut modifier la collection de ${D.me.name}.`)
+  },
+  apres(etat, ecran) {
+    // the search and the favourites share the row under the band: the search stops where the covers stand
+    const favoris = ecran.querySelector('.p-favoris')
+    const rangee = ecran.querySelector('.p-vues--etroit')
+    if (favoris && rangee && !Iozy.mobile) rangee.style.setProperty('--favoris', favoris.offsetWidth + 40 + 'px')
+
+    // "Is it already there?": the matching shelves stay lit, a sentence answers
+    const champ = ecran.querySelector('.p-cherche input')
+    const reponse = ecran.querySelector('.p-reponse')
+    const chercher = () => {
+      const q = norm(champ.value.trim())
+      const rayons = [...ecran.querySelectorAll('.p-rayon')]
+      const trouves = []
+      rayons.forEach((r) => {
+        q ? (r.dataset.cherche = '') : delete r.dataset.cherche
+        r.querySelectorAll('.m-etagere').forEach((s) => {
+          const oui = q && s.dataset.titre.includes(q)
+          oui ? (s.dataset.trouve = '') : delete s.dataset.trouve
+          if (oui) trouves.push(work(s.dataset.id))
+        })
+      })
+      reponse.hidden = !q
+      if (!q) return
+      const envie = ENVIES.find((e) => norm(e.w.title).includes(q))
+      if (trouves.length === 1) {
+        const w = trouves[0]
+        const s = w.series && w.series.owned
+        reponse.innerHTML = `${w.title} : ${D.me.name} ${s ? `a les tomes ${s[0]} à ${s[s.length - 1]}` : 'l’a'}.${envie && envie.w === w ? ` <span class="t-vive">Le ${envie.n} est dans ses envies.</span>` : ''}`
+      } else if (trouves.length) reponse.textContent = `${D.me.name} a ${trouves.length} titres qui correspondent : ${trouves.map((w) => w.title).join(', ')}.`
+      else reponse.innerHTML = `« ${Iozy.esc(champ.value.trim())} » : ${D.me.name} ne l’a pas.${envie ? ` <span class="t-vive">C’est dans ses envies.</span>` : ''}`
+      typo(reponse)
+    }
+    if (champ) { champ.oninput = chercher; chercher() }
+
+    // Reserve: choose (the form opens in the card), then act (the first name, one button)
+    ecran.onclick = (e) => {
+      const ouvrir = e.target.closest('[data-ouvrir]')
+      if (ouvrir && MOI) return Iozy.toast('C’est ta page : ce bouton est pour tes visiteurs', false)
+      if (ouvrir) { ouverte = ouvrir.dataset.ouvrir; Iozy.redessiner() }
+      if (e.target.closest('[data-liberer]')) {
+        const w = work(aMoi.id)
+        aMoi = null
+        Iozy.redessiner()
+        Iozy.toast(`${w.title} est de nouveau libre`, false)
+      }
+    }
+    ecran.onsubmit = (e) => {
+      const f = e.target.closest('[data-reserver]')
+      if (!f) return
+      e.preventDefault()
+      aMoi = { id: f.dataset.reserver, prenom: f.prenom.value.trim() || 'toi' }
+      ouverte = null
+      Iozy.redessiner()
+      window.scrollTo({ top: 0 })
+    }
+    typo(ecran)
+  },
+})
+</script>
+</body>
+</html>

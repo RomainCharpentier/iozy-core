@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À acheter · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  [hidden] { display: none !important; }
+
+  /* The flat block carries what is left of the month's envelope. The gauge has two parts:
+     what is spent (solid) and what the current choice would add (hatched). */
+  .enveloppe { position: relative; }
+  .enveloppe--somme .m-aplat__chiffre { margin: 18px 0 16px -4px; font-size: 6.5rem; line-height: 0.9; white-space: nowrap; }
+  .enveloppe--somme .m-aplat__chiffre small { margin-left: 0.14em; font-size: 0.44em; letter-spacing: -0.02em; }
+  .enveloppe__jauge { display: flex; height: 8px; margin: 20px 0 10px; border-radius: 4px; }
+  .enveloppe__jauge i { flex: none; border-radius: 0; }
+  .enveloppe__jauge i + i { background: repeating-linear-gradient(135deg, currentColor 0 3px, transparent 3px 6px); transition: width 260ms var(--sortie); }
+  .enveloppe__regler { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: color-mix(in srgb, var(--teinte-encre) 12%, transparent); color: inherit; cursor: pointer; }
+  /* Setting the envelope, in the flat block itself: the figure becomes a field. */
+  .enveloppe__saisie { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 14px -4px; font-family: var(--iozy-font-display); font-weight: 700; }
+  .enveloppe__saisie input { width: 1.2em; padding: 0 0 4px; border: 0; border-bottom: 4px solid currentColor; border-radius: 0; background: none; color: inherit; outline: none;
+    font: inherit; font-size: 6.5rem; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .enveloppe__saisie input::placeholder { color: color-mix(in srgb, var(--teinte-encre) 35%, transparent); }
+  .enveloppe__saisie span { font-size: 2.75rem; }
+  .enveloppe__pilules { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; }
+  .enveloppe__pilules button { height: 36px; padding: 0 15px; border-radius: 18px; border: 1.5px solid color-mix(in srgb, var(--teinte-encre) 40%, transparent); background: none; color: inherit;
+    font-weight: 600; font-size: 14px; cursor: pointer; }
+  .enveloppe__pilules button[aria-pressed='true'] { background: var(--teinte-encre); border-color: var(--teinte-encre); color: var(--teinte-vive); }
+  .enveloppe__gestes { display: flex; align-items: center; gap: 6px; }
+  .enveloppe .btn-encre { background: var(--teinte-encre); color: var(--teinte-vive); }
+  .enveloppe .m-btn--discret, .enveloppe .m-btn--discret:hover { color: inherit; }
+  .fixer { justify-self: start; margin-top: -12px; }
+
+  .achats-lignes .m-ligne { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: baseline; }
+
+  /* The two tools: glass, because they are controls. */
+  .outils { display: grid; gap: 10px; }
+  .outil { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: 26px; text-decoration: none; }
+  .outil__icone { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-vive) 18%, transparent); color: var(--teinte-vive); }
+  .outil b { display: block; font-weight: 600; }
+  .outil small { display: block; font-size: 13px; line-height: 1.35; color: var(--iozy-text-dim); }
+  .outil > .m-icone:last-child { color: var(--iozy-text-muted); }
+
+  /* The lists: what continues what you have on the left; what you want, what comes and
+     what you set aside on the right. A row is chosen, never bought in one tap. */
+  .achats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; align-items: start; }
+  .achats .m-bloc { margin-bottom: 36px; }
+  .achats .m-section { min-height: 36px; align-items: center; }
+  .achat { grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 14px; color: inherit; }
+  .achat__rond { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--iozy-line-strong); color: transparent; transition: background-color 160ms ease; }
+  .achat[aria-pressed='true'] .achat__rond { background: var(--teinte-vive); box-shadow: none; color: var(--teinte-encre); }
+  .achat--bientot .achat__rond { visibility: hidden; }
+  .achat__vignette { position: relative; display: grid; align-items: center; width: 44px; height: 66px; }
+  .achat__vignette img { height: auto; max-height: 66px; }
+  /* Out, not at home: the dashed outline of what is missing, as on the wall and on the frise. */
+  .achat--sortis .achat__vignette::after { content: ''; position: absolute; inset: 3px; border: 1.5px dashed #fff; }
+  .achat--bientot .achat__vignette img { filter: grayscale(1) brightness(0.62); }
+  .achat--bientot .m-rang__chiffre { color: var(--iozy-text-dim); }
+  .achat__texte { display: grid; gap: 2px; min-width: 0; }
+  .m-rang__titre, .m-rang__detail { display: block; }
+  .achat .m-rang__titre, .achat .m-rang__detail { white-space: normal; }
+  /* Where the series stands, shown by its spines: owned, the next one, the rest. */
+  .achat__dos { height: 20px; margin: 3px 0 2px; }
+  .achat__dos .m-dos { border-radius: 1px; box-shadow: none; }
+  .achat__dos .m-dos--manque { box-shadow: inset 0 0 0 1px var(--iozy-line-strong); }
+  .achat__dos .m-dos--voulu { box-shadow: inset 0 0 0 1.5px var(--teinte-vive); }
+  .achat__dos .m-dos--prochain { border-width: 1px; }
+  .achat--lot { border-bottom: 0; padding-bottom: 6px; }
+  .achat__lot { display: flex; align-items: center; gap: 12px; padding: 0 0 12px 94px; border-bottom: 1px solid var(--iozy-line); font-size: 13px; line-height: 1.35; color: var(--iozy-text-dim); }
+  .achat__lot span { flex: 1; min-width: 0; }
+
+  /* Set aside: folded, and never counted. */
+  .rangees__mot { margin-bottom: 10px; }
+  .range { border-top: 1px solid var(--iozy-line); }
+  .range:last-of-type { border-bottom: 1px solid var(--iozy-line); }
+  .range summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 0; list-style: none; cursor: pointer; }
+  .range summary::-webkit-details-marker { display: none; }
+  .range summary b { display: block; font-weight: 600; }
+  .range summary small { display: block; font-size: 14px; color: var(--iozy-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .range summary > .m-icone { color: var(--iozy-text-muted); transition: transform 200ms ease; }
+  .range[open] summary > .m-icone { transform: rotate(180deg); }
+  .range__pile { display: flex; padding-right: 12px; }
+  .range__pile img { width: 28px; height: 42px; margin-right: -12px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 2px var(--iozy-bg); }
+  .range .m-rang { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .range .m-rang:last-child { border-bottom: 0; }
+
+  /* The action bar: the count, then the running total against the envelope. */
+  .total { display: grid; margin-right: 14px; line-height: 1.2; white-space: nowrap; }
+  .total b { font-family: var(--iozy-font-display); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .total small { font-size: 12px; color: var(--iozy-text-dim); }
+  .total--depasse small { color: var(--iozy-warn); font-weight: 600; }
+  .plus-menu { position: fixed; right: 12px; bottom: 160px; }
+
+  /* Nothing to buy: a few ideas, as covers. */
+  .idees { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .idee { position: relative; display: grid; gap: 4px; align-content: start; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+  .idee img { width: 100%; aspect-ratio: 0.66; margin-bottom: 6px; object-fit: cover; border-radius: 4px 4px 1px 1px; }
+  .idee b { font-weight: 600; line-height: 1.25; }
+  .idee small { font-size: 13px; line-height: 1.35; color: var(--iozy-text-dim); }
+  .idee[aria-pressed='true'] img { outline: 3px solid var(--teinte-vive); outline-offset: 2px; }
+
+  @media (max-width: 1023px) {
+    .enveloppe--somme .m-aplat__chiffre { font-size: 5rem; margin: 12px 0 10px -3px; }
+    .enveloppe__jauge { margin: 14px 0 8px; }
+    .enveloppe__saisie input { font-size: 5rem; }
+    .achats-lignes { display: none; }
+    .fixer { margin-top: -6px; }
+    /* On the phone you are in the shop: scanning comes first. */
+    .outils { grid-template-columns: 1fr 1fr; }
+    .outil { grid-template-columns: auto minmax(0, 1fr); gap: 10px; min-height: 52px; padding: 8px 14px 8px 8px; }
+    .outil small, .outil > .m-icone:last-child { display: none; }
+    .outil b { font-size: 14px; line-height: 1.2; }
+    .outil__icone { width: 36px; height: 36px; }
+    .outil.outil--boutique { order: -1; background: var(--teinte-vive); color: var(--teinte-encre); border-color: transparent; box-shadow: none; }
+    .outil--boutique .outil__icone { background: color-mix(in srgb, var(--teinte-encre) 14%, transparent); color: inherit; }
+    .achats { grid-template-columns: minmax(0, 1fr); }
+    .achats .m-bloc { margin-bottom: 28px; }
+    .achat { gap: 12px; }
+    .achat__lot { padding-left: 0; }
+    .idees { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+    .m-actions .iozy-btn { flex: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, suite, esc, url } = Iozy
+
+const MOIS = D.budget.month
+const TEINTE = 'zelda-tears-of-the-kingdom'
+// The rows chosen in the states that show a choice, and the one that goes over the envelope.
+const CHOIX = ['spy-x-family:17', 'frieren:14', 'monster:10']
+const DE_TROP = 'zelda-tears-of-the-kingdom:0'
+const ORDRE = 'SABCDEF'
+const cents = (n) => Math.round(n * 100)
+const eur = (n) => (Number.isInteger(n) ? n + ' €' : fmt.eur(n)) // "60 €", "45,60 €"
+const maj = (t) => t[0].toUpperCase() + t.slice(1)
+const somme = (lignes) => lignes.reduce((t, l) => t + l.prix, 0)
+
+// What this visit changed (the mockup keeps it in memory only).
+let enveloppe = D.budget.envelope // null: no envelope set
+let depense = D.budget.spent
+let vue = null // a state reached by a gesture rather than by the address
+let retour = 'normal' // where "Annuler" goes back to, from the setting
+let premier = true // what a state shows at the first drawing happens once
+let achatInitial = null
+const retires = new Set()
+
+// ---- the rule: the next one, not the rest ----
+function listes(etat) {
+  if (etat === 'vide') return { sortis: [], suites: [], envies: [], bientot: [] }
+  const ligne = (w, n, prix, plus = {}) => ({ cle: `${w.id}:${n || 0}`, w, n, prix, ...plus })
+  const garde = (l) => !retires.has(l.cle)
+  const sortis = D.releases.filter((r) => r.state === 'out').map((r) => ligne(work(r.work), r.volume, r.price, { sortie: r }))
+  // only the NEXT volume of each series you continue; the backlog is never a line
+  const suites = D.works.filter((w) => w.series && w.series.intent === 'continue' && w.series.owned.length)
+    .map((w) => ({ w, s: suite(w) })).filter(({ s }) => s.prochain && !s.nouveau)
+    .map(({ w, s }) => ligne(w, s.prochain, w.series.price, { s, voulu: w.series.wished.includes(s.prochain) }))
+    .sort((a, b) => b.voulu - a.voulu || ORDRE.indexOf(a.w.rank || 'F') - ORDRE.indexOf(b.w.rank || 'F'))
+  const envies = D.works.filter((w) => Iozy.envie(w)).map((w) => (w.series ? ligne(w, w.series.wished[0], w.series.price) : ligne(w, null, w.price)))
+  // announced, and it will be your next one the day it is out
+  const bientot = D.releases.filter((r) => r.state === 'coming' && r.precision !== 'month' && !r.idea)
+    .filter((r) => { const w = work(r.work); return w.series && w.series.intent === 'continue' && w.series.owned.includes(r.volume - 1) })
+    .map((r) => ligne(work(r.work), r.volume, r.price, { sortie: r }))
+  return { sortis: sortis.filter(garde), suites: suites.filter(garde), envies: envies.filter(garde), bientot }
+}
+const prixDe = (cle) => { const L = listes(); return [...L.sortis, ...L.suites, ...L.envies].find((l) => l.cle === cle).prix }
+
+// ---- the column ----
+function aplat(e, L) {
+  if (e === 'reglage')
+    return `<form class="m-aplat enveloppe" data-form>
+        <label class="t-sur" for="montant">Ton enveloppe, chaque mois</label>
+        <div class="enveloppe__saisie"><input id="montant" inputmode="numeric" maxlength="3" autocomplete="off" value="${enveloppe || ''}" placeholder="60" aria-describedby="aide-enveloppe"><span>€</span></div>
+        <p class="m-aplat__detail" id="aide-enveloppe">Un repère, pas une limite : l’app te dit où tu en es, elle ne t’empêche jamais d’acheter.</p>
+        <div class="enveloppe__pilules" role="group" aria-label="Montants courants">${[40, 60, 80, 100].map((m) => `<button type="button" data-montant="${m}" aria-pressed="${m === enveloppe}">${m} €</button>`).join('')}</div>
+        <div class="enveloppe__gestes"><button class="iozy-btn btn-encre" type="submit">${icon('check', 18)}Enregistrer</button><button class="iozy-btn m-btn--discret" type="button" data-annuler-reglage>Annuler</button></div>
+      </form>
+      ${enveloppe ? `<button class="iozy-btn m-btn--discret m-btn--petit fixer" data-sans>Ne plus fixer d’enveloppe</button>` : ''}`
+  if (enveloppe === null) {
+    const n = L.sortis.length + L.suites.length + L.envies.length
+    return `<div class="m-aplat enveloppe"><span class="t-sur">À acheter</span><span class="m-aplat__chiffre">${n}</span>
+        <p class="m-aplat__phrase">${n > 1 ? 'objets à prendre, quand tu veux.' : 'objet à prendre, quand tu veux.'}</p>
+        <p class="m-aplat__detail">${L.sortis.length > 1 ? `${L.sortis.length} sont sortis et pas encore chez toi.` : L.sortis.length ? 'L’un d’eux est sorti et pas encore chez toi.' : 'Le prochain de chaque série, et tes envies.'}</p></div>
+      <button class="iozy-btn m-btn--discret m-btn--petit fixer" data-regler>${icon('piggy-bank', 16)}Fixer une enveloppe mensuelle</button>`
+  }
+  const reste = enveloppe - depense
+  const dessus = cents(reste) < 0
+  return `<div class="m-aplat enveloppe enveloppe--somme"><span class="t-sur">${maj(MOIS)}</span>
+      <button class="enveloppe__regler" data-regler aria-label="Changer l’enveloppe" title="Changer l’enveloppe">${icon('pencil', 16)}</button>
+      <span class="m-aplat__chiffre">${fmt.eur(Math.abs(reste)).replace(' €', '')}<small>€</small></span>
+      <p class="m-aplat__phrase">${dessus ? 'de plus que ton enveloppe.' : 'restent sur ton enveloppe.'}</p>
+      <div class="m-jauge enveloppe__jauge" role="img" aria-label="${fmt.eur(depense)} dépensés sur ${eur(enveloppe)}"><i style="width:${Math.min(100, (depense / enveloppe) * 100)}%"></i><i data-part style="width:0%"></i></div>
+      <p class="m-aplat__detail" data-apres>${fmt.eur(depense)} dépensés sur ${eur(enveloppe)}.</p></div>
+    <div class="m-avis m-avis--attention" data-depasse hidden>${icon('triangle-alert', 18)}<div><b data-depasse-titre></b>Rien ne t’empêche de tout prendre : l’enveloppe est un repère, pas une limite.</div></div>`
+}
+
+function colonne(e, L) {
+  const aPrevoir = L.bientot.filter((l) => l.sortie.date.slice(0, 7) === D.today.slice(0, 7))
+  return `${aplat(e, L)}
+    <div class="m-lignes achats-lignes">
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(depense)}</span><span class="m-ligne__mot">dépensés depuis le 1er<small>comptés au prix neuf, sans rien saisir</small></span></div>
+      ${aPrevoir.length ? `<a class="m-ligne" href="${url('sorties.html')}"><span class="m-ligne__chiffre">${fmt.eur(somme(aPrevoir))}</span><span class="m-ligne__mot">à prévoir ce mois-ci<small>${aPrevoir.map((l) => `${esc(l.w.title)} ${l.n}, le ${fmt.date(l.sortie.date, true)}`).join(' ; ')}</small></span></a>` : ''}
+    </div>
+    <div class="outils">
+      <a class="outil iozy-verre" href="${url('analyse.html')}"><span class="outil__icone">${icon('tag', 20)}</span><span><b>Analyser une annonce</b><small>Un lot d’occasion : ce qui t’intéresse dedans, et à quel prix</small></span>${icon('chevron-right', 18)}</a>
+      <a class="outil outil--boutique iozy-verre" href="${url('boutique.html')}"><span class="outil__icone">${icon('scan-barcode', 20)}</span><span><b>En boutique</b><small>Scanne en rayon : tu sais tout de suite si tu l’as</small></span>${icon('chevron-right', 18)}</a>
+    </div>`
+}
+
+// ---- a row: the cover, what, why, the price ----
+function rang(l, genre) {
+  const { w, n } = l
+  const h = Math.min(66, Math.round(44 / w.cover.ratio))
+  const jaquette = n ? imgTome(w, n, 'm-rang__vignette', `style="height:${h}px"`) : img(w, 'm-rang__vignette', `style="height:${h}px"`)
+  const nom = esc(w.title) + (n ? `, tome ${n}` : '')
+  let pourquoi = ''
+  let dos = ''
+  let lot = ''
+  if (genre === 'sortis') pourquoi = `sorti le ${fmt.date(l.sortie.date, true)}`
+  else if (genre === 'suites') {
+    const ensuite = l.s.manquants - 1
+    pourquoi = [l.voulu ? 'mis de côté' : '', ensuite > 0 ? `et ${fmt.pluriel(ensuite, 'autre')} ensuite` : 'le dernier de la série'].filter(Boolean).join(' · ')
+    dos = `<span class="m-etagere m-etagere--nue achat__dos" style="--w:${Iozy.mobile ? 4 : 5}px">${Iozy.dos(w)}</span>`
+    // a long way to go: a second-hand lot is worth a look
+    if (ensuite >= 10) lot = `<div class="achat__lot"><span>${l.s.manquants} tomes à trouver : pense à un lot d’occasion.</span><button class="iozy-btn m-btn--petit m-btn--verre" data-lot="${w.id}">${icon('search', 14)}Chercher un lot</button></div>`
+  } else if (genre === 'envies') pourquoi = w.series ? `pour commencer · ${w.series.released} tomes parus` : [Iozy.TYPES[w.type][0], w.platform || (w.players ? `${w.players} joueurs` : '')].filter(Boolean).join(' · ')
+  else pourquoi = `sort le ${fmt.date(l.sortie.date, true)} · ${fmt.dans(l.sortie.date)}`
+  const dedans = `<span class="achat__rond">${icon('check', 14)}</span><span class="achat__vignette">${jaquette}</span>
+    <span class="achat__texte"><span class="m-rang__titre">${nom}</span>${dos}<span class="m-rang__detail">${pourquoi}</span></span><span class="m-rang__chiffre">${fmt.eur(l.prix)}</span>`
+  if (genre === 'bientot') return `<a class="m-rang achat achat--bientot" href="${url('sorties.html', { etat: 'choix' })}">${dedans}</a>`
+  return `<button class="m-rang achat achat--${genre}${lot ? ' achat--lot' : ''}" data-cle="${l.cle}" data-prix="${l.prix}" aria-pressed="false">${dedans}</button>${lot}`
+}
+
+// ---- set aside: folded, never counted ----
+function rangees() {
+  const bloc = (nom, intention, mot, geste) => {
+    const liste = D.works.filter((w) => w.series && w.series.intent === intention && w.series.owned.length)
+    if (!liste.length) return ''
+    return `<details class="range"><summary><span class="range__pile">${liste.slice(0, 4).map((w) => img(w, '')).join('')}</span>
+        <span><b>${nom} · ${fmt.pluriel(liste.length, 'série')}</b><small>${liste.map((w) => esc(w.title)).join(', ')}</small></span>${icon('chevron-down', 18)}</summary>
+      ${liste.map((w) => `<div class="m-rang">${img(w, 'm-rang__vignette')}<span><span class="m-rang__titre">${esc(w.title)}</span><span class="m-rang__detail">${w.series.owned.length} sur ${w.series.released} · ${mot}</span></span>
+        <button class="iozy-btn m-btn--petit m-btn--verre" data-geste="reprendre" data-oeuvre="${w.id}">${geste}</button></div>`).join('')}</details>`
+  }
+  const html = bloc('En pause', 'paused', 'en pause', 'Reprendre') + bloc('Telles quelles', 'asis', 'gardée telle quelle', 'Continuer')
+  return html ? `<section><p class="t-secondaire t-dim rangees__mot">Jamais comptées dans tes achats :</p>${html}</section>` : ''
+}
+
+function contenu(L) {
+  const rien = !L.sortis.length && !L.suites.length && !L.envies.length && !L.bientot.length
+  if (rien)
+    return `<div class="m-vide"><p class="t-bloc">Rien à acheter.</p><p class="t-corps t-dim" style="max-width:56ch">Tes séries sont à jour et tu n’as rien mis de côté. Dès qu’un tome sort ou qu’une envie te vient, tu les retrouves ici.</p></div>
+      <section class="m-bloc" style="margin-top:40px"><div class="m-section"><h2>Quelques idées</h2><button class="iozy-btn m-btn--petit m-btn--verre" data-palette>${icon('search', 16)}Chercher autre chose</button></div>
+        <div class="idees">${D.ideas.slice(0, 6).map((w) => `<button class="idee" data-idee="${w.id}" aria-pressed="false">${img(w, '')}<span class="m-coche">${icon('check', 14)}</span><b>${esc(w.title)}</b><small>${esc(w.reason)}</small></button>`).join('')}</div></section>
+      ${rangees()}`
+  const groupe = (nom, genre, lignes, droite = '') => (lignes.length ? `<section class="m-bloc" data-groupe="${genre}"><div class="m-section"><h2>${nom}</h2>${droite}</div>${lignes.map((l) => rang(l, genre)).join('')}</section>` : '')
+  const tout = L.sortis.length > 1 ? `<button class="iozy-btn m-btn--petit m-btn--discret" data-tout="sortis">Tout choisir</button>` : ''
+  const versSorties = `<a class="iozy-btn m-btn--petit m-btn--discret" href="${url('sorties.html')}">Toutes les sorties${icon('arrow-right', 14)}</a>`
+  return `<div class="achats">
+    <div>${groupe('Sortis, pas encore chez toi', 'sortis', L.sortis, tout)}${groupe('La suite de tes séries', 'suites', L.suites)}</div>
+    <div>${groupe('Tes envies', 'envies', L.envies)}${groupe('Bientôt', 'bientot', L.bientot, versSorties)}${rangees()}</div>
+  </div>`
+}
+
+// ---- what a purchase changes, and how to take it back ----
+function acheter(cle) {
+  const [id, n] = cle.split(':')
+  const w = work(id)
+  const s = w.series
+  if (s) {
+    if (!s.owned.includes(+n)) s.owned.push(+n)
+    s.wished = s.wished.filter((x) => x !== +n)
+  } else {
+    w.owned = true
+    w.wished = false
+  }
+  const r = D.releases.find((x) => x.work === id && (x.volume || 0) === +n && x.state === 'out')
+  if (r) r.state = 'arrived'
+}
+const photo = () => JSON.stringify({ w: D.works.map((w) => (w.series ? [w.series.owned, w.series.wished] : [w.owned, w.wished])), r: D.releases.map((r) => r.state), depense, enveloppe, retires: [...retires] })
+function remettre(json) {
+  const p = JSON.parse(json)
+  D.works.forEach((w, i) => {
+    if (w.series) { w.series.owned = p.w[i][0]; w.series.wished = p.w[i][1] } else { w.owned = p.w[i][0]; w.wished = p.w[i][1] }
+  })
+  D.releases.forEach((r, i) => { r.state = p.r[i] })
+  depense = p.depense
+  enveloppe = p.enveloppe
+  retires.clear()
+  p.retires.forEach((k) => retires.add(k))
+  Iozy.redessiner()
+}
+const ditAchat = (n, total) => `${fmt.pluriel(n, 'objet')} ${n > 1 ? 'ajoutés' : 'ajouté'} à ta collection · ${fmt.eur(total)} comptés en ${MOIS}`
+
+// The flat block answers the choice at once: the hatched part of the gauge, and one sentence.
+function direEnveloppe(ecran, total) {
+  const part = ecran.querySelector('[data-part]')
+  if (!part) return
+  const reste = Math.max(0, enveloppe - depense)
+  const trop = cents(total) > cents(reste)
+  const fait = Math.min(100, (depense / enveloppe) * 100)
+  part.style.width = Math.min(100 - fait, (total / enveloppe) * 100) + '%'
+  ecran.querySelector('[data-apres]').textContent = !total ? `${fmt.eur(depense)} dépensés sur ${eur(enveloppe)}.`
+    : trop ? `Avec ton choix : ${fmt.eur(total - reste)} de plus que l’enveloppe.` : `Avec ton choix : il te restera ${fmt.eur(reste - total)}.`
+  const avis = ecran.querySelector('[data-depasse]')
+  avis.hidden = !trop
+  if (trop) avis.querySelector('[data-depasse-titre]').textContent = `Ce choix dépasse ton enveloppe de ${fmt.eur(total - reste)}.`
+}
+
+Iozy.page({
+  titre: 'À acheter',
+  courant: 'acheter',
+  etats: [
+    ['normal', 'Le prochain, pas le reste'],
+    ['selection', 'Trois lignes choisies'],
+    ['depasse', 'Le choix dépasse l’enveloppe'],
+    ['achete', 'Acheté : l’enveloppe est à jour'],
+    ['vide', 'Rien à acheter : quelques idées'],
+    ['sans-enveloppe', 'Sans enveloppe'],
+    ['reglage', 'Régler l’enveloppe'],
+  ],
+  teinte: TEINTE,
+  options: (e) => ({ sansCompte: e === 'vide' }),
+  rendre(etat) {
+    if (premier && etat === 'sans-enveloppe') enveloppe = null
+    if (premier && etat === 'achete') {
+      achatInitial = { avant: photo(), total: CHOIX.reduce((t, k) => t + prixDe(k), 0) }
+      CHOIX.forEach(acheter)
+      depense += achatInitial.total
+    }
+    const e = vue || etat
+    const L = listes(etat)
+    return `<div class="m-destination"><div class="m-destination__colonne">${colonne(e, L)}</div><div class="zone">${contenu(L)}</div></div>`
+  },
+  apres(etat, ecran) {
+    Iozy.actions('')
+    const menu = document.querySelector('.plus-menu')
+    if (menu) menu.remove()
+    const zone = ecran.querySelector('.zone')
+
+    // Choose, then act: rows are chosen; the bar says how many, how much, and what can be done.
+    const achats = zone.querySelector('.achats')
+    const sel = Iozy.selection(achats || zone, 'button.achat', (liste) => {
+      const total = liste.reduce((t, el) => t + +el.dataset.prix, 0)
+      direEnveloppe(ecran, total)
+      if (!liste.length) return Iozy.actions('')
+      const n = liste.length
+      const reste = enveloppe === null ? null : Math.max(0, enveloppe - depense)
+      const trop = reste !== null && cents(total) > cents(reste)
+      const mot = reste === null ? '' : trop ? `${fmt.eur(total - reste)} de plus que l’enveloppe` : `il te restera ${fmt.eur(reste - total)}`
+      const court = reste === null ? '' : trop ? `dépasse de ${fmt.eur(total - reste)}` : `reste ${fmt.eur(reste - total)}`
+      const cles = liste.map((el) => el.dataset.cle)
+      const noms = liste.map((el) => el.querySelector('.m-rang__titre').textContent)
+      const barre = Iozy.actions(Iozy.mobile
+        ? `<span class="m-actions__compte"><b>${n}</b></span><span class="total${trop ? ' total--depasse' : ''}"><b>${fmt.eur(total)}</b>${court ? `<small>${court}</small>` : ''}</span>
+           <button class="iozy-btn m-btn--primaire" data-avoir>${icon('check', 18)}${n > 1 ? 'Je les ai' : 'Je l’ai'}</button>
+           <button class="iozy-btn m-btn--verre m-btn--icone" data-plus aria-label="Chercher d’occasion, retirer">${icon('ellipsis', 20)}</button>`
+        : `<span class="m-actions__compte"><b>${n}</b>${n > 1 ? 'choisis' : 'choisi'}</span><span class="total${trop ? ' total--depasse' : ''}"><b>${fmt.eur(total)}</b>${mot ? `<small>${mot}</small>` : ''}</span>
+           <button class="iozy-btn m-btn--primaire" data-avoir>${icon('check', 18)}${n > 1 ? 'Je les ai' : 'Je l’ai'}</button>
+           <button class="iozy-btn m-btn--verre" data-occasion>${icon('search', 18)}Chercher d’occasion</button>
+           <button class="iozy-btn m-btn--discret" data-retirer>Retirer</button>`)
+      const agir = (ev) => {
+        if (ev.target.closest('[data-avoir]')) {
+          const avant = photo()
+          cles.forEach(acheter)
+          depense += total
+          vue = vue || 'normal'
+          Iozy.redessiner()
+          Iozy.toast(ditAchat(n, total), () => remettre(avant))
+        } else if (ev.target.closest('[data-retirer]')) {
+          const avant = photo()
+          cles.forEach((k) => retires.add(k))
+          Iozy.redessiner()
+          Iozy.toast(`${fmt.pluriel(n, 'ligne')} ${n > 1 ? 'retirées' : 'retirée'} de tes achats`, () => remettre(avant))
+        } else if (ev.target.closest('[data-occasion]')) {
+          Iozy.toast(`Recherche d’occasion ouverte : ${noms.join(' ; ')}`, false)
+        } else if (ev.target.closest('[data-plus]')) {
+          const ouvert = document.querySelector('.plus-menu')
+          if (ouvert) return ouvert.remove()
+          document.getElementById('m-calques').insertAdjacentHTML('beforeend', `<div class="m-menu iozy-verre iozy-verre--fort plus-menu"><button data-occasion>${icon('search', 18)}Chercher d’occasion</button><button data-retirer>${icon('minus', 18)}Retirer de la liste</button></div>`)
+          document.querySelector('.plus-menu').onclick = (e2) => { agir(e2); const m = document.querySelector('.plus-menu'); if (m) m.remove() }
+        }
+      }
+      barre.onclick = agir
+    })
+
+    // Ideas, when there is nothing to buy: chosen the same way, then set aside.
+    const idees = zone.querySelector('.idees')
+    if (idees)
+      Iozy.selection(idees, '.idee', (liste) => {
+        if (!liste.length) return Iozy.actions('')
+        const n = liste.length
+        const barre = Iozy.actions(`<span class="m-actions__compte"><b>${n}</b>${n > 1 ? 'idées choisies' : 'idée choisie'}</span>
+          <button class="iozy-btn m-btn--primaire" data-cote>${icon('bookmark', 18)}${n > 1 ? 'Les mettre de côté' : 'La mettre de côté'}</button>`)
+        barre.onclick = (ev) => {
+          if (!ev.target.closest('[data-cote]')) return
+          liste.forEach((el) => el.setAttribute('aria-pressed', 'false'))
+          Iozy.actions('')
+          Iozy.toast(`${fmt.pluriel(n, 'idée')} ${n > 1 ? 'mises' : 'mise'} de côté : tu les retrouveras dans tes envies`, () => {})
+        }
+      })
+
+    ecran.onclick = (ev) => {
+      const tout = ev.target.closest('[data-tout]')
+      if (tout) {
+        ecran.querySelectorAll(`[data-groupe="${tout.dataset.tout}"] button.achat`).forEach((el) => el.setAttribute('aria-pressed', 'true'))
+        return sel.dire()
+      }
+      const lot = ev.target.closest('[data-lot]')
+      if (lot) {
+        const w = work(lot.dataset.lot)
+        const s = suite(w)
+        return Iozy.toast(`Recherche d’occasion ouverte : ${w.title}, lot des tomes ${s.prochain} à ${s.sortis}`, false)
+      }
+      if (ev.target.closest('[data-regler]')) { retour = enveloppe === null ? 'sans-enveloppe' : 'normal'; vue = 'reglage'; return Iozy.redessiner() }
+      if (ev.target.closest('[data-annuler-reglage]')) { vue = retour; return Iozy.redessiner() }
+      if (ev.target.closest('[data-sans]')) {
+        const avant = photo()
+        enveloppe = null
+        vue = 'sans-enveloppe'
+        Iozy.redessiner()
+        return Iozy.toast('Plus d’enveloppe : l’app compte seulement ce que tu dépenses', () => { vue = 'normal'; remettre(avant) })
+      }
+      const m = ev.target.closest('[data-montant]')
+      if (m) {
+        ecran.querySelector('#montant').value = m.dataset.montant
+        ecran.querySelector('#montant').dispatchEvent(new Event('input'))
+        ecran.querySelectorAll('[data-montant]').forEach((b) => b.setAttribute('aria-pressed', b === m))
+      }
+    }
+    const form = ecran.querySelector('[data-form]')
+    if (form) {
+      const champ = form.querySelector('#montant')
+      // the field is as wide as its figure, so that the euro sign stays next to it
+      const ajuster = () => { champ.style.width = Math.max(2, champ.value.length) * 0.585 + 'em' }
+      ajuster()
+      champ.oninput = () => { ajuster(); form.querySelectorAll('[data-montant]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.montant === champ.value)) }
+      form.onsubmit = (ev) => {
+        ev.preventDefault()
+        const montant = parseInt(champ.value, 10)
+        if (!montant) return champ.focus()
+        const avant = photo()
+        const ancienne = vue
+        enveloppe = montant
+        vue = 'normal'
+        Iozy.redessiner()
+        Iozy.toast(`Enveloppe : ${montant} € par mois`, () => { vue = ancienne === 'reglage' ? retour : ancienne; remettre(avant) })
+      }
+    }
+
+    // What a state shows at the first drawing.
+    if (premier && (etat === 'selection' || etat === 'depasse')) {
+      const cles = etat === 'depasse' ? [...CHOIX, DE_TROP] : CHOIX
+      cles.forEach((k) => { const el = ecran.querySelector(`button.achat[data-cle="${k}"]`); if (el) el.setAttribute('aria-pressed', 'true') })
+      sel.dire()
+    }
+    if (premier && etat === 'achete') Iozy.toast(ditAchat(CHOIX.length, achatInitial.total), () => remettre(achatInitial.avant))
+    premier = false
+  },
+})
+</script>
+</body>
+</html>

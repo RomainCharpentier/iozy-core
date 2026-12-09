@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The page of one object: its cover holds the column, everything else stands beside it. */
+  .fiche { grid-template-columns: 320px minmax(0, 1fr); }
+  .fiche .m-destination__colonne { gap: 22px; }
+  .jaquette { display: block; width: 100%; height: auto; box-shadow: 0 34px 60px -30px rgba(0, 0, 0, 0.8); }
+  .jaquette--envie { outline: 2px solid var(--teinte-vive); outline-offset: 5px; }
+  .faits { display: grid; margin: 0; }
+  .faits div { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 38px; border-bottom: 1px solid var(--iozy-line); font-size: 14px; }
+  .faits div:first-child { border-top: 1px solid var(--iozy-line); }
+  .faits dt { color: var(--iozy-text-dim); }
+  .faits dd { margin: 0; font-weight: 600; text-align: right; }
+  .faits a { text-decoration: none; }
+  .col-gestes { display: flex; gap: 8px; }
+  .col-gestes .iozy-btn:first-child { flex: 1; }
+
+  /* The head: where you come from, the title as one big word, who made it. */
+  .tete { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .retour { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--iozy-text-dim); }
+  .titre { margin: 0 0 14px -4px; font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(4.5rem, 7.6vw, 7rem); line-height: 0.92; letter-spacing: -0.045em; text-wrap: balance; }
+  .titre--moyen { font-size: clamp(3.5rem, 5.6vw, 5.25rem); margin-left: -3px; }
+  .titre--long { font-size: clamp(2.75rem, 4.2vw, 3.75rem); line-height: 1; letter-spacing: -0.035em; margin-left: -2px; }
+  .par { margin-bottom: 32px; }
+
+  /* The thread of the object: its volumes (or its expansions) stand on the flat block.
+     The block is their shelf, and it carries their figure. */
+  .fil__rang { display: flex; align-items: flex-end; gap: 2px; height: var(--h); }
+  .fil__rang:not(:last-child) { margin-bottom: 22px; box-shadow: 0 6px 0 color-mix(in srgb, var(--teinte-vive) 28%, var(--iozy-surface2)); }
+  .fil .m-dos b { z-index: 1; bottom: 9px; font-size: 13px; }
+  /* at home: the foot of the spine darkens so that its number reads on any cover */
+  .fil .chez::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.66)); }
+  .pli { align-self: stretch; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 78px; margin-left: 6px; padding: 0 12px; border: 1.5px dashed var(--iozy-line-strong);
+    background: none; color: var(--iozy-text-dim); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .pli b { font-family: var(--iozy-font-display); font-size: 1.375rem; line-height: 1; color: var(--iozy-text); }
+  .ouverte { align-self: flex-end; margin: 0 0 6px 12px; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.75rem; line-height: 1; letter-spacing: 0.08em; color: var(--iozy-text-muted); }
+  .aide { margin-top: 12px; font-size: 13px; color: var(--iozy-text-muted); }
+  /* an expansion: the side of its box, its name written along it */
+  .boite span { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px 0; writing-mode: vertical-rl; transform: rotate(180deg);
+    font-family: var(--iozy-font-display); font-weight: 700; font-size: 15px; line-height: 1.05; letter-spacing: 0.01em; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85); white-space: nowrap; }
+  .boite.m-dos--manque span { color: var(--iozy-text-dim); text-shadow: none; }
+  .boite.m-dos--voulu span { color: var(--teinte-vive); text-shadow: none; }
+
+  .socle { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 28px; padding: 18px 32px 22px; }
+  .socle .m-aplat__chiffre { margin: 0 0 0 -5px; font-size: clamp(5rem, 7.4vw, 7rem); line-height: 0.9; }
+  .socle--mot .m-aplat__chiffre { font-size: clamp(3.25rem, 4.6vw, 4.5rem); margin-left: -3px; }
+  .socle .m-aplat__phrase { font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .socle .m-aplat__detail { margin-top: 6px; font-size: 1rem; }
+  .gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+
+  .partie { margin-top: 40px; }
+  .partie__nom { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--iozy-text-dim); }
+  .ou { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .ou p { max-width: 48ch; font-size: 14px; line-height: 1.45; color: var(--iozy-text-dim); }
+  .venir { display: flex; align-items: center; gap: 14px; min-height: 60px; border-top: 1px solid var(--iozy-line); border-bottom: 1px solid var(--iozy-line); }
+  .venir b { font-family: var(--iozy-font-display); font-size: 1.25rem; }
+  .textes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+  .textes--seul { grid-template-columns: minmax(0, 64ch); }
+  .textes p { line-height: 1.62; }
+  .ia { padding-left: 20px; border-left: 2px solid var(--teinte-vive); }
+  .ia__marque { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--teinte-vive); }
+  .ia__pied { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; font-size: 13px; color: var(--iozy-text-muted); }
+  .ia__pied button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--iozy-text-dim); cursor: pointer; }
+  .autour .m-rang { text-decoration: none; }
+  .autour__signe { display: grid; place-items: center; width: 44px; color: var(--iozy-text-dim); }
+  .notes summary { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-top: 1px solid var(--iozy-line); border-bottom: 1px solid var(--iozy-line); font-weight: 600; cursor: pointer; list-style: none; }
+  .notes summary::-webkit-details-marker { display: none; }
+  .notes summary small { margin-left: auto; font-weight: 400; color: var(--iozy-text-dim); }
+  .notes[open] summary .m-icone { transform: rotate(90deg); }
+  .notes__dedans { display: grid; gap: 14px; padding: 16px 0 0; }
+  .inconnu { margin-top: 18px; align-items: center; }
+  .inconnu .iozy-field { width: 84px; height: 44px; text-align: center; }
+  .rang-choix .m-segment__choix { width: 40px; padding: 0; justify-content: center; font-family: var(--iozy-font-display); font-size: 15px; }
+  .rang-choix .m-segment__choix.sans { width: auto; padding: 0 14px; font-family: inherit; font-size: 13px; }
+
+  /* The forms that take the column: correct the record, take the object out. */
+  .choix-jaquette { display: flex; gap: 8px; }
+  .choix-jaquette button { position: relative; flex: none; width: 62px; height: 92px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .choix-jaquette img { width: 100%; height: 100%; object-fit: cover; }
+  .choix-jaquette button[aria-pressed='true'] { outline: 2px solid var(--teinte-vive); outline-offset: 2px; }
+  .choix-jaquette .autre { display: grid; place-content: center; justify-items: center; gap: 4px; border: 1.5px dashed var(--iozy-line-strong); color: var(--iozy-text-dim); font-size: 11px; font-weight: 600; line-height: 1.2; }
+  .deux { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 12px; }
+  .m-danger ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; list-style: disc; }
+  .btn-danger { background: var(--iozy-danger); color: var(--iozy-danger-ink); }
+
+  /* Not found. */
+  .perdu { padding-top: 26px; }
+  .perdu h1 { margin: 0 0 34px -9px; font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(4.5rem, 14.6vw, 14.5rem); line-height: 0.84; letter-spacing: -0.055em; }
+  .perdu__suite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: start; }
+  .perdu__pistes { display: flex; align-items: flex-end; gap: 14px; }
+  .perdu__pistes a { display: block; text-decoration: none; font-size: 13px; font-weight: 600; }
+  .perdu__pistes img { display: block; height: 190px; width: auto; margin-bottom: 8px; }
+
+  @media (max-width: 1023px) {
+    .fiche { grid-template-columns: minmax(0, 1fr); }
+    .jaquette { width: 176px; margin: 4px auto 0; }
+    .tete { margin-bottom: 10px; }
+    .titre { font-size: 3.4rem; margin-left: -2px; }
+    .titre--moyen { font-size: 2.6rem; }
+    .titre--long { font-size: 2.1rem; }
+    .par { margin-bottom: 22px; font-size: 14px; }
+    .socle { column-gap: 16px; padding: 14px 18px 16px; }
+    .socle .m-aplat__chiffre { font-size: 4.25rem; }
+    .socle--mot .m-aplat__chiffre { font-size: 2.6rem; }
+    .socle .m-aplat__phrase { font-size: 1.3rem; }
+    .socle .m-aplat__detail { font-size: 14px; margin-top: 4px; }
+    .gestes { display: grid; gap: 8px; }
+    .gestes .iozy-btn { width: 100%; }
+    .partie { margin-top: 30px; }
+    .ou { gap: 12px; }
+    .ou .m-segment { width: 100%; }
+    .ou .m-segment__choix { flex: 1; justify-content: center; padding: 0 6px; }
+    .venir { flex-wrap: wrap; gap: 4px 12px; padding: 12px 0; }
+    .textes { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .ia { padding-left: 14px; }
+    .boite span { font-size: 13px; }
+    .inconnu { flex-wrap: wrap; }
+    .rang-choix { width: 100%; }
+    .rang-choix .m-segment__choix { flex: 1; width: auto; }
+    .barre__quoi, .barre__mot { display: none; }
+    .perdu h1 { font-size: 3.5rem; margin: 0 0 20px -2px; }
+    .perdu__suite { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .perdu__pistes img { height: 124px; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, work, suite, url, esc, ici, chezMoi, envie } = Iozy
+const P = Iozy.params
+const RANGS = ['S', 'A', 'B', 'C', 'D', 'E']
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+
+// ---- what only this page knows about a few works (invented for the mockup, but plausible) ----
+const SAVOIR = {
+  frieren: {
+    origine: '葬送のフリーレン', depuis: 'janvier 2023',
+    parle: 'Le roi-démon est vaincu, les héros rentrent chez eux. Frieren, l’elfe mage du groupe, vit assez longtemps pour voir ses compagnons vieillir, puis partir. Elle reprend la route vers le nord, sur les traces de leur ancien voyage, pour comprendre enfin ceux qu’elle a côtoyés dix ans sans vraiment les connaître.',
+    etais: 'Frieren, Fern et Stark avancent toujours vers le nord, vers Aureole, là où reposent les âmes. L’examen de mage de première classe est passé : Fern a gagné le droit d’entrer sur le plateau du Nord. Les derniers tomes mêlent étapes du voyage et souvenirs de l’époque de Himmel. Le tome 13 s’arrête au milieu d’un arc : relis son dernier chapitre avant d’ouvrir le 14.',
+    autour: [{ icone: 'play', titre: 'Frieren, la série animée', detail: 'Adaptation · 2 saisons' }, { icone: 'book-open', titre: 'Frieren : Prélude', detail: 'Roman · hors-série' }],
+    tags: ['fantasy', 'à relire'], note: 'Le tome 7 est chez Léa depuis octobre.',
+  },
+  'one-piece': {
+    origine: 'ワンピース', depuis: 'août 2009',
+    parle: 'Luffy veut devenir le roi des pirates. Il prend la mer sur une barque, réunit un équipage et part chercher le One Piece, le trésor laissé par Gol D. Roger au bout de la Route de tous les périls.',
+    tags: ['souvenir'], note: 'Le tome 1 de mon enfance. Je ne cherche pas la suite.',
+  },
+  kingdom: {
+    origine: 'キングダム',
+    parle: 'Chine, époque des Royaumes combattants. Shin, orphelin de guerre, rêve de devenir le plus grand général sous le ciel. Sa route croise celle d’Ei Sei, jeune roi de Qin, qui veut réunir les sept royaumes en un seul.',
+  },
+  monster: {
+    origine: 'MONSTER',
+    parle: 'Düsseldorf, 1986. Le docteur Kenzo Tenma, neurochirurgien promis à une belle carrière, choisit d’opérer un enfant plutôt qu’un notable. Neuf ans plus tard, une série de meurtres le ramène à ce patient : il a sauvé un monstre, et part le retrouver.',
+    etais: 'Tenma, recherché pour des meurtres qu’il n’a pas commis, suit la trace de Johan à travers l’Allemagne. L’inspecteur Lunge ne le lâche pas. Nina, la sœur de Johan, mène sa propre recherche. Au tome 9, tu es à la moitié de la série.',
+    autour: [{ icone: 'book-open', titre: 'Another Monster', detail: 'Roman · hors-série' }, { icone: 'play', titre: 'Monster, la série animée', detail: 'Adaptation · 74 épisodes' }],
+  },
+  hades: {
+    depuis: 'janvier 2026',
+    parle: 'Zagreus, fils d’Hadès, veut quitter les Enfers. Chaque tentative finit par sa mort, et il recommence, un peu plus fort, avec l’aide des dieux de l’Olympe. Un jeu d’action où l’histoire avance aussi quand on échoue.',
+    autour: [{ id: 'hades-ii', detail: 'La suite · sort le 18 mars 2027' }],
+    tags: ['roguelite', 'fini'], note: 'Fini une fois, en 38 tentatives.',
+  },
+  'terraforming-mars': {
+    depuis: 'mars 2023',
+    parle: 'Chaque joueur dirige une corporation qui rend Mars habitable : faire monter la température et l’oxygène, créer des océans. On joue des cartes projets, on gère six ressources, et chaque paramètre amélioré rapporte des points.',
+    autour: [{ icone: 'dices', titre: 'Terraforming Mars : Expédition Arès', detail: 'Jeu de cartes · même univers' }, { icone: 'dices', titre: 'Terraforming Mars : le jeu de dés', detail: 'Jeu de dés · même univers' }],
+    tags: ['gestion', 'long'], note: 'Meilleur à 3. Compter trois heures avec les extensions.',
+  },
+  'zelda-tears-of-the-kingdom': {
+    depuis: '14 novembre',
+    parle: 'La suite de Breath of the Wild. Hyrule s’étend aux îles célestes et aux profondeurs. Link assemble véhicules et machines avec ce qu’il trouve, et chaque énigme accepte plusieurs solutions.',
+    autour: [{ id: 'zelda-breath-of-the-wild', detail: 'L’épisode précédent · chez toi' }],
+  },
+}
+// A game and its expansions. An expansion is never a missing piece: the game is whole without it.
+const EXTENSIONS = {
+  'terraforming-mars': [
+    { nom: 'Hellas & Elysium', annee: 2017, prix: 19.9, chez: true },
+    { nom: 'Venus Next', annee: 2017, prix: 26.9, chez: false },
+    { nom: 'Prélude', annee: 2018, prix: 17.9, chez: true },
+    { nom: 'Colonies', annee: 2018, prix: 26.9, chez: false },
+    { nom: 'Turmoil', annee: 2019, prix: 31.9, chez: false, envie: true },
+  ],
+}
+
+// ---- which work, which state ----
+const DEMO = { serie: 'frieren', longue: 'one-piece', unique: 'hades', extensions: 'terraforming-mars', envie: 'zelda-tears-of-the-kingdom', 'total-inconnu': 'kingdom', selection: 'monster', corriger: 'frieren', retirer: 'frieren' }
+const ETATS = [
+  ['serie', 'Une série qui continue (Frieren)'],
+  ['longue', 'Une longue série gardée telle quelle (One Piece)'],
+  ['unique', 'Un objet unique (Hades)'],
+  ['extensions', 'Un jeu et ses extensions (Terraforming Mars)'],
+  ['envie', 'Une envie (Zelda : Tears of the Kingdom)'],
+  ['total-inconnu', 'Nombre de tomes inconnu (Kingdom)'],
+  ['selection', 'Plusieurs tomes choisis (Monster)'],
+  ['corriger', 'Corriger la fiche'],
+  ['retirer', 'Retirer de ma collection'],
+  ['introuvable', 'Fiche introuvable'],
+]
+const demande = P.get('id') ? work(P.get('id')) : null
+// the state an object asks for, by its nature
+function etatDe(w) {
+  const demo = Object.entries(DEMO).find(([e, id]) => id === w.id && !['selection', 'corriger', 'retirer'].includes(e))
+  if (demo) return demo[0]
+  if (!chezMoi(w)) return 'envie'
+  return w.series ? 'serie' : EXTENSIONS[w.id] ? 'extensions' : 'unique'
+}
+const premier = P.get('id') ? (demande ? etatDe(demande) : 'introuvable') : 'serie'
+// the work a state shows: the one asked for when it fits, else the one of the demonstration
+function oeuvreDe(etat) {
+  if (etat === 'introuvable') return null
+  const w = demande
+  const convient = w && ({
+    serie: !!w.series && chezMoi(w), longue: !!w.series && chezMoi(w), 'total-inconnu': !!w.series && chezMoi(w), selection: !!w.series && chezMoi(w),
+    unique: !w.series && chezMoi(w) && !EXTENSIONS[w.id], extensions: !!EXTENSIONS[w.id], envie: !chezMoi(w), corriger: true, retirer: chezMoi(w),
+  })[etat]
+  return convient ? w : work(DEMO[etat])
+}
+
+// ---- small helpers ----
+const liste = (noms) => (noms.length > 2 ? `${noms.slice(0, 2).join(', ')} et ${noms.length - 2} autre${noms.length > 3 ? 's' : ''}` : noms.join(' et '))
+const suivis = (ns) => ns.every((n, i) => !i || n === ns[i - 1] + 1)
+function depuis(w) {
+  const k = SAVOIR[w.id]
+  if (k && k.depuis) return k.depuis
+  const h = [...w.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7)
+  return `${MOIS[h % 12]} ${2022 + (h % 5)}`
+}
+const largeur = () => (Iozy.mobile ? window.innerWidth - 24 : Math.min(window.innerWidth - 64, 1600) - 376)
+
+// The parts of an object that are chosen one by one: the volumes of a series, the expansions of a game.
+function parties(w) {
+  if (w.series) {
+    const s = w.series
+    return {
+      fem: false, mot: (n) => (n > 1 ? 'tomes' : 'tome'),
+      a: (n) => s.owned.includes(n), prix: () => s.price || 0,
+      dire: (ns) => (ns.length === 1 ? `tome ${ns[0]}` : suivis(ns) ? `tomes ${ns[0]} à ${ns[ns.length - 1]}` : `tomes ${ns.join(', ')}`),
+      avoir: (n) => { if (!s.owned.includes(n)) s.owned.push(n); s.wished = s.wished.filter((x) => x !== n) },
+      vouloir: (n) => { if (!s.wished.includes(n)) s.wished.push(n) },
+      retirer: (n) => { s.owned = s.owned.filter((x) => x !== n) },
+      photo: () => JSON.stringify([s.owned, s.wished]), remettre: (p) => { [s.owned, s.wished] = JSON.parse(p) },
+    }
+  }
+  const ext = EXTENSIONS[w.id]
+  return {
+    fem: true, mot: (n) => (n > 1 ? 'extensions' : 'extension'),
+    a: (i) => ext[i].chez, prix: (i) => ext[i].prix,
+    dire: (is) => liste(is.map((i) => ext[i].nom)),
+    avoir: (i) => { ext[i].chez = true; ext[i].envie = false },
+    vouloir: (i) => { ext[i].envie = true },
+    retirer: (i) => { ext[i].chez = false },
+    photo: () => JSON.stringify(ext), remettre: (p) => JSON.parse(p).forEach((e, i) => Object.assign(ext[i], e)),
+  }
+}
+
+// ---- the head ----
+function tete(w) {
+  const sur = [Iozy.TYPES[w.type] ? Iozy.TYPES[w.type][0] : '', w.publisher || w.platform || (w.players ? `${w.players} joueurs · ${w.minutes} min` : '')].filter(Boolean).join(' · ')
+  const n = w.title.length
+  return `<div class="tete"><a class="retour" href="${url('collection.html')}">${icon('arrow-left', 16)}Collection</a><span class="t-sur t-dim">${sur}</span></div>
+    <h1 class="titre ${n <= 10 ? '' : n <= 20 ? 'titre--moyen' : 'titre--long'}">${esc(w.title)}</h1>
+    <p class="par t-corps t-dim">${esc(w.by)}${w.year ? ` · ${w.series && !w.series.done ? 'depuis ' : ''}${w.year}` : ''}</p>`
+}
+
+// ---- the thread: what is at home, the next three, the rest folded ----
+let deplie = false
+function rangs(items, w) {
+  // items: [html, weight]; a row holds as many spines as the width allows
+  const parRang = Math.max(4, Math.floor(largeur() / (w + 2)))
+  const lignes = [[]]
+  let n = 0
+  for (const [html, poids] of items) {
+    if (n + poids > parRang) { lignes.push([]); n = 0 }
+    lignes[lignes.length - 1].push(html)
+    n += poids
+  }
+  return { lignes }
+}
+function fil(w, inconnu) {
+  const s = suite(w)
+  const owned = new Set(w.series.owned)
+  const wished = new Set(w.series.wished)
+  const dernier = owned.size ? Math.max(...owned) : 0
+  const fin = inconnu ? dernier + 3 : Math.max(s.sortis, s.aVenir ? s.aVenir.volume : 0)
+  const visible = deplie ? fin : Math.min(fin, Math.max(dernier + 3, ...wished))
+  const cache = fin - visible
+  const place = largeur() - (cache || inconnu ? 96 : 0)
+  // a spine is a target: never under 24 px wide
+  const l = Math.max(Iozy.mobile ? 24 : 26, Math.min(Iozy.mobile ? 34 : 46, Math.floor(place / visible) - 2))
+  const items = []
+  for (let n = 1; n <= visible; n++) {
+    let cls = ''
+    let titre = `Tome ${n}`
+    if (wished.has(n) && !owned.has(n)) { cls = 'm-dos--voulu'; titre += ', mis de côté' }
+    else if (!owned.has(n) && !inconnu && n > s.sortis) { cls = 'm-dos--a-venir'; titre += ', annoncé' }
+    else if (!owned.has(n) && n === s.prochain && s.intention === 'continue') { cls = 'm-dos--prochain'; titre += ', le prochain' }
+    else if (!owned.has(n)) cls = 'm-dos--manque'
+    items.push([`<button class="m-dos ${owned.has(n) ? 'chez' : cls}" data-cle="${n}" title="${titre}" ${owned.has(n) ? `style="${Iozy.fondDos(w, n)}"` : ''}><b>${n}</b></button>`, 1])
+  }
+  const poidsPli = Math.ceil(90 / (l + 2))
+  if (cache) items.push([`<button class="pli" data-deplier title="Voir les ${cache} autres tomes"><b>${cache}</b>${cache > 1 ? 'autres' : 'autre'}</button>`, poidsPli])
+  else if (inconnu) items.push(['<span class="ouverte" title="La suite existe, son nombre n’est pas connu">…</span>', poidsPli])
+  else if (deplie && fin > dernier + 3) items.push([`<button class="pli" data-deplier title="Replier la suite">${icon('chevron-left', 18)}replier</button>`, poidsPli])
+  return poser(items, l, Iozy.mobile ? 112 : 168)
+}
+// The expansions of a game: the side of each box, its name along it.
+function boites(w) {
+  const l = Iozy.mobile ? 48 : 60
+  const items = EXTENSIONS[w.id].map((e, i) => {
+    const cls = e.chez ? '' : e.envie ? 'm-dos--voulu' : 'm-dos--manque'
+    // the side of the box borrows the picture of the game, away from its title
+    const fond = e.chez ? `style="background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.52)),url('${Iozy.base}couvertures/${w.cover.file}'),url('${w.cover.src}');background-size:auto,auto 230%,auto 230%;background-position:0 0,${14 + i * 18}% 30%,${14 + i * 18}% 30%"` : ''
+    return [`<button class="m-dos boite ${cls}" data-cle="${i}" title="${esc(e.nom)}, ${e.annee}${e.chez ? '' : e.envie ? ', mise de côté' : ''}" ${fond}><span>${esc(e.nom)}</span></button>`, 1]
+  })
+  return poser(items, l, Iozy.mobile ? 150 : 190)
+}
+function poser(items, l, h) {
+  const { lignes } = rangs(items, l)
+  return `<div class="fil" style="--h:${h}px;--w:${l}px">${lignes.map((r) => `<div class="fil__rang">${r.join('')}</div>`).join('')}</div>`
+}
+
+// ---- the flat block: one figure, the one that fits the nature of the object ----
+function socle(w, inconnu) {
+  const bloc = (chiffre, phrase, detail, mot) => `<div class="m-aplat socle ${mot ? 'socle--mot' : ''}"><span class="m-aplat__chiffre">${chiffre}</span><div><p class="m-aplat__phrase">${phrase}</p>${detail ? `<p class="m-aplat__detail">${detail}</p>` : ''}</div></div>`
+  if (w.series && chezMoi(w)) {
+    const s = suite(w)
+    let d
+    if (inconnu) d = 'On ne sait pas combien de tomes sont parus.'
+    else if (s.nouveau) d = `Le ${s.nouveau.volume} est sorti le ${fmt.date(s.nouveau.date, true)}.`
+    else if (s.complet) d = 'Série complète.'
+    else if (s.aJour) d = 'Tu es à jour.' + (s.aVenir ? ` Le ${s.aVenir.volume} arrive ${s.aVenir.precision === 'month' ? 'en' : 'le'} ${fmt.date(s.aVenir.date, true)}.` : '')
+    else if (s.intention === 'paused') d = `En pause. Il en est paru ${s.sortis}.`
+    else if (s.intention === 'asis') d = 'Gardée telle quelle.'
+    else d = `Le prochain : tome ${s.prochain}. Il en est paru ${s.sortis}.`
+    return bloc(s.possedes, s.possedes > 1 ? 'tomes chez toi.' : 'tome chez toi.', d)
+  }
+  if (EXTENSIONS[w.id] && chezMoi(w)) {
+    const n = EXTENSIONS[w.id].filter((e) => e.chez).length
+    return bloc(n, n > 1 ? 'extensions chez toi.' : 'extension chez toi.', `Il en existe ${EXTENSIONS[w.id].length}. Le jeu de base se joue sans.`)
+  }
+  if (chezMoi(w)) {
+    // a single object is never "1 sur 1": its rank, or nothing
+    if (!w.rank) return ''
+    const pareils = D.works.filter((x) => x !== w && x.type === w.type && x.rank === w.rank && chezMoi(x)).map((x) => x.title)
+    return bloc(w.rank, 'ton rang.', pareils.length ? `Au même rang : ${liste(pareils)}.` : 'Le seul à ce rang chez toi.')
+  }
+  const prix = w.series ? w.series.price : w.price
+  if (!prix) return ''
+  const reste = D.budget.envelope - D.budget.spent
+  const d = reste >= prix ? `Il te reste ${fmt.eur(reste)} en ${D.budget.month} : ça passe.` : `Il te reste ${fmt.eur(reste)} en ${D.budget.month} : il manque ${fmt.eur(prix - reste)}.`
+  return bloc(fmt.eur(prix).replace(' ', ' '), w.series ? `le tome ${w.series.wished[0] || 1}, prix neuf.` : 'prix neuf.', d, true)
+}
+
+// ---- the gestures that fit where the object stands ----
+function gestes(w) {
+  const b = []
+  const occasion = `<a class="iozy-btn m-btn--verre" href="${url('a-acheter.html')}">${icon('store', 18)}Chercher d’occasion</a>`
+  if (w.series && chezMoi(w)) {
+    const s = suite(w)
+    const cible = s.nouveau ? s.nouveau.volume : s.prochain
+    if (cible && s.intention === 'continue') {
+      b.push(`<button class="iozy-btn iozy-btn--lg m-btn--primaire" data-geste="avoir" data-oeuvre="${w.id}" data-tome="${cible}">${icon('check', 18)}J’ai le tome ${cible}</button>`)
+      if (!w.series.wished.includes(cible)) b.push(`<button class="iozy-btn m-btn--verre" data-geste="envie" data-oeuvre="${w.id}" data-tome="${cible}">${icon('bookmark', 18)}Le mettre de côté</button>`)
+      b.push(occasion)
+    } else if (cible && s.intention === 'paused') b.push(`<button class="iozy-btn m-btn--verre" data-geste="reprendre" data-oeuvre="${w.id}">${icon('play', 18)}Reprendre cette série</button>`)
+  } else if (!chezMoi(w)) {
+    const tome = w.series ? ` data-tome="${w.series.wished[0] || 1}"` : ''
+    b.push(`<button class="iozy-btn iozy-btn--lg m-btn--primaire" data-geste="avoir" data-oeuvre="${w.id}"${tome}>${icon('check', 18)}Je l’ai</button>`)
+    if (!envie(w)) b.push(`<button class="iozy-btn m-btn--verre" data-geste="envie" data-oeuvre="${w.id}"${tome}>${icon('bookmark', 18)}Mettre de côté</button>`)
+    b.push(occasion, `<a class="iozy-btn m-btn--verre" href="${url('analyse.html')}">${icon('scan-line', 18)}Analyser une annonce</a>`)
+    if (envie(w)) b.push(`<button class="iozy-btn m-btn--discret" data-plus-envie>Ne plus le vouloir</button>`)
+  }
+  return b.length ? `<div class="gestes">${b.join('')}</div>` : ''
+}
+// A single object: its rank is the one thing to set.
+function rang(w) {
+  return `<section class="partie"><p class="partie__nom t-sur">${w.rank ? 'Changer de rang' : 'Pas encore classé'}</p>
+    <div class="m-segment iozy-verre rang-choix" role="group" aria-label="Rang">${RANGS.map((r) => `<button class="m-segment__choix" data-rang="${r}" aria-pressed="${w.rank === r}">${r}</button>`).join('')}
+    ${w.rank ? '<button class="m-segment__choix sans" data-rang="">Sans rang</button>' : ''}</div></section>`
+}
+function inconnu(w) {
+  return `<div class="m-avis inconnu">${icon('circle-help', 20)}<div><b>Aucune source ne donne le nombre de tomes parus.</b>La fiche compte ce que tu as, jamais ce qui manquerait. Si tu connais le dernier tome paru, dis-le : rien d’autre ne change.</div>
+    <input class="iozy-field" inputmode="numeric" placeholder="n°" aria-label="Dernier tome paru"><button class="iozy-btn m-btn--verre" data-dernier>Enregistrer</button></div>
+    <p class="aide">Sources relues ce matin : AniList, BnF. <button class="m-lien" style="border:0;background:none;padding:0;font:inherit;font-weight:600;cursor:pointer" data-relire>Relire maintenant</button></p>`
+}
+
+// ---- the sections under the fold ----
+const INTENTIONS = [['continue', 'Je continue', 'play'], ['paused', 'En pause', 'pause'], ['asis', 'Telle quelle', 'archive']]
+const CE_QUE_CA_CHANGE = {
+  continue: 'Ses sorties arrivent sur ton accueil, et le prochain tome dans «\u00a0À acheter\u00a0».',
+  paused: 'Plus de rappel. Tes tomes restent sur l’étagère, la suite attend que tu reprennes.',
+  asis: 'Tu gardes ces tomes sans chercher la suite : aucun rappel, aucun manque compté.',
+}
+function ouJenSuis(w) {
+  const i = w.series.intent
+  return `<section class="partie"><p class="partie__nom t-sur">Où j’en suis</p><div class="ou">
+    <div class="m-segment iozy-verre" role="group" aria-label="Où j’en suis">${INTENTIONS.map(([id, nom, ic]) => `<button class="m-segment__choix" data-intention="${id}" aria-pressed="${i === id}">${icon(ic, 15)}${nom}</button>`).join('')}</div>
+    <p>${CE_QUE_CA_CHANGE[i]}</p></div></section>`
+}
+function aVenir(w) {
+  const r = D.releases.find((x) => x.work === w.id && x.state === 'coming')
+  if (!r || (w.series && w.series.intent !== 'continue')) return ''
+  const deCote = w.series && w.series.wished.includes(r.volume)
+  return `<section class="partie"><p class="partie__nom t-sur">À venir</p><div class="venir"><b>${r.volume ? 'Tome ' + r.volume : esc(w.title)}</b>
+    <span class="t-dim">${r.precision === 'month' ? 'en ' : 'le '}${fmt.date(r.date, true)} · ${fmt.dans(r.date)}${r.price ? ' · ' + fmt.eur(r.price) : ''}</span><span class="m-pousse"></span>
+    ${deCote ? `<span class="t-secondaire t-vive">${icon('bookmark-check', 16)} De côté</span>` : `<button class="iozy-btn m-btn--petit m-btn--verre" data-geste="envie" data-oeuvre="${w.id}" ${r.volume ? `data-tome="${r.volume}"` : ''}>${icon('bookmark', 15)}Le mettre de côté</button>`}
+    <button class="iozy-btn m-btn--petit m-btn--discret" data-agenda>${icon('calendar-days', 15)}Dans mon agenda</button></div></section>`
+}
+function textes(w) {
+  const k = SAVOIR[w.id] || {}
+  const s = w.series && chezMoi(w) ? suite(w) : null
+  // the summary helps to pick a series up again: a series kept as it is does not ask for it
+  const resume = s && k.etais && s.intention !== 'asis'
+  if (!k.parle) return ''
+  return `<section class="partie textes ${resume ? '' : 'textes--seul'}">
+    <div><p class="partie__nom t-sur">De quoi ça parle</p><p>${k.parle}</p></div>
+    ${resume ? `<div class="ia"><p class="partie__nom t-sur">Où j’en étais · jusqu’au tome ${Math.max(...w.series.owned)}<span class="ia__marque">${icon('sparkles', 14)}Écrit par une IA</span></p><p>${k.etais}</p>
+      <p class="ia__pied"><span>D’après les tomes que tu as. Rien sur la suite.</span><button data-ia="refaire">Réécrire</button><button data-ia="faux">Ce résumé se trompe</button></p></div>` : ''}</section>`
+}
+function autour(w) {
+  const k = SAVOIR[w.id] || {}
+  if (!k.autour) return ''
+  return `<section class="partie autour"><p class="partie__nom t-sur">Autour<span style="margin-left:auto;letter-spacing:0;text-transform:none;font-weight:400;font-size:13px">Jamais compté comme manquant</span></p>
+    <div style="border-top:1px solid var(--iozy-line)">${k.autour.map((a) => {
+      const o = a.id ? work(a.id) : null
+      return `<a class="m-rang" href="${o ? url('fiche.html', { id: o.id }) : '#'}">${o ? img(o, 'm-rang__vignette') : `<span class="autour__signe">${icon(a.icone, 22)}</span>`}
+        <div><p class="m-rang__titre">${esc(o ? o.title : a.titre)}</p><p class="m-rang__detail">${a.detail}</p></div>${icon('chevron-right', 18, 't-discret')}</a>`
+    }).join('')}</div></section>`
+}
+function notes(w) {
+  const k = SAVOIR[w.id] || {}
+  if (!chezMoi(w)) return ''
+  const tags = k.tags || []
+  const compte = [tags.length ? fmt.pluriel(tags.length, 'tag') : '', k.note ? '1 note' : ''].filter(Boolean).join(' · ') || 'rien pour l’instant'
+  return `<details class="partie notes"><summary>${icon('chevron-right', 16)}Notes et tags<small>${compte}</small></summary><div class="notes__dedans">
+    <div class="m-ligne-flex" style="--gap:8px">${tags.map((t) => `<span class="iozy-chip">${esc(t)}</span>`).join('')}<button class="iozy-btn m-btn--petit m-btn--discret">${icon('plus', 14)}Un tag</button></div>
+    <label class="m-champ">Ma note<textarea class="iozy-field" rows="3" placeholder="Prêté à qui, acheté où, à relire…">${esc(k.note || '')}</textarea></label></div></details>`
+}
+
+// ---- the column: the cover, a few facts, the two rare gestures ----
+function faits(w) {
+  const f = []
+  const lettre = w.rank ? `<a class="m-rang-lettre" data-r="${w.rank}" href="${url('collection.html', { etat: 'classement' })}" title="Changer dans le classement">${w.rank}</a>` : ''
+  if (w.series) {
+    if (lettre && chezMoi(w)) f.push(['Ton rang', lettre])
+    if (w.publisher) f.push(['Édition', esc(w.publisher)])
+    if (w.series.price) f.push(['Prix neuf', fmt.eur(w.series.price) + ' le tome'])
+  } else {
+    if (lettre && EXTENSIONS[w.id]) f.push(['Ton rang', lettre])
+    if (w.platform) f.push(['Console', esc(w.platform)])
+    if (w.players) f.push(['Joueurs', esc(w.players)], ['Durée', w.minutes + ' min'])
+    if (w.price && chezMoi(w)) f.push(['Prix neuf', fmt.eur(w.price)])
+  }
+  if (chezMoi(w)) f.push(['Chez toi depuis', depuis(w)])
+  else if (envie(w)) f.push(['De côté depuis', (SAVOIR[w.id] && SAVOIR[w.id].depuis) || 'novembre'])
+  f.push(['Sources', w.type === 'manga' ? 'AniList · BnF' : w.type === 'game' ? 'IGDB' : 'BoardGameGeek'])
+  return `<dl class="faits">${f.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <div class="col-gestes"><a class="iozy-btn m-btn--verre" href="${ici({ etat: 'corriger' })}">${icon('pencil', 16)}Corriger la fiche</a>
+    ${chezMoi(w) ? `<a class="iozy-btn m-btn--discret" href="${ici({ etat: 'retirer' })}">${icon('trash-2', 16)}Retirer</a>` : ''}</div>`
+}
+
+// ---- the two forms that take the column ----
+function formCorriger(w) {
+  const k = SAVOIR[w.id] || {}
+  const tomes = w.series ? Object.keys(w.series.volumeCovers).slice(0, 2) : []
+  return `<div class="m-volet__tete"><div><p class="t-sur t-dim" style="margin-bottom:8px">Corriger la fiche</p><h2>${esc(w.title)}</h2></div>
+      <button class="iozy-btn m-btn--discret m-btn--icone m-volet__fermer" data-fermer aria-label="Fermer sans enregistrer">${icon('x', 20)}</button></div>
+    <div class="m-pile" style="--gap:14px">
+      <div class="m-champ">Jaquette<div class="choix-jaquette">
+        <button aria-pressed="true" title="La jaquette actuelle">${img(w, '')}</button>${tomes.map((n) => `<button aria-pressed="false" title="Jaquette du tome ${n}">${Iozy.imgTome(w, +n, '')}</button>`).join('')}
+        <button class="autre" data-palette>${icon('search', 18)}D’autres</button><button class="autre">${icon('upload', 18)}Une image</button></div></div>
+      <label class="m-champ">Titre<input class="iozy-field" value="${esc(w.title)}"></label>
+      ${k.origine ? `<label class="m-champ">Titre d’origine<input class="iozy-field" value="${k.origine}"></label>` : ''}
+      <label class="m-champ">${w.type === 'manga' ? 'Auteurs' : 'Studio ou auteur'}<input class="iozy-field" value="${esc(w.by)}"></label>
+      <div class="deux"><label class="m-champ">Mon édition<select class="iozy-field"><option>${esc(w.publisher || w.platform || 'Édition de base')}${w.series ? ' · simple' : ''}</option><option>Collector</option><option>Coffret</option></select></label>
+        <label class="m-champ">Prix neuf<input class="iozy-field" inputmode="decimal" value="${w.series && w.series.price ? fmt.eur(w.series.price) : w.price ? fmt.eur(w.price) : ''}"></label></div>
+      <p class="t-mention t-dim">Le titre, les auteurs et la jaquette sont communs à l’installation : les autres comptes verront ta correction. Ton édition et ton prix ne sont qu’à toi.</p>
+    </div>
+    <div class="m-volet__actions"><button class="iozy-btn iozy-btn--lg m-btn--primaire" data-enregistrer>${icon('check', 18)}Enregistrer</button><button class="iozy-btn m-btn--discret" data-fermer>Annuler</button></div>`
+}
+function formRetirer(w) {
+  const k = SAVOIR[w.id] || {}
+  const part = []
+  if (w.series) part.push(`tes ${fmt.pluriel(w.series.owned.length, 'tome')}${w.series.wished.length ? ' et ' + fmt.pluriel(w.series.wished.length, 'tome') + ' mis de côté' : ''}`)
+  else part.push(EXTENSIONS[w.id] ? `le jeu et ses ${fmt.pluriel(EXTENSIONS[w.id].filter((e) => e.chez).length, 'extension')}` : 'l’objet lui-même')
+  if (w.rank) part.push(`son rang ${w.rank}`)
+  if (k.note || (k.tags && k.tags.length)) part.push(`ta note et tes ${fmt.pluriel((k.tags || []).length, 'tag')}`)
+  if (w.series) part.push('ses rappels de sortie')
+  return `<div class="m-volet__tete"><div><p class="t-sur t-dim" style="margin-bottom:8px">Retirer de ma collection</p><h2>${esc(w.title)}</h2></div>
+      <button class="iozy-btn m-btn--discret m-btn--icone m-volet__fermer" data-fermer aria-label="Ne rien retirer">${icon('x', 20)}</button></div>
+    <div class="m-danger"><p class="t-fort">Ce qui part de ta collection</p><ul>${part.map((p) => `<li>${p}</li>`).join('')}</ul></div>
+    <div class="m-pile" style="--gap:10px">
+      <p class="t-secondaire"><b>Ce qui reste.</b> La fiche, dans le catalogue de l’installation : les autres comptes ne perdent rien.</p>
+      <p class="t-secondaire"><b>Tu peux revenir en arrière pendant 30 jours</b>, depuis la corbeille de ton profil : tout revient comme avant. Après le 2 janvier 2027, c’est définitif.</p>
+    </div>
+    <div class="m-volet__actions"><button class="iozy-btn iozy-btn--lg btn-danger" data-retirer-oui>${icon('trash-2', 18)}Retirer ${esc(w.title)}</button><button class="iozy-btn m-btn--discret" data-fermer>Garder</button></div>`
+}
+
+function introuvable() {
+  const pistes = ['frieren', 'hades', 'terraforming-mars'].map(work)
+  return `<div class="perdu"><p class="t-sur t-dim" style="margin-bottom:22px">Fiche · ${esc(P.get('id') || 'adresse inconnue')}</p><h1>Introuvable.</h1>
+    <div class="perdu__suite"><div>
+      <p class="t-bloc" style="max-width:26ch">Cette fiche n’existe pas, ou plus.</p>
+      <p class="t-corps t-dim" style="max-width:54ch;margin-top:12px">Si tu l’as retirée de ta collection, elle attend 30 jours dans la corbeille de ton profil. Sinon, cherche-la : la palette regarde chez toi, dans l’installation, puis ailleurs.</p>
+      <div class="gestes" style="margin-top:26px"><button class="iozy-btn iozy-btn--lg m-btn--primaire" data-palette>${icon('search', 18)}Chercher une œuvre</button>
+        <a class="iozy-btn m-btn--verre" href="${url('collection.html')}">${icon('library', 18)}Ma collection</a><a class="iozy-btn m-btn--verre" href="${url('profil.html', { etat: 'corbeille' })}">${icon('trash-2', 18)}La corbeille</a></div></div>
+      <section><p class="partie__nom t-sur">Ouvertes récemment</p><div class="perdu__pistes">${pistes.map((w) => `<a href="${url('fiche.html', { id: w.id })}">${img(w, '')}${esc(w.title)}</a>`).join('')}</div></section></div></div>`
+}
+
+// ---- the page ----
+let voletVu = false
+Iozy.page({
+  titre: 'Fiche',
+  courant: 'collection',
+  etats: [ETATS.find(([e]) => e === premier), ...ETATS.filter(([e]) => e !== premier)],
+  teinte: (e) => { const w = oeuvreDe(e); return w ? w.id : null },
+  rendre(etat) {
+    const w = oeuvreDe(etat)
+    if (!w) return introuvable()
+    const chez = chezMoi(w)
+    const flou = etat === 'total-inconnu'
+    const f = w.series && (chez || w.series.wished.length) ? fil(w, flou) : EXTENSIONS[w.id] && chez ? boites(w) : null
+    const bloc = socle(w, flou)
+    const quoi = w.series ? 'un ou plusieurs tomes' : 'une ou plusieurs extensions'
+    const corps = `${tete(w)}${f || ''}${bloc}
+      ${f ? `<p class="aide">${Iozy.mobile ? `Touche ${quoi}, puis agis depuis la barre.` : `Choisis ${quoi}, puis agis. Maj + clic prend tout ce qu’il y a entre deux.`}</p>` : ''}
+      ${gestes(w)}${flou ? inconnu(w) : ''}
+      ${!w.series && chez ? rang(w) : ''}
+      ${w.series && chez && !suite(w).complet ? ouJenSuis(w) : ''}
+      ${aVenir(w)}${w.reason && !chez ? `<section class="partie"><p class="partie__nom t-sur">Pourquoi tu la vois</p><p>${esc(w.reason)}.</p></section>` : ''}
+      ${textes(w)}${autour(w)}${notes(w)}`
+    return `<div class="m-destination fiche" data-oeuvre="${w.id}">
+      <div class="m-destination__colonne">${img(w, 'jaquette' + (chez ? '' : ' jaquette--envie'))}${Iozy.mobile ? '' : faits(w)}</div>
+      <div>${corps}${Iozy.mobile ? `<section class="partie">${faits(w)}</section>` : ''}</div></div>`
+  },
+  apres(etat, ecran) {
+    Iozy.actions('')
+    const w = oeuvreDe(etat)
+    const vue = ecran.querySelector('.fiche')
+    if (!w || !vue) return
+    const p = w.series || EXTENSIONS[w.id] ? parties(w) : null
+    const redire = (texte, avant) => { Iozy.redessiner(); Iozy.toast(texte, avant) }
+
+    // Choose spines, then act from the bar.
+    let choix = null
+    const filEl = vue.querySelector('.fil')
+    if (filEl && p) {
+      choix = Iozy.selection(filEl, '.m-dos', (els) => {
+        if (!els.length) return Iozy.actions('')
+        const cles = els.map((e) => +e.dataset.cle).sort((a, b) => a - b)
+        const aAvoir = cles.filter((c) => !p.a(c))
+        const cible = aAvoir.length ? aAvoir : cles
+        const n = cible.length
+        const prix = cible.reduce((s, c) => s + p.prix(c), 0)
+        const accord = p.fem ? 'e' : ''
+        const barre = Iozy.actions(`<span class="m-actions__compte"><b>${n}</b>${p.mot(n)} choisi${accord}${n > 1 ? 's' : ''}</span>
+          <span class="barre__quoi t-secondaire t-dim" style="margin-right:6px">${esc(w.title)}, ${esc(p.dire(cible))}${aAvoir.length && prix ? ` · ${fmt.eur(prix)} neuf${accord}${n > 1 ? 's' : ''}` : ''}</span>
+          ${aAvoir.length
+            ? `<button class="iozy-btn m-btn--primaire" data-agir="avoir">${icon('check', 18)}${n > 1 ? 'Je les ai' : 'Je l’ai'}</button>
+               <button class="iozy-btn m-btn--verre" data-agir="vouloir" aria-label="Mettre de côté">${icon('bookmark', 18)}<span class="barre__mot">Mettre de côté</span></button>
+               <button class="iozy-btn m-btn--verre" data-agir="occasion" aria-label="Chercher d’occasion">${icon('store', 18)}<span class="barre__mot">Chercher d’occasion</span></button>`
+            : `<button class="iozy-btn m-btn--verre" data-agir="retirer">${icon('minus', 18)}${n > 1 ? 'Je ne les ai plus' : 'Je ne l’ai plus'}</button>`}
+          <button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>`)
+        barre.addEventListener('click', (e) => {
+          if (e.target.closest('[data-vider]')) return choix.vider()
+          const a = e.target.closest('[data-agir]')
+          if (!a) return
+          const quoi = a.dataset.agir
+          if (quoi === 'occasion') return Iozy.toast(`Recherche d’occasion ouverte pour ${n} ${p.mot(n)}`, false)
+          const photo = p.photo()
+          cible.forEach((c) => p[quoi](c))
+          const fait = quoi === 'avoir' ? `ajouté${accord}${n > 1 ? 's' : ''} à ta collection` : quoi === 'vouloir' ? `mis${accord}${n > 1 && p.fem ? 's' : ''} de côté` : `retiré${accord}${n > 1 ? 's' : ''} de ta collection`
+          redire(`${esc(w.title)}, ${p.dire(cible)} : ${fait}`, () => { p.remettre(photo); Iozy.redessiner() })
+        })
+      })
+    }
+
+    vue.addEventListener('click', (e) => {
+      if (e.target.closest('[data-deplier]')) { deplie = !deplie; return Iozy.redessiner() }
+      const i = e.target.closest('[data-intention]')
+      if (i && i.dataset.intention !== w.series.intent) {
+        const avant = w.series.intent
+        w.series.intent = i.dataset.intention
+        return redire(`${w.title} : ${INTENTIONS.find(([id]) => id === w.series.intent)[1].toLowerCase()}`, () => { w.series.intent = avant; Iozy.redessiner() })
+      }
+      const r = e.target.closest('[data-rang]')
+      if (r) {
+        const avant = w.rank
+        w.rank = r.dataset.rang || null
+        return redire(w.rank ? `${w.title} : rang ${w.rank}` : `${w.title} : sans rang`, () => { w.rank = avant; Iozy.redessiner() })
+      }
+      if (e.target.closest('[data-plus-envie]')) {
+        const avant = w.series ? [...w.series.wished] : w.wished
+        if (w.series) w.series.wished = []; else w.wished = false
+        return redire(`${w.title} : retiré de tes envies`, () => { if (w.series) w.series.wished = avant; else w.wished = avant; Iozy.redessiner() })
+      }
+      if (e.target.closest('[data-agenda]')) return Iozy.toast('Sortie ajoutée à ton agenda', () => {})
+      if (e.target.closest('[data-dernier]')) return Iozy.toast('Dernier tome paru enregistré', () => {})
+      if (e.target.closest('[data-relire]')) return Iozy.toast('Sources relues : toujours rien sur le nombre de tomes', false)
+      const ia = e.target.closest('[data-ia]')
+      if (ia) return Iozy.toast(ia.dataset.ia === 'faux' ? 'Merci : ce résumé ne sera plus montré, un autre est en cours' : 'Nouveau résumé en cours d’écriture', false)
+    })
+
+    // The forms take the place of the column; closing them brings the cover back.
+    if ((etat === 'corriger' || etat === 'retirer') && !voletVu) {
+      voletVu = true
+      const el = Iozy.volet.ouvrir(etat === 'corriger' ? formCorriger(w) : formRetirer(w))
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('.choix-jaquette button:not(.autre)')
+        if (b) el.querySelectorAll('.choix-jaquette button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+        if (e.target.closest('[data-enregistrer]')) { Iozy.volet.fermer(); Iozy.toast(`${w.title} : fiche corrigée`, () => {}) }
+        if (e.target.closest('[data-retirer-oui]')) {
+          const avant = JSON.stringify([w.series ? [w.series.owned, w.series.wished] : w.owned, w.rank])
+          if (w.series) { w.series.owned = []; w.series.wished = [] } else w.owned = false
+          w.rank = null
+          Iozy.volet.fermer()
+          redire(`${w.title} est dans la corbeille pour 30 jours`, () => {
+            const [o, r] = JSON.parse(avant)
+            if (w.series) [w.series.owned, w.series.wished] = o; else w.owned = o
+            w.rank = r
+            Iozy.redessiner()
+          })
+        }
+      })
+    }
+
+    // what the demonstration shows already chosen: the next three volumes
+    if (etat === 'selection' && filEl && w.series) {
+      const d = Math.max(...w.series.owned)
+      ;[d + 1, d + 2, d + 3].forEach((n) => { const x = filEl.querySelector(`.m-dos[data-cle="${n}"]`); if (x) x.setAttribute('aria-pressed', 'true') })
+      choix.dire()
+    }
+  },
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The lines of the column: the figures are counts of one to four digits, one fixed column keeps the words aligned. */
+  .col-lignes .m-ligne { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; }
+  .aplat__plus { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; font-weight: 600; }
+  /* four digits: the figure gets smaller so it stays inside the block */
+  .aplat--long .m-aplat__chiffre { font-size: clamp(5rem, 7.2vw, 7.2rem); }
+  /* the flat block when the figures are unfolded: one band, the figure and its phrase side by side */
+  .aplat--serre { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 14px 20px 16px; }
+  .aplat--serre .m-aplat__chiffre { margin: 0 0 0 -3px; font-size: 4.25rem; }
+  .aplat--serre b, .aplat--serre small { display: block; }
+  .aplat--serre .m-aplat__detail { margin-top: 2px; }
+  .retour { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--iozy-text-dim); }
+
+  /* The tools of the screen: one filter field, one switch between the views. */
+  .outils { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .filtre { flex: 1; width: auto; min-width: 0; }
+  .filtre input { font-size: 15px; }
+  .filtre button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--iozy-text-dim); cursor: pointer; }
+
+  /* A room: its title, then rows. A row is one plank; several series stand on it side by side. */
+  .salle { margin-bottom: 46px; scroll-margin-top: 110px; }
+  .salle__tete { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .salle__tete button { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .rangee { position: relative; display: flex; align-items: flex-start; gap: var(--ecart, 36px); margin-bottom: 26px; }
+  .rangee::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--h) + var(--tete, 0px)); height: 10px; border-radius: 2px;
+    background: color-mix(in srgb, var(--u) 22%, var(--iozy-surface2)); border-top: 1px solid color-mix(in srgb, var(--u) 40%, var(--iozy-line-strong)); box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.55); }
+  .lot { flex: none; min-width: 0; }
+  .lot__tete { display: block; height: var(--tete, 0px); overflow: hidden; font-size: 13px; font-weight: 500; color: var(--iozy-text-dim); white-space: nowrap; }
+  .lot__objets { display: flex; align-items: flex-end; gap: 2px; height: var(--h); }
+  .lot__nom { margin-top: 22px; }
+  .lot__nom b, .lot__nom span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lot__nom b { font-weight: 600; }
+  .lot__nom span { font-size: 14px; color: var(--iozy-text-dim); }
+  .pli { align-self: center; padding: 0 8px; font-size: 12px; color: var(--iozy-text-muted); white-space: nowrap; }
+  /* Wanted, not at home yet: the cover fades and wears the outline of the tone. */
+  .m-face.envie { box-shadow: none; outline: 2px solid var(--teinte-vive); outline-offset: -2px; }
+  .m-face.envie img { opacity: 0.36; filter: saturate(0.55); }
+  /* Known to the installation, not at home: dim until it is chosen. */
+  .m-face.ailleurs { box-shadow: none; }
+  .m-face.ailleurs img { opacity: 1; filter: brightness(0.56) saturate(0.45); transition: filter 220ms ease; }
+  .m-face.ailleurs[aria-pressed='true'] img { filter: none; }
+
+  /* The figures of the collection, unfolded under the flat block. */
+  .chiffres { display: grid; gap: 24px; }
+  .chiffres section { display: grid; gap: 10px; }
+  .valeur { font-family: var(--iozy-font-display); font-weight: 700; font-size: 3rem; line-height: 1; letter-spacing: -0.04em; }
+  .mois { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; height: 92px; border-bottom: 1px solid var(--iozy-line-strong); }
+  .mois__col { position: relative; display: flex; align-items: flex-end; height: 100%; padding: 0 6px; cursor: default; }
+  .mois__col i { display: block; width: 100%; background: color-mix(in srgb, var(--iozy-text) 30%, transparent); }
+  .mois__col[data-courant] i { background: var(--teinte-vive); }
+  .mois__col b { position: absolute; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; }
+  .mois__col:focus-visible { outline-offset: -2px; }
+  .mois__noms { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 6px; text-align: center; font-size: 11px; color: var(--iozy-text-muted); }
+  .bulle { position: absolute; z-index: 3; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 10px; background: var(--iozy-text); color: var(--iozy-bg);
+    font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .chiffres .m-barres__ligne { grid-template-columns: 112px minmax(0, 1fr) 40px; }
+  .chiffres .m-barres__ligne i { height: 8px; background: var(--teinte-vive); }
+
+  /* The rank view: one row per rank, the letter in its colour. */
+  .palier { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 18px; min-height: 124px; margin-bottom: 4px; }
+  .palier__lettre { display: grid; place-items: center; font-family: var(--iozy-font-display); font-weight: 700; font-size: 3rem; line-height: 1; color: var(--iozy-bg); }
+  .palier__objets { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--iozy-line); }
+  .palier .m-face { height: 100px; margin: 0; }
+  .palier--attente .palier__lettre { border: 1.5px dashed var(--iozy-line-strong); color: var(--iozy-text-dim); font-family: var(--iozy-font-body); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
+  .hors { display: flex; align-items: center; gap: 10px; height: 100px; padding: 0 20px; border: 1.5px dashed var(--iozy-line-strong); background: none; color: var(--iozy-text-dim); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .lettre { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--c); color: var(--iozy-bg); font-family: var(--iozy-font-display); font-weight: 700; font-size: 17px; cursor: pointer; }
+  .lettre[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--iozy-bg), 0 0 0 4px var(--iozy-text); }
+  .barre__quoi { margin-right: 6px; font-size: 14px; color: var(--iozy-text-dim); }
+
+  /* The list: a table for those who want lines. */
+  .m-table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+  .m-table { table-layout: fixed; }
+  .m-table tbody tr { cursor: pointer; }
+  .m-table td { padding-top: 7px; padding-bottom: 7px; }
+  .m-table img { display: block; width: 22px; height: 33px; }
+  .m-table .titre { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
+  .m-table .titre b { font-weight: 600; }
+  .m-table .titre small { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--iozy-text-dim); font-size: 13px; }
+  .m-table td .m-icone { vertical-align: middle; color: var(--iozy-text-dim); }
+
+  /* A big collection: letters stand on the shelf between the series, an index jumps to them. */
+  .serre { flex: none; display: flex; align-items: flex-start; justify-content: center; width: 20px; height: var(--h); margin-right: 3px; padding-top: 7px; border-radius: 2px 2px 1px 1px;
+    background: var(--iozy-text); color: var(--iozy-bg); font-family: var(--iozy-font-display); font-weight: 700; font-size: 13px; line-height: 1; scroll-margin-top: 120px; }
+  .index { position: fixed; z-index: 30; top: 50%; right: 5px; transform: translateY(-50%); display: grid; gap: 1px; text-align: center; }
+  .index a { display: block; width: 22px; font-size: 11px; font-weight: 700; line-height: 21px; text-decoration: none; color: var(--iozy-text); border-radius: 11px; }
+  .index a[aria-disabled='true'] { color: var(--iozy-text-muted); opacity: 0.45; pointer-events: none; }
+  .index a[aria-current='true'] { background: var(--teinte-vive); color: var(--teinte-encre); }
+  .repliee { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px 0; border: 0; border-top: 1px solid var(--iozy-line); background: none; text-align: left; cursor: pointer; }
+  .repliee:last-child { border-bottom: 1px solid var(--iozy-line); }
+  .repliee .m-icone { color: var(--iozy-text-muted); }
+
+  @media (max-width: 1023px) {
+    .col-lignes .m-lignes, .col-lignes .retour-ligne { display: none; }
+    .col-lignes .m-aplat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; padding: 14px 18px; }
+    .col-lignes .m-aplat .t-sur, .col-lignes .m-aplat .m-aplat__detail { display: none; }
+    .col-lignes .m-aplat .m-aplat__chiffre { grid-row: span 2; margin: 0 0 0 -2px; font-size: 3.6rem; }
+    .col-lignes .m-aplat .aplat__plus { margin-top: 2px; font-weight: 500; }
+    .col-lignes .aplat--serre { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .col-lignes .aplat--serre .m-aplat__chiffre { grid-row: auto; font-size: 3.2rem; }
+    .outils { flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .filtre { flex: 1 0 100%; height: 48px; }
+    .outils .m-segment { flex: 1; }
+    .outils .m-segment__choix { flex: 1; justify-content: center; padding: 0 8px; }
+    .salle { margin-bottom: 34px; }
+    .rangee { margin-bottom: 20px; }
+    /* a series is one line: its cover, its name, and its spines as a small shelf beside the cover */
+    .lot--ligne { display: flex; align-items: stretch; gap: 12px; width: 100%; height: var(--h); cursor: pointer; }
+    .lot--ligne .m-face { margin: 0; }
+    .lot__cote { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .lot--ligne .lot__nom { margin: 1px 0 0; }
+    .lot--ligne .lot__nom span { font-size: 13px; }
+    .lot__dos { display: flex; align-items: flex-end; gap: 2px; height: 40px; }
+    .lot__dos .pli { padding: 0 5px; font-size: 11px; }
+    .palier { grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; min-height: 100px; }
+    .palier__lettre { font-size: 2rem; }
+    .palier--attente .palier__lettre { font-size: 0.5625rem; letter-spacing: 0.08em; }
+    .palier .m-face, .hors { height: 78px; }
+    .hors { width: 54px; padding: 0; justify-content: center; }
+    .hors span { display: none; }
+    .lettre { width: 40px; height: 40px; flex: none; }
+    .barre__quoi, .barre__titre, .barre__mot { display: none; }
+    .index { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, work, suite, phrase, url, esc, ici, chezMoi, envie } = Iozy
+const P = Iozy.params
+
+// ---- the collection, as this screen reads it ----
+const SALLES = [['manga', 'Manga'], ['game', 'Jeu vidéo'], ['board', 'Jeu de société']]
+const RANGS = ['S', 'A', 'B', 'C', 'D', 'E']
+const INTENTIONS = { continue: 'Je continue', paused: 'En pause', asis: 'Telle quelle' }
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim()
+const parTitre = (a, b) => norm(a.title).localeCompare(norm(b.title), 'fr', { numeric: true })
+const ici_ = (w) => chezMoi(w) || envie(w)
+const dans = (type) => D.works.filter((w) => w.type === type && ici_(w)).sort(parTitre)
+const nbObjets = (w) => (w.series ? w.series.owned.length : w.owned ? 1 : 0)
+const total = () => D.works.reduce((n, w) => n + nbObjets(w), 0)
+const lettre = (w) => (/[a-z]/.test(norm(w.title)[0]) ? norm(w.title)[0].toUpperCase() : '#')
+// thousands are parted by a plain no-break space: every font of the kit has it
+const nombre = (n) => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ')
+
+// Sizes of a shelf. The width of the screen decides how many spines fit before a series folds.
+function mesures(serre) {
+  const largeur = Iozy.mobile ? window.innerWidth - 24 : Math.min(window.innerWidth - 64, 1600) - 456
+  if (serre) return { largeur, h: 92, w: 5, ecart: 18, min: 0 }
+  return Iozy.mobile ? { largeur, h: 100, w: 7, ecart: 3, min: 0 } : { largeur, h: 176, w: 11, ecart: 36, min: 168 }
+}
+
+// The spines of a series as the shelf shows them. After what is owned, the shelf shows what the
+// intention asks for: every place when the series goes on, three when it is paused, none when it
+// is kept as it is. `vue` forces a series of the big collection (owned 1..n, a few missing).
+function tranches(w, m, max, vue) {
+  const s = vue ? null : suite(w)
+  const owned = new Set(vue ? vue.owned : w.series.owned)
+  const wished = new Set(vue ? [] : w.series.wished)
+  const dernier = owned.size ? Math.max(...owned) : 0
+  const intention = vue ? 'continue' : s.intention
+  // a series that goes on also shows the volume that is announced; a paused one stops at what is out
+  const fin = vue ? vue.fin : intention === 'continue' ? Math.max(s.sortis, s.aVenir ? s.aVenir.volume : 0) : s.sortis
+  let limite = fin
+  if (!dernier) limite = Math.max(0, ...wished)
+  else if (intention === 'asis') limite = dernier
+  else if (intention === 'paused') limite = Math.min(fin, dernier + 3)
+  let reste = intention === 'paused' && dernier ? fin - limite : 0
+  let a = 1
+  let b = limite
+  if (max && limite > max) {
+    if (dernier + 3 <= max) b = max
+    else { b = Math.min(limite, dernier + 3); a = b - max + 1 }
+    reste += limite - b
+  }
+  // spines are buttons where a pointer can aim at them; on a phone the whole series is one target
+  const tag = Iozy.mobile || vue ? 'span' : 'button'
+  let html = ''
+  for (let n = a; n <= b; n++) {
+    const quoi = `data-id="${w.id}" data-tome="${n}" title="${esc(w.title)}, tome ${n}"`
+    if (owned.has(n)) html += `<${tag} class="m-dos" ${quoi} style="${Iozy.fondDos(w, n)}"></${tag}>`
+    else if (wished.has(n)) html += `<${tag} class="m-dos m-dos--voulu" ${quoi}></${tag}>`
+    else if (!vue && n > s.sortis) html += `<${tag} class="m-dos m-dos--a-venir" ${quoi}></${tag}>`
+    else if (!vue && n === s.prochain && intention === 'continue') html += `<${tag} class="m-dos m-dos--prochain" ${quoi}></${tag}>`
+    else html += `<${tag} class="m-dos m-dos--manque" ${quoi}></${tag}>`
+  }
+  const avant = a > 1 ? `<span class="pli">1 à ${a - 1}</span>` : ''
+  const apres = reste > 0 ? `<span class="pli">+ ${reste}</span>` : ''
+  return { html: avant + html + apres, large: (b - a + 1) * (m.w + 2) + (a > 1 ? 52 : 0) + (reste > 0 ? 40 : 0) }
+}
+
+// `coche`: the cover can be chosen for the action bar, so it shows a tick when it is
+const face = (w, cls = '', coche = false) => `<button class="m-face ${cls}" data-id="${w.id}" title="${esc(w.title)}">${coche ? `<i class="m-coche">${icon('check', 16)}</i>` : ''}${img(w, '')}</button>`
+const largeurFace = (w, m) => Math.round(m.h * w.cover.ratio) + 3
+
+// One series: its cover in front, its spines, and under the plank its name and where it stands.
+function lotSerie(w, m) {
+  const f = largeurFace(w, m)
+  if (Iozy.mobile) {
+    const place = Math.floor((m.largeur - f - 12) / (m.w + 2))
+    let t = tranches(w, m, place)
+    if (t.large > m.largeur - f - 12) t = tranches(w, m, place - 5)
+    return { large: m.largeur, html: `<div class="lot lot--ligne" data-id="${w.id}">${face(w, envie(w) ? 'envie' : '')}
+      <div class="lot__cote"><div class="lot__nom"><b>${esc(w.title)}</b><span>${phrase(w)}</span></div><div class="lot__dos">${t.html}</div></div></div>` }
+  }
+  const t = tranches(w, m, Math.max(4, Math.floor((m.largeur - f - 96) / (m.w + 2))))
+  const large = Math.max(f + t.large, m.min)
+  return { large, html: `<div class="lot" style="width:${large}px"><div class="lot__objets">${face(w, envie(w) ? 'envie' : '')}${t.html}</div>
+    <div class="lot__nom"><b>${esc(w.title)}</b><span>${phrase(w)}</span></div></div>` }
+}
+// Single objects stand side by side; a group (a console) that does not fit goes on with the next row.
+function lotsObjets(nom, liste, m, cls) {
+  const lots = []
+  let cour = { html: '', large: 0 }
+  for (const w of liste) {
+    const f = largeurFace(w, m)
+    if (cour.large && cour.large + f > m.largeur) { lots.push(cour); cour = { html: '', large: 0 } }
+    cour.html += face(w, cls ? cls(w) : envie(w) ? 'envie' : '', !!cls)
+    cour.large += f
+  }
+  lots.push(cour)
+  return lots.map((l, i) => ({ large: l.large, html: `<div class="lot"><span class="lot__tete">${i ? '' : esc(nom)}</span><div class="lot__objets">${l.html}</div></div>` }))
+}
+// Rows: lots are packed on a plank until it is full.
+function rangees(lots, m, u, tete = 0) {
+  const lignes = [[]]
+  let x = 0
+  for (const l of lots) {
+    if (x && x + l.large > m.largeur) { lignes.push([]); x = 0 }
+    lignes[lignes.length - 1].push(l.html)
+    x += l.large + m.ecart
+  }
+  return lignes.map((l) => `<div class="rangee" style="--h:${m.h}px;--w:${m.w}px;--u:${u};--ecart:${m.ecart}px;--tete:${tete}px">${l.join('')}</div>`).join('')
+}
+
+// A room. The rule comes from the nature of the objects (a series or a single object), not from the category.
+function salle(type, nom, m, garde, opts = {}) {
+  const liste = (opts.liste || dans(type)).filter(garde)
+  if (!liste.length) return ''
+  const series = liste.filter((w) => w.series)
+  const seuls = liste.filter((w) => !w.series)
+  const groupes = [...new Set(seuls.map((w) => w.platform || ''))]
+  const tete = groupes.some(Boolean) ? 26 : 0
+  const lots = [...series.map((w) => lotSerie(w, m)), ...groupes.flatMap((g) => lotsObjets(g, seuls.filter((w) => (w.platform || '') === g), m, opts.cls))]
+  const envies = liste.filter(envie).length
+  const tomes = series.reduce((n, w) => n + w.series.owned.length, 0)
+  const compte = opts.compte || [series.length ? `${tomes} tomes · ${fmt.pluriel(series.filter(chezMoi).length, 'série')}` : fmt.pluriel(seuls.filter(chezMoi).length, 'objet'), envies ? fmt.pluriel(envies, 'envie') : ''].filter(Boolean).join(' · ')
+  return `<section class="salle" id="salle-${type}"><div class="salle__tete"><h2 class="t-bloc">${nom}</h2><span class="t-secondaire t-dim">${compte}</span></div>${rangees(lots, m, `var(--u-${type})`, tete)}</section>`
+}
+
+// What the filter field understands: a title, an author, a publisher, a console, or a few plain words.
+function garde(texte) {
+  const q = norm(texte || '')
+  if (!q) return () => true
+  if (/^envies?$/.test(q)) return envie
+  if (/^(en )?pause$/.test(q)) return (w) => !!w.series && chezMoi(w) && w.series.intent === 'paused'
+  if (/^telles? quelles?$/.test(q)) return (w) => !!w.series && chezMoi(w) && w.series.intent === 'asis'
+  return (w) => norm([w.title, w.by, w.publisher, w.platform].filter(Boolean).join(' ')).includes(q)
+}
+function salles(m, texte) {
+  const g = garde(texte)
+  const html = SALLES.map(([t, nom]) => salle(t, nom, m, g)).join('')
+  return html || rien(texte)
+}
+// Nothing at home for this filter: say it, show what the installation knows, give the way out.
+function rien(texte) {
+  const q = esc(texte.trim())
+  const connus = D.ideas.filter(garde(texte))
+  return `<div class="m-pile" style="--gap:26px">
+    <div><h2 class="t-outil">Rien chez toi pour « ${q} ».</h2><p class="t-corps t-dim" style="margin-top:12px">Ni sur tes étagères, ni dans tes envies.</p></div>
+    ${connus.length ? `<div><p class="t-sur t-dim" style="margin-bottom:6px">Dans le catalogue de l’installation</p>${connus.map((w) => `<div class="m-rang">${img(w, 'm-rang__vignette')}
+      <div><p class="m-rang__titre">${esc(w.title)}</p><p class="m-rang__detail">${esc(w.by)} · pas chez toi</p></div>
+      <div class="m-ligne-flex" style="--gap:8px"><button class="iozy-btn m-btn--primaire" data-geste="avoir" data-oeuvre="${w.id}">${icon('check', 18)}Je l’ai</button><button class="iozy-btn m-btn--verre" data-geste="envie" data-oeuvre="${w.id}">${icon('bookmark', 18)}Mettre de côté</button></div></div>`).join('')}</div>` : ''}
+    <div class="m-ligne-flex"><button class="iozy-btn m-btn--verre" data-chercher="${q}">${icon('search', 18)}Chercher « ${q} » ailleurs</button><button class="iozy-btn m-btn--discret" data-effacer>Effacer le filtre</button></div></div>`
+}
+
+// ---- the tools row ----
+function outils(etat, texte) {
+  const vue = etat === 'classement' ? 'classement' : etat === 'liste' ? 'liste' : 'etageres'
+  const choix = (id, nom, cible, ic) => `<a class="m-segment__choix" href="${ici({ etat: cible, salle: null })}" ${vue === id ? 'aria-current="true"' : ''}>${icon(ic, 16)}${nom}</a>`
+  const champ = `<label class="iozy-recherche iozy-verre filtre">${icon('filter', 18)}<input id="filtre" type="text" autocomplete="off" spellcheck="false" value="${esc(texte)}"
+    placeholder="${etat === 'catalogue' ? 'Filtrer le catalogue : un titre, un auteur…' : Iozy.mobile ? 'Filtrer ma collection' : 'Filtrer : un titre, un éditeur, une console, « envies », « en pause »…'}">${texte ? `<button data-effacer aria-label="Effacer le filtre">${icon('x', 18)}</button>` : ''}</label>`
+  if (etat === 'catalogue') return `<div class="outils">${champ}</div>`
+  return `<div class="outils">${champ}
+    <div class="m-segment iozy-verre" role="group" aria-label="Vue">${choix('etageres', 'Étagères', 'normal', 'library')}${choix('classement', 'Classement', 'classement', 'trophy')}${choix('liste', 'Liste', 'liste', 'list')}</div></div>`
+}
+
+// ---- the column ----
+function aplat(etat, n, detail) {
+  if (etat === 'chiffres') return `<a class="m-aplat aplat--serre" href="${ici({ etat: 'normal' })}" aria-expanded="true" aria-label="Replier les chiffres de ma collection" title="Replier les chiffres">
+    <span class="m-aplat__chiffre">${nombre(n)}</span><span><b class="m-aplat__phrase">objets chez toi.</b><small class="m-aplat__detail">${detail}</small></span>${icon('x', 20)}</a>`
+  return `<a class="m-aplat ${n > 999 ? 'aplat--long' : ''}" href="${ici({ etat: 'chiffres' })}" aria-expanded="false">
+    <span class="t-sur">Ma collection</span><span class="m-aplat__chiffre">${nombre(n)}</span>
+    <p class="m-aplat__phrase">objets chez toi.</p><p class="m-aplat__detail">${detail}</p>
+    <span class="aplat__plus">${icon('chart-column', 16)}Déplier les chiffres</span></a>`
+}
+const ligne = (href, n, nom, sous, courant) => `<a class="m-ligne" href="${href}" ${courant ? 'aria-current="true"' : ''}><span class="m-ligne__chiffre">${nombre(n)}</span><span class="m-ligne__mot">${nom}${sous ? `<small>${sous}</small>` : ''}</span>${icon('chevron-right', 18)}</a>`
+function colonne(etat) {
+  const titres = D.works.filter(chezMoi).length
+  const sous = (t) => {
+    const l = dans(t).filter(chezMoi)
+    if (l[0] && l[0].series) return fmt.pluriel(l.length, 'série')
+    const consoles = [...new Set(l.map((w) => w.platform).filter(Boolean))]
+    return consoles.length ? consoles.map((c) => c.replace('Nintendo ', '')).join(' et ') : ''
+  }
+  return `${aplat(etat, total(), `${titres} titres dans ${SALLES.length} catégories.`)}
+    ${etat === 'chiffres' ? chiffres() : `<div class="m-lignes">${SALLES.map(([t, nom]) => ligne('#salle-' + t, dans(t).reduce((n, w) => n + nbObjets(w), 0), nom, sous(t))).join('')}</div>
+    <a class="retour retour-ligne" href="${ici({ etat: 'catalogue' })}">${icon('layers', 16)}Tout le catalogue de l’installation${icon('arrow-right', 16)}</a>`}`
+}
+
+// The figures, unfolded. One hue for what is measured, the tone for what matters now, every value written or reachable.
+function chiffres() {
+  const parSalle = SALLES.map(([t, nom]) => [nom, dans(t).reduce((n, w) => n + nbObjets(w), 0)]).sort((a, b) => b[1] - a[1])
+  const max = parSalle[0][1]
+  // the value: only what has a known price is counted, and the share that is known is said
+  let valeur = 0
+  let connus = 0
+  for (const w of D.works) {
+    if (w.series && w.series.price) { valeur += w.series.owned.length * w.series.price; connus += w.series.owned.length }
+    else if (!w.series && w.owned && w.price) { valeur += w.price; connus += 1 }
+  }
+  const tout = total()
+  const mois = [6, 9, 4, 12, 7, 3, 5, 2, 14, 8, 11, 2]
+  const noms = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+  const haut = Math.max(...mois)
+  const editeurs = {}
+  for (const w of D.works) if (w.series && w.publisher) { const e = w.publisher.split(' · ')[0]; editeurs[e] = (editeurs[e] || 0) + w.series.owned.length }
+  const tri = Object.entries(editeurs).sort((a, b) => b[1] - a[1])
+  const barres = (lignes, m) => `<div class="m-barres">${lignes.map(([nom, n]) => `<div class="m-barres__ligne"><span>${nom}</span><i style="width:${Math.max(2, (n / m) * 100)}%"></i><b>${n}</b></div>`).join('')}</div>`
+  return `<div class="chiffres">
+    <section><p class="t-sur t-dim">Par catégorie</p>${barres(parSalle, max)}</section>
+    <section><p class="t-sur t-dim">Ce que ça vaut, au prix neuf</p>
+      <p class="valeur">≈ ${Math.round(valeur).toLocaleString('fr-FR')} €</p>
+      <div class="m-jauge t-vive" role="img" aria-label="${connus} objets sur ${tout} ont un prix connu"><i style="width:${(connus / tout) * 100}%"></i></div>
+      <p class="t-secondaire t-dim">Prix connu pour ${connus} objets sur ${tout}. Les ${tout - connus} autres ne sont pas comptés. <a class="m-lien" href="${ici({ etat: 'liste' })}">Les voir</a></p></section>
+    <section><p class="t-sur t-dim">Entrés chez toi en 2026 · ${mois.reduce((a, b) => a + b)} objets</p>
+      <div><div class="mois" role="img" aria-label="Objets entrés par mois en 2026">${mois.map((n, i) => `<span class="mois__col" tabindex="0" data-bulle="${noms[i]} : ${fmt.pluriel(n, 'objet')}" ${i === 11 ? 'data-courant' : ''}>
+        ${n === haut || i === 11 ? `<b style="bottom:calc(${(n / haut) * 82}% + 4px)">${n}</b>` : ''}<i style="height:${(n / haut) * 82}%"></i></span>`).join('')}</div>
+      <div class="mois__noms" aria-hidden="true">${noms.map((n) => `<span>${n[0].toUpperCase()}</span>`).join('')}</div></div>
+      <table class="iozy-sr-only"><caption>Objets entrés par mois en 2026</caption>${mois.map((n, i) => `<tr><th>${noms[i]}</th><td>${n}</td></tr>`).join('')}</table></section>
+    <section><p class="t-sur t-dim">Tes éditeurs de mangas, en tomes</p>${barres(tri.slice(0, 4), tri[0][1])}
+      <p class="t-mention t-discret">et ${tri.length - 4} autres : ${tri.slice(4).map(([e, n]) => `${e} ${n}`).join(', ')}.</p></section>
+  </div>`
+}
+
+// ---- the rank view ----
+function classement(type) {
+  const liste = D.works.filter((w) => w.type === type && chezMoi(w)).sort(parTitre)
+  const attente = liste.filter((w) => !w.rank)
+  return `<div class="paliers" data-type="${type}">
+    <div class="palier palier--attente"><div class="palier__lettre"><span>À<br>classer</span></div><div class="palier__objets">${attente.map((w) => face(w, '', true)).join('')}
+      <button class="hors" data-palette title="Classer une œuvre que tu n’as pas" aria-label="Classer une œuvre que tu n’as pas">${icon('plus', 20)}<span>Classer une œuvre que tu n’as pas</span></button></div></div>
+    ${RANGS.map((r) => `<div class="palier"><div class="palier__lettre" style="background:var(--rang-${r})">${r}</div><div class="palier__objets">${liste.filter((w) => w.rank === r).map((w) => face(w, '', true)).join('')}</div></div>`).join('')}</div>`
+}
+function colonneClassement(type) {
+  const liste = D.works.filter((w) => w.type === type && chezMoi(w))
+  const attente = liste.filter((w) => !w.rank).length
+  const nom = SALLES.find(([t]) => t === type)[1]
+  return `<div class="m-aplat"><span class="t-sur">Classement · ${nom}</span><span class="m-aplat__chiffre">${attente}</span>
+      <p class="m-aplat__phrase">${attente > 1 ? 'titres à classer.' : attente ? 'titre à classer.' : 'titre à classer : tout a son rang.'}</p><p class="m-aplat__detail">${liste.length - attente} classés sur ${liste.length}. Choisis une jaquette, puis son rang.</p></div>
+    <div class="m-lignes">${SALLES.map(([t, n]) => ligne(ici({ etat: 'classement', salle: t === 'manga' ? null : t }), D.works.filter((w) => w.type === t && chezMoi(w) && w.rank).length, n, 'classés', t === type)).join('')}</div>`
+}
+function barreRang(w) {
+  return `<span class="m-actions__compte barre__titre">${esc(w.title)}</span>${RANGS.map((r) => `<button class="lettre" data-rang="${r}" style="--c:var(--rang-${r})" aria-pressed="${w.rank === r}" aria-label="Rang ${r}">${r}</button>`).join('')}
+    ${w.rank ? '<button class="iozy-btn m-btn--discret" data-rang="">Sans rang</button>' : ''}<button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>`
+}
+
+// ---- the list ----
+let tri = { cle: 'titre', sens: 1 }
+function liste() {
+  const lignes = D.works.filter(ici_).map((w, i) => {
+    const s = w.series ? suite(w) : null
+    // invented but steady: the day each title came in
+    const d = new Date(2023, 0, 14 + ((i * 53) % 1400))
+    return { w, s, chez: s ? s.possedes : w.owned ? 1 : 0, rang: w.rank ? RANGS.indexOf(w.rank) : 9, date: d.toISOString().slice(0, 10) }
+  })
+  const cles = { titre: (a, b) => parTitre(a.w, b.w), chez: (a, b) => b.chez - a.chez, rang: (a, b) => a.rang - b.rang, date: (a, b) => (a.date < b.date ? 1 : -1) }
+  lignes.sort((a, b) => cles[tri.cle](a, b) * tri.sens)
+  const th = (cle, nom, cls = '') => `<th class="${cls}"><button data-tri="${cle}">${nom}${tri.cle === cle ? icon(tri.sens > 0 ? 'arrow-down' : 'arrow-up', 12) : ''}</button></th>`
+  // in a table every date carries its year, so the column reads straight down
+  const jour = (iso) => fmt.date(iso) + (iso.startsWith('2026') ? ' 2026' : '')
+  const largeurs = Iozy.mobile ? [34, 0, 84, 48] : [34, 0, 118, 84, 104, 152, 48, 108]
+  return `<table class="m-table"><colgroup>${largeurs.map((l) => `<col ${l ? `style="width:${l}px"` : ''}>`).join('')}</colgroup>
+    <thead><tr><th></th>${th('titre', 'Titre')}<th class="secondaire">Catégorie</th>${th('chez', 'Chez toi', 'num')}<th class="secondaire">Où j’en suis</th><th class="secondaire">Détail</th>${th('rang', 'Rang')}${th('date', 'Entré le', 'num secondaire')}</tr></thead>
+    <tbody>${lignes.map(({ w, s, date }) => `<tr data-id="${w.id}"><td>${img(w, '')}</td><td><div class="titre"><b>${esc(w.title)}</b><small>${esc(w.by)}</small></div></td>
+      <td class="secondaire">${Iozy.TYPES[w.type][0]}</td>
+      <td class="num">${s && s.possedes ? `${s.possedes} sur ${s.sortis}` : chezMoi(w) ? icon('check', 16) : 'envie'}</td>
+      <td class="secondaire">${s && s.possedes ? (s.complet ? 'Complète' : INTENTIONS[s.intention]) : ''}</td>
+      <td class="secondaire">${esc(w.publisher || w.platform || (w.players ? w.players + ' joueurs' : ''))}</td>
+      <td>${w.rank ? `<span class="m-rang-lettre" data-r="${w.rank}">${w.rank}</span>` : ''}</td>
+      <td class="num secondaire">${chezMoi(w) ? jour(date) : ''}</td></tr>`).join('')}</tbody></table>`
+}
+
+// ---- a big collection (about 1 200 objects) ----
+// The same covers stand for many more series: each cover of a volume plays one more series.
+function grosse() {
+  const base = [...D.works.filter((w) => w.type === 'manga'), ...D.ideas.filter((w) => w.type === 'manga')].sort(parTitre)
+  let s = 11
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)
+  const series = []
+  for (const w of base) {
+    const tomes = w.series ? Object.keys(w.series.volumeCovers).map(Number) : []
+    for (const visage of [0, ...tomes]) {
+      const fin = 3 + Math.floor(rnd() * 25)
+      const manque = rnd() < 0.4 ? 1 + Math.floor(rnd() * 3) : 0
+      series.push({ w, visage, fin, owned: Array.from({ length: fin - manque }, (_, i) => i + 1) })
+    }
+  }
+  return series
+}
+const AUTRES_SALLES = [['Jeu vidéo', 96], ['Jeu de société', 41], ['Livre', 37]]
+function grand(m) {
+  const series = grosse()
+  const tomes = series.reduce((n, x) => n + x.owned.length, 0)
+  const lots = []
+  let courante = ''
+  for (const x of series) {
+    const l = lettre(x.w)
+    const f = largeurFace(x.w, m)
+    const t = tranches(x.w, m, 60, x)
+    const serre = l !== courante ? `<span class="serre" id="lettre-${l === '#' ? 'num' : l}">${l}</span>` : ''
+    courante = l
+    const visage = x.visage ? Iozy.imgTome(x.w, x.visage, '') : img(x.w, '')
+    lots.push({ large: f + t.large + (serre ? 23 : 0), html: `<div class="lot"><div class="lot__objets">${serre}<button class="m-face" data-id="${x.w.id}" title="${esc(x.w.title)}">${visage}</button>${t.html}</div></div>` })
+  }
+  const lettres = new Set(series.map((x) => lettre(x.w)))
+  const premiere = lettre(series[0].w)
+  const index = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((l) => `<a href="#lettre-${l === '#' ? 'num' : l}" ${lettres.has(l) ? '' : 'aria-disabled="true"'} ${l === premiere ? 'aria-current="true"' : ''}>${l}</a>`).join('')
+  return { tomes, series: series.length, html: `<section class="salle" id="salle-manga"><div class="salle__tete"><h2 class="t-bloc">Manga</h2>
+      <span class="t-secondaire t-dim">${nombre(tomes)} tomes · ${series.length} séries</span></div>${rangees(lots, m, 'var(--u-manga)')}</section>
+    ${AUTRES_SALLES.map(([nom, n]) => `<button class="repliee" aria-expanded="false">${icon('chevron-right', 20)}<span class="t-bloc">${nom}</span><span class="t-secondaire t-dim">${fmt.pluriel(n, 'objet')}</span></button>`).join('')}
+    <nav class="index" aria-label="Aller à une lettre">${index}</nav>` }
+}
+
+// ---- everything the installation knows ----
+function catalogue(m, texte) {
+  const g = garde(texte)
+  const tout = [...D.works, ...D.ideas]
+  const cls = (w) => (chezMoi(w) ? '' : envie(w) ? 'envie ailleurs' : 'ailleurs')
+  return SALLES.map(([t, nom]) => {
+    const liste = tout.filter((w) => w.type === t).sort(parTitre)
+    const ici2 = liste.filter(chezMoi).length
+    return salle(t, nom, { ...m, h: 150 }, g, { liste: liste.map((w) => ({ ...w, series: null, platform: '' , _src: w })), cls: (w) => cls(w._src), compte: `${fmt.pluriel(liste.length, 'œuvre')} · ${ici2} chez toi` })
+  }).join('')
+}
+function colonneCatalogue() {
+  const tout = [...D.works, ...D.ideas]
+  const chez = tout.filter(chezMoi).length
+  return `<a class="retour" href="${ici({ etat: 'normal' })}">${icon('arrow-left', 16)}Ma collection</a>
+    <div class="m-aplat"><span class="t-sur">Le catalogue de l’installation</span><span class="m-aplat__chiffre">${tout.length}</span>
+      <p class="m-aplat__phrase">œuvres connues ici.</p><p class="m-aplat__detail">Tout ce que les comptes de l’installation ont ajouté, sans dire qui. Ce qui n’est pas chez toi est assombri : choisis, puis ajoute.</p></div>
+    <div class="m-lignes">${ligne('#', chez, 'chez toi', '')}${ligne('#', tout.length - chez, 'pas chez toi', `dont ${fmt.pluriel(tout.filter(envie).length, 'envie')}`)}</div>`
+}
+
+// ---- the page ----
+let filtre = ''
+// when the panel closes, the cover comes down and the screen takes its tone back
+let lacher = () => {}
+document.addEventListener('iozy:volet-ferme', () => lacher())
+Iozy.page({
+  titre: 'Collection',
+  courant: 'collection',
+  etats: [
+    ['normal', 'Les étagères'],
+    ['volet', 'Une jaquette choisie : le volet'],
+    ['chiffres', 'Le chiffre déplié'],
+    ['selection', 'Une plage de tomes choisie'],
+    ['classement', 'Vue Classement'],
+    ['liste', 'Vue Liste'],
+    ['grand', 'Une grande collection (1 200 objets)'],
+    ['filtre-vide', 'Un filtre qui ne trouve rien'],
+    ['catalogue', 'Le catalogue de l’installation'],
+  ],
+  teinte: (e) => (e === 'classement' ? 'berserk' : e === 'catalogue' ? 'vagabond' : e === 'grand' ? 'blue-period' : 'oshi-no-ko'),
+  rendre(etat) {
+    const m = mesures(etat === 'grand')
+    const type = SALLES.some(([t]) => t === P.get('salle')) ? P.get('salle') : 'manga'
+    if (etat === 'filtre-vide' && !filtre) filtre = 'vagab'
+    let col
+    let corps
+    if (etat === 'classement') { col = colonneClassement(type); corps = classement(type) }
+    else if (etat === 'liste') { col = colonne(etat); corps = liste() }
+    else if (etat === 'catalogue') { col = colonneCatalogue(); corps = catalogue(m, filtre) }
+    else if (etat === 'grand') {
+      const g = grand(m)
+      const n = g.tomes + AUTRES_SALLES.reduce((a, [, x]) => a + x, 0)
+      col = `${aplat(etat, n, `${g.series + n - g.tomes} titres dans 4 catégories.`)}<div class="m-lignes">${ligne('#salle-manga', g.tomes, 'Manga', `${g.series} séries`, true)}${AUTRES_SALLES.map(([nom, x]) => ligne('#', x, nom, '')).join('')}</div>`
+      corps = g.html
+    } else { col = colonne(etat); corps = salles(m, filtre) }
+    return `<div class="m-destination"><div class="m-destination__colonne col-lignes">${col}</div><div id="vue">${outils(etat, filtre)}<div id="salles">${corps}</div></div></div>`
+  },
+  apres(etat, ecran) {
+    Iozy.actions('')
+    const vue = ecran.querySelector('#vue')
+    const zone = ecran.querySelector('#salles')
+    const champ = ecran.querySelector('#filtre')
+    const defaut = () => Iozy.teinte(work(etat === 'classement' ? 'berserk' : etat === 'catalogue' ? 'vagabond' : etat === 'grand' ? 'blue-period' : 'oshi-no-ko'))
+
+    // Choose a cover: the panel takes the column, the cover lifts, the screen takes its tone.
+    const choisir = (id) => {
+      const w = work(id)
+      Iozy.volet.ouvrir(Iozy.voletOeuvre(w))
+      zone.querySelectorAll('.m-face, tr').forEach((f) => f.setAttribute(f.tagName === 'TR' ? 'aria-selected' : 'aria-pressed', f.dataset.id === id))
+      Iozy.teinte(w)
+    }
+    lacher = () => { zone.querySelectorAll('.m-face[aria-pressed="true"], tr[aria-selected="true"]').forEach((f) => f.setAttribute(f.tagName === 'TR' ? 'aria-selected' : 'aria-pressed', 'false')); defaut() }
+
+    // The filter redraws the rooms only, so the field keeps the focus.
+    const filtrer = (texte) => {
+      filtre = texte
+      if (etat === 'classement' || etat === 'liste' || etat === 'grand') return
+      zone.innerHTML = etat === 'catalogue' ? catalogue(mesures(false), filtre) || rien(filtre) : salles(mesures(false), filtre)
+      brancher()
+    }
+    if (champ) champ.addEventListener('input', () => filtrer(champ.value))
+    vue.addEventListener('click', (e) => {
+      if (e.target.closest('[data-effacer]')) { filtre = ''; location.href = ici({ etat: etat === 'filtre-vide' ? 'normal' : etat }) }
+      const c = e.target.closest('[data-chercher]')
+      if (c) Iozy.palette.ouvrir(c.dataset.chercher)
+      const t = e.target.closest('[data-tri]')
+      if (t) { tri = { cle: t.dataset.tri, sens: tri.cle === t.dataset.tri ? -tri.sens : 1 }; zone.innerHTML = liste() }
+      const tr = e.target.closest('tbody tr')
+      if (tr) choisir(tr.dataset.id)
+    })
+
+    // What the bar offers for the volumes that are chosen.
+    const barreTomes = (els) => {
+      if (!els.length) return ''
+      const items = els.map((e) => ({ w: work(e.dataset.id), n: +e.dataset.tome }))
+      const aAvoir = items.filter((i) => !i.w.series.owned.includes(i.n))
+      const cible = aAvoir.length ? aAvoir : items
+      const series = [...new Set(cible.map((i) => i.w))]
+      const nums = cible.map((i) => i.n).sort((a, b) => a - b)
+      const suivis = nums.every((n, i) => !i || n === nums[i - 1] + 1)
+      const quoi = series.length > 1 ? `dans ${series.length} séries` : `${series[0].title}, ${nums.length === 1 ? 'tome ' + nums[0] : suivis ? `tomes ${nums[0]} à ${nums[nums.length - 1]}` : 'tomes ' + nums.join(', ')}`
+      const prix = cible.reduce((s, i) => s + i.w.series.price, 0)
+      const gestes = aAvoir.length
+        ? `<button class="iozy-btn m-btn--primaire" data-tomes="avoir">${icon('check', 18)}${cible.length > 1 ? 'Je les ai' : 'Je l’ai'}</button><button class="iozy-btn m-btn--verre" data-tomes="envie">${icon('bookmark', 18)}Mettre de côté</button>
+           <button class="iozy-btn m-btn--verre" data-tomes="occasion">${icon('external-link', 18)}Chercher d’occasion</button>`
+        : `<button class="iozy-btn m-btn--verre" data-tomes="retirer">${icon('minus', 18)}${cible.length > 1 ? 'Je ne les ai plus' : 'Je ne l’ai plus'}</button>`
+      return `<span class="m-actions__compte"><b>${cible.length}</b>${cible.length > 1 ? 'tomes choisis' : 'tome choisi'}</span><span class="barre__quoi">${esc(quoi)}${aAvoir.length ? ' · ' + fmt.eur(prix) + ' neufs' : ''}</span>${gestes}
+        <button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>`
+    }
+    // Apply a gesture to the chosen volumes: the data changes, the screen says it, the way back is offered.
+    const agir = (quoi, els) => {
+      const items = els.map((e) => ({ w: work(e.dataset.id), n: +e.dataset.tome })).filter((i) => (quoi === 'retirer' ? i.w.series.owned.includes(i.n) : !i.w.series.owned.includes(i.n)))
+      if (quoi === 'occasion') return Iozy.toast(`Recherche d’occasion ouverte pour ${fmt.pluriel(items.length, 'tome')}`, false)
+      const avant = items.map((i) => [i.w, [...i.w.series.owned], [...i.w.series.wished]])
+      for (const { w, n } of items) {
+        if (quoi === 'avoir') { w.series.owned.push(n); w.series.wished = w.series.wished.filter((x) => x !== n) }
+        if (quoi === 'envie' && !w.series.wished.includes(n)) w.series.wished.push(n)
+        if (quoi === 'retirer') w.series.owned = w.series.owned.filter((x) => x !== n)
+      }
+      Iozy.redessiner()
+      Iozy.toast(`${fmt.pluriel(items.length, 'tome')} : ${quoi === 'avoir' ? 'ajoutés à ta collection' : quoi === 'envie' ? 'mis de côté' : 'retirés de ta collection'}`, () => { avant.forEach(([w, o, v]) => { w.series.owned = o; w.series.wished = v }); Iozy.redessiner() })
+    }
+
+    let choix = null
+    function brancher() {
+      // attached to the rooms wrapper, which is rebuilt with each drawing: no listener is left behind
+      const racine = zone.firstElementChild ? zone : null
+      if (!racine) return
+      if (etat === 'classement') {
+        zone.querySelector('.paliers').addEventListener('click', (e) => {
+          const f = e.target.closest('.m-face')
+          if (!f) return
+          const deja = f.getAttribute('aria-pressed') === 'true'
+          zone.querySelectorAll('.m-face').forEach((x) => x.setAttribute('aria-pressed', 'false'))
+          if (deja) return Iozy.actions('')
+          f.setAttribute('aria-pressed', 'true')
+          Iozy.teinte(work(f.dataset.id))
+          brancherBarre(Iozy.actions(barreRang(work(f.dataset.id))), [f])
+        })
+        return
+      }
+      const conteneur = document.createElement('div')
+      conteneur.style.display = 'contents'
+      while (zone.firstChild) conteneur.appendChild(zone.firstChild)
+      zone.appendChild(conteneur)
+      // on a phone the spines are not targets: volumes are chosen on the page of the series
+      const selecteur = etat === 'catalogue' ? '.m-face.ailleurs' : Iozy.mobile ? '.m-dos-jamais' : '.m-dos'
+      choix = Iozy.selection(conteneur, selecteur, (els) => {
+        const html = etat === 'catalogue'
+          ? els.length ? `<span class="m-actions__compte"><b>${els.length}</b>${els.length > 1 ? 'choisis' : 'choisi'}</span><button class="iozy-btn m-btn--primaire" data-catalogue="avoir">${icon('check', 18)}${els.length > 1 ? 'Je les ai' : 'Je l’ai'}</button>
+              <button class="iozy-btn m-btn--verre" data-catalogue="envie" aria-label="Mettre de côté">${icon('bookmark', 18)}<span class="barre__mot">Mettre de côté</span></button><button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>` : ''
+          : barreTomes(els)
+        brancherBarre(Iozy.actions(html), els)
+      })
+      conteneur.addEventListener('click', (e) => {
+        const f = e.target.closest('.m-face:not(.ailleurs)')
+        if (f) return choisir(f.dataset.id)
+        // on a phone the spines are too thin to aim at: the whole series opens the panel
+        const lot = e.target.closest('.lot--ligne')
+        if (lot) choisir(lot.dataset.id)
+      })
+    }
+    function brancherBarre(barre, els) {
+      if (!barre) return
+      barre.addEventListener('click', (e) => {
+        if (e.target.closest('[data-vider]')) { if (choix && etat !== 'classement') choix.vider(); else { zone.querySelectorAll('.m-face').forEach((x) => x.setAttribute('aria-pressed', 'false')); Iozy.actions(''); defaut() } }
+        const t = e.target.closest('[data-tomes]')
+        if (t) agir(t.dataset.tomes, els)
+        const r = e.target.closest('[data-rang]')
+        if (r) {
+          const w = work(els[0].dataset.id)
+          const avant = w.rank
+          w.rank = r.dataset.rang || null
+          Iozy.redessiner()
+          Iozy.toast(w.rank ? `${w.title} : rang ${w.rank}` : `${w.title} : sans rang`, () => { w.rank = avant; Iozy.redessiner() })
+        }
+        const c = e.target.closest('[data-catalogue]')
+        if (c) {
+          const ws = els.map((x) => work(x.dataset.id))
+          const avant = ws.map((w) => [w, w.owned, w.wished, w.series && [...w.series.owned], w.series && [...w.series.wished]])
+          for (const w of ws) {
+            if (w.series) { if (c.dataset.catalogue === 'avoir') { w.series.owned = [1]; w.series.wished = [] } else w.series.wished = [1] }
+            else if (c.dataset.catalogue === 'avoir') { w.owned = true; w.wished = false } else w.wished = true
+          }
+          Iozy.redessiner()
+          Iozy.toast(`${fmt.pluriel(ws.length, 'œuvre')} : ${c.dataset.catalogue === 'avoir' ? 'ajoutées à ta collection' : 'mises de côté'}`, () => { avant.forEach(([w, o, v, so, sv]) => { w.owned = o; w.wished = v; if (w.series) { w.series.owned = so; w.series.wished = sv } }); Iozy.redessiner() })
+        }
+      })
+    }
+    brancher()
+
+    // the value of a bar of the months, on hover and on keyboard focus (it is also in the hidden table)
+    ecran.querySelectorAll('.mois__col').forEach((col) => {
+      const montrer = () => { cacher(); col.insertAdjacentHTML('beforeend', `<span class="bulle">${col.dataset.bulle}</span>`) }
+      const cacher = () => ecran.querySelectorAll('.bulle').forEach((b) => b.remove())
+      col.addEventListener('pointerenter', montrer); col.addEventListener('focus', montrer)
+      col.addEventListener('pointerleave', cacher); col.addEventListener('blur', cacher)
+    })
+
+    // what each demonstration shows already chosen
+    if (etat === 'volet') choisir('death-note')
+    if (etat === 'selection' && Iozy.mobile) choisir('vinland-saga')
+    else if (etat === 'selection') {
+      const dos = [13, 14, 15, 16].map((n) => zone.querySelector(`.m-dos[data-id="vinland-saga"][data-tome="${n}"]`)).filter(Boolean)
+      dos.forEach((d) => d.setAttribute('aria-pressed', 'true'))
+      if (choix) choix.dire()
+      // the series is far down the shelves: bring its row to the middle of the screen
+      const viser = () => dos[0] && window.scrollTo(0, dos[0].closest('.rangee').getBoundingClientRect().top + window.scrollY - 300)
+      viser()
+      document.fonts.ready.then(viser)
+    }
+    if (etat === 'classement') { const f = zone.querySelector('.palier--attente .m-face'); if (f) f.click() }
+    if (etat === 'catalogue') { ['vagabond', 'hades-ii'].forEach((id) => { const f = zone.querySelector(`.m-face.ailleurs[data-id="${id}"]`); if (f) f.setAttribute('aria-pressed', 'true') }); if (choix) choix.dire() }
+  },
+})
+</script>
+</body>
+</html>

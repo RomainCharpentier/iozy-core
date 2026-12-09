@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À acheter, la chasse · proposition non retenue · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* A proposal that was not retained: second-hand lots first. Each lot is drawn on the shelf
+     of its series: what you have, what the lot brings, what would still be missing. */
+  .chasse-lignes .m-ligne__chiffre { min-width: 122px; }
+  .chasse-regle { font-size: 14px; line-height: 1.5; color: var(--iozy-text-dim); }
+  .chasse-regle a { color: var(--iozy-text); font-weight: 600; }
+  .chasse-outils { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .chasse-outils .t-discret { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+
+  .chasse-vendeur { display: flex; align-items: center; gap: 10px; padding: 12px 0 10px; font-size: 14px; color: var(--iozy-text-dim); }
+  .chasse-vendeur b { font-weight: 600; font-size: 16px; color: var(--iozy-text); }
+  .chasse-vendeur ~ .chasse-vendeur { margin-top: 22px; }
+
+  /* A lot: what it completes, its price, then the shelf. The whole block is what you choose. */
+  .lot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; width: 100%; padding: 20px 20px 2px; border: 0; border-top: 1px solid var(--iozy-line);
+    background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .lot[aria-pressed='true'] { background: color-mix(in srgb, var(--teinte-vive) 11%, transparent); outline: 2px solid var(--teinte-vive); outline-offset: -2px; }
+  .lot-titre { display: block; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .lot-detail { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--iozy-text-dim); }
+  .lot-detail em { font-style: normal; font-weight: 600; color: var(--teinte-vive); }
+  .lot-prix { display: grid; justify-items: end; align-content: start; gap: 2px; font-size: 14px; line-height: 1.35; text-align: right; white-space: nowrap; }
+  .lot-prix b { margin-bottom: 4px; font-family: var(--iozy-font-display); font-size: 2.5rem; line-height: 0.95; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .lot-prix span:nth-child(2) { font-weight: 600; }
+  .lot-rayon { grid-column: 1 / -1; margin-bottom: 30px; }
+  .lot-rayon .m-face { box-shadow: none; }
+  /* The numbers must read on any cover, a white one too: a dark foot under each of them. */
+  .lot-rayon .m-dos b { bottom: 0; padding: 14px 0 6px; }
+  .lot-rayon .m-dos[style] b { background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78) 55%); }
+  /* Brought by the lot: the place is filled with the colour of the cover. Brought but already
+     yours: the cover keeps its place, framed with that colour. */
+  .lot-apporte { background: var(--teinte-vive); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.2); }
+  .lot-apporte b { color: var(--teinte-encre); text-shadow: none; }
+  .lot-double { box-shadow: inset 0 0 0 2px var(--teinte-vive); }
+
+  .chasse-attente { border-top: 1px solid var(--iozy-line); }
+  .chasse-attente .m-rang { color: inherit; }
+  .chasse-attente .m-rang > span { min-width: 0; }
+  .chasse-attente .m-rang__titre, .chasse-attente .m-rang__detail { display: block; }
+  .chasse-attente .m-rang__chiffre small { display: block; font-family: var(--iozy-font-body); font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--iozy-text-muted); }
+  .chasse-recents { margin-top: 18px; font-size: 14px; color: var(--iozy-text-dim); }
+  .chasse-recents a { color: var(--iozy-text); font-weight: 600; }
+  .chasse-reste { margin-left: 6px; padding-left: 14px; border-left: 1px solid var(--iozy-glass-line); font-size: 14px; font-weight: 500; color: var(--iozy-text-dim); }
+  @media (max-width: 1023px) {
+    .chasse-outils { flex-wrap: wrap; }
+    .lot { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+    .lot-prix { justify-items: start; text-align: left; }
+    .lot-rayon { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, work, url, fondDos } = Iozy
+const eur = (n) => (Number.isInteger(n) ? `${n} €` : fmt.eur(n))
+const ton = (w) => w.cover[Iozy.theme === 'dark' ? 'dark' : 'light'].vivid
+
+// Second-hand lots seen for sale, by seller: invented for the mockup. A lot holds the volumes `de` to `a`.
+const VENDEURS = [
+  { nom: 'mangas_du_grenier', vu: 'il y a 3 h', lots: [
+    { id: 'monster', de: 8, a: 18, prix: 30, etat: 'bon état' },
+    { id: 'vinland-saga', de: 13, a: 22, prix: 35, etat: 'très bon état' },
+  ] },
+  { nom: 'Okami64', vu: 'hier', lots: [{ id: 'oshi-no-ko', de: 7, a: 16, prix: 38, etat: 'comme neufs' }] },
+]
+// Series to continue that no lot covers, and how long nothing was seen for them.
+const ATTENTE = [['chainsaw-man', 'toute la série', '12 jours'], ['death-note', 'les 2 derniers tomes', '3 semaines'], ['raw-hero', 'les 2 derniers tomes', '5 jours']]
+let choisi = null
+
+// What a lot changes for the series: the useful volumes, the doubles, what would still be missing.
+function bilan(l) {
+  const w = work(l.id)
+  const chezMoi = new Set(w.series.owned)
+  const dedans = []
+  for (let n = l.de; n <= l.a; n++) dedans.push(n)
+  const doubles = dedans.filter((n) => chezMoi.has(n))
+  const utiles = dedans.length - doubles.length
+  return { w, chezMoi, tomes: dedans.length, doubles, utiles, neuf: utiles * w.series.price, reste: w.series.released - chezMoi.size - utiles }
+}
+const LOTS = VENDEURS.flatMap((v) => v.lots).map(bilan)
+const somme = (liste, f) => liste.reduce((n, x) => n + f(x), 0)
+
+function lot(l) {
+  const b = bilan(l)
+  const { w } = b
+  let dos = ''
+  for (let n = 1; n <= w.series.released; n++) {
+    const dedans = n >= l.de && n <= l.a
+    if (b.chezMoi.has(n)) dos += `<span class="m-dos ${dedans ? 'lot-double' : ''}" style="${fondDos(w, n)}"><b>${n}</b></span>`
+    else dos += `<span class="m-dos ${dedans ? 'lot-apporte' : 'm-dos--manque'}"><b>${n}</b></span>`
+  }
+  const deja = b.doubles.length ? ` · <em>${b.utiles} utiles</em> : tu as déjà le ${b.doubles.join(' et le ')}` : ''
+  return `<button class="lot" data-lot="${w.id}" data-prix="${l.prix}" aria-pressed="${w.id === choisi}" style="--teinte-vive:${ton(w)};--u:${ton(w)}">
+      <span><span class="lot-titre">${w.title}, ${b.reste ? `jusqu’au tome ${l.a}` : 'jusqu’à la fin'}</span>
+        <span class="lot-detail">${b.tomes} tomes, du ${l.de} au ${l.a} · ${l.etat}${deja}${b.reste ? ` · il t’en resterait ${b.reste}` : ''}</span></span>
+      <span class="lot-prix"><b>${eur(l.prix)}</b><span>${fmt.eur(l.prix / b.utiles)} le tome utile</span><span class="t-discret">${fmt.eur(b.neuf)} en neuf</span></span>
+      <span class="m-etagere lot-rayon" style="--h:112px;--w:24px"><span class="m-face">${img(w, '')}</span>${dos}</span>
+    </button>`
+}
+
+function colonne() {
+  const utiles = somme(LOTS, (b) => b.utiles)
+  const prix = somme(VENDEURS.flatMap((v) => v.lots), (l) => l.prix)
+  const neuf = somme(LOTS, (b) => b.neuf)
+  const finies = LOTS.filter((b) => !b.reste)
+  const reste = D.budget.envelope - D.budget.spent
+  const tiennent = VENDEURS.flatMap((v) => v.lots).filter((l) => l.prix <= reste).length
+  return `<div class="m-aplat"><span class="t-sur">La chasse</span><span class="m-aplat__chiffre">${LOTS.length}</span>
+      <p class="m-aplat__phrase">lots te feraient avancer.</p><p class="m-aplat__detail">${utiles} tomes utiles pour ${eur(prix)}. En neuf : ${fmt.eur(neuf)}.</p></div>
+    <div class="m-lignes chasse-lignes">
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(prix / utiles)}</span><span class="m-ligne__mot">le tome utile, en moyenne<small>${fmt.eur(neuf / utiles)} en neuf</small></span></div>
+      <div class="m-ligne"><span class="m-ligne__chiffre">${finies.length}</span><span class="m-ligne__mot">séries finies si tu prends tout<small>${finies.map((b) => b.w.title).join(' et ')}</small></span></div>
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(reste)}</span><span class="m-ligne__mot">restent sur ton enveloppe<small>${tiennent === LOTS.length ? 'chaque lot y tient, pas deux à la fois' : 'un lot y tient, pas deux'}</small></span></div>
+    </div>
+    <div style="display:grid;gap:12px"><a class="iozy-btn m-btn--verre m-btn--large" href="${url('analyse.html')}">${icon('clipboard-paste', 18)}Coller une annonce</a>
+      <p class="chasse-regle">Une annonce vue ailleurs ? Colle-la, elle rejoint la chasse. La chasse retient les lots d’au moins 3 tomes utiles, à 5 € le tome au plus. <a href="#">Régler</a></p></div>`
+}
+
+Iozy.page({
+  titre: 'À acheter, la chasse',
+  courant: 'acheter',
+  etats: [['normal', 'Proposition non retenue : les lots d’occasion d’abord'], ['choisi', 'Un lot choisi : la barre dit ce qu’il laisse sur l’enveloppe']],
+  teinte: null,
+  rendre(etat) {
+    choisi = etat === 'choisi' ? 'monster' : null
+    const vendeurs = VENDEURS.map((v) => `<div class="chasse-vendeur">${icon('user', 18)}<b>${v.nom}</b><span>${v.lots.length > 1 ? `${v.lots.length} lots · un seul envoi si tu prends les deux` : '1 lot'}</span><span class="m-pousse">annonce${v.lots.length > 1 ? 's' : ''} vue${v.lots.length > 1 ? 's' : ''} ${v.vu}</span></div>
+      ${v.lots.map(lot).join('')}`).join('')
+    const attente = ATTENTE.map(([id, quoi, depuis]) => {
+      const w = work(id)
+      const manque = w.series.released - w.series.owned.length
+      return `<button class="m-rang" data-id="${id}">${img(w, 'm-rang__vignette')}<span><span class="m-rang__titre">${w.title}, ${quoi}</span><span class="m-rang__detail">${fmt.pluriel(manque, 'tome')} à trouver · aucun lot vu depuis ${depuis}</span></span>
+        <span class="m-rang__chiffre">${fmt.eur(manque * w.series.price)}<small>en neuf</small></span></button>`
+    }).join('')
+    const recents = D.releases.filter((r) => r.state === 'out')
+    return `<div class="m-destination"><div class="m-destination__colonne">${colonne()}</div>
+      <div><div class="chasse-outils">
+          <div class="m-segment iozy-verre" role="group" aria-label="Ce que montre la chasse"><button class="m-segment__choix" aria-pressed="true">Les lots<b>${LOTS.length}</b></button><button class="m-segment__choix" aria-pressed="false">À l’unité<b>6</b></button></div>
+          <button class="iozy-btn m-btn--verre">Le moins cher par tome utile${icon('chevron-down', 16)}</button>
+          <span class="m-pousse t-discret">Annonces regardées il y a 20 min</span>
+          <button class="iozy-btn m-btn--verre m-btn--icone" aria-label="Regarder les annonces maintenant">${icon('refresh-cw', 18)}</button>
+        </div>
+        ${vendeurs}
+        <div class="m-section" style="margin-top:48px"><h2>Rien vu pour l’instant</h2><span class="t-discret">la chasse continue pour ${ATTENTE.length} séries</span></div>
+        <div class="chasse-attente">${attente}</div>
+        <p class="chasse-recents">Trop récents pour l’occasion : ${recents.map((r) => `${work(r.work).title} ${r.volume}`).join(' et ')}, ${fmt.eur(somme(recents, (r) => r.price))} en neuf. <a href="${url('a-acheter.html')}">Les voir en neuf</a></p>
+      </div></div>`
+  },
+  apres(etat, ecran) {
+    // Choose, then act: a click chooses a lot; the bar says the sum and what can be done with it.
+    const reste = D.budget.envelope - D.budget.spent
+    const dire = () => {
+      const choisis = [...ecran.querySelectorAll('.lot[aria-pressed="true"]')]
+      const prix = choisis.reduce((n, el) => n + +el.dataset.prix, 0)
+      Iozy.actions(choisis.length ? `<span class="m-actions__compte"><b>${choisis.length}</b>${choisis.length > 1 ? 'lots' : 'lot'} · ${eur(prix)}<span class="chasse-reste">${prix > reste ? `${fmt.eur(prix - reste)} au-dessus de ton enveloppe` : `il te resterait ${fmt.eur(reste - prix)}`}</span></span>
+        <button class="iozy-btn m-btn--primaire">${icon('external-link', 18)}${choisis.length > 1 ? 'Ouvrir les annonces' : 'Ouvrir l’annonce'}</button><button class="iozy-btn m-btn--verre">${icon('check', 18)}${choisis.length > 1 ? 'Je les ai achetés' : 'Je l’ai acheté'}</button><button class="iozy-btn m-btn--discret">Écarter</button>
+        <button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>` : '')
+    }
+    ecran.addEventListener('click', (e) => {
+      const el = e.target.closest('.lot')
+      if (el) { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); dire(); return }
+      const rang = e.target.closest('.m-rang[data-id]')
+      if (rang) Iozy.volet.ouvrir(Iozy.voletOeuvre(work(rang.dataset.id)))
+    })
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-vider]')) return
+      ecran.querySelectorAll('.lot[aria-pressed="true"]').forEach((el) => el.setAttribute('aria-pressed', 'false'))
+      dire()
+    })
+    dire()
+  },
+})
+</script>
+</body>
+</html>

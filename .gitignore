@@ -38,3 +38,9 @@ graphify-out/
 
 # Local backup folder of the NAS compose file
 iozycore/backend/backups/
+
+# Mockups (docs/produit/maquettes): the covers cache and the pictures taken of the
+# mockups show cover art, and weigh a lot. The mockups load covers from their source
+# when the cache is missing.
+docs/produit/maquettes/couvertures/*.jpg
+docs/produit/maquettes/captures/

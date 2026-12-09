@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The column: where you are, the three views, then the flat block of the view. */
+  .admin-tete { display: grid; gap: 12px; justify-items: start; }
+  .admin-retour { font-size: 14px; }
+  /* Health says its state with a word, not a figure. The block takes the amber or the red of the
+     charter only when something needs you: when all is well the screen looks like any other. */
+  .admin-mot { font-size: 4.75rem; line-height: 0.92; letter-spacing: -0.045em; margin: 16px 0 20px -3px; }
+  .admin-aplat[data-etat='attention'] { background: var(--iozy-warn); color: var(--iozy-warn-ink); }
+  .admin-aplat[data-etat='erreur'] { background: var(--iozy-danger); color: var(--iozy-danger-ink); }
+  .admin-corps { display: grid; gap: 44px; min-width: 0; align-content: start; }
+  .admin-corps h2.t-bloc { margin-bottom: 4px; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; }
+  .admin-sous { font-size: 14px; color: var(--iozy-text-dim); max-width: 64ch; }
+
+  /* One control: its name, the fact in plain words, at most one gesture. */
+  .admin-fait { display: grid; grid-template-columns: 196px minmax(0, 1fr) auto; gap: 8px 28px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--iozy-line); }
+  .admin-fait__nom b { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+  .admin-fait__nom small { display: block; font-size: 13px; line-height: 1.35; color: var(--iozy-text-muted); }
+  .admin-fait__nom i { flex: none; width: 10px; height: 10px; background: var(--u); }
+  .admin-fait[data-etat] .admin-fait__nom b::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--iozy-warn); }
+  .admin-fait[data-etat='erreur'] .admin-fait__nom b::before { background: var(--iozy-danger); }
+  .admin-fait__corps { display: grid; gap: 8px; font-size: 15px; line-height: 1.5; min-width: 0; }
+  .admin-fait__corps small { display: block; font-size: 14px; color: var(--iozy-text-dim); }
+  .admin-fait__geste { align-self: center; }
+  /* The fourteen last nights: a full square is a backup, a hollow one a night without, a red one a failure. */
+  .admin-nuits { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; max-width: 470px; font-size: 11px; font-weight: 600; line-height: 1; color: var(--iozy-text-muted); text-align: center; }
+  .admin-nuits i { display: block; height: 30px; margin-bottom: 6px; background: color-mix(in srgb, var(--iozy-text) 74%, transparent); }
+  .admin-nuits i[data-n='manque'] { background: none; box-shadow: inset 0 0 0 1.5px var(--iozy-warn); }
+  .admin-nuits i[data-n='echec'] { background: var(--iozy-danger); }
+  .admin-nuits span:last-child { color: var(--iozy-text); }
+  .admin-jauge { max-width: 470px; color: var(--iozy-text-dim); }
+  .admin-jauge[data-etat='erreur'] { color: var(--iozy-danger); }
+  /* A source is touched to test it: a pill. Down, it wears a dot, amber while another one covers for it. */
+  .admin-sources { display: flex; flex-wrap: wrap; gap: 8px; }
+  .admin-source { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--iozy-radius-pill); border: 1px solid var(--iozy-glass-line); background: var(--iozy-glass-surface); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .admin-source[data-etat]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--iozy-warn); }
+  .admin-source[data-etat='seule']::before { background: var(--iozy-danger); }
+  .admin-source[data-etat] { border-color: transparent; background: var(--iozy-warn-tint); }
+  .admin-source[data-etat='seule'] { background: var(--iozy-danger-tint); }
+  /* The tasks of the night, in the order of the clock. */
+  .admin-taches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .admin-tache { display: grid; gap: 1px; padding-left: 12px; border-left: 2px solid var(--iozy-line-strong); font-size: 14px; }
+  .admin-tache b { font-family: var(--iozy-font-display); font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .admin-tache small { color: var(--iozy-text-dim); }
+  .admin-tache[data-etat='manque'] { border-left-color: var(--iozy-warn); color: var(--iozy-text-muted); }
+  .admin-tache[data-etat='echec'] { border-left-color: var(--iozy-danger); }
+  /* What needs you comes first, in full sentences: the fact, what it costs, what to do. */
+  .admin-alertes { display: grid; gap: 14px; }
+  .admin-avis { gap: 16px; padding: 22px 24px; font-size: 15px; line-height: 1.5; }
+  .admin-avis > .m-icone { margin-top: 3px; }
+  .admin-avis b.titre { font-family: var(--iozy-font-display); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .admin-avis .m-avis__geste { align-self: flex-start; }
+  .admin-pas { display: grid; gap: 6px; counter-reset: pas; }
+  .admin-pas li { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: baseline; counter-increment: pas; }
+  .admin-pas li::before { content: counter(pas) '.'; font-family: var(--iozy-font-display); font-weight: 700; }
+  .admin-detail { font-size: 13px; color: var(--iozy-text-dim); }
+  .admin-detail summary { cursor: pointer; width: fit-content; }
+  .admin-detail code { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--iozy-bg) 55%, transparent); font-family: var(--iozy-font-mono); font-size: 12px; overflow-wrap: anywhere; }
+
+  /* Accounts: a row is chosen, the panel says what can be done with it. */
+  .admin-avatar { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #16120f; font-family: var(--iozy-font-display); font-weight: 700; font-size: 14px; }
+  .admin-avatar--grand { width: 88px; height: 88px; font-size: 30px; }
+  .admin-comptes td, .admin-comptes th { padding-top: 14px; padding-bottom: 14px; }
+  .admin-comptes tbody tr { cursor: pointer; }
+  .admin-comptes td:first-child { padding-left: 12px; }
+  .admin-comptes th:first-child { padding-left: 12px; }
+  .admin-qui { display: flex; align-items: center; gap: 14px; }
+  .admin-qui b { display: block; font-size: 16px; font-weight: 600; }
+  .admin-qui small { display: block; color: var(--iozy-text-dim); }
+  .admin-comptes .gros { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; }
+  .admin-invitation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--iozy-line); }
+  .admin-invitation b { display: block; font-weight: 600; }
+  .admin-invitation small { display: block; font-size: 14px; color: var(--iozy-text-dim); }
+  .admin-neuve { display: grid; gap: 16px; padding: 26px 28px; background: var(--iozy-ok-tint); border-radius: var(--iozy-radius-card); }
+  .admin-lien { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .admin-lien .iozy-field { width: 100%; font-family: var(--iozy-font-mono); font-size: 15px; }
+  .admin-droits { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 12px; }
+  .admin-droits ul { display: grid; gap: 8px; margin-top: 12px; font-size: 15px; }
+  .admin-droits li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .admin-droits li .m-icone { margin-top: 3px; color: var(--iozy-text-muted); }
+  .admin-faits { display: grid; gap: 10px; }
+  .admin-volet-danger { margin-top: auto; padding: 18px; gap: 12px; font-size: 14px; }
+  .admin-volet-danger ul { display: grid; gap: 4px; }
+  .admin-volet-danger li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; align-items: start; }
+  .admin-volet-danger li .m-icone { margin-top: 3px; }
+  .admin-volet-danger .perdu .m-icone { color: var(--iozy-danger-text); }
+  .admin-volet-danger .garde .m-icone { color: var(--iozy-ok); }
+  .m-btn--danger-net { background: var(--iozy-danger); color: var(--iozy-danger-ink); }
+
+  /* The shared catalogue: what looks alike, the categories, the editions, the tags. */
+  .admin-paires { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .admin-paire { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px; border: 1px solid var(--iozy-line); text-decoration: none; }
+  .admin-paire__jaquettes { display: flex; gap: 4px; }
+  .admin-paire__jaquettes img { height: 93px; width: auto; max-width: none; border-radius: 3px 3px 1px 1px; }
+  .admin-paire b { font-weight: 600; white-space: nowrap; }
+  .admin-paire small { display: block; margin: 4px 0 10px; font-size: 14px; color: var(--iozy-text-dim); }
+  .admin-cat { display: grid; grid-template-columns: 14px 150px minmax(0, 1fr) 190px 72px auto; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--iozy-line); font-size: 15px; }
+  .admin-cat i { width: 14px; height: 14px; background: var(--u); }
+  .admin-cat small { display: block; font-size: 14px; color: var(--iozy-text-dim); }
+  .admin-cat .num { text-align: right; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .admin-cat--ajout { grid-template-columns: 14px minmax(0, 1fr) auto; border-bottom: 0; color: var(--iozy-text-dim); }
+  .admin-cat--ajout i { background: none; border: 1.5px dashed var(--iozy-line-strong); }
+  .admin-edition { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--iozy-line); }
+  .admin-edition img { width: 30px; height: 45px; object-fit: cover; border-radius: 2px; }
+  .admin-edition b { display: block; font-weight: 600; }
+  .admin-edition small { display: block; font-size: 14px; color: var(--iozy-text-dim); }
+  .admin-edition .iozy-field { width: 104px; text-align: right; }
+  .admin-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .admin-tag { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--iozy-radius-pill); border: 1px solid var(--iozy-glass-line); background: var(--iozy-glass-surface); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .admin-tag b { font-weight: 500; color: var(--iozy-text-muted); font-variant-numeric: tabular-nums; }
+  .admin-tag--vide { background: none; border-style: dashed; border-color: var(--iozy-line-strong); color: var(--iozy-text-muted); }
+
+  /* Merging two records: field by field. What differs is a choice (a pill), what is the same is said once. */
+  .admin-fusion { display: grid; grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); }
+  .admin-fusion > * { padding: 14px 18px 14px 0; border-bottom: 1px solid var(--iozy-line); display: flex; align-items: center; min-width: 0; }
+  .admin-fusion__champ { font-size: 13px; font-weight: 600; color: var(--iozy-text-muted); }
+  .admin-fusion__tete { align-items: flex-end; padding-top: 0; }
+  .admin-fusion__tete small { display: block; margin-top: 4px; font-size: 13px; color: var(--iozy-text-dim); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .admin-fusion .apres { padding-left: 22px; padding-right: 22px; background: var(--iozy-surface); font-weight: 600; }
+  .admin-fusion .apres.admin-fusion__tete { padding-top: 18px; }
+  .admin-fusion .meme { grid-column: span 2; color: var(--iozy-text-dim); }
+  .admin-fusion img { width: 84px; height: 126px; object-fit: cover; border-radius: 3px 3px 1px 1px; }
+  .admin-choix { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 16px; border-radius: var(--iozy-radius-pill); border: 1px solid var(--iozy-glass-line); background: var(--iozy-glass-surface); font-size: 15px; font-weight: 600; cursor: pointer; }
+  .admin-choix[aria-pressed='true'] { background: var(--iozy-text); color: var(--iozy-bg); border-color: transparent; }
+  .admin-choix--image { padding: 0; border: 0; border-radius: 3px 3px 1px 1px; background: none; opacity: 0.45; }
+  .admin-choix--image[aria-pressed='true'] { background: none; opacity: 1; outline: 3px solid var(--iozy-text); outline-offset: 3px; }
+  .admin-tomes { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px 12px; align-items: center; width: 100%; font-size: 14px; font-weight: 500; }
+  .admin-tomes span { display: grid; grid-template-columns: repeat(35, minmax(0, 1fr)); gap: 1px; }
+  .admin-tomes i { height: 26px; box-shadow: inset 0 0 0 1px var(--iozy-line-strong); }
+  .admin-tomes i[data-a] { background: var(--c); box-shadow: none; }
+  .admin-suite { display: grid; gap: 6px; font-size: 15px; }
+  .admin-suite li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .admin-suite li .m-icone { margin-top: 3px; color: var(--teinte-vive); }
+
+  @media (max-width: 1023px) {
+    .admin-corps { gap: 32px; }
+    .admin-mot { font-size: 3.5rem; margin: 10px 0 14px -2px; }
+    .admin-fait { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; }
+    .admin-fait__geste { justify-self: start; }
+    .admin-taches { grid-template-columns: 1fr 1fr; }
+    .admin-avis { flex-wrap: wrap; padding: 18px; }
+    .admin-avis .m-avis__geste { margin-left: 36px; }
+    .admin-paires, .admin-droits { grid-template-columns: 1fr; }
+    .admin-invitation { grid-template-columns: auto minmax(0, 1fr); }
+    .admin-invitation .iozy-btn { grid-column: 2; justify-self: start; }
+    .admin-lien { grid-template-columns: minmax(0, 1fr); }
+    .admin-cat { grid-template-columns: 14px minmax(0, 1fr) auto; }
+    .admin-cat > :nth-child(4), .admin-cat > :nth-child(6) { display: none; }
+    .admin-fusion { grid-template-columns: 1fr 1fr; }
+    .admin-fusion__champ { grid-column: 1 / -1; border-bottom: 0; padding-bottom: 0; }
+    .admin-fusion .apres { grid-column: 1 / -1; }
+    .admin-fusion > .admin-fusion__tete:first-child { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { icon, img, imgTome, work, url, ici } = Iozy
+
+// Invented, neutral values: no address, key or setting of a real installation.
+const VUES = { sante: 'sante', attention: 'sante', erreur: 'sante', restauration: 'sante', comptes: 'comptes', 'retirer-compte': 'comptes', invitation: 'comptes', catalogue: 'catalogue', fusion: 'catalogue' }
+const PERSONNES = [
+  { nom: 'Camille', sigle: 'CA', c: '#d99987', role: 'Responsable · toi', depuis: '14 mars 2024', objets: 145, fiches: 34, vu: 'aujourd’hui', partage: 'un lien actif' },
+  { nom: 'Léa', sigle: 'LÉ', c: '#a48fd1', role: 'Compte', depuis: '2 juin 2025', objets: 212, fiches: 5, vu: 'hier', partage: 'un lien actif' },
+  { nom: 'Nico', sigle: 'NI', c: '#6cb1db', role: 'Compte', depuis: '2 novembre 2026', objets: Iozy.nouveau.objets, fiches: 2, vu: 'il y a 9 jours', partage: 'aucun lien' },
+]
+const FICHES = 41 // the catalogue of the mock data: 34 works linked to Camille, 7 known through the others
+const OBJETS = PERSONNES.reduce((n, p) => n + p.objets, 0)
+
+const bouton = (texte, cls = 'm-btn--verre', ic = '', attrs = '') => `<button class="iozy-btn ${cls}" ${attrs}>${ic ? icon(ic, 18) : ''}${texte}</button>`
+const fait = (nom, sous, corps, geste = '', marque = '', couleur = '') =>
+  `<div class="admin-fait" ${marque ? `data-etat="${marque}"` : ''}><div class="admin-fait__nom"><b>${couleur ? `<i style="--u:var(--u-${couleur})"></i>` : ''}${nom}</b>${sous ? `<small>${sous}</small>` : ''}</div><div class="admin-fait__corps">${corps}</div>${geste ? `<div class="admin-fait__geste">${geste}</div>` : ''}</div>`
+
+// ---- the column ----
+// The administration has its own button in the bar (the wrench): no way back to draw here,
+// except from a merge to the catalogue it belongs to.
+const tete = (vue, retour) => `<div class="admin-tete">
+    ${retour ? `<a class="m-lien admin-retour" href="${ici({ etat: 'catalogue' })}">${icon('arrow-left', 16)}Catalogue</a>` : ''}
+    <h1 class="t-bloc">Administration</h1>
+    <nav class="m-segment iozy-verre" aria-label="Vues de l’administration">${[['sante', 'Santé'], ['comptes', 'Comptes'], ['catalogue', 'Catalogue']]
+      .map(([id, nom]) => `<a class="m-segment__choix" href="${ici({ etat: id })}" aria-current="${vue === id}">${nom}</a>`).join('')}</nav>
+  </div>`
+
+const MOTS = {
+  sante: ['', 'Tout va<br>bien.', '7 contrôles sur 7.', 'Vérifié à 18 h 02. Dernière sauvegarde : cette nuit, 3 h.'],
+  restauration: ['', 'Tout va<br>bien.', 'Un essai de restauration est en cours.', 'Il se fait à côté : ta vraie base n’est pas touchée.'],
+  attention: ['attention', 'À<br>regarder.', '1 point attend un geste.', 'La sauvegarde n’a pas tourné depuis 3 nuits. Une source est en panne, sans effet.'],
+  erreur: ['erreur', 'À<br>réparer.', '2 points bloquent quelque chose.', 'La sauvegarde échoue depuis 2 nuits. Les jeux vidéo n’ont plus de source.'],
+}
+
+function colonne(etat) {
+  const vue = VUES[etat]
+  if (etat === 'fusion')
+    return `${tete(vue, true)}
+      <div class="m-aplat"><span class="t-sur">Se ressemblent · 1 sur 2</span><span class="m-aplat__chiffre">2</span>
+        <p class="m-aplat__phrase">fiches pour une seule œuvre ?</p><p class="m-aplat__detail">Mêmes auteurs, même éditeur, deux titres à un tiret près. Repérées cette nuit.</p></div>
+      <div class="m-pile" style="--gap:12px"><p class="t-sur t-dim">Ce que fait une fusion</p>
+        <ul class="admin-suite"><li>${icon('check', 16)}Les tomes de chacun suivent la fiche gardée.</li><li>${icon('check', 16)}Leurs rangs, leurs notes et leurs envies aussi.</li><li>${icon('check', 16)}L’ancien lien de la fiche écartée mène à l’autre.</li><li>${icon('undo-2', 16)}Elle se défait pendant 30 jours.</li></ul></div>`
+  if (vue === 'sante') {
+    const [marque, mot, phrase, detail] = MOTS[etat]
+    return `${tete(vue)}
+      <div class="m-aplat admin-aplat" data-etat="${marque}"><span class="t-sur">L’installation</span><span class="m-aplat__chiffre admin-mot">${mot}</span>
+        <p class="m-aplat__phrase">${phrase}</p><p class="m-aplat__detail">${detail}</p></div>
+      <div class="m-ligne-flex">${bouton('Tout revérifier', 'm-btn--verre', 'refresh-cw')}<span class="t-secondaire t-dim">Se revérifie seule toutes les 5 minutes.</span></div>`
+  }
+  if (vue === 'comptes')
+    return `${tete(vue)}
+      <div class="m-aplat"><span class="t-sur">Les comptes</span><span class="m-aplat__chiffre">3</span>
+        <p class="m-aplat__phrase">comptes sur cette installation.</p><p class="m-aplat__detail">${OBJETS} objets en tout. Chacun ne voit que sa collection ; le catalogue est commun.</p></div>
+      <div class="m-pile" style="--gap:12px"><a class="iozy-btn iozy-btn--lg m-btn--primaire" href="${ici({ etat: 'invitation' })}">${icon('user-plus', 18)}Inviter quelqu’un</a>
+        <p class="t-secondaire t-dim">Une invitation est un lien à usage unique. L’app n’envoie aucun message : tu le passes toi-même.</p></div>`
+  return `${tete(vue)}
+    <div class="m-aplat"><span class="t-sur">Le catalogue commun</span><span class="m-aplat__chiffre">${FICHES}</span>
+      <p class="m-aplat__phrase">fiches, à tout le monde.</p><p class="m-aplat__detail">23 mangas, 11 jeux vidéo, 7 jeux de société. Chaque compte en ajoute ; corriger, fusionner et ranger se fait ici.</p></div>
+    <div class="m-lignes">
+      <a class="m-ligne" href="${ici({ etat: 'fusion' })}"><span class="m-ligne__chiffre">2</span><span class="m-ligne__mot">paires se ressemblent<small>à fusionner, ou à laisser</small></span>${icon('chevron-right', 18)}</a>
+      <a class="m-ligne" href="#editions"><span class="m-ligne__chiffre">3</span><span class="m-ligne__mot">éditions sans prix neuf<small>leur montant manque dans « À acheter »</small></span>${icon('chevron-right', 18)}</a>
+      <a class="m-ligne" href="#tags"><span class="m-ligne__chiffre">4</span><span class="m-ligne__mot">tags que personne n’utilise<small>à retirer d’un geste</small></span>${icon('chevron-right', 18)}</a>
+    </div>`
+}
+
+// ---- health ----
+function sante(etat) {
+  const att = etat === 'attention'
+  const err = etat === 'erreur'
+  const rest = etat === 'restauration'
+  // The fourteen last nights, from Friday 20 November to this night (Thursday 3 December).
+  const JOURS = ['V', 'S', 'D', 'L', 'M', 'M', 'J', 'V', 'S', 'D', 'L', 'M', 'M', 'J']
+  const nuit = (i) => (att && i > 10 ? 'manque' : err && i > 11 ? 'echec' : 'ok')
+  const bande = `<div class="admin-nuits" role="img" aria-label="Les 14 dernières nuits">${JOURS.map((j, i) => `<span><i data-n="${nuit(i)}"></i>${j}</span>`).join('')}</div>`
+
+  const alertes = att
+    ? `<div class="admin-alertes"><div class="m-avis m-avis--attention admin-avis">${icon('triangle-alert', 22)}
+        <div><b class="titre">La sauvegarde n’a pas tourné depuis 3 nuits.</b>
+          <p>La dernière date de lundi 30 novembre, 3 h. Si l’installation tombait maintenant, tout ce qui a été ajouté depuis serait perdu : 9 objets chez toi, 4 chez Léa.</p>
+          <p class="t-dim" style="margin-top:8px">Cause probable : la machine qui fait tourner l’app était éteinte à 3 h. Aucune tâche de nuit n’a tourné ces trois nuits.</p></div>
+        ${bouton('Sauvegarder maintenant', 'm-btn--primaire m-avis__geste', 'hard-drive')}</div></div>`
+    : err
+      ? `<div class="admin-alertes">
+        <div class="m-avis m-avis--erreur admin-avis">${icon('hard-drive', 22)}
+          <div class="m-pile" style="--gap:12px"><div><b class="titre">La sauvegarde échoue depuis 2 nuits : le disque est plein.</b>
+            Il reste 12 Mo, une sauvegarde en demande 48. Ta base n’est pas touchée et les 12 sauvegardes précédentes sont intactes ; ce qui a été ajouté depuis mardi n’est pas encore à l’abri.</div>
+            <ol class="admin-pas"><li>Libère de la place. Le cache des jaquettes pèse 1,4 Go et se reconstruit tout seul.</li><li>Relance la sauvegarde : elle prend une dizaine de secondes.</li></ol>
+            <div class="m-ligne-flex">${bouton('Vider le cache des jaquettes · 1,4 Go', 'm-btn--primaire', 'trash-2')}${bouton('Sauvegarder maintenant', 'm-btn--verre', '', 'disabled')}</div>
+            <details class="admin-detail"><summary>Détail technique</summary><code>Sauvegarde du 3 décembre, 3 h : écriture impossible, « No space left on device ».</code></details></div></div>
+        <div class="m-avis m-avis--erreur admin-avis">${icon('unplug', 22)}
+          <div class="m-pile" style="--gap:12px"><div><b class="titre">Les jeux vidéo n’ont plus de source.</b>
+            IGDB refuse les demandes depuis hier, 21 h 40, et c’est la seule source de cette catégorie. Un jeu absent du catalogue ne se trouve plus par la recherche ; ceux qui y sont déjà ne changent pas, et un jeu s’ajoute toujours à la main.</div>
+            <ol class="admin-pas"><li>Cause probable : la clé d’accès a expiré. Renouvelle-la sur le site d’IGDB.</li><li>Remplace-la dans le fichier de réglages de l’installation, puis redémarre l’app.</li></ol>
+            <div class="m-ligne-flex">${bouton('Tester à nouveau', 'm-btn--verre', 'refresh-cw')}<a class="iozy-btn m-btn--discret" href="#">Le guide des clés${icon('external-link', 16)}</a></div></div></div></div>`
+      : ''
+
+  const sauvegarde = att
+    ? `${bande}<p><span class="t-fort">Lundi 30 novembre, 3 h</span> · 48 Mo.<small>Rien depuis trois nuits. 14 sauvegardes gardées.</small></p>`
+    : err
+      ? `${bande}<p><span class="t-fort">Mardi 1er décembre, 3 h</span> · 48 Mo : la dernière réussie.<small>Échec les deux nuits suivantes. Les 12 précédentes sont intactes.</small></p>`
+      : `${bande}<p><span class="t-fort">Cette nuit, 3 h</span> · 48 Mo · faite en 12 secondes.<small>14 gardées, une par nuit. La plus ancienne : vendredi 20 novembre.</small></p>`
+  const restauration = rest
+    ? `<div class="m-etapes">
+        <div class="m-etape" data-etat="fait">${icon('circle-check')}<span>Copie de la sauvegarde de cette nuit<small>48 Mo</small></span></div>
+        <div class="m-etape" data-etat="cours">${icon('loader-circle')}<span>Relecture dans une base à part<small style="font-weight:400">Ta vraie base n’est pas touchée.</small></span></div>
+        <div class="m-etape">${icon('circle')}<span>Comptage : fiches, objets, comptes</span></div>
+        <div class="m-etape">${icon('circle')}<span>Effacement de la base d’essai</span></div>
+      </div><small>Une quarantaine de secondes. Tu peux quitter cette page : le résultat t’attendra ici.</small>`
+    : `<p>Essayée <span class="t-fort">dimanche 29 novembre</span> : réussie en 41 secondes.<small>La sauvegarde a été relue en entier dans une base à part. Fiches, objets, comptes : tout y était.</small></p>`
+
+  const source = (nom, etat = '') => `<button class="admin-source" ${etat ? `data-etat="${etat}"` : ''}>${nom}</button>`
+  const tache = (heure, nom, bilan, e = '') => `<div class="admin-tache" ${e ? `data-etat="${e}"` : ''}><b>${heure}</b><span class="t-fort">${nom}</span><small>${bilan}</small></div>`
+  const taches = att
+    ? [['3 h', 'Sauvegarde', 'pas lancée', 'manque'], ['3 h 20', 'Sorties à venir', 'pas lancée', 'manque'], ['3 h 40', 'Prix neufs', 'pas lancée', 'manque'], ['4 h', 'Jaquettes', 'pas lancée', 'manque']]
+    : [['3 h', 'Sauvegarde', err ? 'échec : disque plein' : '12 s · 48 Mo', err ? 'echec' : ''], ['3 h 20', 'Sorties à venir', '2 dates trouvées'], ['3 h 40', 'Prix neufs', '3 mis à jour'], ['4 h', 'Jaquettes', 'aucune manquante']]
+
+  return `${alertes}
+    <section><h2 class="t-bloc">Tes données</h2>
+      ${fait('Sauvegarde', 'chaque nuit à 3 h', sauvegarde, att || err ? '' : bouton('Sauvegarder maintenant', 'm-btn--verre', 'hard-drive'), att ? 'attention' : err ? 'erreur' : '')}
+      ${fait('Restauration', 'l’essai qui prouve qu’une sauvegarde se relit', restauration, rest ? bouton('Arrêter l’essai', 'm-btn--discret') : bouton('Essayer une restauration', 'm-btn--verre', 'history'))}
+      ${fait('Base de données', '', `<p><span class="t-fort">31 Mo</span> · répond en 4 ms.<small>${FICHES} fiches, ${OBJETS} objets, 3 comptes.</small></p>`)}
+      ${fait('Disque', '', `<div class="m-jauge admin-jauge" ${err ? 'data-etat="erreur"' : ''}><i style="width:${err ? 100 : 85}%"></i></div>
+        <p><span class="t-fort">${err ? '12 Mo libres' : '18 Go libres'}</span> sur 120 Go.<small>Dont jaquettes en cache : 1,4 Go · sauvegardes : 0,7 Go.</small></p>`, '', err ? 'erreur' : '')}
+    </section>
+
+    <section><h2 class="t-bloc">Ce qui vient d’ailleurs</h2>
+      <p class="admin-sous">Les titres, les jaquettes, les dates de sortie. Une source en panne ne bloque rien tant qu’une autre répond pour la même catégorie.</p>
+      ${fait('Mangas', '4 sources', `<div class="admin-sources">${source('Google Books')}${source('AniList')}${source('Jikan')}${source('BnF', att ? 'couverte' : '')}</div>
+        ${att ? '<small>BnF ne répond plus depuis 14 h 10. Les trois autres couvrent les mangas : rien à faire, l’app réessaie seule.</small>' : ''}`, '', '', 'manga')}
+      ${fait('Jeux vidéo', '1 source', `<div class="admin-sources">${source('IGDB', err ? 'seule' : '')}</div>
+        <small>${err ? 'En panne depuis hier, 21 h 40. Aucune autre source pour cette catégorie.' : 'Si elle tombe, la recherche ne trouve plus de nouveau jeu : il reste l’ajout à la main.'}</small>`, '', err ? 'erreur' : '', 'game')}
+      ${fait('Jeux de société', '1 source', `<div class="admin-sources">${source('BoardGameGeek')}</div><small>Même réserve : une seule source.</small>`, '', '', 'board')}
+      ${fait('IA', 'résumés, analyse d’annonces', `<div class="m-jauge admin-jauge"><i style="width:62%"></i></div>
+        <p><span class="t-fort">310 demandes sur 500</span> aujourd’hui · Gemini, offre gratuite.<small>Sans elle, l’app marche : seuls les résumés et l’analyse d’annonces attendent le lendemain.</small></p>`)}
+    </section>
+
+    <section><h2 class="t-bloc">L’app</h2>
+      ${fait('Version', '', `<p><span class="t-fort">IozyCore 1.42.0</span>, installée le 28 novembre.<small>À jour : aucune version plus récente.</small></p>`, `<a class="iozy-btn m-btn--discret" href="#">Notes de version</a>`)}
+      ${fait('Tâches de nuit', att ? 'aucune depuis lundi' : 'cette nuit', `<div class="admin-taches">${taches.map((t) => tache(...t)).join('')}</div>`, '', att ? 'attention' : '')}
+    </section>`
+}
+
+// ---- accounts ----
+function comptes(etat) {
+  const ligne = (p) => `<tr data-compte="${p.nom}" aria-selected="false"><td><span class="admin-qui"><span class="admin-avatar" style="--c:${p.c}">${p.sigle}</span><span><b>${p.nom}</b><small>${p.role}</small></span></span></td>
+    <td class="secondaire">${p.depuis}</td><td class="num gros">${p.objets}</td><td class="num secondaire">${p.fiches}</td><td class="num">${p.vu}</td></tr>`
+  const invitation = (cree, expire) => `<div class="admin-invitation">${icon('link', 20, 't-dim')}<div><b>Créée ${cree}</b><small>Pas encore servie · expire ${expire}</small></div>${bouton('Copier le lien', 'm-btn--verre', 'copy')}${bouton('Annuler', 'm-btn--discret')}</div>`
+  const neuve = etat === 'invitation'
+    ? `<div class="admin-neuve"><div><h2 class="t-bloc">Invitation créée.</h2>
+        <p class="admin-sous" style="margin-top:6px;color:var(--iozy-text)">Passe ce lien à la personne, par le canal que tu veux. Il sert une fois, pour créer un compte, et expire jeudi 10 décembre.</p></div>
+        <div class="admin-lien"><input class="iozy-field" type="text" readonly value="https://iozy.example/core/invitation/7K4M-PX2D" aria-label="Lien d’invitation">${bouton('Copier le lien', 'm-btn--primaire', 'copy')}</div>
+        <p class="t-secondaire t-dim">La personne choisit son pseudo et son mot de passe. Elle arrive sur un compte vide, avec le catalogue commun sous la main.</p></div>`
+    : ''
+  return `${neuve}
+    <section><div class="m-section"><h2 class="t-bloc">Qui est là</h2><span class="t-secondaire t-dim">Choisis une ligne pour agir sur un compte.</span></div>
+      <table class="m-table admin-comptes"><thead><tr><th>Compte</th><th class="secondaire">Depuis</th><th class="num">Objets</th><th class="num secondaire">Fiches ajoutées</th><th class="num">Dernière visite</th></tr></thead>
+        <tbody>${PERSONNES.map(ligne).join('')}</tbody></table></section>
+
+    <section><div class="m-section"><h2 class="t-bloc">Invitations</h2><span class="t-secondaire t-dim">${neuve ? '2 en attente' : '1 en attente'}</span></div>
+      ${neuve ? invitation('à l’instant', 'jeudi 10 décembre') : ''}${invitation('mardi 1er décembre', 'mardi 8 décembre')}</section>
+
+    <section><h2 class="t-bloc">Qui peut faire quoi</h2>
+      <div class="admin-droits">
+        <div><p class="t-sur t-dim">Chaque compte</p><ul>
+          <li>${icon('check', 16)}Sa collection, ses envies, ses classements, son enveloppe : personne d’autre ne les voit</li>
+          <li>${icon('check', 16)}Son lien de partage, s’il en crée un</li>
+          <li>${icon('check', 16)}Ajouter une fiche au catalogue commun</li></ul></div>
+        <div><p class="t-sur t-dim">En plus, la personne responsable</p><ul>
+          <li>${icon('check', 16)}Corriger et fusionner les fiches, ranger catégories et tags</li>
+          <li>${icon('check', 16)}Inviter, retirer un compte, confier l’installation</li>
+          <li>${icon('check', 16)}Voir la santé, lancer une sauvegarde</li>
+          <li>${icon('lock', 16)}Jamais : ouvrir la collection d’un autre compte. Elle n’en voit que le nombre d’objets.</li></ul></div>
+      </div></section>`
+}
+
+// What can be done with one account. Removing it is the last thing, and it says what goes and what stays.
+function voletCompte(p) {
+  const moi = p.nom === 'Camille'
+  const faits = [['Objets chez ' + (moi ? 'toi' : p.nom), p.objets], ['Fiches ajoutées au catalogue', p.fiches], ['Dernière visite', p.vu], ['Partage', p.partage]]
+  return `<div class="m-volet__tete"><span class="admin-avatar admin-avatar--grand" style="--c:${p.c}">${p.sigle}</span>
+      <div><p class="t-sur t-dim" style="margin-bottom:8px">${moi ? 'Responsable · toi' : 'Compte'}</p><h2>${p.nom}</h2><p class="t-secondaire t-dim" style="margin-top:6px">Ici depuis le ${p.depuis}</p></div>
+      <button class="iozy-btn m-btn--discret m-btn--icone m-volet__fermer" data-fermer aria-label="Fermer l’aperçu">${icon('x', 20)}</button></div>
+    <div class="admin-faits">${faits.map(([k, v]) => `<div class="m-ligne-flex t-secondaire" style="justify-content:space-between"><span class="t-dim">${k}</span><span class="t-fort">${v}</span></div>`).join('')}</div>
+    <hr>
+    ${moi
+      ? `<p class="t-secondaire t-dim">Ton pseudo, ton mot de passe et la suppression de ton compte se règlent dans ton profil.</p>
+         <div class="m-volet__actions" style="margin-top:0"><a class="iozy-btn m-btn--verre" href="${url('profil.html')}">Ouvrir mon profil${icon('arrow-right', 16)}</a></div>`
+      : `<div class="m-volet__actions" style="margin-top:0">
+          ${bouton('Créer un lien pour changer son mot de passe', 'm-btn--verre', 'key-round')}
+          ${bouton(`Confier l’installation à ${p.nom}`, 'm-btn--verre', 'shield-check')}</div>
+        <div class="m-danger admin-volet-danger"><div><p class="t-section">Retirer le compte de ${p.nom}</p></div>
+          <ul><li class="perdu">${icon('x', 14)}<span>Sa collection : ${p.objets} objets, ses envies, ses classements</span></li>
+            <li class="garde">${icon('check', 14)}<span>Restent les ${p.fiches} fiches ajoutées au catalogue commun</span></li></ul>
+          <label class="m-champ">Pour confirmer, écris son pseudo<input class="iozy-field" type="text" value="${p.nom}" autocomplete="off"></label>
+          <button class="iozy-btn m-btn--danger-net">${icon('trash-2', 18)}Retirer ce compte</button>
+          <p class="t-dim">Pendant 7 jours, il suffit à ${p.nom} de se reconnecter pour tout retrouver.</p></div>`}`
+}
+
+// ---- the shared catalogue ----
+function catalogue() {
+  const opm = work('one-punch-man')
+  const rail = work('les-aventuriers-du-rail')
+  const CATS = [
+    ['manga', 'Manga', 'Séries à tomes', 'Le prochain tome, les sorties, la suite sur l’étagère.', 'Google Books, AniList, Jikan, BnF', 23],
+    ['game', 'Jeu vidéo', 'Objets uniques', 'On l’a ou on ne l’a pas ; une plateforme.', 'IGDB', 11],
+    ['board', 'Jeu de société', 'Objets à extensions', 'Le jeu, puis ce qui s’y ajoute.', 'BoardGameGeek', 7],
+  ]
+  const EDITIONS = [['monster', 'Monster · Deluxe', 'Kana · 9 tomes connus'], ['vinland-saga', 'Vinland Saga · Deluxe', 'Kurokawa · 7 tomes connus'], ['naruto', 'Naruto · Hokage', 'Kana · 22 tomes connus']]
+  const TAGS = [['shōnen', 12], ['seinen', 9], ['terminé', 8], ['à plusieurs', 7], ['aventure', 7], ['coop', 4], ['solo', 3], ['court', 3], ['roguelike', 2], ['pour offrir', 1]]
+  return `<section><div class="m-section"><h2 class="t-bloc">Se ressemblent</h2><span class="t-secondaire t-dim">2 paires, repérées cette nuit</span></div>
+      <div class="admin-paires">
+        <a class="admin-paire" href="${ici({ etat: 'fusion' })}"><span class="admin-paire__jaquettes">${img(opm, '')}${imgTome(opm, 31, '')}</span>
+          <span><b>One-Punch Man</b> et <b>One Punch-Man</b><small>Mêmes auteurs, même éditeur. Deux comptes s’en servent.</small><span class="iozy-btn m-btn--petit m-btn--verre">Comparer</span></span></a>
+        <a class="admin-paire" href="${ici({ etat: 'fusion' })}"><span class="admin-paire__jaquettes">${img(rail, '')}${img(rail, '')}</span>
+          <span><b>Les Aventuriers du Rail</b> et <b>Ticket to Ride</b><small>Même auteur, même jaquette. Deux comptes s’en servent.</small><span class="iozy-btn m-btn--petit m-btn--verre">Comparer</span></span></a>
+      </div></section>
+
+    <section><div class="m-section"><h2 class="t-bloc">Catégories</h2><span class="t-secondaire t-dim">Une catégorie dit sa nature : c’est elle qui règle ce que l’app propose.</span></div>
+      ${CATS.map(([u, nom, nature, effet, sources, n]) => `<div class="admin-cat"><i style="--u:var(--u-${u})"></i><b>${nom}</b><span><span class="t-fort">${nature}</span><small>${effet}</small></span><small>${sources}</small><span class="num">${n}</span>${bouton('Modifier', 'm-btn--petit m-btn--verre')}</div>`).join('')}
+      <div class="admin-cat admin-cat--ajout"><i></i><span>Figurines, vinyles, bandes dessinées : une catégorie se crée avec sa nature, sa couleur et ses sources.</span>${bouton('Ajouter une catégorie', 'm-btn--verre', 'plus')}</div></section>
+
+    <section id="editions"><div class="m-section"><h2 class="t-bloc">Éditions</h2><span class="t-secondaire t-dim">44 éditions · 3 sans prix neuf</span></div>
+      ${EDITIONS.map(([id, nom, sous]) => `<div class="admin-edition">${img(work(id), '')}<span><b>${nom}</b><small>${sous}</small></span><span class="m-ligne-flex" style="--gap:8px"><input class="iozy-field" type="text" inputmode="decimal" placeholder="0,00" aria-label="Prix neuf de ${nom}"><span class="t-dim">€ le tome</span></span></div>`).join('')}</section>
+
+    <section id="tags"><div class="m-section"><h2 class="t-bloc">Tags</h2>${bouton('Retirer les 4 inutilisés', 'm-btn--petit m-btn--verre')}</div>
+      <div class="admin-tags">${TAGS.map(([t, n]) => `<button class="admin-tag">${t}<b>${n}</b></button>`).join('')}${['à trier', 'doublon ?', 'essai', '2024'].map((t) => `<button class="admin-tag admin-tag--vide">${t}<b>0</b></button>`).join('')}</div></section>`
+}
+
+function fusion() {
+  const w = work('one-punch-man')
+  const choix = (texte, choisi) => `<button class="admin-choix" aria-pressed="${choisi}">${texte}</button>`
+  return `<section><div class="m-section"><h2 class="t-bloc">One-Punch Man ou One Punch-Man ?</h2><span class="t-secondaire t-dim">Ce qui diffère se choisit. Le reste se garde.</span></div>
+      <div class="admin-fusion" data-fusion>
+        <div class="admin-fusion__tete"></div>
+        <div class="admin-fusion__tete"><span class="t-sur t-dim">Première fiche<small>ajoutée le 3 mai 2024</small></span></div>
+        <div class="admin-fusion__tete"><span class="t-sur t-dim">Seconde fiche<small>ajoutée le 12 juin 2025</small></span></div>
+        <div class="admin-fusion__tete apres"><span class="t-sur t-vive">Après la fusion<small>une seule fiche</small></span></div>
+
+        <div class="admin-fusion__champ">Jaquette</div>
+        <div><button class="admin-choix admin-choix--image" aria-pressed="true" data-apres="jaquette">${img(w, '')}</button></div>
+        <div><button class="admin-choix admin-choix--image" aria-pressed="false" data-apres="jaquette">${imgTome(w, 31, '')}</button></div>
+        <div class="apres" data-champ="jaquette">${img(w, '')}</div>
+
+        <div class="admin-fusion__champ">Titre</div>
+        <div>${choix('One-Punch Man', true)}</div><div>${choix('One Punch-Man', false)}</div>
+        <div class="apres" data-champ="titre"><span class="t-section">One-Punch Man</span></div>
+
+        <div class="admin-fusion__champ">Auteurs</div>
+        <div class="meme">ONE, Yusuke Murata · identiques</div>
+        <div class="apres">ONE, Yusuke Murata</div>
+
+        <div class="admin-fusion__champ">Éditeur</div>
+        <div class="meme">Kurokawa · identique</div>
+        <div class="apres">Kurokawa</div>
+
+        <div class="admin-fusion__champ">Tomes connus</div>
+        <div>${choix('35', true)}</div><div>${choix('31', false)}</div>
+        <div class="apres" data-champ="tomes">35 tomes</div>
+
+        <div class="admin-fusion__champ">Qui s’en sert</div>
+        <div>1 compte · 1 tome</div><div>1 compte · 12 tomes</div>
+        <div class="apres">2 comptes · 13 tomes, chacun les siens</div>
+
+        <div class="admin-fusion__champ">Rangs, notes</div>
+        <div class="meme">Privés : tu ne les vois pas, ils suivent la fiche gardée</div>
+        <div class="apres">Chacun garde les siens : personne ne perd rien</div>
+      </div></section>`
+}
+
+Iozy.page({
+  titre: 'Administration',
+  courant: 'administration',
+  etats: [
+    ['sante', 'Santé : tout va bien'],
+    ['attention', 'Santé : une sauvegarde vieille de 3 jours'],
+    ['erreur', 'Santé : sauvegarde en échec, une source tombée'],
+    ['restauration', 'Santé : essai de restauration en cours'],
+    ['comptes', 'Comptes'],
+    ['invitation', 'Comptes : invitation créée, à copier'],
+    ['retirer-compte', 'Comptes : retirer un compte'],
+    ['catalogue', 'Catalogue commun'],
+    ['fusion', 'Catalogue : deux fiches à fusionner'],
+  ],
+  teinte: (e) => (e === 'fusion' ? 'one-punch-man' : null),
+  options: { sansCompte: true },
+  rendre(etat) {
+    const vue = VUES[etat]
+    const corps = vue === 'sante' ? sante(etat) : vue === 'comptes' ? comptes(etat) : etat === 'fusion' ? fusion() : catalogue()
+    return `<div class="m-destination admin"><div class="m-destination__colonne">${colonne(etat)}</div><div class="admin-corps">${corps}</div></div>`
+  },
+  apres(etat, ecran) {
+    // Choose, then act: a row of the table opens the panel of the account; nothing is written yet.
+    const table = ecran.querySelector('.admin-comptes')
+    if (table) {
+      const choisir = (nom) => {
+        Iozy.volet.ouvrir(voletCompte(PERSONNES.find((p) => p.nom === nom))) // opening first: closing the previous panel clears the choice
+        table.querySelectorAll('tbody tr').forEach((tr) => tr.setAttribute('aria-selected', tr.dataset.compte === nom))
+      }
+      table.addEventListener('click', (e) => { const tr = e.target.closest('tbody tr'); if (tr) choisir(tr.dataset.compte) })
+      document.addEventListener('iozy:volet-ferme', () => table.querySelectorAll('[aria-selected="true"]').forEach((tr) => tr.setAttribute('aria-selected', 'false')))
+      if (etat === 'retirer-compte') choisir('Nico')
+    }
+    // In a merge, each differing field is a choice between two pills; the last column shows the result.
+    const grille = ecran.querySelector('[data-fusion]')
+    if (grille) {
+      grille.addEventListener('click', (e) => {
+        const b = e.target.closest('.admin-choix')
+        if (!b) return
+        const autre = [...grille.querySelectorAll('.admin-choix')].find((x) => x !== b && x.parentElement.previousElementSibling === b.parentElement || x !== b && x.parentElement.nextElementSibling === b.parentElement)
+        if (autre) autre.setAttribute('aria-pressed', 'false')
+        b.setAttribute('aria-pressed', 'true')
+      })
+      Iozy.actions(`<span class="m-actions__compte"><b>2</b>fiches</span>
+        <button class="iozy-btn m-btn--primaire">${icon('merge', 18)}Fusionner en une seule</button>
+        <button class="iozy-btn m-btn--verre">Ce sont deux œuvres</button>
+        <button class="iozy-btn m-btn--discret">Plus tard</button>`)
+    } else Iozy.actions('')
+  },
+})
+</script>
+</body>
+</html>

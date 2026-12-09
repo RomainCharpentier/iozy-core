@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil, à la une · proposition non retenue · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* A proposal that was not retained: one cover of the moment, then rails sorted by reason. */
+  .une { display: grid; gap: 40px; }
+  /* The headline: the cover, the flat block against it, then the series and the gestures. */
+  .une-tete { display: grid; grid-template-columns: auto 430px minmax(0, 1fr); height: 448px; }
+  .une-tete__jaquette { height: 448px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .une-tete__jaquette img { height: 100%; width: auto; max-width: none; }
+  .une-tete .m-aplat { display: flex; flex-direction: column; padding: 30px 34px 32px; }
+  .une-tete .m-aplat__chiffre { margin-top: auto; margin-bottom: 22px; font-size: 14.5rem; }
+  .une-tete__suite { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-left: 48px; }
+  .une-tete__suite .m-etagere { margin-bottom: 14px; }
+  .une-pages { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .une-pages i { width: 22px; height: 4px; background: var(--iozy-line-strong); }
+  .une-pages i[aria-current='true'] { background: var(--teinte-vive); }
+  .une-aussi { margin-top: auto; }
+  .une-aussi .m-rang { padding: 9px 0; }
+  .une-aussi .m-rang__vignette { width: 36px; height: 54px; }
+  .une-aussi .m-rang:last-child { border-bottom: 0; }
+  .une-aussi .a-venir .m-rang__vignette { filter: grayscale(1) brightness(0.62); }
+  /* A rail: covers of one height, standing side by side, cut by the edge of the screen. */
+  .une-rail { position: relative; min-width: 0; }
+  .une-rail__piste { display: flex; align-items: flex-start; gap: 12px; margin-right: -32px; overflow: hidden;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 120px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 120px), transparent); }
+  .une-objet { position: relative; flex: none; display: grid; gap: 8px; width: min-content; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .une-objet img { height: 204px; width: auto; max-width: none; }
+  .une-objet span { font-size: 13px; line-height: 1.3; color: var(--iozy-text-dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .une-objet span b { display: block; color: var(--iozy-text); font-weight: 600; }
+  .une-objet--a-venir img { filter: grayscale(1) brightness(0.62); }
+  .une-objet--sorti::after { content: ''; position: absolute; left: 6px; right: 6px; top: 6px; height: 192px; border: 2px dashed #fff; pointer-events: none; }
+  .une-rail__plus { position: absolute; right: -12px; top: 108px; width: 44px; height: 44px; }
+  /* A rail that fits on the screen has no way further: no arrow, no fade. */
+  .une-rail--entier .une-rail__plus { display: none; }
+  .une-rail--entier .une-rail__piste { mask-image: none; -webkit-mask-image: none; }
+  .une-rail .m-section { margin-bottom: 12px; }
+  .une-rail .m-section small { font-size: 14px; color: var(--iozy-text-dim); }
+  @media (max-width: 1023px) {
+    .une-tete { grid-template-columns: 1fr; height: auto; }
+    .une-tete__jaquette { height: auto; }
+    .une-tete__jaquette img { width: 100%; height: auto; }
+    .une-tete__suite { padding: 20px 0 0; }
+    .une-rail__piste { margin-right: -12px; }
+    .une-objet img { height: 150px; }
+    .une-objet--sorti::after { height: 138px; }
+    .une-rail__plus { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, suite, url } = Iozy
+
+// One object in a rail: its cover, and at most two words under it (a date, a tome, a price).
+const objet = (w, n, mot, cls = '') => `<button class="une-objet ${cls}" data-id="${w.id}">${n ? imgTome(w, n, '') : img(w, '')}${mot ? `<span>${mot}</span>` : ''}</button>`
+const rail = (titre, sous, objets, lien) => `<section class="une-rail">
+    <div class="m-section"><h2 class="t-section">${titre}</h2><small>${sous}</small><a class="m-lien t-secondaire" href="${lien}">Tout voir${icon('arrow-right', 16)}</a></div>
+    <div class="une-rail__piste">${objets.join('')}</div>
+    <button class="m-rond iozy-verre une-rail__plus" aria-label="La suite de ce rail">${icon('chevron-right', 20)}</button>
+  </section>`
+
+function tete() {
+  const sorties = D.releases.filter((r) => r.state === 'out').sort((a, b) => (a.date < b.date ? 1 : -1))
+  const une = sorties[0]
+  const w = work(une.work)
+  const s = suite(w)
+  const autre = sorties[1]
+  const aVenir = D.releases.find((r) => r.state === 'coming')
+  return `<div class="une-tete">
+    <button class="une-tete__jaquette" data-id="${w.id}" aria-label="${w.title}, tome ${une.volume}">${img(w, '')}</button>
+    <div class="m-aplat"><span class="t-sur">À la une · sorti vendredi</span><span class="m-aplat__chiffre">${une.volume}</span>
+      <p class="m-aplat__phrase">${w.title}, tome ${une.volume} est en boutique.</p>
+      <p class="m-aplat__detail">Depuis le ${fmt.date(une.date, true)}, chez ${w.publisher}. Tu as les ${s.possedes} premiers : c’est le seul qui te manque.</p></div>
+    <div class="une-tete__suite">
+      <div class="m-ligne-flex"><span class="t-sur t-dim">Ta série</span><span class="une-pages" role="group" aria-label="3 objets à la une"><i aria-current="true"></i><i></i><i></i>
+        <button class="iozy-btn m-btn--discret m-btn--icone" aria-label="Précédent">${icon('chevron-left', 18)}</button><button class="iozy-btn m-btn--discret m-btn--icone" aria-label="Suivant">${icon('chevron-right', 18)}</button></span></div>
+      <div class="m-etagere" style="--h:112px;--w:25px;--u:var(--teinte-vive)">${Iozy.dos(w, { chiffres: true })}</div>
+      <div class="m-ligne-flex">
+        <button class="iozy-btn iozy-btn--lg m-btn--primaire" data-geste="avoir" data-oeuvre="${w.id}" data-tome="${une.volume}">${icon('check', 18)}J’ai le tome ${une.volume}</button>
+        <button class="iozy-btn m-btn--verre" data-geste="envie" data-oeuvre="${w.id}" data-tome="${une.volume}">${icon('bookmark', 18)}Le mettre de côté</button>
+        <a class="iozy-btn m-btn--discret" href="${url('fiche.html', { id: w.id })}">Ouvrir la fiche${icon('arrow-right', 16)}</a></div>
+      <div class="une-aussi"><p class="t-sur t-dim" style="margin-bottom:4px">Aussi à la une</p>
+        <button class="m-rang" data-id="${autre.work}">${img(work(autre.work), 'm-rang__vignette')}<span><span class="m-rang__titre" style="display:block">${work(autre.work).title}, tome ${autre.volume}</span><span class="m-rang__detail" style="display:block">sorti le ${fmt.date(autre.date)}, pas encore chez toi</span></span><span class="m-rang__chiffre">${fmt.eur(autre.price)}</span></button>
+        <button class="m-rang a-venir" data-id="${aVenir.work}">${img(work(aVenir.work), 'm-rang__vignette')}<span><span class="m-rang__titre" style="display:block">${work(aVenir.work).title}, tome ${aVenir.volume}</span><span class="m-rang__detail" style="display:block">sort mercredi ${fmt.date(aVenir.date)}, ${fmt.dans(aVenir.date)}</span></span><span class="m-rang__chiffre">${fmt.eur(aVenir.price)}</span></button>
+      </div>
+    </div></div>`
+}
+
+function rails() {
+  const R = D.releases
+  const bientot = R.filter((r) => r.state === 'coming').map((r) => objet(work(r.work), r.volume, `<b>${fmt.date(r.date)}</b>${r.volume ? 'tome ' + r.volume : 'sortie'} · ${fmt.eur(r.price)}`, 'une-objet--a-venir'))
+  // the next volume of each series that goes on, then the single objects set aside
+  const prochains = D.works.filter((w) => w.series && w.series.intent === 'continue' && suite(w).prochain && !suite(w).nouveau)
+    .map((w) => objet(w, suite(w).prochain, `<b>tome ${suite(w).prochain}</b>${fmt.eur(w.series.price)}`))
+    .concat(D.works.filter((w) => !w.series && w.wished).map((w) => objet(w, 0, `<b>une envie</b>${fmt.eur(w.price)}`)))
+  const recents = [['spy-x-family', 16, 'ajouté mardi'], ['dandadan', 6, 'arrivé le 25 nov.'], ['grand-theft-auto-vi', 0, 'arrivé le 19 nov.'], ['blue-period', 3, 'arrivé le 18 nov.'], ['hades', 0, 'ouvert hier'],
+    ['pluto', 8, 'classé S dimanche'], ['wingspan', 0, 'ouvert samedi'], ['vinland-saga', 10, 'tome 13 mis de côté'], ['fullmetal-alchemist', 12, 'mise en pause'], ['elden-ring', 0, 'ouvert le 20 nov.'], ['celeste', 0, 'ouvert le 16 nov.']]
+    .map(([id, n, mot]) => objet(work(id), n, `<b>${work(id).title}</b>${mot}`))
+  const idees = D.ideas.map((w) => objet(w, 0, `<b>${w.title}</b>${w.reason}`))
+  const chez = (type) => D.works.filter((w) => w.type === type && Iozy.chezMoi(w)).map((w) => objet(w, 0, ''))
+  return [
+    rail('Les prochains à prendre', 'le prochain tome de chaque série, et tes envies', prochains, url('a-acheter.html')),
+    rail('Bientôt', `${bientot.length} sorties annoncées`, bientot, url('sorties.html')),
+    rail('Repris récemment', 'ce que tu as ajouté, ouvert ou classé', recents, url('collection.html')),
+    rail('Des idées pour toi', 'd’après ce que tu as mis tout en haut', idees, url('collection.html', { etat: 'catalogue' })),
+    rail('Tes mangas', `${chez('manga').length} séries`, chez('manga'), url('collection.html')),
+    rail('Tes jeux vidéo', `${chez('game').length} jeux`, chez('game'), url('collection.html')),
+    rail('Tes jeux de société', `${chez('board').length} jeux`, chez('board'), url('collection.html')),
+  ].join('')
+}
+
+Iozy.page({
+  titre: 'Accueil, à la une',
+  courant: 'accueil',
+  etats: [['normal', 'Proposition non retenue : une jaquette à la une, puis des rails']],
+  teinte: 'frieren',
+  rendre: () => `<div class="une">${tete()}${rails()}</div>`,
+  apres(etat, ecran) {
+    // Choose, then act: a cover opens the panel; the gestures of the headline write and can be undone.
+    ecran.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-id]')
+      if (el && !e.target.closest('[data-geste]')) Iozy.volet.ouvrir(Iozy.voletOeuvre(work(el.dataset.id)))
+    })
+    // the width of a rail is known once its covers are loaded
+    const mesurer = () => ecran.querySelectorAll('.une-rail').forEach((r) => {
+      const piste = r.querySelector('.une-rail__piste')
+      r.classList.toggle('une-rail--entier', piste.scrollWidth <= piste.clientWidth + 1)
+    })
+    mesurer()
+    ecran.addEventListener('load', mesurer, true)
+  },
+})
+</script>
+</body>
+</html>

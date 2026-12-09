@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyser une annonce · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  [hidden] { display: none !important; }
+  .tete { display: grid; justify-items: start; gap: 12px; }
+  .tete .retour { margin: 0 0 2px -0.75rem; }
+  .tete p { max-width: 60ch; }
+
+  /* Pasting a listing: the text, the price if the app did not find it, one button. */
+  .coller { display: grid; gap: 18px; }
+  .coller__zone { position: relative; }
+  .coller textarea { min-height: 172px; }
+  .coller__presse { position: absolute; top: -12px; right: 0; }
+  .coller__bas { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 18px; align-items: end; }
+  .coller__prix { position: relative; }
+  .coller__prix .iozy-field { padding-right: 2.4rem; font-variant-numeric: tabular-nums; }
+  .coller__prix i { position: absolute; right: 18px; bottom: 11px; font-style: normal; color: var(--iozy-text-dim); }
+  .coller__bas p { align-self: center; padding-top: 22px; }
+  .extrait { margin: 0; padding: 2px 0 2px 18px; border-left: 3px solid var(--teinte-vive); color: var(--iozy-text-dim); white-space: pre-line; }
+  .passees .m-rang__titre, .passees .m-rang__detail { display: block; }
+
+  /* The flat block carries the figure the listing came with: its price. */
+  .annonce { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 28px; align-items: center; }
+  .annonce > div { min-width: 0; }
+  .annonce__jaquette { width: 128px; height: auto; box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.6); }
+  .annonce .m-aplat__chiffre small { margin-left: 0.12em; font-size: 0.42em; letter-spacing: -0.02em; }
+  .annonce__lu { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; font-size: 0.875rem; }
+  .pilule-encre { height: 32px; padding: 0 13px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--teinte-encre) 40%, transparent); background: none; color: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .texte-annonce summary { cursor: pointer; color: var(--iozy-text-dim); font-size: 14px; font-weight: 500; }
+  .texte-annonce .extrait { margin-top: 12px; }
+
+  /* Three separate answers, never a score. */
+  .reponse { display: grid; grid-template-columns: 56px minmax(0, 1fr); padding: 30px 0 34px; border-top: 1px solid var(--iozy-line); }
+  .reponse:last-child { padding-bottom: 8px; }
+  .reponse__no { font-family: var(--iozy-font-display); font-weight: 700; font-size: 2.75rem; line-height: 0.9; letter-spacing: -0.04em; color: var(--teinte-vive); }
+  .reponse h2 { margin-top: 8px; }
+  .reponse__corps > p { margin-top: 12px; max-width: 64ch; }
+  .source { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: var(--iozy-text-muted); }
+  .source .m-icone { flex: none; margin-top: 1px; }
+
+  /* The series as spines: what is at home, what the lot brings, what would still be missing. */
+  .lot { --w: 21px; --h: 116px; --de: 1; --nb: 1; position: relative; margin: 52px 0 30px; width: fit-content; max-width: 100%; }
+  .lot .m-etagere { margin-bottom: 0; }
+  .lot--nu { margin-top: 26px; }
+  .dos--utile { background: var(--teinte-vive); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.22); }
+  .dos--utile b { color: var(--teinte-encre); text-shadow: none; }
+  .dos--arrive::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--teinte-vive); }
+  .lot__accolade { position: absolute; bottom: calc(100% + 8px); left: calc((var(--w) + 2px) * (var(--de) - 1)); width: calc((var(--w) + 2px) * var(--nb) - 2px); height: 9px;
+    border: 2px solid var(--teinte-vive); border-bottom: 0; }
+  .lot__accolade span { position: absolute; left: -2px; bottom: 14px; white-space: nowrap; color: var(--teinte-vive); }
+  .saisie .m-dos { cursor: pointer; }
+  .saisie .m-dos--manque[aria-pressed='true'] { background: var(--teinte-vive); box-shadow: none; }
+  .saisie .m-dos--manque[aria-pressed='true'] b { color: var(--teinte-encre); }
+  .saisie__bas { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 18px; align-items: end; }
+  .saisie__bas p { align-self: center; padding-top: 22px; }
+
+  /* The price on one axis: this listing, what second-hand goes for, the new price. */
+  .axe { position: relative; height: 92px; margin: 26px 0 4px; font-size: 13px; }
+  .axe__ligne { position: absolute; left: 0; right: 0; top: 44px; height: 2px; background: var(--iozy-line-strong); }
+  .axe__bande { position: absolute; top: 35px; height: 20px; background: color-mix(in srgb, var(--iozy-text) 26%, transparent); }
+  .axe__neuf { position: absolute; top: 30px; width: 2px; height: 30px; background: var(--iozy-text); }
+  .axe__ici { position: absolute; top: 24px; width: 4px; height: 42px; margin-left: -2px; background: var(--teinte-vive); }
+  .axe span { position: absolute; white-space: nowrap; }
+  .axe__ici span { bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-weight: 700; color: var(--teinte-vive); }
+  .axe__bande span { top: calc(100% + 12px); left: 50%; transform: translateX(-50%); color: var(--iozy-text-dim); }
+  .axe__neuf span { top: calc(100% + 7px); right: -1px; color: var(--iozy-text-dim); }
+  .axe__zero { top: 67px; left: 0; color: var(--iozy-text-muted); }
+
+  .verifs { display: grid; gap: 16px; margin-top: 20px; max-width: 64ch; }
+  .verifs li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; line-height: 1.5; }
+  .verifs .m-icone { margin-top: 2px; color: var(--iozy-warn); }
+  .verifs .bon .m-icone { color: var(--iozy-ok); }
+  .verifs small { display: block; margin-top: 2px; font-size: 12px; color: var(--iozy-text-muted); }
+  .apres-achat { display: flex; flex-wrap: wrap; gap: 10px; }
+  .faits .m-ligne { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: baseline; }
+
+  @media (max-width: 1023px) {
+    .coller__presse { top: -8px; }
+    .coller__bas, .saisie__bas { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .coller__bas p, .saisie__bas p { padding-top: 0; }
+    .coller__bas .iozy-btn, .saisie__bas .iozy-btn { width: 100%; }
+    .annonce { grid-template-columns: minmax(0, 1fr) 76px; gap: 0 14px; align-items: start; }
+    .annonce__jaquette { width: 76px; }
+    .reponse { grid-template-columns: minmax(0, 1fr); padding: 24px 0 28px; }
+    .reponse__no { font-size: 2rem; margin-bottom: 10px; }
+    .lot { --w: 9px; --h: 82px; margin: 46px 0 28px; }
+    .lot .m-dos b { display: none; }
+    /* On a phone the spines to tick become a grid of keys a finger can hit. */
+    .saisie .lot { --w: 43px; margin-top: 18px; width: auto; }
+    .saisie .m-etagere { flex-wrap: wrap; height: auto; gap: 6px; }
+    .saisie .m-etagere::after { display: none; }
+    .saisie .m-dos { height: 56px; }
+    .saisie .m-dos b { display: block; bottom: 19px; font-size: 14px; }
+    .saisie .m-dos[aria-pressed='true'] { transform: none; }
+    .axe__ici span { left: auto; right: -2px; transform: none; }
+    .axe__neuf span { top: auto; bottom: calc(100% + 11px); }
+    .apres-achat .iozy-btn { flex: 1 1 100%; }
+    .faits .m-ligne { grid-template-columns: 112px minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, esc, url } = Iozy
+
+const W = work('vinland-saga')
+const MOIS = D.budget.month
+const POSSEDES = W.series.owned.slice() // what is at home before this visit buys anything
+// The listing (invented): a second-hand lot that overlaps what Camille owns.
+const ANNONCE = {
+  texte: `Lot Vinland Saga tomes 10 à 21 (12 tomes), édition Kurokawa.
+Lus une fois, bon état général, quelques jaquettes un peu jaunies sur la tranche.
+Non fumeur. Je ne vends pas à l’unité.
+Remise en main propre ou envoi en point relais (6,60 € en plus).
+40 €`,
+  prix: 40,
+  envoi: 6.6,
+}
+// Second-hand prices seen elsewhere: observations, kept as facts.
+const OCCASION = { bas: 4, haut: 5, n: 3, quand: 'en novembre' }
+// Earlier analyses that were kept.
+const PASSEES = [
+  ['monster', 'Monster, tomes 10 à 18', '9 tomes utiles sur 9 · gardée lundi', 36],
+  ['oshi-no-ko', 'Oshi no Ko, tomes 1 à 8', '2 tomes utiles sur 8 · gardée le 24 novembre', 30],
+  ['death-note', 'Death Note, tomes 5 et 6', '2 tomes utiles sur 2 · gardée le 20 novembre', 18],
+]
+const plage = (de, a) => Array.from({ length: a - de + 1 }, (_, i) => de + i)
+// "13 à 21", "10, 11 et 12"
+const dire = (ns) => {
+  if (ns.length < 2) return String(ns[0] || '')
+  const seSuivent = ns.every((n, i) => !i || n === ns[i - 1] + 1)
+  return seSuivent && ns.length > 3 ? `${ns[0]} à ${ns[ns.length - 1]}` : ns.slice(0, -1).join(', ') + ' et ' + ns[ns.length - 1]
+}
+const mots = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix']
+const enLettres = (n) => mots[n] || String(n)
+const maj = (t) => t[0].toUpperCase() + t.slice(1)
+
+// What the lot is worth to this collection. No score: counts and prices.
+function calcul(tomes, prix) {
+  const eus = new Set(POSSEDES)
+  const utiles = tomes.filter((n) => !eus.has(n))
+  const doubles = tomes.filter((n) => eus.has(n))
+  return { tomes, utiles, doubles, prix, parTome: prix / tomes.length, parUtile: utiles.length ? prix / utiles.length : 0, neuf: utiles.length * W.series.price }
+}
+
+// What this visit changed (the mockup keeps it in memory only).
+let vue = null // a state reached by a gesture rather than by the address
+let coches = new Set(plage(10, 21))
+let C = calcul(plage(10, 21), ANNONCE.prix)
+let gardee = false
+let premier = true
+let avantAchat = null
+
+function entrer() {
+  C.utiles.forEach((n) => { if (!W.series.owned.includes(n)) W.series.owned.push(n) })
+  W.series.wished = W.series.wished.filter((n) => !C.utiles.includes(n))
+}
+function sortir(avant) {
+  const [eus, voulus] = JSON.parse(avant)
+  W.series.owned = eus
+  W.series.wished = voulus
+}
+const ditAchat = () => `${fmt.pluriel(C.utiles.length, 'tome')} ajoutés à ta collection · ${fmt.eur(C.prix)} comptés en ${MOIS}`
+
+// ---- parts ----
+const tete = (titre, phrase = '', sur = '') => `<header class="tete"><a class="iozy-btn m-btn--discret m-btn--petit retour" href="${url('a-acheter.html')}">${icon('arrow-left', 16)}À acheter</a>
+  ${sur ? `<p class="t-sur t-dim">${sur}</p>` : ''}<h1 class="t-outil">${titre}</h1>${phrase ? `<p class="t-corps t-dim">${phrase}</p>` : ''}</header>`
+
+// The spines of the series. mode: 'lot' (what the lot brings), 'apres' (once bought), 'saisie' (to tick)
+function etagere(mode) {
+  const eus = new Set(mode === 'apres' ? W.series.owned : POSSEDES)
+  const dansLot = new Set(C.tomes)
+  let prochain = null
+  for (let n = 1; n <= W.series.released; n++) if (!eus.has(n)) { prochain = n; break }
+  let html = ''
+  for (let n = 1; n <= W.series.released; n++) {
+    const b = `<b>${n}</b>`
+    const fond = `style="${Iozy.fondDos(W, n)}"`
+    if (mode === 'saisie') html += `<button class="m-dos${eus.has(n) ? '' : ' m-dos--manque'}" data-tome="${n}" aria-pressed="${coches.has(n)}" ${eus.has(n) ? fond : ''} title="Tome ${n}${eus.has(n) ? ', déjà chez toi' : ''}">${b}</button>`
+    else if (eus.has(n)) html += `<span class="m-dos${mode === 'apres' && !POSSEDES.includes(n) ? ' dos--arrive' : ''}" ${fond} title="Tome ${n}, chez toi">${b}</span>`
+    else if (mode === 'lot' && dansLot.has(n)) html += `<span class="m-dos dos--utile" title="Tome ${n}, dans le lot">${b}</span>`
+    else html += `<span class="m-dos ${mode === 'apres' && n === prochain ? 'm-dos--prochain' : 'm-dos--manque'}" title="Tome ${n}">${b}</span>`
+  }
+  const de = Math.min(...C.tomes)
+  const accolade = mode === 'lot' ? `<div class="lot__accolade"><span class="t-sur">le lot · tomes ${de} à ${Math.max(...C.tomes)}</span></div>` : ''
+  return `<div class="lot${accolade ? '' : ' lot--nu'}" style="--de:${de};--nb:${C.tomes.length}">${accolade}<div class="m-etagere">${html}</div></div>`
+}
+
+function formulaire(plein) {
+  return `<div class="coller">
+    <div class="coller__zone"><label class="m-champ">Le texte de l’annonce
+        <textarea class="iozy-field" data-texte placeholder="Colle ici le titre et la description de l’annonce, tels qu’ils sont.">${plein ? esc(ANNONCE.texte) : ''}</textarea></label>
+      <button class="iozy-btn m-btn--petit m-btn--verre coller__presse" data-coller>${icon('clipboard-paste', 16)}Coller</button></div>
+    <div class="coller__bas">
+      <label class="m-champ coller__prix">Prix demandé <small style="display:inline">(facultatif)</small><input class="iozy-field" data-prix inputmode="decimal" value="${plein ? '40' : ''}" placeholder="—"><i>€</i></label>
+      <p class="t-secondaire t-dim" data-prix-mot>${plein ? 'Trouvé dans le texte. Corrige-le s’il est faux.' : 'L’app le cherche dans le texte. Remplis-le seulement s’il n’y est pas.'}</p>
+      <button class="iozy-btn iozy-btn--lg m-btn--primaire" data-analyser>${icon('sparkles', 18)}Analyser</button>
+    </div>
+  </div>`
+}
+
+function dernieres() {
+  const rang = ([id, titre, detail, prix, etat]) => `<a class="m-rang" href="${Iozy.ici({ etat: etat || 'verdict' })}">${img(work(id), 'm-rang__vignette')}
+    <span><span class="m-rang__titre">${titre}</span><span class="m-rang__detail">${detail}</span></span><span class="m-rang__chiffre">${fmt.eur(prix)}</span></a>`
+  const liste = gardee ? [['vinland-saga', `Vinland Saga, tomes ${dire(C.tomes)}`, `${C.utiles.length} tomes utiles sur ${C.tomes.length} · gardée à l’instant`, C.prix], ...PASSEES] : PASSEES
+  return `<section class="passees"><div class="m-section"><h2>Tes dernières analyses</h2></div>${liste.map(rang).join('')}
+    <p class="t-secondaire t-dim" style="margin-top:14px">Une analyse gardée reste ici jusqu’à ce que tu l’achètes ou que tu la jettes.</p></section>`
+}
+
+function ecranColler(reprise, plein) {
+  const attente = reprise ? `<div class="m-avis">${icon('history', 18)}<div><b>Une analyse t’attend.</b>Hier à 21 h 40, tu as collé « Lot Vinland Saga tomes 10 à 21 ». L’annonce était lue ; il restait à la comparer à ta collection.</div>
+      <span class="m-ligne-flex m-avis__geste" style="--gap:6px;flex-wrap:nowrap"><button class="iozy-btn m-btn--petit m-btn--primaire" data-reprendre>Reprendre</button><button class="iozy-btn m-btn--petit m-btn--discret" data-jeter-reprise>Jeter</button></span></div>` : ''
+  return `<div class="m-outil">${tete('Analyser une annonce', 'Colle le texte d’une annonce d’occasion. L’app te dit ce qui t’intéresse dedans, ce que ça vaut, et ce qu’il faut vérifier avant d’acheter.')}
+    ${attente}${formulaire(plein)}${dernieres()}</div>`
+}
+
+function ecranLecture() {
+  const attente = (no, question) => `<section class="reponse"><span class="reponse__no" style="opacity:.35">${no}</span><div class="reponse__corps"><p class="t-sur t-discret">${question}</p>
+    <div class="m-squelette" style="height:28px;width:62%;margin-top:10px"></div><div class="m-squelette" style="height:14px;width:86%;margin-top:14px"></div></div></section>`
+  return `<div class="m-outil">${tete('Analyse en cours', '', 'Analyser une annonce')}
+    <blockquote class="extrait">${esc(ANNONCE.texte.split('\n').slice(0, 2).join('\n'))} […]</blockquote>
+    <div class="m-etapes" aria-live="polite">
+      <div class="m-etape" data-etat="fait">${icon('circle-check', 20)}<span>Lecture de l’annonce<small>Vinland Saga, tomes 10 à 21, 40 €</small></span><span class="t-mention t-dim">par une IA</span></div>
+      <div class="m-etape" data-etat="cours">${icon('loader-circle', 20)}<span>Comparaison avec ta collection<small>tu as les tomes 1 à 12</small></span><span class="t-mention t-dim">par l’app</span></div>
+      <div class="m-etape">${icon('circle', 20)}<span>Prix du neuf et de l’occasion</span><span class="t-mention t-dim">par l’app</span></div>
+    </div>
+    <div class="m-avis">${icon('info', 18)}<div><b>Tu peux quitter.</b>L’analyse continue sans toi et t’attendra ici, en haut de cette page.</div><button class="iozy-btn m-btn--petit m-btn--verre m-avis__geste" data-annuler>Annuler</button></div>
+    <div>${attente(1, 'Ce qui t’intéresse')}${attente(2, 'Le prix')}${attente(3, 'À vérifier')}</div></div>`
+}
+
+function ecranVerdict(sansIA) {
+  const u = C.utiles.length
+  const max = 8.5 // the axis goes from 0 to 8,50 €
+  const pos = (v) => (Math.min(v, max) / max) * 100
+  const economie = C.neuf - C.prix
+  const dedans = C.parUtile >= OCCASION.bas && C.parUtile <= OCCASION.haut
+  const phrasePrix = economie > 0
+    ? `${dedans ? 'C’est dans ce qu’on voit d’occasion' : C.parUtile < OCCASION.bas ? 'C’est moins que ce qu’on voit d’occasion' : 'C’est plus que ce qu’on voit d’occasion'}, et ${Math.round((economie / C.neuf) * 100)} % sous le neuf : les ${u} tomes neufs coûteraient ${fmt.eur(C.neuf)}.`
+    : `Les ${u} tomes neufs coûteraient ${fmt.eur(C.neuf)} : ce lot te revient plus cher que le neuf.`
+  const apres = POSSEDES.length + u
+  const lu = sansIA
+    ? `${icon('circle-check', 16)}<span>Tomes cochés par toi : l’app n’a pas eu besoin de l’IA.</span>`
+    : `${icon('sparkles', 16)}<span>Annonce lue par une IA : vérifie les numéros.</span>`
+  return `<div class="m-outil">${tete(`Vinland Saga, tomes ${dire(C.tomes)}`, '', 'Analyser une annonce')}
+    <div class="m-aplat annonce"><div><span class="t-sur">Le prix demandé</span><span class="m-aplat__chiffre">${C.prix}<small>€</small></span>
+        <p class="m-aplat__phrase">pour ${C.tomes.length} tomes, vendus ensemble.</p>
+        <p class="annonce__lu">${lu}<button class="pilule-encre" data-corriger>Corriger</button></p></div>
+      ${imgTome(W, Math.min(...C.tomes), 'annonce__jaquette')}</div>
+    <details class="texte-annonce"><summary>Le texte de l’annonce</summary><blockquote class="extrait">${esc(ANNONCE.texte)}</blockquote></details>
+    <div>
+      <section class="reponse"><span class="reponse__no">1</span><div class="reponse__corps"><p class="t-sur t-dim">Ce qui t’intéresse</p>
+        <h2 class="t-bloc">${u ? `${maj(enLettres(u))} ${u > 1 ? 'tomes te manquent' : 'tome te manque'} : ${u > 1 ? 'les' : 'le'} ${dire(C.utiles)}.` : 'Rien : tu as déjà tous ces tomes.'}</h2>
+        ${etagere('lot')}
+        <p class="t-corps t-dim">${C.doubles.length ? `${C.doubles.length > 1 ? 'Les tomes' : 'Le tome'} ${dire(C.doubles)} ${C.doubles.length > 1 ? 'sont' : 'est'} déjà chez toi. ` : ''}Avec ce lot, tu passerais de ${POSSEDES.length} à ${apres} tomes sur ${W.series.released}.</p>
+      </div></section>
+      <section class="reponse"><span class="reponse__no">2</span><div class="reponse__corps"><p class="t-sur t-dim">Le prix</p>
+        <h2 class="t-bloc">${fmt.eur(C.parUtile)} le tome utile.</h2>
+        <div class="axe" role="img" aria-label="Cette annonce : ${fmt.eur(C.parUtile)} le tome utile. Occasion observée : de ${fmt.eur(OCCASION.bas)} à ${fmt.eur(OCCASION.haut)}. Neuf : ${fmt.eur(W.series.price)}.">
+          <div class="axe__ligne"></div><span class="axe__zero">0 €</span>
+          <div class="axe__bande" style="left:${pos(OCCASION.bas)}%;width:${pos(OCCASION.haut) - pos(OCCASION.bas)}%"><span>occasion · ${OCCASION.bas} à ${OCCASION.haut} €</span></div>
+          <div class="axe__neuf" style="left:${pos(W.series.price)}%"><span>neuf · ${fmt.eur(W.series.price)}</span></div>
+          <div class="axe__ici" style="left:${pos(C.parUtile)}%"><span>cette annonce · ${fmt.eur(C.parUtile)}</span></div>
+        </div>
+        <p class="t-corps t-dim">${phrasePrix}${C.doubles.length ? ` En comptant les doubles, le tome revient à ${fmt.eur(C.parTome)}.` : ''}</p>
+        <p class="t-mention source">${icon('database', 14)}<span>Prix neuf : celui de ta collection. Occasion : ${OCCASION.n} annonces vues ${OCCASION.quand}, de ${fmt.eur(OCCASION.bas)} à ${fmt.eur(OCCASION.haut)} le tome. Calculé par l’app, sans IA.</span></p>
+      </div></section>
+      <section class="reponse"><span class="reponse__no">3</span><div class="reponse__corps"><p class="t-sur t-dim">À vérifier</p>
+        <h2 class="t-bloc">${sansIA ? 'Deux points avant d’acheter.' : 'Trois points avant d’acheter.'}</h2>
+        <ul class="verifs">
+          ${sansIA ? '' : `<li>${icon('circle-help', 20)}<div><b>L’état.</b> L’annonce parle de « quelques jaquettes un peu jaunies sur la tranche » : demande une photo des tranches.<small>Relevé dans le texte par l’IA.</small></div></li>`}
+          <li>${icon('truck', 20)}<div><b>L’envoi n’est pas compris.</b> ${fmt.eur(ANNONCE.envoi)} en point relais : le tome utile passe à ${fmt.eur((C.prix + ANNONCE.envoi) / Math.max(1, u))}.${sansIA ? '<small>Trouvé dans le texte par l’app.</small>' : ''}</div></li>
+          ${C.doubles.length ? `<li>${icon('copy', 20)}<div><b>${maj(enLettres(C.doubles.length))} ${C.doubles.length > 1 ? 'tomes en double' : 'tome en double'}.</b> ${C.doubles.length > 1 ? 'Les' : 'Le'} ${dire(C.doubles)} : à revendre ou à donner, le vendeur ne vend pas à l’unité.</div></li>` : ''}
+          <li class="bon">${icon('circle-check', 20)}<div><b>Même édition que la tienne.</b> Kurokawa, comme tes ${POSSEDES.length} tomes.</div></li>
+        </ul>
+      </div></section>
+    </div></div>`
+}
+
+function ecranAchete() {
+  const eus = W.series.owned.length
+  const depense = D.budget.spent + C.prix
+  const reste = D.budget.envelope - depense
+  let prochain = null
+  for (let n = 1; n <= W.series.released; n++) if (!W.series.owned.includes(n)) { prochain = n; break }
+  return `<div class="m-outil">${tete('C’est chez toi.', '', 'Analyser une annonce')}
+    <div class="m-aplat annonce"><div><span class="t-sur">Vinland Saga</span><span class="m-aplat__chiffre">${eus}</span>
+        <p class="m-aplat__phrase">tomes chez toi, sur ${W.series.released}.</p><p class="m-aplat__detail">Les tomes ${dire(C.utiles)} viennent d’entrer dans ta collection.</p></div>
+      ${img(W, 'annonce__jaquette')}</div>
+    ${etagere('apres')}
+    <div class="m-lignes faits">
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(C.prix)}</span><span class="m-ligne__mot">comptés en ${MOIS}<small>le prix du lot, pas le prix neuf : tu n’as rien eu à saisir</small></span></div>
+      <div class="m-ligne"><span class="m-ligne__chiffre">${fmt.eur(Math.abs(reste))}</span><span class="m-ligne__mot">${reste < 0 ? 'de plus que ton enveloppe' : 'restent sur ton enveloppe'}<small>${fmt.eur(depense)} dépensés sur ${D.budget.envelope} €</small></span></div>
+      ${C.doubles.length ? `<div class="m-ligne"><span class="m-ligne__chiffre">${C.doubles.length}</span><span class="m-ligne__mot">${C.doubles.length > 1 ? 'tomes en double' : 'tome en double'}<small>${C.doubles.length > 1 ? 'les' : 'le'} ${dire(C.doubles)} : tu les avais déjà, l’app ne les a pas ajoutés</small></span></div>` : ''}
+    </div>
+    <p class="t-corps t-dim">${prochain ? `Il t’en reste ${W.series.released - eus} à trouver. Le prochain : le tome ${prochain}.` : 'Série complète.'}</p>
+    <div class="apres-achat"><a class="iozy-btn m-btn--primaire" href="${url('a-acheter.html')}">Retour à tes achats</a>
+      <a class="iozy-btn m-btn--verre" href="${url('fiche.html', { id: W.id })}">Voir Vinland Saga</a><button class="iozy-btn m-btn--discret" data-autre>Analyser une autre annonce</button></div></div>`
+}
+
+// Without the AI: the series is found by its name in the text, the volumes are ticked by hand.
+function ecranSaisie(panne) {
+  const avis = panne ? `<div class="m-avis m-avis--erreur">${icon('unplug', 18)}<div><b>L’IA ne répond pas.</b>Ton annonce est gardée. Tu peux réessayer, ou cocher toi-même les tomes du lot : l’app calcule le reste sans elle.</div>
+      <button class="iozy-btn m-btn--petit m-btn--verre m-avis__geste" data-reessayer>${icon('refresh-cw', 14)}Réessayer</button></div>` : ''
+  return `<div class="m-outil saisie">${tete(panne ? 'Analyser une annonce' : 'Corriger les tomes', panne ? '' : 'Coche ce qui est vraiment dans le lot : l’app refait ses calculs.', panne ? '' : 'Analyser une annonce')}
+    ${avis}
+    <blockquote class="extrait">${esc(ANNONCE.texte.split('\n').slice(0, 2).join('\n'))} […]</blockquote>
+    <section><div class="m-section"><h2>Coche les tomes du lot</h2><span class="t-secondaire t-dim">Série trouvée dans le texte : <b class="t-fort" style="color:var(--iozy-text)">Vinland Saga</b></span></div>
+      ${etagere('saisie')}
+      <p class="t-corps" data-compte></p>
+      <p class="t-secondaire t-dim" style="margin-top:6px">${Iozy.mobile ? 'Touche chaque tome du lot. Ceux en couleur sont déjà chez toi.' : 'Clique sur le premier tome du lot, puis Maj + clic sur le dernier. Ceux en couleur sont déjà chez toi.'}</p></section>
+    <div class="saisie__bas">
+      <label class="m-champ coller__prix">Prix demandé<input class="iozy-field" data-prix inputmode="decimal" value="${C.prix}"><i>€</i></label>
+      <p class="t-secondaire t-dim">Trouvé dans le texte. L’état des tomes, lui, n’est lu que par l’IA : relis l’annonce.</p>
+      <button class="iozy-btn iozy-btn--lg m-btn--primaire" data-resultat>Voir le résultat${icon('arrow-right', 18)}</button>
+    </div></div>`
+}
+
+Iozy.page({
+  titre: 'Analyser une annonce',
+  courant: 'acheter',
+  etats: [
+    ['coller', 'Coller une annonce'],
+    ['lecture', 'Lecture en cours'],
+    ['verdict', 'Trois réponses'],
+    ['achete', 'Acheté : les tomes sont ajoutés'],
+    ['erreur', 'L’IA ne répond pas : cocher soi-même'],
+    ['reprise', 'Une analyse à reprendre'],
+  ],
+  teinte: 'vinland-saga',
+  rendre(etat) {
+    if (premier && etat === 'achete') {
+      avantAchat = JSON.stringify([W.series.owned, W.series.wished])
+      entrer()
+    }
+    const e = vue || etat
+    if (e === 'lecture') return ecranLecture()
+    if (e === 'verdict' || e === 'verdict-sans-ia') return ecranVerdict(e === 'verdict-sans-ia')
+    if (e === 'achete') return ecranAchete()
+    if (e === 'erreur' || e === 'saisie') return ecranSaisie(e === 'erreur')
+    return ecranColler(e === 'reprise', e === 'coller' && vue === null)
+  },
+  apres(etat, ecran) {
+    const e = vue || etat
+    const aller = (v) => { vue = v; Iozy.redessiner(); window.scrollTo(0, 0) }
+    // A reading started by a gesture goes on to its result; the state of the address stays still.
+    const lire = () => { aller('lecture'); setTimeout(() => { if (vue === 'lecture') aller('verdict') }, 2600) }
+    Iozy.actions('')
+
+    // The verdict: three gestures, in the fixed bar. Nothing is written before one of them.
+    if (e === 'verdict' || e === 'verdict-sans-ia') {
+      // on the phone the flat block already carries the price: the bar keeps the three gestures only
+      const barre = Iozy.actions(`${Iozy.mobile ? '' : `<span class="m-actions__compte"><b>${fmt.eur(C.prix)}</b>le lot</span>`}
+        <button class="iozy-btn m-btn--primaire" data-achete>${icon('check', 18)}Je l’ai acheté</button>
+        <button class="iozy-btn m-btn--verre" data-garder>${icon('bookmark', 18)}${Iozy.mobile ? 'Garder' : 'Garder pour plus tard'}</button>
+        <button class="iozy-btn m-btn--discret${Iozy.mobile ? ' m-btn--icone' : ''}" data-jeter aria-label="Jeter cette analyse">${Iozy.mobile ? icon('trash-2', 18) : 'Jeter'}</button>`)
+      barre.onclick = (ev) => {
+        if (ev.target.closest('[data-achete]')) {
+          const avant = JSON.stringify([W.series.owned, W.series.wished])
+          const retour = vue || etat
+          entrer()
+          aller('achete')
+          Iozy.toast(ditAchat(), () => { sortir(avant); aller(retour) })
+        } else if (ev.target.closest('[data-garder]')) {
+          const retour = vue || etat
+          gardee = true
+          aller('formulaire')
+          Iozy.toast('Analyse gardée : tu la retrouves ici, dans tes dernières analyses', () => { gardee = false; aller(retour) })
+        } else if (ev.target.closest('[data-jeter]')) {
+          const retour = vue || etat
+          aller('formulaire')
+          Iozy.toast('Analyse jetée', () => aller(retour))
+        }
+      }
+    }
+
+    // Ticking the volumes by hand: the count answers at once.
+    const etagereSaisie = ecran.querySelector('.saisie .m-etagere')
+    if (etagereSaisie) {
+      const compter = (liste) => {
+        coches = new Set(liste.map((el) => +el.dataset.tome))
+        const c = calcul([...coches].sort((a, b) => a - b), C.prix)
+        ecran.querySelector('[data-compte]').innerHTML = !c.tomes.length ? 'Aucun tome coché pour l’instant.'
+          : `<b>${fmt.pluriel(c.tomes.length, 'tome coché', 'tomes cochés')}</b> : ${c.utiles.length} te ${c.utiles.length > 1 ? 'manquent' : 'manque'}${c.doubles.length ? `, ${c.doubles.length} ${c.doubles.length > 1 ? 'sont' : 'est'} déjà chez toi` : ''}.${c.utiles.length ? ` Soit ${fmt.eur(c.parUtile)} le tome utile.` : ''}`
+        ecran.querySelector('[data-resultat]').disabled = !c.tomes.length
+      }
+      Iozy.selection(etagereSaisie, '.m-dos', compter).dire()
+    }
+
+    ecran.onclick = (ev) => {
+      const sur = (s) => ev.target.closest(s)
+      if (sur('[data-coller]')) {
+        ecran.querySelector('[data-texte]').value = ANNONCE.texte
+        ecran.querySelector('[data-prix]').value = '40'
+        ecran.querySelector('[data-prix-mot]').textContent = 'Trouvé dans le texte. Corrige-le s’il est faux.'
+      }
+      if (sur('[data-analyser]')) {
+        const champ = ecran.querySelector('[data-texte]')
+        if (!champ.value.trim()) return champ.focus()
+        lire()
+      }
+      if (sur('[data-annuler]')) aller('formulaire')
+      if (sur('[data-reprendre]') || sur('[data-reessayer]')) lire()
+      if (sur('[data-jeter-reprise]')) { aller('formulaire'); Iozy.toast('Analyse jetée', () => aller('reprise')) }
+      if (sur('[data-corriger]')) aller('saisie')
+      if (sur('[data-autre]')) aller('formulaire')
+      if (sur('[data-resultat]')) {
+        const prix = parseFloat(ecran.querySelector('[data-prix]').value.replace(',', '.')) || C.prix
+        C = calcul([...coches].sort((a, b) => a - b), prix)
+        aller(e === 'erreur' ? 'verdict-sans-ia' : 'verdict')
+      }
+    }
+    if (premier && etat === 'achete') Iozy.toast(ditAchat(), () => { sortir(avantAchat); aller('verdict') })
+    premier = false
+  },
+})
+</script>
+</body>
+</html>

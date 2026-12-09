@@ -1,0 +1,382 @@
+/* Mockup kit of IozyCore.
+   It sits on the real charter (charte.css, a dated copy of the charter of the app) and on the
+   rules of the app that the charter does not hold: the tones taken from the cover, the type
+   scale, the flat block, the shelf. A mockup only adds its own layout on top.
+   Classes: `iozy-*` come from the charter, `m-*` are the mockup kit, `t-*` the type scale. */
+@import url('./polices.css');
+@import url('./charte.css');
+
+/* ---- The tones of the cover on screen (same defaults as the app) ---- */
+@property --teinte-sombre { syntax: '<color>'; inherits: true; initial-value: rgb(27 17 14); }
+@property --teinte-vive { syntax: '<color>'; inherits: true; initial-value: rgb(217 153 135); }
+@property --teinte-encre { syntax: '<color>'; inherits: true; initial-value: rgb(22 18 15); }
+:root { --teinte-sombre: rgb(248 243 242); --teinte-vive: rgb(144 67 45); --teinte-encre: rgb(255 255 255);
+  --u-manga: #a2452c; --u-game: #3f4c80; --u-board: #2f5d4b;
+  --rang-S: #9c3324; --rang-A: #a2452c; --rang-B: #7a5c10; --rang-C: #55691f; --rang-D: #356b56; --rang-E: #3d5f85; --rang-F: #6b605a;
+  --sortie: cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-theme='dark'] { --teinte-sombre: rgb(27 17 14); --teinte-vive: rgb(217 153 135); --teinte-encre: rgb(22 18 15);
+  --u-manga: #e0805f; --u-game: #8fa0dd; --u-board: #69b394;
+  --rang-S: #e8654a; --rang-A: #d9694a; --rang-B: #d9b64a; --rang-C: #9cb055; --rang-D: #6cbd9d; --rang-E: #7096bd; --rang-F: #a99c91; }
+html { transition: --teinte-sombre 0.7s ease, --teinte-vive 0.7s ease, --teinte-encre 0.7s ease; }
+
+/* ---- Page ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+html[data-theme='light'] { color-scheme: light; }
+body { margin: 0; min-height: 100vh; background: var(--iozy-bg); color: var(--iozy-text);
+  font-family: var(--iozy-font-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.m-icone { flex: none; }
+
+/* The banner at the top of every page: the cover of the moment, blurred, under a veil. */
+.m-fond { position: absolute; inset: 0 0 auto 0; height: 460px; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--teinte-vive) 16%, transparent), transparent 70%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%); }
+.m-fond img { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); max-width: none; object-fit: cover; filter: blur(48px) saturate(1.5); }
+.m-fond::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--iozy-bg) 62%, transparent); }
+
+/* ---- Type scale of the app (12 / 14 / 16 / 20 / 28 / 48 / giant) ---- */
+.t-mention { font-size: 0.75rem; line-height: 1.35; }
+.t-secondaire { font-size: 0.875rem; line-height: 1.45; }
+.t-corps { font-size: 1rem; line-height: 1.55; }
+.t-section { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+.t-bloc { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; }
+.t-outil { font-family: var(--iozy-font-display); font-weight: 700; font-size: 3rem; line-height: 1; letter-spacing: -0.04em; }
+.t-geant { font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(5.5rem, 10vw, 10rem); line-height: 0.86; letter-spacing: -0.05em; }
+.t-sur { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.t-dim { color: var(--iozy-text-dim); }
+.t-discret { color: var(--iozy-text-muted); }
+.t-vive { color: var(--teinte-vive); }
+.t-fort { font-weight: 600; }
+.t-chiffres { font-variant-numeric: tabular-nums; }
+
+/* ---- The shell: the bar at the top, the thumb tabs under 1024 px ---- */
+.m-barre { z-index: 40; }
+.m-barre .iozy-barre__marque span { color: var(--teinte-vive); }
+.m-barre__marque { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; text-decoration: none; }
+.m-barre__compte { margin-left: 7px; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 10px;
+  background: var(--teinte-vive); color: var(--teinte-encre); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.iozy-barre__lien[aria-current='page'] .m-barre__compte { background: var(--iozy-bg); color: var(--iozy-text); }
+.m-recherche { border: 0; cursor: pointer; text-align: left; font: inherit; font-size: 14px; }
+.m-recherche span { flex: 1; }
+.m-kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--iozy-glass-line);
+  font-family: var(--iozy-font-body); font-size: 11px; font-weight: 600; color: var(--iozy-text-dim); }
+.m-rond { display: inline-grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; color: var(--iozy-text); cursor: pointer; }
+/* The header accesses the app already has, kept where they are: the theme, the administration
+   (administrators only) and the exit, in one glass capsule next to the avatar. */
+.m-raccourcis { display: flex; flex: none; align-items: center; gap: 2px; height: 52px; padding: 0 6px; border-radius: 999px; }
+.m-raccourcis__bouton { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--iozy-text-dim); cursor: pointer; text-decoration: none; }
+.m-raccourcis__bouton:hover { background: color-mix(in srgb, var(--iozy-text) 10%, transparent); color: var(--iozy-text); }
+.m-raccourcis__bouton[aria-current='page'] { background: var(--iozy-text); color: var(--iozy-bg); }
+.m-onglets { display: none; }
+.m-onglets__centre { flex: none; align-self: center; width: 56px; height: 56px; margin: 0 4px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--teinte-vive); color: var(--teinte-encre); box-shadow: var(--iozy-shadow-md); }
+
+/* ---- The two page templates of the app ---- */
+.m-page { width: min(100% - 64px, 1600px); margin: 30px auto 0; padding-bottom: 96px; }
+/* Destination: a column that carries the figure of the screen, then the objects. */
+.m-destination { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 56px; align-items: start; }
+.m-destination__colonne { position: sticky; top: 108px; display: grid; gap: 28px; }
+/* Tool: one narrow column, a task done from top to bottom. */
+.m-outil { width: min(100%, 760px); margin: 0 auto; display: grid; gap: 28px; }
+.m-pied { margin-top: 56px; text-align: center; font-size: 13px; color: var(--iozy-text-muted); }
+
+/* ---- The flat block: the one block of colour of a screen, for its figure ---- */
+.m-aplat { display: block; padding: 30px 32px 34px; background: var(--teinte-vive); color: var(--teinte-encre); text-decoration: none;
+  transition: background-color 0.7s ease, color 0.7s ease; }
+.m-aplat__chiffre { display: block; margin: 14px 0 18px -6px; font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(6.5rem, 10.5vw, 10.5rem);
+  line-height: 0.82; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.m-aplat__phrase { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+.m-aplat__detail { margin-top: 6px; font-size: 0.875rem; line-height: 1.45; }
+/* A flat block that carries a word instead of a figure: a state ("Ouvert.", "À jour."). A zero is never shown big. */
+.m-aplat__mot { display: block; margin: 16px 0 20px -3px; font-family: var(--iozy-font-display); font-weight: 700; font-size: 4.75rem; line-height: 0.92; letter-spacing: -0.045em; }
+.m-aplat--bas { padding: 22px 24px 24px; }
+.m-aplat--bas .m-aplat__chiffre { font-size: 4.5rem; margin: 8px 0 10px -3px; }
+
+/* Lines under the flat block: a figure, a few words, a way in. */
+.m-lignes { border-top: 1px solid var(--iozy-line); }
+.m-ligne { display: flex; align-items: baseline; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--iozy-line); text-decoration: none; }
+.m-ligne__chiffre { flex: none; min-width: 2.2ch; font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.m-ligne__mot { font-weight: 600; }
+.m-ligne__mot small { display: block; font-weight: 400; font-size: 0.875rem; color: var(--iozy-text-dim); }
+.m-ligne[aria-current='true'] { color: var(--teinte-vive); }
+.m-ligne > .m-icone:last-child { margin-left: auto; align-self: center; color: var(--iozy-text-muted); }
+
+/* ---- Buttons: the charter button, in the tone of the cover ---- */
+.m-btn--primaire { background: var(--teinte-vive); color: var(--teinte-encre); box-shadow: var(--iozy-shadow-accent); transition: background-color 0.7s ease, color 0.7s ease; }
+.m-btn--verre { background: var(--iozy-glass-surface); border-color: var(--iozy-glass-line); box-shadow: inset 0 1px 0 var(--iozy-glass-highlight);
+  backdrop-filter: blur(var(--iozy-glass-blur)) saturate(var(--iozy-glass-saturate)); -webkit-backdrop-filter: blur(var(--iozy-glass-blur)) saturate(var(--iozy-glass-saturate)); }
+.m-btn--discret { color: var(--iozy-text-dim); padding-inline: 0.75rem; }
+.m-btn--discret:hover { color: var(--iozy-text); }
+.m-btn--petit { min-height: 36px; padding: 0 0.75rem; font-size: 0.75rem; }
+.m-btn--icone { width: 44px; padding: 0; }
+.m-btn--large { width: 100%; }
+.m-btn[aria-pressed='true'] { background: var(--iozy-text); color: var(--iozy-bg); border-color: transparent; }
+.m-lien { color: var(--teinte-vive); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+
+/* A choice between a few views: a glass capsule, the current one filled with the ink. */
+.m-segment { display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--iozy-radius-pill); }
+.m-segment__choix { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: var(--iozy-radius-pill); background: none;
+  font-size: 13px; font-weight: 600; color: var(--iozy-text-dim); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.m-segment__choix[aria-pressed='true'], .m-segment__choix[aria-current='true'] { background: var(--iozy-text); color: var(--iozy-bg); }
+.m-segment__choix b { font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
+
+/* ---- Covers: right angles, the shadow takes the tone ---- */
+.m-jaquette { border-radius: 4px 4px 1px 1px; object-fit: cover; box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--u, var(--teinte-vive)) 55%, transparent); }
+.m-jaquette--nue { box-shadow: none; }
+
+/* A shelf: covers and spines standing on a plank. --h is the height, --w the width of a spine,
+   --u the colour of the category (or of the cover). */
+.m-etagere { position: relative; display: flex; align-items: flex-end; gap: 2px; height: var(--h, 190px); margin-bottom: 24px; }
+.m-etagere::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 10px; border-radius: 2px;
+  background: color-mix(in srgb, var(--u, var(--teinte-vive)) 22%, var(--iozy-surface2));
+  border-top: 1px solid color-mix(in srgb, var(--u, var(--teinte-vive)) 40%, var(--iozy-line-strong)); box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.55); }
+.m-etagere--nue::after { display: none; }
+.m-face { position: relative; flex: none; height: 100%; margin-right: 3px; padding: 0; border: 0; background: none; overflow: hidden; border-radius: 4px 4px 1px 1px;
+  box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--u, var(--teinte-vive)) 55%, transparent); transition: transform 280ms var(--sortie); }
+.m-face img { height: 100%; width: auto; max-width: none; }
+.m-dos { position: relative; flex: none; width: var(--w, 15px); height: 100%; padding: 0; border: 0; border-radius: 2px 2px 1px 1px; overflow: hidden;
+  background-color: color-mix(in srgb, var(--u, var(--teinte-vive)) 45%, var(--iozy-surface2)); background-size: cover; background-position: 28% 50%;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.28), inset 1px 0 0 rgba(255, 255, 255, 0.12); transition: transform 220ms var(--sortie); }
+/* Missing: an empty place with a hairline. Wanted: the outline of the tone. Next: the one to get now. */
+.m-dos--manque { background: color-mix(in srgb, var(--u, var(--teinte-vive)) 8%, transparent); box-shadow: inset 0 0 0 1px var(--iozy-line-strong); }
+.m-dos--voulu { background: color-mix(in srgb, var(--teinte-vive) 16%, transparent); box-shadow: inset 0 0 0 2px var(--teinte-vive); }
+.m-dos--prochain { background: color-mix(in srgb, var(--teinte-vive) 10%, transparent); box-shadow: none; border: 1.5px dashed var(--teinte-vive); }
+.m-dos--a-venir { background: none; box-shadow: inset 0 0 0 1px var(--iozy-line); opacity: 0.7; }
+.m-dos b { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font-family: var(--iozy-font-display); font-size: 12px; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.m-dos--manque b, .m-dos--a-venir b { color: var(--iozy-text-muted); text-shadow: none; }
+.m-dos--voulu b, .m-dos--prochain b { color: var(--teinte-vive); text-shadow: none; }
+button.m-face:hover, button.m-dos:hover { transform: translateY(-5px); }
+.m-face[aria-pressed='true'], .m-dos[aria-pressed='true'] { transform: translateY(-10px); outline: 2px solid var(--teinte-vive); outline-offset: 1px; }
+
+/* The wall: covers edge to edge, no gap, no frame. */
+.m-mur { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); grid-auto-flow: dense; }
+.m-tuile { position: relative; display: block; aspect-ratio: 2 / 3; padding: 0; border: 0; overflow: hidden; background: var(--iozy-surface); cursor: pointer; }
+.m-tuile img { width: 100%; height: 100%; object-fit: cover; transition: transform 420ms var(--sortie), filter 280ms ease; }
+.m-tuile:hover img { transform: scale(1.03); }
+.m-tuile--grande { grid-column: span 2; grid-row: span 2; }
+.m-tuile__mot { position: absolute; inset: auto 0 0 0; padding: 44px 14px 12px; text-align: left; color: #fff; font-family: var(--iozy-font-display); font-weight: 700;
+  font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.01em; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78)); }
+.m-tuile__mot small { display: block; margin-top: 3px; font-family: var(--iozy-font-body); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
+/* Out but not at home: the outline of what is missing, drawn inside the cover. Announced: grey. */
+.m-tuile--sortie::after { content: ''; position: absolute; inset: 7px; border: 2px dashed #fff; pointer-events: none; }
+.m-tuile--a-venir img { filter: grayscale(1) brightness(0.62); }
+.m-tuile[aria-pressed='true'] { z-index: 1; outline: 3px solid var(--teinte-vive); outline-offset: -3px; }
+.m-mur[data-choix] .m-tuile:not([aria-pressed='true']) img { filter: brightness(0.5) saturate(0.7); }
+
+/* ---- The preview panel: what you chose, and what you can do with it ---- */
+.m-volet { position: fixed; z-index: 45; top: 96px; right: 32px; bottom: 24px; width: 420px; padding: 24px; border-radius: var(--iozy-radius-sheet); overflow: auto;
+  display: flex; flex-direction: column; gap: 18px; animation: m-volet 280ms var(--sortie); }
+@keyframes m-volet { from { opacity: 0; transform: translateX(24px); } }
+.m-volet__tete { display: flex; align-items: flex-start; gap: 16px; }
+.m-volet__tete h2 { font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; }
+.m-volet__fermer { margin: -8px -8px 0 auto; }
+.m-volet__actions { display: grid; gap: 8px; margin-top: auto; }
+.m-volet hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--iozy-glass-line); }
+/* On a wide screen the panel sits in the column of the screen, on the bare background. */
+.m-destination__colonne[data-volet] > :not(.m-volet) { display: none; }
+.m-volet--colonne { position: static; width: auto; min-height: calc(100vh - 132px); padding: 0; border-radius: 0; overflow: visible; animation-name: m-fondu; }
+.m-volet--colonne .m-volet__tete > img { width: 150px; }
+.m-volet--colonne hr { border-top-color: var(--iozy-line); }
+@keyframes m-fondu { from { opacity: 0; transform: translateY(8px); } }
+
+/* The action bar: appears when something is chosen, at the bottom, always at the same place. */
+.m-actions { position: fixed; z-index: 46; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 22px;
+  border-radius: var(--iozy-radius-pill); white-space: nowrap; animation: m-monte 240ms var(--sortie); }
+.m-actions__compte { margin-right: 10px; font-weight: 600; }
+.m-actions__compte b { font-family: var(--iozy-font-display); font-size: 1.25rem; margin-right: 6px; }
+@keyframes m-monte { from { opacity: 0; transform: translate(-50%, 16px); } }
+
+/* The message that follows a gesture, with its way back. */
+.m-toast { position: fixed; z-index: 70; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 20px;
+  border-radius: var(--iozy-radius-pill); font-size: 14px; font-weight: 600; white-space: nowrap; animation: m-monte 240ms var(--sortie); }
+.m-toast .m-icone { color: var(--iozy-ok); }
+
+/* ---- The palette: search, answers and gestures in one field ---- */
+.m-palette { position: fixed; inset: 0; z-index: 60; display: grid; justify-items: center; align-content: start; padding: 11vh 16px 0;
+  background: color-mix(in srgb, var(--iozy-bg) 58%, transparent); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); animation: m-voile 180ms ease; }
+@keyframes m-voile { from { opacity: 0; } }
+.m-palette__boite { width: min(100%, 860px); max-height: 74vh; display: flex; flex-direction: column; border-radius: var(--iozy-radius-sheet); overflow: hidden; }
+.m-palette__champ { display: flex; align-items: center; gap: 14px; height: 68px; flex: none; padding: 0 22px; border-bottom: 1px solid var(--iozy-glass-line); color: var(--iozy-text-dim); }
+.m-palette__champ input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--iozy-text); font: inherit; font-size: 1.25rem; font-weight: 500; }
+.m-palette__champ input::placeholder { color: var(--iozy-text-muted); }
+.m-palette__corps { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; flex: 1; }
+.m-palette__liste { overflow: auto; padding: 10px; }
+.m-palette__titre { padding: 12px 12px 6px; color: var(--iozy-text-muted); }
+.m-palette__ligne { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 12px; border: 0; border-radius: 14px; background: none; text-align: left; cursor: pointer; text-decoration: none; }
+.m-palette__ligne[aria-selected='true'] { background: color-mix(in srgb, var(--iozy-text) 11%, transparent); }
+.m-palette__ligne img { width: 30px; height: 44px; object-fit: cover; border-radius: 2px; flex: none; }
+.m-palette__pastille { display: grid; flex: none; place-items: center; width: 30px; height: 44px; color: var(--teinte-vive); }
+.m-palette__ligne span { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-palette__ligne span small { display: block; font-weight: 400; font-size: 13px; color: var(--iozy-text-dim); overflow: hidden; text-overflow: ellipsis; }
+.m-palette__ligne em { flex: none; font-style: normal; font-size: 13px; color: var(--iozy-text-muted); }
+.m-palette__apercu { padding: 22px; border-left: 1px solid var(--iozy-glass-line); display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+.m-palette__apercu img { width: 150px; }
+.m-palette__pied { display: flex; flex: none; align-items: center; gap: 18px; padding: 10px 20px; border-top: 1px solid var(--iozy-glass-line); font-size: 12px; color: var(--iozy-text-muted); }
+.m-palette__pied span { display: inline-flex; align-items: center; gap: 6px; }
+.m-palette__avis { margin: 4px 12px 8px; }
+
+/* ---- Notices: a fact, its cause, what to do ---- */
+.m-avis { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--iozy-radius-card); background: var(--iozy-surface); border: 1px solid var(--iozy-line); font-size: 14px; line-height: 1.45; }
+.m-avis > .m-icone { margin-top: 1px; color: var(--iozy-text-dim); }
+.m-avis b { display: block; font-weight: 600; }
+.m-avis--attention { background: var(--iozy-warn-tint); border-color: transparent; }
+.m-avis--attention > .m-icone { color: var(--iozy-warn); }
+.m-avis--erreur { background: var(--iozy-danger-tint); border-color: transparent; }
+.m-avis--erreur > .m-icone { color: var(--iozy-danger-text); }
+.m-avis--ok { background: var(--iozy-ok-tint); border-color: transparent; }
+.m-avis--ok > .m-icone { color: var(--iozy-ok); }
+.m-avis__geste { margin-left: auto; flex: none; align-self: center; }
+/* The strip that says the app works on a fallback (offline, a source down). */
+.m-bandeau { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin: 0 auto 22px; padding: 9px 18px; border-radius: var(--iozy-radius-pill); font-size: 14px; font-weight: 500; }
+.m-bandeau .m-icone { color: var(--iozy-warn); }
+
+/* ---- Rows: a thumbnail, a title, a fact, a figure ---- */
+.m-rang { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--iozy-line);
+  background: none; text-align: left; text-decoration: none; }
+.m-rang__vignette { width: 44px; height: 66px; object-fit: cover; border-radius: 2px; }
+.m-rang__titre { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-rang__detail { font-size: 14px; color: var(--iozy-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-rang__chiffre { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; text-align: right; }
+.m-rang[aria-pressed='true'] { background: color-mix(in srgb, var(--teinte-vive) 12%, transparent); box-shadow: -12px 0 0 color-mix(in srgb, var(--teinte-vive) 12%, transparent), 12px 0 0 color-mix(in srgb, var(--teinte-vive) 12%, transparent); }
+button.m-rang { cursor: pointer; }
+
+/* A gauge: how much of something is used. It takes the colour of its text. */
+.m-jauge { height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 24%, transparent); overflow: hidden; }
+.m-jauge i { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+
+/* The letter of a rank. */
+.m-rang-lettre { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 4px; font-family: var(--iozy-font-display); font-weight: 700; font-size: 15px; color: var(--iozy-bg); background: var(--iozy-text-muted); }
+.m-rang-lettre[data-r='S'] { background: var(--rang-S); } .m-rang-lettre[data-r='A'] { background: var(--rang-A); } .m-rang-lettre[data-r='B'] { background: var(--rang-B); }
+.m-rang-lettre[data-r='C'] { background: var(--rang-C); } .m-rang-lettre[data-r='D'] { background: var(--rang-D); } .m-rang-lettre[data-r='E'] { background: var(--rang-E); }
+
+/* A labelled field. */
+.m-champ { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.m-champ .iozy-field { font-weight: 400; width: 100%; }
+.m-champ small { font-weight: 400; color: var(--iozy-text-dim); }
+textarea.iozy-field { border-radius: var(--iozy-radius-card); min-height: 132px; padding: 14px 16px; resize: vertical; line-height: 1.5; }
+
+/* What is on its way: the shape of what will come, a light sweeping across. */
+.m-squelette { background-color: var(--iozy-surface2); background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--iozy-text) 7%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%; animation: m-miroite 1.6s ease-in-out infinite; }
+@keyframes m-miroite { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* An empty place that says what will fill it. */
+.m-vide { display: grid; justify-items: start; gap: 14px; padding: 36px; border: 1.5px dashed var(--iozy-line-strong); }
+.m-separe { border: 0; border-top: 1px solid var(--iozy-line); margin: 0; }
+.m-pile { display: grid; gap: var(--gap, 16px); }
+.m-ligne-flex { display: flex; align-items: center; gap: var(--gap, 12px); flex-wrap: wrap; }
+.m-pousse { margin-left: auto; }
+
+/* ---- Tools of the mockup itself (never part of the product; hidden with ?nu) ---- */
+.m-etats { position: fixed; z-index: 80; left: 16px; bottom: 16px; max-width: 300px; border-radius: 16px; background: #101418; color: #e8eef4; border: 1px solid #2b3540;
+  font: 500 12px/1.4 var(--iozy-font-body); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+.m-etats summary { list-style: none; padding: 9px 14px; cursor: pointer; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.m-etats summary::-webkit-details-marker { display: none; }
+.m-etats a { display: block; padding: 6px 14px; text-decoration: none; color: #b9c6d2; }
+.m-etats a[aria-current='true'] { color: #fff; background: #23303c; }
+.m-etats div { padding: 4px 0 8px; border-top: 1px solid #2b3540; max-height: 60vh; overflow: auto; }
+.m-etats p { padding: 8px 14px 2px; color: #7f8e9c; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
+html[data-nu] .m-etats { display: none; }
+
+/* ---- Under 1024 px: one column, the thumb tabs, the panel becomes a sheet ---- */
+@media (max-width: 1023px) {
+  .m-barre .iozy-barre__nav, .m-barre .m-recherche, .m-barre .m-rond, .m-barre__marque svg { display: none; }
+  .m-raccourcis { height: 48px; padding: 0 4px; gap: 0; }
+  .iozy-barre--eclatee.m-barre { top: 10px; width: calc(100% - 24px); margin-top: 10px; height: 52px; gap: 10px; }
+  .m-barre .iozy-barre__pilule { height: 48px; padding: 0 14px 0 16px; }
+  .m-barre .iozy-avatar { width: 48px; height: 48px; font-size: 16px; }
+  .m-onglets { display: flex; z-index: 50; }
+  .m-page { width: calc(100% - 24px); margin-top: 16px; padding-bottom: 120px; }
+  .m-destination { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .m-destination__colonne { position: static; gap: 16px; }
+  .m-aplat { padding: 20px 20px 22px; }
+  .m-aplat__chiffre { font-size: 5.5rem; margin: 6px 0 10px -3px; }
+  .m-aplat__mot { font-size: 3.5rem; margin: 10px 0 14px -2px; }
+  /* Under a finger, a small button takes the height of every other control. */
+  .m-btn--petit { min-height: 44px; }
+  .t-outil { font-size: 2.25rem; }
+  .m-volet { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 82vh; border-radius: 24px 24px 0 0; padding: 20px 20px 28px; z-index: 55; animation-name: m-feuille; }
+  @keyframes m-feuille { from { transform: translateY(40px); opacity: 0; } }
+  .m-actions { bottom: 92px; width: calc(100% - 24px); justify-content: space-between; padding-left: 18px; overflow: auto; }
+  .m-toast { bottom: 92px; max-width: calc(100% - 24px); }
+  .m-palette { padding: 0; align-content: stretch; }
+  .m-palette__boite { width: 100%; max-height: none; height: 100%; border-radius: 0; flex-direction: column-reverse; }
+  .m-palette__champ { border-bottom: 0; border-top: 1px solid var(--iozy-glass-line); height: 72px; }
+  .m-palette__corps { grid-template-columns: minmax(0, 1fr); }
+  .m-palette__apercu, .m-palette__pied { display: none; }
+  .m-palette__liste { display: flex; flex-direction: column; justify-content: flex-end; }
+  .m-etats { bottom: 150px; }
+}
+
+/* ==== More parts, shared by several screens ==== */
+
+/* A section: its title, and at most one way out on the right. */
+.m-section { display: flex; align-items: baseline; gap: 16px; margin: 0 0 14px; }
+.m-section h2, .m-section h3 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+.m-section > :last-child:not(:first-child) { margin-left: auto; }
+.m-bloc { margin-bottom: 44px; }
+
+/* The steps of a task that takes time: done, running, to come. */
+.m-etapes { display: grid; gap: 4px; }
+.m-etape { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; color: var(--iozy-text-muted); }
+.m-etape[data-etat='fait'] { color: var(--iozy-text); }
+.m-etape[data-etat='fait'] > .m-icone { color: var(--iozy-ok); }
+.m-etape[data-etat='cours'] { color: var(--iozy-text); font-weight: 600; }
+.m-etape[data-etat='cours'] > .m-icone { color: var(--teinte-vive); animation: m-tourne 1.1s linear infinite; }
+.m-etape[data-etat='echec'] > .m-icone { color: var(--iozy-danger-text); }
+.m-etape small { display: block; font-weight: 400; font-size: 13px; color: var(--iozy-text-dim); }
+.m-tourne { animation: m-tourne 1.1s linear infinite; }
+@keyframes m-tourne { to { transform: rotate(360deg); } }
+
+/* A switch: on or off, said by its place and its colour. */
+.m-bascule { position: relative; flex: none; width: 52px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: var(--iozy-surface2); box-shadow: inset 0 0 0 1px var(--iozy-field-border); cursor: pointer; transition: background-color 180ms ease; }
+.m-bascule::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--iozy-text-dim); transition: transform 180ms var(--sortie), background-color 180ms ease; }
+.m-bascule[aria-checked='true'] { background: var(--teinte-vive); box-shadow: none; }
+.m-bascule[aria-checked='true']::after { transform: translateX(20px); background: var(--teinte-encre); }
+/* A setting: what it is, what it does, its control on the right. */
+.m-reglage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; padding: 16px 0; border-bottom: 1px solid var(--iozy-line); }
+.m-reglage b { display: block; font-weight: 600; }
+.m-reglage small { display: block; font-size: 14px; color: var(--iozy-text-dim); }
+.m-reglage > :nth-child(n + 3) { grid-column: 1 / -1; }
+
+/* A dense table, for those who want lines. */
+.m-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.m-table th { padding: 10px 12px 10px 0; text-align: left; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--iozy-text-muted); border-bottom: 1px solid var(--iozy-line-strong); white-space: nowrap; }
+.m-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--iozy-line); vertical-align: middle; }
+.m-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-table tr[aria-selected='true'] td { background: color-mix(in srgb, var(--teinte-vive) 12%, transparent); }
+.m-table img { width: 28px; height: 42px; object-fit: cover; border-radius: 2px; }
+
+/* A small menu opened by a button. */
+.m-menu { position: absolute; z-index: 48; min-width: 240px; padding: 8px; border-radius: var(--iozy-radius-card-lg); display: grid; gap: 2px; }
+.m-menu button, .m-menu a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; text-align: left; text-decoration: none; font-size: 14px; font-weight: 500; cursor: pointer; }
+.m-menu button:hover, .m-menu a:hover { background: color-mix(in srgb, var(--iozy-text) 10%, transparent); }
+.m-menu .danger { color: var(--iozy-danger-text); }
+
+/* Horizontal bars: a share of a whole, with its figure. */
+.m-barres { display: grid; gap: 10px; }
+.m-barres__ligne { display: grid; grid-template-columns: 130px minmax(0, 1fr) 56px; align-items: center; gap: 12px; font-size: 14px; }
+.m-barres__ligne i { display: block; height: 10px; background: var(--c, currentColor); }
+.m-barres__ligne b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Where a file or a photo is dropped. */
+.m-depot { display: grid; justify-items: center; gap: 10px; padding: 44px 24px; border: 1.5px dashed var(--teinte-vive); text-align: center; }
+.m-depot .m-icone { color: var(--teinte-vive); }
+
+/* A choice already made on a cover or a row: a mark in the tone. */
+.m-coche { position: absolute; z-index: 2; top: 8px; right: 8px; display: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--teinte-vive); color: var(--teinte-encre); box-shadow: 0 0 0 2px var(--iozy-bg); }
+[aria-pressed='true'] > .m-coche { display: grid; }
+
+/* A zone that destroys something: said by its tint, never by a shout. */
+.m-danger { display: grid; gap: 14px; padding: 22px; background: var(--iozy-danger-tint); border-radius: var(--iozy-radius-card); }
+
+@media (max-width: 1023px) {
+  .m-barres__ligne { grid-template-columns: 96px minmax(0, 1fr) 48px; }
+  .m-table .secondaire { display: none; }
+}

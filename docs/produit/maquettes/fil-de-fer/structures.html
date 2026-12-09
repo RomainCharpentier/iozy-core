@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois structures · fil de fer IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/fil.css">
+<style>#ecran { width: 100%; margin: 0; padding: 0; }</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script src="fil.js"></script>
+<script>
+const { mur, col, etageres, frise, rangs, ecran, arbre, comptes, tel, feuille, plein, friseV } = Fil
+const petit = '<div class="f-aplat" style="aspect-ratio:5 / 2"></div>'
+
+const CONCEPTS = {
+  a: {
+    titre: 'A — Ranger',
+    idee: 'Les mêmes écrans, chacun à sa place : un seul parent par écran secondaire, un seul vocabulaire, des compteurs sur les onglets. On range, on ne simplifie pas.',
+    arbre: [
+      ['Accueil', []], ['Collection', ['Salle', 'Fiche', 'Classements', 'Statistiques']], ['Sorties', []],
+      ['À acheter', ['Analyse', 'Historique']], ['Partager', ['Page publique']],
+      ['Chercher', ['Page Catalogue', 'Scan', 'Photo', 'Import'], 'hors'], ['Profil', [], 'hors'], ['Administration', ['Comptes', 'Tags', 'Types', 'Éditions'], 'hors'],
+    ],
+    ecrans: [
+      ['Accueil', 'le mur, une bande à suivre', col() + mur(5, 13)],
+      ['Collection', 'les salles', col() + `<div class="f-zone">${etageres(3)}</div>`],
+      ['Sorties', 'la frise', `<div class="f-zone" style="grid-column:1 / -1">${frise()}${rangs(2)}</div>`],
+      ['À acheter', 'une liste', col() + rangs(7)],
+      ['Catalogue', 'une page pour chercher', `<div class="f-zone" style="grid-column:1 / -1"><div class="f-champ"></div>${mur(9, 18)}</div>`],
+      ['Statistiques', 'une page de chiffres', `<div class="f-zone" style="grid-column:1 / -1"><div class="f-aplat petit"></div>${rangs(4)}</div>`],
+    ],
+    comptes: [['30', 'écrans à adresse propre'], ['3', 'entrées pour chercher'], ['5', 'façons d’agir sur un objet'], ['6', 'cibles au pouce']],
+    tels: [
+      ['Accueil', '6 onglets, 3 icônes', petit + mur(3, 9)],
+      ['Collection', 'les réglages avant les objets', petit + rangs(2) + etageres(2)],
+      ['À acheter', 'la liste', petit + rangs(6)],
+      ['Analyse', 'un tiroir par-dessus', rangs(5) + feuille()],
+    ],
+  },
+  b: {
+    titre: 'B — Un chiffre, une vue',
+    idee: 'Cinq destinations inchangées. Chacune porte un chiffre vrai ; ce qui était une page devient une vue de la destination qui en a besoin. Chercher et ajouter passent dans une palette ; ce qu’on choisit s’ouvre dans un volet.',
+    arbre: [
+      ['Accueil', []], ['Collection', ['vue Étagères', 'vue Classement', 'vue Liste', 'chiffre déplié', 'Fiche'], '', 'vue'], ['Sorties', []],
+      ['À acheter', ['Analyser une annonce', 'En boutique']], ['Partager', ['Page publique']],
+      ['Palette', ['partout : chercher, savoir, ajouter', 'Premiers pas'], 'partout'], ['Profil', [], 'hors'], ['Administration', ['vue Santé', 'vue Comptes', 'vue Catalogue'], 'hors', 'vue'],
+    ],
+    ecrans: [
+      ['Accueil', 'un chiffre, le mur plein', col() + mur(7, 26, [0, 5])],
+      ['Collection', 'trois vues, pas trois pages', col() + `<div class="f-zone">${etageres(3)}</div>`],
+      ['Sorties', 'sorti et pas chez toi, sur l’axe', col('petit') + `<div class="f-zone">${frise()}${rangs(2)}</div>`],
+      ['À acheter', 'les prochains, par raison', col('petit') + `<div class="f-zone">${rangs(2)}${rangs(3)}${rangs(2)}</div>`],
+      ['Le volet', 'prend la place de la colonne', `<div class="f-volet"><i class="jaq"></i><i></i><i style="width:60%"></i><i class="btn"></i><i class="btn2"></i></div>` + mur(7, 26, [0, 5])],
+      ['La palette', 'par-dessus chaque écran', col() + mur(7, 26) + `<div class="f-palette"><i></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div>`],
+    ],
+    comptes: [['14', 'écrans à adresse propre'], ['1', 'entrée pour chercher'], ['1', 'façon d’agir : volet, barre'], ['5', 'cibles au pouce']],
+    tels: [
+      ['Accueil', '5 places, le bouton central', petit + mur(3, 12, [0]) + '<i class="f-centre"></i>'],
+      ['Le volet', 'une feuille qui monte', petit + mur(3, 12, [0]) + feuille()],
+      ['La palette', 'plein écran, le champ au pouce', plein(6)],
+      ['Sorties', 'la frise devient verticale', petit + friseV() + '<i class="f-centre"></i>'],
+      ['À acheter', 'les groupes, la barre d’actions', petit + rangs(2) + rangs(3) + '<i class="f-centre"></i>'],
+    ],
+  },
+  c: {
+    titre: 'C — Le fil',
+    idee: 'Trois lieux. « Chez moi » montre ce qu’on a. « Le fil » met sur un seul axe du temps ce qui est arrivé, ce qui attend et ce qui sort : acheter, c’est répondre à une date. « Montrer » partage.',
+    arbre: [
+      ['Chez moi', ['Le mur', 'Les salles', 'Fiche']], ['Le fil', ['hier : arrivé', 'aujourd’hui : à acheter', 'demain : sorties', 'Analyse', 'En boutique'], '', 'vue'],
+      ['Montrer', ['Page publique']], ['Palette', ['partout'], 'partout'], ['Profil', [], 'hors'], ['Administration', [], 'hors'],
+    ],
+    ecrans: [
+      ['Chez moi', 'le mur seul, plein cadre', `<div style="grid-column:1 / -1">${mur(10, 40, [0, 7])}</div>`],
+      ['Le fil', 'un axe : arrivé, à acheter, annoncé', `<div class="f-zone" style="grid-column:1 / -1"><div class="f-aplat petit"></div>${frise()}${frise()}</div>`],
+      ['Montrer', 'le lien et son aperçu', col('petit') + mur(5, 15)],
+    ],
+    comptes: [['11', 'écrans à adresse propre'], ['1', 'entrée pour chercher'], ['1', 'façon d’agir'], ['4', 'cibles au pouce']],
+    tels: [
+      ['Chez moi', 'le mur', mur(3, 15, [0]) + '<i class="f-centre"></i>'],
+      ['Le fil', 'un axe vertical', petit + friseV() + friseV() + '<i class="f-centre"></i>'],
+      ['Montrer', 'le lien', petit + mur(3, 9)],
+    ],
+  },
+}
+
+Iozy.page({
+  titre: 'Trois structures',
+  coque: false,
+  etats: [['a', 'A — Ranger (prudent)'], ['b', 'B — Un chiffre, une vue (retenu)'], ['c', 'C — Le fil (ambitieux)']],
+  rendre(etat) {
+    const c = CONCEPTS[etat]
+    return `<div class="f-planche"><h1>${c.titre}<small>${c.idee}</small></h1>
+      <div class="f-deux">
+        <div><h2>La navigation</h2>${arbre(c.arbre)}${comptes(c.comptes)}</div>
+        <div><h2>Sur ordinateur</h2><div class="f-grille" style="--n:${c.ecrans.length > 3 ? 4 : 3}">${c.ecrans.map(([t, s, h]) => ecran(t, s, h)).join('')}</div>
+          <h2 style="margin-top:30px">Sur téléphone</h2><div class="f-tels">${c.tels.map(([t, s, h]) => tel(t, s, h)).join('')}</div></div>
+      </div></div>`
+  },
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .profil { gap: 48px; }
+  .profil-nom { font-size: clamp(3.5rem, 15vw, 8.5rem); margin-left: -4px; }
+  .profil section { scroll-margin-top: 104px; }
+  .profil h2 { margin-bottom: 6px; }
+  .profil .m-reglage > .m-ligne-flex { justify-content: flex-end; flex-wrap: nowrap; }
+  .profil-valeur { font-weight: 600; white-space: nowrap; }
+  /* The colour of the person: round because you touch it, the chosen one wears a ring. */
+  .profil-couleurs { display: flex; gap: 10px; }
+  .profil-couleurs button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--c); cursor: pointer; }
+  .profil-couleurs button[aria-checked='true'] { box-shadow: 0 0 0 3px var(--iozy-bg), 0 0 0 5px var(--iozy-text); }
+  /* What opens under a row: a form, the steps of a task, a notice. */
+  .profil-ouvert { display: grid; gap: 16px; padding: 6px 0 10px; max-width: 520px; }
+  .profil-regles { display: grid; gap: 6px; font-size: 14px; color: var(--iozy-text-dim); }
+  .profil-regles li { display: flex; align-items: center; gap: 8px; }
+  .profil-regles li[data-ok] { color: var(--iozy-text); }
+  .profil-regles li[data-ok] .m-icone { color: var(--iozy-ok); }
+  .profil-enveloppe { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .profil-enveloppe .iozy-field { width: 92px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .profil-sante { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  .profil-sante::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--iozy-ok); }
+  .profil-fichier { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  /* Deleting the account: what goes, what stays, side by side. */
+  .profil-bilan { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .profil-bilan ul { display: grid; gap: 8px; font-size: 14px; }
+  .profil-bilan li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .profil-bilan li .m-icone { margin-top: 2px; }
+  .profil-bilan .perdu .m-icone { color: var(--iozy-danger-text); }
+  .profil-bilan .garde .m-icone { color: var(--iozy-ok); }
+  .profil-pas { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .profil-pas > b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--iozy-text); color: var(--iozy-bg); font-family: var(--iozy-font-display); font-size: 14px; }
+  .profil-pas .iozy-field { width: 220px; }
+  .m-btn--danger-net { background: var(--iozy-danger); color: var(--iozy-danger-ink); }
+  .profil .m-danger { margin-top: 18px; }
+  .profil-rouge { color: var(--iozy-danger-text); }
+  @media (max-width: 1023px) {
+    .profil { gap: 36px; }
+    .profil .m-reglage { grid-template-columns: minmax(0, 1fr); }
+    .profil .m-reglage.court { grid-template-columns: minmax(0, 1fr) auto; }
+    .profil .m-reglage > .m-ligne-flex { justify-content: flex-start; flex-wrap: wrap; }
+    .profil-bilan { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, url, img } = Iozy
+
+// The same screen for someone who does not run the installation: Nico.
+const invite = Iozy.params.get('etat') === 'invite'
+if (invite) D.me = { name: 'Nico', initials: 'NI' }
+const tomes = D.works.reduce((n, w) => n + (w.series ? w.series.owned.length : 0), 0)
+const objets = invite ? Iozy.nouveau.objets : tomes + D.works.filter((w) => !w.series && w.owned).length
+
+const bouton = (texte, cls = 'm-btn--verre', ic = '') => `<button class="iozy-btn ${cls}">${ic ? icon(ic, 18) : ''}${texte}</button>`
+// A setting: what it is, what it does, its control; `ouvert` is what unfolds under it.
+const ligne = (titre, aide, controle, ouvert = '', cls = '') =>
+  `<div class="m-reglage ${cls}"><div><b>${titre}</b><small>${aide}</small></div><div class="m-ligne-flex" style="--gap:10px">${controle}</div>${ouvert}</div>`
+const segment = (choix, courant) =>
+  `<div class="m-segment iozy-verre" role="group">${choix.map((c) => `<button class="m-segment__choix" aria-pressed="${c === courant}">${c}</button>`).join('')}</div>`
+
+const COULEURS = [['Terracotta', '#d99987'], ['Ambre', '#cfac6e'], ['Vert', '#8fc49a'], ['Bleu', '#6cb1db'], ['Violet', '#a48fd1'], ['Rose', '#eb89c3']]
+const couleurs = (choisie) =>
+  `<div class="profil-couleurs" role="radiogroup" aria-label="Ta couleur">${COULEURS.map(([nom, c]) => `<button role="radio" aria-checked="${nom === choisie}" aria-label="${nom}" title="${nom}" style="--c:${c}"></button>`).join('')}</div>`
+
+function motDePasse(etat) {
+  if (etat === 'mot-de-passe')
+    return `<div class="profil-ouvert" data-cible>
+      <label class="m-champ">Mot de passe actuel<input class="iozy-field" type="password" value="exemple-de-maquette" autocomplete="off"></label>
+      <label class="m-champ">Nouveau mot de passe<input class="iozy-field" type="password" value="neuflettr" autocomplete="off"></label>
+      <ul class="profil-regles">
+        <li>${icon('circle', 16)}12 caractères au moins : encore 3</li>
+        <li data-ok>${icon('circle-check', 16)}Différent de l’actuel</li>
+        <li data-ok>${icon('circle-check', 16)}Ni ton pseudo, ni ton e-mail</li>
+      </ul>
+      <p class="t-secondaire t-dim">Une phrase de quatre mots fait un bon mot de passe. Tes autres appareils seront déconnectés ; celui-ci reste ouvert.</p>
+      <div class="m-ligne-flex"><button class="iozy-btn m-btn--primaire" disabled>Enregistrer</button>${bouton('Annuler', 'm-btn--discret')}<button class="iozy-btn m-btn--discret m-pousse">${icon('eye', 18)}Afficher</button></div>
+    </div>`
+  if (etat === 'mot-de-passe-fait')
+    return `<div class="m-avis m-avis--ok" data-cible>${icon('circle-check', 20)}<div><b>Mot de passe changé.</b>Ton téléphone et tes autres appareils ont été déconnectés ; celui-ci reste ouvert.</div></div>`
+  return ''
+}
+
+function exporter(etat) {
+  if (etat === 'export')
+    return `<div class="profil-ouvert" data-cible>
+      <div class="m-etapes">
+        <div class="m-etape" data-etat="fait">${icon('circle-check')}<span>Ta collection<small>${objets} objets, ${invite ? Iozy.nouveau.titres.length : D.works.filter(Iozy.chezMoi).length} titres</small></span></div>
+        <div class="m-etape" data-etat="fait">${icon('circle-check')}<span>Tes envies et tes classements<small>${invite ? 2 : 5} envies, 2 classements</small></span></div>
+        <div class="m-etape" data-etat="cours">${icon('loader-circle')}<span>Tes notes, tes tags, tes analyses d’annonces</span></div>
+        <div class="m-etape">${icon('circle')}<span>Le fichier<small>Un tableur par catégorie, et tout le détail dans un format ouvert</small></span></div>
+      </div>
+      <div class="m-ligne-flex"><p class="t-secondaire t-dim">Tu peux quitter cette page : l’export t’attendra ici.</p>${bouton('Arrêter', 'm-btn--discret m-pousse')}</div>
+    </div>`
+  if (etat === 'export-pret')
+    return `<div class="m-avis m-avis--ok" data-cible>${icon('circle-check', 20)}<div><b>Ton export est prêt.</b>
+      <span class="profil-fichier" style="margin-top:8px"><span>${icon('archive', 18, 't-dim')}</span><span class="t-fort">iozycore-camille-2026-12-03.zip</span><span class="t-dim">2,1 Mo · ${objets} objets</span></span>
+      <span class="t-dim" style="display:block;margin-top:6px">Gardé 24 heures ici, puis effacé. Il se relit sans l’app.</span></div>
+      <button class="iozy-btn m-btn--primaire m-avis__geste">${icon('download', 18)}Télécharger</button></div>`
+  return ''
+}
+
+// What was withdrawn waits here for 30 days: one tap never destroys.
+const CORBEILLE = [
+  ['sakamoto-days', 'Sakamoto Days', '2 tomes, rang B', 'jusqu’au 21 décembre'],
+  ['clair-obscur-expedition-33', 'Clair Obscur : Expedition 33', 'retiré le 30 novembre', 'jusqu’au 30 décembre'],
+]
+function corbeille(etat) {
+  if (etat !== 'corbeille') return ''
+  return `<div class="profil-ouvert" data-cible>
+    ${CORBEILLE.map(([id, titre, quoi, fin]) => `<div class="m-rang">${img(D.ideas.find((w) => w.id === id), 'm-rang__vignette')}<div><p class="m-rang__titre">${titre}</p><p class="m-rang__detail">${quoi} · ${fin}</p></div>${bouton('Remettre', 'm-btn--verre m-btn--petit', 'undo-2')}</div>`).join('')}
+    <div class="m-ligne-flex"><p class="t-secondaire t-dim">Remettre rend tout : les tomes, le rang, les notes.</p>${bouton('Vider la corbeille', 'm-btn--discret m-pousse')}</div>
+  </div>`
+}
+
+function supprimer() {
+  return `<div class="m-danger" data-cible>
+    <div><h3 class="t-section">Supprimer ton compte</h3><p class="t-secondaire t-dim" style="margin-top:4px">Deux temps. Rien n’est effacé avant le dernier bouton.</p></div>
+    ${invite ? '' : `<div class="profil-pas"><b>1</b><div class="m-pile" style="--gap:10px"><p><span class="t-fort">Confie d’abord l’installation.</span> Tu en es responsable : quelqu’un doit prendre ta suite pour les sauvegardes et le catalogue.</p>
+      <div class="m-ligne-flex">${segment(['Léa', 'Nico'], 'Léa')}<span class="t-secondaire t-dim">Léa deviendra responsable.</span></div></div></div>`}
+    <div class="profil-bilan">
+      <div class="perdu"><p class="t-sur t-dim" style="margin-bottom:10px">Ce qui est effacé</p><ul>
+        <li>${icon('x', 16)}Ta collection : ${objets} objets</li>
+        <li>${icon('x', 16)}Tes ${invite ? 2 : 5} envies et ton enveloppe</li>
+        <li>${icon('x', 16)}Tes classements, tes notes, tes analyses</li>
+        <li>${icon('x', 16)}Ton lien de partage : il ne répondra plus</li></ul></div>
+      <div class="garde"><p class="t-sur t-dim" style="margin-bottom:10px">Ce qui reste</p><ul>
+        <li>${icon('check', 16)}Les ${invite ? 2 : D.works.length} fiches que tu as ajoutées au catalogue commun : les autres comptes s’en servent</li>
+        <li>${icon('check', 16)}Les jaquettes et les éditions que tu as corrigées</li></ul></div>
+    </div>
+    <div class="m-avis">${icon('download', 20)}<div><b>Garde une copie avant de partir.</b>L’export contient tout ce qui va être effacé.</div>${bouton('Tout exporter', 'm-btn--verre m-avis__geste')}</div>
+    <div class="profil-pas"><b>${invite ? 1 : 2}</b><div class="m-pile" style="--gap:10px"><label class="m-champ">Pour confirmer, écris ton pseudo<input class="iozy-field" type="text" value="${D.me.name}" autocomplete="off"></label>
+      <div class="m-ligne-flex"><button class="iozy-btn m-btn--danger-net">${icon('trash-2', 18)}Supprimer mon compte</button>${bouton('Annuler', 'm-btn--discret')}</div>
+      <p class="t-secondaire t-dim">Pendant 7 jours, te reconnecter suffit à tout rétablir. Ensuite, c’est définitif.</p></div></div>
+  </div>`
+}
+
+function rendre(etat) {
+  const mdp = motDePasse(etat)
+  const exp = exporter(etat)
+  return `<div class="m-outil profil">
+    <header class="m-aplat">
+      <span class="t-sur">Ton profil</span>
+      <span class="m-aplat__chiffre profil-nom">${D.me.name}</span>
+      <p class="m-aplat__phrase">${invite ? 'Compte' : 'Responsable de l’installation'}</p>
+      <p class="m-aplat__detail">${objets} objets chez toi · ici depuis le ${invite ? '2 novembre 2026' : '14 mars 2024'}</p>
+    </header>
+
+    ${Iozy.mobile
+      ? `<section><h2 class="t-bloc">Partager</h2>
+          ${ligne('Ta page publique', invite ? 'Fermée. Tu choisis ce qu’elle montre avant de l’ouvrir.' : 'Ouverte. Ce que voient tes visiteurs, ta liste de cadeaux, le lien à copier.', `<a class="iozy-btn m-btn--verre" href="${url('partager.html')}">${icon('share-2', 18)}Ouvrir</a>`, '', 'court')}</section>`
+      : ''}
+
+    <section><h2 class="t-bloc">Mon compte</h2>
+      ${ligne('Pseudo', invite ? 'Le nom que voient tes visiteurs, et la personne qui tient l’installation.' : 'Le nom que voient tes visiteurs, sur ta page publique.', `<span class="profil-valeur">${D.me.name}</span>${bouton('Changer')}`)}
+      ${ligne('E-mail', 'Sert à te connecter. Personne d’autre ne la voit.', `<span class="profil-valeur">${invite ? 'n•••@exemple.fr' : 'c•••@exemple.fr'}</span>${bouton('Changer')}`)}
+      ${ligne('Mot de passe', etat === 'mot-de-passe-fait' ? 'Changé aujourd’hui.' : 'Changé le 2 avril 2026.', etat === 'mot-de-passe' ? '' : bouton('Changer'), mdp, 'court')}
+    </section>
+
+    <section><h2 class="t-bloc">Apparence</h2>
+      ${ligne('Ta couleur', 'Elle teinte ton avatar et les écrans sans jaquette.', couleurs(invite ? 'Bleu' : 'Terracotta'))}
+      ${ligne('Thème', 'Sombre, clair, ou celui de l’appareil.', segment(['Sombre', 'Clair', 'Comme l’appareil'], Iozy.theme === 'dark' ? 'Sombre' : 'Clair'))}
+      ${ligne('Titres des mangas', '« Frieren » ou « Sousou no Frieren ».', segment(['En français', 'D’origine'], 'En français'))}
+    </section>
+
+    <section><h2 class="t-bloc">Cet appareil</h2>
+      ${ligne(Iozy.mobile ? 'Ajouter à l’écran d’accueil' : 'Installer l’app', 'IozyCore s’ouvre alors comme une app, sans la barre du navigateur.', bouton('Installer', 'm-btn--verre', 'download'))}
+      ${ligne('Copie de poche', `À jour : aujourd’hui, 18 h 02 · ${objets} objets · ${invite ? '0,7' : '2,3'} Mo. Elle répond quand tu n’as pas de réseau, en boutique par exemple.`, `${bouton('Mettre à jour', 'm-btn--verre', 'refresh-cw')}${bouton('Vider', 'm-btn--discret')}`)}
+    </section>
+
+    <section><h2 class="t-bloc">Mon enveloppe</h2>
+      ${ligne('Une enveloppe par mois', 'Ce que tu te donnes pour acheter. « À acheter » dit ce qu’il en reste ; rien n’est jamais bloqué.', '<button class="m-bascule" role="switch" aria-checked="true" aria-label="Une enveloppe par mois"></button>',
+        `<div class="profil-enveloppe"><input class="iozy-field" type="text" inputmode="numeric" value="${invite ? 30 : D.budget.envelope}" aria-label="Montant"><span class="t-fort">€ par mois</span><span class="t-secondaire t-dim m-pousse">${invite ? '0,00 €' : fmt.eur(D.budget.spent)} dépensés en ${D.budget.month}</span></div>`, 'court')}
+    </section>
+
+    <section><h2 class="t-bloc">Mes données</h2>
+      ${ligne('Tout exporter', 'Collection, envies, classements, notes : un fichier qui se relit sans l’app.', etat === 'export' ? '' : bouton(etat === 'export-pret' ? 'Refaire' : 'Exporter', etat === 'export-pret' ? 'm-btn--discret' : 'm-btn--verre', etat === 'export-pret' ? '' : 'download'), exp, 'court')}
+      ${ligne('Importer', 'Un fichier, une photo d’étagère, l’export d’une autre app.', `<a class="iozy-btn m-btn--verre" href="${url('premiers-pas.html', { deja: Iozy.compte() })}">${icon('upload', 18)}Importer</a>`)}
+      ${ligne('Corbeille', invite ? 'Vide. Ce que tu retires attend ici 30 jours, puis s’efface.' : '2 titres retirés. Ils attendent ici 30 jours, puis s’effacent.', invite || etat === 'corbeille' ? '' : `<a class="iozy-btn m-btn--verre" href="${Iozy.ici({ etat: 'corbeille' })}">${icon('trash-2', 18)}Voir</a>`, corbeille(etat), 'court')}
+      ${etat === 'supprimer' ? supprimer() : ligne('Supprimer mon compte', 'Efface ta collection et tout ce qui est à toi. Une confirmation te dit d’abord quoi.', `<button class="iozy-btn m-btn--discret profil-rouge">Supprimer…</button>`)}
+    </section>
+
+    <section><h2 class="t-bloc">Les autres apps Iozy</h2>
+      ${ligne('Son du blindtest', 'Dans IozyTest : la musique démarre toute seule.', '<button class="m-bascule" role="switch" aria-checked="true" aria-label="Son du blindtest"></button>', '', 'court')}
+    </section>
+
+    ${invite
+      ? `<section><h2 class="t-bloc">L’installation</h2>
+          <div class="m-reglage"><div><b>Tenue par Camille</b><small>Tu peux ajouter des fiches au catalogue commun. Corriger ou fusionner celles des autres, ranger les catégories et les tags : c’est Camille qui s’en charge.</small></div><span class="profil-sante">Tout va bien</span></div></section>`
+      : ''}
+
+    <p class="m-pied" style="margin-top:0">IozyCore 1.42.0 · <a href="${url('accueil.html')}">Toutes les apps</a></p>
+  </div>`
+}
+
+Iozy.page({
+  titre: 'Profil',
+  courant: 'profil',
+  etats: [
+    ['normal', 'Tout en clair'],
+    ['mot-de-passe', 'Changer de mot de passe : la règle pas encore tenue'],
+    ['mot-de-passe-fait', 'Mot de passe changé'],
+    ['export', 'Export en cours'],
+    ['export-pret', 'Export prêt'],
+    ['corbeille', 'La corbeille : ce qui a été retiré revient d’un geste'],
+    ['supprimer', 'Supprimer son compte, en deux temps'],
+    ['invite', 'Un compte sans droits d’administration'],
+  ],
+  teinte: null,
+  options: (e) => ({ sansCompte: true, membre: e === 'invite' }),
+  rendre,
+  apres(etat, ecran) {
+    // the colour of the person tints the screens that have no cover
+    if (invite) document.documentElement.style.setProperty('--teinte-vive', Iozy.theme === 'dark' ? 'rgb(108 177 219)' : 'rgb(32 96 140)')
+    // a state that lives lower in the page opens where it happens
+    const cible = ecran.querySelector('[data-cible]')
+    if (cible) {
+      const ancre = cible.matches('.m-danger') ? cible : cible.closest('section')
+      const aller = () => window.scrollTo(0, ancre.getBoundingClientRect().top + window.scrollY - 104)
+      aller()
+      document.fonts.ready.then(aller)
+    }
+  },
+})
+</script>
+</body>
+</html>

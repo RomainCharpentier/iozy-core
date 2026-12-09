@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premiers pas · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  [hidden] { display: none !important; }
+  /* A wide child scrolls in its own box: it never widens the column. */
+  .m-outil > * { min-width: 0; }
+  .tete { display: grid; justify-items: start; gap: 12px; }
+  .tete .retour { margin: 0 0 2px -0.75rem; }
+  button.m-lien { padding: 0; border: 0; background: none; font-size: 0.875rem; cursor: pointer; }
+  .mention { display: flex; align-items: flex-start; gap: 8px; margin-top: -14px; color: var(--iozy-text-muted); }
+  .mention .m-icone { margin-top: 1px; }
+
+  /* Three doors: an empty place with a dashed frame, as on the home of a new account. */
+  .portes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .porte { display: grid; grid-template-rows: 1fr auto auto; justify-items: start; gap: 6px; min-height: 160px; padding: 20px; text-align: left; text-decoration: none;
+    color: var(--iozy-text); border: 1.5px dashed var(--teinte-vive); cursor: pointer; }
+  .porte .m-icone { margin-bottom: 12px; color: var(--teinte-vive); }
+  .portes--seules .porte { min-height: 216px; }
+  .portes__ou { margin-top: -12px; }
+
+  /* The catalogue of the installation: covers by category, to tick. Works only, never people. */
+  .cat { display: grid; gap: 20px; scroll-margin-top: 98px; }
+  .cat__tete { display: grid; gap: 6px; }
+  .cat__outils { display: flex; align-items: center; gap: 12px; }
+  .cat__filtre { position: relative; width: 228px; margin-left: auto; color: var(--iozy-text-dim); }
+  .cat__filtre .m-icone { position: absolute; left: 14px; top: 13px; pointer-events: none; }
+  .cat__filtre .iozy-field { width: 100%; padding-left: 2.5rem; font-size: 0.875rem; }
+  .cat__loupe, .court { display: none; }
+  .rayons { display: grid; gap: 26px; }
+  .rayon .m-section { align-items: center; min-height: 24px; margin-bottom: 12px; }
+  .rayon__grille { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .rayon__grille .m-tuile { aspect-ratio: var(--ratio, 2 / 3); }
+
+  /* Spines to tick: an empty place until it is ticked, then the book itself. */
+  .tomes { height: auto; flex-wrap: wrap; row-gap: 18px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .tomes .m-face, .tomes .m-dos { height: var(--h); }
+  .tomes .m-face:not(:first-child) { margin-left: 12px; }
+  .tomes .m-dos { cursor: pointer; }
+  .tomes .m-dos[aria-pressed='false'] { background-image: none !important; background-color: color-mix(in srgb, var(--u, var(--teinte-vive)) 8%, transparent);
+    box-shadow: inset 0 0 0 1px var(--iozy-line-strong); }
+  .tomes .m-dos[aria-pressed='false'] b { color: var(--iozy-text-muted); text-shadow: none; }
+
+  /* The second step: one shelf for each series that was ticked. */
+  .serie .m-section { align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 0; }
+  .serie .tomes { margin: 20px 0 12px; }
+
+  /* A shelf photo once read: three groups, the figure in the margin. */
+  .groupe { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 24px; padding: 18px 0; border-top: 1px solid var(--iozy-line); }
+  .groupe:last-child { padding-bottom: 0; }
+  .groupe__chiffre b { display: block; font-family: var(--iozy-font-display); font-weight: 700; font-size: 2.75rem; line-height: 0.9; letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums; color: var(--teinte-vive); }
+  .groupe__chiffre span { display: block; margin-top: 8px; font-weight: 600; }
+  .groupe .tomes { margin: 12px 0 14px; }
+  /* Already at home: shown, dimmed, and not a target. */
+  .groupe--deja .tomes { opacity: 0.55; }
+  .groupe--deja .tomes .m-dos { cursor: default; }
+  .groupe--deja .tomes .m-face:not(:first-child) { margin-left: 8px; }
+  .groupe--deja p { margin-top: -4px; }
+  .doute { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 60px; padding: 5px 0; border-bottom: 1px solid var(--iozy-line); }
+  .doute:first-child { padding-top: 0; }
+  .doute:last-child { border-bottom: 0; padding-bottom: 0; }
+  .doute__vu { display: flex; justify-content: center; height: 50px; }
+  .doute__vu .m-dos { width: 22px; height: 50px; }
+  .doute__vu img { width: 34px; height: 50px; object-fit: cover; border-radius: 2px; }
+  .doute b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doute small { display: block; font-size: 0.875rem; color: var(--iozy-text-dim); }
+  .doute__gestes { display: flex; gap: 6px; }
+
+  /* A spreadsheet: what the app makes of each column, above the file as it is. */
+  .colonnes { overflow-x: auto; }
+  .colonnes table { min-width: 640px; table-layout: fixed; }
+  .colonnes__devine th { padding: 0 12px 10px 0; border-bottom: 0; letter-spacing: 0; text-transform: none; }
+  .colonnes select.iozy-field { width: 100%; min-height: 40px; padding: 0 0.75rem; font-size: 0.875rem; font-weight: 600; }
+  .colonnes [data-hors] { opacity: 0.4; }
+  .m-etape > .iozy-btn { justify-self: end; }
+  /* A step that waits for the person reads as clearly as one that runs. */
+  .m-etape--attend { color: var(--iozy-text); }
+  button.m-depot { width: 100%; background: none; color: var(--iozy-text); cursor: pointer; }
+
+  /* What an import already found, and what a finished one brought. */
+  .trouve { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+  .trouve .m-ligne__chiffre { min-width: 0; }
+  .ajoutes { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); }
+  .ajoutes .m-tuile { cursor: default; }
+
+  @media (max-width: 1023px) {
+    .portes { gap: 8px; }
+    .porte { grid-template-rows: auto auto; align-content: start; min-height: 0; gap: 8px; padding: 12px; }
+    .porte .m-icone { margin-bottom: 2px; }
+    .porte b { font-size: 0.9375rem; line-height: 1.2; }
+    .porte span, .portes__ou { display: none; }
+    /* Alone on the page, the doors have room: one under the other, with their sentence. */
+    .portes--seules { grid-template-columns: minmax(0, 1fr); }
+    .portes--seules .porte { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 2px 16px; min-height: 92px; padding: 16px; }
+    .portes--seules .porte .m-icone { grid-row: span 2; margin: 0; }
+    .portes--seules .porte span, .portes--seules + .portes__ou { display: block; }
+    .cat { gap: 16px; scroll-margin-top: 78px; }
+    .cat__outils { flex-wrap: wrap; gap: 8px; }
+    .cat__outils .m-segment__choix { padding: 0 11px; }
+    .long { display: none; }
+    .court { display: inline; }
+    .cat__loupe { display: inline-flex; margin-left: auto; }
+    .cat__filtre { display: none; width: 100%; margin: 0; }
+    .cat__outils[data-filtre] .cat__filtre { display: block; }
+    .rayons { gap: 22px; }
+    .rayon__grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .tomes { --h: 64px !important; --w: 36px !important; }
+    .serie__gestes { flex-basis: 100%; margin-left: 0 !important; }
+    .groupe { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .groupe__chiffre { display: flex; align-items: baseline; gap: 10px; }
+    .groupe__chiffre b { font-size: 2rem; }
+    .groupe__chiffre span { margin: 0; }
+    .groupe--neufs .tomes { --w: 28px !important; }
+    .groupe--deja .tomes { --w: 18px !important; }
+    .doute { grid-template-columns: 34px minmax(0, 1fr); }
+    .doute b { white-space: normal; }
+    .doute__gestes { grid-column: 2; }
+    .trouve { grid-template-columns: minmax(0, 1fr); }
+    /* The gesture of a step goes under its sentence. */
+    .m-etape > .iozy-btn { grid-column: 2; justify-self: start; margin-bottom: 6px; }
+    .m-bandeau { border-radius: 18px; align-items: flex-start; line-height: 1.4; }
+    .mention { margin-top: -10px; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+// First steps: how a new account fills its wall without typing. Address of this screen in the app: /import.
+const { data: D, icon, fmt, img, imgTome, work, esc, url } = Iozy
+const P = Iozy.params
+
+// Who uses the tool. By default a newcomer with an empty wall: Nico, who does not manage the installation.
+// "deja" in the address: an account that already has objects adds a whole shelf (deja=nico, deja=camille).
+const DEJA = P.get('deja')
+const CAMILLE = DEJA === 'camille'
+const NICO = Iozy.nouveau
+if (!CAMILLE) D.me = { name: NICO.name, initials: NICO.initials, vide: !DEJA }
+// A volume the account already has is never added twice. Nico, coming back, has what he ticked in the catalogue
+// (the moment between his ticks and his shelf photo).
+const aDeja = (id, n) => (CAMILLE ? work(id).series.owned.includes(n) : DEJA ? (NICO.ticked.volumes[id] || []).includes(n) : false)
+const chezLui = (w) => (CAMILLE ? Iozy.chezMoi(w) : DEJA ? NICO.ticked.singles.includes(w.id) || w.id in NICO.ticked.volumes : false)
+// The wall once it holds objects: the small wall of Nico, or the wall of Camille.
+const MUR = url('accueil.html', CAMILLE ? {} : { etat: 'peu' })
+
+// The catalogue of the installation: every work it knows. Never who owns one, never who added it.
+// What is already at home is not offered again.
+const TOUT = [...D.works, ...D.ideas]
+const CATALOGUE = TOUT.filter((w) => !chezLui(w))
+// A category: its type, its name, its short name for a phone, the shape of its covers.
+const RAYONS = [
+  ['manga', 'Mangas', 'Mangas', '2 / 3'],
+  ['game', 'Jeux vidéo', 'Jeux vidéo', '3 / 4'],
+  ['board', 'Jeux de société', 'Société', '1 / 1'],
+]
+// Covers of one category in the overview: one row on a wide screen, two on a phone.
+const LIMITE = 8
+// The twelve works ticked in the state "coche": three series, nine single objects.
+const DOUZE = ['frieren', 'spy-x-family', 'death-note', 'zelda-breath-of-the-wild', 'super-mario-odyssey', 'hades', 'hollow-knight', 'celeste', 'elden-ring', 'catan', 'azul', '7-wonders']
+// A choice carried by the address, when the mockup is walked through by hand.
+const duLien = (P.get('choix') || '').split(',').filter((id) => work(id))
+
+// The shelf photo: what the app read on it. 18 + 3 + 2 = 23 spines.
+const LUS = [['pluto', 8], ['dandadan', 6], ['death-note', 4]]
+const DOUTES = [
+  ['dandadan', 7, 'Numéro à moitié caché : 7 ou 9.'],
+  ['vinland-saga', 1, 'Titre coupé par le bord de la photo.'],
+  ['blue-period', 2, 'Dos couché sur les autres, lu de travers.'],
+]
+const INCONNUS = ['Entre Pluto 8 et Dandadan 1.', 'Tout à droite de l’étagère.']
+const SUR_LA_PHOTO = LUS.reduce((n, [, t]) => n + t, 0) + DOUTES.length + INCONNUS.length
+
+// The spreadsheet: the name of each column in the file, what the app guessed, its first values.
+const FICHIER = { nom: 'ma-collection.csv', lignes: 212 }
+const COLONNES = [
+  ['Titre', 'titre', ['Frieren', 'Frieren', 'Hades']],
+  ['Tome', 'tome', ['1', '2', '']],
+  ['Éditeur', 'editeur', ['Ki-oon', 'Ki-oon', 'Supergiant']],
+  ['Prix', 'prix', ['7,95', '7,95', '24,99']],
+  ['Rangement', 'ignorer', ['Salon', 'Salon', 'Bureau']],
+]
+const CHAMPS = [['titre', 'Titre'], ['tome', 'Tome'], ['editeur', 'Éditeur'], ['code', 'Code-barres'], ['date', 'Date d’achat'], ['prix', 'Prix payé'], ['ignorer', 'Ignorer']]
+// Where the interrupted import stopped, and what it had found: 131 + 12 + 5 = 148 lines.
+const ARRET = { lignes: 148, reconnus: 131, douteux: 12, inconnus: 5 }
+
+let rayon = 'tout' // the category shown in the catalogue: "tout" or a type
+let filtre = '' // the text typed in the filter of the catalogue
+let choisis = null // the works ticked in the catalogue
+let vue = null // a later moment of the same state, reached by a gesture
+let faites = 37 // lines already searched, while an import runs
+let premier = true
+
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+const coche = (el) => el.getAttribute('aria-pressed') === 'true'
+// French typography: a line never starts with a colon, a question mark or a closing guillemet.
+function typo(el) {
+  const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n; (n = marche.nextNode()); ) n.nodeValue = n.nodeValue.replace(/ ([:;?!»])/g, ' $1').replace(/« /g, '« ')
+}
+const versAccueil = () => ['Accueil', DEJA ? MUR : url('accueil.html', { etat: 'vide' })]
+const versPremiersPas = () => [DEJA ? 'Ajouter une étagère' : 'Premiers pas', Iozy.ici({ etat: 'portes', choix: null, n: null, depuis: null, laisse: null })]
+
+const tete = (titre, phrase = '', sur = '', retour = versAccueil()) => `<header class="tete">
+    <a class="iozy-btn m-btn--discret m-btn--petit retour" href="${retour[1]}">${icon('arrow-left', 16)}${retour[0]}</a>
+    ${sur ? `<p class="t-sur t-dim">${sur}</p>` : ''}<h1 class="t-outil">${titre}</h1>${phrase ? `<p class="t-corps t-dim">${phrase}</p>` : ''}</header>`
+
+// ---- the arrival: three doors, then the catalogue of the installation ----
+const PORTES = [
+  ['camera', 'Une photo de ton étagère', 'L’app lit les dos. Tu valides avant l’ajout.', () => Iozy.ici({ etat: 'photo' })],
+  ['scan-barcode', 'Scanner les codes-barres', 'Un objet par seconde, avec le téléphone.', () => url('boutique.html')],
+  ['file-spreadsheet', 'Importer un fichier', 'Un tableur, ou l’export d’une autre app.', () => Iozy.ici({ etat: 'fichier' })],
+]
+const portes = (seules) => `<nav class="portes${seules ? ' portes--seules' : ''}" aria-label="Trois façons d’ajouter">
+    ${PORTES.map(([ic, nom, aide, vers]) => `<a class="porte" href="${vers()}">${icon(ic, 28)}<b class="t-section">${nom}</b><span class="t-secondaire t-dim">${aide}</span></a>`).join('')}</nav>
+  <p class="t-secondaire t-discret portes__ou">Tu peux aussi taper un titre dans « Chercher ou ajouter » : l’app le trouve et tu dis si tu l’as.</p>`
+
+const tuile = (w) => `<button class="m-tuile" data-id="${w.id}" aria-pressed="${choisis.has(w.id)}" title="${esc(w.title)}"><i class="m-coche">${icon('check', 16)}</i>${img(w, '')}</button>`
+
+// The shelves of the catalogue. Overview: a few covers of each category. One category: all of it.
+function rayons() {
+  const q = norm(filtre)
+  const html = RAYONS.filter(([type]) => rayon === 'tout' || rayon === type).map(([type, nom, , ratio]) => {
+    const tous = CATALOGUE.filter((w) => w.type === type && (!q || norm(w.title + ' ' + (w.by || '')).includes(q)))
+    if (!tous.length) return ''
+    const coupe = rayon === 'tout' && !q && tous.length > LIMITE
+    return `<section class="rayon"><div class="m-section"><h3>${nom}</h3>${coupe ? `<button class="m-lien" data-rayon="${type}">Voir les ${tous.length}${icon('chevron-right', 16)}</button>` : ''}</div>
+      <div class="rayon__grille" style="--ratio:${ratio}">${(coupe ? tous.slice(0, LIMITE) : tous).map(tuile).join('')}</div></section>`
+  }).join('')
+  return html || `<div class="m-vide"><p class="t-section">Rien dans le catalogue pour « ${esc(filtre.trim())} ».</p>
+    <p class="t-secondaire t-dim">Cherche-le avec « Chercher ou ajouter » : l’app le trouve ailleurs, et tu dis si tu l’as.</p>
+    <button class="iozy-btn m-btn--verre" data-palette>${icon('search', 18)}Chercher ou ajouter</button></div>`
+}
+
+const catalogue = () => `<section class="cat" data-catalogue>
+    <div class="cat__tete"><h2 class="t-section">Déjà dans le catalogue de l’installation</h2>
+      <p class="t-corps t-dim">${DEJA ? `L’installation connaît ${TOUT.length} œuvres ; ${CATALOGUE.length} ne sont pas chez toi. Coche celles que tu as.` : `L’installation connaît déjà ${TOUT.length} œuvres. Coche celles que tu as.`}</p>
+      <p class="t-secondaire t-discret">Tu vois les œuvres, jamais qui les a. Rien n’est ajouté avant « Je les ai ».</p></div>
+    <div class="cat__outils">
+      <div class="m-segment iozy-verre" role="group" aria-label="Catégories du catalogue">
+        <button class="m-segment__choix" data-rayon="tout" aria-pressed="${rayon === 'tout'}">Tout</button>
+        ${RAYONS.map(([type, nom, court]) => `<button class="m-segment__choix" data-rayon="${type}" aria-pressed="${rayon === type}"><span class="long">${nom}</span><span class="court">${court}</span></button>`).join('')}
+      </div>
+      <button class="iozy-btn m-btn--verre m-btn--icone cat__loupe" data-loupe aria-label="Filtrer le catalogue">${icon('search', 18)}</button>
+      <label class="cat__filtre">${icon('search', 18)}<input class="iozy-field" type="search" data-filtre value="${esc(filtre)}" placeholder="Filtrer le catalogue" aria-label="Filtrer le catalogue" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="rayons" data-rayons>${rayons()}</div></section>`
+
+function ecranPortes(sansCatalogue) {
+  // The same doors for an account that already has objects: no welcome, and no empty wall to speak of.
+  const haut = DEJA
+    ? tete('Ajouter une étagère entière.', 'Trois façons d’ajouter beaucoup d’un coup, sans rien taper.')
+    : tete(`Bienvenue, ${esc(D.me.name)}.`, 'Ton mur est vide pour l’instant. Voici trois façons de le remplir sans rien taper.')
+  return `<div class="m-outil">${haut}
+    ${portes(sansCatalogue)}${sansCatalogue ? '' : catalogue()}</div>`
+}
+
+// ---- the second step: which volumes of each series ----
+function dosACocher(w, dernier, coches) {
+  let html = ''
+  for (let n = 1; n <= dernier; n++) html += `<button class="m-dos" data-tome="${n}" aria-pressed="${coches === true || coches.has(n)}" style="${Iozy.fondDos(w, n)}" title="${esc(w.title)}, tome ${n}"><b>${n}</b></button>`
+  return html
+}
+
+const idsChoisis = () => (duLien.length ? duLien : DOUZE)
+
+function ecranSerie() {
+  const ids = idsChoisis()
+  const series = ids.map(work).filter((w) => w.series)
+  // Without a choice in the address: the moment right after a tap on the volume 13 of Frieren.
+  const deja = duLien.length ? {} : NICO.ticked.volumes
+  const phrase = `${series.length > 1 ? `${series.length} de tes ${ids.length} choix sont des séries` : `Un de tes ${ids.length} choix est une série`}. Touche les tomes que tu as, ou glisse de l’un à l’autre.`
+  return `<div class="m-outil" data-uniques="${ids.length - series.length}">${tete('Lesquels ?', phrase, '', ['Premiers pas', Iozy.ici({ etat: 'coche' })])}
+    ${series.map((w) => `<section class="serie" data-id="${w.id}">
+      <div class="m-section"><h2>${esc(w.title)}</h2><span class="t-secondaire t-dim t-chiffres" data-compte></span>
+        <span class="m-ligne-flex serie__gestes" style="--gap:6px"><button class="iozy-btn m-btn--petit m-btn--verre" data-jusque hidden></button><button class="iozy-btn m-btn--petit m-btn--verre" data-tous>Tous les ${w.series.released}</button><button class="iozy-btn m-btn--petit m-btn--discret" data-aucun hidden>Aucun</button></span></div>
+      <div class="m-etagere tomes" style="--h:84px;--w:34px;--u:var(--u-manga)"><span class="m-face">${img(w, '')}</span>${dosACocher(w, w.series.released, new Set(deja[w.id] || []))}</div>
+    </section>`).join('')}</div>`
+}
+
+// ---- a shelf photo, read ----
+// The photo, seen by this account: what is new, what is doubtful, and what is already at home (never added twice).
+function photo() {
+  const neufs = []
+  const deja = []
+  for (const [id, t] of LUS) for (let n = 1; n <= t; n++) (aDeja(id, n) ? deja : neufs).push([id, n])
+  const doutes = []
+  for (const d of DOUTES) aDeja(d[0], d[1]) ? deja.push([d[0], d[1]]) : doutes.push(d)
+  return { neufs, doutes, deja, ajoutables: neufs.length + doutes.length + INCONNUS.length }
+}
+// Spines read on the photo, grouped by work: to tick (buttons) or only shown (already at home).
+function dosLus(liste, aCocher) {
+  return [...new Set(liste.map(([id]) => id))].map((id) => {
+    const w = work(id)
+    return `<span class="m-face">${img(w, '')}</span>` + liste.filter(([i]) => i === id).map(([, n]) => (aCocher
+      ? `<button class="m-dos" data-tome="${n}" aria-pressed="true" style="${Iozy.fondDos(w, n)}" title="${esc(w.title)}, tome ${n}"><b>${n}</b></button>`
+      : `<span class="m-dos" style="${Iozy.fondDos(w, n)}" title="${esc(w.title)}, tome ${n} : déjà chez toi"><b>${n}</b></span>`)).join('')
+  }).join('')
+}
+
+function ecranPhoto() {
+  const p = photo()
+  const doute = ([id, n, pourquoi]) => {
+    const w = work(id)
+    return `<div class="doute"><span class="doute__vu">${imgTome(w, n, '')}</span>
+      <span><b>${esc(w.title)}, tome ${n}</b><small>${pourquoi}</small></span>
+      <span class="doute__gestes"><button class="iozy-btn m-btn m-btn--petit m-btn--verre" data-oui aria-pressed="false">C’est ça</button><button class="iozy-btn m-btn--petit m-btn--discret" data-palette>Corriger</button></span></div>`
+  }
+  const inconnu = (ou) => `<div class="doute"><span class="doute__vu"><span class="m-dos m-dos--manque"><b>?</b></span></span>
+      <span><b>Dos illisible</b><small>${ou}</small></span>
+      <span class="doute__gestes"><button class="iozy-btn m-btn--petit m-btn--verre" data-palette>${icon('search', 14)}Chercher</button></span></div>`
+  // A group with nothing in it is not drawn: a zero is never written big.
+  const groupe = (n, mot, corps, cls = '') => (n ? `<section class="groupe ${cls}"><header class="groupe__chiffre"><b>${n}</b><span>${mot}</span></header><div>${corps}</div></section>` : '')
+  // What is already at home is only shown: a smaller shelf, not a target.
+  const etagere = (liste, aCocher) => `<div class="m-etagere tomes" style="--h:${aCocher ? 84 : 64}px;--w:${aCocher ? 20 : 13}px;--u:var(--u-manga)">${dosLus(liste, aCocher)}</div>`
+  const nDeja = p.deja.length
+  const phrase = `L’app a repéré ${SUR_LA_PHOTO} dos.${nDeja ? ` ${nDeja > 1 ? `${nDeja} sont déjà chez toi : ils ne seront pas ajoutés` : 'Un est déjà chez toi : il ne sera pas ajouté'} une seconde fois.` : ''}${p.neufs.length ? ' Écarte ceux qui sont faux : rien n’est ajouté avant « Je les ai ».' : ''}`
+  return `<div class="m-outil">${tete('Ta photo est lue.', phrase, '', versPremiersPas())}
+    <p class="t-mention mention">${icon('info', 14)}<span>Photo lue par une IA : elle peut se tromper sur un titre ou un numéro.</span></p>
+    <div>
+      ${groupe(p.neufs.length, p.neufs.length > 1 ? 'reconnus' : 'reconnu', etagere(p.neufs, true), 'groupe--neufs')}
+      ${groupe(p.doutes.length, 'à vérifier', p.doutes.map(doute).join(''))}
+      ${groupe(INCONNUS.length, INCONNUS.length > 1 ? 'inconnus' : 'inconnu', INCONNUS.map(inconnu).join(''))}
+      ${groupe(nDeja, 'déjà chez toi', `${etagere(p.deja, false)}<p class="t-secondaire t-dim">Lus sur la photo, mais déjà dans ta collection. Rien n’est ajouté deux fois.</p>`, 'groupe--deja')}
+    </div></div>`
+}
+
+// ---- a spreadsheet: the columns, then the search, then the validation ----
+function tableColonnes(fige) {
+  const options = (choisi) => CHAMPS.map(([v, nom]) => `<option value="${v}"${v === choisi ? ' selected' : ''}>${nom}</option>`).join('')
+  const hors = (champ) => (champ === 'ignorer' ? ' data-hors' : '')
+  return `<div><div class="colonnes"><table class="m-table"><thead>
+      <tr class="colonnes__devine">${COLONNES.map(([nom, champ], i) => `<th><select class="iozy-field" data-col="${i}" aria-label="La colonne « ${nom} » du fichier devient"${fige ? ' disabled' : ''}>${options(champ)}</select></th>`).join('')}</tr>
+      <tr>${COLONNES.map(([nom, champ], i) => `<th data-col="${i}"${hors(champ)}>${nom}</th>`).join('')}</tr></thead>
+    <tbody>${[0, 1, 2].map((r) => `<tr>${COLONNES.map(([, champ, ex], i) => `<td data-col="${i}"${hors(champ)}>${ex[r] ? esc(ex[r]) : '<span class="t-discret">vide</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="t-secondaire t-dim" style="margin-top:10px">En haut, ce que l’app en fait. En dessous, ton fichier : ses titres et ses 3 premières lignes sur ${FICHIER.lignes}.</p></div>`
+}
+
+// The three steps of an import. `moment`: "colonnes" (not started), "cours" (running), "arret" (stopped).
+function etapes(moment, panne) {
+  const recherche = moment === 'colonnes'
+    ? ['', 'circle', `quelques minutes pour ${FICHIER.lignes} lignes : tu peux quitter, elle continue sans toi`, `<button class="iozy-btn m-btn--primaire" data-lancer>Lancer la recherche${icon('arrow-right', 18)}</button>`]
+    : moment === 'cours'
+      ? ['cours', 'loader-circle', `${faites} lignes sur ${FICHIER.lignes} · dans le catalogue de l’installation, puis chez les fournisseurs`, '<span class="t-mention t-dim">par l’app</span>']
+      : ['echec', panne ? 'unplug' : 'pause', `arrêtée à la ligne ${faites} sur ${FICHIER.lignes}${panne ? ' : une source de fiches ne répond plus' : ''}`, `<button class="iozy-btn m-btn--primaire" data-reprendre>${icon('play', 16)}Reprendre</button>`]
+  return `<div class="m-etapes" aria-live="polite">
+    <div class="m-etape" data-etat="fait">${icon('circle-check', 20)}<span>Lecture du fichier<small>${FICHIER.lignes} lignes, ${COLONNES.length} colonnes, les titres en première ligne</small></span><span class="t-mention t-dim">par l’app</span></div>
+    <div class="m-etape${moment === 'cours' ? '' : ' m-etape--attend'}" data-etat="${recherche[0]}">${icon(recherche[1], 20)}<span>Recherche des œuvres<small>${recherche[2]}</small></span>${recherche[3]}</div>
+    <div class="m-etape">${icon('circle', 20)}<span>Ta validation<small>reconnus, à vérifier, inconnus : rien n’est ajouté avant</small></span><span class="t-mention t-dim">par toi</span></div></div>`
+}
+
+function ecranImport(etat) {
+  const v = vue || (etat === 'interrompu' ? 'panne' : 'colonnes')
+  if (v === 'depot') return `<div class="m-outil">${tete('Importer un fichier', 'Un tableur, ou l’export d’une autre app. L’app lit tes colonnes et te montre ce qu’elle a compris.', '', versPremiersPas())}
+    <button class="m-depot" data-deposer>${icon('file-up', 30)}<b class="t-section">Dépose ton fichier ici</b><span class="t-secondaire t-dim">ou touche pour le choisir · CSV, Excel</span></button></div>`
+  if (v === 'colonnes' || v === 'cours') {
+    const cours = v === 'cours'
+    return `<div class="m-outil">${tete(cours ? 'Recherche en cours' : 'Vérifie les colonnes.', cours ? '' : 'L’app a deviné à quoi sert chaque colonne de ton fichier. Corrige celles qui sont fausses.', 'Importer un fichier', versPremiersPas())}
+      <div class="m-avis">${icon('file-spreadsheet', 18)}<div><b>${FICHIER.nom}</b>${FICHIER.lignes} lignes, ${COLONNES.length} colonnes.</div>${cours ? '' : '<button class="iozy-btn m-btn--petit m-btn--discret m-avis__geste" data-changer>Changer de fichier</button>'}</div>
+      ${tableColonnes(cours)}${etapes(v)}
+      ${cours ? `<div class="m-avis">${icon('info', 18)}<div><b>Tu peux quitter.</b>La recherche continue sans toi. Tu la retrouves ici, là où elle en est.</div><button class="iozy-btn m-btn--petit m-btn--verre m-avis__geste" data-arreter>Arrêter</button></div>` : ''}</div>`
+  }
+  // Stopped: by a source that went silent ("panne"), or by the person ("arret").
+  const panne = v === 'panne'
+  if (panne) faites = ARRET.lignes
+  const trouve = panne ? ARRET : { lignes: faites, reconnus: Math.round(faites * 0.885), douteux: Math.round(faites * 0.08), inconnus: 0 }
+  if (!panne) trouve.inconnus = faites - trouve.reconnus - trouve.douteux
+  const ligne = (n, mot) => `<div class="m-ligne"><span class="m-ligne__chiffre">${n}</span><span class="m-ligne__mot">${mot}</span></div>`
+  return `${panne ? `<div class="m-bandeau iozy-verre">${icon('unplug', 18)}<span><b>Une source de fiches ne répond plus.</b> Ton import est en pause depuis hier, 21 h 40 ; l’app réessaie chaque heure.</span></div>` : ''}
+    <div class="m-outil">${tete('Ton import t’attend.', `${FICHIER.nom} : ${faites} lignes sur ${FICHIER.lignes} sont déjà cherchées. Ce qui est fait est gardé, et rien n’est encore ajouté.`, 'Importer un fichier', versPremiersPas())}
+      <div class="m-jauge t-vive" role="img" aria-label="${faites} lignes cherchées sur ${FICHIER.lignes}"><i style="width:${Math.round((faites / FICHIER.lignes) * 100)}%"></i></div>
+      ${etapes('arret', panne)}
+      <section><div class="m-section"><h2>Déjà trouvé</h2><span class="t-secondaire t-dim">dans les ${faites} premières lignes</span></div>
+        <div class="m-lignes trouve">${ligne(trouve.reconnus, 'reconnus')}${ligne(trouve.douteux, 'à vérifier')}${ligne(trouve.inconnus, 'inconnus')}</div></section>
+      <div class="m-ligne-flex"><button class="iozy-btn m-btn--verre" data-valider>Valider déjà ces ${faites} lignes</button><button class="iozy-btn m-btn--discret" data-jeter>Jeter l’import</button></div></div>`
+}
+
+// ---- done: what was added, what was left aside ----
+function bilan() {
+  if (P.get('depuis') === 'catalogue') {
+    const laisses = (P.get('laisse') || '').split(',').map(work).filter(Boolean)
+    const gardes = idsChoisis().map(work).filter((w) => !laisses.includes(w))
+    const uniques = gardes.filter((w) => !w.series).length
+    const n = +P.get('n') || gardes.length
+    return {
+      depuis: 'catalogue', n, oeuvres: gardes,
+      detail: n > uniques ? `${fmt.pluriel(uniques, 'objet')} et ${fmt.pluriel(n - uniques, 'tome')}, cochés dans le catalogue` : 'cochés dans le catalogue de l’installation',
+      reste: laisses.length, resteMot: laisses.length > 1 ? 'séries laissées de côté' : `${laisses.length ? 'série laissée' : 'laissé'} de côté`,
+      resteDetail: laisses.length ? `${laisses.map((w) => esc(w.title)).join(', ')} : aucun tome coché` : 'tout ce que tu as coché est chez toi',
+    }
+  }
+  // From the photo: everything that could be added, unless the address says how many were kept.
+  const p = photo()
+  const n = Math.min(p.ajoutables, +P.get('n') || p.ajoutables)
+  const tout = n === p.ajoutables
+  const reste = p.ajoutables - n
+  const ids = [...p.neufs.map(([id]) => id), ...(tout ? [...p.doutes.map(([id]) => id), 'monster', 'raw-hero'] : [])]
+  const parts = [[p.neufs.length, 'reconnu', 'reconnus', 'sur la photo'], [p.doutes.length, 'vérifié', 'vérifiés', 'par toi'], [INCONNUS.length, 'trouvé', 'trouvés', 'à la main']]
+  return {
+    depuis: 'photo', n, oeuvres: [...new Set(ids)].map(work),
+    detail: tout ? parts.filter(([k]) => k).map(([k, un, plusieurs, ou]) => `${k} ${k > 1 ? plusieurs : un} ${ou}`).join(', ') : 'ceux que tu as gardés sur la photo',
+    reste, resteMot: reste > 1 ? 'laissés de côté' : 'laissé de côté',
+    resteDetail: tout ? 'tous les dos de la photo sont chez toi' : 'des dos écartés, à vérifier ou illisibles : ajoute-les plus tard, un par un',
+    deja: p.deja.length,
+  }
+}
+
+function ecranFait() {
+  const b = bilan()
+  const cols = Math.max(6, Math.min(8, b.oeuvres.length))
+  // Once something is added the wall is not empty any more: the doors are reached again without the welcome.
+  const encore = Iozy.ici({ etat: 'portes', deja: DEJA || 'nico', choix: null, n: null, depuis: null, laisse: null })
+  return `<div class="m-outil">${tete('C’est chez toi.', '', DEJA ? 'Ajouter une étagère' : 'Premiers pas', ['Accueil', MUR])}
+    <div class="ajoutes" style="--cols:${cols}">${b.oeuvres.slice(0, cols).map((w) => `<span class="m-tuile">${img(w, '')}</span>`).join('')}</div>
+    <div class="m-lignes">
+      <div class="m-ligne"><span class="m-ligne__chiffre">${b.n}</span><span class="m-ligne__mot">${b.n > 1 ? 'objets ajoutés' : 'objet ajouté'} à ta collection<small>${b.detail}</small></span></div>
+      <div class="m-ligne"><span class="m-ligne__chiffre">${b.reste || 'Rien'}</span><span class="m-ligne__mot">${b.resteMot}<small>${b.resteDetail}</small></span></div>
+      ${b.deja ? `<div class="m-ligne"><span class="m-ligne__chiffre">${b.deja}</span><span class="m-ligne__mot">déjà chez toi<small>lus sur la photo, pas ajoutés une seconde fois</small></span></div>` : ''}
+    </div>
+    <div class="m-ligne-flex"><a class="iozy-btn iozy-btn--lg m-btn--primaire" href="${MUR}">Voir ton mur${icon('arrow-right', 18)}</a>
+      <a class="iozy-btn m-btn--verre" href="${encore}">Ajouter autre chose</a></div></div>`
+}
+
+// Spines to tick. A tap ticks one, a slide ticks a run, Shift and a click fill up to the last one.
+function cocherDos(etagere, quand) {
+  const dos = () => [...etagere.querySelectorAll('button.m-dos')]
+  const sous = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY)
+    const d = el && el.closest('button.m-dos')
+    return d && etagere.contains(d) ? d : null
+  }
+  const plage = (a, b, oui) => {
+    const l = dos()
+    const [i, j] = [l.indexOf(a), l.indexOf(b)].sort((x, y) => x - y)
+    l.slice(i, j + 1).forEach((d) => d.setAttribute('aria-pressed', oui))
+  }
+  let depart = null // the spine where the gesture began
+  let pose = false // what the gesture writes: ticked or not
+  let glisse = false
+  let dernier = null
+  etagere.addEventListener('pointerdown', (e) => {
+    const d = e.target.closest('button.m-dos')
+    if (!d || e.button > 0) return
+    depart = d
+    pose = !coche(d)
+    glisse = false
+    etagere.setPointerCapture(e.pointerId)
+  })
+  etagere.addEventListener('pointermove', (e) => {
+    if (!depart) return
+    const d = sous(e)
+    if (!d || (d === depart && !glisse)) return
+    glisse = true
+    plage(depart, d, pose)
+    quand()
+  })
+  etagere.addEventListener('pointerup', (e) => {
+    if (!depart) return
+    if (!glisse) {
+      if (e.shiftKey && dernier && dernier !== depart) plage(dernier, depart, true)
+      else depart.setAttribute('aria-pressed', pose)
+      dernier = depart
+    }
+    depart = null
+    quand()
+  })
+  etagere.addEventListener('pointercancel', () => { depart = null })
+  // The keyboard: Enter or Space on a spine. A click of the pointer was already handled above.
+  etagere.addEventListener('click', (e) => {
+    const d = e.target.closest('button.m-dos')
+    if (d && e.detail === 0) { d.setAttribute('aria-pressed', !coche(d)); quand() }
+  })
+}
+
+// The bar of the catalogue: how many are chosen, and the one gesture. Nothing is written before it.
+function barreChoix(redire) {
+  const n = choisis.size
+  if (!n) return Iozy.actions('')
+  let b = document.querySelector('.m-actions')
+  if (!b || !b.querySelector('[data-n]')) {
+    b = Iozy.actions(`<span class="m-actions__compte"><b data-n></b><span data-mot></span></span>
+      <button class="iozy-btn m-btn--primaire" data-avoir>${icon('check', 18)}<span data-dit></span></button>
+      <button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>`)
+    b.onclick = (ev) => {
+      if (ev.target.closest('[data-vider]')) { choisis.clear(); redire(); barreChoix(redire) }
+      if (!ev.target.closest('[data-avoir]')) return
+      // A series asks one more question. Single objects alone are written at once.
+      const ids = CATALOGUE.filter((w) => choisis.has(w.id)).map((w) => w.id)
+      const serie = ids.some((id) => work(id).series)
+      location.href = Iozy.ici(serie ? { etat: 'serie', choix: ids.join(',') } : { etat: 'fait', depuis: 'catalogue', choix: ids.join(','), n: ids.length })
+    }
+  }
+  b.querySelector('[data-n]').textContent = n
+  b.querySelector('[data-mot]').textContent = n > 1 ? 'choisis' : 'choisi'
+  b.querySelector('[data-dit]').textContent = n > 1 ? 'Je les ai' : 'Je l’ai'
+}
+
+Iozy.page({
+  titre: 'Premiers pas',
+  courant: 'accueil',
+  etats: [
+    ['portes', 'Trois portes, et le catalogue de l’installation'],
+    ['coche', 'Douze objets cochés'],
+    ['serie', 'Pour une série : lesquels ?'],
+    ['photo', 'Une photo d’étagère lue'],
+    ['fichier', 'Un tableur déposé'],
+    ['fait', 'C’est fini : le mur est rempli'],
+    ['catalogue-vide', 'Une installation neuve'],
+    ['interrompu', 'Un import à reprendre'],
+  ],
+  // The tone follows the cover the screen is about; without one, the default tone of the app.
+  teinte: (e) => (e === 'serie' ? (idsChoisis().map(work).find((w) => w.series) || {}).id : e === 'photo' ? LUS[0][0] : e === 'fait' ? (bilan().oeuvres[0] || {}).id : null),
+  options: () => ({ membre: !CAMILLE, sansCompte: true }),
+  rendre(etat) {
+    if (!choisis) choisis = new Set(duLien.length ? duLien : etat === 'coche' ? DOUZE : [])
+    if (etat === 'serie') return ecranSerie()
+    if (etat === 'photo') return ecranPhoto()
+    if (etat === 'fichier' || etat === 'interrompu') return ecranImport(etat)
+    if (etat === 'fait') return ecranFait()
+    return ecranPortes(etat === 'catalogue-vide')
+  },
+  apres(etat, ecran) {
+    const aller = (v) => { vue = v; Iozy.redessiner(); window.scrollTo(0, 0) }
+    Iozy.actions('')
+    ecran.onclick = ecran.oninput = ecran.onchange = null
+
+    // The catalogue: tick, filter, change of category. The bar says how many are chosen.
+    const cat = ecran.querySelector('[data-catalogue]')
+    if (cat) {
+      const zone = cat.querySelector('[data-rayons]')
+      const redire = () => {
+        zone.innerHTML = rayons()
+        typo(zone)
+        cat.querySelectorAll('.m-segment__choix').forEach((b) => b.setAttribute('aria-pressed', b.dataset.rayon === rayon))
+      }
+      Iozy.selection(zone, '.m-tuile', () => {
+        zone.querySelectorAll('.m-tuile').forEach((t) => (coche(t) ? choisis.add(t.dataset.id) : choisis.delete(t.dataset.id)))
+        barreChoix(redire)
+      })
+      barreChoix(redire)
+      ecran.onclick = (ev) => {
+        const r = ev.target.closest('[data-rayon]')
+        if (r) { rayon = r.dataset.rayon; redire() }
+        if (ev.target.closest('[data-loupe]')) {
+          const outils = cat.querySelector('.cat__outils')
+          outils.toggleAttribute('data-filtre')
+          if (outils.hasAttribute('data-filtre')) outils.querySelector('[data-filtre]').focus()
+        }
+      }
+      ecran.oninput = (ev) => { if (ev.target.matches('input[data-filtre]')) { filtre = ev.target.value; redire() } }
+      // The state "coche" is seen where the person is: in the catalogue, the bar under the covers.
+      if (etat === 'coche' && premier) {
+        const viser = () => cat.scrollIntoView({ block: 'start' })
+        viser()
+        document.fonts.ready.then(viser)
+        window.addEventListener('load', viser, { once: true })
+      }
+    }
+
+    // Which volumes: each shelf counts for itself, the bar counts everything.
+    if (etat === 'serie') {
+      const uniques = +ecran.querySelector('[data-uniques]').dataset.uniques
+      const barre = Iozy.actions(`<span class="m-actions__compte"><b data-n></b><span data-mot></span></span>
+        <button class="iozy-btn m-btn--primaire" data-ajouter>${icon('check', 18)}${Iozy.mobile ? 'Ajouter' : 'Ajouter à ma collection'}</button>`)
+      const dire = (s) => {
+        const dos = [...s.querySelectorAll('button.m-dos')]
+        const tomes = dos.filter(coche).map((d) => +d.dataset.tome)
+        const haut = Math.max(0, ...tomes)
+        // Something is missing under the highest ticked volume: offer to fill it in one gesture.
+        const j = s.querySelector('[data-jusque]')
+        j.hidden = !(haut > 1 && tomes.length < haut)
+        j.textContent = `Tous jusqu’au ${haut}`
+        j.dataset.jusque = haut
+        s.querySelector('[data-tous]').hidden = tomes.length === dos.length
+        s.querySelector('[data-aucun]').hidden = !tomes.length
+        s.querySelector('[data-compte]').textContent = `${fmt.pluriel(tomes.length, 'tome')} sur ${dos.length}`
+        const n = uniques + ecran.querySelectorAll('.serie button.m-dos[aria-pressed="true"]').length
+        barre.querySelector('[data-n]').textContent = n
+        barre.querySelector('[data-mot]').textContent = n > 1 ? 'objets' : 'objet'
+      }
+      ecran.querySelectorAll('.serie').forEach((s) => { cocherDos(s.querySelector('.tomes'), () => dire(s)); dire(s) })
+      ecran.onclick = (ev) => {
+        const s = ev.target.closest('.serie')
+        const b = ev.target.closest('[data-tous], [data-aucun], [data-jusque]')
+        if (!s || !b) return
+        const jusque = b.hasAttribute('data-jusque') ? +b.dataset.jusque : 0
+        s.querySelectorAll('button.m-dos').forEach((d) => {
+          if (jusque) { if (+d.dataset.tome <= jusque) d.setAttribute('aria-pressed', 'true') } else d.setAttribute('aria-pressed', b.hasAttribute('data-tous'))
+        })
+        dire(s)
+      }
+      barre.onclick = (ev) => {
+        if (!ev.target.closest('[data-ajouter]')) return
+        // A series with no volume ticked is not added: the result says so.
+        const laisse = [...ecran.querySelectorAll('.serie')].filter((s) => !s.querySelector('button.m-dos[aria-pressed="true"]')).map((s) => s.dataset.id)
+        location.href = Iozy.ici({ etat: 'fait', depuis: 'catalogue', choix: idsChoisis().join(','), n: barre.querySelector('[data-n]').textContent, laisse: laisse.join(',') || null })
+      }
+    }
+
+    // The photo: what was recognised is chosen already, what is doubtful waits for a yes.
+    if (etat === 'photo') {
+      const dire = () => {
+        const n = ecran.querySelectorAll('.groupe button.m-dos[aria-pressed="true"], [data-oui][aria-pressed="true"]').length
+        const barre = Iozy.actions(n ? `<span class="m-actions__compte"><b>${n}</b>${n > 1 ? 'choisis' : 'choisi'}</span>
+          <button class="iozy-btn m-btn--primaire" data-avoir>${icon('check', 18)}${n > 1 ? 'Je les ai' : 'Je l’ai'}</button>` : '')
+        if (barre) barre.onclick = (ev) => { if (ev.target.closest('[data-avoir]')) location.href = Iozy.ici({ etat: 'fait', depuis: 'photo', n }) }
+      }
+      const neufs = ecran.querySelector('.groupe--neufs .tomes')
+      if (neufs) cocherDos(neufs, dire)
+      ecran.onclick = (ev) => {
+        const oui = ev.target.closest('[data-oui]')
+        if (oui) { oui.setAttribute('aria-pressed', !coche(oui)); dire() }
+      }
+      dire()
+    }
+
+    // The spreadsheet and its import: the same three steps, at different moments.
+    if (etat === 'fichier' || etat === 'interrompu') {
+      ecran.onclick = (ev) => {
+        const sur = (s) => ev.target.closest(s)
+        if (sur('[data-lancer]')) { faites = 37; aller('cours') }
+        if (sur('[data-reprendre]')) { faites += 1; aller('cours') }
+        if (sur('[data-arreter]')) aller('arret')
+        if (sur('[data-changer]')) aller('depot')
+        if (sur('[data-deposer]')) aller('colonnes')
+        if (sur('[data-valider]')) Iozy.toast(`Validation ouverte pour ${faites} lignes : rien n’est ajouté avant ton accord`, false)
+        if (sur('[data-jeter]')) Iozy.toast('Import jeté : rien n’a été ajouté', () => {})
+      }
+      // A column set to "Ignorer" fades: it will not be read.
+      ecran.onchange = (ev) => {
+        const s = ev.target.closest('select[data-col]')
+        if (!s) return
+        COLONNES[+s.dataset.col][1] = s.value
+        ecran.querySelectorAll(`th[data-col="${s.dataset.col}"], td[data-col="${s.dataset.col}"]`).forEach((c) => c.toggleAttribute('data-hors', s.value === 'ignorer'))
+      }
+    }
+
+    // Done: the write is said once, with its way back.
+    if (etat === 'fait' && premier) {
+      const b = bilan()
+      Iozy.toast(fmt.pluriel(b.n, 'objet ajouté', 'objets ajoutés'), () => { location.href = Iozy.ici({ etat: b.depuis === 'catalogue' ? 'coche' : 'photo', n: null, depuis: null, laisse: null }) })
+    }
+    typo(ecran)
+    premier = false
+  },
+})
+</script>
+</body>
+</html>

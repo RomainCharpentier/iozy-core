@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partager · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The word of the flat block: the state of the link. Open is a full block; closed is the same
+     block, hollow, with the dashed outline the app uses for what is not there. */
+  .s-mot { font-size: 5.25rem; line-height: 0.9; margin: 12px 0 18px -4px; }
+  .s-aplat--ferme { background: none; color: var(--iozy-text); border: 2px dashed var(--teinte-vive); padding: 28px 30px 32px; }
+  .s-aplat--ferme .t-sur { color: var(--teinte-vive); }
+  .s-adresse { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 6px 0 20px; border-radius: var(--iozy-radius-pill); font-family: var(--iozy-font-mono); font-size: 14px; }
+  .s-adresse span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-adresse--coupee span { text-decoration: line-through; color: var(--iozy-text-muted); }
+
+  /* Reserved gifts, without saying which: parcels, some of them wrapped. */
+  .s-colis { display: flex; gap: 8px; margin-top: 12px; }
+  .s-colis i { position: relative; width: 36px; height: 36px; border: 1.5px dashed var(--iozy-line-strong); }
+  .s-colis i.pris { border: 0; background: color-mix(in srgb, var(--teinte-vive) 22%, var(--iozy-surface2)); }
+  .s-colis i.pris::before, .s-colis i.pris::after { content: ''; position: absolute; background: var(--teinte-vive); }
+  .s-colis i.pris::before { top: 0; bottom: 0; left: 60%; width: 5px; }
+  .s-colis i.pris::after { left: 0; right: 0; top: 30%; height: 5px; }
+
+  /* What you show, next to what they see: a switch on the left changes the page on the right. */
+  .s-deux { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 44px; align-items: start; }
+  .s-deux--large { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .s-deux--large .s-apercu { order: -1; }
+  .s-apercu { position: sticky; top: 108px; scroll-margin-top: 92px; }
+  .s-reglages { border-top: 1px solid var(--iozy-line); }
+  .s-reglages .m-reglage[aria-disabled='true'] { opacity: 0.45; }
+  .s-favoris { display: flex; gap: 6px; margin-top: 8px; }
+  .s-favoris img { height: 60px; width: auto; }
+  .s-jamais { display: flex; gap: 10px; margin-top: 18px; }
+  .s-jamais .m-icone { flex: none; margin-top: 1px; }
+  .s-telephone { padding: 10px; border-radius: 44px; background: #050404; box-shadow: 0 0 0 1px var(--iozy-line-strong), var(--iozy-shadow-lg); }
+  .s-telephone .s-vue { height: min(680px, calc(100vh - 212px)); border-radius: 34px; }
+  .s-fenetre { border: 1px solid var(--iozy-line-strong); box-shadow: var(--iozy-shadow-lg); }
+  .s-fenetre__barre { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--iozy-line); font-family: var(--iozy-font-mono); font-size: 12px; color: var(--iozy-text-dim); background: var(--iozy-surface); }
+  .s-fenetre .s-vue { height: 500px; }
+  .s-vue { position: relative; overflow: hidden; background: var(--iozy-bg); }
+  .s-vue iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+  .s-format .m-segment__choix { padding: 0 10px; }
+
+  /* Choosing the favourites: eight places, the covers that fill them, the wall to choose from. */
+  .s-places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .s-place { position: relative; aspect-ratio: 2 / 3; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; }
+  .s-place img { width: 100%; height: 100%; object-fit: cover; }
+  .s-place--vide { border: 1.5px dashed var(--iozy-line-strong); cursor: default; }
+  .s-place b { position: absolute; left: 0; bottom: 0; padding: 5px 8px 0 0; background: var(--iozy-bg); color: var(--iozy-text); font-family: var(--iozy-font-display); font-size: 1.125rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .s-place--vide b { position: static; display: grid; place-items: center; height: 100%; padding: 0; background: none; color: var(--iozy-text-muted); }
+  .s-choix[data-plein] .m-tuile:not([aria-pressed='true']) img { filter: brightness(0.38) saturate(0.6); }
+
+  @media (max-width: 1279px) {
+    .s-deux { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .s-apercu { position: static; width: min(100%, 372px); margin-inline: auto; }
+  }
+  @media (max-width: 1023px) {
+    .s-mot { font-size: 4.5rem; margin: 8px 0 12px -3px; }
+    .s-fenetre .s-vue { height: 560px; }
+    .s-places { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, work, url } = Iozy
+
+const ADRESSE = 'iozy.example/p/k7m2-q9xd' // a made-up address: no real installation is named here
+const MAX = 8
+const possedes = D.works.filter(Iozy.chezMoi)
+const nEnvies = D.works.reduce((s, w) => s + (w.series ? w.series.wished.length : w.wished ? 1 : 0), 0)
+
+// What the link shows, and the favourites. Each state of the mockup starts them somewhere.
+let reglages = null
+let enregistres = ['vinland-saga', 'monster', 'berserk', 'zelda-breath-of-the-wild', 'hades', 'terraforming-mars']
+let choisis = null
+let format = 'telephone'
+let depart = null
+
+// French typography: a line never starts with a colon, a question mark or a closing guillemet
+function typo(el) {
+  const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n; (n = marche.nextNode()); ) n.nodeValue = n.nodeValue.replace(/ ([:;?!»€])/g, ' $1').replace(/« /g, '« ')
+}
+const et = (mots) => (mots.length > 1 ? mots.slice(0, -1).join(', ') + ' et ' + mots[mots.length - 1] : mots[0] || '')
+
+function colonne(etat) {
+  if (etat === 'ferme') return `
+    <div class="m-aplat s-aplat--ferme"><span class="t-sur">Ton lien</span><span class="m-aplat__chiffre s-mot">Fermé.</span>
+      <p class="m-aplat__phrase">Personne ne voit ta collection.</p>
+      <p class="m-aplat__detail t-dim">Ceux qui ont l’adresse lisent : « Ce lien n’est plus actif. » Rien d’autre, pas même ton prénom.</p></div>
+    <div class="s-adresse s-adresse--coupee iozy-verre">${icon('unplug', 18, 't-dim')}<span>${ADRESSE}</span></div>
+    <div class="m-ligne-flex"><a class="iozy-btn iozy-btn--lg m-btn--primaire" href="${Iozy.ici({ etat: 'ouvert' })}">${icon('link', 18)}Rouvrir le lien</a>
+      <button class="iozy-btn m-btn--discret" data-adresse>Changer d’adresse</button></div>
+    <p class="t-mention t-discret">L’adresse est gardée : en rouvrant, ceux qui l’ont déjà retrouvent ta page. Si elle a trop circulé, change-la avant : l’ancienne ne marchera plus jamais.</p>`
+
+  const vues = [reglages.collection && 'ta collection', reglages.envies && 'tes envies', reglages.rangs && 'tes classements'].filter(Boolean)
+  const cadeaux = reglages.cadeaux && reglages.envies
+  return `
+    <div class="m-aplat"><span class="t-sur">Ton lien</span><span class="m-aplat__chiffre s-mot">Ouvert.</span>
+      <p class="m-aplat__phrase">${vues.length ? `Il montre ${et(vues)}.` : 'Il ne montre rien pour l’instant.'}</p>
+      <p class="m-aplat__detail">Jamais tes prix ni tes notes.</p></div>
+    <div class="s-adresse iozy-verre"><span>${ADRESSE}</span><button class="iozy-btn m-btn--primaire" data-copier>${icon('copy', 18)}Copier</button></div>
+    ${cadeaux ? `<div class="m-lignes"><div class="m-ligne"><span class="m-ligne__chiffre">2</span><span class="m-ligne__mot">cadeaux réservés<small>sur ${nEnvies} envies. Lesquels, et par qui : tu ne le sauras pas avant de les recevoir.</small>
+        <span class="s-colis" aria-hidden="true">${Array.from({ length: nEnvies }, (_, i) => `<i class="${i < 2 ? 'pris' : ''}"></i>`).join('')}</span></span></div></div>` : ''}
+    <div class="m-ligne-flex"><a class="iozy-btn m-btn--verre" href="${url('page-publique.html')}">${icon('external-link', 18)}Ouvrir la page</a>
+      <a class="iozy-btn m-btn--discret" href="${Iozy.ici({ etat: 'ferme' })}">Fermer le lien</a></div>
+    <p class="t-mention t-discret">Fermer coupe le lien tout de suite, sans rien effacer : tu peux le rouvrir, à la même adresse.</p>`
+}
+
+// The page as visitors get it, in a frame: the real public page of the mockups, scaled down.
+function apercu(etat) {
+  const montre = [reglages.collection && 'collection', reglages.envies && 'envies', reglages.rangs && 'rangs', enregistres.length && 'favoris', reglages.cadeaux && 'cadeaux'].filter(Boolean)
+  const vue = etat === 'ferme' ? 'ferme' : etat === 'cadeaux' && reglages.envies ? 'envies' : 'collection'
+  const src = url('page-publique.html', { etat: vue, montre: montre.join(','), favoris: enregistres.join(','), moi: 1, nu: 1 })
+  const fenetre = (largeur, mot) => `<div class="s-fenetre"><div class="s-fenetre__barre">${icon('lock', 14)}<span>${ADRESSE}</span></div><div class="s-vue" data-largeur="${largeur}"><iframe src="${src}" title="Ta page publique, comme sur ${mot}"></iframe></div></div>`
+  const cadre = Iozy.mobile ? fenetre(390, 'un téléphone') : format === 'ordinateur' ? fenetre(1360, 'un ordinateur')
+    : `<div class="s-telephone"><div class="s-vue" data-largeur="390"><iframe src="${src}" title="Ta page publique, comme sur un téléphone"></iframe></div></div>`
+  const choix = (id, ic, nom) => `<button class="m-segment__choix" data-format="${id}" aria-pressed="${format === id}" aria-label="${nom}" title="${nom}">${icon(ic, 18)}</button>`
+  return `<div class="s-apercu">
+    <div class="m-section"><h2>Ce que voient tes visiteurs</h2>${Iozy.mobile ? '' : `<div class="m-segment iozy-verre s-format">${choix('telephone', 'smartphone', 'Sur un téléphone')}${choix('ordinateur', 'monitor', 'Sur un ordinateur')}</div>`}</div>
+    ${cadre}</div>`
+}
+
+function montres(etat) {
+  const bascule = (id, nom) => `<button class="m-bascule" role="switch" data-reglage="${id}" aria-checked="${!!reglages[id]}" aria-label="${nom}"></button>`
+  const ligne = (id, nom, mot, off) => `<div class="m-reglage" ${off ? 'aria-disabled="true"' : ''}><div><b>${nom}</b><small>${mot}</small></div>${bascule(id, nom)}</div>`
+  return `<div>
+    <div class="m-section"><h2>${etat === 'ferme' ? 'Ce que tu montreras en rouvrant' : 'Ce que tu montres'}</h2></div>
+    <div class="s-reglages">
+      ${ligne('collection', 'Collection', 'Tes étagères, tome par tome.')}
+      ${ligne('envies', 'Envies', `Ce que tu as mis de côté : ${nEnvies} objets.`)}
+      ${ligne('rangs', 'Classements', 'Tes rangs, de S à F.')}
+      <div class="m-reglage"><div><b>Incontournables</b><small>${enregistres.length} choisis sur ${MAX} possibles. Ils ouvrent ta page.</small></div>
+        <a class="iozy-btn m-btn--verre m-btn--petit" href="${Iozy.ici({ etat: 'incontournables' })}">Choisir</a>
+        <div class="s-favoris">${enregistres.map((id) => img(work(id), 'm-jaquette m-jaquette--nue')).join('')}</div></div>
+      ${ligne('cadeaux', 'Liste de cadeaux', reglages.envies ? 'Tes visiteurs réservent une envie avec leur prénom, sans compte. Toi, tu ne sauras ni qui, ni quoi.' : 'Montre d’abord tes envies : c’est parmi elles que tes visiteurs réservent.', !reglages.envies)}
+    </div>
+    <p class="s-jamais t-secondaire t-dim">${icon('eye-off', 18)}<span>Jamais montrés, quoi que tu coches : tes prix, tes notes, ton budget, les autres comptes de l’installation.</span></p>
+  </div>`
+}
+
+function partage(etat) {
+  return `<div class="m-destination">
+    <div class="m-destination__colonne">${colonne(etat)}</div>
+    <div class="s-deux ${format === 'ordinateur' && !Iozy.mobile ? 's-deux--large' : ''}">${montres(etat)}${apercu(etat)}</div></div>`
+}
+
+// The favourites: eight places on the left, the collection to choose from on the right.
+function incontournables() {
+  const places = Array.from({ length: MAX }, (_, i) => {
+    const w = choisis[i] && work(choisis[i])
+    return w ? `<button class="s-place" data-retirer="${w.id}" title="Retirer ${Iozy.esc(w.title)}">${img(w, '')}<b>${i + 1}</b></button>` : `<div class="s-place s-place--vide"><b>${i + 1}</b></div>`
+  }).join('')
+  const cols = Iozy.mobile ? 4 : window.innerWidth < 1280 ? 6 : 8
+  return `<div class="m-destination">
+    <div class="m-destination__colonne">
+      <a class="m-lien" href="${Iozy.ici({ etat: 'ouvert' })}">${icon('arrow-left', 16)}Partager</a>
+      <div class="m-aplat ${Iozy.mobile ? 'm-aplat--bas' : ''}"><span class="t-sur">Tes incontournables</span><span class="m-aplat__chiffre">${choisis.length}</span>
+        <p class="m-aplat__phrase">sur ${MAX} possibles.</p><p class="m-aplat__detail">Ils ouvrent ta page publique, dans cet ordre.</p></div>
+      <div class="s-places">${places}</div>
+      <p class="t-mention t-discret">Touche une place pour la libérer. Fais glisser pour changer l’ordre.</p>
+    </div>
+    <div>
+      <div class="m-section"><h2>Choisis dans ta collection</h2><span class="t-secondaire t-dim">${possedes.length} œuvres</span></div>
+      <div class="m-mur s-choix" style="--cols:${cols}" ${choisis.length >= MAX ? 'data-plein' : ''}>${possedes.map((w) => `<button class="m-tuile" data-id="${w.id}" aria-pressed="${choisis.includes(w.id)}" title="${Iozy.esc(w.title)}"><i class="m-coche">${icon('check', 16)}</i>${img(w, '')}</button>`).join('')}</div>
+    </div></div>`
+}
+
+Iozy.page({
+  titre: 'Partager',
+  courant: 'partager',
+  etats: [
+    ['ouvert', 'Lien ouvert'],
+    ['cadeaux', 'Liste de cadeaux : 2 réservés'],
+    ['incontournables', 'Choisir ses incontournables'],
+    ['ferme', 'Lien fermé'],
+  ],
+  teinte: () => enregistres[0],
+  rendre(etat) {
+    if (depart !== etat) {
+      depart = etat
+      reglages = { collection: true, envies: true, rangs: false, cadeaux: etat === 'cadeaux' }
+      choisis = etat === 'incontournables' ? [...enregistres, 'frieren'] : [...enregistres]
+    }
+    return etat === 'incontournables' ? incontournables() : partage(etat)
+  },
+  apres(etat, ecran) {
+    // the frame shows the real page, scaled to the width it has here
+    ecran.querySelectorAll('.s-vue').forEach((v) => {
+      const cadre = v.querySelector('iframe')
+      const e = v.clientWidth / +v.dataset.largeur
+      cadre.style.width = v.dataset.largeur + 'px'
+      cadre.style.height = Math.ceil(v.clientHeight / e) + 'px'
+      cadre.style.transform = `scale(${e})`
+    })
+    typo(ecran)
+    if (Iozy.params.get('vers') === 'apercu' && !ecran.dataset.alle) {
+      ecran.dataset.alle = '1'
+      const aller = () => ecran.querySelector('.s-apercu')?.scrollIntoView({ block: 'start' })
+      aller()
+      addEventListener('load', aller)
+    }
+
+    const dire = () => {
+      // the bar appears when the choice differs from what is saved: choose, then act
+      const pareil = choisis.length === enregistres.length && choisis.every((id, i) => id === enregistres[i])
+      const ajoutes = choisis.filter((id) => !enregistres.includes(id)).length
+      const retires = enregistres.filter((id) => !choisis.includes(id)).length
+      const mot = Iozy.mobile ? '' : [ajoutes && `${ajoutes} en plus`, retires && `${retires} en moins`].filter(Boolean).join(', ')
+      Iozy.actions(etat !== 'incontournables' || pareil ? '' : `<span class="m-actions__compte"><b>${choisis.length}</b>sur ${MAX}${mot ? ` · ${mot}` : ''}</span>
+        <button class="iozy-btn m-btn--primaire" data-enregistrer>${icon('check', 18)}Enregistrer</button><button class="iozy-btn m-btn--discret" data-oublier>Annuler</button>`)
+    }
+    dire()
+
+    ecran.onclick = (e) => {
+      const b = e.target.closest('[data-reglage]')
+      if (b && !b.closest('[aria-disabled]')) {
+        // a switch writes at once: the message carries the way back
+        const id = b.dataset.reglage
+        const nom = b.getAttribute('aria-label')
+        reglages[id] = !reglages[id]
+        Iozy.redessiner()
+        const mot = etat === 'ferme' ? (reglages[id] ? 'sera visible à la réouverture' : 'ne sera plus montré') : reglages[id] ? 'visible sur ta page' : 'retiré de ta page'
+        Iozy.toast(`${nom} : ${mot}`, () => { reglages[id] = !reglages[id]; Iozy.redessiner() })
+      }
+      const f = e.target.closest('[data-format]')
+      if (f) { format = f.dataset.format; Iozy.redessiner() }
+      if (e.target.closest('[data-copier]')) Iozy.toast('Lien copié : colle-le dans un message', false)
+      if (e.target.closest('[data-adresse]')) Iozy.toast('Nouvelle adresse créée. L’ancienne ne marche plus.', false)
+      const t = e.target.closest('.s-choix .m-tuile')
+      const r = e.target.closest('[data-retirer]')
+      if (t || r) {
+        const id = t ? t.dataset.id : r.dataset.retirer
+        if (choisis.includes(id)) choisis = choisis.filter((x) => x !== id)
+        else if (choisis.length >= MAX) return Iozy.toast(`${MAX} sur ${MAX} : libère une place pour en choisir un autre`, false)
+        else choisis.push(id)
+        Iozy.redessiner()
+      }
+    }
+    // the bar lives outside the screen: its two buttons are wired once
+    if (!document.body.dataset.branche) {
+      document.body.dataset.branche = '1'
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-enregistrer]')) {
+          const avant = enregistres
+          enregistres = [...choisis]
+          Iozy.redessiner()
+          Iozy.toast('Incontournables enregistrés', () => { enregistres = avant; choisis = [...avant]; Iozy.redessiner() })
+        }
+        if (e.target.closest('[data-oublier]')) { choisis = [...enregistres]; Iozy.redessiner() }
+      })
+    }
+    if (etat === 'ferme' && !ecran.dataset.dit) { ecran.dataset.dit = '1'; Iozy.toast('Lien fermé', () => { location.href = Iozy.ici({ etat: 'ouvert' }) }) }
+  },
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IozyCore · la cible en maquettes</title>
+<link rel="stylesheet" href="kit/polices.css">
+<link rel="stylesheet" href="kit/charte.css">
+<style>
+  /* The gallery of the mockups: every board by functional domain, then by scenario.
+     Plain page, no build, no network. It reads kit/planches.js and the pictures of captures/. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 84px; --vive: rgb(217 153 135); --encre: rgb(22 18 15); }
+  html[data-theme='light'] { color-scheme: light; --vive: rgb(144 67 45); --encre: rgb(255 255 255); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--iozy-bg); color: var(--iozy-text); font-family: var(--iozy-font-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  img { display: block; max-width: 100%; }
+  h1, h2, h3, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--vive); outline-offset: 3px; }
+  .cadre { width: min(1560px, calc(100% - 48px)); margin: 0 auto; }
+
+  /* ---- the bar ---- */
+  .barre { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--iozy-bg) 86%, transparent); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--iozy-line); }
+  .barre__dans { display: flex; align-items: center; gap: 18px; height: 64px; }
+  .marque { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
+  .marque b { color: var(--vive); font-weight: 700; }
+  .barre nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .barre nav a { padding: 8px 11px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--iozy-text-dim); text-decoration: none; white-space: nowrap; }
+  .barre nav a:hover { color: var(--iozy-text); background: var(--iozy-surface); }
+  .barre nav a[aria-current='true'] { color: var(--iozy-bg); background: var(--iozy-text); }
+  .pousse { margin-left: auto; }
+  .champ { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--iozy-line-strong); background: var(--iozy-surface); width: 250px; flex: none; }
+  .champ input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: inherit; }
+  .champ input::placeholder { color: var(--iozy-text-muted); }
+  .bouton { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--iozy-line-strong); background: var(--iozy-surface); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .bouton:hover { background: var(--iozy-surface2); }
+  .bouton--plein { border-color: transparent; background: var(--vive); color: var(--encre); }
+  .bouton--plein:hover { background: var(--vive); filter: brightness(1.06); }
+  .bouton--rond { width: 40px; padding: 0; justify-content: center; }
+
+  /* ---- the opening: one flat block for the figure, the three ways in ---- */
+  .ouverture { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; padding: 40px 0 8px; align-items: start; }
+  .aplat { padding: 30px 32px 34px; background: var(--vive); color: var(--encre); }
+  .aplat small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .aplat b { display: block; margin: 14px 0 18px -6px; font-family: var(--iozy-font-display); font-weight: 700; font-size: 9.5rem; line-height: 0.82; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .aplat p { font-family: var(--iozy-font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+  .aplat span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; }
+  .ouverture h1 { font-family: var(--iozy-font-display); font-weight: 700; font-size: clamp(2.25rem, 3.6vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; }
+  .ouverture .chapeau { margin-top: 18px; max-width: 62ch; font-size: 1.0625rem; color: var(--iozy-text-dim); }
+  .entrees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 30px; border-top: 1px solid var(--iozy-line); }
+  .entree { display: block; padding: 18px 20px 20px 0; border-bottom: 1px solid var(--iozy-line); text-decoration: none; }
+  .entree + .entree { padding-left: 20px; border-left: 1px solid var(--iozy-line); }
+  .entree b { display: flex; align-items: center; gap: 8px; font-family: var(--iozy-font-display); font-size: 1.125rem; }
+  .entree span { display: block; margin-top: 4px; font-size: 14px; color: var(--iozy-text-dim); }
+  .entree:hover b { color: var(--vive); }
+  .savoir { margin-top: 22px; display: grid; gap: 6px; font-size: 14px; color: var(--iozy-text-dim); max-width: 86ch; }
+  .savoir p { overflow-wrap: anywhere; }
+  .savoir code { font-family: var(--iozy-font-mono); font-size: 13px; padding: 1px 6px; border-radius: 4px; background: var(--iozy-surface); color: var(--iozy-text); }
+
+  /* ---- a section ---- */
+  .section { padding: 56px 0 0; }
+  .section__tete { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; align-items: end; padding-bottom: 18px; border-bottom: 1px solid var(--iozy-line-strong); }
+  .section__tete h2 { font-family: var(--iozy-font-display); font-weight: 700; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.025em; }
+  .section__tete .sous { margin-top: 6px; font-size: 14px; color: var(--iozy-text-muted); }
+  .section__tete .gain { font-size: 1.0625rem; max-width: 70ch; }
+  .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .puce { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--iozy-line-strong); font-family: var(--iozy-font-mono); font-size: 12px; color: var(--iozy-text-dim); }
+  .numero { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--vive); }
+  .ecran { padding-top: 26px; }
+  .ecran h3 { display: flex; align-items: baseline; gap: 10px; font-family: var(--iozy-font-display); font-size: 1.25rem; }
+  .ecran h3 small { font-family: var(--iozy-font-body); font-size: 13px; font-weight: 400; color: var(--iozy-text-muted); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px 18px; margin-top: 14px; }
+  .grille--tel { grid-template-columns: repeat(auto-fill, minmax(150px, 172px)); }
+
+  /* ---- a board ---- */
+  .carte { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: zoom-in; }
+  .carte__image { position: relative; display: block; overflow: hidden; background: var(--iozy-surface); box-shadow: 0 0 0 1px var(--iozy-line); }
+  .carte__image img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .carte:hover .carte__image, .carte:focus-visible .carte__image { box-shadow: 0 0 0 2px var(--vive); }
+  .carte__titre { display: block; margin-top: 9px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .carte__genre { display: block; margin-top: 2px; font-size: 12px; color: var(--iozy-text-muted); }
+  .absente { display: grid; place-items: center; padding: 12px; text-align: center; font-size: 12px; color: var(--iozy-text-muted); }
+  .absente img { display: none; }
+  .absente::after { content: 'Capture absente : ouvre la maquette'; }
+  [hidden] { display: none !important; }
+  .rien { padding: 60px 0; font-size: 1.125rem; color: var(--iozy-text-dim); }
+
+  /* ---- a scenario: a strip of boards, each with its sentence ---- */
+  .parcours { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; padding: 26px 0; border-bottom: 1px solid var(--iozy-line); }
+  .parcours h3 { font-family: var(--iozy-font-display); font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.015em; }
+  .parcours dl { margin: 12px 0 0; display: grid; gap: 8px; font-size: 14px; }
+  .parcours dt { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--iozy-text-muted); }
+  .parcours dd { margin: 0; color: var(--iozy-text-dim); }
+  .parcours .bouton { margin-top: 16px; }
+  .bande { display: flex; gap: 14px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: thin; }
+  .etape { flex: none; width: 232px; }
+  .etape--tel { width: 150px; }
+  .etape .carte__titre { font-weight: 400; color: var(--iozy-text-dim); }
+  .etape .carte__titre b { margin-right: 6px; font-family: var(--iozy-font-display); font-weight: 700; color: var(--vive); }
+
+  /* ---- the viewer ---- */
+  dialog.vue { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: color-mix(in srgb, var(--iozy-bg) 94%, transparent); color: var(--iozy-text); }
+  dialog.vue::backdrop { background: rgb(0 0 0 / 0.6); }
+  .vue__dans { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .vue__tete { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--iozy-line); }
+  .vue__tete p { font-size: 14px; color: var(--iozy-text-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vue__tete p b { color: var(--iozy-text); font-weight: 600; }
+  .vue__image { display: grid; justify-items: center; align-items: start; overflow: auto; padding: 20px; }
+  .vue__image img { max-width: 100%; box-shadow: 0 0 0 1px var(--iozy-line), var(--iozy-shadow-lg); }
+  .vue__image[data-forme='court'] img { max-height: 100%; width: auto; }
+  .vue__pied { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 12px 20px 16px; border-top: 1px solid var(--iozy-line); }
+  .vue__legende { font-size: 1.0625rem; line-height: 1.4; text-align: center; max-width: 90ch; margin: 0 auto; }
+  .vue__legende b { margin-right: 8px; font-family: var(--iozy-font-display); color: var(--vive); }
+  kbd { padding: 1px 6px; border-radius: 4px; border: 1px solid var(--iozy-line-strong); font-family: var(--iozy-font-mono); font-size: 12px; }
+
+  .pied { margin: 72px 0 48px; padding-top: 18px; border-top: 1px solid var(--iozy-line); font-size: 13px; color: var(--iozy-text-muted); }
+
+  @media (max-width: 1000px) {
+    .cadre { width: calc(100% - 28px); }
+    .ouverture, .section__tete, .parcours { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .entrees { grid-template-columns: minmax(0, 1fr); }
+    .entree + .entree { padding-left: 0; border-left: 0; }
+    .aplat b { font-size: 6rem; }
+    .champ { display: none; }
+    .barre nav { display: none; }
+    .long { display: none; }
+    .barre .bouton--plein { margin-left: auto; }
+    .vue__pied { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .vue__legende { grid-column: 1 / -1; grid-row: 1; font-size: 15px; }
+    .vue__image { padding: 10px; }
+  }
+  @media (min-width: 1001px) { .court { display: none; } }
+</style>
+</head>
+<body>
+<header class="barre"><div class="cadre barre__dans">
+  <a class="marque" href="#haut">Iozy<b>Core</b><span class="long"> · maquettes</span></a>
+  <nav id="nav" aria-label="Sections de la galerie"></nav>
+  <label class="champ pousse"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="filtre" type="search" placeholder="Filtrer : fiche, erreur, téléphone…" aria-label="Filtrer les planches" autocomplete="off" spellcheck="false"></label>
+  <button class="bouton bouton--rond" id="theme" aria-label="Changer de thème" title="Thème clair ou sombre"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+  <a class="bouton bouton--plein" href="haute-fidelite/accueil.html"><span class="long">Ouvrir le prototype</span><span class="court">Prototype</span></a>
+</div></header>
+
+<main id="haut">
+  <section class="cadre ouverture">
+    <div class="aplat"><small>La cible, dessinée</small><b id="compte">0</b><p>planches.</p><span id="detail"></span></div>
+    <div>
+      <h1>Ce que deviendrait IozyCore, écran par écran.</h1>
+      <p class="chapeau">Des pages autonomes, à ouvrir sans rien installer. Elles montrent des données fictives et ne touchent pas à l’app. Chaque planche est un état d’un écran ; un clic l’agrandit, et de là on ouvre la maquette, où l’on peut cliquer.</p>
+      <div class="entrees">
+        <a class="entree" href="haute-fidelite/accueil.html"><b>Parcourir le prototype →</b><span>Les écrans se suivent comme dans l’app : la barre, la palette (Ctrl K), le volet. Le bouton « Maquette », en bas à gauche, change d’état.</span></a>
+        <a class="entree" href="#scenarios"><b>Lire par scénario ↓</b><span>Huit moments réels, chacun raconté en six ou sept planches : un mardi de sortie, un samedi en boutique, un compte qui arrive…</span></a>
+        <a class="entree" href="#domaines"><b>Lire par domaine ↓</b><span>Tous les états de chaque écran : vide, chargement, erreur, grand volume, téléphone, thème clair. Puis le fil de fer et les variantes écartées.</span></a>
+      </div>
+      <div class="savoir">
+        <p>Les vignettes sont des captures du dossier <code>captures/</code>, gardé hors du dépôt parce qu’elles montrent des jaquettes. Si elles manquent : <code>node docs/produit/maquettes/outils/capturer.mjs</code>. Les maquettes, elles, s’ouvrent toujours.</p>
+        <p>Dans la visionneuse : <kbd>←</kbd> <kbd>→</kbd> pour passer d’une planche à l’autre, <kbd>Échap</kbd> pour fermer.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="contenu"></div>
+  <p class="cadre rien" id="rien" hidden>Aucune planche ne correspond à ce filtre.</p>
+  <p class="cadre pied">Maquettes de la révision du 2026-12-04. Ce qu’elles n’ont pas vérifié est dit dans <a href="LISEZMOI.md">LISEZMOI.md</a> et dans <a href="../revision/03-evaluation-de-la-cible.md">l’évaluation de la cible</a>.</p>
+</main>
+
+<dialog class="vue" id="vue" aria-label="Planche agrandie"><div class="vue__dans">
+  <div class="vue__tete">
+    <p id="vue-titre"></p>
+    <a class="bouton bouton--plein pousse" id="vue-lien" href="#" target="_blank" rel="noopener">Ouvrir la maquette</a>
+    <button class="bouton bouton--rond" id="vue-fermer" aria-label="Fermer">✕</button>
+  </div>
+  <div class="vue__image" id="vue-image"><img id="vue-img" alt=""></div>
+  <div class="vue__pied">
+    <button class="bouton" id="vue-avant">← Précédente</button>
+    <p class="vue__legende" id="vue-legende"></p>
+    <button class="bouton" id="vue-apres">Suivante →</button>
+  </div>
+</div></dialog>
+
+<script src="kit/planches.js"></script>
+<script>
+const DOMAINES = window.IOZY_PLANCHES
+const PARCOURS = window.IOZY_PARCOURS
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const toutes = DOMAINES.flatMap((d) => d.planches.map((p) => ({ ...p, domaine: d })))
+const parNom = new Map(toutes.map((p) => [p.nom, p]))
+
+// What a board is, for its label and for the filter.
+const genre = (p) =>
+  p.url.startsWith('fil-de-fer') ? 'fil' : p.url.startsWith('concepts') ? 'concept' : p.format === 'mobile' ? 'tel' : p.format === 'tablette' ? 'tablette'
+    : p.format === 'large' ? 'large' : p.page ? 'entier' : p.url.includes('theme=clair') ? 'clair' : 'bureau'
+const MOT = { fil: 'Fil de fer', concept: 'Variante écartée', tel: 'Téléphone', tablette: 'Tablette', large: 'Grand écran', entier: 'Page entière', clair: 'Thème clair', bureau: 'Ordinateur' }
+const etroit = (p) => p.format === 'mobile' || p.format === 'tablette'
+const ratio = (p) => (p.format === 'mobile' ? '390 / 844' : p.format === 'tablette' ? '834 / 1112' : p.format === 'large' ? '2000 / 1100' : '1440 / 900')
+const image = (p) => `<span class="carte__image" style="aspect-ratio:${ratio(p)}"><img loading="lazy" decoding="async" src="captures/${p.nom}.jpg" alt=""></span>`
+const carte = (p) => `<button class="carte" data-nom="${p.nom}" data-texte="${esc(`${p.domaine.titre} ${p.ecran} ${p.titre} ${MOT[genre(p)]} ${p.nom}`.toLowerCase())}">${image(p)}
+  <span class="carte__titre">${esc(p.titre)}</span><span class="carte__genre">${MOT[genre(p)]}</span></button>`
+
+function domaine(d, i) {
+  const ecrans = [...new Set(d.planches.map((p) => p.ecran))]
+  const corps = ecrans.map((nom) => {
+    const liste = d.planches.filter((p) => p.ecran === nom).map((p) => ({ ...p, domaine: d }))
+    const larges = liste.filter((p) => !etroit(p))
+    const tel = liste.filter(etroit)
+    return `<div class="ecran"><h3>${esc(nom)}<small>${liste.length} planche${liste.length > 1 ? 's' : ''}</small></h3>
+      ${larges.length ? `<div class="grille">${larges.map(carte).join('')}</div>` : ''}${tel.length ? `<div class="grille grille--tel">${tel.map(carte).join('')}</div>` : ''}</div>`
+  }).join('')
+  return `<section class="cadre section" id="domaine-${d.id}"><div class="section__tete">
+      <div><span class="numero">Domaine ${i + 1} sur ${DOMAINES.length}</span><h2>${esc(d.titre)}</h2><p class="sous">${esc(d.sous)}</p></div>
+      <div><p class="gain">${esc(d.gain)}</p><div class="puces">${d.propositions.map((id) => `<span class="puce" title="Proposition ${id} : voir 11-priorites.md">${id}</span>`).join('')}</div></div>
+    </div>${corps}</section>`
+}
+
+function parcours(s, i) {
+  const etapes = s.etapes.map(([nom, phrase], n) => {
+    const p = parNom.get(nom)
+    return `<div class="etape ${etroit(p) ? 'etape--tel' : ''}"><button class="carte" data-parcours="${s.id}" data-etape="${n}">${image(p)}
+      <span class="carte__titre"><b>${n + 1}</b>${esc(phrase)}</span></button></div>`
+  }).join('')
+  return `<article class="parcours" id="parcours-${s.id}">
+    <div><span class="numero">Scénario ${i + 1}</span><h3>${esc(s.titre)}</h3>
+      <dl><div><dt>Qui</dt><dd>${esc(s.qui)}</dd></div><div><dt>Quand</dt><dd>${esc(s.moment)}</dd></div><div><dt>Pour</dt><dd>${esc(s.but)}</dd></div></dl>
+      <button class="bouton" data-parcours="${s.id}" data-etape="0">Dérouler les ${s.etapes.length} planches</button></div>
+    <div class="bande">${etapes}</div></article>`
+}
+
+document.getElementById('contenu').innerHTML =
+  `<section class="cadre section" id="scenarios"><div class="section__tete">
+      <div><span class="numero">Par scénario</span><h2>Huit moments réels</h2><p class="sous">Chaque planche est suivie de ce qui se passe</p></div>
+      <div><p class="gain">Un écran ne se juge pas seul. Chaque scénario suit une personne du besoin au résultat, et montre au passage l’erreur, le hors-ligne ou l’interruption qu’elle peut rencontrer.</p></div>
+    </div>${PARCOURS.map(parcours).join('')}</section>
+  <div id="domaines">${DOMAINES.map(domaine).join('')}</div>`
+
+// the bar holds nine links: the two longest names are shortened there
+const COURT = { agir: 'Chercher, agir', arriver: 'Arriver', structure: 'Structure', ecartes: 'Écartées' }
+document.getElementById('nav').innerHTML = `<a href="#scenarios">Scénarios</a>${DOMAINES.map((d) => `<a href="#domaine-${d.id}" title="${esc(d.titre)}">${esc(COURT[d.id] || d.titre)}</a>`).join('')}`
+const hifi = toutes.filter((p) => p.url.startsWith('haute-fidelite'))
+document.getElementById('compte').textContent = toutes.length
+document.getElementById('detail').textContent = `${new Set(hifi.map((p) => p.ecran)).size} écrans en haute fidélité, ${toutes.filter((p) => genre(p) === 'fil').length} planches de fil de fer, ${toutes.filter((p) => genre(p) === 'concept').length} variantes écartées, ${PARCOURS.length} scénarios.`
+
+// A picture that is not there: the card says so and still opens the mockup.
+document.addEventListener('error', (e) => {
+  if (e.target.tagName === 'IMG' && e.target.closest('.carte__image')) e.target.closest('.carte__image').classList.add('absente')
+}, true)
+
+// ---- the filter ----
+const filtre = document.getElementById('filtre')
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+function filtrer() {
+  const mots = norm(filtre.value).split(/\s+/).filter(Boolean)
+  let vus = 0
+  document.querySelectorAll('#domaines .carte').forEach((c) => {
+    const oui = mots.every((m) => norm(c.dataset.texte).includes(m))
+    c.hidden = !oui
+    if (oui) vus++
+  })
+  document.querySelectorAll('#domaines .grille').forEach((g) => { g.hidden = !g.querySelector('.carte:not([hidden])') })
+  document.querySelectorAll('#domaines .ecran').forEach((e) => { e.hidden = !e.querySelector('.carte:not([hidden])') })
+  document.querySelectorAll('#domaines .section').forEach((s) => { s.hidden = !s.querySelector('.carte:not([hidden])') })
+  document.getElementById('scenarios').hidden = mots.length > 0
+  document.getElementById('rien').hidden = vus > 0
+}
+filtre.addEventListener('input', filtrer)
+
+// ---- the theme ----
+const racine = document.documentElement
+const memoire = { lire: () => { try { return localStorage.getItem('iozy-galerie-theme') } catch { return null } }, ecrire: (v) => { try { localStorage.setItem('iozy-galerie-theme', v) } catch { /* private mode */ } } }
+if (memoire.lire() === 'light') racine.dataset.theme = 'light'
+document.getElementById('theme').addEventListener('click', () => {
+  racine.dataset.theme = racine.dataset.theme === 'dark' ? 'light' : 'dark'
+  memoire.ecrire(racine.dataset.theme)
+})
+
+// ---- the viewer: a list of boards, an index, the arrows ----
+const vue = document.getElementById('vue')
+let liste = []
+let index = 0
+function montrer() {
+  const { p, legende, tete } = liste[index]
+  const img = document.getElementById('vue-img')
+  img.src = `captures/${p.nom}.jpg`
+  img.alt = `${p.ecran} : ${p.titre}`
+  // a tall picture (a whole page, a phone) keeps its width and scrolls; the others fit the height
+  document.getElementById('vue-image').dataset.forme = p.page ? 'long' : 'court'
+  document.getElementById('vue-image').scrollTop = 0
+  document.getElementById('vue-titre').innerHTML = `${tete} · <b>${esc(p.ecran)}</b> · ${esc(p.titre)} · ${MOT[genre(p)]} · ${index + 1} sur ${liste.length}`
+  document.getElementById('vue-legende').innerHTML = legende
+  document.getElementById('vue-lien').href = p.url
+  document.getElementById('vue-avant').disabled = index === 0
+  document.getElementById('vue-apres').disabled = index === liste.length - 1
+  history.replaceState(null, '', liste[index].ancre)
+}
+function ouvrir(l, i) {
+  liste = l
+  index = i
+  if (!vue.open) vue.showModal()
+  montrer()
+}
+const pas = (d) => { const n = index + d; if (n >= 0 && n < liste.length) { index = n; montrer() } }
+document.getElementById('vue-avant').addEventListener('click', () => pas(-1))
+document.getElementById('vue-apres').addEventListener('click', () => pas(1))
+document.getElementById('vue-fermer').addEventListener('click', () => vue.close())
+vue.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search))
+vue.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pas(1); if (e.key === 'ArrowLeft') pas(-1) })
+vue.addEventListener('click', (e) => { if (e.target === vue || e.target.id === 'vue-image') vue.close() })
+
+const listeDomaines = () => [...document.querySelectorAll('#domaines .carte:not([hidden])')].map((c) => {
+  const p = parNom.get(c.dataset.nom)
+  return { p, tete: esc(p.domaine.titre), legende: esc(p.domaine.gain), ancre: `#voir=${p.nom}` }
+})
+const listeParcours = (s) => s.etapes.map(([nom, phrase], n) => ({ p: parNom.get(nom), tete: `Scénario « ${esc(s.titre)} »`, legende: `<b>${n + 1}</b>${esc(phrase)}`, ancre: `#parcours=${s.id}&etape=${n + 1}` }))
+
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-nom], [data-parcours]')
+  if (!c) return
+  if (c.dataset.parcours) ouvrir(listeParcours(PARCOURS.find((s) => s.id === c.dataset.parcours)), +c.dataset.etape)
+  else { const l = listeDomaines(); ouvrir(l, l.findIndex((x) => x.p.nom === c.dataset.nom)) }
+})
+
+// An address can point at a board (#voir=accueil-volet) or at a step (#parcours=sorties&etape=2): the documents use it.
+function suivreAncre() {
+  const h = new URLSearchParams(location.hash.slice(1))
+  if (h.has('voir') && parNom.has(h.get('voir'))) { const l = listeDomaines(); ouvrir(l, Math.max(0, l.findIndex((x) => x.p.nom === h.get('voir')))) }
+  else if (h.has('parcours')) {
+    const s = PARCOURS.find((x) => x.id === h.get('parcours'))
+    if (!s) return
+    if (h.has('etape')) ouvrir(listeParcours(s), Math.min(s.etapes.length, Math.max(1, +h.get('etape') || 1)) - 1)
+    else document.getElementById('parcours-' + s.id).scrollIntoView()
+  }
+}
+window.addEventListener('hashchange', suivreAncre)
+suivreAncre()
+
+// The bar says where one is.
+const liens = [...document.querySelectorAll('#nav a')]
+const cibles = liens.map((a) => document.querySelector(a.getAttribute('href')))
+const observer = new IntersectionObserver((entrees) => {
+  entrees.forEach((en) => { if (en.isIntersecting) liens.forEach((a, i) => a.setAttribute('aria-current', cibles[i] === en.target)) })
+}, { rootMargin: '-20% 0px -70% 0px' })
+cibles.forEach((c) => c && observer.observe(c))
+</script>
+</body>
+</html>

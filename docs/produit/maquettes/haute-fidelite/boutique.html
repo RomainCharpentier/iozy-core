@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En boutique · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The screen of the shop mode. On a phone it is the whole screen (no tabs: one task, one way
+     out); on a computer the same screen sits in a phone frame, next to how to get there. */
+  .b-ecran { display: flex; flex-direction: column; gap: 12px; height: 100vh; height: 100dvh; padding: 12px 12px 14px; overflow: hidden; }
+  .b-tete { display: flex; align-items: center; gap: 10px; flex: none; }
+  .b-tete h1 { flex: 1; font-size: 1.25rem; letter-spacing: -0.01em; }
+  .b-pastille { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border: 0; border-radius: var(--iozy-radius-pill); font-size: 14px; font-weight: 600;
+    font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; }
+  .b-rond { display: inline-grid; flex: none; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; text-decoration: none; }
+
+  /* The viewfinder: a shop shelf out of focus, the back of a book, its barcode in the frame.
+     It takes the room the answer leaves: the camera never stops, the answer sits under the thumb. */
+  .b-viseur { position: relative; flex: 1 1 0; min-height: 96px; overflow: hidden; container-type: size; border-radius: var(--iozy-radius-sheet); background: #0b0908; }
+  .b-rayon { position: absolute; inset: -18px; display: grid; grid-template-rows: 1fr 1fr; gap: 16px; filter: blur(3px) brightness(0.46) saturate(0.9); transform: rotate(-2deg) scale(1.1); }
+  .b-rayon div { display: flex; gap: 2px; border-bottom: 12px solid #3a2a1c; }
+  .b-rayon span { flex: none; height: 100%; background-size: cover; }
+  .b-livre { position: absolute; left: calc(50% - 112px); top: calc(50% - 219px); width: 190px; height: 270px; transform: rotate(-3deg); transform-origin: 112px 219px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--teinte-vive) 34%, #1a1512), #14100e 78%); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65); }
+  .b-livre i { display: block; height: 5px; margin: 0 18px 9px; background: rgba(255, 255, 255, 0.2); }
+  .b-livre i:first-child { margin-top: 26px; width: 58%; height: 9px; background: rgba(255, 255, 255, 0.36); }
+  .b-code { position: absolute; right: 16px; bottom: 18px; width: 124px; height: 66px; padding: 7px 9px 0; background: #f4f1ec; }
+  .b-code::before { content: ''; display: block; height: 40px;
+    background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 3px, #111 3px 4px, transparent 4px 7px, #111 7px 10px, transparent 10px 11px, #111 11px 12px, transparent 12px 15px, #111 15px 16px, transparent 16px 18px); }
+  .b-code::after { content: attr(data-code); display: block; font: 600 9px/15px var(--iozy-font-mono); letter-spacing: 0.08em; text-align: center; color: #111; }
+  .b-cadre { position: absolute; left: calc(50% - 92px); top: calc(50% - 56px); width: 184px; height: 112px; }
+  .b-cadre i { position: absolute; width: 26px; height: 26px; border: 3px solid #fff; }
+  .b-cadre i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .b-cadre i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+  .b-cadre i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+  .b-cadre i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .b-cadre b { position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: var(--teinte-vive); box-shadow: 0 0 14px 2px var(--teinte-vive); }
+  .b-viseur--suite .b-cadre { left: calc(50% - 76px); top: calc(50% - 42px); width: 152px; height: 84px; }
+  .b-viseur--suite .b-cadre i { width: 18px; height: 18px; border-width: 2px; }
+  .b-viseur__mot { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 20px 20px; color: #fff; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.82)); }
+  .b-viseur__mot small { display: block; margin-top: 6px; font-family: var(--iozy-font-body); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: rgba(255, 255, 255, 0.82); }
+  .b-viseur__suite { position: absolute; left: 12px; bottom: 9px; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px #000; }
+  @container (max-height: 140px) { .b-viseur__suite { display: none; } }
+
+  /* The answer, in big. At home: a full block of the tone. Missing: the same block, hollow,
+     with the dashed outline the app uses for everything that is missing. Unknown: a hairline. */
+  .b-reponse { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 20px 22px; }
+  .b-reponse--plein { background: var(--teinte-vive); color: var(--teinte-encre); transition: background-color 0.7s ease; }
+  .b-reponse--creux { border: 2px dashed var(--teinte-vive); padding: 18px 18px 20px; }
+  .b-reponse--neutre { box-shadow: inset 0 0 0 1px var(--iozy-line-strong); }
+  .b-mot { font-family: var(--iozy-font-display); font-weight: 700; font-size: 4.5rem; line-height: 0.88; letter-spacing: -0.05em; margin: 2px 0 4px -3px; font-variant-numeric: tabular-nums; }
+  .b-mot--chiffre { font-size: 6rem; }
+  .b-objet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+  .b-objet > div { display: grid; gap: 8px; }
+  .b-objet a { display: block; }
+  .b-reponse .m-etagere { gap: 1px; margin: 4px 0 6px; }
+  /* the spine of the volume just scanned stands out of the row, as when you pull a book */
+  .b-reponse .m-dos.b-vise { transform: translateY(-7px); box-shadow: 0 0 0 1.5px var(--teinte-encre); }
+  /* on the full block the spines that are not there are drawn with the ink of the block */
+  .b-reponse--plein .m-dos--manque, .b-reponse--plein .m-dos--a-venir { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teinte-encre) 46%, transparent); opacity: 1; }
+  .b-reponse--plein .m-dos--voulu, .b-reponse--plein .m-dos--prochain { background: none; border: 0; box-shadow: inset 0 0 0 2px var(--teinte-encre); opacity: 1; }
+  .b-reponse--plein .m-etagere::after { background: color-mix(in srgb, var(--teinte-encre) 30%, transparent); border-top-color: transparent; box-shadow: none; height: 4px; }
+  .b-prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .b-prix b { font-family: var(--iozy-font-display); font-size: 1.75rem; letter-spacing: -0.03em; }
+  .b-gestes { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+  .b-gestes--pile { grid-template-columns: minmax(0, 1fr); }
+  .b-encre { justify-self: start; background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .b-liste { flex: none; }
+  .b-liste .m-rang { padding: 8px 0; gap: 14px; }
+  .b-liste .m-rang__vignette { width: 36px; height: 54px; }
+  .b-liste .m-etagere { margin: 5px 0 4px; gap: 1px; }
+  .b-liste .m-dos.b-neuf { transform: translateY(-5px); box-shadow: 0 0 0 1.5px var(--teinte-vive); }
+  .b-deja { flex: none; display: grid; gap: 8px; }
+  .b-deja div { display: flex; gap: 6px; }
+  .b-deja img { width: 34px; height: 51px; object-fit: cover; }
+  .b-bas { display: flex; align-items: center; gap: 8px; flex: none; }
+  .b-bas .iozy-btn { flex: 1; }
+  .b-fin { flex: none; margin-top: auto; }
+  .b-fin:not(.b-gestes--pile) { grid-template-columns: 1fr 1fr; }
+  .b-vus { display: flex; gap: 6px; margin-left: 4px; }
+  .b-vus img { width: 32px; height: 48px; object-fit: cover; }
+  .b-vus .manque { outline: 1.5px dashed var(--teinte-vive); outline-offset: -1.5px; opacity: 0.55; }
+  .b-ecran .m-bandeau { margin: 0; width: 100%; border-radius: 18px; align-items: flex-start; line-height: 1.4; }
+  .b-ecran .m-avis { padding: 12px 14px; }
+
+  /* On a computer: how to get there, a code field for a handheld scanner, and the phone. */
+  .b-bureau { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 88px; align-items: center; width: min(100%, 1100px); margin: 0 auto; }
+  .b-bureau__texte { display: grid; gap: 26px; }
+  .b-telephone { height: 770px; padding: 10px; border-radius: 46px; background: #050404; box-shadow: 0 0 0 1px var(--iozy-line-strong), var(--iozy-shadow-lg); }
+  .b-telephone .b-ecran { height: 100%; border-radius: 36px; background: var(--iozy-bg); }
+  .b-pas { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 22px; align-content: center; align-items: start; }
+  .b-pas > :first-child { grid-row: span 2; align-self: center; justify-self: center; }
+  .b-pas .m-icone { color: var(--teinte-vive); }
+  .b-pas b { align-self: end; }
+  .b-qr { display: block; width: 112px; height: 112px; }
+  .b-saisie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+
+  @media (max-width: 1023px) {
+    .m-page { width: 100%; margin: 0; padding: 0; }
+    .m-toast { bottom: 80px; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, dos, url } = Iozy
+
+// The session told by the states: Camille in a shop, eight codes seen, three objects taken.
+// The two big answers use volumes whose own cover is known: what the screen shows is what the person holds.
+const VU = { w: work('vinland-saga'), n: 10 }
+const MANQUE = { w: work('raw-hero'), n: 5 }
+const PRIS = [['raw-hero', 5, 'Le prochain'], ['vinland-saga', 13, 'Tu l’avais mis de côté'], ['frieren', 14, 'Sorti le 27 novembre']]
+  .map(([id, n, mot]) => ({ w: work(id), n, mot, prix: work(id).series.price }))
+const DEJA = [['vinland-saga', 10], ['monster', 8], ['pluto', 3], ['dandadan', 4], ['blue-period', 2]]
+const EN_POCHE = D.works.reduce((s, w) => s + (w.series ? w.series.owned.length : w.owned ? 1 : 0), 0)
+const total = (liste) => liste.reduce((s, p) => s + p.prix, 0)
+const reste = D.budget.envelope - D.budget.spent
+// the same work once the volume has joined the collection (the data itself is not changed)
+const avec = (w, n) => ({ ...w, series: { ...w.series, owned: [...w.series.owned, n], wished: w.series.wished.filter((x) => x !== n) } })
+// French typography: a line never starts with a colon, a question mark or a closing guillemet
+function typo(el) {
+  const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n; (n = marche.nextNode()); ) n.nodeValue = n.nodeValue.replace(/ ([:;?!»€])/g, ' $1').replace(/« /g, '« ')
+}
+
+function rayon() {
+  const mangas = D.works.filter((w) => w.type === 'manga')
+  const rangee = (debut) => Array.from({ length: 22 }, (_, i) => {
+    const w = mangas[(debut + Math.floor(i / 3)) % mangas.length]
+    return `<span style="width:${22 + ((i * 7) % 10)}px;${Iozy.fondDos(w, i + 1)}"></span>`
+  }).join('')
+  return `<div class="b-rayon" aria-hidden="true"><div>${rangee(0)}</div><div>${rangee(8)}</div></div>`
+}
+
+function viseur(etat, code) {
+  const grand = etat === 'pret'
+  return `<div class="b-viseur ${grand ? '' : 'b-viseur--suite'}">${rayon()}
+    <div class="b-livre" aria-hidden="true"><i></i><i></i><i></i><i style="width:44%"></i><div class="b-code" data-code="${code}"></div></div>
+    <div class="b-cadre" aria-hidden="true"><i></i><i></i><i></i><i></i>${grand ? '<b></b>' : ''}</div>
+    ${grand ? `<p class="b-viseur__mot t-bloc">Vise un code-barres<small>L’app répond toute seule. Une vibration : tu l’as. Deux : il te manque.</small></p>` : `<p class="b-viseur__suite">Vise le suivant</p>`}
+  </div>`
+}
+
+const tete = (pris, attente) => `<header class="b-tete">
+    <a class="b-rond iozy-verre" href="${url('accueil.html')}" aria-label="Quitter le mode En boutique">${icon('x', 20)}</a>
+    <h1>En boutique</h1>
+    ${pris ? `<a class="b-pastille iozy-verre" href="${Iozy.ici({ etat: 'panier' })}" aria-label="La séance">${attente ? icon('cloud-off', 18) + attente + ' en attente' : icon('shopping-bag', 18) + (pris.length ? `${pris.length} · ${fmt.eur(total(pris))}` : 'Rien de pris')}</a>` : ''}
+  </header>`
+
+// What was seen during the session: at home as it is, missing with the dashed outline.
+const bas = (vus) => `<div class="b-bas">
+    <button class="b-rond iozy-verre" aria-label="Allumer la lampe">${icon('zap', 20)}</button>
+    <button class="iozy-btn m-btn--verre" data-palette>${icon('keyboard', 18)}Taper le code</button>
+    ${vus.length ? `<div class="b-vus" aria-label="Déjà vus pendant la séance">${vus.map(([id, n, manque]) => imgTome(work(id), n, manque ? 'manque' : '')).join('')}</div>` : ''}
+  </div>`
+
+const deja = (mot) => `<div class="b-deja"><p class="t-secondaire t-dim">${mot}</p><div>${DEJA.map(([id, n]) => imgTome(work(id), n, '')).join('')}</div></div>`
+
+function ecran(etat) {
+  if (etat === 'pret') return tete([]) + viseur(etat, '9 782351 426357') + `
+    <p class="t-mention t-discret">${EN_POCHE} objets en poche, à jour à 14 h 05 : le mode répond même sans réseau.</p>` + bas([])
+
+  if (etat === 'tu-las') return tete([]) + viseur(etat, '9 782351 424650') + `
+    <section class="b-reponse b-reponse--plein" role="status" data-vise="${VU.n}">
+      <p class="t-sur">${VU.w.title} · tome ${VU.n}</p>
+      <p class="b-mot">Tu l’as.</p>
+      <div class="b-objet"><a href="${url('fiche.html', { id: VU.w.id })}">${imgTome(VU.w, VU.n, 'm-jaquette m-jaquette--nue', 'style="width:88px"')}</a>
+        <div><p class="t-fort">Il est sur ton étagère, entre le 9 et le 11.</p>
+          <div class="m-etagere" style="--h:48px;--w:6px">${dos(VU.w)}</div>
+          <p class="t-secondaire">Le prochain pour toi : <b>le 13</b>.</p></div></div>
+    </section>` + bas([[VU.w.id, VU.n]])
+
+  if (etat === 'il-te-manque') return tete([]) + viseur(etat, '9 782302 090415') + `
+    <section class="b-reponse b-reponse--creux" role="status" data-vise="${MANQUE.n}">
+      <p class="t-sur t-vive">${MANQUE.w.title} · tome ${MANQUE.n}</p>
+      <p class="b-mot">Il te<br>manque.</p>
+      <div class="b-objet"><a href="${url('fiche.html', { id: MANQUE.w.id })}">${imgTome(MANQUE.w, MANQUE.n, 'm-jaquette m-jaquette--nue', 'style="width:88px"')}</a>
+        <div><p class="t-fort">C’est le prochain : tu as les quatre premiers.</p>
+          <div class="m-etagere" style="--h:60px;--w:13px">${dos(MANQUE.w)}</div>
+          <p class="b-prix"><b>${fmt.eur(MANQUE.w.series.price)}</b><span class="t-secondaire">neuf</span></p></div></div>
+      <p class="t-secondaire t-dim">Il te resterait ${fmt.eur(reste - MANQUE.w.series.price)} sur ton enveloppe de ${D.budget.month}.</p>
+      <div class="b-gestes"><button class="iozy-btn iozy-btn--lg m-btn--primaire" data-prendre>${icon('shopping-bag', 18)}Je le prends</button><button class="iozy-btn iozy-btn--lg m-btn--discret" data-passer>Pas cette fois</button></div>
+    </section>` + bas([[MANQUE.w.id, MANQUE.n, true], [VU.w.id, VU.n]])
+
+  if (etat === 'inconnu') return tete(PRIS.slice(0, 2)) + viseur(etat, '3 558380 077992') + `
+    <section class="b-reponse b-reponse--neutre" role="status">
+      <p class="t-sur t-dim">Code 3 558380 077992</p>
+      <p class="b-mot">Code<br>inconnu.</p>
+      <p>Aucune source ne connaît ce code. Ça arrive surtout avec les jeux de société et les éditions anciennes.</p>
+      <p class="t-secondaire t-dim">Retrouve-le par son titre : l’app retiendra ce code et répondra la prochaine fois.</p>
+      <div class="b-gestes b-gestes--pile"><button class="iozy-btn iozy-btn--lg m-btn--primaire" data-palette>${icon('search', 18)}Chercher par son titre</button><button class="iozy-btn iozy-btn--lg m-btn--verre">${icon('pencil', 18)}Créer la fiche à la main</button></div>
+    </section>` + bas([['vinland-saga', 13, true], [MANQUE.w.id, MANQUE.n, true], [VU.w.id, VU.n]])
+
+  if (etat === 'panier') return tete(PRIS) + `
+    <section class="b-reponse b-reponse--plein">
+      <p class="t-sur">Cette séance</p>
+      <p class="b-mot">${fmt.eur(total(PRIS))}</p>
+      <p class="m-aplat__phrase">pour ${PRIS.length} objets pris.</p>
+      <div class="m-jauge" role="img" aria-label="Enveloppe du mois"><i style="width:${Math.round(((D.budget.spent + total(PRIS)) / D.budget.envelope) * 100)}%"></i></div>
+      <p class="t-secondaire">Il te restera ${fmt.eur(reste - total(PRIS))} sur ton enveloppe de ${D.budget.month}.</p>
+    </section>
+    <div class="b-liste">${PRIS.map((p) => `<div class="m-rang">${imgTome(p.w, p.n, 'm-rang__vignette')}
+      <div><p class="m-rang__titre">${p.w.title}, tome ${p.n}</p><p class="m-rang__detail">${p.mot}</p></div>
+      <div class="m-ligne-flex" style="--gap:4px;flex-wrap:nowrap"><span class="m-rang__chiffre">${fmt.eur(p.prix)}</span><button class="iozy-btn m-btn--discret m-btn--icone" aria-label="Le reposer">${icon('x', 18)}</button></div></div>`).join('')}</div>
+    <p class="t-mention t-discret">Prix neufs. Payé autre chose, d’occasion par exemple ? Touche la ligne pour le dire.</p>
+    ${deja('8 codes vus. Ces 5-là, tu les avais déjà :')}
+    <div class="b-gestes b-gestes--pile b-fin"><a class="iozy-btn iozy-btn--lg m-btn--primaire" href="${Iozy.ici({ etat: 'fin' })}">${icon('check', 18)}Tout ajouter à ma collection</a>
+      <a class="iozy-btn iozy-btn--lg m-btn--verre" href="${Iozy.ici({ etat: 'pret' })}">${icon('scan-barcode', 18)}Continuer à scanner</a></div>`
+
+  if (etat === 'hors-ligne') return tete(PRIS.slice(0, 2), 2) + `
+    <div class="m-bandeau iozy-verre">${icon('wifi-off', 18)}<span><b>Hors ligne.</b> Les réponses viennent de ta copie de poche, à jour à 14 h 05.</span></div>` + viseur(etat, '9 782505 084235') + `
+    <section class="b-reponse b-reponse--neutre" role="status">
+      <p class="t-sur t-dim">Code 9 782505 084235</p>
+      <p class="b-mot">Pas dans<br>ta copie.</p>
+      <p>Aucun de tes objets ne porte ce code : tu ne l’as sans doute pas.</p>
+      <div class="m-avis m-avis--attention">${icon('triangle-alert', 18)}<div><b>Sans réseau, l’app ne peut ni le nommer ni chercher par son titre.</b>14 de tes objets n’ont pas de code enregistré.</div></div>
+      <div class="b-gestes"><button class="iozy-btn iozy-btn--lg m-btn--primaire" data-prendre>${icon('shopping-bag', 18)}Je le prends</button><button class="iozy-btn iozy-btn--lg m-btn--discret" data-passer>Pas cette fois</button></div>
+    </section>
+    <p class="t-mention t-discret">Ce que tu prends attend le réseau, même si tu fermes l’app : son nom et sa jaquette arriveront avec lui.</p>`
+
+  // fin: everything was added in one gesture, and one gesture takes it all back
+  const lignes = PRIS.map((p) => {
+    const w = avec(p.w, p.n)
+    const s = Iozy.suite(w)
+    return [w, p.n, s.aJour ? `${fmt.pluriel(s.possedes, 'tome')}, tu es à jour` : `${s.possedes} sur ${s.sortis}, le prochain : tome ${s.prochain}`]
+  })
+  return tete(null) + `
+    <section class="b-reponse b-reponse--plein" role="status">
+      <p class="t-sur">Séance terminée</p>
+      <p class="b-mot b-mot--chiffre">${PRIS.length}</p>
+      <p class="m-aplat__phrase">objets ajoutés à ta collection.</p>
+      <p class="t-secondaire">${fmt.eur(total(PRIS))} comptés en ${D.budget.month}. Il te reste ${fmt.eur(reste - total(PRIS))}.</p>
+      <a class="iozy-btn m-btn--petit b-encre" href="${Iozy.ici({ etat: 'panier' })}">${icon('undo-2', 16)}Annuler l’ajout</a>
+    </section>
+    <div class="b-liste">${lignes.map(([w, n, mot]) => `<div class="m-rang" data-neuf="${n}">${img(w, 'm-rang__vignette')}
+      <div><p class="m-rang__titre">${w.title}</p><div class="m-etagere m-etagere--nue" style="--h:28px;--w:6px;--u:var(--u-manga)">${dos(w, { max: 32 })}</div><p class="m-rang__detail">${mot}</p></div><span></span></div>`).join('')}</div>
+    ${deja('5 doublons évités :')}
+    <div class="b-gestes b-fin"><a class="iozy-btn iozy-btn--lg m-btn--primaire" href="${url('accueil.html')}">Voir mon mur</a><a class="iozy-btn iozy-btn--lg m-btn--verre" href="${Iozy.ici({ etat: 'pret' })}">Nouvelle séance</a></div>`
+}
+
+// The drawing of a QR code, not a real one: the mockup shows where it goes, it carries no address.
+function qr(n = 25) {
+  const coin = (x, y) => (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8)
+  let cases = ''
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!coin(x, y) && (x * 7 + y * 13 + ((x * y) % 5) * 3 + (x ^ y)) % 3 === 0) cases += `<rect x="${x}" y="${y}" width="1" height="1"/>`
+  const repere = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`
+  return `<svg class="b-qr" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Code à viser avec ton téléphone"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><g fill="#111">${cases}${repere(0, 0)}${repere(n - 7, 0)}${repere(0, n - 7)}</g></svg>`
+}
+
+function bureau(etat) {
+  return `<div class="b-bureau">
+    <div class="b-bureau__texte">
+      <div class="m-pile" style="--gap:14px"><p class="t-sur t-vive">En boutique</p>
+        <h1 class="t-outil">Ce mode est fait pour le téléphone.</h1>
+        <p class="t-dim" style="max-width:34em">Devant un rayon, tu vises un code-barres et l’app répond en grand : « Tu l’as. » ou « Il te manque. » À droite, ce que tu verras.</p></div>
+      <div class="m-pile" style="--gap:22px">
+        <div class="b-pas">${qr()}<b>Vise ce code avec ton téléphone</b><span class="t-secondaire t-dim">Il ouvre IozyCore sur ce mode, avec ton compte. Pour le garder sous la main : Profil, puis « Cet appareil ».</span></div>
+        <div class="b-pas">${icon('scan-barcode', 30)}<b>Ou, dans l’app, le bouton rond au milieu de la barre du bas</b><span class="t-secondaire t-dim">Puis « Scanner ». Sans réseau, le mode répond avec ta copie de poche.</span></div>
+      </div>
+      <hr class="m-separe">
+      <div class="m-pile" style="--gap:12px"><h2 class="t-section">Sur cet ordinateur</h2>
+        <form class="b-saisie" onsubmit="location.href='${Iozy.ici({ etat: 'tu-las' })}';return false"><label class="m-champ">Un code-barres<input class="iozy-field" inputmode="numeric" placeholder="9 782351 424650" autocomplete="off"></label>
+          <button class="iozy-btn m-btn--primaire">Vérifier</button></form>
+        <p class="t-secondaire t-dim">Avec une douchette USB, le code s’écrit tout seul ici. Sans douchette, « Chercher ou ajouter » fait la même chose avec un titre.</p></div>
+    </div>
+    <div class="b-telephone"><div class="b-ecran">${ecran(etat)}</div></div>
+  </div>`
+}
+
+Iozy.page({
+  titre: 'En boutique',
+  courant: null,
+  coque: Iozy.mobile ? false : undefined, // on the phone the mode takes the whole screen
+  etats: [
+    ['pret', 'Prêt : le viseur'],
+    ['tu-las', '« Tu l’as. »'],
+    ['il-te-manque', '« Il te manque. »'],
+    ['inconnu', 'Code inconnu'],
+    ['panier', 'Le panier de la séance'],
+    ['hors-ligne', 'Hors ligne : la copie de poche'],
+    ['fin', 'Fin de séance : tout est ajouté'],
+  ],
+  teinte: (e) => ({ pret: null, 'tu-las': VU.w.id, 'il-te-manque': MANQUE.w.id, inconnu: null, panier: 'frieren', 'hors-ligne': 'monster', fin: 'frieren' })[e],
+  rendre: (etat) => (Iozy.mobile ? `<div class="b-ecran">${ecran(etat)}</div>` : bureau(etat)),
+  apres(etat, el) {
+    // the spine of what was just scanned, or just added, stands out of its row
+    el.querySelectorAll('[data-vise]').forEach((b) => b.querySelectorAll(`.m-dos[data-tome="${b.dataset.vise}"]`).forEach((d) => d.classList.add('b-vise')))
+    el.querySelectorAll('[data-neuf]').forEach((b) => b.querySelectorAll(`.m-dos[data-tome="${b.dataset.neuf}"]`).forEach((d) => d.classList.add('b-neuf')))
+    typo(el)
+    // "Je le prends" puts the object in the session: nothing is written to the collection yet
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-prendre]')) Iozy.toast('Pris pour cette séance', () => {})
+      if (e.target.closest('[data-passer]')) location.href = Iozy.ici({ etat: 'pret' })
+    })
+  },
+})
+</script>
+</body>
+</html>

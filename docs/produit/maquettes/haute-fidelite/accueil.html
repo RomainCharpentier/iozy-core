@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil · maquette IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The figures of the lines are dates, sums and counts: one fixed column keeps the words aligned. */
+  .accueil-lignes .m-ligne { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; align-items: center; }
+  .accueil-lignes .m-ligne__chiffre { font-size: 1.5rem; white-space: nowrap; }
+  .porte { grid-column: span 2; aspect-ratio: 4 / 3; display: grid; align-content: end; justify-items: start; gap: 6px; padding: 22px; text-align: left; cursor: pointer;
+    background: none; color: var(--iozy-text); border: 1.5px dashed var(--teinte-vive); margin: 0 10px 10px 0; text-decoration: none; }
+  .porte .m-icone { color: var(--teinte-vive); margin-bottom: auto; }
+  .catalogue-titre { grid-column: 1 / -1; padding: 30px 0 14px; }
+  @media (max-width: 1023px) {
+    .accueil-lignes { display: none; }
+    .porte { grid-column: 1 / -1; aspect-ratio: auto; min-height: 104px; margin: 0 0 10px; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: 16px; }
+    .porte .m-icone { grid-row: span 2; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+const { data: D, icon, fmt, img, imgTome, work, suite, url } = Iozy
+// Two states show a newcomer of the installation, Nico, who does not run it:
+// his empty wall ("vide"), then his wall once his first steps are done ("peu").
+const NICO = Iozy.nouveau
+const ARRIVE = ['vide', 'peu'].includes(Iozy.params.get('etat'))
+if (ARRIVE) D.me = { name: NICO.name, initials: NICO.initials, vide: Iozy.params.get('etat') === 'vide' }
+// A tablet keeps the layout of the phone (the figure on top, the capsule at the bottom) but its wall has more columns.
+const TABLETTE = Iozy.mobile && window.innerWidth >= 700
+// "Few objects": the same wall for a small collection. Fewer columns, bigger tiles, still no hole.
+// It is the wall of Nico after his first steps; a few volumes with their own cover fill it, one per series at most.
+const TOMES_DE_NICO = [['death-note', 2], ['blue-period', 2], ['pluto', 5], ['dandadan', 3]]
+
+// What the wall shows: everything that is at home, in the order of the day, and a few bigger
+// tiles for what moves this week (out but not at home, announced, one idea).
+function mur(etat) {
+  const sorties = etat === 'calme' ? [] : D.releases.filter((r) => r.state === 'out')
+  const aVenir = D.releases.filter((r) => r.state === 'coming' && !r.idea)[0]
+  const grandes = [
+    ...sorties.map((r) => ({ w: work(r.work), cls: 'm-tuile--sortie', mot: `Tome ${r.volume}`, sous: `sorti le ${fmt.date(r.date)}` })),
+    { w: work(aVenir.work), cls: 'm-tuile--a-venir', mot: `Tome ${aVenir.volume}`, sous: `mercredi ${fmt.date(aVenir.date)}` },
+    { w: work('vagabond'), cls: '', mot: 'Une idée', sous: 'proche de Vinland Saga' },
+  ]
+  const peu = etat === 'peu'
+  if (peu) grandes.splice(0, grandes.length - 1) // a small collection: only the idea stays as a big tile
+  const pris = new Set(grandes.map((g) => g.w.id))
+  const objets = peu ? [...NICO.titres.map((id) => ({ w: work(id) })), ...TOMES_DE_NICO.map(([id, n]) => ({ w: work(id), n }))] : []
+  for (const w of peu ? [] : D.works) {
+    if (!Iozy.chezMoi(w)) continue
+    if (!pris.has(w.id)) objets.push({ w })
+    // a few volumes with their own cover: the wall shows objects, not only titles
+    // (never for a series that already holds a big tile: one work, one place that speaks)
+    if (w.series && !pris.has(w.id)) for (const n of Object.keys(w.series.volumeCovers).slice(1, 2)) if (w.series.owned.includes(+n)) objets.push({ w, n: +n })
+  }
+  const cols = peu ? (TABLETTE ? 4 : Iozy.mobile ? 2 : 5) : TABLETTE ? 5 : Iozy.mobile ? 3 : window.innerWidth < 1200 ? 6 : 7
+  // The order of the day. A volume with its own cover goes half a wall away from the tile of its series:
+  // side by side, the two read as a duplicate.
+  const petites = Iozy.melange(objets.filter((o) => !o.n))
+  for (const o of objets.filter((o) => o.n)) {
+    const j = petites.findIndex((p) => p.w === o.w && !p.n)
+    petites.splice((Math.max(j, 0) + Math.ceil(petites.length / 2)) % (petites.length + 1), 0, o)
+  }
+  // a wall is always full: the count of tiles closes the last row
+  const cellules = grandes.length * 4 + petites.length
+  petites.length -= cellules % cols
+  const places = peu ? [Iozy.mobile && !TABLETTE ? 0 : 2] : TABLETTE ? [0, 6, 15, 24] : Iozy.mobile ? [0, 5, 12, 20] : [0, 4, 15, 24]
+  const suite = petites.map((o) => `<button class="m-tuile" data-id="${o.w.id}">${o.n ? imgTome(o.w, o.n, '') : img(o.w, '')}</button>`)
+  grandes.forEach((g, i) => suite.splice(Math.min(places[i], suite.length), 0,
+    `<button class="m-tuile m-tuile--grande ${g.cls}" data-id="${g.w.id}">${img(g.w, '')}<span class="m-tuile__mot">${g.mot}<small>${g.sous}</small></span></button>`))
+  return `<div class="m-mur" style="--cols:${cols}">${suite.join('')}</div>`
+}
+
+function colonne(etat) {
+  const sorties = D.releases.filter((r) => r.state === 'out')
+  const aVenir = D.releases.filter((r) => r.state === 'coming' && !r.idea)[0]
+  const tomes = D.works.reduce((n, w) => n + (w.series ? w.series.owned.length : 0), 0)
+  const objets = tomes + D.works.filter((w) => !w.series && w.owned).length
+  const par = (t) => D.works.filter((w) => w.type === t && Iozy.chezMoi(w)).length
+  const reste = D.budget.envelope - D.budget.spent
+  if (etat === 'peu') return `<a class="m-aplat" href="${url('collection.html')}"><span class="t-sur">Ta collection</span><span class="m-aplat__chiffre">${NICO.objets}</span>
+        <p class="m-aplat__phrase">objets chez toi.</p><p class="m-aplat__detail">Le mur grandit avec toi : chaque objet ajouté y prend sa place.</p></a>
+      <div class="m-lignes accueil-lignes">
+        <a class="m-ligne" href="${url('premiers-pas.html', { deja: 'nico' })}"><span class="m-ligne__chiffre">${icon('camera', 22)}</span><span class="m-ligne__mot">Ajouter une étagère entière<small>une photo, un fichier, ou le catalogue de l’installation</small></span>${icon('chevron-right', 18)}</a>
+      </div>`
+  const aplat = etat === 'calme'
+    ? `<a class="m-aplat" href="${url('collection.html')}"><span class="t-sur">Ta collection</span><span class="m-aplat__chiffre">${objets}</span>
+        <p class="m-aplat__phrase">objets chez toi.</p><p class="m-aplat__detail">Rien de neuf cette semaine. ${work(aVenir.work).title} ${aVenir.volume} arrive mercredi.</p></a>`
+    : `<a class="m-aplat" href="${url('a-acheter.html')}"><span class="t-sur">Cette semaine</span><span class="m-aplat__chiffre">${sorties.length}</span>
+        <p class="m-aplat__phrase">sorties t’attendent.</p><p class="m-aplat__detail">${sorties.map((r) => `${work(r.work).title} ${r.volume}`).join(' et ')} sont en boutique.</p></a>`
+  return `${aplat}
+    <div class="m-lignes accueil-lignes">
+      <a class="m-ligne" href="${url('sorties.html')}"><span class="m-ligne__chiffre">${fmt.date(aVenir.date)}</span><span class="m-ligne__mot">${work(aVenir.work).title} ${aVenir.volume}<small>sort ${fmt.dans(aVenir.date)}</small></span>${icon('chevron-right', 18)}</a>
+      <a class="m-ligne" href="${url('a-acheter.html')}"><span class="m-ligne__chiffre">${fmt.eur(reste)}</span><span class="m-ligne__mot">sur ton enveloppe<small>de ${D.budget.month}, ${D.budget.envelope} € au départ</small></span>${icon('chevron-right', 18)}</a>
+      ${etat === 'calme' ? '' : `<a class="m-ligne" href="${url('collection.html')}"><span class="m-ligne__chiffre">${objets}</span><span class="m-ligne__mot">objets chez toi<small>${par('manga')} mangas, ${par('game')} jeux vidéo, ${par('board')} jeux de société</small></span>${icon('chevron-right', 18)}</a>`}
+    </div>`
+}
+
+const bandeau = `<div class="m-bandeau iozy-verre">${icon('wifi-off', 18)}<span><b>Hors ligne.</b> Tu vois ta collection telle qu’elle était à 18 h 02. Tes ajouts partiront au retour du réseau.</span></div>`
+
+function vide() {
+  const cols = TABLETTE ? 5 : Iozy.mobile ? 3 : 6
+  const autres = Iozy.melange([...D.works, ...D.ideas], 7).slice(0, Iozy.mobile ? 12 : 24)
+  const choisis = new Set(['frieren', 'hades', 'catan'])
+  return `<div class="m-destination">
+    <div class="m-destination__colonne">
+      <div class="m-aplat"><span class="t-sur">Bienvenue, ${D.me.name}</span><span class="m-aplat__mot">À toi.</span>
+        <p class="m-aplat__phrase">Ton mur est vide, pour l’instant.</p><p class="m-aplat__detail">Trois façons de le remplir, de la plus rapide à la plus précise.</p></div>
+      <p class="t-secondaire t-dim">Tu peux aussi taper un titre dans « Chercher ou ajouter » : l’app le trouve et tu dis si tu l’as.</p>
+    </div>
+    <div class="m-mur choix" style="--cols:${cols}">
+      <a class="porte" href="${url('premiers-pas.html', { etat: 'photo' })}">${icon('camera', 30)}<b class="t-section">Une photo de ton étagère</b><span class="t-secondaire t-dim">L’app lit les dos. Tu valides avant l’ajout.</span></a>
+      <a class="porte" href="${url('boutique.html')}">${icon('scan-barcode', 30)}<b class="t-section">Scanner les codes-barres</b><span class="t-secondaire t-dim">Un objet par seconde, avec le téléphone.</span></a>
+      <a class="porte" href="${url('premiers-pas.html', { etat: 'fichier' })}">${icon('file-spreadsheet', 30)}<b class="t-section">Importer un fichier</b><span class="t-secondaire t-dim">Un tableur, ou l’export d’une autre app.</span></a>
+      <div class="catalogue-titre"><p class="t-section">Déjà dans le catalogue de l’installation</p>
+        <p class="t-secondaire t-dim">L’installation connaît déjà ${D.works.length + D.ideas.length} œuvres. Coche celles que tu as.</p></div>
+      ${autres.map((w) => `<button class="m-tuile" data-id="${w.id}" aria-pressed="${choisis.has(w.id)}"><i class="m-coche">${icon('check', 16)}</i>${img(w, '')}</button>`).join('')}
+    </div></div>
+`
+}
+
+function chargement() {
+  const cols = TABLETTE ? 5 : Iozy.mobile ? 3 : 7
+  return `<div class="m-destination">
+    <div class="m-destination__colonne"><div class="m-squelette" style="height:330px"></div>
+      <div class="m-pile accueil-lignes" style="--gap:12px">${[0, 1, 2].map(() => '<div class="m-squelette" style="height:44px"></div>').join('')}</div></div>
+    <div class="m-mur" style="--cols:${cols};gap:2px" aria-busy="true">${Array.from({ length: cols * 5 }, (_, i) => `<div class="m-tuile m-squelette" style="animation-delay:${(i % cols) * 90}ms;cursor:default"></div>`).join('')}</div></div>`
+}
+
+function erreur() {
+  return `<div class="m-destination">
+    <div class="m-destination__colonne">
+      <h1 class="t-outil">Le serveur ne répond pas.</h1>
+      <div class="m-avis m-avis--erreur">${icon('server', 20)}<div><b>Ta collection n’a pas pu être lue.</b>Rien n’est perdu : elle est sur ton installation. L’app réessaie toute seule, dans 20 secondes.</div></div>
+      <div class="m-ligne-flex"><button class="iozy-btn m-btn--primaire">${icon('refresh-cw', 18)}Réessayer maintenant</button><a class="iozy-btn m-btn--discret" href="${url('administration.html', { etat: 'erreur' })}">Voir la santé de l’installation</a></div>
+    </div>
+    <div class="m-vide" style="min-height:420px;align-content:center"><p class="t-section">Ton mur reviendra ici.</p><p class="t-secondaire t-dim">Sur ce téléphone ou cet ordinateur, aucune copie n’a encore été gardée : ouvre l’app une fois avec du réseau, et elle restera lisible sans.</p></div></div>`
+}
+
+Iozy.page({
+  titre: 'Accueil',
+  courant: 'accueil',
+  etats: [
+    ['normal', 'Une semaine avec des sorties'],
+    ['volet', 'Une tuile choisie : le volet'],
+    ['calme', 'Une semaine calme'],
+    ['peu', 'Peu d’objets : les tuiles grandissent'],
+    ['vide', 'Premier usage : compte vide'],
+    ['chargement', 'Chargement'],
+    ['hors-ligne', 'Hors ligne : la copie de poche'],
+    ['erreur', 'Serveur injoignable, aucune copie'],
+  ],
+  teinte: (e) => (e === 'calme' ? 'blue-period' : e === 'peu' ? 'vinland-saga' : e === 'vide' ? 'hades' : e === 'erreur' ? null : 'frieren'),
+  options: (e) => ({ horsLigne: e === 'hors-ligne', membre: e === 'vide' || e === 'peu', sansCompte: e === 'vide' || e === 'calme' || e === 'peu' || e === 'erreur' }),
+  rendre(etat) {
+    if (etat === 'vide') return vide()
+    if (etat === 'chargement') return chargement()
+    if (etat === 'erreur') return erreur()
+    return `${etat === 'hors-ligne' ? bandeau : ''}<div class="m-destination"><div class="m-destination__colonne">${colonne(etat)}</div>${mur(etat)}</div>`
+  },
+  apres(etat, ecran) {
+    const murEl = ecran.querySelector('.m-mur')
+    if (!murEl || etat === 'chargement') return
+    if (etat === 'vide') {
+      // several covers can be chosen; the bar says how many and what can be done with them
+      Iozy.selection(murEl, '.m-tuile', (liste) => Iozy.actions(liste.length ? `<span class="m-actions__compte"><b>${liste.length}</b>${liste.length > 1 ? 'choisis' : 'choisi'}</span>
+        <button class="iozy-btn m-btn--primaire">${icon('check', 18)}${liste.length > 1 ? 'Je les ai' : 'Je l’ai'}</button><button class="iozy-btn m-btn--verre">${icon('bookmark', 18)}Mettre de côté</button>
+        <button class="iozy-btn m-btn--discret m-btn--icone" data-vider aria-label="Ne plus rien choisir">${icon('x', 18)}</button>` : '')).dire()
+      return
+    }
+    // Choose, then act: a click chooses a tile and opens the panel; nothing is written yet.
+    const choisir = (id) => {
+      const w = work(id)
+      Iozy.volet.ouvrir(Iozy.voletOeuvre(w)) // opening first: closing the previous panel clears the choice
+      murEl.dataset.choix = id
+      murEl.querySelectorAll('.m-tuile').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === id))
+      Iozy.teinte(w)
+    }
+    murEl.addEventListener('click', (e) => { const t = e.target.closest('.m-tuile'); if (t) choisir(t.dataset.id) })
+    document.addEventListener('iozy:volet-ferme', () => { delete murEl.dataset.choix; murEl.querySelectorAll('[aria-pressed="true"]').forEach((t) => t.setAttribute('aria-pressed', 'false')) })
+    if (etat === 'volet') choisir('frieren')
+  },
+})
+</script>
+</body>
+</html>

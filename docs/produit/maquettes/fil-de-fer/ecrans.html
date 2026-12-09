@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les écrans cibles · fil de fer IozyCore</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/fil.css">
+<style>#ecran { width: 100%; margin: 0; padding: 0; }</style>
+</head>
+<body>
+<script src="../kit/icones.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script src="fil.js"></script>
+<script>
+const { mur, aplat, lignes, etageres, frise, rangs, seg, btn, jaq, table, etapes, carte, z, rep, pile, friseV, centre, fiche } = Fil
+const court = '<div class="f-aplat" style="aspect-ratio:5 / 2"></div>'
+const barreTel = '<div class="f-actions" style="left:7%;right:7%;bottom:12%;height:6%"></div>'
+const troisCartes = `<div class="f-trois-cols">${carte(lignes(3))}${carte(lignes(3))}${carte(lignes(3))}</div>`
+
+const ECRANS = {
+  accueil: {
+    titre: 'Accueil',
+    but: 'Voir d’un coup d’œil ce qu’on a, et la seule chose à faire maintenant.',
+    bureau: `<div class="f-col">${z(1, aplat())}${z(2, lignes(3))}</div>${z(3, mur(7, 28, [1, 5], -1, { 1: 4 }))}`,
+    mobile: `${z(1, court)}${z(3, mur(3, 12, [1], -1, { 1: 4 }))}${centre()}`,
+    zones: [
+      ['Le chiffre de la semaine.', 'Les sorties qui t’attendent. S’il n’y en a pas : le nombre d’objets chez toi.'],
+      ['Trois lignes.', 'La prochaine sortie, ce qu’il reste de l’enveloppe, le total.'],
+      ['Le mur.', 'Toute la collection, dans l’ordre du jour, toujours plein. Une tuile se choisit : le volet s’ouvre.'],
+      ['Les grandes tuiles.', 'Quatre au plus, avec deux mots : sorti et pas encore chez toi (tirets), annoncé (gris), une idée.'],
+    ],
+    entrees: ['Ouverture de l’app', 'La marque, depuis partout'],
+    sorties: ['Volet d’un objet', 'Fiche', 'Sorties', 'À acheter'],
+  },
+  collection: {
+    titre: 'Collection',
+    but: 'Parcourir, retrouver, ranger et classer ce qu’on possède.',
+    bureau: `<div class="f-col">${z(1, aplat())}${z(2, lignes(4))}</div><div class="f-zone">${z(3, seg())}${z(4, etageres(3, 0, 5))}</div>`,
+    mobile: `${z(1, court)}${z(3, seg())}${z(4, etageres(3))}${centre()}`,
+    zones: [
+      ['Le chiffre.', 'Le nombre d’objets chez toi. Il se déplie : répartition, valeur estimée et ce qu’elle couvre, ajouts par mois.'],
+      ['Une ligne par catégorie.', 'Elle filtre les étagères. Une catégorie vide ne s’affiche pas.'],
+      ['Trois vues.', 'Étagères, Classement, Liste : trois façons de voir les mêmes objets, pas trois pages.'],
+      ['Les étagères.', 'Une salle par catégorie. Une série : sa jaquette de face, puis ses dos. Un objet unique : sa jaquette.'],
+      ['Le dos en tirets.', 'Le prochain tome. Les suivants sont de simples filets.'],
+    ],
+    entrees: ['La barre', 'Palette : « parcourir »', 'Une ligne de l’Accueil'],
+    sorties: ['Volet d’un objet', 'Fiche', 'Barre d’actions'],
+  },
+  fiche: {
+    titre: 'Fiche',
+    but: 'Tout savoir d’un objet et agir dessus. Sa forme dépend de la nature de l’objet (série, objet unique, objet à extensions), jamais de son univers.',
+    bureau: `<div class="f-col">${z(1, jaq('58%'))}${z(2, aplat('petit'))}${z(3, seg())}</div><div class="f-zone">${lignes(2)}${z(4, etageres(1))}${z(5, rangs(2))}${z(6, mur(9, 9))}</div>`,
+    mobile: `${z(1, jaq('38%'))}${z(2, court)}${z(4, etageres(1))}${z(3, seg())}${centre()}`,
+    zones: [
+      ['La jaquette.', 'Elle donne sa couleur à l’écran.'],
+      ['Le chiffre.', 'Une série : « 13 tomes chez toi ». Un objet unique : pas de « 1 sur 1 », son rang ou rien.'],
+      ['« Où j’en suis ».', 'Je continue, En pause, Telle quelle. La seule question que pose l’app.'],
+      ['Le fil de la série.', 'Des dos numérotés. Les trois prochains sont visibles, le reste est replié : jamais un mur de cases vides.'],
+      ['Les prochaines sorties.', 'Avec leur date, et d’où elle vient.'],
+      ['Autour.', 'Suites, hors-séries, adaptations. Montrés, jamais comptés comme manquants.'],
+    ],
+    entrees: ['Le volet, sur chaque écran', 'La palette'],
+    sorties: ['Barre d’actions', 'Corriger la fiche', 'Chercher d’occasion'],
+  },
+  sorties: {
+    titre: 'Sorties',
+    but: 'Savoir ce qui sort, et ce qui est sorti sans être encore chez soi.',
+    bureau: `<div class="f-col">${z(1, aplat('petit'))}${z(2, lignes(3))}</div><div class="f-zone">${z(3, frise(4))}${z(5, rangs(3))}</div>`,
+    mobile: `${z(1, court)}${z(3, friseV())}${centre()}`,
+    zones: [
+      ['Le compte à rebours.', '« Dans 5 jours » : la prochaine sortie d’une série que tu continues.'],
+      ['Trois lignes.', 'Sorties pas encore chez toi, annoncées, dates à préciser.'],
+      ['La frise.', 'Un axe du temps. À gauche du trait : ce qui est sorti. À droite : ce qui vient, en gris, la date dessous.'],
+      ['Le contour en tirets.', 'Sorti, pas encore chez toi : le maillon qui manquait. Le même objet se retrouve sur l’Accueil et dans À acheter.'],
+      ['La liste par mois.', 'La même chose en texte, pour le clavier et les lecteurs d’écran.'],
+    ],
+    entrees: ['La barre, avec son compteur', 'Une ligne de l’Accueil'],
+    sorties: ['Volet d’une sortie', 'Fiche', 'Son agenda (abonnement)'],
+  },
+  acheter: {
+    titre: 'À acheter',
+    but: 'Décider quoi acheter maintenant, avec ce qu’il reste à dépenser.',
+    bureau: `<div class="f-col">${z(1, aplat('petit') + '<div class="f-jauge"></div>')}${lignes(2)}${z(6, btn('contour') + btn('contour'))}</div><div class="f-zone">${z(2, rangs(2, 2))}${z(3, rangs(3, 1))}${z(4, rangs(2))}</div><div class="f-actions"></div>${rep(5, 'left:28.5%;top:auto;bottom:10%')}`,
+    mobile: `${z(1, court)}${z(2, rangs(2, 2))}${z(3, rangs(3, 1))}${barreTel}${rep(5, 'left:3%;top:auto;bottom:15%')}`,
+    zones: [
+      ['L’enveloppe.', 'Ce qu’il reste à dépenser ce mois-ci, et sa jauge. Sans enveloppe : le total de ce qui est coché.'],
+      ['Sortis, pas encore chez toi.', 'En premier : c’est ce qui se traite maintenant.'],
+      ['La suite de tes séries.', 'Un tome par série, le prochain. Pas les seize qui manquent.'],
+      ['Tes envies, puis « Bientôt ».', 'En pause et gardées telles quelles : repliées, hors du total.'],
+      ['La barre d’actions.', 'Le total de ce qui est choisi, comparé à l’enveloppe. « Je les ai », « Chercher d’occasion ».'],
+      ['Deux outils.', 'Analyser une annonce, En boutique.'],
+    ],
+    entrees: ['La barre', 'Une ligne de l’Accueil', 'Le volet : « Le mettre de côté »'],
+    sorties: ['Analyser une annonce', 'En boutique', 'Fiche'],
+  },
+  analyse: {
+    titre: 'Analyser une annonce',
+    but: 'Savoir si un lot d’occasion vaut le coup pour soi. Une page, une adresse : plus de tiroir ni de page « Historique ».',
+    classeBureau: 'f-cadre--une',
+    bureau: pile(`${z(1, '<div class="f-depot" style="aspect-ratio:7 / 1"></div>')}${z(2, troisCartes)}${z(3, btn())}${z(4, table(4))}`),
+    mobile: pile(`${z(1, '<div class="f-depot" style="aspect-ratio:3 / 1"></div>')}${z(2, carte(lignes(3)) + carte(lignes(3)))}${z(3, btn())}`),
+    zones: [
+      ['Coller l’annonce.', 'Le texte ou le lien. La lecture se fait en étapes ; on peut quitter et reprendre.'],
+      ['Trois réponses, jamais une note.', 'Ce qui t’intéresse (les tomes utiles, le prix par tome utile), le prix face au neuf, ce qu’il faut vérifier.'],
+      ['« Je l’ai acheté ».', 'Les tomes s’ajoutent, la somme entre dans l’enveloppe. Tout se défait.'],
+      ['Les analyses gardées.', 'En bas de la même page.'],
+    ],
+    entrees: ['À acheter', 'La palette', 'Fiche : « Chercher d’occasion »'],
+    sorties: ['À acheter', 'Fiche de la série'],
+  },
+  boutique: {
+    titre: 'En boutique',
+    but: 'Devant un rayon, savoir en une seconde si on a déjà l’objet. Pensé pour le téléphone, à une main.',
+    classeBureau: 'f-cadre--une',
+    bureau: pile(`${z(1, '<div class="f-champ"></div>')}${z(2, '<i class="f-gros"></i>' + lignes(2))}${z(3, btn() + btn('contour'))}${z(4, rangs(3))}`),
+    mobile: pile(`${z(1, '<div class="f-viseur" style="aspect-ratio:4 / 3"></div>')}${z(2, '<i class="f-gros"></i>')}${z(3, btn())}${z(4, rangs(2))}`),
+    zones: [
+      ['Le viseur.', 'Le code-barres devant l’appareil. Sur ordinateur : un champ où taper le titre ou le code.'],
+      ['La réponse, en grand.', '« Tu l’as. », « Il te manque. », « Pas chez toi. » Lisible à bout de bras.'],
+      ['Un geste.', '« Je le prends » ou « Pas cette fois ». Rien n’est ajouté avant la fin.'],
+      ['Le panier de la séance.', 'À la fin, tout s’ajoute d’un geste. Hors ligne, la réponse vient de la copie de poche et les ajouts attendent.'],
+    ],
+    entrees: ['Le bouton central du téléphone', 'La palette : « scanner »', 'À acheter'],
+    sorties: ['Accueil, avec le message et son retour'],
+  },
+  partager: {
+    titre: 'Partager',
+    but: 'Montrer sa collection, se faire offrir ce qu’on veut.',
+    bureau: `<div class="f-col">${z(1, aplat('petit'))}${z(2, btn() + btn('contour'))}${z(4, lignes(5))}</div>${z(3, mur(6, 18))}`,
+    mobile: `${z(1, court)}${z(2, btn())}${z(3, mur(3, 9))}`,
+    zones: [
+      ['L’état du lien, en un mot.', '« Ouvert. » ou « Fermé. »'],
+      ['Copier, fermer.', 'Fermer coupe le lien tout de suite ; le rouvrir en crée un nouveau.'],
+      ['Ce que voient les visiteurs.', 'L’aperçu exact de la page publique.'],
+      ['Ce qu’on montre.', 'Collection, envies, classements, incontournables, liste de cadeaux avec réservation.'],
+    ],
+    entrees: ['La barre', 'Sur téléphone : le profil'],
+    sorties: ['Page publique', 'Vue Classement (choisir ses incontournables)'],
+  },
+  profil: {
+    titre: 'Profil',
+    but: 'Régler son compte et cet appareil. Tout est en clair sur une page, sans sous-menu.',
+    classeBureau: 'f-cadre--une',
+    bureau: pile(`${z(1, table(3))}${z(2, seg())}${z(3, table(3))}${z(4, '<div class="f-jauge"></div>')}${z(5, btn('contour') + btn('contour'))}`),
+    mobile: pile(`${z(1, table(3))}${z(2, seg())}${z(3, table(3))}${z(4, '<div class="f-jauge"></div>')}${z(5, btn('contour'))}`),
+    zones: [
+      ['Mon compte.', 'Le nom, l’adresse, le mot de passe.'],
+      ['Apparence.', 'Clair, sombre, ou comme l’appareil.'],
+      ['Cet appareil.', 'Installer l’app, garder une copie de poche pour le hors-ligne.'],
+      ['Mon enveloppe.', 'Le montant du mois. Sans montant, l’app ne compte rien.'],
+      ['Mes données.', 'Exporter, importer, supprimer mon compte (en deux temps).'],
+    ],
+    entrees: ['L’avatar'],
+    sorties: ['Premiers pas (importer)', 'Partager, sur téléphone'],
+  },
+  administration: {
+    titre: 'Administration',
+    but: 'Savoir si l’installation va bien, gérer les comptes, soigner le catalogue commun. Cinq pages deviennent une.',
+    classeBureau: 'f-cadre--une',
+    bureau: pile(`${z(1, seg())}${z(2, troisCartes)}${z(3, table(5))}`),
+    mobile: pile(`${z(1, seg())}${z(2, carte(lignes(3)) + carte(lignes(3)))}${z(3, table(3))}`),
+    zones: [
+      ['Trois vues.', 'Santé, Comptes, Catalogue.'],
+      ['La santé d’abord.', 'La sauvegarde (la dernière, le dernier essai de restauration), les sources de métadonnées, l’IA. Ce qui demande une action remonte en haut.'],
+      ['Le détail.', 'Tâches de nuit, version, base. Dans les autres vues : les comptes et leurs invitations ; les doublons à fusionner, avant et après.'],
+    ],
+    entrees: ['Son bouton dans la barre, visible de qui administre'],
+    sorties: ['Fiche (corriger)', 'Le formulaire d’une catégorie'],
+  },
+  'premiers-pas': {
+    titre: 'Premiers pas',
+    but: 'Arriver avec sa collection, sans tout saisir. Trois anciennes pages d’import deviennent une.',
+    classeBureau: 'f-cadre--une',
+    bureau: pile(`${z(1, troisCartes)}${z(2, etapes(3, 2))}${z(3, mur(10, 10))}${z(4, btn())}`),
+    mobile: pile(`${z(1, carte(lignes(2)))}${z(2, etapes(3, 2))}${z(3, mur(4, 8))}${z(4, btn())}`),
+    zones: [
+      ['Trois portes, puis le catalogue.', 'Une photo d’étagère, le scan, un fichier. Dessous, le catalogue de l’installation, à cocher.'],
+      ['La lecture.', 'En étapes. On peut quitter : elle continue et se reprend.'],
+      ['La validation.', 'Ce qui a été reconnu se confirme d’un geste ; ce qui est douteux est mis à part ; ce qui est déjà chez soi n’est pas ajouté deux fois.'],
+      ['La confirmation.', 'Rien n’est écrit avant. Le bilan dit ce qui a été ajouté et ce qui a été laissé.'],
+    ],
+    entrees: ['L’Accueil d’un compte neuf', 'La palette', 'Le profil : « Importer »'],
+    sorties: ['Accueil, avec le mur rempli'],
+  },
+}
+
+Iozy.page({
+  titre: 'Les écrans cibles',
+  coque: false,
+  etats: [['accueil', 'Accueil'], ['collection', 'Collection'], ['fiche', 'Fiche'], ['sorties', 'Sorties'], ['acheter', 'À acheter'], ['analyse', 'Analyser une annonce'], ['boutique', 'En boutique'], ['partager', 'Partager'], ['profil', 'Profil'], ['administration', 'Administration'], ['premiers-pas', 'Premiers pas']],
+  rendre: (etat) => fiche(ECRANS[etat]),
+})
+</script>
+</body>
+</html>

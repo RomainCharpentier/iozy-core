@@ -1,8 +1,8 @@
 /**
- * <b>The count of the "Sorties" tab (A-21.3).</b>
+ * <b>The count of the "Mes manques" tab.</b>
  *
- * <p>What breaks silently: a badge that counts the whole list to buy instead of
- * what is out, a "0" badge, a badge for a visit without an account.
+ * <p>What breaks silently: a badge that counts what is not out yet (it is in
+ * the Frise view, not on sale), a "0" badge, a badge for a visit without an account.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
@@ -12,7 +12,7 @@ import { LienNav } from '@/common/components/layout/LienNav'
 import { NAV_ITEMS } from '@/common/components/layout/navItems'
 import { isoLocal } from '@/common/lib/releaseDate'
 import type { ToBuyLineDto } from '@/common/types/api'
-import { useSortisPasChezToi } from './useSortisPasChezToi'
+import { useNombreEnVente } from './useListeAAcheter'
 
 const purchases = vi.hoisted(() => ({ listToBuy: vi.fn() }))
 vi.mock('@/common/api/purchases', () => purchases)
@@ -38,13 +38,13 @@ function ligne(entityId: string, kind: ToBuyLineDto['kind'], releaseDate: string
   }
 }
 
-const SORTIES = NAV_ITEMS.find((item) => item.cle === 'sorties')!
+const MANQUES = NAV_ITEMS.find((item) => item.cle === 'acheter')!
 
 function Onglet() {
-  const sortis = useSortisPasChezToi()
+  const nombre = useNombreEnVente()
   return (
-    <LienNav item={SORTIES} active={false} className="" compte={sortis.length}>
-      Sorties
+    <LienNav item={MANQUES} active={false} className="" compte={nombre}>
+      Mes manques
     </LienNav>
   )
 }
@@ -65,8 +65,8 @@ beforeEach(() => {
   auth.estInvite = false
 })
 
-describe('the count of the Sorties tab', () => {
-  it('counts what is out and not here yet, not the rest of the list to buy', async () => {
+describe('the count of the Mes manques tab', () => {
+  it('counts what is on sale, not what comes later', async () => {
     purchases.listToBuy.mockResolvedValue([
       ligne('dandadan', 'COMPLETE', dans(-8)),
       ligne('frieren', 'UPCOMING', dans(-2)),
@@ -74,20 +74,20 @@ describe('the count of the Sorties tab', () => {
       ligne('naruto', 'WISH', null),
     ])
     rendre()
-    expect(await screen.findByRole('link', { name: 'Sorties, 2 sortis pas encore chez toi' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Mes manques, 3 en vente' })).toBeInTheDocument()
   })
 
   it('shows no badge at zero', async () => {
     purchases.listToBuy.mockResolvedValue([ligne('berserk', 'UPCOMING', dans(30))])
     rendre()
     await vi.waitFor(() => expect(purchases.listToBuy).toHaveBeenCalled())
-    expect(screen.getByRole('link')).toHaveAccessibleName('Sorties')
+    expect(screen.getByRole('link')).toHaveAccessibleName('Mes manques')
   })
 
   it('asks nothing during a visit without an account', () => {
     auth.estInvite = true
     rendre()
     expect(purchases.listToBuy).not.toHaveBeenCalled()
-    expect(screen.getByRole('link')).toHaveAccessibleName('Sorties')
+    expect(screen.getByRole('link')).toHaveAccessibleName('Mes manques')
   })
 })

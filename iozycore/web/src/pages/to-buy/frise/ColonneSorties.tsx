@@ -38,7 +38,7 @@ export function ColonneSorties({
           className="flex flex-col bg-accent p-5 text-left text-accentInk transition-[filter] [container-type:inline-size] hover:brightness-105 lg:p-7"
         >
           <span className="text-[13px] font-bold tracking-[0.16em] uppercase">Prochaine sortie</span>
-          <h1 id="titre-sorties" className="mt-3 font-display font-bold lg:mt-4">
+          <h2 id="titre-sorties" className="mt-3 font-display font-bold lg:mt-4">
             <span className="sr-only">
               {jours <= 0 ? `Sorties : ${nomCourt(prochaine)} sort aujourd’hui.` : `Sorties : ${jours} jour${jours > 1 ? 's' : ''} avant ${nomCourt(prochaine)}.`}
             </span>
@@ -48,15 +48,15 @@ export function ColonneSorties({
             <span aria-hidden="true" className="mt-3 block text-xl leading-tight tracking-[-0.02em] lg:mt-5">
               {jours <= 0 ? `${nomCourt(prochaine)} sort aujourd’hui.` : `jour${jours > 1 ? 's' : ''} avant ${nomCourt(prochaine)}.`}
             </span>
-          </h1>
+          </h2>
           <p className="mt-2 text-[15px] leading-snug font-medium">{titreDuJour(prochaine.date)}</p>
         </button>
       ) : (
         <div className="flex flex-col bg-accent p-5 text-accentInk lg:p-7">
           <span className="text-[13px] font-bold tracking-[0.16em] uppercase">Sorties</span>
-          <h1 id="titre-sorties" className="mt-3 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] lg:mt-4">
+          <h2 id="titre-sorties" className="mt-3 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] lg:mt-4">
             {annoncees > 0 ? 'Dates à venir.' : 'À jour.'}
-          </h1>
+          </h2>
           <p className="mt-3 text-[15px] leading-snug font-medium">
             {annoncees > 0 ? 'L’éditeur n’a donné que le mois : pas encore de compte à rebours.' : 'Aucune sortie annoncée pour l’année qui vient.'}
           </p>

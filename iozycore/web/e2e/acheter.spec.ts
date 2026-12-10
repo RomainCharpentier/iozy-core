@@ -27,7 +27,7 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   const { entityId } = (await envie.json()) as { entityId: string }
 
   // --- The bar leads to the page, and the page lists the wish
-  await page.getByRole('navigation').getByRole('link', { name: 'À acheter' }).first().click()
+  await page.getByRole('navigation').getByRole('link', { name: /^Mes manques/ }).first().click()
   await expect(page).toHaveURL(/\/to-buy$/)
   await expect(page.getByRole('heading', { name: /^Dépensé en / })).toBeVisible()
   const rond = page.getByRole('checkbox', { name: `Choisir ${titre}` })
@@ -50,7 +50,7 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
     .toBe(1)
   // The wish it closed is gone too: it no longer comes back on reload.
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'À acheter', level: 1 })).toBeAttached()
+  await expect(page.getByRole('heading', { name: 'Mes manques', level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { name: /^Dépensé en / })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: `Choisir ${titre}` })).toHaveCount(0)
 })

@@ -135,7 +135,7 @@ describe('ReleasesPage', () => {
     purchases.listToBuy.mockResolvedValue([DANDADAN])
     rendre()
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sorties : 5 jours avant Vinland Saga 15.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Sorties : 5 jours avant Vinland Saga 15.' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: '1 sortie pas encore chez toi : Dandadan 17' })).toBeInTheDocument()
     expect(screen.getByText('annoncées').closest('li')).toHaveTextContent(/^3annoncées/)
     expect(screen.getByRole('button', { name: /^1 date à préciser : Berserk 43, en / })).toBeInTheDocument()
@@ -239,7 +239,6 @@ describe('ReleasesPage', () => {
     insights.getReleaseRefreshStatus.mockResolvedValue({ available: true, running: false, lastRun: null })
     rendre()
     expect(await screen.findByText("Les sorties n'ont pas encore été cherchées.")).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Sorties' })).toBeInTheDocument()
   })
 
   it('asks for the first search once, in the empty state', async () => {

@@ -123,10 +123,10 @@ describe('the to-buy page', () => {
     await waitFor(() => expect(api.setBudget).toHaveBeenCalledWith(120))
   })
 
-  it('names the page "À acheter" as its main heading', async () => {
+  it('names the page "Mes manques" as its main heading', async () => {
     afficher()
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'À acheter' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mes manques' })).toBeInTheDocument()
   })
 
   it('refuses a budget that rounds to zero cents', async () => {

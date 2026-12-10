@@ -8,7 +8,7 @@ import { libelleMois } from '@/common/lib/releaseDate'
 import type { ReleaseEntryDto, ToBuyLineDto } from '@/common/types/api'
 import { cleDeSortie, estManquante, joursAvant, moisDansLaPhrase, nomCourt, nomCourtLigne, quandSort, type MoisDeSorties } from './releaseCalendar'
 
-const RETOUR = { to: '/releases', libelle: 'Sorties' }
+const RETOUR = { to: '/to-buy?vue=frise', libelle: 'Mes manques' }
 const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' })
 const MOIS_COURT = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' })
 

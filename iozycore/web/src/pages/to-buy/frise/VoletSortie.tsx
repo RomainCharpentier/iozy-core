@@ -5,7 +5,7 @@ import { Jaquette } from '@/common/components/Jaquette'
 import type { ReleaseEntryDto } from '@/common/types/api'
 import { cleDeSortie, estManquante, quandSort } from './releaseCalendar'
 
-const RETOUR = { to: '/releases', libelle: 'Sorties' }
+const RETOUR = { to: '/to-buy?vue=frise', libelle: 'Mes manques' }
 /** Where the release stands for the collection, in one short sentence. */
 function etat(entry: ReleaseEntryDto): string {
   if (entry.relation === 'OWNED') return 'Chez toi.'

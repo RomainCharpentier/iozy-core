@@ -35,7 +35,7 @@ import { invalidateAfterPurchaseAnalysis } from '@/common/lib/invalidations'
  * The screen used to be a navigation destination, with no return to offer;
  * it no longer is, and it is a manga flow that the bar does not name.
  */
-const RETOUR_PAR_DEFAUT = { to: '/to-buy', libelle: 'À acheter' }
+const RETOUR_PAR_DEFAUT = { to: '/to-buy', libelle: 'Mes manques' }
 
 interface QueuedItem {
   seriesTitle: string

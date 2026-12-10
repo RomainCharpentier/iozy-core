@@ -2665,3 +2665,18 @@ Lecture : sur cette collection, le calendrier et la partie « ce qui sort » de 
 marche est « sorti, pas encore chez toi », qui part des tomes parus et manquants. L'écran vide du lot 257 le dit déjà
 sans rien promettre : rien à simplifier. À refaire quand une précommande française apparaît dans Google Books, pour
 savoir si la source annonce les tomes à l'avance ou seulement à leur sortie.
+
+### Lot 263 — Un seul onglet « Mes manques » (Sorties et À acheter réunis)
+
+Entretien du 2026-12-10 : tu n'ouvrais presque jamais « À acheter », et Sorties lui faisait concurrence. Les deux
+parlaient des mêmes objets, à deux moments. La barre passe de cinq à quatre destinations : Accueil, Collection,
+**Mes manques**, Partager. La page a deux vues, dans l'adresse : **Liste** (`/to-buy`, ce qui est en vente) et
+**Frise** (`/to-buy?vue=frise`, l'ancienne page Sorties, déplacée telle quelle sous `pages/to-buy/frise/`).
+L'ancienne adresse `/releases` mène à la Frise.
+
+Le chiffre de l'onglet compte maintenant ce qui est **en vente** et pas chez toi (les éléments des lignes sorties, de
+la suite des séries et des envies), plus seulement ce qui vient de sortir. Le groupe « Bientôt » quitte la Liste :
+ce qui n'est pas encore sorti est dans la Frise. Un visiteur sans compte n'a plus d'onglet : « Mes manques » est
+personnel (Sorties lui montrait le calendrier du catalogue).
+
+Vérifié : 816 tests web, typecheck, lint, frontières ; e2e barre, acheter, annonce, sorties (8 sur 8).

@@ -1,4 +1,4 @@
-import { CalendarDays, House, Library, Share2, ShoppingBag, type LucideIcon } from 'lucide-react'
+import { House, Library, Share2, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { estReserveeAuxComptes } from '@/common/lib/accesInvite'
 
 export interface NavItem {
@@ -23,16 +23,12 @@ export interface NavItem {
  * The global destinations of the site - **a single list**, read by the top
  * bar and by the thumb bar.
  *
- * <h2>The five intentions of the redesign (lot 210)</h2>
- * Accueil, Sorties, À acheter, Partager, and the other app, IozyTest: the
- * owner's four goals (follow the collections, see the releases, manage the
- * purchases, share) plus the game. Searching and adding are not a tab any
- * more: they live in the "Chercher ou ajouter" field of the bar.
- *
- * <h2>Two entries point at screens that will move</h2>
- * "À acheter" leads to the purchase analysis and "Partager" to the sharing
- * section of the profile, where the share link is managed today. Their own
- * pages come in later lots, which only change `to` here.
+ * <h2>Four destinations</h2>
+ * Accueil, Collection, Mes manques, Partager. "Mes manques" took the place of
+ * "Sorties" and "À acheter", which spoke of the same things: what one wants,
+ * on sale now (its Liste view) or coming (its Frise view, at `/releases`).
+ * Searching and adding are not a tab: they live in the "Chercher ou ajouter"
+ * field of the bar. IozyTest is reached by the app switcher.
  */
 export const NAV_ITEMS: NavItem[] = [
   {
@@ -52,22 +48,14 @@ export const NAV_ITEMS: NavItem[] = [
     activeWhen: (p) => p === '/collection' || p.startsWith('/collection/') || p.startsWith('/entity/'),
   },
   {
-    cle: 'sorties',
-    to: '/releases',
-    label: 'Sorties',
-    labelCourt: 'Sorties',
-    icon: CalendarDays,
-    activeWhen: (p) => p.startsWith('/releases'),
-  },
-  {
     cle: 'acheter',
     to: '/to-buy',
-    label: 'À acheter',
-    labelCourt: 'Achats',
+    label: 'Mes manques',
+    labelCourt: 'Manques',
     icon: ShoppingBag,
-    // The listing analysis opens in a side panel of the page, and keeps its
-    // own address too: both are "to buy".
-    activeWhen: (p) => p.startsWith('/to-buy') || p.startsWith('/purchase-analysis'),
+    // The listing analysis opens in a side panel of the page and keeps its own
+    // address; `/releases` is the old Sorties page, now the Frise view.
+    activeWhen: (p) => p.startsWith('/to-buy') || p.startsWith('/purchase-analysis') || p.startsWith('/releases'),
   },
   {
     cle: 'partager',

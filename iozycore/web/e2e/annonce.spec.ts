@@ -33,7 +33,7 @@ test('enter a listing, and see the already owned volumes correct the verdict', a
   await page.goto('/purchase-analysis')
   await expect(page.getByRole('heading', { name: 'Analyser une annonce' })).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('link', { name: /Analyser une annonce/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'À acheter' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mes manques' })).toBeVisible()
 
   // --- The bundle: six volumes, two of which we already have
   // `getByRole('textbox')` and not `getByLabel`: the button "Ajouter une autre

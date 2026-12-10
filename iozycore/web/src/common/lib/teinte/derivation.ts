@@ -35,8 +35,8 @@ export interface TeintesPleinCadre {
   voileAlpha: number
 }
 
-/** The brand terracotta: the fallback for no cover, or a cover that cannot be read. */
-export const TERRACOTTA: Couleur = [188, 88, 59]
+/** The brand color (teal since 2026-12-10; the name is the stored profile key `TERRACOTTA`): the fallback for no cover, or a cover that cannot be read. */
+export const TERRACOTTA: Couleur = [14, 128, 116]
 
 const SEUIL_AA = 4.5
 /** The opacity of the accent tint (`--color-accentTint`, 16 % in index.css), rounded up. */

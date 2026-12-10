@@ -231,7 +231,7 @@ function LigneCouleur() {
         valeur={accent}
         options={[
           { valeur: 'AUTO', libelle: 'Suit la jaquette' },
-          { valeur: 'TERRACOTTA', libelle: 'Terracotta' },
+          { valeur: 'TERRACOTTA', libelle: 'Vert-bleu' },
         ]}
         onChoix={(choix) => setAccent(choix)}
       />

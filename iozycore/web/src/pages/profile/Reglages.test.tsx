@@ -107,8 +107,8 @@ describe('the appearance and the color', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
     expect(localStorage.getItem('iozycore.theme')).toBe('light')
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Terracotta' }))
-    expect(screen.getByRole('radio', { name: 'Terracotta' })).toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'Vert-bleu' }))
+    expect(screen.getByRole('radio', { name: 'Vert-bleu' })).toBeChecked()
     expect(screen.getByText('La couleur d’Iozy partout, quelle que soit la jaquette.')).toBeInTheDocument()
 
     expect(choix).toEqual([{ appearance: 'LIGHT' }, { accent: 'TERRACOTTA' }])

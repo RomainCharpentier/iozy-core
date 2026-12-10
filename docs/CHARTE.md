@@ -8,9 +8,9 @@ Deux apps, une identité : **IozyCore** (le catalogue de collection) et **IozyTe
 
 « Iozy » + un rôle, en un mot, deux majuscules : Iozy**Core**, Iozy**Test**. Le mot-marque s'écrit en Space Grotesk 600/700, « Iozy » en encre du thème et le suffixe en accent, jamais en dégradé, jamais dans un bloc coloré.
 
-## Palette : terracotta, un seul accent
+## Palette : vert-bleu, un seul accent
 
-Un accent chaud, des fonds bruns (jamais de gris froid), deux thèmes de plein droit. Toutes les paires texte/fond tiennent AA (4,5:1), encres comprises ; le bord des champs et l'anneau de focus tiennent 3:1 sur les trois fonds.
+Un accent vert-bleu (depuis le 2026-12-10, il suit l’icône ; avant : terracotta), des fonds bruns chauds (jamais de gris froid), deux thèmes de plein droit. Toutes les paires texte/fond tiennent AA (4,5:1), encres comprises ; le bord des champs et l'anneau de focus tiennent 3:1 sur les trois fonds.
 
 | Rôle | Token | Sombre | Clair |
 |---|---|---|---|
@@ -20,8 +20,8 @@ Un accent chaud, des fonds bruns (jamais de gris froid), deux thèmes de plein d
 | Texte | `--iozy-text` | `#f4eee7` | `#231e1a` |
 | Texte secondaire | `--iozy-text-dim` | `#c2b5a9` | `#544a43` |
 | Texte discret | `--iozy-text-faint` | `#9e9288` | `#6c625c` |
-| **Accent** (aplats) | `--iozy-accent` | `#d9694a` | `#bc583b` |
-| Accent **comme texte** | `--iozy-accent-text` | `#ef9070` | `#a2452c` |
+| **Accent** (aplats) | `--iozy-accent` | `#2dc4b2` | `#0e8074` |
+| Accent **comme texte** | `--iozy-accent-text` | `#5eead4` | `#0d6a62` |
 | Encre **sur** l'accent | `--iozy-accent-ink` | `#16120f` | `#ffffff` |
 | Succès | `--iozy-ok` | `#6cbd9d` | `#356b56` |
 | Avertissement | `--iozy-warn` | `#d9b64a` | `#7a5c10` |

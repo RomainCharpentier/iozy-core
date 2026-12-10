@@ -42,7 +42,7 @@
      color AS text on a neutral background. The two were mixed up before
      (`bg-accent text-accentText`, 1.47:1 in dark): see docs/CHARTE.md. */
   /* Since lot 210 the accent is the VIVID tone of the cover on screen (see
-     the --teinte-* block below and lib/teinte/derivation.ts), terracotta when
+     the --teinte-* block below and lib/teinte/derivation.ts), the brand teal when
      there is none. The derivation keeps it AA as text on every background and
      on its own tint, and keeps the kit ink readable on it, so the pairs of the
      charter still hold. `sombre` is the background tone of the page. */
@@ -170,19 +170,19 @@
 /* The tones of the cover on screen (lot 210, "plein cadre"). The shell
    (common/components/pleinCadre) writes them on <html> from the cover of the
    moment; these values are what a page outside the shell reads (sign-in),
-   and they are exactly the terracotta derivation of lib/teinte/derivation.ts
+   and they are exactly the brand-teal derivation of lib/teinte/derivation.ts
    (a test compares them). Registered as colors so that a change of cover
    fades instead of jumping. */
 @property --teinte-sombre {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(27 17 14);
+  initial-value: rgb(12 23 22);
 }
 
 @property --teinte-vive {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(217 153 135);
+  initial-value: rgb(80 236 220);
 }
 
 @property --teinte-encre {
@@ -193,15 +193,15 @@
 
 :root {
   /* teinte - light theme */
-  --teinte-sombre: rgb(248 243 242);
-  --teinte-vive: rgb(144 67 45);
+  --teinte-sombre: rgb(238 246 245);
+  --teinte-vive: rgb(11 101 92);
   --teinte-encre: rgb(255 255 255);
 }
 
 [data-theme="dark"] {
   /* teinte - dark theme */
-  --teinte-sombre: rgb(27 17 14);
-  --teinte-vive: rgb(217 153 135);
+  --teinte-sombre: rgb(12 23 22);
+  --teinte-vive: rgb(80 236 220);
   --teinte-encre: rgb(22 18 15);
 }
 

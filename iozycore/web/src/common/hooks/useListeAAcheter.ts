@@ -7,7 +7,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { isoLocal } from '@/common/lib/releaseDate'
 import type { ToBuyLineDto } from '@/common/types/api'
 
-/** The list to buy, shared by the bars and the Frise view. A visit without an account reads nothing. */
+/** The list to buy, for the title of "Mes manques" and its calendar. A visit without an account reads nothing. */
 function useListe(): { lignes: ToBuyLineDto[] | null; aujourdHui: string } {
   const { estInvite } = useAuth()
   const [aujourdHui] = useState(() => isoLocal(new Date()))
@@ -25,7 +25,7 @@ export function useSortisPasChezToi(): ToBuyLineDto[] {
   return lignes ? grouperLignes(lignes, aujourdHui).sortis : []
 }
 
-/** How many things are on sale and not here yet: the count of the "Mes manques" tab. */
+/** How many things are on sale and not here yet: the line under the "Mes manques" title. */
 export function useNombreEnVente(): number {
   const { lignes, aujourdHui } = useListe()
   return lignes ? compterEnVente(lignes, aujourdHui) : 0

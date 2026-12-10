@@ -1,15 +1,12 @@
 /**
- * <b>The count of the "Mes manques" tab.</b>
+ * <b>How many things are on sale</b>, the line under the "Mes manques" title.
  *
- * <p>What breaks silently: a badge that counts what is not out yet (it is in
- * the Frise view, not on sale), a "0" badge, a badge for a visit without an account.
+ * <p>What breaks silently: a count of what is not out yet (it is in the
+ * release calendar, not on sale), a request for a visit without an account.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { LienNav } from '@/common/components/layout/LienNav'
-import { NAV_ITEMS } from '@/common/components/layout/navItems'
 import { isoLocal } from '@/common/lib/releaseDate'
 import type { ToBuyLineDto } from '@/common/types/api'
 import { useNombreEnVente } from './useListeAAcheter'
@@ -38,24 +35,15 @@ function ligne(entityId: string, kind: ToBuyLineDto['kind'], releaseDate: string
   }
 }
 
-const MANQUES = NAV_ITEMS.find((item) => item.cle === 'acheter')!
-
-function Onglet() {
-  const nombre = useNombreEnVente()
-  return (
-    <LienNav item={MANQUES} active={false} className="" compte={nombre}>
-      Mes manques
-    </LienNav>
-  )
+function Nombre() {
+  return <p>{useNombreEnVente()} en vente</p>
 }
 
 function rendre() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <Onglet />
-      </MemoryRouter>
+      <Nombre />
     </QueryClientProvider>,
   )
 }
@@ -65,7 +53,7 @@ beforeEach(() => {
   auth.estInvite = false
 })
 
-describe('the count of the Mes manques tab', () => {
+describe('how many things are on sale', () => {
   it('counts what is on sale, not what comes later', async () => {
     purchases.listToBuy.mockResolvedValue([
       ligne('dandadan', 'COMPLETE', dans(-8)),
@@ -74,20 +62,20 @@ describe('the count of the Mes manques tab', () => {
       ligne('naruto', 'WISH', null),
     ])
     rendre()
-    expect(await screen.findByRole('link', { name: 'Mes manques, 3 en vente' })).toBeInTheDocument()
+    expect(await screen.findByText('3 en vente')).toBeInTheDocument()
   })
 
-  it('shows no badge at zero', async () => {
+  it('counts zero when only later releases wait', async () => {
     purchases.listToBuy.mockResolvedValue([ligne('berserk', 'UPCOMING', dans(30))])
     rendre()
     await vi.waitFor(() => expect(purchases.listToBuy).toHaveBeenCalled())
-    expect(screen.getByRole('link')).toHaveAccessibleName('Mes manques')
+    expect(screen.getByText('0 en vente')).toBeInTheDocument()
   })
 
   it('asks nothing during a visit without an account', () => {
     auth.estInvite = true
     rendre()
     expect(purchases.listToBuy).not.toHaveBeenCalled()
-    expect(screen.getByRole('link')).toHaveAccessibleName('Mes manques')
+    expect(screen.getByText('0 en vente')).toBeInTheDocument()
   })
 })

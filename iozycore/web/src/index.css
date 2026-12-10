@@ -1023,36 +1023,3 @@ a.tuile:focus-visible {
 }
 
 
-/* The count of a destination (A-21.3): "Sorties 2", what is out and not here
-   yet. The vivid tone of the screen, in reverse on the current pill. On the
-   thumb bar it sits on the corner of the icon. */
-.iozy-nav-compte {
-  margin-left: 7px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--iozy-accent);
-  color: var(--iozy-accent-ink);
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-[aria-current='page'] > .iozy-nav-compte {
-  background: var(--iozy-bg);
-  color: var(--iozy-text);
-}
-.iozy-onglets__onglet {
-  position: relative;
-}
-.iozy-onglets__onglet > .iozy-nav-compte {
-  position: absolute;
-  top: 4px;
-  left: calc(50% + 6px);
-  margin: 0;
-  min-width: 18px;
-  height: 18px;
-  font-size: 10px;
-}

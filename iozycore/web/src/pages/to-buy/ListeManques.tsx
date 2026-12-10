@@ -16,8 +16,6 @@ import { SeriesRepliees } from './SeriesRepliees'
 import { estimerCout } from './coutPourFinir'
 import { grouperLignes, raisonDeLaLigne } from '@/common/lib/groupesAAcheter'
 import { PanneauLateral } from './PanneauLateral'
-import { DialoguePrix, type AchatSansPrix } from './DialoguePrix'
-import { titreLigne } from '@/common/lib/libellesAchat'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
@@ -57,11 +55,8 @@ import { queryKeys } from '@/common/lib/queryKeys'
 export function ListeManques() {
   const { liste, paye, vaut, couts } = useAcheter()
   const { estInvite } = useAuth()
-  const [aPrix, setAPrix] = useState<AchatSansPrix[] | null>(null)
   const arreter = useArreterDeVouloir()
-  const jeLesAi = useJeLesAi((achats) =>
-    setAPrix(achats.map(({ ownershipId, ligne }) => ({ ownershipId, nom: titreLigne(ligne), suggere: estimerCout(ligne, couts)?.montant ?? null }))),
-  )
+  const jeLesAi = useJeLesAi()
   const panneau = useOutlet()
   const navigate = useNavigate()
   const types = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
@@ -199,7 +194,6 @@ export function ListeManques() {
         />
       )}
 
-      {aPrix && <DialoguePrix achats={aPrix} onFermer={() => setAPrix(null)} />}
       {aEcarter && (
         <DialogueEcarter
           ligne={aEcarter}

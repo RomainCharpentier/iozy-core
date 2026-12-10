@@ -44,6 +44,7 @@ import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
+import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
 import com.iozycore.manga.domain.deals.PurchaseAnalysis;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -103,6 +104,9 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
     /** The first account: the one that took over the original collection. */
     private static final UUID ALICE = DefaultOwner.ID;
     private static final UUID BOB = UUID.randomUUID();
+
+    @Autowired
+    private MarketPriceObservationRepository priceObservations;
 
     @Autowired private OwnershipRepository ownerships;
     @Autowired private WishlistEntryRepository envies;
@@ -596,8 +600,8 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
         createdEditions.add(edition.id());
 
         connecte(ALICE);
-        MarketPriceObservation observation = purchaseAnalysis.recordMarketObservation(edition.id(), null,
-                new BigDecimal("30"), ListingPlatform.VINTED, Condition.GOOD, LocalDate.now(), null);
+        MarketPriceObservation observation = priceObservations.save(MarketPriceObservation.record_(edition.id(), null,
+                new BigDecimal("30"), ListingPlatform.VINTED, Condition.GOOD, LocalDate.now(), null));
 
         connecte(BOB);
         purchaseAnalysis.deleteMarketObservation(observation.id());

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.iozycore.core.application.QuickAddService;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
+import com.iozycore.manga.domain.MangaEdition;
+import com.iozycore.manga.domain.MangaEditionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -24,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PurchaseHttpContractTest extends HttpContractTestBase {
 
     @Autowired private QuickAddService quickAddService;
+    @Autowired private MangaEditionRepository mangaEditionRepository;
 
     private static Map<String, Object> budget(Object amount) {
         Map<String, Object> body = new HashMap<>();
@@ -73,7 +76,7 @@ class PurchaseHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void a_copy_bought_this_month_with_a_price_counts_in_the_month() throws Exception {
+    void a_price_typed_by_the_user_is_ignored() throws Exception {
         JsonNode before = objectMapper.readTree(mockMvc.perform(get("/api/purchases/month"))
                 .andReturn().getResponse().getContentAsString());
         mockMvc.perform(post("/api/entities/quick-add").contentType(MediaType.APPLICATION_JSON)
@@ -82,25 +85,30 @@ class PurchaseHttpContractTest extends HttpContractTestBase {
                 .andExpect(status().is2xxSuccessful());
 
         mockMvc.perform(get("/api/purchases/month"))
-                .andExpect(jsonPath("$.spent").value(
-                        before.get("spent").decimalValue().add(new BigDecimal("39.9")).doubleValue()))
-                .andExpect(jsonPath("$.pricedCount").value(before.get("pricedCount").asInt() + 1));
+                .andExpect(jsonPath("$.spent").value(before.get("spent").doubleValue()))
+                .andExpect(jsonPath("$.unpricedCount").value(before.get("unpricedCount").asInt() + 1));
     }
 
     @Test
-    void a_copy_owned_with_a_price_counts_in_what_the_collection_cost() throws Exception {
+    void je_l_ai_notes_the_new_price_of_the_edition() throws Exception {
+        String serie = "Dr Stone " + UUID.randomUUID();
+        UUID entityId = quickAddService.addNewEntityWithOwnership(EntityTypeFixtures.MANGA.id(), serie,
+                OwnershipCondition.NEW, Map.of(), 3, "Glénat").entityId();
+        // The volume added made its edition exist; the providers now know its price.
+        MangaEdition edition = mangaEditionRepository.findByEntityIdAndEditionName(entityId, "Glénat").orElseThrow();
+        mangaEditionRepository.save(edition.withUpdatedReferenceData(null, null, null, new BigDecimal("6.90"),
+                null, null, null));
         JsonNode before = objectMapper.readTree(mockMvc.perform(get("/api/purchases/collection"))
                 .andReturn().getResponse().getContentAsString());
-        mockMvc.perform(post("/api/entities/quick-add").contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("entityTypeId", EntityTypeFixtures.BOARD_GAME.id(),
-                                "title", "Patchwork " + UUID.randomUUID(), "condition", "NEW", "purchasePrice", 21.5))))
-                .andExpect(status().is2xxSuccessful());
+
+        mockMvc.perform(post("/api/purchases/acquire").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityId", entityId, "elementKey", "volume-1"))))
+                .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/purchases/collection"))
                 .andExpect(jsonPath("$.spent").value(
-                        before.get("spent").decimalValue().add(new BigDecimal("21.5")).doubleValue()))
-                .andExpect(jsonPath("$.pricedCount").value(before.get("pricedCount").asInt() + 1))
-                .andExpect(jsonPath("$.unpricedCount").value(before.get("unpricedCount").asInt()));
+                        before.get("spent").decimalValue().add(new BigDecimal("6.90")).doubleValue()))
+                .andExpect(jsonPath("$.pricedCount").value(before.get("pricedCount").asInt() + 1));
     }
 
     @Test

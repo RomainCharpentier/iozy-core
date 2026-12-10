@@ -391,6 +391,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/entity-types/**").authenticated()
                         .requestMatchers("/api/entity-types/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/purchase-analysis/editions").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/purchase-analysis/editions/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/purchase-analysis/editions/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/purchase-analysis/editions/*").hasRole("ADMIN")
                         .anyRequest().authenticated())

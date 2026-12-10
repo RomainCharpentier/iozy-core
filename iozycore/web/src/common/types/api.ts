@@ -21,8 +21,6 @@ export interface QuickAddRequest {
   // Cover of THIS precise volume (see VolumeCandidateDto), distinct from the
   // cover of the series possibly present in `attributes`.
   volumeImageUrl?: string
-  // Optional, never guessed - stays editable afterwards (see ownerships.ts updatePurchasePrice).
-  purchasePrice?: number
   /** The console of this copy, when its owner chose one. */
   platform?: string
   /** One single use: canceling the removal of a volume by giving back its

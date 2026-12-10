@@ -104,7 +104,9 @@ export async function serieSansReference(
  *                     counts the volumes without ever inventing a denominator.
  * @param prixNeufAuTome optional: what gives a price reference, therefore a
  *                       cost to complete and a listing verdict other than
- *                       "I know nothing about the price".
+ *                       "I know nothing about the price". Nobody types a price
+ *                       since 2026-12-10 and the test stack has no AI: the
+ *                       edition comes from an import, before the volumes.
  * @param administrateur the page of an administrator, when `page` is an ordinary
  *                       account: since F-03 only an administrator completes a
  *                       reference edition (403 otherwise), as in real life.
@@ -121,6 +123,22 @@ export async function serieAvecEdition(
     administrateur?: Page
   },
 ) {
+  if (options.prixNeufAuTome !== undefined) {
+    await ecrire(options.administrateur ?? page, '/import/appliquer', {
+      editions: [
+        {
+          id: crypto.randomUUID(),
+          seriesTitle: options.titre,
+          editionName: options.edition,
+          tier: 'STANDARD',
+          totalVolumes: options.totalVolumes,
+          retailPriceNewPerVolume: options.prixNeufAuTome,
+          outOfPrint: false,
+          betterEditionAnnounced: false,
+        },
+      ],
+    })
+  }
   const { entityId, editionId } = await serieSansReference(page, {
     titre: options.titre,
     edition: options.edition,
@@ -132,7 +150,6 @@ export async function serieAvecEdition(
   await modifier(options.administrateur ?? page, `/purchase-analysis/editions/${editionId}`, {
     publisher: 'Éditeur de test',
     totalVolumes: options.totalVolumes,
-    ...(options.prixNeufAuTome === undefined ? {} : { retailPriceNewPerVolume: options.prixNeufAuTome }),
   })
 
   return { entityId, editionId }

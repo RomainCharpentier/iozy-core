@@ -471,64 +471,40 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         assertThat(mangaEditionRepository.findById(referencee.id())).isPresent();
     }
 
-    // ════════════════════════════════════ Price observations (manual)
+    // ═══════════════════════════════ Prices: never typed (owner, 2026-12-10)
 
     @Test
-    void records_a_manual_price_observation_and_lists_it() throws Exception {
+    void a_price_can_not_be_typed_even_by_an_administrator() throws Exception {
         MangaEdition edition = uneEdition(14);
+        mockMvc.perform(post(BASE + "/market-observations").with(user(IDENTITE_ADMIN)).contentType("application/json")
+                        .content("{\"mangaEditionId\":\"" + edition.id() + "\",\"observedPrice\":56.0,"
+                                + "\"platform\":\"LEBONCOIN\",\"observedAt\":\"2026-08-01\"}"))
+                .andExpect(status().isMethodNotAllowed());
+        assertThat(observationRepository.findByEditionId(edition.id())).isEmpty();
 
-        mockMvc.perform(post(BASE + "/market-observations").contentType("application/json")
-                        .content("{\"mangaEditionId\":\"" + edition.id() + "\",\"volumeRangeStart\":1,"
-                                + "\"volumeRangeEnd\":14,\"observedPrice\":56.0,\"platform\":\"LEBONCOIN\","
-                                + "\"observedCondition\":\"GOOD\",\"observedAt\":\"2026-08-01\","
-                                + "\"note\":\"vu en boutique\"}"))
+        String serie = "Blame " + UUID.randomUUID();
+        String corps = mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
+                        .content("{\"seriesTitle\":\"" + serie + "\",\"editionName\":\"Deluxe\","
+                                + "\"editionTier\":\"DELUXE\",\"retailPriceNewPerVolume\":25.0}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.observedPrice").value(56.0))
-                .andExpect(jsonPath("$.platform").value("LEBONCOIN"))
-                .andExpect(jsonPath("$.origin").value("MANUAL_ENTRY"))
-                .andExpect(jsonPath("$.scope.from").value(1));
-
-        String corps = mockMvc.perform(get(BASE + "/market-observations")
-                        .param("mangaEditionId", edition.id().toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$.retailPriceNewPerVolume").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-
-        UUID id = UUID.fromString(objectMapper.readTree(corps).get(0).get("id").asText());
-        mockMvc.perform(delete(BASE + "/market-observations/{id}", id)).andExpect(status().isNoContent());
-        assertThat(observationRepository.findByEditionId(edition.id())).isEmpty();
-        // The deletion of an observation does not touch the edition it documented.
-        assertThat(mangaEditionRepository.findById(edition.id())).isPresent();
+        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());
+        mockMvc.perform(patch(BASE + "/editions/{id}", id).with(user(IDENTITE_ADMIN)).contentType("application/json")
+                        .content("{\"retailPriceNewPerVolume\":25.0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.retailPriceNewPerVolume").doesNotExist());
     }
 
     @Test
-    void rejects_a_price_observation_that_cannot_stand_on_its_own_with_400_and_never_500() throws Exception {
-        MangaEdition edition = uneEdition(14);
-        String base = "{\"mangaEditionId\":\"%s\",\"observedPrice\":%s,\"platform\":\"%s\",\"observedAt\":%s}";
-
-        for (String corps : new String[] {
-                "{}", "", "{pas du json",
-                base.formatted(edition.id(), "40", "VINTED", "null"),          // without date
-                base.formatted(edition.id(), "null", "VINTED", "\"2026-08-01\""), // without price
-                base.formatted(edition.id(), "-5", "VINTED", "\"2026-08-01\""),   // negative price
-                base.formatted(ABSENT, "40", "VINTED", "\"2026-08-01\""),         // missing edition
-                base.formatted(edition.id(), "40", "MAGIC", "\"2026-08-01\"")}) { // unknown platform
-            mockMvc.perform(post(BASE + "/market-observations").contentType("application/json").content(corps))
-                    .andExpect(status().isBadRequest());
-        }
-        assertThat(observationRepository.findByEditionId(edition.id())).isEmpty();
-    }
-
-    @Test
-    void rejects_an_inverted_volume_range_with_400() throws Exception {
-        MangaEdition edition = uneEdition(14);
-
-        mockMvc.perform(post(BASE + "/market-observations").contentType("application/json")
-                        .content("{\"mangaEditionId\":\"" + edition.id() + "\",\"volumeRangeStart\":9,"
-                                + "\"volumeRangeEnd\":2,\"observedPrice\":40,\"platform\":\"VINTED\","
-                                + "\"observedAt\":\"2026-08-01\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").isNotEmpty());
+    void only_an_administrator_recalculates_a_new_price_and_a_silent_ai_prices_nothing() throws Exception {
+        UUID entityId = UUID.randomUUID();
+        mockMvc.perform(post(BASE + "/editions/new-price").param("entityId", entityId.toString()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(BASE + "/editions/new-price").with(user(IDENTITE_ADMIN))
+                        .param("entityId", entityId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.priced").value(0));
     }
 
     // ══════════════════════════════════════════ Computed reads

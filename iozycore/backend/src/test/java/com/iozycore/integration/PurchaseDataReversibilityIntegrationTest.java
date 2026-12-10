@@ -7,6 +7,7 @@ import com.iozycore.core.listing.ShippingEstimateKind;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.core.listing.ListingPlatform;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
+import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
 import com.iozycore.manga.domain.deals.PurchaseAnalysis;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService.AnalyzeListingCommand;
@@ -39,6 +40,9 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  * are reference data, which serve all the following analyses.
  */
 class PurchaseDataReversibilityIntegrationTest extends PostgresIntegrationTest {
+
+    @Autowired
+    private MarketPriceObservationRepository priceObservations;
 
     @Autowired
     private PurchaseAnalysisService service;
@@ -75,9 +79,9 @@ class PurchaseDataReversibilityIntegrationTest extends PostgresIntegrationTest {
     @Test
     void supprimer_une_analyse_conserve_les_prix_releves_et_l_edition() {
         MangaEdition edition = uneEdition();
-        MarketPriceObservation releve = service.recordMarketObservation(
+        MarketPriceObservation releve = priceObservations.save(MarketPriceObservation.record_(
                 edition.id(), new VolumeRange(1, 3), new BigDecimal("18"), ListingPlatform.VINTED,
-                Condition.VERY_GOOD, LocalDate.now(), null);
+                Condition.VERY_GOOD, LocalDate.now(), null));
         PurchaseAnalysis analyse = uneAnalyse(edition);
 
         service.deleteAnalysis(analyse.id());
@@ -103,9 +107,9 @@ class PurchaseDataReversibilityIntegrationTest extends PostgresIntegrationTest {
     @Test
     void un_prix_releve_peut_etre_relu_puis_supprime() {
         MangaEdition edition = uneEdition();
-        MarketPriceObservation releve = service.recordMarketObservation(
+        MarketPriceObservation releve = priceObservations.save(MarketPriceObservation.record_(
                 edition.id(), null, new BigDecimal("450"), ListingPlatform.LEBONCOIN,
-                Condition.GOOD, LocalDate.now(), "Virgule oubliée");
+                Condition.GOOD, LocalDate.now(), "Virgule oubliée"));
 
         assertThat(service.observationsOfEdition(edition.id())).extracting(MarketPriceObservation::id)
                 .contains(releve.id());
@@ -121,10 +125,10 @@ class PurchaseDataReversibilityIntegrationTest extends PostgresIntegrationTest {
     @Test
     void supprimer_un_releve_ne_touche_pas_aux_autres_releves_de_l_edition() {
         MangaEdition edition = uneEdition();
-        MarketPriceObservation faux = service.recordMarketObservation(
-                edition.id(), null, new BigDecimal("450"), ListingPlatform.VINTED, null, LocalDate.now(), null);
-        MarketPriceObservation juste = service.recordMarketObservation(
-                edition.id(), null, new BigDecimal("45"), ListingPlatform.VINTED, null, LocalDate.now(), null);
+        MarketPriceObservation faux = priceObservations.save(MarketPriceObservation.record_(
+                edition.id(), null, new BigDecimal("450"), ListingPlatform.VINTED, null, LocalDate.now(), null));
+        MarketPriceObservation juste = priceObservations.save(MarketPriceObservation.record_(
+                edition.id(), null, new BigDecimal("45"), ListingPlatform.VINTED, null, LocalDate.now(), null));
 
         service.deleteMarketObservation(faux.id());
 

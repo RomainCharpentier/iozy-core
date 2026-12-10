@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -53,7 +52,7 @@ public class EntityService {
 
     public record QuickAdd(UUID entityTypeId, String title, OwnershipCondition condition,
                            Map<String, Object> attributes, Integer volumeNumber, String edition,
-                           String volumeImageUrl, BigDecimal purchasePrice, LocalDate acquiredAt, String platform) {
+                           String volumeImageUrl, LocalDate acquiredAt, String platform) {
     }
 
     /**
@@ -67,7 +66,7 @@ public class EntityService {
                 command.attributes() == null ? Map.of() : command.attributes());
         return quickAddService.addNewEntityWithOwnership(
                 command.entityTypeId(), command.title(), command.condition(), attributes,
-                command.volumeNumber(), command.edition(), command.volumeImageUrl(), command.purchasePrice(),
+                command.volumeNumber(), command.edition(), command.volumeImageUrl(), null,
                 command.acquiredAt(), command.platform());
     }
 

@@ -106,7 +106,6 @@ export interface CreateMangaEditionRequest {
   editionTier: EditionTier
   publisher?: string
   totalVolumes?: number
-  retailPriceNewPerVolume?: number
   outOfPrint: boolean
   betterEditionAnnounced: boolean
   betterEditionNote?: string
@@ -116,21 +115,15 @@ export interface UpdateMangaEditionRequest {
   editionTier?: EditionTier
   publisher?: string
   totalVolumes?: number
-  retailPriceNewPerVolume?: number
   outOfPrint?: boolean
   betterEditionAnnounced?: boolean
   betterEditionNote?: string
 }
 
-export interface RecordMarketObservationRequest {
-  mangaEditionId: string
-  volumeRangeStart?: number
-  volumeRangeEnd?: number
-  observedPrice: number
-  platform: ListingPlatform
-  observedCondition?: Condition
-  observedAt: string // "YYYY-MM-DD"
-  note?: string
+/** How many editions a work has, and how many got a new price from the AI. */
+export interface RecalculatedPricesDto {
+  editions: number
+  priced: number
 }
 
 // --- Responses (mirror of the domain records, exposed as they are) ---

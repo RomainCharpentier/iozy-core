@@ -765,15 +765,36 @@ public class PurchaseAnalysisService {
         return mangaEditionRepository.save(updated);
     }
 
-    public MarketPriceObservation recordMarketObservation(UUID mangaEditionId, VolumeRange scope,
-                                                            BigDecimal observedPrice, ListingPlatform platform,
-                                                            Condition observedCondition, LocalDate observedAt,
-                                                            String note) {
-        mangaEditionRepository.findById(mangaEditionId)
-                .orElseThrow(() -> new IllegalArgumentException("Édition introuvable : " + mangaEditionId));
-        MarketPriceObservation observation = MarketPriceObservation.record_(
-                mangaEditionId, scope, observedPrice, platform, observedCondition, observedAt, note);
-        return marketPriceObservationRepository.save(observation);
+    /** How many editions a work has, and how many got a new price from the AI. */
+    public record RecalculatedPrices(int editions, int priced) {
+    }
+
+    /**
+     * Asks the AI again, without its cache, for the new price of each edition
+     * of a work (an administrator; owner, 2026-12-10: nobody types a price).
+     * An edition the AI says nothing about keeps the price it had.
+     */
+    public RecalculatedPrices recalculateNewPrices(UUID entityId) {
+        List<MangaEdition> editions = mangaEditionRepository.findByEntityId(entityId);
+        int priced = (int) editions.stream()
+                .filter(edition -> recalculateNewPrice(edition, true).isPresent())
+                .count();
+        return new RecalculatedPrices(editions.size(), priced);
+    }
+
+    /**
+     * The new price the AI gives for this edition, saved. Empty when it gives none.
+     *
+     * @param fresh true asks again; false may read the shared answer already known
+     */
+    public Optional<MangaEdition> recalculateNewPrice(MangaEdition edition, boolean fresh) {
+        Optional<EditionSuggestion> suggestion = fresh
+                ? aiEditionAdvisor.suggestFreshReferenceData(edition.seriesTitle(), edition.editionName())
+                : aiEditionAdvisor.suggestReferenceData(edition.seriesTitle(), edition.editionName());
+        return suggestion.map(EditionSuggestion::retailPriceNewPerVolume)
+                .filter(price -> price.signum() > 0)
+                .map(price -> mangaEditionRepository.save(
+                        edition.withUpdatedReferenceData(null, null, null, price, null, null, null)));
     }
 
     /** Existing edition carrying this pair (series title, edition name) - the

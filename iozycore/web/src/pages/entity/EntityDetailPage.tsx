@@ -11,7 +11,8 @@ import { listTags } from '@/common/api/tags'
 import { relationshipsFrom, relationshipsTo } from '@/common/api/relationships'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { getEntityProgress, getUnitPrices } from '@/common/api/insights'
-import { findEdition } from '@/common/api/purchaseAnalysis'
+import { findEdition, recalculateNewPrices } from '@/common/api/purchaseAnalysis'
+import type { RecalculatedPricesDto } from '@/common/types/purchaseAnalysis'
 import { getEntityTierSummary } from '@/common/api/tierLists'
 import { followEdition, listFollowedEdition, unfollowEdition } from '@/common/api/followedEdition'
 import { isSeriesOngoing, libelleStatutSerie, statutAffiche } from './seriesInfo'
@@ -49,12 +50,13 @@ import { DeleteEntitySection } from './DeleteEntitySection'
 import { Carte } from '@/common/components/Carte'
 import { retourDepuis } from '@/common/lib/retour'
 import { useToast } from '@/common/lib/toast'
-import { ArrowLeft, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
+import { ArrowLeft, Euro, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
 import {
   invalidateAfterCollectorStatus,
   invalidateAfterFollowedEdition,
   invalidateAfterWorkLooks,
   invaliderApresPossession,
+  invaliderApresPrixRecalcule,
 } from '@/common/lib/invalidations'
 import { SqueletteFiche } from '@/common/components/Squelette'
 import { consolesDeLOeuvre } from '@/common/lib/consoles'
@@ -229,7 +231,6 @@ export function EntityDetailPage() {
        *  as it was, not a new one dated today. */
       condition?: string
       acquiredAt?: string
-      purchasePrice?: number
       /** Called as soon as the copy exists: the cover that follows can take thirty seconds. */
       quandEcrit?: (resultat: QuickAddResponse) => void
     }) => {
@@ -240,7 +241,6 @@ export function EntityDetailPage() {
         volumeNumber: tome.numero,
         edition: tome.edition,
         acquiredAt: tome.acquiredAt,
-        purchasePrice: tome.purchasePrice,
       })
 
       // Ownership is written: the screen shows it RIGHT AWAY. What
@@ -349,7 +349,6 @@ export function EntityDetailPage() {
             edition,
             condition: premier.condition,
             acquiredAt: premier.acquiredAt,
-            purchasePrice: premier.purchasePrice ?? undefined,
           }),
       })
     },
@@ -418,6 +417,13 @@ export function EntityDetailPage() {
    * volume search that follows uses it to aim right. The covers of
    * volumes go through the same catch-up as Ma collection, for one series.
    */
+  // Administrator: the AI is asked again for the new price of each edition.
+  // Nobody types a price (owner, 2026-12-10).
+  const prixMutation = useMutation({
+    mutationFn: () => recalculateNewPrices(entityId),
+    onSettled: () => invaliderApresPrixRecalcule(queryClient),
+  })
+
   const rechargerMutation = useMutation({
     mutationFn: async () => {
       const oeuvre = entityQuery.data!
@@ -1544,8 +1550,23 @@ export function EntityDetailPage() {
               {rechargerMutation.isSuccess && (
                 <span className="text-[13px] text-textDim">{resumeRechargement(rechargerMutation.data)}</span>
               )}
+              {isManga && (
+                <button
+                  type="button"
+                  onClick={() => prixMutation.mutate()}
+                  disabled={prixMutation.isPending}
+                  className="flex min-h-11 w-fit items-center gap-2 rounded-xl bg-surface px-3.5 text-sm font-semibold text-textPrimary shadow-token-sm disabled:opacity-50"
+                >
+                  <Euro size={15} />
+                  {prixMutation.isPending ? 'Calcul...' : 'Recalculer le prix'}
+                </button>
+              )}
+              {prixMutation.isSuccess && (
+                <span className="text-[13px] text-textDim">{resumePrix(prixMutation.data)}</span>
+              )}
             </div>
           )}
+          {prixMutation.isError && <ErrorBanner message={prixMutation.error.message} />}
           {rechargerMutation.isError && <ErrorBanner message={rechargerMutation.error.message} />}
 
           {/* Identity corrections stay with the rest of the editors;
@@ -1630,6 +1651,13 @@ export function EntityDetailPage() {
 }
 
 
+
+/** What a price recalculation gave: a price, a silent AI, or no edition to price. */
+function resumePrix({ editions, priced }: RecalculatedPricesDto): string {
+  if (editions === 0) return 'Aucune édition à chiffrer'
+  if (priced === 0) return 'L’IA n’a pas donné de prix'
+  return priced === 1 ? 'Prix neuf recalculé' : `Prix neuf recalculé pour ${priced} éditions`
+}
 
 /**
  * What the reload gave, in one sentence.

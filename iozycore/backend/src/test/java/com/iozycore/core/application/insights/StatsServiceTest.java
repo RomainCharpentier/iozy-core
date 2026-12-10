@@ -71,7 +71,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository(), entityRepository)),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         StatsSummary summary = statsService.computeSummary();
@@ -124,7 +124,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository(), entityRepository)),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         List<StatsSummary.MonthlyPoint> timeline = statsService.computeTimeline();
@@ -168,7 +168,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository(), entityRepository)),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         YearlyRecap recap = statsService.computeYearlyRecap(2026);
@@ -194,7 +194,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository(), entityRepository)),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         YearlyRecap recap = statsService.computeYearlyRecap(2020);
@@ -258,7 +258,7 @@ class StatsServiceTest {
         ownershipRepository.save(sold);
 
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), listings)),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), listings, entityRepository)),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         CollectionValue value = statsService.computeCollectionValue();

@@ -3023,3 +3023,19 @@ cinq mots n'ont pas été passées en revue une à une.
 
 Pas fait, à décider : le résumé est réécrit en entier quand le dernier tome possédé change, et il est demandé dès
 l'ouverture d'une fiche. L'app ne note pas les tokens consommés, le gain n'est donc pas mesuré.
+
+### Lot 284 — Aucun prix tapé, l'admin recalcule
+
+Décision du propriétaire (2026-12-10) : un utilisateur ne donne jamais un prix, même l'admin. Les prix viennent des
+fournisseurs.
+
+- **« Je l'ai » note seul le prix neuf** de l'édition du tome (`PaidPriceFromProviders`, sur `OwnershipAdded`).
+  « Déjà payé », les dépenses du mois et le budget continuent de marcher avec ce prix. Sans prix connu, rien.
+- **Retirés** : la fenêtre « Ajouter le prix », `PATCH /api/ownerships/{id}/price`, le prix de `quick-add`, le prix
+  neuf des requêtes d'édition, `POST /market-observations` (« Relever un prix », « Relever ce prix »).
+- **« Recalculer le prix »** (admin, fiche d'une œuvre manga) : `POST /api/purchase-analysis/editions/new-price`
+  repose la question à l'IA sans son cache. Une édition créée prend le prix de l'IA.
+- Les prix déjà enregistrés restent. Les parcours e2e posent leur prix de départ par un import admin.
+
+Pas fermé, à décider : l'import d'une sauvegarde remet les prix du fichier, et le prix demandé d'une annonce analysée
+peut être tapé, puis compte comme prix d'occasion relevé.

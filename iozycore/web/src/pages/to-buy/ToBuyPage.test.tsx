@@ -21,7 +21,7 @@ const api = vi.hoisted(() => ({
   fetchCollectionSpending: vi.fn(),
   acquireElement: vi.fn(),
 }))
-const possessions = vi.hoisted(() => ({ deleteOwnership: vi.fn(), updateOwnershipPrice: vi.fn() }))
+const possessions = vi.hoisted(() => ({ deleteOwnership: vi.fn() }))
 const envies = vi.hoisted(() => ({ addToWishlist: vi.fn(), listWishlist: vi.fn(), removeFromWishlist: vi.fn() }))
 
 vi.mock('@/common/api/purchases', () => api)
@@ -219,28 +219,14 @@ describe('the to-buy page', () => {
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o2')
   })
 
-  it('offers "Ajouter le prix" after "Je l’ai", and saves the price typed', async () => {
+  it('asks no price after "Je l’ai": the server notes the one it knows', async () => {
     api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'catan', variantId: null, wishRemoved: true })
-    possessions.updateOwnershipPrice.mockResolvedValue({})
     afficher()
 
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
     await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('Catan : Marins : dans ta collection'))
-    act(() => messages.at(-1)!.actions.find((a) => a.label === 'Ajouter le prix')!.onAction())
-
-    const dialogue = await screen.findByRole('dialog', { name: 'Ajouter le prix' })
-    // No estimate for a wish: the field starts empty, and a word is refused.
-    const champ = within(dialogue).getByLabelText('Catan : Marins (€)')
-    expect(champ).toHaveValue('')
-    await userEvent.type(champ, 'trop')
-    expect(within(dialogue).getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
-    await userEvent.clear(champ)
-    await userEvent.type(champ, '34,90')
-    await userEvent.click(within(dialogue).getByRole('button', { name: 'Enregistrer' }))
-    await waitFor(() => expect(possessions.updateOwnershipPrice).toHaveBeenCalledWith('o1', 34.9))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Ajouter le prix' })).not.toBeInTheDocument())
-    expect(messages.at(-1)?.texte).toBe('Prix noté')
+    expect(messages.at(-1)!.actions.map((a) => a.label)).toEqual(['Annuler'])
   })
 
   it('pauses a series from its "…" menu, and "Annuler" brings it back', async () => {

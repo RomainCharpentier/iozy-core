@@ -1,12 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CircleCheck, TriangleAlert, Info, CircleX, BookmarkPlus } from 'lucide-react'
-import { recordMarketObservation } from '@/common/api/purchaseAnalysis'
-import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { CircleCheck, TriangleAlert, Info, CircleX } from 'lucide-react'
 import { libelleBaseCourt } from '@/common/lib/basePrix'
-import type { ItemAnalysisDto, ListingDto, WarningSeverity } from '@/common/types/purchaseAnalysis'
+import type { ItemAnalysisDto, WarningSeverity } from '@/common/types/purchaseAnalysis'
 import { EDITION_TIER_LABELS } from '@/common/types/purchaseAnalysis'
 import { formaterEuros } from '@/common/lib/formats'
-import { invalidateAfterMarketObservation } from '@/common/lib/invalidations'
 
 const WARNING_ICONS: Record<WarningSeverity, typeof Info> = {
   INFO: Info,
@@ -26,57 +22,11 @@ const CONFIDENCE_LABELS = { HIGH: 'haute', MEDIUM: 'moyenne', LOW: 'faible' } as
  * see the 20th/21st Century Boys + Sanctuary example of the specification) -
  * completeness (✓/⚠️) and edition warnings, with the
  * observed/theoretical distinction always visible on the price. */
-export function SeriesBreakdownItem({
-  item,
-  listing = null,
-  observedAt = null,
-}: {
-  item: ItemAnalysisDto
-  /** The listing this batch comes from - platform and condition for the observation of
-   * price below. Missing = no button (see observationPossible). */
-  listing?: ListingDto | null
-  /** Date of the analysis ("YYYY-MM-DD"), not today's: from
-   * the history, the recorded price is the one of the day of the analysis. */
-  observedAt?: string | null
-}) {
+export function SeriesBreakdownItem({ item }: { item: ItemAnalysisDto }) {
   const { completeness, marketPrice, matchedEdition, editionWarnings, duplicates } = item
   const includedCount = item.item.includedVolumes.length
   const hasDuplicates = duplicates.duplicateVolumeNumbers.length > 0
-
-  // "Prix observé sur N annonces" was already displayed right below, but NOTHING
-  // in the app could feed this log: POST /purchase-analysis/
-  // market-observations was shipped with no caller, so the
-  // OBSERVED_MARKET branch of the engine stayed unreachable in normal use.
-  //
-  // The volumes must be CONTIGUOUS: the backend divides the recorded price by the
-  // number of volumes of the range (see MarketPriceCalculator), so a batch
-  // "1, 2, 5" saved as 1-5 would give a wrong price per volume. Better to
-  // offer nothing than to record a wrong price.
   const volumes = item.item.includedVolumes
-  const contiguous =
-    includedCount > 0 && Math.max(...volumes) - Math.min(...volumes) + 1 === includedCount
-  const observationPossible =
-    matchedEdition !== null && listing !== null && observedAt !== null && contiguous && item.itemCostShare !== null
-
-  const queryClient = useQueryClient()
-  const observationMutation = useMutation({
-    mutationFn: () =>
-      recordMarketObservation({
-        mangaEditionId: matchedEdition!.id,
-        volumeRangeStart: Math.min(...volumes),
-        volumeRangeEnd: Math.max(...volumes),
-        // The share of the TOTAL price going to this batch, not a price per volume: the
-        // backend divides by the range.
-        observedPrice: item.itemCostShare!,
-        platform: listing!.platform,
-        // The condition specific to the batch takes priority over the one of the whole listing, as
-        // everywhere else in the engine (see ListingItem.itemConditionOverride).
-        observedCondition: item.item.itemConditionOverride ?? listing!.condition,
-        observedAt: observedAt!,
-        note: listing!.rawTitle,
-      }),
-    onSuccess: () => invalidateAfterMarketObservation(queryClient, matchedEdition!.id),
-  })
 
   const baseCoutRestant = libelleBaseCourt(completeness.costToCompleteBasis)
 
@@ -182,35 +132,6 @@ export function SeriesBreakdownItem({
           </span>
         )}
       </div>
-
-      {/* The explicit action: it is THIS that makes a price enter the market
-          data, and it stays the only path for a listing entered by hand
-          - that is, the normal case, no public provider existing.
-          (A listing read from a link carries an identity: its price is
-          recorded automatically, because only there does the engine know how to
-          recognise two analyses of the same listing and exclude it from its own
-          reference. See releverLePrixDemande on the server.) */}
-      {observationPossible && (
-        <div className="text-xs">
-          {observationMutation.isSuccess ? (
-            <span className="flex items-center gap-1.5 text-textDim">
-              <CircleCheck size={13} className="shrink-0" />
-              Prix relevé
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => observationMutation.mutate()}
-              disabled={observationMutation.isPending}
-              className="flex min-h-11 items-center gap-1.5 text-textDim underline hover:text-textPrimary disabled:opacity-50"
-            >
-              <BookmarkPlus size={13} className="shrink-0" />
-              {observationMutation.isPending ? 'Enregistrement...' : 'Relever ce prix'}
-            </button>
-          )}
-          {observationMutation.isError && <ErrorBanner message={observationMutation.error.message} />}
-        </div>
-      )}
 
       {/* No more filter on the text: the backend no longer emits the
           "doublons" warning in prose, the same information already leaving structured in

@@ -72,10 +72,10 @@ export function invalidateAfterPurchaseAnalysis(queryClient: QueryClient) {
   invalidateCostToComplete(queryClient)
 }
 
-/** After recording a market price by hand: the observations of that edition. */
-export function invalidateAfterMarketObservation(queryClient: QueryClient, mangaEditionId: string) {
-  queryClient.invalidateQueries({ queryKey: queryKeys.purchaseAnalysis.marketObservations(mangaEditionId) })
-  invalidateCostToComplete(queryClient)
+/** After an administrator recalculated the new prices of a work: its values and its editions. */
+export function invaliderApresPrixRecalcule(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: ['insights'] })
+  queryClient.invalidateQueries({ queryKey: ['purchaseAnalysis'] })
 }
 
 /** The cost to complete a series is estimated from the observed prices. */

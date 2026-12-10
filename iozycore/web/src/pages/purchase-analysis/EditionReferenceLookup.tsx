@@ -40,7 +40,6 @@ export function EditionReferenceLookup({
   const [tier, setTier] = useState<EditionTier>('STANDARD')
   const [publisher, setPublisher] = useState('')
   const [totalVolumes, setTotalVolumes] = useState('')
-  const [retailPrice, setRetailPrice] = useState('')
   const [outOfPrint, setOutOfPrint] = useState(false)
   const [betterEditionAnnounced, setBetterEditionAnnounced] = useState(false)
   const [betterEditionNote, setBetterEditionNote] = useState('')
@@ -78,7 +77,6 @@ export function EditionReferenceLookup({
       if (suggestion.tier) setTier(suggestion.tier)
       if (suggestion.publisher) setPublisher(suggestion.publisher)
       if (suggestion.totalVolumes !== null) setTotalVolumes(String(suggestion.totalVolumes))
-      if (suggestion.retailPriceNewPerVolume !== null) setRetailPrice(String(suggestion.retailPriceNewPerVolume))
       if (suggestion.outOfPrint !== null) setOutOfPrint(suggestion.outOfPrint)
       if (suggestion.betterEditionAnnounced !== null) setBetterEditionAnnounced(suggestion.betterEditionAnnounced)
       if (suggestion.betterEditionNote) setBetterEditionNote(suggestion.betterEditionNote)
@@ -93,7 +91,6 @@ export function EditionReferenceLookup({
         editionTier: tier,
         publisher: publisher.trim() || undefined,
         totalVolumes: totalVolumes.trim() ? Number(totalVolumes) : undefined,
-        retailPriceNewPerVolume: retailPrice.trim() ? Number(retailPrice) : undefined,
         outOfPrint,
         betterEditionAnnounced,
         betterEditionNote: betterEditionNote.trim() || undefined,
@@ -200,15 +197,6 @@ export function EditionReferenceLookup({
           onChange={(e) => setTotalVolumes(e.target.value)}
           placeholder="Nb de tomes"
           className="champ w-28"
-        />
-        <input
-          type="number"
-          min={0}
-          step="0.01"
-          value={retailPrice}
-          onChange={(e) => setRetailPrice(e.target.value)}
-          placeholder="Prix neuf/tome €"
-          className="champ w-32"
         />
       </div>
       <div className="flex flex-wrap gap-3 text-xs text-textDim">

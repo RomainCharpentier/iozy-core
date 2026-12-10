@@ -262,14 +262,7 @@ export function PurchaseAnalysisResultCard({
       <div className="flex flex-col gap-2">
         <h2 className="font-display text-sm font-semibold text-textPrimary">Détail par série</h2>
         {analysis.itemBreakdown.map((item, index) => (
-          <SeriesBreakdownItem
-            key={index}
-            item={item}
-            listing={analysis.listing}
-            // requestedAt is an ISO instant on the backend - the date is enough here
-            // (MarketPriceObservation.observedAt is a LocalDate).
-            observedAt={analysis.requestedAt.slice(0, 10)}
-          />
+          <SeriesBreakdownItem key={index} item={item} />
         ))}
       </div>
 

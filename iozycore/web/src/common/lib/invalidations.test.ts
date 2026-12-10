@@ -16,7 +16,6 @@ import type { QueryClient } from '@tanstack/react-query'
 import {
   invalidateAfterCollectorStatus,
   invalidateAfterFollowedEdition,
-  invalidateAfterMarketObservation,
   invalidateAfterPurchaseAnalysis,
   invalidateAfterReferenceEdition,
   invalidateAfterWorkLooks,
@@ -122,18 +121,6 @@ describe('after a purchase analysis', () => {
     expect(queryKeys.purchaseAnalysis.completeness('Berserk', 'Deluxe', [1]).slice(0, 2)).toEqual([
       'purchaseAnalysis',
       'completeness',
-    ])
-  })
-})
-
-describe('after a market observation', () => {
-  it('invalidates the observations of that edition and the cost to complete', () => {
-    const { client, prefixes } = clientEspion()
-    invalidateAfterMarketObservation(client, 'ed-1')
-    expect(prefixes()).toEqual([
-      'purchaseAnalysis/marketObservations/ed-1',
-      'purchaseAnalysis/completeness',
-      'purchaseAnalysis/nearCompleteSuggestions',
     ])
   })
 })

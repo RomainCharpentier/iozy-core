@@ -8,6 +8,7 @@ import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.core.listing.ListingPlatform;
 import com.iozycore.manga.domain.deals.MarketObservationOrigin;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
+import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
 import com.iozycore.manga.domain.deals.PurchaseAnalysis;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService.AnalyzeListingCommand;
@@ -36,6 +37,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the acquisition cost.
  */
 class MarketObservationIngestionIntegrationTest extends PostgresIntegrationTest {
+
+    @Autowired
+    private MarketPriceObservationRepository priceObservations;
 
     @Autowired
     private PurchaseAnalysisService service;
@@ -279,8 +283,8 @@ class MarketObservationIngestionIntegrationTest extends PostgresIntegrationTest 
     void le_releve_manuel_continue_de_fonctionner_et_se_distingue() {
         MangaEdition edition = uneEdition(14);
 
-        MarketPriceObservation manuel = service.recordMarketObservation(edition.id(), new VolumeRange(1, 14),
-                new BigDecimal("65"), ListingPlatform.LEBONCOIN, Condition.GOOD, LocalDate.now(), "vu en boutique");
+        MarketPriceObservation manuel = priceObservations.save(MarketPriceObservation.record_(edition.id(), new VolumeRange(1, 14),
+                new BigDecimal("65"), ListingPlatform.LEBONCOIN, Condition.GOOD, LocalDate.now(), "vu en boutique"));
         analyser(edition, "70", null, null, "https://www.vinted.fr/items/1212", "1212", INTEGRALE);
 
         List<MarketPriceObservation> releves = service.observationsOfEdition(edition.id());

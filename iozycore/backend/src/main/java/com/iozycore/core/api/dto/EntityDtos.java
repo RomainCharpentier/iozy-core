@@ -4,7 +4,6 @@ import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -24,11 +23,11 @@ public final class EntityDtos {
      * (Entity) / specific volume of an edition (Variant) distinction. volumeImageUrl is the
      * cover of THIS specific volume (see VolumeCandidate), different from the
      * cover of the series possibly present in attributes.
-     * purchasePrice is optional (see Ownership.updatePurchasePrice) - never
-     * guessed, stays editable afterwards via PATCH /api/ownerships/{id}/purchase-price. */
+     * No price: a user never types one, the copy gets the new price the
+     * providers know (see PaidPriceFromProviders). */
     public record QuickAddRequest(UUID entityTypeId, String title, OwnershipCondition condition,
                                    Map<String, Object> attributes, Integer volumeNumber, String edition,
-                                   String volumeImageUrl, BigDecimal purchasePrice, LocalDate acquiredAt,
+                                   String volumeImageUrl, LocalDate acquiredAt,
                                    String platform) {
         public Map<String, Object> attributesOrEmpty() {
             return attributes == null ? Map.of() : attributes;

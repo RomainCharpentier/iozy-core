@@ -1,22 +1,14 @@
-import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
-import {
-  deleteMarketObservation,
-  listMarketObservations,
-  recordMarketObservation,
-} from '@/common/api/purchaseAnalysis'
+import { Trash2 } from 'lucide-react'
+import { deleteMarketObservation, listMarketObservations } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 // Labels already defined for the purchase analysis - redefining them here would make
 // two vocabularies that describe the same thing drift apart.
 import { CONDITION_LABELS, LISTING_PLATFORM_LABELS } from '@/common/types/purchaseAnalysis'
-import type { Condition, ListingPlatform, MarketPriceObservationDto } from '@/common/types/purchaseAnalysis'
+import type { MarketPriceObservationDto } from '@/common/types/purchaseAnalysis'
 import { formaterEuros } from '@/common/lib/formats'
-
-const CHAMP =
-  'min-h-11 rounded-lg bg-surface2 px-2.5 text-xs text-textPrimary placeholder:text-textDim focus:outline-none focus:ring-2 focus:ring-accent/50'
 
 function observationLabel(observation: MarketPriceObservationDto): string {
   const portee = observation.scope
@@ -54,22 +46,13 @@ function provenance(observation: MarketPriceObservationDto): string {
  * would rewrite a past observation; we remove the wrong one and save the
  * right one.
  *
- * <h2>Record one from here (2026-08-29)</h2>
- * Until now, the ONLY way to save an observed price was to analyse a
- * listing, then open the detail of a series in its result, and only
- * if the edition was recognised and the volumes were contiguous (§16 of the journeys). Yet these
- * records are the only source of prices actually observed, and the
- * quality of all later analyses depends on them: the most decisive capability
- * of the app was the most hidden.
- *
- * <p>This screen already listed them, and allowed removing a wrong one. It
- * lacked the opposite action - and above all, when the edition had no record,
- * this block was not shown at all: nothing said that these prices existed.
+ * <p>Nobody types a price here any more, not even an administrator (owner,
+ * 2026-12-10): the prices come from the listings analysed. A wrong one can
+ * still be removed.
  */
 export function EditionObservations({ editionId, editionName }: { editionId: string; editionName: string }) {
   const queryClient = useQueryClient()
   const toast = useToast()
-  const [formulaireOuvert, setFormulaireOuvert] = useState(false)
   const query = useQuery({
     queryKey: queryKeys.purchaseAnalysis.marketObservations(editionId),
     queryFn: () => listMarketObservations(editionId),
@@ -87,24 +70,7 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
     mutationFn: (observation: MarketPriceObservationDto) => deleteMarketObservation(observation.id),
     onSuccess: (_result, observation) => {
       invalidate()
-      toast('Prix relevé supprimé', {
-        label: 'Annuler',
-        // Real restore: everything that defines a record is saved again
-        // as it was (edition, range, price, platform, condition, date, note).
-        onAction: async () => {
-          await recordMarketObservation({
-            mangaEditionId: observation.mangaEditionId,
-            volumeRangeStart: observation.scope?.from,
-            volumeRangeEnd: observation.scope?.to,
-            observedPrice: observation.observedPrice,
-            platform: observation.platform,
-            observedCondition: observation.observedCondition ?? undefined,
-            observedAt: observation.observedAt,
-            note: observation.note ?? undefined,
-          })
-          invalidate()
-        },
-      })
+      toast(`Prix relevé de ${formaterEuros(observation.observedPrice)} supprimé`)
     },
   })
 
@@ -128,34 +94,11 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
 
   return (
     <div className="flex flex-col gap-1 border-t border-surface2 pt-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold tracking-wide text-textDim uppercase">
-          Prix relevés ({observations.length})
-        </span>
-        {!formulaireOuvert && (
-          <button
-            type="button"
-            onClick={() => setFormulaireOuvert(true)}
-            className="flex min-h-11 items-center gap-1.5 text-xs font-semibold text-accentText"
-          >
-            <Plus size={13} />
-            Relever un prix
-          </button>
-        )}
-      </div>
+      <span className="text-[11px] font-semibold tracking-wide text-textDim uppercase">
+        Prix relevés ({observations.length})
+      </span>
 
-      {formulaireOuvert && (
-        <FormulaireDeRelevé
-          editionId={editionId}
-          onEnregistré={() => {
-            invalidate()
-            setFormulaireOuvert(false)
-          }}
-          onAnnuler={() => setFormulaireOuvert(false)}
-        />
-      )}
-
-      {observations.length === 0 && !formulaireOuvert && (
+      {observations.length === 0 && (
         <span className="text-[11px] text-textDim">Aucun prix relevé pour cette édition.</span>
       )}
       <ul className="flex flex-col gap-0.5">
@@ -189,152 +132,3 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
 }
 
 
-/**
- * Enter an observed price, by hand.
- *
- * <h2>What the form asks, and what it does not ask</h2>
- * The price and the platform, because a price without its origin places nothing -
- * "45 €" does not mean the same thing on Vinted and at a bookshop. The
- * date is pre-filled with today: a record is a DATED fact, and
- * the vast majority are entered the day they were seen.
- *
- * <p>The <b>range</b> stays optional, and that is a choice: without it, the
- * record describes the whole edition (see {@code observationLabel}), which is
- * exactly what we observe when seeing a complete batch. Filling it in lets
- * the engine deduce a price per volume (see MarketPriceCalculator) - so we
- * offer it without requiring it.
- *
- * <p>The condition too: many listings do not state it, and inventing
- * "Good condition" by default would skew comparisons in the optimistic direction.
- */
-function FormulaireDeRelevé({
-  editionId,
-  onEnregistré,
-  onAnnuler,
-}: {
-  editionId: string
-  onEnregistré: () => void
-  onAnnuler: () => void
-}) {
-  const [prix, setPrix] = useState('')
-  const [plateforme, setPlateforme] = useState<ListingPlatform>('VINTED')
-  const [etat, setEtat] = useState<Condition | ''>('')
-  const [du, setDu] = useState('')
-  const [au, setAu] = useState('')
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
-
-  const enregistrement = useMutation({
-    mutationFn: () =>
-      recordMarketObservation({
-        mangaEditionId: editionId,
-        // Both bounds or none: a half-entered range describes
-        // nothing, and the server would silently ignore it.
-        volumeRangeStart: du && au ? Number(du) : undefined,
-        volumeRangeEnd: du && au ? Number(au) : undefined,
-        observedPrice: Number(prix),
-        platform: plateforme,
-        observedCondition: etat || undefined,
-        observedAt: date,
-      }),
-    onSuccess: onEnregistré,
-  })
-
-  function envoyer(evenement: FormEvent) {
-    evenement.preventDefault()
-    enregistrement.mutate()
-  }
-
-  return (
-    <form onSubmit={envoyer} className="flex flex-col gap-2 rounded-lg bg-surface2/60 p-2.5">
-      <div className="flex flex-wrap gap-2">
-        <label className="flex flex-col gap-1 text-[11px] text-textDim">
-          Prix constaté (€)
-          <input
-            type="number"
-            min={0}
-            step="0.01"
-            required
-            value={prix}
-            onChange={(e) => setPrix(e.target.value)}
-            placeholder="ex: 45"
-            className={`${CHAMP} w-28`}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-[11px] text-textDim">
-          Où
-          <select
-            value={plateforme}
-            onChange={(e) => setPlateforme(e.target.value as ListingPlatform)}
-            className={`${CHAMP} w-32`}
-          >
-            {Object.entries(LISTING_PLATFORM_LABELS).map(([valeur, libelle]) => (
-              <option key={valeur} value={valeur}>
-                {libelle}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-[11px] text-textDim">
-          Le
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${CHAMP} w-36`} />
-        </label>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <label className="flex flex-col gap-1 text-[11px] text-textDim">
-          Tomes (facultatif)
-          <span className="flex items-center gap-1.5">
-            <input
-              type="number"
-              min={1}
-              value={du}
-              onChange={(e) => setDu(e.target.value)}
-              aria-label="Premier tome du lot"
-              placeholder="du"
-              className={`${CHAMP} w-16`}
-            />
-            <input
-              type="number"
-              min={1}
-              value={au}
-              onChange={(e) => setAu(e.target.value)}
-              aria-label="Dernier tome du lot"
-              placeholder="au"
-              className={`${CHAMP} w-16`}
-            />
-          </span>
-        </label>
-        <label className="flex flex-col gap-1 text-[11px] text-textDim">
-          État (facultatif)
-          <select
-            value={etat}
-            onChange={(e) => setEtat(e.target.value as Condition | '')}
-            className={`${CHAMP} w-40`}
-          >
-            <option value="">Non précisé</option>
-            {Object.entries(CONDITION_LABELS).map(([valeur, libelle]) => (
-              <option key={valeur} value={valeur}>
-                {libelle}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      {enregistrement.isError && <ErrorBanner message={enregistrement.error.message} />}
-
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={enregistrement.isPending}
-          className="btn-primaire"
-        >
-          {enregistrement.isPending ? 'Enregistrement...' : 'Enregistrer'}
-        </button>
-        <button type="button" onClick={onAnnuler} className="min-h-11 rounded-lg px-3 text-xs text-textDim">
-          Annuler
-        </button>
-      </div>
-    </form>
-  )
-}

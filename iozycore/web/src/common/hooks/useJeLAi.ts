@@ -32,11 +32,10 @@ export function sansPremierElement(lignes: ToBuyLineDto[], cible: ToBuyLineDto):
  * update): a purchase noted from the shop should not wait for the network.
  * A refusal puts the list back as it was and says why. The message that
  * follows offers "Annuler" for a few seconds (the toast), and undoing is
- * real: the copy is deleted, and the wish it closed comes back. A caller
- * that can ask for a price (Mes manques) passes `demanderPrix`: the message
- * then offers "Ajouter le prix" too.
+ * real: the copy is deleted, and the wish it closed comes back. No price is
+ * asked: the server notes the new price it knows (owner, 2026-12-10).
  */
-export function useJeLAi(demanderPrix?: (achat: { ownershipId: string; ligne: ToBuyLineDto }) => void) {
+export function useJeLAi() {
   const queryClient = useQueryClient()
   const toast = useToast()
 
@@ -55,10 +54,6 @@ export function useJeLAi(demanderPrix?: (achat: { ownershipId: string; ligne: To
     onSuccess: (acquis, ligne) => {
       const element = ligne.elements[0]
       const nom = element.key === 'work' ? ligne.title : titreLigne({ ...ligne, elements: [element] })
-      const prix = demanderPrix && {
-        label: 'Ajouter le prix',
-        onAction: () => demanderPrix({ ownershipId: acquis.ownershipId, ligne: { ...ligne, elements: [element] } }),
-      }
       const annulation = {
         label: 'Annuler',
         onAction: () => {
@@ -81,7 +76,7 @@ export function useJeLAi(demanderPrix?: (achat: { ownershipId: string; ligne: To
           })()
         },
       }
-      toast(`${nom} : dans ta collection`, prix ? [annulation, prix] : annulation)
+      toast(`${nom} : dans ta collection`, annulation)
     },
     onSettled: () => invaliderApresPossession(queryClient),
   })

@@ -43,18 +43,14 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   await expect(page.getByText(`${titre} : dans ta collection`)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeVisible()
 
-  // --- "Ajouter le prix": the copy just added gets its price, and the sum at the top counts it
-  await page.getByRole('button', { name: 'Ajouter le prix' }).click()
-  const dialogue = page.getByRole('dialog', { name: 'Ajouter le prix' })
-  await dialogue.getByLabel(`${titre} (€)`).fill('12,50')
-  await dialogue.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(dialogue).toHaveCount(0)
+  // --- No price is asked (owner, 2026-12-10): the copy exists, with no price the providers know
+  await expect(page.getByRole('button', { name: 'Ajouter le prix' })).toHaveCount(0)
   await expect
     .poll(async () => {
       const copies = (await (await page.request.get(`/api/ownerships?entityId=${entityId}`)).json()) as { purchasePrice: number | null }[]
       return copies.map((c) => c.purchasePrice)
     })
-    .toEqual([12.5])
+    .toEqual([null])
   // The wish it closed is gone too: it no longer comes back on reload.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Mes manques', level: 1 })).toBeVisible()

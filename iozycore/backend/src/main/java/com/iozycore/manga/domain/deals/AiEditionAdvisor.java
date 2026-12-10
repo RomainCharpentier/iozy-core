@@ -23,4 +23,9 @@ public interface AiEditionAdvisor {
 
     /** Empty when no AI provider is configured, or it could not produce a usable answer - never throws. */
     Optional<EditionSuggestion> suggestReferenceData(String seriesTitle, String editionName);
+
+    /** The same sheet, asked again and never read from a cache: an administrator recalculates a price. */
+    default Optional<EditionSuggestion> suggestFreshReferenceData(String seriesTitle, String editionName) {
+        return suggestReferenceData(seriesTitle, editionName);
+    }
 }

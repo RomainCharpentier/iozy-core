@@ -63,6 +63,13 @@ public class GeminiEditionAdvisor implements AiEditionAdvisor {
                 .optional();
     }
 
+    @Override
+    public Optional<EditionSuggestion> suggestFreshReferenceData(String seriesTitle, String editionName) {
+        // No cache policy: the answer is asked again, and not stored over the shared sheet.
+        return gemini.ask(null, PROMPT_TEMPLATE.formatted(seriesTitle, editionName), this::readSuggestion)
+                .optional();
+    }
+
     /** Package-private for direct unit testing with a canned response body, bypassing HTTP. */
     Optional<EditionSuggestion> parseSuggestion(String generateContentResponseBody) throws Exception {
         return readSuggestion(GeminiRequests.extractText(objectMapper, generateContentResponseBody));

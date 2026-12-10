@@ -23,7 +23,9 @@ test('open an owned volume, read its price, close it with back', async ({ page }
 
   await expect(page).toHaveURL(/[?&]tome=2/)
   const panneau = page.getByRole('dialog', { name: 'Tome 2' })
-  await expect(panneau.getByText('7,00 €')).toBeVisible()
+  await expect(panneau.getByText('7,00 €', { exact: true })).toBeVisible()
+  // Nobody typed it: the copy got the new price of its edition when it was added.
+  await expect(panneau.getByText('Payé 7,00 €')).toBeVisible()
   await expect(panneau.getByText(/Dans ta collection depuis le/)).toBeVisible()
   // Beside its volume, never over it, and inside the screen.
   const tuile = (await page.locator('[data-element-cle="volume-2"]').boundingBox())!

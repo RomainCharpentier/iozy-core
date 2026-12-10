@@ -3,6 +3,8 @@ package com.iozycore.manga;
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.application.insights.OwnedValueSource;
 import com.iozycore.core.domain.insights.UnitPrice;
+import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
 import com.iozycore.manga.domain.deals.MarketPrice;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,6 +44,7 @@ public class MangaOwnedValueSource implements OwnedValueSource {
     private final MangaEditionRepository mangaEditionRepository;
     private final CollectionProgressService progressService;
     private final MarketPriceObservationRepository observationRepository;
+    private final EntityRepository entityRepository;
     private final MarketPriceCalculator marketPriceCalculator = new MarketPriceCalculator();
 
     @Override
@@ -82,6 +86,31 @@ public class MangaOwnedValueSource implements OwnedValueSource {
             }
         }
         return unitPrices;
+    }
+
+    /**
+     * The new price of the volume's edition: the linked edition first, else the
+     * edition named on the volume, else the work's only edition.
+     */
+    @Override
+    public Optional<BigDecimal> newPriceOf(UUID entityId, UUID variantId) {
+        Optional<Variant> variant = entityRepository.findById(entityId).stream()
+                .flatMap(entity -> entity.variants().stream())
+                .filter(v -> v.id().equals(variantId))
+                .findFirst();
+        if (variant.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<MangaEdition> edition = Optional.ofNullable(variant.get().mangaEditionId())
+                .flatMap(mangaEditionRepository::findById);
+        if (edition.isEmpty()) {
+            String name = variant.get().attributes().get("edition") instanceof String s ? s.trim() : "";
+            List<MangaEdition> editions = mangaEditionRepository.findByEntityId(entityId);
+            edition = name.isEmpty()
+                    ? (editions.size() == 1 ? Optional.of(editions.get(0)) : Optional.empty())
+                    : editions.stream().filter(e -> name.equalsIgnoreCase(e.editionName().trim())).findFirst();
+        }
+        return edition.map(MangaEdition::retailPriceNewPerVolume).filter(Objects::nonNull);
     }
 
     /** The new and second-hand price of one volume, per edition key (see CollectionProgress.editionKey). */

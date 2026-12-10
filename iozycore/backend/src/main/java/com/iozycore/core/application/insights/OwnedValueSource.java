@@ -4,6 +4,7 @@ import com.iozycore.core.domain.insights.UnitPrice;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -20,6 +21,11 @@ public interface OwnedValueSource {
     /** The two prices of one item of a work, per group (edition): for its page. None known: an empty list. */
     default List<UnitPrice> unitPrices(UUID entityId) {
         return List.of();
+    }
+
+    /** The new price of one variant of a work (a manga volume: its edition's), as the providers know it. */
+    default Optional<BigDecimal> newPriceOf(UUID entityId, UUID variantId) {
+        return Optional.empty();
     }
 
     /**

@@ -14,7 +14,6 @@ import com.iozycore.manga.application.deals.PurchaseAnalysisService.AnalyzeListi
 import com.iozycore.manga.application.deals.PurchaseAnalysisService.AnalyzeListingItemCommand;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService.NearCompleteSuggestion;
 import com.iozycore.manga.domain.deals.VerdictFactor;
-import com.iozycore.manga.domain.deals.VolumeRange;
 import com.iozycore.manga.domain.deals.WeightLevel;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,7 +24,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -249,8 +247,7 @@ public class PurchaseAnalysisController {
     }
 
     public record CreateMangaEditionRequest(UUID entityId, String seriesTitle, String editionName, String editionTier,
-                                             String publisher, Integer totalVolumes,
-                                             BigDecimal retailPriceNewPerVolume, boolean outOfPrint,
+                                             String publisher, Integer totalVolumes, boolean outOfPrint,
                                              boolean betterEditionAnnounced, String betterEditionNote) {
     }
 
@@ -272,14 +269,16 @@ public class PurchaseAnalysisController {
                             "Une édition \"" + request.editionName() + "\" existe déjà pour la série \""
                                     + request.seriesTitle() + "\"");
                 });
-        return service.createEdition(request.entityId(), request.seriesTitle(), request.editionName(),
+        // No typed price, even from an administrator (owner, 2026-12-10): the AI gives it.
+        MangaEdition created = service.createEdition(request.entityId(), request.seriesTitle(), request.editionName(),
                 parseEnum(EditionTier.class, request.editionTier(), "editionTier"), request.publisher(),
-                request.totalVolumes(), request.retailPriceNewPerVolume(), request.outOfPrint(),
+                request.totalVolumes(), null, request.outOfPrint(),
                 request.betterEditionAnnounced(), request.betterEditionNote());
+        return service.recalculateNewPrice(created, false).orElse(created);
     }
 
     public record UpdateMangaEditionRequest(String editionTier, String publisher, Integer totalVolumes,
-                                             BigDecimal retailPriceNewPerVolume, Boolean outOfPrint,
+                                             Boolean outOfPrint,
                                              Boolean betterEditionAnnounced, String betterEditionNote) {
     }
 
@@ -288,33 +287,22 @@ public class PurchaseAnalysisController {
     public MangaEdition updateEdition(@PathVariable UUID id, @RequestBody UpdateMangaEditionRequest request) {
         try {
             return service.updateEdition(id, parseNullableEnum(EditionTier.class, request.editionTier()),
-                    request.publisher(), request.totalVolumes(), request.retailPriceNewPerVolume(),
+                    request.publisher(), request.totalVolumes(), null,
                     request.outOfPrint(), request.betterEditionAnnounced(), request.betterEditionNote());
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
 
-    public record RecordMarketObservationRequest(UUID mangaEditionId, Integer volumeRangeStart,
-                                                  Integer volumeRangeEnd, BigDecimal observedPrice, String platform,
-                                                  String observedCondition, LocalDate observedAt, String note) {
+    public record RecalculatedPricesResponse(int editions, int priced) {
     }
 
-    @Operation(summary = "Record a real, manually-entered price observation - the only source of \"observed "
-            + "market\" prices in Phase 1 (no viable public API exists for Vinted/Leboncoin/Rakuten)")
-    @PostMapping("/market-observations")
-    @ResponseStatus(HttpStatus.CREATED)
-    public MarketPriceObservation recordMarketObservation(@RequestBody RecordMarketObservationRequest request) {
-        VolumeRange scope = (request.volumeRangeStart() != null && request.volumeRangeEnd() != null)
-                ? new VolumeRange(request.volumeRangeStart(), request.volumeRangeEnd())
-                : null;
-        try {
-            return service.recordMarketObservation(request.mangaEditionId(), scope, request.observedPrice(),
-                    parseEnum(ListingPlatform.class, request.platform(), "platform"),
-                    parseNullableEnum(Condition.class, request.observedCondition()), request.observedAt(), request.note());
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
+    @Operation(summary = "Ask the AI again, without its cache, for the new price of each edition of a work - "
+            + "administrator only. priced: how many editions got a price from this call; 0 when the AI said nothing.")
+    @PostMapping("/editions/new-price")
+    public RecalculatedPricesResponse recalculateNewPrices(@RequestParam UUID entityId) {
+        PurchaseAnalysisService.RecalculatedPrices result = service.recalculateNewPrices(entityId);
+        return new RecalculatedPricesResponse(result.editions(), result.priced());
     }
 
     @Operation(summary = "Current collector preferences - defaults from the specification until explicitly edited")

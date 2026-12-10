@@ -12,7 +12,7 @@ import type {
   NearCompleteSuggestionDto,
   PurchaseAnalysisDto,
   PurchaseAnalysisSummaryDto,
-  RecordMarketObservationRequest,
+  RecalculatedPricesDto,
   UpdateMangaEditionRequest,
 } from '@/common/types/purchaseAnalysis'
 
@@ -113,8 +113,9 @@ export function updateEdition(id: string, body: UpdateMangaEditionRequest): Prom
   return patch<MangaEditionDto>(`/purchase-analysis/editions/${id}`, body)
 }
 
-export function recordMarketObservation(body: RecordMarketObservationRequest): Promise<MarketPriceObservationDto> {
-  return post<MarketPriceObservationDto>('/purchase-analysis/market-observations', body)
+/** Administrator: asks the AI again for the new price of each edition of a work. */
+export function recalculateNewPrices(entityId: string): Promise<RecalculatedPricesDto> {
+  return post<RecalculatedPricesDto>(`/purchase-analysis/editions/new-price${buildQuery({ entityId })}`)
 }
 
 /**

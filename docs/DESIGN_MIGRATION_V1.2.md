@@ -2920,3 +2920,7 @@ catalogués : rien ne portait leur jaquette.
   deux, arrêt quand la source utile se tait.
 - Mesure sur la base locale : 8 séries, 5 déjà cherchées (leurs tomes manquants ont leur jaquette tout de suite), 3 le
   seront au prochain passage (deux minutes après le démarrage, puis chaque heure).
+
+Même jour : le gris ne distinguait rien, beaucoup de jaquettes de manga sont déjà en noir et blanc (propriétaire). La
+jaquette d'un tome manquant est seulement effacée (30 %), sans gris, sur la fiche, sur la grille de l'étagère et sur
+l'écran d'ajout de tomes.

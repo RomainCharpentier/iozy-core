@@ -390,9 +390,9 @@ function TuileVolume({
           onJeLAi={onActiver}
           className="aspect-[2/3] w-full rounded-lg text-[17px]"
         >
-          {/* Its own cover, grey and faint under the outline, when it is known. */}
+          {/* Its own cover, faint under the outline, when it is known (fading works on a black and white cover, grey does not). */}
           {volume.jaquetteUrl && (
-            <Jaquette src={volume.jaquetteUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
+            <Jaquette src={volume.jaquetteUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-30" />
           )}
           <span className="relative">{String(volume.numero).padStart(2, '0')}</span>
           {volume.voulu && (
@@ -451,7 +451,7 @@ function TuileVolume({
           src={volume.jaquetteUrl}
           repli={null}
           className={`absolute inset-0 h-full w-full object-cover ${
-            attenue ? 'opacity-[.42] grayscale-[1] contrast-[.92]' : ''
+            attenue ? 'opacity-30' : ''
           }`}
         />
         {/* The number stays in the tree even under a cover: it is what

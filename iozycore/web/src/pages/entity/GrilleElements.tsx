@@ -120,11 +120,12 @@ export function GrilleElements({
           )
         }
 
-        // A missing element shows its own cover when it is known, grey and faint
-        // under the outline: recognisable, never louder than what is owned (owner, 2026-12-10).
+        // A missing element shows its own cover when it is known, faint under the outline:
+        // recognisable, never louder than what is owned. Faded, not grey: many manga covers
+        // are already black and white (owner, 2026-12-10).
         const couvertureManquant =
           element.state !== 'OWNED' && element.coverImageUrl && forme !== null ? (
-            <Jaquette src={element.coverImageUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
+            <Jaquette src={element.coverImageUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-30" />
           ) : null
         const numeroManquant = <span className="relative">{visible}</span>
         const enArc = !!onVoir && element.number !== null

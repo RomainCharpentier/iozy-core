@@ -22,6 +22,7 @@ import com.iozycore.core.testing.InMemoryFollowedWorkRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import com.iozycore.core.testing.InMemoryWorkCollectorStatusRepository;
+import com.iozycore.core.testing.InMemoryWorkElementExclusionRepository;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -53,6 +54,7 @@ class WorkReadModelTest {
     private final InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
     private final InMemoryWishlistEntryRepository wishes = new InMemoryWishlistEntryRepository();
     private final InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
+    private final InMemoryWorkElementExclusionRepository exclusions = new InMemoryWorkElementExclusionRepository();
     private final ReleaseCalendarService calendar = new ReleaseCalendarService(types, entities, ownerships, wishes,
             new InMemoryFollowedWorkRepository(), CollectorIntentions.stored(statuses), List.of());
 
@@ -61,7 +63,7 @@ class WorkReadModelTest {
     }
 
     private WorkReadModel readModel(Clock clock, WorkElementsSource... sources) {
-        return new WorkReadModel(entities, types, ownerships, wishes, statuses, calendar, List.of(sources), clock);
+        return new WorkReadModel(entities, types, ownerships, wishes, statuses, exclusions, calendar, List.of(sources), clock);
     }
 
     @Test
@@ -101,6 +103,32 @@ class WorkReadModelTest {
         assertThat(view.totalCount()).isEqualTo(3);
         assertThat(view.missingCount()).isEqualTo(2);
         assertThat(view.wishedCount()).isEqualTo(1);
+    }
+
+    @Test
+    void an_excluded_element_stays_listed_but_is_no_longer_missing_until_it_is_taken_back() {
+        Entity serie = Entity.create(FIGURINES.id(), "Série Ghibli");
+        Variant first = serie.addVariant("Totoro", Map.of("volumeNumber", 1));
+        serie.addVariant("Jiji", Map.of("volumeNumber", 2));
+        serie.addVariant("Kodama", Map.of("volumeNumber", 3));
+        entities.save(serie);
+        ownerships.save(Ownership.acquire(serie.id(), first.id(), OwnershipCondition.NEW, TODAY, null));
+        WorkReadModel model = readModel();
+        String jiji = model.work(serie.id()).elements().get(1).element().key();
+
+        model.exclude(serie.id(), jiji);
+        model.exclude(serie.id(), jiji);
+
+        WorkView view = model.work(serie.id());
+        assertThat(view.elements()).hasSize(3);
+        assertThat(view.elements().get(1).countedAsMissing()).isFalse();
+        assertThat(view.missingCount()).isEqualTo(1);
+        assertThat(model.works(Set.of(serie.id())).get(0).missingCount()).isEqualTo(1);
+        assertThat(model.exclusions()).singleElement().satisfies(e -> assertThat(e.label()).isEqualTo("Jiji"));
+
+        model.include(serie.id(), jiji);
+        assertThat(model.work(serie.id()).missingCount()).isEqualTo(2);
+        assertThatThrownBy(() -> model.exclude(serie.id(), "volume-99")).isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -295,7 +323,7 @@ class WorkReadModelTest {
         WorkReadModel[] model = new WorkReadModel[1];
         ReleaseCalendarService wired = new ReleaseCalendarService(types, entities, ownerships, wishes,
                 new InMemoryFollowedWorkRepository(), ids -> model[0].notCollected(ids), List.of(releases));
-        model[0] = new WorkReadModel(entities, types, ownerships, wishes, statuses, wired, List.of(elements),
+        model[0] = new WorkReadModel(entities, types, ownerships, wishes, statuses, exclusions, wired, List.of(elements),
                 Clock.fixed(NOW, ZoneOffset.UTC));
 
         assertThat(model[0].work(serie.id()).collectorStatus()).isEqualTo(CollectorStatus.DROPPED);

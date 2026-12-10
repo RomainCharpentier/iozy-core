@@ -3,6 +3,7 @@ package com.iozycore.core.api.dto;
 import com.iozycore.core.domain.insights.ReleaseEntry;
 import com.iozycore.core.domain.work.CollectionSummary;
 import com.iozycore.core.domain.work.CollectorStatus;
+import com.iozycore.core.domain.work.WorkElementExclusion;
 import com.iozycore.core.domain.work.WorkElement;
 import com.iozycore.core.domain.work.WorkElementsOrigin;
 import com.iozycore.core.domain.work.WorkView;
@@ -138,6 +139,14 @@ public final class WorkDtos {
     }
 
     public record CollectorStatusResponse(UUID entityId, CollectorStatus collectorStatus) {
+    }
+
+    /** "Pas ce tome": an element the collector excluded, with its label as it was then. */
+    public record ExclusionResponse(UUID entityId, String elementKey, String label) {
+
+        public static ExclusionResponse from(WorkElementExclusion exclusion) {
+            return new ExclusionResponse(exclusion.entityId(), exclusion.elementKey(), exclusion.label());
+        }
     }
 
     public record TypeCountResponse(UUID entityTypeId, long count) {

@@ -35,7 +35,14 @@ vi.mock('@/common/api/entityTypes', () => ({
     { id: 'jeux', label: 'Jeux de société' },
   ]),
 }))
-const oeuvres = vi.hoisted(() => ({ listWorks: vi.fn(), fetchPocket: vi.fn(), setCollectorStatus: vi.fn() }))
+const oeuvres = vi.hoisted(() => ({
+  listWorks: vi.fn(),
+  fetchPocket: vi.fn(),
+  setCollectorStatus: vi.fn(),
+  listExclusions: vi.fn(),
+  excludeElement: vi.fn(),
+  includeElement: vi.fn(),
+}))
 vi.mock('@/common/api/works', () => oeuvres)
 const auth = vi.hoisted(() => ({ estInvite: false }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: auth.estInvite }) }))
@@ -96,6 +103,7 @@ beforeEach(() => {
   analyse.getNearCompleteSuggestions.mockResolvedValue([])
   oeuvres.listWorks.mockResolvedValue([])
   oeuvres.fetchPocket.mockResolvedValue([])
+  oeuvres.listExclusions.mockResolvedValue([])
   auth.estInvite = false
 })
 
@@ -233,6 +241,7 @@ describe('the to-buy page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Frieren' }))
     const menu = screen.getByRole('menu', { name: 'Autres choix pour Frieren' })
     expect(within(menu).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
+      'Pas ce tomeChoisir ce que tu écartes',
       'Mettre en pauseSes manques ne comptent plus',
       'Ne plus suivreTu gardes ce que tu as',
     ])
@@ -264,6 +273,34 @@ describe('the to-buy page', () => {
     expect(envies.removeFromWishlist).toHaveBeenCalledWith('w1')
     act(() => messages.at(-1)!.actions[0].onAction())
     await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan', variantId: 'marins' }))
+  })
+
+  it('sets a volume aside with "Pas ce tome", and takes it back from its type', async () => {
+    oeuvres.excludeElement.mockResolvedValue(undefined)
+    oeuvres.includeElement.mockResolvedValue(undefined)
+    oeuvres.listWorks.mockResolvedValue([
+      { entityId: 'frieren', entityTypeId: 'manga', title: 'Frieren', collectorStatus: 'ONGOING', ownedCount: 10, totalCount: 12, missingCount: 2 },
+    ])
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Frieren' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Pas ce tome/ }))
+    const dialogue = screen.getByRole('dialog', { name: 'Pas ce tome : Frieren' })
+    // Nothing is set aside by default.
+    expect(within(dialogue).getByRole('button', { name: 'Écarter' })).toBeDisabled()
+    await userEvent.click(within(dialogue).getByRole('checkbox', { name: 'Tome 12' }))
+    await userEvent.click(within(dialogue).getByRole('button', { name: 'Écarter' }))
+    await waitFor(() => expect(oeuvres.excludeElement).toHaveBeenCalledWith('frieren', 'volume-12'))
+    expect(oeuvres.excludeElement).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Frieren : 1 écarté'))
+
+    // Read again from the server: it is now folded under its type.
+    oeuvres.listExclusions.mockResolvedValue([{ entityId: 'frieren', elementKey: 'volume-12', label: 'Tome 12' }])
+    act(() => messages.at(-1)!.actions[0].onAction())
+    await waitFor(() => expect(oeuvres.includeElement).toHaveBeenCalledWith('frieren', 'volume-12'))
+    await userEvent.click(await screen.findByText('Écarté · 1'))
+    await userEvent.click(screen.getByRole('button', { name: 'Je reprends Frieren, Tome 12' }))
+    await waitFor(() => expect(oeuvres.includeElement).toHaveBeenCalledTimes(2))
   })
 
   it('empties the choice on Escape', async () => {

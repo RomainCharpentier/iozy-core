@@ -89,4 +89,17 @@ test('a series to continue shows what it lacks, where it stands, and what it cos
   await expect(ligne).toContainText('6 sur 8')
   await expect(ligne.getByRole('list', { name: `Ce qui manque de ${titre}` })).toHaveText('T. 7T. 8')
   await expect(ligne).toContainText(/≈ 18,00\s€ \(théorique\)/)
+
+  // --- "Pas ce tome": volume 8 leaves the list, and comes back from "Écarté"
+  await ligne.getByRole('button', { name: `Autres choix pour ${titre}` }).click()
+  await page.getByRole('menuitem', { name: /Pas ce tome/ }).click()
+  const dialogue = page.getByRole('dialog', { name: `Pas ce tome : ${titre}` })
+  await dialogue.getByRole('checkbox', { name: 'Tome 8' }).check()
+  await dialogue.getByRole('button', { name: 'Écarter' }).click()
+  await expect(page.getByText(`${titre} : 1 écarté`)).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: `Tome 8, ${titre}` })).toHaveCount(0)
+  await page.getByText(/^Écartés? · /).first().click()
+  await page.getByRole('button', { name: `Je reprends ${titre}, Tome 8` }).click()
+  await expect(page.getByRole('button', { name: `Je reprends ${titre}, Tome 8` })).toHaveCount(0)
 })

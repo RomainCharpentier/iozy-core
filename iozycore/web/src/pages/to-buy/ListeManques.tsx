@@ -7,6 +7,9 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { useAcheter } from './useAcheter'
 import { useJeLesAi } from './useJeLesAi'
 import { useArreterDeVouloir } from './useArreterDeVouloir'
+import { useEcarter } from './useEcarter'
+import { DialogueEcarter } from './DialogueEcarter'
+import { EcartesReplies } from './EcartesReplies'
 import { LigneAAcheter } from './LigneAAcheter'
 import { BarreChoix } from './BarreChoix'
 import { SeriesRepliees } from './SeriesRepliees'
@@ -25,7 +28,7 @@ import type { CollectionSpendingDto, EntityTypeDto, ToBuyElementDto, ToBuyLineDt
 import type { UseQueryResult } from '@tanstack/react-query'
 import { cleElement, compteSection, manquesParType, type SectionManques } from './manquesParType'
 import { listEntityTypes } from '@/common/api/entityTypes'
-import { fetchPocket, listWorks } from '@/common/api/works'
+import { fetchPocket, listExclusions, listWorks } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
 
 /**
@@ -107,9 +110,15 @@ export function ListeManques() {
     const copie = poche.data?.find((o) => o.entityId === ligne.entityId)
     return oeuvre?.totalCount && copie ? { possedes: copie.ownedNumbers, total: oeuvre.totalCount } : null
   }
-  const sections = useMemo(() => manquesParType(lignes, oeuvres.data ?? [], aujourdHui), [lignes, oeuvres.data, aujourdHui])
+  const exclusions = useQuery({ queryKey: queryKeys.works.exclusions, queryFn: listExclusions, enabled: !estInvite })
+  const sections = useMemo(
+    () => manquesParType(lignes, oeuvres.data ?? [], aujourdHui, exclusions.data),
+    [lignes, oeuvres.data, aujourdHui, exclusions.data],
+  )
+  const [aEcarter, setAEcarter] = useState<ToBuyLineDto | null>(null)
+  const { ecarter, reprendre } = useEcarter()
 
-  const section = ({ entityTypeId, lignes: contenu, enPause, tellesQuelles }: SectionManques) => {
+  const section = ({ entityTypeId, lignes: contenu, enPause, tellesQuelles, ecartes }: SectionManques) => {
     const type = typeDe(entityTypeId)
     const nom = type?.label ?? 'Autres'
     const prix = contenu.map(({ ligne }) => prixDe(ligne)).filter((p): p is NonNullable<typeof p> => p !== null)
@@ -140,11 +149,17 @@ export function ListeManques() {
               onChoisir={estInvite ? undefined : () => basculerLigne(ligne)}
               onChoisirElement={estInvite ? undefined : (element) => basculerElement(ligne, element)}
               onArreter={estInvite ? undefined : (arret) => arreter.mutate({ ligne, arret })}
+              onEcarter={estInvite ? undefined : () => setAEcarter(ligne)}
             />
           ))}
         </ul>
         <SeriesRepliees statut="PAUSED" series={enPause} lecture={estInvite} />
         <SeriesRepliees statut="DROPPED" series={tellesQuelles} lecture={estInvite} />
+        <EcartesReplies
+          ecartes={ecartes}
+          enCours={reprendre.isPending}
+          onReprendre={estInvite ? undefined : (e) => reprendre.mutate([{ entityId: e.entityId, key: e.elementKey }])}
+        />
       </section>
     )
   }
@@ -185,6 +200,13 @@ export function ListeManques() {
       )}
 
       {aPrix && <DialoguePrix achats={aPrix} onFermer={() => setAPrix(null)} />}
+      {aEcarter && (
+        <DialogueEcarter
+          ligne={aEcarter}
+          onFermer={() => setAEcarter(null)}
+          onEcarter={(keys) => ecarter.mutate({ entityId: aEcarter.entityId, titre: aEcarter.title, keys })}
+        />
+      )}
 
       {panneau && (
         <PanneauLateral titre="Analyser une annonce" onFermer={() => navigate('/to-buy')}>

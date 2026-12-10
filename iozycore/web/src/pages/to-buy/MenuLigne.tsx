@@ -16,7 +16,16 @@ const CHOIX: Record<'suivi' | 'envie', { arret: Arret; titre: string; detail: st
  * A menu button: Escape or a click beside it closes it, and the focus goes
  * back to the button.
  */
-export function MenuLigne({ ligne, onArreter }: { ligne: ToBuyLineDto; onArreter: (arret: Arret) => void }) {
+export function MenuLigne({
+  ligne,
+  onArreter,
+  onEcarter,
+}: {
+  ligne: ToBuyLineDto
+  onArreter: (arret: Arret) => void
+  /** "Pas ce tome": absent when the line is the work itself, or a wish (removing it is the gesture). */
+  onEcarter?: () => void
+}) {
   const [ouvert, setOuvert] = useState(false)
   const bouton = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLUListElement>(null)
@@ -53,6 +62,22 @@ export function MenuLigne({ ligne, onArreter }: { ligne: ToBuyLineDto; onArreter
       </button>
       {ouvert && (
         <ul ref={menu} role="menu" aria-label={`Autres choix pour ${ligne.title}`} className="absolute top-full right-0 z-30 flex w-64 flex-col rounded-2xl bg-surface p-1.5 shadow-token-elevated ring-1 ring-line">
+          {onEcarter && (
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOuvert(false)
+                  onEcarter()
+                }}
+                className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-surface2 focus-visible:bg-surface2"
+              >
+                <span className="text-sm font-semibold text-textPrimary">Pas ce tome</span>
+                <span className="text-[12.5px] text-textDim">Choisir ce que tu écartes</span>
+              </button>
+            </li>
+          )}
           {CHOIX[ligne.kind === 'WISH' ? 'envie' : 'suivi'].map((choix) => (
             <li key={choix.arret} role="none">
               <button

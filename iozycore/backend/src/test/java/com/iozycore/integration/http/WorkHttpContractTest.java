@@ -17,6 +17,7 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -76,6 +77,32 @@ class WorkHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.ownedCount").value(1))
                 .andExpect(jsonPath("$.totalCount").value(1))
                 .andExpect(jsonPath("$.totalKnown").value(true));
+    }
+
+    @Test
+    void an_element_is_excluded_listed_and_taken_back() throws Exception {
+        EntityType figurines = entityTypeRepository.save(EntityType.create("FIG_" + UUID.randomUUID()
+                .toString().substring(0, 8), "Figurines", Set.of(), Set.of()));
+        Entity serie = Entity.create(figurines.id(), "Ghibli " + UUID.randomUUID());
+        serie.addVariant("Totoro", Map.of("volumeNumber", 1));
+        String jiji = "variant-" + serie.addVariant("Jiji", Map.of("volumeNumber", 2)).id();
+        entityRepository.save(serie);
+        mockMvc.perform(get("/api/works/{id}", serie.id())).andExpect(jsonPath("$.missingCount").value(2));
+
+        mockMvc.perform(put("/api/works/{id}/elements/{key}/exclusion", serie.id(), jiji))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/works/{id}", serie.id()))
+                .andExpect(jsonPath("$.elements", hasSize(2)))
+                .andExpect(jsonPath("$.elements[1].countedAsMissing").value(false))
+                .andExpect(jsonPath("$.missingCount").value(1));
+        mockMvc.perform(get("/api/works/exclusions"))
+                .andExpect(jsonPath("$[?(@.elementKey == '" + jiji + "')].label").value("Jiji"));
+
+        mockMvc.perform(delete("/api/works/{id}/elements/{key}/exclusion", serie.id(), jiji))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/works/{id}", serie.id())).andExpect(jsonPath("$.missingCount").value(2));
+        mockMvc.perform(put("/api/works/{id}/elements/{key}/exclusion", serie.id(), "volume-99"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

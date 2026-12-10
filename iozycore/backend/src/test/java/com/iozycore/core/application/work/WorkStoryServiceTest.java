@@ -12,6 +12,7 @@ import com.iozycore.core.testing.InMemoryFollowedWorkRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import com.iozycore.core.testing.InMemoryWorkCollectorStatusRepository;
+import com.iozycore.core.testing.InMemoryWorkElementExclusionRepository;
 import com.iozycore.core.testing.ScriptedGeminiTransport;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,7 @@ class WorkStoryServiceTest {
     private final InMemoryWishlistEntryRepository wishes = new InMemoryWishlistEntryRepository();
     private final InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
     private final WorkReadModel works = new WorkReadModel(entities, types, ownerships, wishes, statuses,
+            new InMemoryWorkElementExclusionRepository(),
             new ReleaseCalendarService(types, entities, ownerships, wishes, new InMemoryFollowedWorkRepository(),
                     CollectorIntentions.stored(statuses), List.of()),
             List.of(), Clock.fixed(NOW, ZoneOffset.UTC));

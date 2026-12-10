@@ -2754,3 +2754,25 @@ de livres, donc **mangas seulement**.
 
 Vérifié : 815 tests web, typecheck, lint ; e2e acheter et porte (8 sur 8). Le scan par caméra n'a pas été rejoué
 (pas de caméra dans la pile de test) ; la saisie de l'ISBN, qui suit le même chemin, est couverte par les tests.
+
+### Lot 269 — « Pas ce tome » : écarter un élément, le reprendre
+
+Un élément que tu ne veux pas (un tome, une extension, un jeu de la licence) s'écarte depuis le menu « … » de la ligne
+(**Pas ce tome**, puis une case par élément ; rien n'est coché par défaut). Il reste sur la fiche de l'œuvre, mais ne
+compte plus comme manquant : il quitte Mes manques, le chiffre de l'onglet et les totaux. Le message propose
+« Annuler » ; plus tard, la liste repliée **Écartés** au bas de son type le reprend en un geste.
+
+Serveur : table privée `work_element_exclusion` (migration V52, une ligne par compte, œuvre et élément, supprimée avec
+l'œuvre et avec le compte), lue par le modèle des œuvres (`WorkView` ne compte plus un élément écarté). Routes
+`PUT` et `DELETE /api/works/{id}/elements/{clé}/exclusion`, `GET /api/works/exclusions`.
+
+**Choix par défaut pour ce qu'une série suivie fait compter** (la question des trois notions : posséder et continuer,
+suivre, vouloir) : les règles des univers restent celles qui décident. Les extensions d'un jeu de société comptent dès
+que tu en possèdes une ; les autres jeux d'une licence comptent dès deux jeux de la licence sur la même console ; tous
+les tomes d'une série que tu continues comptent. « Pas ce tome » corrige au cas par cas, ce qui répond à « par défaut
+tout, sinon au cas par cas ». Limite connue : dans la liste, un jeu vidéo reste seul (les jeux de sa licence ne se
+voient que sur sa fiche), donc une saga comme Batman Arkham n'apparaît pas encore comme une ligne de série dans Mes
+manques.
+
+Vérifié : 816 tests web, typecheck, lint, frontières ; suite backend complète depuis `clean` (1 678 tests) ; e2e
+acheter (4 sur 4, dont écarter le tome 8 puis le reprendre).

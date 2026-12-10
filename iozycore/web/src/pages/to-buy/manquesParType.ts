@@ -1,5 +1,5 @@
 import { grouperLignes, type GroupesAAcheter } from '@/common/lib/groupesAAcheter'
-import type { ToBuyElementDto, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
+import type { ExclusionDto, ToBuyElementDto, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
 
 export type GroupeEnVente = Exclude<keyof GroupesAAcheter, 'bientot'>
 
@@ -9,6 +9,8 @@ export interface SectionManques {
   lignes: { ligne: ToBuyLineDto; groupe: GroupeEnVente }[]
   enPause: WorkProgressDto[]
   tellesQuelles: WorkProgressDto[]
+  /** What was set aside with "Pas ce tome", with the title of its work. */
+  ecartes: (ExclusionDto & { titre: string })[]
 }
 
 /**
@@ -16,13 +18,18 @@ export interface SectionManques {
  * the series, then the wishes. What comes later is in the Frise view. The
  * type with the most lines comes first.
  */
-export function manquesParType(lignes: ToBuyLineDto[], oeuvres: WorkProgressDto[], aujourdHui: string): SectionManques[] {
+export function manquesParType(
+  lignes: ToBuyLineDto[],
+  oeuvres: WorkProgressDto[],
+  aujourdHui: string,
+  exclusions: ExclusionDto[] = [],
+): SectionManques[] {
   const groupes = grouperLignes(lignes, aujourdHui)
   const sections = new Map<string, SectionManques>()
   const section = (entityTypeId: string) => {
     let s = sections.get(entityTypeId)
     if (!s) {
-      s = { entityTypeId, lignes: [], enPause: [], tellesQuelles: [] }
+      s = { entityTypeId, lignes: [], enPause: [], tellesQuelles: [], ecartes: [] }
       sections.set(entityTypeId, s)
     }
     return s
@@ -33,6 +40,11 @@ export function manquesParType(lignes: ToBuyLineDto[], oeuvres: WorkProgressDto[
   for (const oeuvre of oeuvres) {
     if (oeuvre.collectorStatus === 'PAUSED') section(oeuvre.entityTypeId).enPause.push(oeuvre)
     else if (oeuvre.collectorStatus === 'DROPPED') section(oeuvre.entityTypeId).tellesQuelles.push(oeuvre)
+  }
+  // An exclusion whose work is not in the list (no longer owned nor wished) has nothing to say here.
+  for (const exclusion of exclusions) {
+    const oeuvre = oeuvres.find((o) => o.entityId === exclusion.entityId)
+    if (oeuvre) section(oeuvre.entityTypeId).ecartes.push({ ...exclusion, titre: oeuvre.title })
   }
   return [...sections.values()].sort((a, b) => b.lignes.length - a.lignes.length)
 }

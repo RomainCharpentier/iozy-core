@@ -5,6 +5,7 @@ import com.iozycore.core.domain.insights.ReleaseEntry;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -22,6 +23,7 @@ import java.util.UUID;
  * </ul>
  * An optional element (an expansion, another game of the licence the collector does not follow) is
  * listed, but neither part of the total nor counted as missing ({@link WorkElements#followedCount}).
+ * Neither is an element the collector excluded ("Pas ce tome", {@link WorkElementExclusion}).
  *
  * @param elementsOrigin where the derived elements come from, or {@code null} (see {@link WorkElementsOrigin})
  * @param collectorStatusChosen the collector chose the status; false when it is deduced
@@ -47,11 +49,21 @@ public record WorkView(UUID entityId, UUID entityTypeId, String title, String co
     public static WorkView of(UUID entityId, UUID entityTypeId, String title, String coverImageUrl,
                               WorkElements workElements, CollectorStatus status, int wishedCount,
                               ReleaseEntry nextRelease, Instant lastMovedAt, LocalDate today) {
+        return of(entityId, entityTypeId, title, coverImageUrl, workElements, status, wishedCount, nextRelease,
+                lastMovedAt, today, Set.of());
+    }
+
+    /** @param excludedKeys the keys of the elements the collector excluded: listed, never counted as missing */
+    public static WorkView of(UUID entityId, UUID entityTypeId, String title, String coverImageUrl,
+                              WorkElements workElements, CollectorStatus status, int wishedCount,
+                              ReleaseEntry nextRelease, Instant lastMovedAt, LocalDate today,
+                              Set<String> excludedKeys) {
         CollectorStatus effective = status != null ? status
                 : DefaultCollectorStatus.of(workElements.elements(), lastMovedAt, today);
         List<CountedElement> counted = workElements.elements().stream()
                 .map(element -> new CountedElement(element,
-                        effective.countsMissing() && element.isLacking(today)))
+                        effective.countsMissing() && element.isLacking(today)
+                                && !excludedKeys.contains(element.key())))
                 .toList();
         int owned = (int) counted.stream().filter(c -> c.element().state() == WorkElement.State.OWNED).count();
         int missing = (int) counted.stream().filter(CountedElement::countedAsMissing).count();

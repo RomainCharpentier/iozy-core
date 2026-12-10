@@ -537,6 +537,14 @@ export interface PocketWorkDto {
   ownedLabels: string[]
 }
 
+/** GET /api/works/exclusions: an element the collector excluded ("Pas ce tome"). */
+export interface ExclusionDto {
+  entityId: UUID
+  elementKey: string
+  /** The label of the element when it was excluded. */
+  label: string
+}
+
 export interface CollectorStatusDto {
   entityId: UUID
   collectorStatus: CollectorStatus

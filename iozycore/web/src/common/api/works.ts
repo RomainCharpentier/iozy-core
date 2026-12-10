@@ -1,5 +1,6 @@
-import { get, post, put } from './client'
+import { del, get, post, put } from './client'
 import type {
+  ExclusionDto,
   CollectionSummaryDto,
   CollectorStatus,
   CollectorStatusDto,
@@ -32,6 +33,21 @@ export function fetchCollectionSummary(): Promise<CollectionSummaryDto> {
 /** Idempotent. A paused or dropped work still lists its missing elements but counts none. */
 export function setCollectorStatus(entityId: string, status: CollectorStatus): Promise<CollectorStatusDto> {
   return put<CollectorStatusDto>(`/works/${encodeURIComponent(entityId)}/collector-status`, { status })
+}
+
+/** The elements the collector excluded ("Pas ce tome"), to take one back. */
+export function listExclusions(): Promise<ExclusionDto[]> {
+  return get<ExclusionDto[]>('/works/exclusions')
+}
+
+/** "Pas ce tome": listed, never counted as missing again. Idempotent. 404 unknown element. */
+export function excludeElement(entityId: string, elementKey: string): Promise<void> {
+  return put<void>(`/works/${encodeURIComponent(entityId)}/elements/${encodeURIComponent(elementKey)}/exclusion`)
+}
+
+/** Counts an excluded element again. Idempotent. */
+export function includeElement(entityId: string, elementKey: string): Promise<void> {
+  return del<void>(`/works/${encodeURIComponent(entityId)}/elements/${encodeURIComponent(elementKey)}/exclusion`)
 }
 
 /** "Je l'ai" on one element (a missing volume, expansion or game of the licence), through the add

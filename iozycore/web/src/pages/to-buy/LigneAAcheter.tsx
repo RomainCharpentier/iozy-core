@@ -36,6 +36,7 @@ export function LigneAAcheter({
   onChoisir,
   onChoisirElement,
   onArreter,
+  onEcarter,
 }: {
   ligne: ToBuyLineDto
   /** The type of the work: its `aspectKey` gives the shape of the cover. Unknown while loading. */
@@ -53,6 +54,7 @@ export function LigneAAcheter({
   onChoisirElement?: (element: ToBuyElementDto) => void
   /** The "…" menu: stop wanting the line. Absent for a guest. */
   onArreter?: (arret: Arret) => void
+  onEcarter?: () => void
 }) {
   const [toutVoir, setToutVoir] = useState(false)
   const serie = bande !== null || ligne.elements.length > 1
@@ -114,7 +116,13 @@ export function LigneAAcheter({
           <span className="text-[13px] text-textDim">prix ?</span>
         )}
       </p>
-      {onArreter && <MenuLigne ligne={ligne} onArreter={onArreter} />}
+      {onArreter && (
+        <MenuLigne
+          ligne={ligne}
+          onArreter={onArreter}
+          onEcarter={onEcarter && ligne.kind !== 'WISH' && ligne.elements.some((e) => e.key !== 'work') ? onEcarter : undefined}
+        />
+      )}
       {onChoisir && (
         <button
           type="button"

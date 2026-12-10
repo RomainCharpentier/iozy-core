@@ -6,6 +6,7 @@ import { cleLigne } from '@/common/hooks/useJeLAi'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useAcheter } from './useAcheter'
 import { useJeLesAi } from './useJeLesAi'
+import { useArreterDeVouloir } from './useArreterDeVouloir'
 import { LigneAAcheter } from './LigneAAcheter'
 import { BarreChoix } from './BarreChoix'
 import { SeriesRepliees } from './SeriesRepliees'
@@ -53,6 +54,7 @@ export function ListeManques() {
   const { liste, paye, couts } = useAcheter()
   const { estInvite } = useAuth()
   const [aPrix, setAPrix] = useState<AchatSansPrix[] | null>(null)
+  const arreter = useArreterDeVouloir()
   const jeLesAi = useJeLesAi((achats) =>
     setAPrix(achats.map(({ ownershipId, ligne }) => ({ ownershipId, nom: titreLigne(ligne), suggere: estimerCout(ligne, couts)?.montant ?? null }))),
   )
@@ -137,6 +139,7 @@ export function ListeManques() {
               choisis={new Set(ligne.elements.filter((e) => choix.has(cleElement(ligne, e))).map((e) => e.key))}
               onChoisir={estInvite ? undefined : () => basculerLigne(ligne)}
               onChoisirElement={estInvite ? undefined : (element) => basculerElement(ligne, element)}
+              onArreter={estInvite ? undefined : (arret) => arreter.mutate({ ligne, arret })}
             />
           ))}
         </ul>

@@ -22,7 +22,7 @@ const api = vi.hoisted(() => ({
   acquireElement: vi.fn(),
 }))
 const possessions = vi.hoisted(() => ({ deleteOwnership: vi.fn(), updateOwnershipPrice: vi.fn() }))
-const envies = vi.hoisted(() => ({ addToWishlist: vi.fn() }))
+const envies = vi.hoisted(() => ({ addToWishlist: vi.fn(), listWishlist: vi.fn(), removeFromWishlist: vi.fn() }))
 
 vi.mock('@/common/api/purchases', () => api)
 const analyse = vi.hoisted(() => ({ getNearCompleteSuggestions: vi.fn() }))
@@ -224,6 +224,46 @@ describe('the to-buy page', () => {
     await waitFor(() => expect(possessions.updateOwnershipPrice).toHaveBeenCalledWith('o1', 34.9))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Ajouter le prix' })).not.toBeInTheDocument())
     expect(messages.at(-1)?.texte).toBe('Prix noté')
+  })
+
+  it('pauses a series from its "…" menu, and "Annuler" brings it back', async () => {
+    oeuvres.setCollectorStatus.mockResolvedValue({})
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Frieren' }))
+    const menu = screen.getByRole('menu', { name: 'Autres choix pour Frieren' })
+    expect(within(menu).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
+      'Mettre en pauseSes manques ne comptent plus',
+      'Ne plus suivreTu gardes ce que tu as',
+    ])
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Mettre en pause/ }))
+    await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('frieren', 'PAUSED'))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Frieren en pause'))
+    act(() => messages.at(-1)!.actions[0].onAction())
+    await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('frieren', 'ONGOING'))
+  })
+
+  it('removes every wish on a work from its menu, and puts the same ones back on "Annuler"', async () => {
+    envies.listWishlist.mockResolvedValue([
+      { id: 'w1', entityId: 'catan', variantId: 'marins', addedAt: '2026-11-01' },
+      { id: 'w2', entityId: 'autre', variantId: null, addedAt: '2026-11-01' },
+    ])
+    envies.removeFromWishlist.mockResolvedValue(undefined)
+    envies.addToWishlist.mockResolvedValue({})
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Catan : Marins' }))
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Autres choix pour Catan : Marins' })).toHaveFocus()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Autres choix pour Catan : Marins' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Retirer de mes envies/ }))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Catan : Marins : retiré de tes envies'))
+    expect(envies.removeFromWishlist).toHaveBeenCalledTimes(1)
+    expect(envies.removeFromWishlist).toHaveBeenCalledWith('w1')
+    act(() => messages.at(-1)!.actions[0].onAction())
+    await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan', variantId: 'marins' }))
   })
 
   it('empties the choice on Escape', async () => {

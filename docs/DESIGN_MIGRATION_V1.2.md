@@ -2726,3 +2726,17 @@ ne propose pas le prix : il ne garde que « Annuler ».
 
 Vérifié : 809 tests web (dont une mutation : un prix jamais envoyé fait tomber le test), typecheck, lint, frontières ;
 suite backend complète (1 676 tests) ; e2e acheter et sorties (5 sur 5).
+
+### Lot 267 — Le menu « … » d'une ligne
+
+Chaque ligne de la Liste a un menu « … » pour arrêter de vouloir, sans passer par la fiche :
+
+- une série ou une œuvre suivie : **Mettre en pause** (ses manques ne comptent plus, elle se replie au bas de son
+  type) ou **Ne plus suivre** (gardée telle quelle, ce qui est chez toi y reste) ;
+- une envie : **Retirer de mes envies** (toutes les envies de l'œuvre).
+
+Chaque choix le dit dans le message, avec un « Annuler » réel : le statut revient à « Je continue », les mêmes envies
+(les mêmes tomes) reviennent. Échap ou un clic à côté ferme le menu et rend le focus au bouton. « Pas ce tome »
+arrive avec le lot suivant, qui l'enregistre côté serveur.
+
+Vérifié : 811 tests web, typecheck, lint, frontières ; e2e acheter (4 sur 4).

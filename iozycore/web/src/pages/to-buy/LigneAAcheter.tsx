@@ -7,6 +7,8 @@ import { formaterEuros } from '@/common/lib/formats'
 import { titreLigne } from '@/common/lib/libellesAchat'
 import type { EntityTypeDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
 import { BandeDeDos } from './BandeDeDos'
+import { MenuLigne } from './MenuLigne'
+import type { Arret } from './useArreterDeVouloir'
 
 /** Past this, the other elements wait behind "+N": a gap of 70 volumes is not 70 chips. */
 const PUCES_MAX = 8
@@ -21,8 +23,8 @@ const PUCES_MAX = 8
  *   <li><b>one object</b> (a game, a wish): its title and why it is there.</li>
  * </ul>
  * The round chooses the next element, or empties the line's choice. The
- * gesture is in the bar at the bottom (A-22). A guest, who cannot write, has
- * no round and no chip to press.
+ * gesture is in the bar at the bottom (A-22). The "…" stops wanting the
+ * line. A guest, who cannot write, has no round, no chip to press, no menu.
  */
 export function LigneAAcheter({
   ligne,
@@ -33,6 +35,7 @@ export function LigneAAcheter({
   choisis,
   onChoisir,
   onChoisirElement,
+  onArreter,
 }: {
   ligne: ToBuyLineDto
   /** The type of the work: its `aspectKey` gives the shape of the cover. Unknown while loading. */
@@ -48,6 +51,8 @@ export function LigneAAcheter({
   /** Absent for a guest. */
   onChoisir?: () => void
   onChoisirElement?: (element: ToBuyElementDto) => void
+  /** The "…" menu: stop wanting the line. Absent for a guest. */
+  onArreter?: (arret: Arret) => void
 }) {
   const [toutVoir, setToutVoir] = useState(false)
   const serie = bande !== null || ligne.elements.length > 1
@@ -109,6 +114,7 @@ export function LigneAAcheter({
           <span className="text-[13px] text-textDim">prix ?</span>
         )}
       </p>
+      {onArreter && <MenuLigne ligne={ligne} onArreter={onArreter} />}
       {onChoisir && (
         <button
           type="button"

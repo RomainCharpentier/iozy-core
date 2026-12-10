@@ -58,6 +58,8 @@ class WorkStoryServiceTest {
         WorkStoryService.Story second = service.story(game.id());
 
         assertThat(gemini.sends()).isEqualTo(1);
+        // A few plain sentences: the model is asked to think little, thinking is billed as output.
+        assertThat(gemini.thinkingLevels()).containsExactly("low");
         assertThat(first.summary()).isEqualTo("Un zoo à bâtir.");
         assertThat(first.cachedAt()).isNull();
         assertThat(second.summary()).isEqualTo("Un zoo à bâtir.");

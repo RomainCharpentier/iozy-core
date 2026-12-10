@@ -3010,3 +3010,16 @@ le propriétaire a tout validé tel quel le 2026-12-10.
 
 Non touché : `Reglages.tsx` (une autre session y travaillait), à reprendre avec la même règle. Les phrases de moins de
 cinq mots n'ont pas été passées en revue une à une.
+
+### Lot 283 — Plus de « Mettre de côté », un résumé IA moins cher
+
+- **« Mettre les N manquants de côté » disparaît de la fiche.** Le propriétaire le trouvait inutile : les tomes qui
+  manquent à une série à « Oui » comptent déjà dans « Mes manques ». « Je le veux » sur un tome reste, pour la liste
+  de cadeaux.
+- **Le résumé IA demande peu de réflexion au modèle** (`thinkingLevel: "low"`, pour cet appel seulement). Gemini
+  facture sa réflexion comme du texte écrit, et sa valeur par défaut (« moyenne ») coûtait l'essentiel d'un appel de
+  deux ou trois phrases. Rien ne change à l'écran ; les textes déjà gardés restent valables. La lecture des photos
+  garde le réglage du modèle.
+
+Pas fait, à décider : le résumé est réécrit en entier quand le dernier tome possédé change, et il est demandé dès
+l'ouverture d'une fiche. L'app ne note pas les tokens consommés, le gain n'est donc pas mesuré.

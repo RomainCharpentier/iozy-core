@@ -86,7 +86,7 @@ public class WorkStoryService {
         Integer upTo = lastOwnedVolume(work);
         String type = entityTypes.findById(work.entityTypeId()).map(EntityType::label).orElse("œuvre");
         String soFar = upTo == null ? NO_SO_FAR : SO_FAR.formatted(upTo, upTo);
-        AiAnswer<Story> answer = gemini.ask(CACHE, PROMPT.formatted(work.title(), type, soFar),
+        AiAnswer<Story> answer = gemini.askBriefly(CACHE, PROMPT.formatted(work.title(), type, soFar),
                 text -> Optional.of(read(objectMapper.readTree(text), upTo)));
         if (!answer.hasValue()) {
             return new Story(null, null, null, false, "L'IA ne répond pas pour l'instant : réessaie plus tard.", null);

@@ -22,6 +22,7 @@ public class ScriptedGeminiTransport implements GeminiTransport {
     private Reply last = new Reply(500, "{}");
     private final List<String> prompts = new ArrayList<>();
     private final List<String> models = new ArrayList<>();
+    private final List<String> thinkingLevels = new ArrayList<>();
 
     /** The generateContent envelope around the model's text, as Gemini sends it. */
     public static Reply answer(String modelText) {
@@ -45,9 +46,10 @@ public class ScriptedGeminiTransport implements GeminiTransport {
 
     @Override
     public Reply send(String apiKey, String model, String fallbackModel, String prompt,
-                      List<GeminiRequests.InlineImage> images, Duration timeout) {
+                      List<GeminiRequests.InlineImage> images, String thinkingLevel, Duration timeout) {
         prompts.add(prompt);
         models.add(model);
+        thinkingLevels.add(thinkingLevel);
         if (!script.isEmpty()) {
             last = script.poll();
         }
@@ -60,5 +62,10 @@ public class ScriptedGeminiTransport implements GeminiTransport {
 
     public List<String> prompts() {
         return prompts;
+    }
+
+    /** The thinking level of each send, null when the model's default was kept. */
+    public List<String> thinkingLevels() {
+        return thinkingLevels;
     }
 }

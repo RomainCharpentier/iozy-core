@@ -105,6 +105,17 @@ describe('the shelf', () => {
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
   })
 
+  it('offers to open a volume only when a single one is picked', () => {
+    const onVoir = vi.fn()
+    render(<Etagere volumes={VOLUMES} mode="navigation" onJeLAi={vi.fn()} onVoir={onVoir} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 2, manquant' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le tome 2' }))
+    expect(onVoir).toHaveBeenCalledWith('2')
+    // A range has no single page to open.
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans mes envies' }), { shiftKey: true })
+    expect(screen.queryByRole('button', { name: /^Voir le tome/ })).not.toBeInTheDocument()
+  })
+
   it('Escape puts every volume back', () => {
     render(<Etagere volumes={VOLUMES} mode="navigation" onJeLAi={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Tome 2, manquant' }))

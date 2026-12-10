@@ -38,6 +38,7 @@ export function GrilleTomes({
   onJeLesVeux,
   modeEdition,
   onAjouterTome,
+  onVoirTome,
   consultation = false,
   teinte,
   jaquetteSerie,
@@ -66,6 +67,8 @@ export function GrilleTomes({
   onJeLesVeux?: (numeros: number[]) => void
   modeEdition: boolean
   onAjouterTome: () => void
+  /** Opens the panel of one volume. */
+  onVoirTome?: (numero: number) => void
   /** A visitor: the volumes of the edition, without any personal state or
    *  gesture (see GrilleVolumes, mode `consultation`). */
   consultation?: boolean
@@ -117,6 +120,7 @@ export function GrilleTomes({
         onJeLesAi={onJeLesAi ? (cles) => onJeLesAi(cles.map(Number)) : undefined}
         onJeLeVeux={(cle) => onBasculerEnvie(Number(cle))}
         onJeLesVeux={onJeLesVeux ? (cles) => onJeLesVeux(cles.map(Number)) : undefined}
+        onVoir={onVoirTome ? (cle) => onVoirTome(Number(cle)) : undefined}
         action={modeEdition ? { libelle: 'Ajouter un tome', onClick: onAjouterTome } : undefined}
         vue={vue}
         onVue={definirVue}

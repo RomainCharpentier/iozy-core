@@ -2827,3 +2827,22 @@ Dans le bloc d'informations de la fiche :
 Serveur : `GET /api/insights/value/{entityId}` donne, par édition, le prix neuf et le prix d'occasion d'un item et le
 nombre possédé (`OwnedValueSource.unitPrices`, implémenté pour les mangas). Limite connue : un jeu n'a aucune source de
 prix, sa fiche n'en montre donc pas.
+
+### Lot 273 — La page d'un tome
+
+Le propriétaire veut ouvrir la page de détail d'un tome (2026-12-10). Choix faits avec lui : un **panneau à droite**,
+la série restant visible, et une ouverture par **bouton** plutôt que par un nouveau geste.
+
+- **Ouvrir** : sur la fiche, un clic sur un tome possédé déplie déjà ses actions ; « Voir le tome N » s'y ajoute,
+  avant « Retirer » et « Garder ». Sur l'étagère du volet « Notes, tags et outils », la barre propose « Voir le tome N »
+  quand un seul tome est choisi. Un tome manquant de la grille garde son geste « je l'ai » : il s'ouvre depuis
+  l'étagère.
+- **Adresse** : `?tome=N` sur la fiche de la série. « Retour » ferme le panneau, un lien l'ouvre directement.
+- **Contenu** : jaquette, édition, date de sortie, prix neuf, prix d'occasion (« ≈ », médiane d'annonces), puis
+  « Mon exemplaire » : depuis quand il est là, le prix payé et la note s'il y en a, les lectures. L'état de
+  l'exemplaire n'est pas affiché : l'ajout en un clic l'enregistre « neuf » sans le demander, l'afficher ferait passer
+  un défaut pour une information. Ce qui est inconnu se dit. Le visiteur ne voit pas « Mon exemplaire ».
+- Le panneau est en lecture seule : les gestes restent sur la grille et l'étagère. Il réutilise le volet latéral de
+  la fiche (`VoletFiche`, qui prend maintenant un titre).
+
+Parcours e2e : `e2e/tome.spec.ts`.

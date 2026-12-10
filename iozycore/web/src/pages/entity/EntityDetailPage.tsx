@@ -1,7 +1,7 @@
 import { ResumeOeuvre } from './ResumeOeuvre'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useLocation, useParams, useNavigate } from 'react-router-dom'
+import { useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { getEntity, mergeEntityAttributes, mergeVariantAttributes, quickAdd, renameEntity } from '@/common/api/entities'
 import { deleteOwnership, listOwnerships } from '@/common/api/ownerships'
 import { detailsOeuvre, rechercherOeuvrePossedee, searchVolumes } from '@/common/api/metadata'
@@ -83,6 +83,7 @@ import {
 } from './elementsOeuvre'
 import { faitsDeLOeuvre, type Fait } from './faitsDeLOeuvre'
 import { faitsDeValeur } from './valeurFiche'
+import { ContenuTome } from './ContenuTome'
 import { ConsoleExemplaire } from './ConsoleExemplaire'
 
 /**
@@ -161,6 +162,29 @@ export function EntityDetailPage() {
   const [voletOuvert, setVoletOuvert] = useState(false)
   const refBoutonVolet = useRef<HTMLButtonElement>(null)
   const fermerVolet = useCallback(() => setVoletOuvert(false), [])
+  // The page of one volume (owner, 2026-12-10): a panel with its own address,
+  // so the back button closes it and a link opens it.
+  const [parametres, setParametres] = useSearchParams()
+  const tomeOuvert = Number(parametres.get('tome')) || null
+  const refRetourTome = useRef<HTMLButtonElement>(null)
+  const ouvrirTome = (numero: number) => {
+    setVoletOuvert(false)
+    setParametres((p) => {
+      p.set('tome', String(numero))
+      return p
+    })
+  }
+  const fermerTome = useCallback(
+    () =>
+      setParametres(
+        (p) => {
+          p.delete('tome')
+          return p
+        },
+        { replace: true },
+      ),
+    [setParametres],
+  )
   /** The elements whose "je l'ai" or removal is on its way: a second click waits. */
   const [elementsEnCours, setElementsEnCours] = useState<ReadonlySet<string>>(new Set())
   /** The whole work waits for its console: the source lists several, only the owner knows which. */
@@ -941,6 +965,7 @@ export function EntityDetailPage() {
                   onJeLAi={jeLAi}
                   onRetirer={estInvite ? undefined : retirer}
                   peutRetirer={(element) => copiesARetirer(element, ownerships).length > 0}
+                  onVoir={compteParEditions ? (element) => ouvrirTome(element.number!) : undefined}
                   immobile={work.collectorStatus !== 'ONGOING'}
                   consultation={estInvite}
                   enCours={elementsEnCours}
@@ -968,7 +993,10 @@ export function EntityDetailPage() {
               ref={refBoutonVolet}
               type="button"
               aria-expanded={voletOuvert}
-              onClick={() => setVoletOuvert((ouvert) => !ouvert)}
+              onClick={() => {
+                fermerTome()
+                setVoletOuvert((ouvert) => !ouvert)
+              }}
               className="iozy-verre flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-textPrimary"
             >
               <PanelRight size={16} aria-hidden="true" />
@@ -984,6 +1012,26 @@ export function EntityDetailPage() {
             )}
           </div>
       </div>
+
+      {groupeActif && tomeOuvert !== null && (
+        <VoletFiche ouvert onFermer={fermerTome} retourFocus={refRetourTome} titre={`Tome ${tomeOuvert}`}>
+          {(() => {
+            const variante = tuiles.find((t) => t.volumeNumber === tomeOuvert)?.variant
+            return (
+              <ContenuTome
+                edition={groupeActif.editionName}
+                variante={variante}
+                jaquetteSerie={couvertureUrl}
+                prix={prixQuery.data?.find((p) => p.group === groupeActif.editionName)}
+                exemplaires={variante ? ownerships.filter((o) => o.variantId === variante.id && o.status === 'OWNED') : []}
+                lectures={variante ? experiences.filter((e) => e.variantId === variante.id) : []}
+                voulu={!!variante && tomesVoulus.has(variante.id)}
+                invite={estInvite}
+              />
+            )
+          })()}
+        </VoletFiche>
+      )}
 
       <VoletFiche ouvert={voletOuvert} onFermer={fermerVolet} retourFocus={refBoutonVolet}>
         <div className="flex flex-wrap items-center gap-2">
@@ -1145,6 +1193,7 @@ export function EntityDetailPage() {
             }
             modeEdition={modeEdition}
             onAjouterTome={() => setAjoutTomeOuvert(true)}
+            onVoirTome={ouvrirTome}
             // A visitor sees the volumes of the edition, not holes in a
             // collection they do not have, and no "Je l'ai" / "Je le veux".
             consultation={estInvite}

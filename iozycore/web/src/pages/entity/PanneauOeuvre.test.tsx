@@ -171,6 +171,14 @@ describe('the grid of the elements', () => {
     expect(onRetirer).not.toHaveBeenCalled()
   })
 
+  it('opens an owned volume from the same click, even one it cannot remove', () => {
+    const onVoir = vi.fn()
+    render(grille(oeuvre(), { onVoir, peutRetirer: () => false }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le tome 1' }))
+    expect(onVoir).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-1' }))
+  })
+
   it('offers no click on a missing element that nothing can own', () => {
     render(grille(oeuvre(), { gesteDe: () => null }))
     expect(screen.queryByRole('button', { name: /je l'ai/ })).not.toBeInTheDocument()

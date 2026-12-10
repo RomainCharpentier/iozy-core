@@ -32,6 +32,7 @@ export function GrilleElements({
   onJeLAi,
   onRetirer,
   peutRetirer = () => true,
+  onVoir,
   immobile,
   consultation,
   enCours,
@@ -47,6 +48,8 @@ export function GrilleElements({
   onRetirer?: (element: WorkElementDto) => void
   /** Whether a copy of this owned element lives here and can be removed (not one derived from another entity). */
   peutRetirer?: (element: WorkElementDto) => boolean
+  /** Opens the page of a numbered element (a volume); absent where there is none. */
+  onVoir?: (element: WorkElementDto) => void
   /** Paused or dropped: what is missing does not breathe. */
   immobile: boolean
   /** A visitor: elements of the catalog, nobody's collection - no state at all. */
@@ -98,24 +101,41 @@ export function GrilleElements({
         if (element.state === 'OWNED') {
           const armeeIci = armee === element.key
           const retirable = !!onRetirer && peutRetirer(element)
+          const voyable = !!onVoir && element.number !== null
+          // A click unfolds what can be done with it: open it, remove it.
+          const armable = retirable || voyable
           return (
             <li key={element.key} className="relative">
               <button
                 type="button"
                 aria-label={element.label}
                 title={element.label}
-                aria-expanded={retirable ? armeeIci : undefined}
-                disabled={!retirable}
+                aria-expanded={armable ? armeeIci : undefined}
+                disabled={!armable}
                 onClick={() => setArmee(armeeIci ? null : element.key)}
                 className="block w-full text-left transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transform-none disabled:cursor-default disabled:hover:translate-y-0"
               >
                 {tuile}
               </button>
-              {armeeIci && retirable && (
+              {armeeIci && armable && (
                 <div className="iozy-verre iozy-verre--fort absolute inset-x-1 bottom-1 flex flex-col gap-1 rounded-lg p-1.5">
+                  {voyable && (
+                    <button
+                      type="button"
+                      autoFocus
+                      onClick={() => {
+                        setArmee(null)
+                        onVoir?.(element)
+                      }}
+                      className="min-h-11 rounded-md bg-surface px-2 text-xs font-semibold text-textPrimary"
+                    >
+                      Voir le tome {element.number}
+                    </button>
+                  )}
+                  {retirable && (
                   <button
                     type="button"
-                    autoFocus
+                    autoFocus={!voyable}
                     disabled={enCours.has(element.key)}
                     onClick={() => {
                       setArmee(null)
@@ -125,6 +145,7 @@ export function GrilleElements({
                   >
                     Retirer {element.label}
                   </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setArmee(null)}

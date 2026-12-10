@@ -39,6 +39,7 @@ export function Etagere({
   onJeLeVeux,
   onJeLesVeux,
   onRetirer,
+  onVoir,
   action,
   reglage,
 }: {
@@ -57,6 +58,8 @@ export function Etagere({
   /** Several volumes INTO the wishes at once; leaving them goes one by one. */
   onJeLesVeux?: (cles: string[]) => void
   onRetirer?: (cle: string) => void
+  /** Opens the page of one volume: offered when a single one is picked. */
+  onVoir?: (cle: string) => void
   /** A button after the shelves ("Ajouter un tome"). */
   action?: { libelle: string; onClick: () => void }
   /** What stays at the right of the bar at rest: the shelf / grid switch. */
@@ -193,6 +196,8 @@ export function Etagere({
                   }
                 : undefined
             }
+            // The pick stays: the highlighted spine says which volume is open.
+            onVoir={onVoir}
           />
         ) : (
           <div className="flex min-h-[60px] items-center justify-between gap-3">
@@ -289,6 +294,7 @@ function BarreChoix({
   onJeLAi,
   onJeLeVeux,
   onRetirer,
+  onVoir,
 }: {
   choisis: VolumeAffiche[]
   armee: boolean
@@ -298,6 +304,7 @@ function BarreChoix({
   /** `ajout`: the volumes go INTO the wishes (false: they leave them). */
   onJeLeVeux?: (cles: string[], ajout: boolean) => void
   onRetirer?: (cles: string[]) => void
+  onVoir?: (cle: string) => void
 }) {
   const manquants = choisis.filter((volume) => !volume.possede)
   const possedes = choisis.filter((volume) => volume.possede)
@@ -319,6 +326,11 @@ function BarreChoix({
         <button type="button" onClick={onVider} aria-label="Reposer les tomes" className="btn-secondaire">
           Reposer
         </button>
+        {onVoir && choisis.length === 1 && (
+          <button type="button" onClick={() => onVoir(choisis[0].cle)} className="btn-secondaire">
+            Voir le tome {choisis[0].numero}
+          </button>
+        )}
         {onRetirer && manquants.length === 0 && possedes.length > 0 && (
           <button
             type="button"

@@ -69,6 +69,7 @@ export function GrilleVolumes({
   onJeLeVeux,
   onJeLesVeux,
   onRetirer,
+  onVoir,
   filtre,
   onFiltre,
   enTete,
@@ -99,6 +100,8 @@ export function GrilleVolumes({
    *  calling `onActiver`, and the tile asks the question. When absent,
    *  activation keeps its previous meaning. */
   onRetirer?: (cle: string) => void
+  /** Opens the page of one volume, from the shelf bar. */
+  onVoir?: (cle: string) => void
   filtre: FiltreVolumes
   onFiltre: (filtre: FiltreVolumes) => void
   /** What is said on the left of the filters, on the SAME line: the edition
@@ -246,6 +249,7 @@ export function GrilleVolumes({
           onJeLeVeux={consultation ? undefined : onJeLeVeux}
           onJeLesVeux={consultation ? undefined : onJeLesVeux}
           onRetirer={consultation ? undefined : onRetirer}
+          onVoir={onVoir}
           action={action}
           reglage={reglageVue}
         />

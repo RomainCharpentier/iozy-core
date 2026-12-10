@@ -91,26 +91,20 @@ describe('the line under the count', () => {
     expect(phraseDesManques(oeuvre({ totalCount: null, totalKnown: false, missingCount: 44 }))).toBe('Il t’en manque au moins 44')
   })
 
-  it('says a paused or dropped work counts nothing, even with gaps', () => {
-    expect(phraseDesManques(oeuvre({ collectorStatus: 'PAUSED', missingCount: 0 }))).toBe(
-      'Tu la complèteras plus tard : ce qui manque ne compte plus',
-    )
-    expect(phraseDesManques(oeuvre({ collectorStatus: 'DROPPED', missingCount: 0 }))).toBe(
-      'Tu t’arrêtes là : ce qui manque ne compte plus',
-    )
-  })
-
-  it('says where a status nobody chose comes from (A-19.1)', () => {
-    expect(phraseDesManques(oeuvre({ collectorStatus: 'DROPPED', collectorStatusChosen: false, missingCount: 0 }))).toBe(
-      'Rien ajouté depuis six mois : tu t’arrêtes là, ce qui manque ne compte plus',
-    )
+  it('says the same whatever the status: the chosen answer says it, not the text', () => {
+    // Four gaps drawn; the server counts none once paused or stopped.
+    const trous = [1, 2, 3, 4].map((n) => element({ key: `volume-${n}`, number: n, state: n === 2 ? 'WANTED' : 'MISSING' }))
+    const enCours = phraseDesManques(oeuvre({ elements: trous }))
+    expect(enCours).toBe('Il t’en manque 4')
+    expect(phraseDesManques(oeuvre({ elements: trous, collectorStatus: 'PAUSED', missingCount: 0 }))).toBe(enCours)
+    expect(
+      phraseDesManques(oeuvre({ elements: trous, collectorStatus: 'DROPPED', collectorStatusChosen: false, missingCount: 0 })),
+    ).toBe(enCours)
   })
 
   it('says complete only when the total is known and reached', () => {
     expect(phraseDesManques(oeuvre({ ownedCount: 14, missingCount: 0 }))).toBe('Complet')
-    expect(phraseDesManques(oeuvre({ totalCount: null, totalKnown: false, missingCount: 0 }))).toBe(
-      'Rien ne manque à ce qui est connu',
-    )
+    expect(phraseDesManques(oeuvre({ totalCount: null, totalKnown: false, missingCount: 0 }))).toBe('')
   })
 })
 

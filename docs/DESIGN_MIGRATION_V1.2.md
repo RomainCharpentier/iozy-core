@@ -2966,3 +2966,19 @@ plus que là où ils servent.
 - **Le total** n'est sur la fiche que s'il est inconnu (« Saisir le total »). Connu, il est dit et corrigé dans le
   volet « Notes, tags et outils » (« 18 tomes, selon toi », « Corriger »). Le chiffre « 2 / 18 » de la fiche le montre
   déjà.
+
+### Lot 281 — Une fiche qui se comprend sans explication
+
+Règle du propriétaire, pour toute l'app : « le changement d'état ne doit pas changer le texte, ça sert à rien de tout
+expliquer. Le design doit être assez simple pour comprendre sans explication. »
+
+- **Le texte ne suit plus le statut** : « Il t'en manque 3 » reste « Il t'en manque 3 » à « Plus tard » ou « Non, je
+  m'arrête là ». C'est la réponse cochée sous « Je complète cette série ? » qui dit le statut (et les emplacements vides
+  cessent de respirer). Le serveur ne compte plus aucun trou d'une série arrêtée : la fiche compte alors les trous
+  dessinés. Limite connue : un tome écarté par « Pas ce tome » recompte dans ce cas.
+- **Phrases retirées** : « Tu la complèteras plus tard : ce qui manque ne compte plus » et ses variantes, « Rien ajouté
+  depuis six mois… », « Rien ne manque à ce qui est connu » (rien à la place), « Les emplacements vides te manquent.
+  Clique-en un quand tu l'as. ». Dans le volet : l'explication sous le formulaire de la fiche (« Ce que tu saisis est
+  marqué… ») et celle de la zone sensible (« Supprimer la fiche efface l'œuvre… ») ; le bouton garde sa confirmation et
+  le serveur refuse toujours une œuvre encore possédée.
+- Restent les faits (le compte, « Complet », la prochaine sortie) et les noms des boutons.

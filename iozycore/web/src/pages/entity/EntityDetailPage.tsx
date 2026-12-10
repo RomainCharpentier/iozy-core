@@ -909,7 +909,6 @@ export function EntityDetailPage() {
             <PanneauOeuvre
               work={work}
               consultation={estInvite}
-              avecGeste={work.elements.some((element) => gesteJeLAi(element, compteParEditions) !== null)}
               question={
                 consoleDemandee && !estInvite ? (
                   <AjoutDirect
@@ -1487,10 +1486,6 @@ export function EntityDetailPage() {
             >
               Annuler
             </button>
-            <span className="text-xs text-textDim">
-              Ce que tu saisis est marqué et n’est plus écrasé par « Recharger depuis la source ». Un champ vidé est
-              retiré.
-            </span>
           </div>
         )}
         {brouillon.erreur && <ErrorBanner message={brouillon.erreur} />}
@@ -1595,11 +1590,6 @@ export function EntityDetailPage() {
             <span className="text-[11px] font-semibold tracking-[0.14em] text-dangerText uppercase">
               Zone sensible
             </span>
-            <p className="text-[13px] text-textDim">
-              Supprimer la fiche efface l’œuvre du catalogue. Contrairement à « vendu » ou « perdu », qui
-              gardent une trace, c&apos;est définitif - et refusé tant qu&apos;un exemplaire ou une lecture y
-              est rattaché.
-            </p>
             <DeleteEntitySection entityId={entityId} entityTitle={entity.title} />
           </div>
         </div>

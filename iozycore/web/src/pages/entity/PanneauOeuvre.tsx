@@ -19,7 +19,6 @@ export function PanneauOeuvre({
   statut,
   miseDeCote,
   grille,
-  avecGeste,
   question,
 }: {
   work: WorkDto
@@ -30,8 +29,6 @@ export function PanneauOeuvre({
   /** The "mettre de côté" gesture, when there is something to set aside. */
   miseDeCote?: ReactNode
   grille: ReactNode
-  /** At least one element not owned can be owned in one click: only then the hint invites to click. */
-  avecGeste: boolean
   /** A question the last gesture asks before it runs (which console), in place. */
   question?: ReactNode
 }) {
@@ -56,7 +53,7 @@ export function PanneauOeuvre({
                 <span className="sr-only">{phraseDuCompte(work)}</span>
               </p>
               <div className="flex flex-col">
-                <p className="text-section font-bold">{phraseDesManques(work)}</p>
+                {phraseDesManques(work) && <p className="text-section font-bold">{phraseDesManques(work)}</p>}
                 {work.nextRelease && (
                   <p className="text-secondaire font-medium">
                     <span className="font-bold">Prochaine sortie : </span>
@@ -78,13 +75,6 @@ export function PanneauOeuvre({
       {consultation && statut}
       {grille}
       {question}
-      {!consultation && avecGeste && work.elements.some((e) => e.state !== 'OWNED') && (
-        <p className="text-[13px] text-textDim">
-          {work.collectorStatus === 'ONGOING'
-            ? 'Les emplacements vides te manquent. Clique-en un quand tu l’as.'
-            : 'Clique ce qui te manque quand tu l’as.'}
-        </p>
-      )}
     </section>
   )
 }

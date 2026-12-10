@@ -63,27 +63,23 @@ export const LIBELLES_STATUT: Record<CollectorStatus, string> = {
   DROPPED: 'Non, je m’arrête là',
 }
 
-/** The same intention, said back to the collector. */
-const STATUT_DIT: Record<Exclude<CollectorStatus, 'ONGOING'>, string> = {
-  PAUSED: 'Tu la complèteras plus tard',
-  DROPPED: 'Tu t’arrêtes là',
-}
-
 /**
- * The line under the count: what is missing, or why nothing is counted.
- * A paused or dropped work still shows its gaps, but says it counts none.
+ * The line under the count: how many are missing, "Complet", or nothing.
+ * The same sentence whatever the status (owner, 2026-12-10): the answer picked
+ * under "Je complète cette série ?" says the status, the text does not.
  */
 export function phraseDesManques(work: WorkDto): string {
-  if (work.collectorStatus !== 'ONGOING') {
-    // A status nobody chose says where it comes from (A-19.1).
-    if (!work.collectorStatusChosen) return 'Rien ajouté depuis six mois : tu t’arrêtes là, ce qui manque ne compte plus'
-    return `${STATUT_DIT[work.collectorStatus]} : ce qui manque ne compte plus`
-  }
+  // The server counts no gap once paused or stopped: count the drawn ones then.
+  // shortcut: a volume set aside with "Pas ce tome" counts again here while paused; read it from the server if that matters.
+  const manques =
+    work.collectorStatus === 'ONGOING'
+      ? work.missingCount
+      : work.elements.filter((e) => (e.state === 'MISSING' || e.state === 'WANTED') && !e.optional).length
   // Without a known total, only the gaps before the last volume owned are
   // counted: the series may go on, so it is a floor, not the number missing.
-  if (work.missingCount > 0) return `Il t’en manque ${work.totalKnown ? '' : 'au moins '}${work.missingCount}`
+  if (manques > 0) return `Il t’en manque ${work.totalKnown ? '' : 'au moins '}${manques}`
   if (work.totalKnown && work.totalCount !== null && work.ownedCount >= work.totalCount) return 'Complet'
-  return 'Rien ne manque à ce qui est connu'
+  return ''
 }
 
 /** The count said in words: "1 possédé sur 6", "3 possédés, total inconnu". */

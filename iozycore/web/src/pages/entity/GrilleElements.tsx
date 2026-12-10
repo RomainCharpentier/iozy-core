@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { BookOpenCheck, Check, Eye, Heart, Trash2 } from 'lucide-react'
 import { ElementManquant } from '@/common/components/ElementManquant'
 import { Jaquette } from '@/common/components/Jaquette'
 import type { WorkElementDto } from '@/common/types/api'
 import type { GesteJeLAi } from './elementsOeuvre'
+import { ArcActions } from './ArcActions'
 
 /**
  * The elements of a work: the volumes of a series, the games of a licence, the
@@ -33,6 +35,8 @@ export function GrilleElements({
   onRetirer,
   peutRetirer = () => true,
   onVoir,
+  onLu,
+  onJeLeVeux,
   immobile,
   consultation,
   enCours,
@@ -48,8 +52,13 @@ export function GrilleElements({
   onRetirer?: (element: WorkElementDto) => void
   /** Whether a copy of this owned element lives here and can be removed (not one derived from another entity). */
   peutRetirer?: (element: WorkElementDto) => boolean
-  /** Opens the page of a numbered element (a volume); absent where there is none. */
+  /** Opens the page of a numbered element (a volume). Given, a click on a volume
+   *  fans out the arc of its actions instead of acting at once (lot 274). */
   onVoir?: (element: WorkElementDto) => void
+  /** Marks an owned volume as read; absent for a type that is not read. */
+  onLu?: (element: WorkElementDto) => void
+  /** Puts a missing volume into the wishes, or takes it out. */
+  onJeLeVeux?: (element: WorkElementDto) => void
   /** Paused or dropped: what is missing does not breathe. */
   immobile: boolean
   /** A visitor: elements of the catalog, nobody's collection - no state at all. */
@@ -60,14 +69,30 @@ export function GrilleElements({
   const [armee, setArmee] = useState<string | null>(null)
   const [toutVoir, setToutVoir] = useState(false)
 
+  const liste = useRef<HTMLUListElement>(null)
   useEffect(() => {
     if (!armee) return
     const surTouche = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setArmee(null)
     }
+    // A click outside the unfolded tile folds it.
+    const surClic = (event: PointerEvent) => {
+      const ici = liste.current?.querySelector('[data-arc-ouvert]')
+      if (ici && !ici.contains(event.target as Node)) setArmee(null)
+    }
     window.addEventListener('keydown', surTouche)
-    return () => window.removeEventListener('keydown', surTouche)
+    document.addEventListener('pointerdown', surClic)
+    return () => {
+      window.removeEventListener('keydown', surTouche)
+      document.removeEventListener('pointerdown', surClic)
+    }
   }, [armee])
+  const plier = () => setArmee(null)
+  /** Every action of the arc folds it first. */
+  const agir = (action: () => void) => () => {
+    plier()
+    action()
+  }
 
   const colonnes = colonnesPour(forme)
 
@@ -79,7 +104,7 @@ export function GrilleElements({
   const visibles = elements.filter((e) => !masques.has(e.key))
 
   return (
-    <ul className={`grid gap-2.5 ${colonnes}`} aria-label="Éléments de l’œuvre">
+    <ul ref={liste} className={`grid gap-2.5 ${colonnes}`} aria-label="Éléments de l’œuvre">
       {visibles.map((element) => {
         const visible = element.number !== null ? String(element.number) : element.label
         const jaquette = element.coverImageUrl ?? jaquetteOeuvre
@@ -98,44 +123,114 @@ export function GrilleElements({
           )
         }
 
-        if (element.state === 'OWNED') {
-          const armeeIci = armee === element.key
+        const enArc = !!onVoir && element.number !== null
+        const armeeIci = armee === element.key
+        const basculer = () => setArmee(armeeIci ? null : element.key)
+
+        if (element.state === 'OWNED' && enArc) {
           const retirable = !!onRetirer && peutRetirer(element)
-          const voyable = !!onVoir && element.number !== null
-          // A click unfolds what can be done with it: open it, remove it.
-          const armable = retirable || voyable
+          return (
+            <li key={element.key} className="relative" data-arc-ouvert={armeeIci || undefined}>
+              <button
+                type="button"
+                aria-label={element.label}
+                title={element.label}
+                aria-expanded={armeeIci}
+                onClick={basculer}
+                className="block w-full text-left transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transform-none"
+              >
+                {tuile}
+              </button>
+              {armeeIci && (
+                <ArcActions
+                  actions={[
+                    { libelle: `Voir le tome ${element.number}`, icone: <Eye size={19} />, onClick: agir(() => onVoir(element)) },
+                    ...(onLu && element.variantId
+                      ? [{ libelle: `Marquer le tome ${element.number} comme lu`, icone: <BookOpenCheck size={19} />, onClick: agir(() => onLu(element)) }]
+                      : []),
+                    ...(retirable
+                      ? [
+                          {
+                            libelle: `Retirer ${element.label}`,
+                            confirmer: `Confirmer le retrait du tome ${element.number}`,
+                            icone: <Trash2 size={19} />,
+                            desactive: enCours.has(element.key),
+                            onClick: agir(() => onRetirer?.(element)),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              )}
+            </li>
+          )
+        }
+
+        if (element.state !== 'OWNED' && enArc) {
+          const geste = gesteDe(element)
+          const voulu = element.state === 'WANTED'
+          return (
+            <li key={element.key} className="relative" data-arc-ouvert={armeeIci || undefined}>
+              <ElementManquant
+                libelle={element.label}
+                onJeLAi={basculer}
+                ouvert={armeeIci}
+                immobile={immobile}
+                className={`w-full ${forme ?? 'p-0'} ${enCours.has(element.key) ? 'cursor-wait' : ''}`}
+              >
+                <span>{visible}</span>
+              </ElementManquant>
+              {armeeIci && (
+                <ArcActions
+                  actions={[
+                    { libelle: `Voir le tome ${element.number}`, icone: <Eye size={19} />, onClick: agir(() => onVoir(element)) },
+                    ...(geste
+                      ? [
+                          {
+                            libelle: `J'ai le tome ${element.number}`,
+                            icone: <Check size={20} strokeWidth={2.6} />,
+                            desactive: enCours.has(element.key),
+                            onClick: agir(() => onJeLAi(element)),
+                          },
+                        ]
+                      : []),
+                    ...(onJeLeVeux
+                      ? [
+                          {
+                            libelle: voulu ? `Retirer le tome ${element.number} de mes envies` : `Je veux le tome ${element.number}`,
+                            icone: <Heart size={19} className={voulu ? 'fill-current' : undefined} />,
+                            actif: voulu,
+                            onClick: agir(() => onJeLeVeux(element)),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              )}
+            </li>
+          )
+        }
+
+        if (element.state === 'OWNED') {
+          const retirable = !!onRetirer && peutRetirer(element)
           return (
             <li key={element.key} className="relative">
               <button
                 type="button"
                 aria-label={element.label}
                 title={element.label}
-                aria-expanded={armable ? armeeIci : undefined}
-                disabled={!armable}
+                aria-expanded={retirable ? armeeIci : undefined}
+                disabled={!retirable}
                 onClick={() => setArmee(armeeIci ? null : element.key)}
                 className="block w-full text-left transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transform-none disabled:cursor-default disabled:hover:translate-y-0"
               >
                 {tuile}
               </button>
-              {armeeIci && armable && (
+              {armeeIci && retirable && (
                 <div className="iozy-verre iozy-verre--fort absolute inset-x-1 bottom-1 flex flex-col gap-1 rounded-lg p-1.5">
-                  {voyable && (
-                    <button
-                      type="button"
-                      autoFocus
-                      onClick={() => {
-                        setArmee(null)
-                        onVoir?.(element)
-                      }}
-                      className="min-h-11 rounded-md bg-surface px-2 text-xs font-semibold text-textPrimary"
-                    >
-                      Voir le tome {element.number}
-                    </button>
-                  )}
-                  {retirable && (
                   <button
                     type="button"
-                    autoFocus={!voyable}
+                    autoFocus
                     disabled={enCours.has(element.key)}
                     onClick={() => {
                       setArmee(null)
@@ -145,7 +240,6 @@ export function GrilleElements({
                   >
                     Retirer {element.label}
                   </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => setArmee(null)}

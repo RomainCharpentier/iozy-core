@@ -2846,3 +2846,21 @@ la série restant visible, et une ouverture par **bouton** plutôt que par un no
   la fiche (`VoletFiche`, qui prend maintenant un titre).
 
 Parcours e2e : `e2e/tome.spec.ts`.
+
+### Lot 274 — L'arc d'actions d'un tome
+
+Le propriétaire veut qu'un clic sur un tome ouvre « un petit menu en arc de cercle réactif avec 3 icônes d'actions
+hyper reconnaissables » (2026-12-10). Il a choisi des actions selon l'état du tome :
+
+- **Tome possédé** : 👁 Voir (le panneau du lot 273) · 📖 Lu (une lecture datée d'aujourd'hui) · 🗑 Retirer. Retirer
+  se fait en deux clics : l'icône devient rouge (« Confirmer le retrait du tome N »), le second clic retire.
+- **Tome manquant** : 👁 Voir · ✓ Je l'ai · ♥ Je le veux (plein quand il est déjà dans les envies ; un clic l'en
+  retire).
+- « Voir » est toujours la première icône, à gauche. Les icônes jaillissent de la tuile le long d'un arc, l'une après
+  l'autre, et grossissent au survol ; sans animation quand le système demande moins de mouvement.
+- Échap, un clic ailleurs ou un nouveau clic sur la tuile replient l'arc. Chaque action le replie aussi.
+
+Ce qui ne change pas : l'arc ne vaut que pour les tomes d'une série comptée par éditions. Les jeux, les extensions et
+les types personnalisés gardent le clic direct « je l'ai » et le retrait en deux clics sur la tuile. Un tome manquant
+ne s'ajoute donc plus en un seul clic : c'est le prix d'un geste qui en propose trois. « Lu » n'est offert que si le
+type connaît la lecture (`READ`), et jamais au visiteur.

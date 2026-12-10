@@ -1023,3 +1023,43 @@ a.tuile:focus-visible {
 }
 
 
+
+/* The arc of actions of a volume (lot 274): three round buttons that spring
+   out of the tile along an arc. Each one gives its place in --x / --y and its
+   turn in --delai. */
+.iozy-arc-bouton {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  transform: translate(var(--x), var(--y));
+  animation: arc-sortie 280ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  animation-delay: var(--delai);
+  transition:
+    transform 140ms ease-out,
+    background-color 140ms,
+    color 140ms;
+}
+.iozy-arc-bouton:hover,
+.iozy-arc-bouton:focus-visible {
+  transform: translate(var(--x), var(--y)) scale(1.14);
+}
+.iozy-arc-bouton:active {
+  transform: translate(var(--x), var(--y)) scale(0.92);
+}
+
+@keyframes arc-sortie {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iozy-arc-bouton {
+    animation: none;
+    transition: none;
+  }
+}

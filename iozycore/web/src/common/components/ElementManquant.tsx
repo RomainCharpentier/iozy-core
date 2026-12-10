@@ -21,6 +21,7 @@ export function ElementManquant({
   className = '',
   immobile = false,
   children,
+  ouvert,
 }: {
   /** What the element is, read aloud: "Tome 12". */
   libelle: string
@@ -31,13 +32,17 @@ export function ElementManquant({
   immobile?: boolean
   /** What is drawn inside; the label itself when absent. */
   children?: ReactNode
+  /** Set when the click unfolds a menu instead of adding at once: the name then says what it is. */
+  ouvert?: boolean
 }) {
+  const nom = ouvert === undefined ? `${libelle} : je l'ai` : `${libelle}, manquant`
   return (
     <button
       type="button"
       onClick={onJeLAi}
-      aria-label={`${libelle} : je l'ai`}
-      title={`${libelle} : je l'ai`}
+      aria-label={nom}
+      title={nom}
+      aria-expanded={ouvert}
       className={`iozy-manque iozy-teinte relative flex items-end justify-start overflow-hidden rounded-xl p-2 text-left font-display font-bold ${immobile ? 'animate-none!' : ''} ${className}`}
     >
       {children ?? libelle}

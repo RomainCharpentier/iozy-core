@@ -6,7 +6,7 @@ import { getEntity, mergeEntityAttributes, mergeVariantAttributes, quickAdd, ren
 import { deleteOwnership, listOwnerships } from '@/common/api/ownerships'
 import { detailsOeuvre, rechercherOeuvrePossedee, searchVolumes } from '@/common/api/metadata'
 import { findBestCoverMatch, rattraperJaquettes, variantsMissingCover } from '@/common/lib/backfillCovers'
-import { listExperiences } from '@/common/api/experiences'
+import { listExperiences, recordExperience } from '@/common/api/experiences'
 import { listTags } from '@/common/api/tags'
 import { relationshipsFrom, relationshipsTo } from '@/common/api/relationships'
 import { listEntityTypes } from '@/common/api/entityTypes'
@@ -64,7 +64,7 @@ import { FaitsFiche } from './FaitsFiche'
 import { BasFiche } from './BasFiche'
 import { animerEntreeFiche } from './entreeFiche'
 import { plageDeTomes } from './etages'
-import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
+import { isoLocal, RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import type { CollectorStatus, QuickAddResponse, WorkElementDto } from '@/common/types/api'
 import { fetchWork, ownWorkElement, setCollectorStatus } from '@/common/api/works'
 import { setEditionTotal } from '@/common/api/editionTotal'
@@ -367,6 +367,15 @@ export function EntityDetailPage() {
   })
 
   /** "Je l'ai" on an element lot 211's route can own (possedableEnUnClic). */
+  // "Lu", from the arc of a volume (lot 274): one reading today, undone from its row.
+  const lecture = useMutation({
+    mutationFn: (element: WorkElementDto) =>
+      recordExperience({ entityId, variantId: element.variantId!, experienceType: 'READ', occurredAt: isoLocal(new Date()) }),
+    onSuccess: (_, element) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.experiences(entityId) })
+      toast(`${element.label} marqué comme lu`)
+    },
+  })
   const possederElement = useMutation({
     mutationFn: (element: WorkElementDto) => ownWorkElement(entityId, element.key),
     onSuccess: (_work, element) => {
@@ -775,6 +784,8 @@ export function EntityDetailPage() {
     }
   }
 
+  const peutLire = !estInvite && (entityType?.allowedExperienceTypes ?? []).map((t) => t.toUpperCase()).includes('READ')
+
   function basculerEnvieDuTome(numero: number) {
     const tuile = tuiles.find((t) => t.volumeNumber === numero)
     const entree = tuile?.variant ? wishlist.entryForVariant(tuile.variant.id) : undefined
@@ -966,6 +977,8 @@ export function EntityDetailPage() {
                   onRetirer={estInvite ? undefined : retirer}
                   peutRetirer={(element) => copiesARetirer(element, ownerships).length > 0}
                   onVoir={compteParEditions ? (element) => ouvrirTome(element.number!) : undefined}
+                  onLu={compteParEditions && peutLire ? (element) => lecture.mutate(element) : undefined}
+                  onJeLeVeux={compteParEditions && !estInvite ? (element) => basculerEnvieDuTome(element.number!) : undefined}
                   immobile={work.collectorStatus !== 'ONGOING'}
                   consultation={estInvite}
                   enCours={elementsEnCours}
@@ -976,6 +989,7 @@ export function EntityDetailPage() {
             <div className="iozy-verre iozy-verre--fort h-64 animate-pulse rounded-[28px]" aria-hidden="true" />
           )}
           {id && <ResumeOeuvre entityId={id} />}
+          {lecture.isError && <ErrorBanner message={lecture.error.message} />}
           {(ajoutTome.isError || ajoutOeuvre.isError || possederElement.isError || retraitTome.isError) && (
             <ErrorBanner
               message={

@@ -5,7 +5,7 @@
  * stops counting them; a missing element is named by what a click does, and
  * no element carries a word of state; removing takes two clicks, in place.
  */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { WorkDto, WorkElementDto } from '@/common/types/api'
 import { GrilleElements } from './GrilleElements'
@@ -171,12 +171,55 @@ describe('the grid of the elements', () => {
     expect(onRetirer).not.toHaveBeenCalled()
   })
 
-  it('opens an owned volume from the same click, even one it cannot remove', () => {
+  it('fans out the arc of an owned volume: see it, mark it read, remove it in two clicks', () => {
     const onVoir = vi.fn()
-    render(grille(oeuvre(), { onVoir, peutRetirer: () => false }))
+    const onLu = vi.fn()
+    const onRetirer = vi.fn()
+    const work = oeuvre({ elements: [{ ...tome(1, 'OWNED'), variantId: 'v1' }, tome(2, 'MISSING')] })
+    render(grille(work, { onVoir, onLu, onRetirer }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
+    const arc = screen.getByRole('group', { name: 'Actions du tome' })
+    expect(within(arc).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Voir le tome 1',
+      'Marquer le tome 1 comme lu',
+      'Retirer Tome 1',
+    ])
+    // Removing destroys: the first click only arms it.
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer Tome 1' }))
+    expect(onRetirer).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmer le retrait du tome 1' }))
+    expect(onRetirer).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-1' }))
+    // Each action folds the arc.
+    expect(screen.queryByRole('group', { name: 'Actions du tome' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Marquer le tome 1 comme lu' }))
+    expect(onLu).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
     fireEvent.click(screen.getByRole('button', { name: 'Voir le tome 1' }))
-    expect(onVoir).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-1' }))
+    expect(onVoir).toHaveBeenCalled()
+  })
+
+  it('fans out the arc of a missing volume instead of adding it at once', () => {
+    const onJeLAi = vi.fn()
+    const onJeLeVeux = vi.fn()
+    render(grille(oeuvre(), { onVoir: vi.fn(), onJeLAi, onJeLeVeux }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 2, manquant' }))
+    expect(onJeLAi).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Je veux le tome 2' }))
+    expect(onJeLeVeux).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 2, manquant' }))
+    fireEvent.click(screen.getByRole('button', { name: "J'ai le tome 2" }))
+    expect(onJeLAi).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-2' }))
+  })
+
+  it('folds the arc with Escape or a click elsewhere', () => {
+    render(grille(oeuvre(), { onVoir: vi.fn() }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: 'Actions du tome' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole('group', { name: 'Actions du tome' })).not.toBeInTheDocument()
   })
 
   it('offers no click on a missing element that nothing can own', () => {

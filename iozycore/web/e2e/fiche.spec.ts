@@ -12,7 +12,7 @@ import { jetonCsrf, serieAvecEdition } from './amorcage'
  *
  * <p>Since lot 213 the page reads the work from the works read model
  * (GET /works/{id}): the count in very large figures, and a grid where what
- * is missing breathes and is named by what a click does ("Tome 2 : je l'ai").
+ * is missing breathes; a click on a volume fans out the arc of its actions.
  *
  * <p>The starting state is set by the API (see `amorcage.ts`): a manga cannot
  * be added by hand without a metadata provider, and it is precisely on a
@@ -37,9 +37,10 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await expect(page.getByText('1 possédé sur 6')).toBeAttached()
   await expect(page.getByText('Il t’en manque 5')).toBeVisible()
 
-  // --- The grid: an owned volume is named by itself, a missing one by what a click does.
+  // --- The grid: a click on a volume fans out the arc of its actions.
   await expect(page.getByRole('button', { name: 'Tome 1', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: "Tome 2 : je l'ai" }).click()
+  await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
+  await page.getByRole('button', { name: "J'ai le tome 2" }).click()
 
   // The count followed - this is the link that breaks silently when a cache
   // invalidation is missing: the volume changes state, the counter does not.
@@ -47,13 +48,15 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await expect(page.getByText('2 / 6')).toBeVisible()
   await expect(page.getByText('Il t’en manque 4')).toBeVisible()
 
-  // --- Removing takes two clicks, in place, and no dialog.
+  // --- Removing takes two clicks on the arc, in place, and no dialog.
   await page.getByRole('button', { name: 'Tome 2', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: 'Retirer Tome 2' }).click()
-  await expect(page.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeVisible()
+  await page.getByRole('button', { name: 'Confirmer le retrait du tome 2' }).click()
+  await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
   await expect(page.getByText('1 / 6')).toBeVisible()
-  await page.getByRole('button', { name: "Tome 2 : je l'ai" }).click()
+  await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
+  await page.getByRole('button', { name: "J'ai le tome 2" }).click()
   await expect(page.getByText('2 / 6')).toBeVisible()
 
   // --- And Ma collection knows it too, without a manual reload
@@ -77,7 +80,7 @@ test('a paused series keeps its gaps drawn, no longer counts them, and asks on a
   await expect(page.getByText('Tu fais une pause : ce qui manque ne compte plus')).toBeVisible()
   await expect(page.getByText(/Il t’en manque/)).toHaveCount(0)
   // Still drawn, still a click away.
-  await expect(page.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
 
   // The status is the collector's word, kept by the server.
   await page.reload()
@@ -85,7 +88,8 @@ test('a paused series keeps its gaps drawn, no longer counts them, and asks on a
   await expect(page.getByText(/Il t’en manque/)).toHaveCount(0)
 
   // A volume added to a paused series: the message asks, it does not decide (A-19.5).
-  await page.getByRole('button', { name: "Tome 2 : je l'ai" }).click()
+  await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
+  await page.getByRole('button', { name: "J'ai le tome 2" }).click()
   await expect(page.getByText(`Tome 2 ajouté. Tu continues ${titre} ?`)).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Je fais une pause' })).toBeChecked()
   await page.getByRole('button', { name: 'Je continue' }).click()

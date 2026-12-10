@@ -2712,3 +2712,17 @@ budget enregistré demanderait une migration qui efface une donnée, à décider
 
 Vérifié : 806 tests web, typecheck, lint, frontières ; backend `CollectionSpendingTest`, `PurchaseHttpContractTest`,
 `ModulesTest`, `LayersTest` ; e2e acheter (4 sur 4).
+
+### Lot 266 — « Ajouter le prix » après « Je l'ai »
+
+Après « Je l'ai » (Liste ou Frise), le message propose **Annuler** et **Ajouter le prix**. Le second ouvre une petite
+fenêtre, un champ par exemplaire ajouté, rempli avec l'estimation de la ligne quand il y en avait une. Un champ laissé
+vide n'ajoute rien ; un texte qui n'est pas un prix est refusé avant l'envoi. Le prix enregistré compte aussitôt dans
+« Déjà payé pour ta collection ».
+
+Nouvelle route `PATCH /api/ownerships/{id}/price` (`{ "purchasePrice": 7.2 }`, `null` efface ; 400 pour un prix
+négatif ou au-delà de 100 000 €). Le message peut maintenant porter deux actions. L'accueil, qui a aussi « Je l'ai »,
+ne propose pas le prix : il ne garde que « Annuler ».
+
+Vérifié : 809 tests web (dont une mutation : un prix jamais envoyé fait tomber le test), typecheck, lint, frontières ;
+suite backend complète (1 676 tests) ; e2e acheter et sorties (5 sur 5).

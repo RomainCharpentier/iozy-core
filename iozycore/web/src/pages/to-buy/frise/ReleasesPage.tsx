@@ -27,6 +27,8 @@ import { CalendrierSorties } from './CalendrierSorties'
 import { ColonneSorties } from './ColonneSorties'
 import { useJeLAiSortie, nomDeSortie } from './useJeLAiSortie'
 import { VoletSortie } from './VoletSortie'
+import { DialoguePrix, type AchatSansPrix } from '@/pages/to-buy/DialoguePrix'
+import { titreLigne } from '@/common/lib/libellesAchat'
 
 const RETOUR = { to: '/to-buy?vue=frise', libelle: 'Mes manques' }
 const ENTRES_MAX = 6
@@ -128,7 +130,8 @@ export function ReleasesPage() {
     if (cle) rangee.current?.querySelector<HTMLElement>(`[data-cle="${CSS.escape(cle)}"]`)?.focus()
   }, [cleChoisie])
 
-  const jeLAiSorti = useJeLAi()
+  const [aPrix, setAPrix] = useState<AchatSansPrix[] | null>(null)
+  const jeLAiSorti = useJeLAi(({ ownershipId, ligne }) => setAPrix([{ ownershipId, nom: titreLigne(ligne), suggere: null }]))
   const resume = resumerSorties(visibles, aujourdHui)
   const moisDeSorties = grouperParMois(visibles)
   const arrives = entrees.filter((o) => o.lastMovedAt && isoLocal(new Date(o.lastMovedAt)).slice(0, 7) === aujourdHui.slice(0, 7))
@@ -312,6 +315,7 @@ export function ReleasesPage() {
       {/* The empty state already asks for the first search: the line would say it twice. */}
       {!firstSearch && <ReleaseRefreshLine />}
     </div>
+    {aPrix && <DialoguePrix achats={aPrix} onFermer={() => setAPrix(null)} />}
     </div>
   )
 }

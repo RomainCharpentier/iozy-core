@@ -28,6 +28,11 @@ export function updateOwnershipPlatform(id: string, platform: string): Promise<O
  * followed, except `/sell` and `/lose` which the iOS client still uses,
  * and `/restore` which cancels them (see OwnershipController).
  */
+/** What a copy cost, said after the fact; `null` clears it. 400 for a negative price. */
+export function updateOwnershipPrice(id: string, purchasePrice: number | null): Promise<OwnershipResponse> {
+  return patch<OwnershipResponse>(`/ownerships/${id}/price`, { purchasePrice })
+}
+
 export function deleteOwnership(id: string): Promise<void> {
   return del<void>(`/ownerships/${id}`)
 }

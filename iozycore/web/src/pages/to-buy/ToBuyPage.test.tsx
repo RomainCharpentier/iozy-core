@@ -7,7 +7,7 @@
  * be undone, and the empty states.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,7 +21,7 @@ const api = vi.hoisted(() => ({
   fetchCollectionSpending: vi.fn(),
   acquireElement: vi.fn(),
 }))
-const possessions = vi.hoisted(() => ({ deleteOwnership: vi.fn() }))
+const possessions = vi.hoisted(() => ({ deleteOwnership: vi.fn(), updateOwnershipPrice: vi.fn() }))
 const envies = vi.hoisted(() => ({ addToWishlist: vi.fn() }))
 
 vi.mock('@/common/api/purchases', () => api)
@@ -40,7 +40,7 @@ vi.mock('@/common/api/works', () => oeuvres)
 const auth = vi.hoisted(() => ({ estInvite: false }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: auth.estInvite }) }))
 
-const messages: { texte: string; action?: ToastAction }[] = []
+const messages: { texte: string; actions: ToastAction[] }[] = []
 
 
 const FRIEREN: ToBuyLineDto = {
@@ -72,7 +72,7 @@ function afficher(): void {
   function Enrobage({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <ToastContext.Provider value={(texte, action) => void messages.push({ texte, action })}>
+        <ToastContext.Provider value={(texte, action) => void messages.push({ texte, actions: action ? [action].flat() : [] })}>
           <MemoryRouter initialEntries={['/to-buy']}>{children}</MemoryRouter>
         </ToastContext.Provider>
       </QueryClientProvider>
@@ -196,10 +196,34 @@ describe('the to-buy page', () => {
 
     repondre({ ownershipId: 'o2', entityId: 'catan', variantId: null, wishRemoved: true })
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('2 ajouts dans ta collection'))
-    messages.at(-1)!.action!.onAction()
+    messages.at(-1)!.actions.find((a) => a.label === 'Annuler')!.onAction()
     await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan' }))
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o1')
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o2')
+  })
+
+  it('offers "Ajouter le prix" after "Je l’ai", and saves the price typed', async () => {
+    api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'catan', variantId: null, wishRemoved: true })
+    possessions.updateOwnershipPrice.mockResolvedValue({})
+    afficher()
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Catan : Marins : dans ta collection'))
+    act(() => messages.at(-1)!.actions.find((a) => a.label === 'Ajouter le prix')!.onAction())
+
+    const dialogue = await screen.findByRole('dialog', { name: 'Ajouter le prix' })
+    // No estimate for a wish: the field starts empty, and a word is refused.
+    const champ = within(dialogue).getByLabelText('Catan : Marins (€)')
+    expect(champ).toHaveValue('')
+    await userEvent.type(champ, 'trop')
+    expect(within(dialogue).getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
+    await userEvent.clear(champ)
+    await userEvent.type(champ, '34,90')
+    await userEvent.click(within(dialogue).getByRole('button', { name: 'Enregistrer' }))
+    await waitFor(() => expect(possessions.updateOwnershipPrice).toHaveBeenCalledWith('o1', 34.9))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Ajouter le prix' })).not.toBeInTheDocument())
+    expect(messages.at(-1)?.texte).toBe('Prix noté')
   })
 
   it('empties the choice on Escape', async () => {

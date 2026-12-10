@@ -17,6 +17,10 @@ public final class OwnershipDtos {
     public record UpdatePlatformRequest(String platform) {
     }
 
+    /** What a copy cost; null clears it. */
+    public record UpdatePriceRequest(BigDecimal purchasePrice) {
+    }
+
     public record OwnershipResponse(UUID id, UUID entityId, UUID variantId, OwnershipCondition condition,
                                      OwnershipStatus status, LocalDate acquiredAt, String note,
                                      BigDecimal purchasePrice, String platform) {

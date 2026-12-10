@@ -19,7 +19,7 @@ import type { AcquiredDto, ToBuyLineDto } from '@/common/types/api'
  * already added stays added, the list is read again, and the message says
  * which one failed.
  */
-export function useJeLesAi() {
+export function useJeLesAi(demanderPrix?: (achats: { ownershipId: string; ligne: ToBuyLineDto }[]) => void) {
   const queryClient = useQueryClient()
   const toast = useToast()
 
@@ -40,30 +40,40 @@ export function useJeLesAi() {
   return useMutation({
     mutationFn: async (lignes: ToBuyLineDto[]) => {
       const acquis: AcquiredDto[] = []
+      // What each copy is, in the order of `acquis`: "Ajouter le prix" names them.
+      const achetes: ToBuyLineDto[] = []
       for (const ligne of lignes) {
         for (const element of ligne.elements) {
           try {
             acquis.push(await acquireElement(ligne.entityId, element.key))
+            achetes.push({ ...ligne, elements: [element] })
           } catch (error) {
-            return { acquis, echec: { ligne: { ...ligne, elements: [element] }, message: (error as Error).message } }
+            return { acquis, achetes, echec: { ligne: { ...ligne, elements: [element] }, message: (error as Error).message } }
           }
         }
       }
-      return { acquis, echec: null }
+      return { acquis, achetes, echec: null }
     },
     onMutate: async (lignes) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.purchases.toBuy })
       const avant = queryClient.getQueryData<ToBuyLineDto[]>(queryKeys.purchases.toBuy)
       if (avant) queryClient.setQueryData(queryKeys.purchases.toBuy, sansLesElements(avant, lignes))
     },
-    onSuccess: ({ acquis, echec }, lignes) => {
+    onSuccess: ({ acquis, achetes, echec }, lignes) => {
       const nom = (ligne: ToBuyLineDto) => titreLigne({ ...ligne, elements: [ligne.elements[0]] })
       const message =
         acquis.length === 1 ? `${nom(lignes[0])} : dans ta collection` : `${acquis.length} ajouts dans ta collection`
       // One message: a second one would hide the first.
       const refus = echec ? `Impossible d'ajouter ${nom(echec.ligne)} : ${echec.message}` : null
       if (acquis.length === 0) toast(refus ?? 'Rien n’a été ajouté')
-      else toast(refus ? `${message}. ${refus}` : message, { label: 'Annuler', onAction: () => void annuler(acquis) })
+      else {
+        const prix = demanderPrix && {
+          label: 'Ajouter le prix',
+          onAction: () => demanderPrix(acquis.map((a, i) => ({ ownershipId: a.ownershipId, ligne: achetes[i] }))),
+        }
+        const annulation = { label: 'Annuler', onAction: () => void annuler(acquis) }
+        toast(refus ? `${message}. ${refus}` : message, prix ? [annulation, prix] : annulation)
+      }
     },
     onError: (error) => toast(`Impossible de les ajouter : ${error.message}`),
     onSettled: () => invaliderApresPossession(queryClient),

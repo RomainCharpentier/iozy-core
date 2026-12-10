@@ -23,7 +23,7 @@ function enrobage({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastContext.Provider value={(texte, action) => void messages.push({ texte, action })}>{children}</ToastContext.Provider>
+      <ToastContext.Provider value={(texte, action) => void messages.push({ texte, action: action ? [action].flat()[0] : undefined })}>{children}</ToastContext.Provider>
     </QueryClientProvider>
   )
 }

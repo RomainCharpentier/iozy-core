@@ -41,6 +41,13 @@ public class OwnershipController {
         return OwnershipResponse.from(ownershipService.updatePlatform(id, request.platform()));
     }
 
+    @Operation(summary = "Say or correct what a copy cost. A null value clears it.")
+    @PatchMapping("/{id}/price")
+    public OwnershipResponse updatePrice(@PathVariable UUID id,
+                                         @RequestBody OwnershipDtos.UpdatePriceRequest request) {
+        return OwnershipResponse.from(ownershipService.updatePurchasePrice(id, request == null ? null : request.purchasePrice()));
+    }
+
     @Operation(summary = "Mark an Ownership as sold")
     @PostMapping("/{id}/sell")
     public OwnershipResponse markSold(@PathVariable UUID id) {

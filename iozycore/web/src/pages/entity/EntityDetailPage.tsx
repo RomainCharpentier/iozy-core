@@ -75,7 +75,6 @@ import { VoletFiche } from './VoletFiche'
 import { AjoutDirect } from './AjoutDirect'
 import {
   CLE_OEUVRE_ENTIERE,
-  ciblesAMettreDeCote,
   copiesARetirer,
   editionComptee,
   gesteJeLAi,
@@ -792,12 +791,6 @@ export function EntityDetailPage() {
     .filter(Boolean)
     .join(' · ')
 
-  // "Mettre de côté": the missing elements that can be wished - by their
-  // catalog variant, or by their number in the edition the work is counted in.
-  const ciblesDeCote = work
-    ? ciblesAMettreDeCote(work, compteParEditions, editionDuTotal?.editionName || undefined)
-    : []
-
   function attendre(cle: string, enCours: boolean) {
     setElementsEnCours((avant) => {
       const apres = new Set(avant)
@@ -946,20 +939,6 @@ export function EntityDetailPage() {
                     onChoisir={(statut) => statutMutation.mutate(statut)}
                   />
                 )
-              }
-              miseDeCote={
-                ciblesDeCote.length > 0 && !estInvite ? (
-                  <button
-                    type="button"
-                    disabled={wishlist.isPending}
-                    onClick={() => wishlist.addMany(ciblesDeCote.map((paire) => paire.cible))}
-                    className="btn-primaire"
-                  >
-                    {ciblesDeCote.length === 1
-                      ? `Mettre ${ciblesDeCote[0].element.label} de côté`
-                      : `Mettre les ${ciblesDeCote.length} manquants de côté`}
-                  </button>
-                ) : undefined
               }
               grille={
                 <GrilleElements

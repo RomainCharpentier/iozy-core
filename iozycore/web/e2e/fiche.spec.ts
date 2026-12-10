@@ -97,23 +97,6 @@ test('a paused series keeps its gaps drawn, no longer counts them, and asks on a
   await expect(page.getByText('Il t’en manque 2')).toBeVisible()
 })
 
-test('set every missing volume aside in one click', async ({ page }) => {
-  const titre = `Dorohedoro ${Date.now()}`
-  const { entityId } = await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 3, tomePossede: 1 })
-
-  await page.goto(`/entity/${entityId}`)
-  await page.getByRole('button', { name: 'Mettre les 2 manquants de côté' }).click()
-
-  await expect
-    .poll(async () => {
-      const envies = (await (await page.request.get('/api/wishlist')).json()) as { entityId: string }[]
-      return envies.filter((envie) => envie.entityId === entityId).length
-    })
-    .toBe(2)
-  // Wished now: nothing is left to set aside.
-  await expect(page.getByRole('button', { name: /de côté$/ })).toHaveCount(0)
-})
-
 /**
  * "Je l'ai" on a whole game keeps its console: the only one the source lists,
  * or the one picked in place when it lists several. Without it, every game

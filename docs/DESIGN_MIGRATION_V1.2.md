@@ -3046,3 +3046,14 @@ Dans la fenêtre d'un tome, l'admin a « Recharger depuis la source » : la list
 source, et la jaquette qui correspond à ce tome est enregistrée. La fenêtre dit « Jaquette trouvée », « Aucune
 jaquette à la source » ou « Source muette, réessaie plus tard ». Le serveur ignore déjà le forçage pour les autres
 comptes.
+
+### Lot 286 — Une page publique à son pseudo
+
+Décision du propriétaire (2026-12-10) : un profil est public par défaut, tous les comptes, anciens compris.
+
+- **`/u/<pseudo>`** montre ce que montre « Partager » (les mêmes sections), sans lien à générer. Elle réutilise la
+  page d'un lien de partage. Fermée, absente ou vide, elle répond la même chose : « Cette page n'existe pas ou n'est
+  pas publique. »
+- **« Page à ton pseudo »** sur « Partager » : l'interrupteur « Page publique », l'adresse, « Copier l'adresse ».
+- Serveur : `GET /api/public/profiles/{pseudo}` (sans session), `GET`/`PUT /api/share/profile`. La table
+  `private_profile` (V53) ne garde que les pages fermées : pas de ligne, page ouverte. Supprimer un compte la vide.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link2Off, RefreshCw } from 'lucide-react'
+import { useAuth } from '@/common/hooks/useAuth'
 import { listWorks } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
@@ -12,6 +13,7 @@ import { BlocIncontournables } from './BlocIncontournables'
 import { BlocCadeaux } from './BlocCadeaux'
 import { BlocBilan } from './BlocBilan'
 import { ActionEnDeuxTemps, BoutonCopier, Interrupteur } from './Commandes'
+import { BlocPagePseudo } from './BlocPagePseudo'
 import { adresseDuLien, usePartage } from './usePartage'
 import { jaquettesDuPartage } from './libelles'
 
@@ -31,6 +33,7 @@ import { jaquettesDuPartage } from './libelles'
 export function SharePage() {
   const { partage, apercu, apercuCadeaux, generer, modifier, desactiver, epingler, creerListe, supprimerListe } =
     usePartage()
+  const { compte } = useAuth()
   const oeuvres = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks })
   const [vue, setVue] = useState<'page' | 'cadeaux'>('page')
   const share = partage.data
@@ -67,6 +70,7 @@ export function SharePage() {
               enCours={generer.isPending || desactiver.isPending}
               erreur={generer.error?.message ?? desactiver.error?.message ?? null}
             />
+            {compte?.id && <BlocPagePseudo pseudo={compte.pseudo} />}
             <BlocSections
               share={share!}
               onModifier={(sections) => modifier.mutate(sections)}

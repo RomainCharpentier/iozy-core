@@ -244,6 +244,14 @@ export default function App() {
           }
         />
         <Route
+          path="/u/:pseudo"
+          element={
+            <CoversThroughServer.Provider value={false}>
+              <SharedSpacePage />
+            </CoversThroughServer.Provider>
+          }
+        />
+        <Route
           path="/*"
           element={
             <PorteFermee>

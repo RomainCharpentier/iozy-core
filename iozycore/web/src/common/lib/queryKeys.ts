@@ -56,6 +56,8 @@ export const queryKeys = {
   // collection and wishes are two sections of it, not two links.
   share: ['share'] as const,
   sharedSpace: (token: string) => ['share', 'shared', token] as const,
+  publicProfile: (pseudo: string) => ['share', 'profile', pseudo] as const,
+  profileVisibility: ['share', 'profile-visibility'] as const,
   /** The "Partager" page (lot 217): the previews and the value for the image, under 'share'. */
   sharePreview: ['share', 'preview'] as const,
   giftPreview: ['share', 'gift', 'preview'] as const,

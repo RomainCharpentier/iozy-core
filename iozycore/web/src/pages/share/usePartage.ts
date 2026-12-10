@@ -18,6 +18,11 @@ export function adresseDuLien(token: string): string {
   return `${window.location.origin}${import.meta.env.BASE_URL}public/share/${token}`
 }
 
+/** The address of the public page of an account, by its pseudo. */
+export function adresseDuProfil(pseudo: string): string {
+  return `${window.location.origin}${import.meta.env.BASE_URL}u/${encodeURIComponent(pseudo)}`
+}
+
 /**
  * The data and the actions of the "Partager" page (lot 217). Every write
  * returns the new state of the sharing, written to the cache at once; the

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { getSharedSpace } from '@/common/api/share'
+import { getPublicProfile, getSharedSpace } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
 import { Squelette } from '@/common/components/Squelette'
@@ -37,10 +37,11 @@ export function SharedSpacePage() {
 }
 
 function Contenu() {
-  const { token } = useParams<{ token: string }>()
+  // A share link carries a token; the public page of an account, a pseudo.
+  const { token, pseudo } = useParams<{ token?: string; pseudo?: string }>()
   const sharedQuery = useQuery({
-    queryKey: queryKeys.sharedSpace(token!),
-    queryFn: () => getSharedSpace(token!),
+    queryKey: pseudo ? queryKeys.publicProfile(pseudo) : queryKeys.sharedSpace(token!),
+    queryFn: () => (pseudo ? getPublicProfile(pseudo) : getSharedSpace(token!)),
     retry: false,
   })
   const data = sharedQuery.data
@@ -62,7 +63,9 @@ function Contenu() {
           <h1 className="font-display text-4xl font-bold text-textPrimary">Espace partagé</h1>
           <p className="text-textDim">
             {statut === 404
-              ? "Ce lien n'existe pas ou n'est plus actif."
+              ? pseudo
+                ? "Cette page n'existe pas ou n'est pas publique."
+                : "Ce lien n'existe pas ou n'est plus actif."
               : statut === 410
                 ? `${MESSAGE_LIEN_EXPIRE} Demande un nouveau lien à la personne qui te l’a envoyé.`
                 : 'Impossible de charger cette page pour le moment.'}

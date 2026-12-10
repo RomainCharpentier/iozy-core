@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { COMPTE } from './compte'
 
 /**
  * <b>A link that we send, and that we can take back.</b>
@@ -88,5 +89,28 @@ test('make a link, pin a work, send a gift list, then take the link back', async
   await pageCadeaux.reload()
   await expect(pageCadeaux.getByRole('heading', { name: 'Liste de cadeaux' })).toBeVisible()
 
+  await visiteur.close()
+})
+
+test('the page at my pseudo is public by default, and closes with one switch', async ({ page, browser }) => {
+  await page.goto('/share')
+  const interrupteur = page.getByRole('switch', { name: /Page publique/ })
+  await expect(interrupteur).toBeChecked()
+
+  // A visitor without an account opens it.
+  const visiteur = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  const pageVisiteur = await visiteur.newPage()
+  await pageVisiteur.goto(`/u/${COMPTE.pseudo}`)
+  await expect(pageVisiteur.getByText("Cette page n'existe pas ou n'est pas publique.")).toBeHidden()
+  await expect(pageVisiteur.getByRole('heading', { level: 1 })).not.toHaveText('Espace partagé')
+
+  await interrupteur.click()
+  await expect(interrupteur).not.toBeChecked()
+  await pageVisiteur.reload()
+  await expect(pageVisiteur.getByText("Cette page n'existe pas ou n'est pas publique.")).toBeVisible()
+
+  // Back as it was.
+  await interrupteur.click()
+  await expect(interrupteur).toBeChecked()
   await visiteur.close()
 })

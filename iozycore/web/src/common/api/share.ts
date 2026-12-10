@@ -44,6 +44,19 @@ export function getSharedSpace(token: string): Promise<SharedSpaceDto> {
   return get<SharedSpaceDto>(`/public/share/${token}`)
 }
 
+/** The public page of an account, by its pseudo: open unless its owner closed it. */
+export function getPublicProfile(pseudo: string): Promise<SharedSpaceDto> {
+  return get<SharedSpaceDto>(`/public/profiles/${encodeURIComponent(pseudo)}`)
+}
+
+export function getProfileVisibility(): Promise<{ open: boolean }> {
+  return get<{ open: boolean }>('/share/profile')
+}
+
+export function setProfileVisibility(open: boolean): Promise<{ open: boolean }> {
+  return put<{ open: boolean }>('/share/profile', { open })
+}
+
 // --- The "Partager" page (lot 217) ---
 
 /** The public page as visitors see it, from the current choices (also before a link exists). */

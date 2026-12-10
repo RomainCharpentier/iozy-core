@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 /**
  * <b>The glass top bar of the redesign (lot 210), for real.</b>
  *
- * The five intentions of the site, the "Chercher ou ajouter" field that
+ * The four destinations of the site, the "Chercher ou ajouter" field that
  * lands on the catalog search, and its two other ways to add. Each link is
  * the kind of thing that breaks in silence: the bar keeps drawing, a screen
  * simply stops being reachable.
@@ -12,14 +12,21 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
 
-  // --- The five intentions, Accueil lit at home. IozyTest is a neighbour app since lot
-  //     234: the brand's app switcher leads there, not the bar.
-  await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Collection', 'Sorties', 'À acheter', 'Partager'])
+  // --- The four destinations, Accueil lit at home. IozyTest is a neighbour app since lot
+  //     234: the brand's app switcher leads there, not the bar. "Mes manques" took the
+  //     place of Sorties and À acheter; its count depends on what other specs left.
+  await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Collection', /^Mes manques/, 'Partager'])
   await expect(nav.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page')
 
-  await nav.getByRole('link', { name: 'Sorties' }).click()
-  await expect(page).toHaveURL(/\/releases$/)
-  await expect(nav.getByRole('link', { name: 'Sorties' })).toHaveAttribute('aria-current', 'page')
+  await nav.getByRole('link', { name: /^Mes manques/ }).click()
+  await expect(page).toHaveURL(/\/to-buy$/)
+  await expect(nav.getByRole('link', { name: /^Mes manques/ })).toHaveAttribute('aria-current', 'page')
+
+  // --- The old Sorties address opens the Frise view of the same destination
+  await page.goto('/releases')
+  await expect(page).toHaveURL(/\/to-buy\?vue=frise$/)
+  await expect(page.getByRole('link', { name: 'Frise' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: /^Mes manques/ })).toHaveAttribute('aria-current', 'page')
 
   // --- "Partager" opens its own page (lot 217)
   await nav.getByRole('link', { name: 'Partager' }).click()

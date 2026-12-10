@@ -49,7 +49,7 @@ function enrobage({ children }: { children: ReactNode }) {
   })
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastContext.Provider value={(texte, action) => void messages.push({ texte, action })}>
+      <ToastContext.Provider value={(texte, action) => void messages.push({ texte, action: action ? [action].flat()[0] : undefined })}>
         {children}
       </ToastContext.Provider>
     </QueryClientProvider>

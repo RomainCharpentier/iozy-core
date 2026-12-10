@@ -10,7 +10,6 @@ import { isoLocal, periodeSurUnAn } from '@/common/lib/releaseDate'
 import { useNow } from '@/common/hooks/useNow'
 import { useAuth } from '@/common/hooks/useAuth'
 import { Chip } from '@/common/components/Chip'
-import { GrandTitre } from '@/common/components/GrandTitre'
 import { EtatVide } from '@/common/components/EtatVide'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Jaquette } from '@/common/components/Jaquette'
@@ -20,7 +19,7 @@ import { Squelette } from '@/common/components/Squelette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { useReleaseRefresh } from '@/common/hooks/useReleaseRefresh'
 import { useJeLAi } from '@/common/hooks/useJeLAi'
-import { useSortisPasChezToi } from '@/common/hooks/useSortisPasChezToi'
+import { useSortisPasChezToi } from '@/common/hooks/useListeAAcheter'
 import type { ReleaseEntryDto, WorkProgressDto } from '@/common/types/api'
 import { AbonnementAgenda } from './AbonnementAgenda'
 import { cleDeSortie, compterParCategorie, estManquante, grouperParMois, joursAvant, moisDansLaPhrase, nomCourtLigne, resumerSorties } from './releaseCalendar'
@@ -28,8 +27,10 @@ import { CalendrierSorties } from './CalendrierSorties'
 import { ColonneSorties } from './ColonneSorties'
 import { useJeLAiSortie, nomDeSortie } from './useJeLAiSortie'
 import { VoletSortie } from './VoletSortie'
+import { DialoguePrix, type AchatSansPrix } from '@/pages/to-buy/DialoguePrix'
+import { titreLigne } from '@/common/lib/libellesAchat'
 
-const RETOUR = { to: '/releases', libelle: 'Sorties' }
+const RETOUR = { to: '/to-buy?vue=frise', libelle: 'Mes manques' }
 const ENTRES_MAX = 6
 const MOIS_COURT = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' })
 
@@ -129,7 +130,8 @@ export function ReleasesPage() {
     if (cle) rangee.current?.querySelector<HTMLElement>(`[data-cle="${CSS.escape(cle)}"]`)?.focus()
   }, [cleChoisie])
 
-  const jeLAiSorti = useJeLAi()
+  const [aPrix, setAPrix] = useState<AchatSansPrix[] | null>(null)
+  const jeLAiSorti = useJeLAi(({ ownershipId, ligne }) => setAPrix([{ ownershipId, nom: titreLigne(ligne), suggere: null }]))
   const resume = resumerSorties(visibles, aujourdHui)
   const moisDeSorties = grouperParMois(visibles)
   const arrives = entrees.filter((o) => o.lastMovedAt && isoLocal(new Date(o.lastMovedAt)).slice(0, 7) === aujourdHui.slice(0, 7))
@@ -168,8 +170,6 @@ export function ReleasesPage() {
         </div>
       )}
     <div className="flex min-w-0 flex-col gap-10">
-      {/* An empty year still opens on the name of the page, like every destination (lot 224). */}
-      {calendrierQuery.isSuccess && !aDuContenu && <GrandTitre titre="Sorties" />}
 
       {calendrierQuery.isError && <ErrorBanner message={calendrierQuery.error.message} />}
       {calendrierQuery.isLoading && <Squelette lignes={4} />}
@@ -209,7 +209,7 @@ export function ReleasesPage() {
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-textPrimary md:text-3xl">
-                {derniere ? `Du ${jourDansLaPhrase(aujourdHui, aujourdHui)} ${derniere.precision === 'DAY' ? `au ${jourDansLaPhrase(derniere.date, aujourdHui)}` : `à ${moisDansLaPhrase(derniere.date)}`}` : 'Sorties'}
+                {derniere ? `Du ${jourDansLaPhrase(aujourdHui, aujourdHui)} ${derniere.precision === 'DAY' ? `au ${jourDansLaPhrase(derniere.date, aujourdHui)}` : `à ${moisDansLaPhrase(derniere.date)}`}` : 'À venir'}
               </h2>
               <div className="hidden shrink-0 gap-2 md:flex">
                 <button type="button" onClick={() => defiler(-1)} aria-label="Plus tôt sur la frise" className="iozy-verre grid h-11 w-11 place-items-center rounded-full text-textPrimary">
@@ -315,6 +315,7 @@ export function ReleasesPage() {
       {/* The empty state already asks for the first search: the line would say it twice. */}
       {!firstSearch && <ReleaseRefreshLine />}
     </div>
+    {aPrix && <DialoguePrix achats={aPrix} onFermer={() => setAPrix(null)} />}
     </div>
   )
 }

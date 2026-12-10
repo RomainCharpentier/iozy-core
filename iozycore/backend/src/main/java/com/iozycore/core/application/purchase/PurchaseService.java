@@ -9,6 +9,7 @@ import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.purchase.CollectionSpending;
 import com.iozycore.core.domain.purchase.MonthSpending;
 import com.iozycore.core.domain.purchase.MonthlyBudget;
 import com.iozycore.core.domain.purchase.MonthlyBudgetRepository;
@@ -100,6 +101,11 @@ public class PurchaseService {
     /** See {@link MonthSpending} for which date and which copies. */
     public MonthSpending thisMonth() {
         return MonthSpending.of(ownershipRepository.findAll(), YearMonth.now(clock));
+    }
+
+    /** See {@link CollectionSpending}: the copies owned today. */
+    public CollectionSpending collection() {
+        return CollectionSpending.of(ownershipRepository.findAll());
     }
 
     public Optional<BigDecimal> budget() {

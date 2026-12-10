@@ -53,7 +53,7 @@ export function HomePage() {
 
   const bandes = [
     { titre: 'Nouveau', objets: a.accueil.nouveau, lien: null },
-    { titre: 'À prendre', objets: a.accueil.aPrendre, lien: { vers: '/to-buy', texte: 'À acheter' } },
+    { titre: 'À prendre', objets: a.accueil.aPrendre, lien: { vers: '/to-buy', texte: 'Mes manques' } },
     { titre: 'Des idées', objets: a.accueil.idees, lien: null },
     // The ideas take about a minute the first time of the day: their band keeps its place and says why it waits.
   ].filter((b) => b.objets.length > 0 || (b.titre === 'Des idées' && (a.ideesEnCours || a.ideesAbsentes)))

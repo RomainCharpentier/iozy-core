@@ -3,6 +3,7 @@ package com.iozycore.core.api.work;
 import com.iozycore.core.api.dto.WorkDtos.CollectionSummaryResponse;
 import com.iozycore.core.api.dto.WorkDtos.CollectorStatusRequest;
 import com.iozycore.core.api.dto.WorkDtos.CollectorStatusResponse;
+import com.iozycore.core.api.dto.WorkDtos.ExclusionResponse;
 import com.iozycore.core.api.dto.WorkDtos.PocketWorkResponse;
 import com.iozycore.core.api.dto.WorkDtos.WorkProgressResponse;
 import com.iozycore.core.api.dto.WorkDtos.WorkResponse;
@@ -13,12 +14,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -74,6 +77,26 @@ public class WorkController {
                     "Il faut dire où en est la série : ONGOING, PAUSED ou DROPPED");
         }
         return new CollectorStatusResponse(entityId, works.setCollectorStatus(entityId, request.status()));
+    }
+
+    @Operation(summary = "The elements the collector excluded (\"Pas ce tome\"), to take one back")
+    @GetMapping("/exclusions")
+    public List<ExclusionResponse> exclusions() {
+        return works.exclusions().stream().map(ExclusionResponse::from).toList();
+    }
+
+    @Operation(summary = "\"Pas ce tome\": the element stays listed, and is no longer counted as missing (idempotent)")
+    @PutMapping("/{entityId}/elements/{elementKey}/exclusion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void exclude(@PathVariable UUID entityId, @PathVariable String elementKey) {
+        works.exclude(entityId, elementKey);
+    }
+
+    @Operation(summary = "Count an excluded element again (idempotent)")
+    @DeleteMapping("/{entityId}/elements/{elementKey}/exclusion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void include(@PathVariable UUID entityId, @PathVariable String elementKey) {
+        works.include(entityId, elementKey);
     }
 
     @Operation(summary = "\"Je l'ai\": own one element of a work (a missing volume, expansion or game of the licence) "

@@ -15,7 +15,7 @@ export interface ToastAction {
  * export. So it is the context + hook pair that moves out, and `Toast.tsx`
  * only exports a component now.
  */
-export const ToastContext = createContext<((message: string, action?: ToastAction) => void) | null>(null)
+export const ToastContext = createContext<((message: string, action?: ToastAction | ToastAction[]) => void) | null>(null)
 
 /**
  * Shows a brief message. Outside a `ToastProvider`, does nothing rather than

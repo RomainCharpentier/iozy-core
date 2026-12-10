@@ -28,6 +28,8 @@ export const queryKeys = {
     all: ['works'] as const,
     list: ['works', 'list'] as const,
     summary: ['works', 'summary'] as const,
+    /** "Pas ce tome": under 'works', refreshed with every count. */
+    exclusions: ['works', 'exclusions'] as const,
     detail: (entityId: string) => ['works', 'detail', entityId] as const,
     /** The home page "ta semaine" (lot 212): under 'works', so every ownership or wish refreshes it. */
     home: ['works', 'home'] as const,
@@ -89,7 +91,7 @@ export const queryKeys = {
   purchases: {
     all: ['purchases'] as const,
     toBuy: ['purchases', 'toBuy'] as const,
-    month: ['purchases', 'month'] as const,
+    collection: ['purchases', 'collection'] as const,
   },
   purchaseAnalysis: {
     history: ['purchaseAnalysis', 'history'] as const,

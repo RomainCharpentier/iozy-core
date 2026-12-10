@@ -116,6 +116,27 @@ class OwnershipHttpContractTest extends HttpContractTestBase {
                 .andExpect(status().isNotFound());
     }
 
+    // ============================================ the price of a copy
+
+    @Test
+    void the_price_of_a_copy_is_said_after_the_fact_and_refused_when_negative() throws Exception {
+        Ownership exemplaire = unExemplaire();
+
+        mockMvc.perform(patch("/api/ownerships/{id}/price", exemplaire.id())
+                        .contentType("application/json").content("{\"purchasePrice\":7.2}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.purchasePrice").value(7.2));
+        mockMvc.perform(get("/api/ownerships").param("entityId", exemplaire.entityId().toString()))
+                .andExpect(jsonPath("$[0].purchasePrice").value(7.2));
+
+        mockMvc.perform(patch("/api/ownerships/{id}/price", exemplaire.id())
+                        .contentType("application/json").content("{\"purchasePrice\":-1}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/api/ownerships/{id}/price", ABSENT)
+                        .contentType("application/json").content("{\"purchasePrice\":3}"))
+                .andExpect(status().isNotFound());
+    }
+
     // ============================================ sell / lose / restore
 
     @Test

@@ -1,6 +1,7 @@
 package com.iozycore.core.api.dto;
 
 import com.iozycore.core.application.purchase.PurchaseService;
+import com.iozycore.core.domain.purchase.CollectionSpending;
 import com.iozycore.core.domain.purchase.MonthSpending;
 import com.iozycore.core.domain.purchase.ToBuyLine;
 import com.iozycore.core.domain.work.CollectorStatus;
@@ -39,6 +40,20 @@ public final class PurchaseDtos {
         public static MonthResponse from(MonthSpending spending, BigDecimal budget) {
             return new MonthResponse(spending.month().toString(), spending.spent(), spending.pricedCount(),
                     spending.unpricedCount(), budget);
+        }
+    }
+
+    /**
+     * What the copies owned today cost ("Déjà payé pour ta collection").
+     *
+     * @param spent         the sum of the known prices
+     * @param pricedCount   copies owned with a price
+     * @param unpricedCount copies owned without a price (not in {@code spent})
+     */
+    public record CollectionSpendingResponse(BigDecimal spent, int pricedCount, int unpricedCount) {
+
+        public static CollectionSpendingResponse from(CollectionSpending spending) {
+            return new CollectionSpendingResponse(spending.spent(), spending.pricedCount(), spending.unpricedCount());
         }
     }
 

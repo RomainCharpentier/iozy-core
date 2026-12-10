@@ -18,6 +18,9 @@ import com.iozycore.core.domain.work.CollectorStatus;
 import com.iozycore.core.domain.work.DefaultWorkElements;
 import com.iozycore.core.domain.work.WorkCollectorStatus;
 import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
+import com.iozycore.core.domain.work.WorkElement;
+import com.iozycore.core.domain.work.WorkElementExclusion;
+import com.iozycore.core.domain.work.WorkElementExclusionRepository;
 import com.iozycore.core.domain.work.WorkElements;
 import com.iozycore.core.domain.work.WorkElementsContext;
 import com.iozycore.core.domain.work.WorkView;
@@ -87,6 +90,7 @@ public class WorkReadModel implements CollectorIntentions {
     private final OwnershipRepository ownershipRepository;
     private final WishlistEntryRepository wishlistEntryRepository;
     private final WorkCollectorStatusRepository statusRepository;
+    private final WorkElementExclusionRepository exclusionRepository;
     private final ReleaseCalendarService releaseCalendar;
     private final List<WorkElementsSource> sources;
     private final Clock clock;
@@ -94,22 +98,24 @@ public class WorkReadModel implements CollectorIntentions {
     @Autowired
     public WorkReadModel(EntityRepository entityRepository, EntityTypeRepository entityTypeRepository,
                          OwnershipRepository ownershipRepository, WishlistEntryRepository wishlistEntryRepository,
-                         WorkCollectorStatusRepository statusRepository, ReleaseCalendarService releaseCalendar,
+                         WorkCollectorStatusRepository statusRepository,
+                         WorkElementExclusionRepository exclusionRepository, ReleaseCalendarService releaseCalendar,
                          List<WorkElementsSource> sources,
                          @Value("${iozycore.collector-time-zone:Europe/Paris}") String collectorTimeZone) {
         this(entityRepository, entityTypeRepository, ownershipRepository, wishlistEntryRepository, statusRepository,
-                releaseCalendar, sources, Clock.system(ZoneId.of(collectorTimeZone)));
+                exclusionRepository, releaseCalendar, sources, Clock.system(ZoneId.of(collectorTimeZone)));
     }
 
     WorkReadModel(EntityRepository entityRepository, EntityTypeRepository entityTypeRepository,
                   OwnershipRepository ownershipRepository, WishlistEntryRepository wishlistEntryRepository,
-                  WorkCollectorStatusRepository statusRepository, ReleaseCalendarService releaseCalendar,
-                  List<WorkElementsSource> sources, Clock clock) {
+                  WorkCollectorStatusRepository statusRepository, WorkElementExclusionRepository exclusionRepository,
+                  ReleaseCalendarService releaseCalendar, List<WorkElementsSource> sources, Clock clock) {
         this.entityRepository = entityRepository;
         this.entityTypeRepository = entityTypeRepository;
         this.ownershipRepository = ownershipRepository;
         this.wishlistEntryRepository = wishlistEntryRepository;
         this.statusRepository = statusRepository;
+        this.exclusionRepository = exclusionRepository;
         this.releaseCalendar = releaseCalendar;
         this.sources = List.copyOf(sources);
         this.clock = clock;
@@ -135,7 +141,8 @@ public class WorkReadModel implements CollectorIntentions {
         Map<UUID, CollectorStatus> statuses = statusRepository.findByEntityId(entityId)
                 .map(status -> Map.of(status.entityId(), status.status()))
                 .orElse(Map.of());
-        return viewsOf(Map.of(type, List.of(work)), ownerships, wishes, statuses, false).get(0);
+        return viewsOf(Map.of(type, List.of(work)), ownerships, wishes, statuses,
+                excludedKeys(exclusionRepository.findByEntityId(entityId)), false).get(0);
     }
 
     /**
@@ -181,7 +188,8 @@ public class WorkReadModel implements CollectorIntentions {
         }
         Map<UUID, CollectorStatus> statuses = statusRepository.findAll().stream()
                 .collect(Collectors.toMap(WorkCollectorStatus::entityId, WorkCollectorStatus::status, (a, b) -> a));
-        List<WorkView> views = new ArrayList<>(viewsOf(worksByType, ownerships, wishes, statuses, true));
+        List<WorkView> views = new ArrayList<>(viewsOf(worksByType, ownerships, wishes, statuses,
+                excludedKeys(exclusionRepository.findAll()), true));
         views.sort(Comparator.comparing(WorkView::lastMovedAt, Comparator.nullsLast(Comparator.reverseOrder()))
                 .thenComparing(view -> view.title().toLowerCase()));
         return views;
@@ -206,6 +214,37 @@ public class WorkReadModel implements CollectorIntentions {
                 .map(existing -> existing.changeTo(status, now))
                 .orElseGet(() -> WorkCollectorStatus.create(entityId, status, now));
         return statusRepository.save(saved).status();
+    }
+
+    private static Map<UUID, Set<String>> excludedKeys(List<WorkElementExclusion> exclusions) {
+        return exclusions.stream().collect(Collectors.groupingBy(WorkElementExclusion::entityId,
+                Collectors.mapping(WorkElementExclusion::elementKey, Collectors.toSet())));
+    }
+
+    /**
+     * "Pas ce tome": the element stays listed, and is no longer counted as missing. Idempotent.
+     *
+     * @throws NotFoundException the work or the element does not exist
+     */
+    @Transactional
+    public void exclude(UUID entityId, String elementKey) {
+        WorkElement element = work(entityId).elements().stream()
+                .map(WorkView.CountedElement::element)
+                .filter(e -> e.key().equals(elementKey))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Élément introuvable : " + elementKey));
+        exclusionRepository.save(new WorkElementExclusion(entityId, elementKey, element.label()));
+    }
+
+    /** Counts the element again. Idempotent. */
+    @Transactional
+    public void include(UUID entityId, String elementKey) {
+        exclusionRepository.delete(entityId, elementKey);
+    }
+
+    /** The excluded elements of the account, to take one back. */
+    public List<WorkElementExclusion> exclusions() {
+        return exclusionRepository.findAll();
     }
 
     /** The status chosen or deduced, as the list of what to buy reads it: for the release calendar. */
@@ -257,7 +296,7 @@ public class WorkReadModel implements CollectorIntentions {
 
     private List<WorkView> viewsOf(Map<EntityType, List<Entity>> worksByType, List<Ownership> ownerships,
                                    List<WishlistEntry> wishes, Map<UUID, CollectorStatus> statuses,
-                                   boolean list) {
+                                   Map<UUID, Set<String>> excluded, boolean list) {
         LocalDate today = LocalDate.now(clock);
         List<Ownership> active = ownerships.stream().filter(Ownership::isActive).toList();
         Map<UUID, List<Ownership>> allOwnershipsByWork = ownerships.stream()
@@ -291,7 +330,8 @@ public class WorkReadModel implements CollectorIntentions {
                         workWishes.stream().map(w -> w.addedAt().atStartOfDay(clock.getZone()).toInstant())));
                 views.add(WorkView.of(work.id(), work.entityTypeId(), work.title(),
                         WorkElementsContext.coverOf(work.attributes()), elements.get(work.id()),
-                        statuses.get(work.id()), workWishes.size(), next, lastMoved, today));
+                        statuses.get(work.id()), workWishes.size(), next, lastMoved, today,
+                        excluded.getOrDefault(work.id(), Set.of())));
             }
         }
         return views;

@@ -15,7 +15,7 @@ const ROUTES: [chemin: string, destination: string][] = [
   ['/collection', 'collection'],
   ['/entity/berserk', 'collection'],
   ['/collection/type-manga', 'collection'],
-  ['/releases', 'sorties'],
+  ['/releases', 'acheter'],
   ['/to-buy', 'acheter'],
   ['/to-buy/analyse', 'acheter'],
   ['/purchase-analysis', 'acheter'],
@@ -48,7 +48,7 @@ describe('the navigation highlighting', () => {
 
 describe('the list itself', () => {
   it('carries the destinations of the site, in their order', () => {
-    expect(NAV_ITEMS.map((item) => item.label)).toEqual(['Accueil', 'Collection', 'Sorties', 'À acheter', 'Partager'])
+    expect(NAV_ITEMS.map((item) => item.label)).toEqual(['Accueil', 'Collection', 'Mes manques', 'Partager'])
   })
 
   it('leaves IozyTest out: a neighbour app, reached by the app switcher (lot 234)', () => {
@@ -68,11 +68,11 @@ describe('the list itself', () => {
 })
 
 describe('the navigation of a visitor', () => {
-  it('keeps only what needs no account', () => {
-    expect(destinationsPour(true).map((item) => item.cle)).toEqual(['sorties'])
+  it('keeps only what needs no account: "Mes manques" is personal', () => {
+    expect(destinationsPour(true).map((item) => item.cle)).toEqual([])
   })
 
   it('keeps everything for an account', () => {
-    expect(destinationsPour(false)).toHaveLength(5)
+    expect(destinationsPour(false)).toHaveLength(4)
   })
 })

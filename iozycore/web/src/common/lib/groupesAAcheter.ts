@@ -75,3 +75,13 @@ export function raisonDeLaLigne(ligne: ToBuyLineDto, groupe: keyof GroupesAAchet
   }
   return autres > 0 ? `et ${autres} ${autres > 1 ? 'autres' : 'autre'} ensuite` : 'le dernier qui te manque'
 }
+
+/**
+ * How many things are on sale and not here yet: the elements of every group
+ * but "bientot" (Mes manques, the count of its tab). What comes later is in
+ * the Frise view, not in this number.
+ */
+export function compterEnVente(lignes: ToBuyLineDto[], aujourdHui: string): number {
+  const { sortis, suite, envies } = grouperLignes(lignes, aujourdHui)
+  return [...sortis, ...suite, ...envies].reduce((total, ligne) => total + Math.max(1, ligne.elements.length), 0)
+}

@@ -1,31 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchMonthSpending, listToBuy, setBudget } from '@/common/api/purchases'
+import { useQuery } from '@tanstack/react-query'
+import { fetchCollectionSpending, listToBuy } from '@/common/api/purchases'
 import { getNearCompleteSuggestions } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { useToast } from '@/common/lib/toast'
 
 /**
- * The data of the "À acheter" page and its monthly budget (lot 216). "Je les
- * ai" lives in useJeLesAi (lot 254).
+ * The data of the Liste view of "Mes manques": what is on sale, what the
+ * collection already cost, and what finishing a series costs. "Je les ai"
+ * lives in useJeLesAi (lot 254).
  */
 export function useAcheter() {
-  const queryClient = useQueryClient()
-  const toast = useToast()
   // Read again on arrival, even when the home page has it: this is where one buys, and a
   // change made elsewhere (another device) must not wait for the cache to age.
   const liste = useQuery({ queryKey: queryKeys.purchases.toBuy, queryFn: listToBuy, refetchOnMount: 'always' })
-  const mois = useQuery({ queryKey: queryKeys.purchases.month, queryFn: fetchMonthSpending, refetchOnMount: 'always' })
-  // What finishing a series costs (lot 223): optional, a line without it reads as before.
+  const paye = useQuery({ queryKey: queryKeys.purchases.collection, queryFn: fetchCollectionSpending })
+  // What finishing a series costs (lot 223): optional, a line without it says "prix ?".
   const couts = useQuery({ queryKey: queryKeys.purchaseAnalysis.nearCompleteSuggestions, queryFn: getNearCompleteSuggestions, retry: false })
 
-  const budget = useMutation({
-    mutationFn: (montant: number | null) => setBudget(montant),
-    onSuccess: (_resultat, montant) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.purchases.month })
-      toast(montant === null ? 'Budget retiré' : 'Budget enregistré')
-    },
-    onError: (error) => toast(`Impossible d'enregistrer le budget : ${error.message}`),
-  })
-
-  return { liste, mois, couts: couts.data ?? [], budget }
+  return { liste, paye, couts: couts.data ?? [] }
 }

@@ -15,6 +15,7 @@ import com.iozycore.core.testing.InMemoryFollowedWorkRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import com.iozycore.core.testing.InMemoryWorkCollectorStatusRepository;
+import com.iozycore.core.testing.InMemoryWorkElementExclusionRepository;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -44,7 +45,7 @@ class HomeWeekServiceTest {
     private final ReleaseCalendarService calendar = new ReleaseCalendarService(types, entities, ownerships, wishes,
             followed, CollectorIntentions.stored(statuses), List.of());
     private final WorkReadModel works = new WorkReadModel(entities, types, ownerships, wishes,
-            statuses, calendar, List.of(), PARIS.getId());
+            statuses, new InMemoryWorkElementExclusionRepository(), calendar, List.of(), PARIS.getId());
     private final HomeWeekService service = new HomeWeekService(works, followed, PARIS.getId());
 
     @Test

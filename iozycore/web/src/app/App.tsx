@@ -66,7 +66,6 @@ const ImportBggPage = page(() => import('@/pages/profile/import-bgg/ImportBggPag
 const AdministrationPage = page(() => import('@/pages/profile/administration/AdministrationPage'), 'AdministrationPage')
 const ComptesPage = page(() => import('@/pages/profile/administration/ComptesPage'), 'ComptesPage')
 const TagsPage = page(() => import('@/pages/profile/administration/TagsPage'), 'TagsPage')
-const ReleasesPage = page(() => import('@/pages/releases/ReleasesPage'), 'ReleasesPage')
 const ScanPage = page(() => import('@/pages/scan/ScanPage'), 'ScanPage')
 const ImportPhotoPage = page(() => import('@/pages/import-photo/ImportPhotoPage'), 'ImportPhotoPage')
 const StatsPage = page(() => import('@/pages/stats/StatsPage'), 'StatsPage')
@@ -277,7 +276,8 @@ export default function App() {
                   <Route path="/administration" element={<AdministrationPage />} />
                   <Route path="/administration/comptes" element={<ComptesPage />} />
                   <Route path="/administration/tags" element={<TagsPage />} />
-                  <Route path="/releases" element={<ReleasesPage />} />
+                  {/* Sorties became the Frise view of "Mes manques": its address stays. */}
+                  <Route path="/releases" element={<Navigate to="/to-buy?vue=frise" replace />} />
                   <Route path="/scan" element={<ScanPage />} />
                   <Route path="/import-photo" element={<ImportPhotoPage />} />
                   {/* The Wishes screen disappeared into My collection (batch C) - but

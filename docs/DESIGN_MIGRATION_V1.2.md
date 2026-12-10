@@ -2665,3 +2665,114 @@ Lecture : sur cette collection, le calendrier et la partie « ce qui sort » de 
 marche est « sorti, pas encore chez toi », qui part des tomes parus et manquants. L'écran vide du lot 257 le dit déjà
 sans rien promettre : rien à simplifier. À refaire quand une précommande française apparaît dans Google Books, pour
 savoir si la source annonce les tomes à l'avance ou seulement à leur sortie.
+
+### Lot 263 — Un seul onglet « Mes manques » (Sorties et À acheter réunis)
+
+Entretien du 2026-12-10 : tu n'ouvrais presque jamais « À acheter », et Sorties lui faisait concurrence. Les deux
+parlaient des mêmes objets, à deux moments. La barre passe de cinq à quatre destinations : Accueil, Collection,
+**Mes manques**, Partager. La page a deux vues, dans l'adresse : **Liste** (`/to-buy`, ce qui est en vente) et
+**Frise** (`/to-buy?vue=frise`, l'ancienne page Sorties, déplacée telle quelle sous `pages/to-buy/frise/`).
+L'ancienne adresse `/releases` mène à la Frise.
+
+Le chiffre de l'onglet compte maintenant ce qui est **en vente** et pas chez toi (les éléments des lignes sorties, de
+la suite des séries et des envies), plus seulement ce qui vient de sortir. Le groupe « Bientôt » quitte la Liste :
+ce qui n'est pas encore sorti est dans la Frise. Un visiteur sans compte n'a plus d'onglet : « Mes manques » est
+personnel (Sorties lui montrait le calendrier du catalogue).
+
+Vérifié : 816 tests web, typecheck, lint, frontières ; e2e barre, acheter, annonce, sorties (8 sur 8).
+
+### Lot 264 — La Liste rangée par type, deux formes de ligne
+
+La Liste de « Mes manques » ne range plus par raison (sortis, suite, envies) mais **par type** : une section par
+type, avec ce qu'elle compte (« 15 tomes · ≈ 105 € »), le type le plus fourni en premier. Dans une section, ce qui
+vient de sortir passe devant, puis la suite des séries, puis les envies. Les séries en pause ou gardées telles quelles
+se replient au bas de **leur** type.
+
+La forme de la ligne vient de l'œuvre, pas du type (un jeu vidéo peut être une saga) : une **série** montre où elle en
+est (« 6 sur 8 », la bande de dos) et une **puce par élément manquant** (« T. 7 », « Asie ») ; un **objet seul** montre
+son titre et pourquoi il est là. Une puce choisit cet élément seul ; le rond choisit le prochain, ou vide le choix de
+la ligne. « Je les ai » prend tout ce qui est choisi, élément par élément. Le prix d'une ligne couvre tous ses
+éléments manquants ; sans prix connu, la ligne dit « prix ? », jamais une estimation inventée.
+
+Vérifié : 817 tests web, typecheck, lint ; e2e acheter (4 sur 4).
+
+### Lot 265 — Deux sommes à la place du mois et du budget
+
+Entretien du 2026-12-10 : « je veux bien voir la somme de ma collection mais je m'en fous du budget ». Le grand
+chiffre du mois et le budget mensuel quittent l'écran. À leur place, un bloc :
+
+- **Pour tout avoir** : la somme des prix **connus** de ce qui est en vente, et ce qu'elle couvre (« 23 en vente ·
+  prix connu pour 20 »). Sans aucun prix connu, le bloc dit « prix ? » ; rien n'est deviné.
+- **Déjà payé pour ta collection** : la somme des prix d'achat des exemplaires possédés aujourd'hui (un exemplaire
+  vendu ou perdu ne compte plus), avec le nombre d'exemplaires sans prix, comptés à part. Nouvelle route
+  `GET /api/purchases/collection` (`CollectionSpending`).
+
+Les routes `GET /api/purchases/month` et `PUT /api/purchases/budget` restent côté serveur, sans écran : retirer le
+budget enregistré demanderait une migration qui efface une donnée, à décider par le propriétaire.
+
+Vérifié : 806 tests web, typecheck, lint, frontières ; backend `CollectionSpendingTest`, `PurchaseHttpContractTest`,
+`ModulesTest`, `LayersTest` ; e2e acheter (4 sur 4).
+
+### Lot 266 — « Ajouter le prix » après « Je l'ai »
+
+Après « Je l'ai » (Liste ou Frise), le message propose **Annuler** et **Ajouter le prix**. Le second ouvre une petite
+fenêtre, un champ par exemplaire ajouté, rempli avec l'estimation de la ligne quand il y en avait une. Un champ laissé
+vide n'ajoute rien ; un texte qui n'est pas un prix est refusé avant l'envoi. Le prix enregistré compte aussitôt dans
+« Déjà payé pour ta collection ».
+
+Nouvelle route `PATCH /api/ownerships/{id}/price` (`{ "purchasePrice": 7.2 }`, `null` efface ; 400 pour un prix
+négatif ou au-delà de 100 000 €). Le message peut maintenant porter deux actions. L'accueil, qui a aussi « Je l'ai »,
+ne propose pas le prix : il ne garde que « Annuler ».
+
+Vérifié : 809 tests web (dont une mutation : un prix jamais envoyé fait tomber le test), typecheck, lint, frontières ;
+suite backend complète (1 676 tests) ; e2e acheter et sorties (5 sur 5).
+
+### Lot 267 — Le menu « … » d'une ligne
+
+Chaque ligne de la Liste a un menu « … » pour arrêter de vouloir, sans passer par la fiche :
+
+- une série ou une œuvre suivie : **Mettre en pause** (ses manques ne comptent plus, elle se replie au bas de son
+  type) ou **Ne plus suivre** (gardée telle quelle, ce qui est chez toi y reste) ;
+- une envie : **Retirer de mes envies** (toutes les envies de l'œuvre).
+
+Chaque choix le dit dans le message, avec un « Annuler » réel : le statut revient à « Je continue », les mêmes envies
+(les mêmes tomes) reviennent. Échap ou un clic à côté ferme le menu et rend le focus au bouton. « Pas ce tome »
+arrive avec le lot suivant, qui l'enregistre côté serveur.
+
+Vérifié : 811 tests web, typecheck, lint, frontières ; e2e acheter (4 sur 4).
+
+### Lot 268 — Le scan en deux temps, en haut de Mes manques
+
+En boutique, le scan dit d'abord **où en est le tome** : « À toi », « Dans ta liste » (en envie, ou manquant d'une
+série que tu continues) ou « Pas chez toi ». C'est lu dans les éléments de l'œuvre (`GET /api/works/{id}`), pas dans
+« une fiche existe » : une œuvre en envie a une fiche et aucun exemplaire. Ensuite seulement, **Je l'achète** (qui
+remplace « Ajouter à ma collection » dans la fenêtre du scan) crée l'exemplaire.
+
+Dans Mes manques, la carte « Scanner en rayon » passe en premier, dans le ton vif, et se trouve **au-dessus** de la
+liste sur téléphone aussi (elle attendait sous la liste). Elle dit sa limite : le code-barres est lu par les sources
+de livres, donc **mangas seulement**.
+
+Vérifié : 815 tests web, typecheck, lint ; e2e acheter et porte (8 sur 8). Le scan par caméra n'a pas été rejoué
+(pas de caméra dans la pile de test) ; la saisie de l'ISBN, qui suit le même chemin, est couverte par les tests.
+
+### Lot 269 — « Pas ce tome » : écarter un élément, le reprendre
+
+Un élément que tu ne veux pas (un tome, une extension, un jeu de la licence) s'écarte depuis le menu « … » de la ligne
+(**Pas ce tome**, puis une case par élément ; rien n'est coché par défaut). Il reste sur la fiche de l'œuvre, mais ne
+compte plus comme manquant : il quitte Mes manques, le chiffre de l'onglet et les totaux. Le message propose
+« Annuler » ; plus tard, la liste repliée **Écartés** au bas de son type le reprend en un geste.
+
+Serveur : table privée `work_element_exclusion` (migration V52, une ligne par compte, œuvre et élément, supprimée avec
+l'œuvre et avec le compte), lue par le modèle des œuvres (`WorkView` ne compte plus un élément écarté). Routes
+`PUT` et `DELETE /api/works/{id}/elements/{clé}/exclusion`, `GET /api/works/exclusions`.
+
+**Choix par défaut pour ce qu'une série suivie fait compter** (la question des trois notions : posséder et continuer,
+suivre, vouloir) : les règles des univers restent celles qui décident. Les extensions d'un jeu de société comptent dès
+que tu en possèdes une ; les autres jeux d'une licence comptent dès deux jeux de la licence sur la même console ; tous
+les tomes d'une série que tu continues comptent. « Pas ce tome » corrige au cas par cas, ce qui répond à « par défaut
+tout, sinon au cas par cas ». Limite connue : dans la liste, un jeu vidéo reste seul (les jeux de sa licence ne se
+voient que sur sa fiche), donc une saga comme Batman Arkham n'apparaît pas encore comme une ligne de série dans Mes
+manques.
+
+Vérifié : 816 tests web, typecheck, lint, frontières ; suite backend complète depuis `clean` (1 678 tests) ; e2e
+acheter (4 sur 4, dont écarter le tome 8 puis le reprendre).

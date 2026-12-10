@@ -64,6 +64,7 @@ test('date a work on its detail page, then find it again in Sorties and in the a
 
   // --- 3. Sorties sets it on the timeline, with its days left
   await page.goto('/releases')
+  await expect(page).toHaveURL(/\/to-buy\?vue=frise$/)
   //     Other specs may date works of their own universes on the same account: the
   //     universe made here gets its chip (filters come from the data), and keeps only this work.
   const ceQuiSort = page.getByRole('list', { name: 'Ce qui sort' })

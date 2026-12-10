@@ -27,9 +27,9 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   const { entityId } = (await envie.json()) as { entityId: string }
 
   // --- The bar leads to the page, and the page lists the wish
-  await page.getByRole('navigation').getByRole('link', { name: 'À acheter' }).first().click()
+  await page.getByRole('navigation').getByRole('link', { name: /^Mes manques/ }).first().click()
   await expect(page).toHaveURL(/\/to-buy$/)
-  await expect(page.getByRole('heading', { name: /^Dépensé en / })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pour tout avoir' })).toBeVisible()
   const rond = page.getByRole('checkbox', { name: `Choisir ${titre}` })
   await expect(rond).toBeVisible()
 
@@ -42,16 +42,23 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   await expect(barre).toHaveCount(0)
   await expect(page.getByText(`${titre} : dans ta collection`)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeVisible()
+
+  // --- "Ajouter le prix": the copy just added gets its price, and the sum at the top counts it
+  await page.getByRole('button', { name: 'Ajouter le prix' }).click()
+  const dialogue = page.getByRole('dialog', { name: 'Ajouter le prix' })
+  await dialogue.getByLabel(`${titre} (€)`).fill('12,50')
+  await dialogue.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(dialogue).toHaveCount(0)
   await expect
     .poll(async () => {
-      const copies = (await (await page.request.get(`/api/ownerships?entityId=${entityId}`)).json()) as unknown[]
-      return copies.length
+      const copies = (await (await page.request.get(`/api/ownerships?entityId=${entityId}`)).json()) as { purchasePrice: number | null }[]
+      return copies.map((c) => c.purchasePrice)
     })
-    .toBe(1)
+    .toEqual([12.5])
   // The wish it closed is gone too: it no longer comes back on reload.
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'À acheter', level: 1 })).toBeAttached()
-  await expect(page.getByRole('heading', { name: /^Dépensé en / })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Mes manques', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pour tout avoir' })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: `Choisir ${titre}` })).toHaveCount(0)
 })
 
@@ -71,16 +78,28 @@ test('the listing analysis opens beside the list, and closes back to it', async 
   await expect(page.getByRole('heading', { name: 'Analyser une annonce' })).toBeVisible()
 })
 
-test('a series to continue shows its next volume, where the series stands, and what it costs', async ({ page }) => {
-  // The next one, not the gap (A-19): one volume at 9 € of reference price,
-  // with no market reading; the basis is NAMED for a screen reader (lot 223).
+test('a series to continue shows what it lacks, where it stands, and what it costs', async ({ page }) => {
+  // Two volumes at 9 € of reference price, with no market reading; the basis
+  // is NAMED for a screen reader (lot 223). One chip per missing volume.
   const titre = `Pluto ${Date.now()}`
   await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 8, tomesPossedes: [1, 2, 3, 4, 5, 6], prixNeufAuTome: 9 })
 
   await page.goto('/to-buy')
-  const ligne = page.getByRole('link', { name: `${titre}, tome 7 : ouvrir la fiche` })
-  await expect(ligne).toContainText('6 sur 8 chez toi')
-  await expect(ligne).toContainText('et 1 autre ensuite')
-  const item = page.getByRole('listitem').filter({ has: ligne })
-  await expect(item).toContainText(/≈ 9,00\s€ \(théorique\)/)
+  const ligne = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `${titre} : ouvrir la fiche` }) })
+  await expect(ligne).toContainText('6 sur 8')
+  await expect(ligne.getByRole('list', { name: `Ce qui manque de ${titre}` })).toHaveText('T. 7T. 8')
+  await expect(ligne).toContainText(/≈ 18,00\s€ \(théorique\)/)
+
+  // --- "Pas ce tome": volume 8 leaves the list, and comes back from "Écarté"
+  await ligne.getByRole('button', { name: `Autres choix pour ${titre}` }).click()
+  await page.getByRole('menuitem', { name: /Pas ce tome/ }).click()
+  const dialogue = page.getByRole('dialog', { name: `Pas ce tome : ${titre}` })
+  await dialogue.getByRole('checkbox', { name: 'Tome 8' }).check()
+  await dialogue.getByRole('button', { name: 'Écarter' }).click()
+  await expect(page.getByText(`${titre} : 1 écarté`)).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: `Tome 8, ${titre}` })).toHaveCount(0)
+  await page.getByText(/^Écartés? · /).first().click()
+  await page.getByRole('button', { name: `Je reprends ${titre}, Tome 8` }).click()
+  await expect(page.getByRole('button', { name: `Je reprends ${titre}, Tome 8` })).toHaveCount(0)
 })

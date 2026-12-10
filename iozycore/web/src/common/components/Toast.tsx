@@ -4,13 +4,14 @@ import { ToastContext, type ToastAction } from '@/common/lib/toast'
 interface ToastState {
   id: number
   message: string
-  action?: ToastAction
+  actions: ToastAction[]
 }
 
 const AUTO_DISMISS_MS = 6000
 
 /**
- * Brief visual feedback, with at most ONE action - "Annuler" in practice.
+ * Brief visual feedback, with at most two actions - "Annuler", and "Ajouter
+ * le prix" after "Je l'ai".
  * <p>
  * Deliberately minimal: one message at a time (a new one replaces the
  * previous one), automatic disappearance, no queue. The app had
@@ -26,10 +27,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const nextId = useRef(0)
 
-  const show = useCallback((message: string, action?: ToastAction) => {
+  const show = useCallback((message: string, action?: ToastAction | ToastAction[]) => {
     if (timerRef.current) clearTimeout(timerRef.current)
     nextId.current += 1
-    setToast({ id: nextId.current, message, action })
+    setToast({ id: nextId.current, message, actions: action ? [action].flat() : [] })
   }, [])
 
   useEffect(() => {
@@ -54,11 +55,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           aria-live="polite"
         >
           <span className="min-w-0 flex-1 text-sm text-textPrimary">{toast.message}</span>
-          {toast.action && (
+          {toast.actions.map((action) => (
             <button
+              key={action.label}
               type="button"
               onClick={() => {
-                toast.action?.onAction()
+                action.onAction()
                 setToast(null)
               }}
               // 44 px like everywhere else. This button never shows up in
@@ -66,9 +68,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               // a few seconds - and it still carried py-1.5, which is 34 px.
               className="flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-semibold text-accentText underline"
             >
-              {toast.action.label}
+              {action.label}
             </button>
-          )}
+          ))}
         </div>
       )}
     </ToastContext.Provider>

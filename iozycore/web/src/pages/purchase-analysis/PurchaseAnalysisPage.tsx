@@ -698,7 +698,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
             <span className="text-xs text-textDim">
               {nombreElementsDuLot === 0
                 ? 'Aucun tome pour le moment'
-                : `${nombreElementsDuLot} tome${nombreElementsDuLot > 1 ? 's' : ''} · c'est cette liste qui sera analysée`}
+                : `${nombreElementsDuLot} tome${nombreElementsDuLot > 1 ? 's' : ''}`}
             </span>
           </div>
 
@@ -766,12 +766,8 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
                 type="button"
                 onClick={queueItem}
                 disabled={!seriesTitle.trim() || parsedVolumes.length === 0}
-                // short aria-label for the listing, long title for the tooltip:
-                // the title is the LAST resort of the accname algorithm (and
-                // does not exist for a finger), it must not stay alone to name
-                // an icon-only button - see Batch 29.
                 aria-label="Ajouter une autre série au lot"
-                title="Ajouter une AUTRE série au lot - celle en cours de saisie est déjà comptée"
+                title="Ajouter une autre série au lot"
                 className="btn-secondaire shrink-0"
               >
                 <Plus size={14} />
@@ -813,7 +809,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
                   checked={conditionAppliesToContainer}
                   onChange={(e) => setConditionAppliesToContainer(e.target.checked)}
                 />
-                Cet état concerne un coffret/boîtier (pèse plus lourd dans le verdict)
+                C'est un coffret
               </label>
             </>
           ) : (

@@ -75,7 +75,7 @@ export function ValidationUnParUn({
           titre={<span id="titre-un-par-un">Tout est passé en revue</span>}
           sousTitre={`${ajoutes} ${ajoutes > 1 ? 'ajoutés' : 'ajouté'} à ta collection, ${ecartes} ${ecartes > 1 ? 'écartés' : 'écarté'}${
             total - ajoutes - ecartes > 0 ? `, ${total - ajoutes - ecartes} pas encore décidés` : ''
-          }. Le récapitulatif te montre le reste, série par série.`}
+          }.`}
         />
         <button
           type="button"
@@ -95,7 +95,7 @@ export function ValidationUnParUn({
       <EnTeteSection
         niveau={2}
         titre={<span id="titre-un-par-un">Valider un par un</span>}
-        sousTitre={`Extrait ${index + 1} sur ${total} : le morceau de photo, et ce qui en a été lu.`}
+        sousTitre={`Extrait ${index + 1} sur ${total}`}
         action={
           <button
             type="button"

@@ -9,7 +9,6 @@ import { BackupCard } from './BackupCard'
 interface AdminLink {
   to: string
   label: string
-  description: string
   icon: typeof Tags
 }
 
@@ -48,13 +47,11 @@ const MA_COLLECTION: AdminLink[] = [
   {
     to: '/types',
     label: 'Catégories de collection',
-    description: 'Mangas, jeux vidéo, jeux de société... et les champs de chacune',
     icon: Tags,
   },
   {
     to: '/editions',
     label: 'Éditions de référence',
-    description: "Nombre de tomes et éditeur par édition - c'est de là que vient la progression X/Y",
     icon: BookMarked,
   },
 ]
@@ -71,7 +68,6 @@ const MA_COLLECTION: AdminLink[] = [
 const TAGS: AdminLink = {
   to: '/administration/tags',
   label: 'Tags',
-  description: "Les étiquettes posées sur les œuvres - renommer, supprimer, voir ce qu'elles servent",
   icon: Hash,
 }
 
@@ -79,7 +75,6 @@ const CETTE_INSTANCE: AdminLink[] = [
   {
     to: '/administration/comptes',
     label: 'Comptes',
-    description: "Qui a un compte ici, et en supprimer un - jamais le contenu de leur collection",
     icon: Users,
   },
 ]
@@ -92,7 +87,6 @@ export function AdministrationPage() {
       <EnTeteSection
         niveau={1}
         titre="Administration"
-        sousTitre="Ce qui décrit ta collection, et la machine qui l'héberge — à toucher rarement."
       />
 
       {compte?.admin === true ? (
@@ -106,7 +100,6 @@ export function AdministrationPage() {
         <EtatVide
           icone={Lock}
           titre="Réservé à l’administrateur"
-          detail="Catégories, éditions de référence et tags décrivent le catalogue partagé par tous les comptes : seul un administrateur de l’instance les règle."
         />
       )}
     </div>
@@ -126,7 +119,7 @@ function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[];
       </h2>
       {children}
       <ul className="flex flex-col gap-2">
-        {liens.map(({ to, label, description, icon: Icon }) => (
+        {liens.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <Link
               to={to}
@@ -135,10 +128,7 @@ function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[];
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface2 text-accentText">
                 <Icon size={18} />
               </span>
-              <span className="flex-1">
-                <span className="block font-medium text-textPrimary">{label}</span>
-                <span className="block text-xs text-textDim">{description}</span>
-              </span>
+              <span className="flex-1 font-medium text-textPrimary">{label}</span>
               <ChevronRight size={16} className="shrink-0 text-textDim" />
             </Link>
           </li>

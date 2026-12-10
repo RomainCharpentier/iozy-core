@@ -158,17 +158,6 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
       {observations.length === 0 && !formulaireOuvert && (
         <span className="text-[11px] text-textDim">Aucun prix relevé pour cette édition.</span>
       )}
-      {/* Says where the list gets filled, once, rather than a notification
-          after each analysis - the action is already done, reminding it each
-          time would be noise. */}
-      {observations.some((observation) => observation.origin === 'LISTING_ANALYSIS') && (
-        <span className="text-[11px] text-textDim">
-          Les annonces que tu analyses viennent s'ajouter ici, à leur prix affiché hors frais.
-          {relevesParAnnonce.size > 0 &&
-            Array.from(relevesParAnnonce.values()).some((n) => n > 1) &&
-            ' Les relevés d’une même annonce suivie dans le temps comptent pour une seule offre.'}
-        </span>
-      )}
       <ul className="flex flex-col gap-0.5">
         {observations.map((observation) => (
           <li key={observation.id} className="flex items-center gap-2 text-xs">
@@ -331,12 +320,6 @@ function FormulaireDeRelevé({
           </select>
         </label>
       </div>
-
-      {/* Without a range, the record describes the whole edition - said here rather than
-          discovered afterwards in the list. */}
-      <span className="text-[11px] text-textDim">
-        {du && au ? `Ce prix décrira les tomes ${du} à ${au}.` : "Sans tomes précisés, ce prix décrira l'édition entière."}
-      </span>
 
       {enregistrement.isError && <ErrorBanner message={enregistrement.error.message} />}
 

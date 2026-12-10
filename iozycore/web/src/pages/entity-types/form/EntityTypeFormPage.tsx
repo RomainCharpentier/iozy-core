@@ -182,7 +182,7 @@ function EntityTypeForm({ mode, id, existing }: { mode: 'create' | 'edit'; id: s
                 className="champ"
               />
               <p className="text-xs text-textDim">
-                Déduit du label, modifiable ici. Ne pourra plus être changé après la création.
+                Ne pourra plus être changé après la création.
               </p>
             </div>
           )}
@@ -206,9 +206,6 @@ function EntityTypeForm({ mode, id, existing }: { mode: 'create' | 'edit'; id: s
               />
             ))}
           </div>
-          <p className="text-xs text-textDim">
-            Rien de sélectionné = couleur par défaut. Chaque teinte reste lisible dans les deux thèmes.
-          </p>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -257,7 +254,6 @@ function EntityTypeForm({ mode, id, existing }: { mode: 'create' | 'edit'; id: s
               </button>
             ))}
           </div>
-          <p className="text-xs text-textDim">Rien de sélectionné = portrait, le format par défaut.</p>
         </div>
 
         <ChipListField

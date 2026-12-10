@@ -45,11 +45,10 @@ beforeEach(() => {
 })
 
 describe('the identity', () => {
-  it('names the person in large, and says the profile is the same for IozyTest', () => {
+  it('names the person in large', () => {
     afficher(false)
 
     expect(screen.getByRole('heading', { level: 1, name: 'romain' })).toBeInTheDocument()
-    expect(screen.getByText('Un seul profil pour ta collection et pour IozyTest')).toBeInTheDocument()
     // The address signs in; it is read in the panel, never as a name.
     expect(screen.getByText('moi@example.com')).toBeInTheDocument()
   })

@@ -69,7 +69,6 @@ export function EditionsPage() {
         <EnTeteSection
           niveau={1}
           titre="Éditions de référence"
-          sousTitre="Le nombre de tomes, l'éditeur et les alertes de chaque édition. C'est d'ici que vient la progression X/Y affichée sur tes séries — une édition non renseignée affiche simplement le nombre de tomes possédés. Les prix relevés viennent des annonces analysées, ou se saisissent à la main."
         />
       </div>
 
@@ -80,7 +79,7 @@ export function EditionsPage() {
       {editionsQuery.isSuccess && bySeries.length === 0 && (
         <div className="rounded-2xl border border-dashed border-surface2 p-6 text-center">
           <p className="text-sm text-textDim">
-            Aucune édition renseignée. Depuis la fiche d'une série, « Éditer » puis les champs de l'édition créent la première.
+            Aucune édition renseignée.
           </p>
         </div>
       )}

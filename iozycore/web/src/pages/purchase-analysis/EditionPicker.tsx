@@ -53,7 +53,6 @@ export function EditionPicker({
   })
 
   const connues = editionsQuery.data ?? []
-  const dejaProposee = connues.some((edition) => edition.editionName === value)
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -103,25 +102,12 @@ export function EditionPicker({
         </button>
       </div>
 
-      {value === EDITION_INCONNUE && (
-        <p className="text-xs text-textDim">
-          L'analyse fonctionnera, mais sans la complétude ni la valeur neuve — elles dépendent de
-          l'édition.
-        </p>
-      )}
-
       {serie.length >= 3 && !editionsQuery.isPending && connues.length === 0 && (
         <p className="text-xs text-textDim">
-          Aucune édition connue pour « {serie} ». Saisis son nom si tu le lis sur l'annonce.
+          Aucune édition connue pour « {serie} ».
         </p>
       )}
 
-      {value.trim() && !dejaProposee && value !== EDITION_INCONNUE && connues.length > 0 && (
-        <p className="text-xs text-textDim">
-          « {value} » n'est pas encore au catalogue — l'analyse tournera, sans référence de prix pour
-          cette édition.
-        </p>
-      )}
     </div>
   )
 }

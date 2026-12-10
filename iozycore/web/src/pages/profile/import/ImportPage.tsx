@@ -63,7 +63,7 @@ export function ImportPage() {
       <EnTeteSection
         niveau={1}
         titre="Restaurer une collection"
-        sousTitre="Renvoie un fichier JSON téléchargé depuis Profil ▸ Mes données (« Télécharger en JSON »). Rien n’est écrit avant que tu aies vu ce que l’import ferait : ce qui existe déjà est retrouvé, jamais dupliqué ni modifié."
+        sousTitre="Le fichier JSON de Profil ▸ Mes données."
       />
 
       <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">

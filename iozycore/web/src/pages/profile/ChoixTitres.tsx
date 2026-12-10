@@ -60,10 +60,6 @@ export function ChoixTitres() {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-textDim">
-        La première langue cochée devient le titre enregistré ; les suivantes s'affichent entre parenthèses. « Français »
-        demande une recherche de plus aux sources, les deux autres non.
-      </p>
       <ul aria-label="Ordre des langues de titre" className="flex flex-col gap-2">
         {composition.map((item, index) => (
           <li

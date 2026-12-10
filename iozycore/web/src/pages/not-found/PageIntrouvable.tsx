@@ -25,7 +25,6 @@ export function PageIntrouvable() {
       <EnTeteSection
         niveau={1}
         titre="Cette page n'existe pas"
-        sousTitre="L'adresse est peut-être erronée, ou cet écran a été retiré depuis que tu l'as mis en signet."
       />
       <Link
         to={estInvite ? '/add' : '/'}

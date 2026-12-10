@@ -89,7 +89,7 @@ describe('a new instance', () => {
     await waitFor(() => expect(screen.getByText('Au moins 10 caractères.')).toBeInTheDocument())
   })
 
-  it('requires a username, and says what it is for before it is typed', async () => {
+  it('requires a username, and attaches its rule to the field', async () => {
     await ecran({ aucunCompte: true, creationOuverte: true })
 
     // Optional until 2026-08-29: left empty, it fell back to the e-mail
@@ -98,7 +98,7 @@ describe('a new instance', () => {
     // The rule is ATTACHED to the field (aria-describedby), not only placed
     // next to it: without this link, it exists only for who sees the screen.
     expect(screen.getByLabelText('Pseudo')).toHaveAccessibleDescription(
-      /3 à 24 caractères, sans espace.*nom sous lequel tu apparais/,
+      '3 à 24 caractères, sans espace.',
     )
   })
 

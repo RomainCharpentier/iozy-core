@@ -31,7 +31,7 @@ export function BlocCadeaux({
         Liste de cadeaux
       </h2>
       <p className="text-sm text-textDim">
-        Un lien qui ne montre que tes envies, pour un anniversaire ou les fêtes. Il cesse de marcher au bout de 30 jours.
+        Expire au bout de 30 jours.
       </p>
       {erreur && <ErrorBanner message={erreur} />}
       {!lien ? (

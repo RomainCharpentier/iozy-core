@@ -50,7 +50,6 @@ export function AnalysisHistoryPage() {
         <EtatVide
           icone={History}
           titre="Aucune analyse enregistrée pour l'instant"
-          detail="Depuis « Analyser une annonce », chaque lot analysé vient s'ajouter ici pour comparer une nouvelle annonce aux précédentes."
         />
       )}
 

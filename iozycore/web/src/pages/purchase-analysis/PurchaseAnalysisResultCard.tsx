@@ -144,15 +144,13 @@ export function PurchaseAnalysisResultCard({
           ) : (
             <p className="text-sm text-textPrimary">
               Note globale <span className="font-semibold">{score}/100</span>
-              <span className="text-textDim"> · prix, état, édition et complétude réunis</span>
             </p>
           )
         ) : (
           <VerdictBadge verdict={analysis.verdict} score={score} />
         )}
         <p className="text-xs text-textDim">
-          Confiance {CONFIDENCE_LABELS[analysis.overallConfidence]} · basée sur {Object.keys(analysis.factorBreakdown).length}/10
-          critères disponibles - une donnée manquante n'est jamais devinée, seulement exclue du calcul.
+          Confiance {CONFIDENCE_LABELS[analysis.overallConfidence]} · {Object.keys(analysis.factorBreakdown).length}/10 critères
         </p>
       </div>
 
@@ -253,11 +251,10 @@ export function PurchaseAnalysisResultCard({
         <div className="flex items-start gap-2 rounded-xl bg-warning/10 px-4 py-3 text-sm text-warning">
           <TriangleAlert size={16} className="mt-0.5 shrink-0" />
           <span>
-            Ce lot contient des tomes que tu possèdes déjà (voir le détail par série) - il reste intéressant jusqu'à{' '}
+            Doublons : intéressant jusqu'à{' '}
             {analysis.totalMaxWorthwhilePrice !== null
               ? `~${formaterEuros(analysis.totalMaxWorthwhilePrice)}`
-              : 'un montant non calculable (prix/tome inconnu)'}
-            , compte tenu des doublons.
+              : 'un montant non calculable'}
           </span>
         </div>
       )}
@@ -341,11 +338,8 @@ export function PurchaseAnalysisResultCard({
             className="flex w-fit items-center gap-1.5 text-xs text-accentText underline"
           >
             <Copy size={12} />
-            {copied ? 'Copié !' : 'Copier - à coller dans un message sur la plateforme'}
+            {copied ? 'Copié !' : 'Copier'}
           </button>
-          <p className="text-xs text-textDim">
-            Phase 1 : aucune intégration de messagerie réelle - copie le texte et envoie-le toi-même sur Vinted/Leboncoin.
-          </p>
         </div>
       )}
     </div>

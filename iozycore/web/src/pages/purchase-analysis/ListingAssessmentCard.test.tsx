@@ -68,12 +68,6 @@ describe('the market reference', () => {
     expect(ligne).toContain('le plus récent le 20/08/2026')
   })
 
-  it('always says where the figure comes from: records, not completed sales', () => {
-    render(<ListingAssessmentCard assessment={evaluation()} />)
-
-    expect(ligneDeReference()).toContain('pas des ventes conclues')
-  })
-
   it('keeps quiet about the reservations of an analysis that did not carry them, without inventing anything', () => {
     // An analysis from before Batch 88: the price and the sample stay, the
     // dispersion and the freshness are not displayed rather than being 0.

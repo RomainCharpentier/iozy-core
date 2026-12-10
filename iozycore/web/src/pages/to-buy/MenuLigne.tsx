@@ -3,12 +3,12 @@ import { MoreHorizontal } from 'lucide-react'
 import type { ToBuyLineDto } from '@/common/types/api'
 import type { Arret } from './useArreterDeVouloir'
 
-const CHOIX: Record<'suivi' | 'envie', { arret: Arret; titre: string; detail: string }[]> = {
+const CHOIX: Record<'suivi' | 'envie', { arret: Arret; titre: string }[]> = {
   suivi: [
-    { arret: 'PAUSED', titre: 'Mettre en pause', detail: 'Ses manques ne comptent plus' },
-    { arret: 'DROPPED', titre: 'Ne plus suivre', detail: 'Tu gardes ce que tu as' },
+    { arret: 'PAUSED', titre: 'Mettre en pause' },
+    { arret: 'DROPPED', titre: 'Ne plus suivre' },
   ],
-  envie: [{ arret: 'WISH', titre: 'Retirer de mes envies', detail: 'Il quitte ta liste' }],
+  envie: [{ arret: 'WISH', titre: 'Retirer de mes envies' }],
 }
 
 /**
@@ -74,7 +74,6 @@ export function MenuLigne({
                 className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-surface2 focus-visible:bg-surface2"
               >
                 <span className="text-sm font-semibold text-textPrimary">Pas ce tome</span>
-                <span className="text-[12.5px] text-textDim">Choisir ce que tu écartes</span>
               </button>
             </li>
           )}
@@ -90,7 +89,6 @@ export function MenuLigne({
                 className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-surface2 focus-visible:bg-surface2"
               >
                 <span className="text-sm font-semibold text-textPrimary">{choix.titre}</span>
-                <span className="text-[12.5px] text-textDim">{choix.detail}</span>
               </button>
             </li>
           ))}

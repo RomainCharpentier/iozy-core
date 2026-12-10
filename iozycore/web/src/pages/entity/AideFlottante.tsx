@@ -91,6 +91,9 @@ export function AideFlottante({
     onQuestion(null)
   }
 
+  // No question to ask: no help button at all.
+  if (questions.length === 0) return null
+
   return (
     // A generous `bottom` below the breakpoint: the thumb bar
     // (BarreOnglets, fixed) already takes the bottom of the screen, and the button

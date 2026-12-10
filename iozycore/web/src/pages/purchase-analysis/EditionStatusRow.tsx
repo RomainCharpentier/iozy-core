@@ -115,7 +115,6 @@ export function EditionStatusRow({
       <LigneEtat
         libelle="Édition"
         valeur="non déterminée"
-        detail="L'analyse fonctionnera, sans la complétude ni la valeur neuve."
         action="Préciser"
         onAction={() => setOuvert(true)}
       />
@@ -157,7 +156,7 @@ export function EditionStatusRow({
     <LigneEtat
       libelle="Édition"
       valeur="non déterminée"
-      detail="Aucune édition connue pour cette série. L'analyse reste possible."
+      detail="Aucune édition connue pour cette série."
       action="Préciser"
       onAction={() => setOuvert(true)}
     />

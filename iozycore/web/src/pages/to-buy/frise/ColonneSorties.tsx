@@ -57,9 +57,9 @@ export function ColonneSorties({
           <h2 id="titre-sorties" className="mt-3 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] lg:mt-4">
             {annoncees > 0 ? 'Dates à venir.' : 'À jour.'}
           </h2>
-          <p className="mt-3 text-[15px] leading-snug font-medium">
-            {annoncees > 0 ? 'L’éditeur n’a donné que le mois : pas encore de compte à rebours.' : 'Aucune sortie annoncée pour l’année qui vient.'}
-          </p>
+          {annoncees === 0 && (
+            <p className="mt-3 text-[15px] leading-snug font-medium">Aucune sortie annoncée pour l’année qui vient.</p>
+          )}
         </div>
       )}
 

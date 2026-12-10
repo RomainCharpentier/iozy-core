@@ -63,27 +63,16 @@ const SIGNAUX: Record<TrustSignal, string> = {
 const CONFIANCES: Record<string, string> = { HIGH: 'bonne', MEDIUM: 'moyenne', LOW: 'faible' }
 
 /**
- * What is missing, and so what to do.
- *
- * "Référence insuffisante" alone gives nothing to act on. Saying WHICH record to
- * add turns a silent screen into a useful one - and it is the only thing
- * that makes the severity of the filtering acceptable: we refuse to compare, but
- * we explain how to obtain a comparison.
+ * What is missing, said as a fact: no how-to (owner rule, 2026-12-10).
  */
 const MANQUES: Record<ReferenceGap, string | null> = {
   NONE: null,
-  EDITION_NOT_IN_CATALOGUE:
-    "Cette édition n'est pas encore renseignée : complète sa fiche, puis relève un prix pour la situer.",
-  NO_OBSERVATION:
-    'Aucun prix relevé sur cette édition. Relève le prix de deux ou trois annonces de taille comparable pour que la prochaine analyse tranche.',
-  NO_COMPARABLE_SHAPE:
-    "Des prix existent pour cette édition, mais aucun sur un lot comparable — un tome seul et une intégrale ne se valent pas au tome. Relève un prix sur un lot de taille voisine.",
-  ONLY_STALE_OBSERVATIONS:
-    'Les prix relevés sur des lots comparables ont plus de deux ans : ils décrivent un autre marché. Un relevé récent suffirait.',
-  ONLY_CURRENT_LISTING:
-    "Le seul prix comparable connu vient de cette annonce elle-même : elle ne peut pas servir de référence à sa propre évaluation. Il faut une autre offre du même type.",
-  INCOMPLETE_LOT_COVERAGE:
-    "Une des séries du lot n'a pas de référence. Additionner les autres donnerait un repère trop bas, donc un lot faussement « trop cher ».",
+  EDITION_NOT_IN_CATALOGUE: 'Édition pas encore renseignée.',
+  NO_OBSERVATION: 'Aucun prix relevé sur cette édition.',
+  NO_COMPARABLE_SHAPE: 'Aucun prix sur un lot comparable.',
+  ONLY_STALE_OBSERVATIONS: 'Prix relevés de plus de deux ans.',
+  ONLY_CURRENT_LISTING: 'Seul prix connu : cette annonce.',
+  INCOMPLETE_LOT_COVERAGE: "Une série du lot n'a pas de référence.",
   NOT_RECORDED: "Analyse antérieure : la provenance de cette référence n'a pas été conservée.",
 }
 
@@ -223,9 +212,6 @@ export function ListingAssessmentCard({
               ` · resserrés à ${assessment.referenceSpreadPercent} % près`}
             {assessment.referenceMostRecentObservation !== null &&
               ` · le plus récent le ${new Date(assessment.referenceMostRecentObservation).toLocaleDateString('fr-FR')}`}
-            {/* Always say where the figure comes from: these are prices recorded
-                in IozyCore, not real transactions. */}
-            {' — tes prix relevés sur des lots de même forme et de taille voisine, pas des ventes conclues.'}
           </p>
         ) : (
           /* Analysis from before the current rules. Its figure often came from
@@ -238,8 +224,7 @@ export function ListingAssessmentCard({
             Estimation utilisée lors de cette analyse : {euros(assessment.referencePrice)}
             {assessment.deviationPercent !== null &&
               ` · ${assessment.deviationPercent > 0 ? '+' : ''}${assessment.deviationPercent} %`}
-            . Sa provenance n'était pas enregistrée à l'époque — ce n'est pas un prix de marché observé, et le
-            verdict ci-dessus est celui qui avait été rendu alors.
+            . Provenance non enregistrée.
           </p>
         )}
       </section>
@@ -265,14 +250,6 @@ export function ListingAssessmentCard({
               </li>
             ))}
           </ul>
-        )}
-        {trust.signals.includes('PRICE_FAR_BELOW_REFERENCE') && (
-          <p className="text-xs text-textDim">
-            {/* Say it explicitly: a very low price stays a good deal
-                on the price side. It is not an accusation. */}
-            Un prix très bas appelle la prudence, mais reste une vraie occasion possible — les deux lectures
-            coexistent.
-          </p>
         )}
       </section>
     </div>

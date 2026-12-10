@@ -446,7 +446,7 @@ export function ImportPhotoPage() {
       <EnTeteSection
         niveau={1}
         titre="Importer depuis une photo"
-        sousTitre="Photographie une rangée de ta bibliothèque, de face et bien nette. IozyCore y lit les séries et les tomes, tu vérifies, puis tu ajoutes. Les photos sont envoyées à un service d'analyse d'images et ne sont pas conservées."
+        sousTitre="Les photos sont envoyées à un service d'analyse d'images et ne sont pas conservées."
       />
 
       <div className="flex flex-col gap-1.5">
@@ -617,7 +617,7 @@ export function ImportPhotoPage() {
               <p className="flex items-center gap-1.5 text-xs text-textDim">
                 <HelpCircle size={13} className="shrink-0" />
                 {resultat.unidentifiedCount} {pluriel(resultat.unidentifiedCount, 'livre visible', 'livres visibles')} mais non{' '}
-                {pluriel(resultat.unidentifiedCount, 'identifié', 'identifiés')} - à ajouter depuis le Catalogue si besoin.
+                {pluriel(resultat.unidentifiedCount, 'identifié', 'identifiés')}
               </p>
             )}
 

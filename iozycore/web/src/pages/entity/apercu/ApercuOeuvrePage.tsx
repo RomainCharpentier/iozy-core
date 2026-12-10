@@ -210,11 +210,7 @@ export function ApercuOeuvrePage() {
       {/* Say that this work is not yet one's own, rather than letting the
           absence of progress suggest it. */}
       <p className="pt-4 text-sm text-textDim">
-        {estInvite
-          ? "Cette œuvre n'est pas encore dans le catalogue. Voici ce qu'en dit la source."
-          : parTome
-            ? "Cette œuvre n'est pas encore dans ta collection — coche les tomes que tu possèdes pour l'y ajouter."
-            : "Cette œuvre n'est pas encore dans ta collection."}
+        {estInvite ? 'Pas encore dans le catalogue.' : 'Pas encore dans ta collection.'}
       </p>
 
       {proposition.section}
@@ -222,13 +218,6 @@ export function ApercuOeuvrePage() {
       <div className="pt-6">
         <InspecteurFiche
           teinte={teinte}
-          personnel={
-            estInvite ? undefined : (
-              <p className="text-[13.5px] text-faint">
-                Classement, note, lectures et tags apparaîtront ici une fois l'œuvre dans ta collection.
-              </p>
-            )
-          }
           oeuvre={
             <div className="flex flex-col">
               {creatorFrom(attributs) && (

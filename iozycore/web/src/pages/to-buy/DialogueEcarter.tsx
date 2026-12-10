@@ -39,7 +39,6 @@ export function DialogueEcarter({
           <h2 id="titre-ecarter" className="font-display text-section font-bold text-textPrimary">
             Pas ce tome : {ligne.title}
           </h2>
-          <p className="text-sm text-textDim">Ce que tu écartes reste sur la fiche, mais ne compte plus dans tes manques.</p>
         </div>
         <fieldset className="flex flex-col overflow-y-auto">
           <legend className="sr-only">Ce que tu écartes</legend>

@@ -82,8 +82,7 @@ export function EntityTypesPage() {
           deleted. */}
       {entityTypesQuery.isSuccess && entityTypesQuery.data.length === 0 && (
         <p className="text-textDim">
-          Aucun type pour l'instant. Un type, c'est ce que tu collectionnes — manga, jeu vidéo, jeu de
-          société — et c'est lui qui décide des champs d'une fiche. Crée-en un pour commencer.
+          Aucun type pour l'instant.
         </p>
       )}
 

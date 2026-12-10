@@ -256,8 +256,8 @@ describe('ReleasesPage', () => {
     servir([])
     insights.getReleaseRefreshStatus.mockResolvedValue({ available: true, running: false, lastRun: null })
     rendre()
-    expect(await screen.findByText("Les sources n'ont pas encore été lues.")).toBeInTheDocument()
-    expect(screen.queryByText(/Lance une mise à jour/)).not.toBeInTheDocument()
+    expect(await screen.findByText("Les sorties n'ont pas encore été cherchées.")).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mettre à jour maintenant' })).not.toBeInTheDocument()
   })
 
   it('says nothing is announced when the sources were read', async () => {

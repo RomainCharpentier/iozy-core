@@ -140,7 +140,7 @@ export function EditionReferenceLookup({
     return (
       <p className="flex items-center gap-1.5 text-xs text-textDim">
         <CircleAlert size={13} />
-        Édition inconnue - l'analyse continue sans elle. Seul un administrateur peut l'ajouter.
+        Édition inconnue.
       </p>
     )
   }
@@ -149,7 +149,7 @@ export function EditionReferenceLookup({
     return (
       <button type="button" onClick={() => setExpanded(true)} className="flex items-center gap-1.5 text-xs text-textDim underline">
         <CircleAlert size={13} />
-        Édition inconnue - renseigner ses infos (facultatif, améliore l'analyse)
+        Renseigner cette édition
       </button>
     )
   }
@@ -172,7 +172,6 @@ export function EditionReferenceLookup({
           <span className="font-medium text-accentText">Estimation IA — non vérifiée</span>
           {` (confiance ${CONFIDENCE_LABELS[suggestMutation.data.confidence]})`}
           {suggestMutation.data.rationale && ` · ${suggestMutation.data.rationale}`}
-          {' '}Vérifie et corrige les champs ci-dessous avant d'enregistrer.
         </p>
       )}
       {suggestMutation.isSuccess && !suggestMutation.data && (

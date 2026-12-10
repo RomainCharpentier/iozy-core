@@ -100,7 +100,7 @@ export function Interrupteur({
   retrait = false,
 }: {
   titre: string
-  detail: string
+  detail?: string
   actif: boolean
   desactive?: boolean
   onBasculer: (valeur: boolean) => void
@@ -122,7 +122,7 @@ export function Interrupteur({
       />
       <span className="flex min-w-0 flex-col">
         <span className="text-sm font-semibold text-textPrimary">{titre}</span>
-        <span className="text-xs text-textDim">{detail}</span>
+        {detail && <span className="text-xs text-textDim">{detail}</span>}
       </span>
     </label>
   )

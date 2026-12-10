@@ -154,7 +154,7 @@ describe('the one-by-one validation', () => {
     const user = await envoyerUnePhoto()
 
     // Naruto T5 first: it is the leftmost frame of the not owned ones.
-    expect(await screen.findByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 1 sur 3')).toBeInTheDocument()
     expect(screen.getByText('Naruto')).toBeInTheDocument()
     const cadreT5 = screen.getByRole('img', { name: 'T5 de Naruto sur la photo 1' })
     expect(cadreT5).toHaveAttribute('title', 'Chiffre 5 sur la tranche')
@@ -164,14 +164,14 @@ describe('the one-by-one validation', () => {
     expect(screen.getByRole('spinbutton', { name: 'Numéro du tome' })).toHaveValue(5)
     await user.click(screen.getByRole('button', { name: 'Écarter' }))
 
-    expect(await screen.findByText('Extrait 2 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 2 sur 3')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'T1 de Bleach sur la photo 1' })).toBeInTheDocument()
     expect(screen.getByRole('spinbutton', { name: 'Numéro du tome' })).toHaveValue(1)
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
 
     // The unread volume, laid face on: horizontal label, and nothing to
     // confirm until a number is typed.
-    expect(await screen.findByText('Extrait 3 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 3 sur 3')).toBeInTheDocument()
     expect(screen.getByText('?')).not.toHaveClass('[writing-mode:vertical-rl]')
     expect(screen.getByRole('button', { name: 'C’est bien ça' })).toBeDisabled()
     await user.type(screen.getByRole('spinbutton', { name: 'Numéro du tome' }), '2')
@@ -197,7 +197,7 @@ describe('the one-by-one validation', () => {
 
   it('writes the number the user typed, not the one that was read', async () => {
     const user = await envoyerUnePhoto()
-    await screen.findByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 3')
     const champ = screen.getByRole('spinbutton', { name: 'Numéro du tome' })
     await user.clear(champ)
     await user.type(champ, '6')
@@ -212,15 +212,15 @@ describe('the one-by-one validation', () => {
   it('stays on the excerpt and writes nothing more when the add fails', async () => {
     api.importerDepuisLEtagere.mockRejectedValueOnce(new Error('boom'))
     const user = await envoyerUnePhoto()
-    await screen.findByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 3')
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('L’ajout a échoué : rien n’a été écrit')
-    expect(screen.getByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(screen.getByText('Extrait 1 sur 3')).toBeInTheDocument()
 
     // Trying again works, and the excerpt then moves on.
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
-    expect(await screen.findByText('Extrait 2 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 2 sur 3')).toBeInTheDocument()
     expect(api.importerDepuisLEtagere).toHaveBeenCalledTimes(2)
   })
 
@@ -257,7 +257,7 @@ describe('the one-by-one validation', () => {
     })
     const user = await envoyerUnePhoto()
 
-    await screen.findByText('Extrait 1 sur 1 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 1')
     expect(await screen.findByRole('option', { name: 'Glénat Deluxe' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Glénat Manga' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: 'Je ne sais pas' })).not.toBeInTheDocument()
@@ -285,7 +285,7 @@ describe('the one-by-one validation', () => {
     preparer()
     const user = await envoyerUnePhoto()
 
-    await screen.findByText('Extrait 1 sur 1 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 1')
     // One choice only: it is already picked, nothing to do but confirm.
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Édition' })).toHaveValue('Édition standard'))
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
@@ -322,7 +322,7 @@ describe('the one-by-one validation', () => {
     })
     await envoyerUnePhoto()
 
-    await screen.findByText('Extrait 1 sur 1 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 1')
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Édition' })).toHaveValue('Édition originale'))
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Choisir une édition', 'Édition originale'])
   })
@@ -347,10 +347,10 @@ describe('the one-by-one validation', () => {
   it('keeps the way out of the excerpt closed while its add is on its way', async () => {
     api.importerDepuisLEtagere.mockReturnValueOnce(new Promise(() => {}))
     const user = await envoyerUnePhoto()
-    await screen.findByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 3')
     // From the second excerpt, so that "Précédent" would be available if nothing held it.
     await user.click(screen.getByRole('button', { name: 'Extrait suivant' }))
-    await screen.findByText('Extrait 2 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 2 sur 3')
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
 
     expect(await screen.findByRole('button', { name: 'Ajout…' })).toBeDisabled()
@@ -377,7 +377,7 @@ describe('the one-by-one validation', () => {
     })
     const user = await envoyerUnePhoto()
 
-    await screen.findByText('Extrait 1 sur 1 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 1')
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Édition' })).toHaveValue('Glénat'))
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
 
@@ -393,23 +393,23 @@ describe('the one-by-one validation', () => {
 
     await user.click(screen.getByRole('button', { name: 'Valider un par un (3)' }))
 
-    expect(await screen.findByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 1 sur 3')).toBeInTheDocument()
   })
 
   it('resumes at the first excerpt not decided yet, and says how many are left', async () => {
     const user = await envoyerUnePhoto()
-    await screen.findByText('Extrait 1 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 1 sur 3')
     await user.click(screen.getByRole('button', { name: 'C’est bien ça' }))
-    await screen.findByText('Extrait 2 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 2 sur 3')
     // Set aside for later: this one stays open.
     await user.click(screen.getByRole('button', { name: 'Extrait suivant' }))
-    await screen.findByText('Extrait 3 sur 3 : le morceau de photo, et ce qui en a été lu.')
+    await screen.findByText('Extrait 3 sur 3')
     await user.click(screen.getByRole('button', { name: 'Récapitulatif' }))
 
     await user.click(await screen.findByRole('button', { name: 'Reprendre la validation (2 restants sur 3)' }))
 
     // Not at the first excerpt, which is already confirmed.
-    expect(await screen.findByText('Extrait 2 sur 3 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 2 sur 3')).toBeInTheDocument()
     // Only the confirmed one was written, once.
     expect(api.importerDepuisLEtagere).toHaveBeenCalledTimes(1)
   })
@@ -452,7 +452,7 @@ describe('the summary', () => {
     api.analyserLEtagere.mockResolvedValue({ ...LECTURE, items: [...possedes, ...aValider] })
     const user = await envoyerUnePhoto()
 
-    expect(await screen.findByText('Extrait 1 sur 6 : le morceau de photo, et ce qui en a été lu.')).toBeInTheDocument()
+    expect(await screen.findByText('Extrait 1 sur 6')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Récapitulatif' }))
 
     expect(

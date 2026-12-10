@@ -28,7 +28,7 @@ export function ImportBggPage() {
       <EnTeteSection
         niveau={1}
         titre="Importer depuis BoardGameGeek"
-        sousTitre="Récupère automatiquement les jeux de société marqués « possédés » sur un compte BoardGameGeek et les ajoute à ta collection — un jeu déjà présent (même titre) n'est jamais dupliqué, juste retrouvé."
+        sousTitre="Les jeux marqués « possédés » sur ton compte BoardGameGeek."
       />
 
       <form

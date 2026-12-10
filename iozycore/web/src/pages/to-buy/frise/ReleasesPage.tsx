@@ -180,15 +180,6 @@ export function ReleasesPage() {
         <EtatVide
           icone={CalendarDays}
           titre={jamaisConsultees ? "Les sorties n'ont pas encore été cherchées." : "Rien d'annoncé pour l'année qui vient."}
-          detail={
-            estInvite
-              ? jamaisConsultees
-                ? "Les sources n'ont pas encore été lues."
-                : 'Aucune sortie annoncée pour cette collection.'
-              : jamaisConsultees
-                ? 'Les sources seront lues pour ta collection et tes envies.'
-                : 'Ajoute une œuvre à ta collection ou à tes envies, ou suis-la depuis sa fiche, pour voir ses sorties ici.'
-          }
           action={
             firstSearch ? (
               <button

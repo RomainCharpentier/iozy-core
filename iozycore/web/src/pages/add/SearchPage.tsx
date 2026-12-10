@@ -590,23 +590,6 @@ function SearchPageContenu() {
         </div>
       </div>
 
-      {/* A silence that read as a breakdown: under three characters, the
-          external search is cut off (quota), and the screen filtered the
-          catalogue without a word about what it was NOT doing. Under "Tout",
-          it no longer is (batch 145): all the sources are queried. */}
-      {!estInvite && typesCherches.length > 0 && title.trim().length > 0 && title.trim().length < 3 && (
-        <p className="text-xs text-textDim">Trois caractères au moins pour chercher chez une source externe.</p>
-      )}
-
-      {/* Type with no metadata provider (custom): nothing to
-          search, direct entry to the selection screen. Announced BEFORE the
-          typing - otherwise the screen looks like a search that would
-          never find anything. */}
-      {!requiresMatch && entityTypeId && title.trim().length === 0 && (
-        <p className="text-xs text-textDim">
-          Ce type n'a pas de source externe : saisis le titre, il sera ajouté tel quel.
-        </p>
-      )}
       {/* Scan only under Manga: the barcode lookup goes through the book
           sources (see MetadataSearchService.lookupByBarcode), it cannot find
           a game, nor anything for a type with no provider. */}
@@ -661,7 +644,6 @@ function SearchPageContenu() {
           compact
           icone={SearchX}
           titre={messageCatalogueVide}
-          detail={titreCherche ? "Vérifie l'orthographe, ou essaie un autre mot du titre." : undefined}
         />
       )}
 
@@ -695,7 +677,6 @@ function SearchPageContenu() {
           compact
           icone={SearchX}
           titre="Aucun résultat pour ce titre."
-          detail="Vérifie l'orthographe, ou essaie un autre mot du titre."
         />
       )}
 

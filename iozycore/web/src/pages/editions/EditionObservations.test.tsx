@@ -92,15 +92,11 @@ describe('recording a price by hand', () => {
     expect(envoye.volumeRangeEnd).toBeUndefined()
   })
 
-  it('sends the range when it is complete, and says so before', async () => {
+  it('sends the range when it is complete', async () => {
     await ecran()
     await saisirUnPrix('90')
     await userEvent.type(screen.getByLabelText('Premier tome du lot'), '1')
     await userEvent.type(screen.getByLabelText('Dernier tome du lot'), '6')
-
-    // What this price will describe, announced BEFORE saving: without a range it
-    // covers the whole edition, which cannot be guessed.
-    expect(screen.getByText('Ce prix décrira les tomes 1 à 6.')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 

@@ -160,7 +160,7 @@ export function AuthPage() {
                 the server stays the only judge (it knows the usernames already taken),
                 but nothing forces the user to find the limits by trial. */}
             <span id="auth-pseudo-regle" className="text-xs text-textDim">
-              3 à 24 caractères, sans espace. C’est le nom sous lequel tu apparais.
+              3 à 24 caractères, sans espace.
             </span>
           </div>
         )}

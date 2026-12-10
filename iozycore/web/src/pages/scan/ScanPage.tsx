@@ -225,7 +225,7 @@ export function ScanPage() {
         <p className="text-textDim">
           {entityTypesQuery.isLoading
             ? 'Chargement...'
-            : 'Aucun type "Manga" configuré - le scan par code-barres n\'a de sens que pour des mangas.'}
+            : 'Aucun type Manga configuré.'}
         </p>
       </div>
     )
@@ -234,11 +234,6 @@ export function ScanPage() {
   return (
     <div className="flex flex-col gap-4">
       <TitreScan />
-      <p className="text-sm text-textDim">
-        Pointe la caméra sur le code-barres de chaque tome, à la suite. Chaque tome reconnu ouvre un menu qui te
-        demande quoi en faire - rien n'est enregistré sans toi. Le numéro de tome est déduit du titre quand c'est
-        possible ; quand il ne l'est pas, « Choisir l'édition et les tomes » est là pour ça.
-      </p>
 
       <CameraBarcodeScanner onScan={handleScan} />
 
@@ -337,7 +332,7 @@ export function ScanPage() {
               {entry.alreadyOwned && (
                 <span
                   className="shrink-0 text-xs text-textDim"
-                  title="Une Ownership active référence déjà ce tome - exemplaire ajouté quand même"
+                  title="Déjà chez toi : exemplaire ajouté quand même"
                 >
                   · déjà possédé
                 </span>

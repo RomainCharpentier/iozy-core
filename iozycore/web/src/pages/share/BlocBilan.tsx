@@ -68,7 +68,7 @@ export function BlocBilan({ jaquettes }: { jaquettes: string[] }) {
       </p>
       {!valeur.isPending && !valeur.data && (
         <p className="text-xs text-textDim">
-          Sans valeur estimée : il faut au moins 5 objets avec un prix, et la moitié de ta collection.
+          Sans valeur estimée.
         </p>
       )}
       {echec && <ErrorBanner message="L’image n’a pas pu être dessinée dans ce navigateur." />}

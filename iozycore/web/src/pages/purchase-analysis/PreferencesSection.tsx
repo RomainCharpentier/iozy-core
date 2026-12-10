@@ -62,7 +62,6 @@ function PreferencesForm({ saved }: { saved: CollectorPreferencesDto }) {
       }}
       className="mt-3 flex flex-col gap-3"
     >
-      <p className="text-xs text-textDim">Ces réglages pèsent sur le verdict des prochaines analyses.</p>
       <label className="flex flex-col gap-1 text-sm text-textDim">
         Remise minimale sur le prix neuf (%)
         <input

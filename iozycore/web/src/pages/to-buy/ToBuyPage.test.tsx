@@ -250,9 +250,9 @@ describe('the to-buy page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Frieren' }))
     const menu = screen.getByRole('menu', { name: 'Autres choix pour Frieren' })
     expect(within(menu).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
-      'Pas ce tomeChoisir ce que tu écartes',
-      'Mettre en pauseSes manques ne comptent plus',
-      'Ne plus suivreTu gardes ce que tu as',
+      'Pas ce tome',
+      'Mettre en pause',
+      'Ne plus suivre',
     ])
     await userEvent.click(within(menu).getByRole('menuitem', { name: /Mettre en pause/ }))
     await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('frieren', 'PAUSED'))

@@ -37,7 +37,7 @@ export function BlocIncontournables({
           Mes incontournables
         </h2>
         <p className="text-sm text-textDim">
-          Jusqu’à quatre œuvres de ta collection, en tête de ta page et en grand.
+          Jusqu’à quatre.
         </p>
       </div>
 
@@ -72,14 +72,12 @@ export function BlocIncontournables({
         )}
       </ul>
       {choisies.length === 0 && (
-        <p className="text-sm text-textDim">Aucun pour l’instant : ta page s’ouvre directement sur ta collection.</p>
+        <p className="text-sm text-textDim">Aucun pour l’instant.</p>
       )}
 
       {erreur && <ErrorBanner message={erreur} />}
 
-      {plein ? (
-        <p className="text-sm text-textDim">Quatre au plus : retire-en un pour en choisir un autre.</p>
-      ) : (
+      {plein ? null : (
         <div className="flex flex-col gap-2">
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-textPrimary">
             Chercher dans ma collection

@@ -148,11 +148,9 @@ describe('SharePage', () => {
     expect(screen.getByRole('button', { name: 'Liste de cadeaux' })).toBeInTheDocument()
   })
 
-  it('says why the image carries no value', async () => {
+  it('says the image carries no value', async () => {
     ouvrir()
 
-    expect(
-      await screen.findByText('Sans valeur estimée : il faut au moins 5 objets avec un prix, et la moitié de ta collection.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Sans valeur estimée.')).toBeInTheDocument()
   })
 })

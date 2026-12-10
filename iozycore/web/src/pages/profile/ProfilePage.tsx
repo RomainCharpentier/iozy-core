@@ -54,7 +54,6 @@ export function ProfilePage() {
           <h1 className="font-display text-outil font-bold tracking-[-0.045em] [overflow-wrap:anywhere] text-textPrimary">
             {pseudo || 'Mon profil'}
           </h1>
-          <p className="text-secondaire text-textDim">Un seul profil pour ta collection et pour IozyTest</p>
         </div>
       </header>
 
@@ -65,9 +64,9 @@ export function ProfilePage() {
           Partager since lot 217. */}
       <nav aria-label="Aller plus loin" className="flex flex-col border-t border-ligneVerre">
         {[
-          { to: '/stats', titre: 'Statistiques', detail: 'Ce que compte ta collection, sa valeur' },
-          { to: '/tier-lists', titre: 'Tier Lists', detail: 'Tes classements' },
-          { to: '/share', titre: 'Partager', detail: 'Ta page publique, ta liste de cadeaux' },
+          { to: '/stats', titre: 'Statistiques' },
+          { to: '/tier-lists', titre: 'Tier Lists' },
+          { to: '/share', titre: 'Partager' },
         ].map((acces) => (
           <Link
             key={acces.to}
@@ -75,10 +74,7 @@ export function ProfilePage() {
             className="flex min-h-14 items-center justify-between gap-4 border-b border-ligneVerre py-3 text-textPrimary transition-colors hover:text-vive"
           >
             <span className="text-section font-bold">{acces.titre}</span>
-            <span className="text-secondaire flex items-center gap-1 text-textDim">
-              {acces.detail}
-              <ChevronRight size={16} aria-hidden="true" />
-            </span>
+            <ChevronRight size={16} aria-hidden="true" className="text-textDim" />
           </Link>
         ))}
       </nav>

@@ -53,7 +53,6 @@ export function ComptesPage() {
       <EnTeteSection
         niveau={1}
         titre="Comptes"
-        sousTitre="Qui a un compte sur cette instance. Chacun a sa propre collection : rien de leur contenu n'apparaît ici."
       />
 
       {comptesQuery.isError && <ErrorBanner message={comptesQuery.error.message} />}

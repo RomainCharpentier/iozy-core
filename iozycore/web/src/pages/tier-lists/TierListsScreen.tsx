@@ -89,7 +89,6 @@ export function TierListsScreen() {
         <EtatVide
           icone={ListOrdered}
           titre="Rien à classer pour l'instant"
-          detail="Ajoute des œuvres à ta collection pour commencer à les classer."
         />
       )}
 
@@ -195,11 +194,7 @@ export function TierListsScreen() {
                 </Link>
               ))}
             </div>
-          ) : (
-            <p className="text-xs text-textDim">
-              Une Tier List qui mélange les univers — comparer un manga et un jeu dans le même classement.
-            </p>
-          )}
+          ) : null}
         </div>
       )}
 

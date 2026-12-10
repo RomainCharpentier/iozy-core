@@ -112,7 +112,6 @@ export function AbonnementAgenda() {
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-textDim">
             <li>Google Agenda : « Autres agendas », « + », « À partir de l'URL », puis colle le lien https://.</li>
             <li>Apple Calendrier : ouvre le lien webcal:// sur ton iPhone ou ton Mac, puis « S'abonner ».</li>
-            <li>Ton agenda relit le lien de lui-même : une date qui change change aussi chez lui, à son rythme.</li>
           </ul>
           <p className="text-sm text-textDim">
             Ce lien est secret : qui l'a voit tes sorties. Un nouveau lien coupe l'ancien.

@@ -2982,3 +2982,31 @@ expliquer. Le design doit être assez simple pour comprendre sans explication. �
   marqué… ») et celle de la zone sensible (« Supprimer la fiche efface l'œuvre… ») ; le bouton garde sa confirmation et
   le serveur refuse toujours une œuvre encore possédée.
 - Restent les faits (le compte, « Complet », la prochaine sortie) et les noms des boutons.
+
+### Lot 282 — Toute l'app se comprend sans explication
+
+La règle du lot 281 (« le changement d'état ne doit pas changer le texte, ça sert à rien de tout expliquer »), appliquée
+aux autres écrans. Inventaire de 90 phrases, écran par écran, avec un conseil par ligne (retirer, raccourcir, garder) ;
+le propriétaire a tout validé tel quel le 2026-12-10.
+
+- **Retiré** : les sous-titres qui décrivent un écran (Administration, Comptes, Tags, Éditions de référence, Profil,
+  page introuvable), les petites phrases sous les liens et dans le menu « … » d'une ligne de « Mes manques » (« Ses
+  manques ne comptent plus »…), les modes d'emploi d'un état vide (« Sur une fiche, « Suivre cette œuvre »… »,
+  « Ajoute des œuvres à ta collection pour… »), l'explication de « Pas ce tome », celle du scan, celles du formulaire
+  d'une catégorie (« Rien de sélectionné = … ») et d'un prix relevé (« Ce prix décrira les tomes… »).
+- **Le texte ne suit plus l'état** : Partager ne dit plus « Active · … » / « Pas encore de lien » (le bouton le dit),
+  et un interrupteur ne se réécrit plus en « Au moins une section doit rester visible » (il est grisé).
+- **Raccourci au fait** : « Pas encore dans ta collection. », « Aucune édition renseignée. », « Sans valeur estimée. »,
+  « Expire au bout de 30 jours. », et sur « Analyser une annonce » les raisons sans référence de prix (« Aucun prix
+  relevé sur cette édition. », « Aucun prix sur un lot comparable. »…), « Confiance moyenne · 7/10 critères »,
+  « Doublons : intéressant jusqu'à ~X », boutons « Copier », « Relever ce prix », case « C'est un coffret ».
+- **Fiche** : la question « Où en suis-je dans mes lectures ? » quitte l'aide flottante, l'app ne suit pas les
+  lectures. Sans question à poser (un type sans édition), le bouton « Aide » disparaît.
+- **Remplacé par un visuel** : sur la photo d'étagère, « À choisir pour pouvoir ajouter. » devient la bordure orange
+  du choix d'édition (`aria-invalid`), le bouton dit déjà « Choisis une édition pour ajouter ».
+- **Gardé** : les erreurs, les vraies confirmations (« L'ancien lien cessera de marcher. »), la phrase sur l'envoi des
+  photos (vie privée), le lien secret de l'agenda, les secours que l'app annonce (« Lecteur intégré à l'app… »),
+  l'origine d'un chiffre (« D'après les annonces que tu as analysées. »), les alertes de sauvegarde.
+
+Non touché : `Reglages.tsx` (une autre session y travaillait), à reprendre avec la même règle. Les phrases de moins de
+cinq mots n'ont pas été passées en revue une à une.

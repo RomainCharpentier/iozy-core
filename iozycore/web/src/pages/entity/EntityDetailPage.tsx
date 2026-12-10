@@ -1605,8 +1605,7 @@ export function EntityDetailPage() {
            on a video game, it answered "Tes tomes n'ont pas d'édition
            précisée… Renseigne l'édition sur un tome", that is to say
            manga vocabulary in front of a work that has neither volume nor edition.
-           And "mes lectures" only applies to what is read - the type
-           declares its own experiences itself (see EntityType.allowedExperienceTypes). */
+           No reading question: the app does not track readings (owner, 2026-12-10). */
         /* A visitor has no collection and no readings: their questions are
            about the work, and only those the data can answer. */
         questions={
@@ -1619,21 +1618,17 @@ export function EntityDetailPage() {
               ]
             : [
                 ...(groupeActif ? [{ cle: 'missing' as const, libelle: 'Que me manque-t-il ?' }] : []),
-                { cle: 'reading' as const, libelle: libelleQuestionExperiences(entityType?.allowedExperienceTypes ?? []) },
               ]
         }
         question={question}
         onQuestion={setQuestion}
         reponse={
-          question === 'missing' || question === 'reading' ? (
+          question === 'missing' ? (
             <ReponseAssistant
               entityId={entityId}
               entityTitle={entity.title}
-              variants={entity.variants}
-              experiences={experiences}
               activeGroup={groupeActif ?? null}
               missingKnownVolumes={tuiles.filter((t) => t.status !== 'owned').map((t) => t.volumeNumber)}
-              question={question}
             />
           ) : question ? (
             <ReponseCatalogue
@@ -1656,25 +1651,6 @@ export function EntityDetailPage() {
 }
 
 
-/**
- * The title of the progress question, in the vocabulary of the type.
- *
- * A type declares its experiences ("Read", "Play", "Watch"...): it is the
- * only source that knows whether one READS, PLAYS or WATCHES this work. Failing that,
- * a neutral wording - never "mes lectures" placed at random in front of a
- * video game.
- */
-function libelleQuestionExperiences(typesDExperience: string[]): string {
-  // The codes really shipped by this catalog: READ (manga), PLAYED (board
-  // game), FINISHED (video game), plus ABANDONED/IN_PROGRESS shared.
-  // The latter describe a STATE, not a gesture - so they name nothing,
-  // and the neutral wording takes over rather than an invented word.
-  const codes = typesDExperience.map((t) => t.toUpperCase())
-  if (codes.includes('READ')) return 'Où en suis-je dans mes lectures ?'
-  if (codes.includes('PLAYED')) return 'Où en suis-je dans mes parties ?'
-  if (codes.includes('WATCHED')) return 'Où en suis-je dans mes visionnages ?'
-  return 'Où en suis-je ?'
-}
 
 /**
  * What the reload gave, in one sentence.

@@ -195,7 +195,7 @@ export function SeriesBreakdownItem({
           {observationMutation.isSuccess ? (
             <span className="flex items-center gap-1.5 text-textDim">
               <CircleCheck size={13} className="shrink-0" />
-              Prix relevé — il comptera dans les prochaines analyses de cette édition.
+              Prix relevé
             </span>
           ) : (
             <button
@@ -205,7 +205,7 @@ export function SeriesBreakdownItem({
               className="flex min-h-11 items-center gap-1.5 text-textDim underline hover:text-textPrimary disabled:opacity-50"
             >
               <BookmarkPlus size={13} className="shrink-0" />
-              {observationMutation.isPending ? 'Enregistrement...' : 'Relever ce prix comme observation de marché'}
+              {observationMutation.isPending ? 'Enregistrement...' : 'Relever ce prix'}
             </button>
           )}
           {observationMutation.isError && <ErrorBanner message={observationMutation.error.message} />}

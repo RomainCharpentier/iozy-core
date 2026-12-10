@@ -35,7 +35,7 @@ const MESSAGES_ECHEC: Record<string, string> = {
   // that way: the platform protects itself against robots, and getting around it
   // is not an option. Better to announce it frankly.
   SOURCE_BLOCKS_AUTOMATION:
-    "Cette plateforme bloque la lecture automatique de ses annonces — le lien est conservé. Deux façons d'avancer vite : colle le titre de l'annonce dans « Titre de l'annonce », les tomes y sont souvent détectés tout seuls ; et enregistre ses photos pour les envoyer via « Envoyer mes photos », plus bas.",
+    'Cette plateforme bloque la lecture automatique. Le lien est conservé.',
   LISTING_NOT_FOUND:
     "Cette annonce n'est plus accessible. Tu peux quand même l'analyser en complétant les champs à la main.",
   UNAVAILABLE:

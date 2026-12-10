@@ -52,11 +52,6 @@ export function SharePage() {
           <h1 className="font-display text-[clamp(44px,8vw,84px)] leading-[0.92] font-bold tracking-[-0.035em] text-textPrimary">
             Ta page publique
           </h1>
-          <p className="text-base text-textDim">
-            {share?.token
-              ? 'Active · en lecture seule, personne ne peut rien modifier.'
-              : 'Pas encore de lien : ta page n’est visible par personne.'}
-          </p>
         </header>
 
         {partage.isPending ? (
@@ -159,9 +154,6 @@ function BlocLien({
         <button type="button" onClick={onGenerer} disabled={enCours} className="btn-primaire h-[54px] w-fit rounded-full px-7 text-base">
           {enCours ? 'Activation…' : 'Activer ma page'}
         </button>
-        <p className="text-sm text-textDim">
-          Un lien à envoyer : personne n’a besoin d’un compte pour l’ouvrir, et tu peux le couper à tout moment.
-        </p>
       </div>
     )
   }
@@ -216,14 +208,12 @@ function BlocSections({
       </h2>
       <Interrupteur
         titre="Ma collection"
-        detail={derniere('collection') ? 'Au moins une section doit rester visible' : 'Les œuvres que tu possèdes'}
         actif={share.shareCollection}
         desactive={enCours || derniere('collection')}
         onBasculer={(valeur) => onModifier({ shareCollection: valeur })}
       />
       <Interrupteur
         titre="Mes envies"
-        detail={derniere('wishlist') ? 'Au moins une section doit rester visible' : 'Les œuvres que tu souhaites obtenir'}
         actif={share.shareWishlist}
         desactive={enCours || derniere('wishlist')}
         onBasculer={(valeur) => onModifier({ shareWishlist: valeur })}
@@ -232,7 +222,6 @@ function BlocSections({
         <>
           <Interrupteur
             titre="Mes Tier Lists"
-            detail="Tes classements, avec la collection"
             actif={share.includeTierLists}
             desactive={enCours}
             onBasculer={(valeur) => onModifier({ includeTierLists: valeur })}
@@ -240,7 +229,6 @@ function BlocSections({
           />
           <Interrupteur
             titre="Valeur estimée"
-            detail="Montrée seulement si au moins 5 objets ont un prix, et la moitié de ta collection"
             actif={!!share.showValue}
             desactive={enCours}
             onBasculer={(valeur) => onModifier({ showValue: valeur })}

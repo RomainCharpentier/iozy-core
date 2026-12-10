@@ -2,44 +2,29 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { getCompleteness } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
-import type { EditionProgressDto, ExperienceResponse, VariantDto } from '@/common/types/api'
+import type { EditionProgressDto } from '@/common/types/api'
 import type { PriceBasis } from '@/common/types/purchaseAnalysis'
-import { editionDe, numeroDe } from '@/common/lib/attributsTome'
 import { libelleBaseLong } from '@/common/lib/basePrix'
-import { formaterDecimal, formaterEuros } from '@/common/lib/formats'
+import { formaterEuros } from '@/common/lib/formats'
 
 /**
- * The assistant's answers: two FIXED questions, whose answer is
+ * The assistant's answers: FIXED questions, whose answer is
  * COMPUTED from the data already loaded by the page - never free
  * input, never a call to a language model, never an answer written
  * in advance (source comment of mockup V1.2: "Assistant: contextual,
  * not a chatbot").
  *
- * <h2>Why it lives in the section bar</h2>
- * It used to take a section of its own, squeezed in the right column of
- * "Mes tomes". But its two questions are not about one section: "what am I
- * missing" asks about ownership, "where am I" asks about
- * readings. Mockup v4 therefore takes it out of the sections and puts it at the right of the
- * bar, available whichever section is being looked at. Hence the split into
- * two parts: the BUTTONS (in the bar) and the ANSWER (under the bar).
- *
- * <h2>The second question of mockup V1.2 still cannot be answered</h2>
- * "What looks like my S?" has nothing to compare: no
- * genre/theme field is stored in this backend (same reason as the absence of a
- * "Genre" line in "L'œuvre"). Replaced by "Where am I in my readings?",
- * which can be answered with the real Experiences (user choice of 2026-08-20).
- *
- * <h2>No network call of its own</h2>
- * Completeness goes through the SAME cache key as the page and "Mes tomes"
- * (React Query shares the request), the experiences are already loaded.
+ * The owner's own question is "what am I missing". The reading question
+ * ("Où en suis-je ?") was removed on 2026-12-10: the app does not track
+ * readings. Completeness goes through the SAME cache key as the page and
+ * "Mes tomes" (React Query shares the request).
  */
-export type QuestionAssistant = 'missing' | 'reading' | QuestionCatalogue
+export type QuestionAssistant = 'missing' | QuestionCatalogue
 
 /**
  * The questions a VISITOR can ask: about the work, never about a collection.
- * "Que me manque-t-il ?" and "Où en suis-je ?" need someone who owns and
- * reads; a visit session has no owner, so these answers would be about
- * nobody.
+ * "Que me manque-t-il ?" needs someone who owns; a visit session has no
+ * owner, so that answer would be about nobody.
  */
 export type QuestionCatalogue = 'volumes' | 'status' | 'editions' | 'author'
 
@@ -51,16 +36,11 @@ export type QuestionCatalogue = 'volumes' | 'status' | 'editions' | 'author'
 export function ReponseAssistant({
   entityId,
   entityTitle,
-  variants,
-  experiences,
   activeGroup,
   missingKnownVolumes,
-  question,
 }: {
   entityId: string
   entityTitle: string
-  variants: VariantDto[]
-  experiences: ExperienceResponse[]
   /** null when no edition is displayed (type without volumes, series without
    *  any volume): "what am I missing" then has nothing to count on. */
   activeGroup: EditionProgressDto | null
@@ -68,7 +48,6 @@ export function ReponseAssistant({
    *  the page from its tiles. When the total of the edition is unknown, it is
    *  all the help can honestly say, and it must not contradict the grid. */
   missingKnownVolumes: number[]
-  question: 'missing' | 'reading'
 }) {
   const navigate = useNavigate()
   // Owned and cataloged counts come from the server with the group (see
@@ -84,7 +63,7 @@ export function ReponseAssistant({
     queryKey: queryKeys.purchaseAnalysis.completeness(entityTitle, editionName, owned),
     queryFn: () =>
       getCompleteness(entityTitle, editionName, owned, activeGroup?.cataloguedVolumeNumbers ?? [], entityId),
-    enabled: editionName !== '' && question === 'missing',
+    enabled: editionName !== '',
   })
 
   return (
@@ -94,30 +73,21 @@ export function ReponseAssistant({
       aria-live="polite"
       className="flex flex-col gap-2 rounded-[20px] border border-surface2 bg-surface p-5 text-sm text-textPrimary shadow-token-sm"
     >
-      {question === 'missing' ? (
-        <MissingAnswer
-          editionName={editionName}
-          ownedCount={owned.length}
-          missingKnownVolumes={missingKnownVolumes}
-          isLoading={completenessQuery.isLoading}
-          isError={completenessQuery.isError}
-          totalVolumes={completenessQuery.data?.totalVolumes ?? null}
-          missingVolumeNumbers={completenessQuery.data?.missingVolumeNumbers ?? []}
-          cataloguedMissingVolumeNumbers={completenessQuery.data?.cataloguedMissingVolumeNumbers ?? []}
-          estimatedCostToComplete={completenessQuery.data?.estimatedCostToComplete ?? null}
-          costToCompleteBasis={completenessQuery.data?.costToCompleteBasis ?? null}
-          onEvaluateListing={() =>
-            navigate('/purchase-analysis', { state: { seriesTitle: entityTitle, editionName } })
-          }
-        />
-      ) : (
-        <ReadingAnswer
-          experiences={experiences}
-          variants={variants}
-          ownedVolumes={owned}
-          activeGroup={activeGroup}
-        />
-      )}
+      <MissingAnswer
+        editionName={editionName}
+        ownedCount={owned.length}
+        missingKnownVolumes={missingKnownVolumes}
+        isLoading={completenessQuery.isLoading}
+        isError={completenessQuery.isError}
+        totalVolumes={completenessQuery.data?.totalVolumes ?? null}
+        missingVolumeNumbers={completenessQuery.data?.missingVolumeNumbers ?? []}
+        cataloguedMissingVolumeNumbers={completenessQuery.data?.cataloguedMissingVolumeNumbers ?? []}
+        estimatedCostToComplete={completenessQuery.data?.estimatedCostToComplete ?? null}
+        costToCompleteBasis={completenessQuery.data?.costToCompleteBasis ?? null}
+        onEvaluateListing={() =>
+          navigate('/purchase-analysis', { state: { seriesTitle: entityTitle, editionName } })
+        }
+      />
     </div>
   )
 }
@@ -359,100 +329,5 @@ export function ReponseCatalogue({
         </p>
       )}
     </div>
-  )
-}
-
-function ReadingAnswer({
-  experiences,
-  variants,
-  ownedVolumes,
-  activeGroup,
-}: {
-  experiences: ExperienceResponse[]
-  variants: VariantDto[]
-  ownedVolumes: number[]
-  /** null for a type without the notion of volume: readings always exist,
-   *  they are simply not attached to any number. */
-  activeGroup: EditionProgressDto | null
-}) {
-  // A read volume is an Experience carrying a variantId (see Experience.
-  // variantId, added with the volume selector) - experiences WITHOUT a
-  // specified volume are counted apart: they concern the series, not a
-  // volume, and merging them into the counter would lie about progress.
-  const volumeNumberById = new Map<string, number>()
-  for (const variant of variants) {
-    // The number is read STRICTLY as everywhere else (see attributsTome):
-    // this loop alone accepted a number written as text, so that a volume
-    // entered that way would have been counted here and invisible in the grid.
-    const volumeNumber = numeroDe(variant)
-    if (volumeNumber !== null && activeGroup?.sourceEditions.includes(editionDe(variant))) {
-      volumeNumberById.set(variant.id, volumeNumber)
-    }
-  }
-
-  const withVolume = experiences.filter((e) => e.variantId !== null && volumeNumberById.has(e.variantId))
-  const withoutVolume = experiences.filter((e) => e.variantId === null)
-  const readVolumes = [...new Set(withVolume.map((e) => volumeNumberById.get(e.variantId as string) as number))]
-  const ratings = experiences.map((e) => e.rating).filter((r): r is number => r !== null)
-  const averageRating = ratings.length > 0 ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length : null
-
-  const latest = [...withVolume].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]
-  const unreadOwned = ownedVolumes.filter((v) => !readVolumes.includes(v))
-
-  if (experiences.length === 0) {
-    return (
-      <p className="text-textDim">
-        {/* "Mon suivi" is gone: readings are added under the single
-            "Éditer" of the page, at the top of the detail page. */}
-        Aucune lecture enregistrée pour cette série. Tu peux en ajouter une avec « Éditer », en haut de la fiche.
-      </p>
-    )
-  }
-
-  return (
-    <>
-      {/* Deliberately NOT a "read out of owned" ratio: a volume read then
-          resold would show "3 volumes out of the 1 you own". What
-          is left to read is said further down, based on the volumes really
-          owned. */}
-      {readVolumes.length > 0 ? (
-        <p>
-          Tu as lu{' '}
-          <strong className="font-semibold">
-            {readVolumes.length} {plural(readVolumes.length, 'tome')}
-          </strong>{' '}
-          de cette édition : {formatVolumeRanges(readVolumes)}.
-        </p>
-      ) : (
-        <p>
-          {activeGroup
-            ? "Aucune de tes lectures n'indique de tome précis pour cette édition."
-            : "Tes lectures ne se rattachent à aucun tome — ce type de collection n'en a pas."}
-        </p>
-      )}
-      {latest && (
-        <p className="text-xs text-textDim">
-          Dernière lecture datée : tome {volumeNumberById.get(latest.variantId as string)}, le{' '}
-          {new Date(latest.occurredAt).toLocaleDateString('fr-FR')}.
-        </p>
-      )}
-      {unreadOwned.length > 0 && (
-        <p className="text-xs text-textDim">
-          {plural(unreadOwned.length, 'Tome possédé', 'Tomes possédés')} sans lecture enregistrée :{' '}
-          {formatVolumeRanges(unreadOwned)}.
-        </p>
-      )}
-      {averageRating !== null && (
-        <p className="text-xs text-textDim">
-          Note moyenne : {formaterDecimal(averageRating)}/10 sur {ratings.length} {plural(ratings.length, 'lecture notée', 'lectures notées')}.
-        </p>
-      )}
-      {withoutVolume.length > 0 && (
-        <p className="text-xs text-textDim">
-          {withoutVolume.length} {plural(withoutVolume.length, 'lecture enregistrée', 'lectures enregistrées')} sans tome
-          précisé — {plural(withoutVolume.length, 'comptée', 'comptées')} pour la série, pas pour un tome.
-        </p>
-      )}
-    </>
   )
 }

@@ -89,7 +89,7 @@ export function HomePage() {
               ) : (
                 <p className="flex flex-wrap items-center gap-2 text-sm text-textDim" aria-live="polite">
                   {a.ideesEnCours
-                    ? 'Une IA cherche des idées pour toi. La première fois du jour, cela prend environ une minute.'
+                    ? 'Recherche d’idées…'
                     : a.ideesAbsentes}
                   {a.ideesEnEchec && (
                     <button type="button" onClick={a.reessayerIdees} className="btn-discret">

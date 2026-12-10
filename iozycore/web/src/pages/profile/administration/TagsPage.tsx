@@ -67,7 +67,6 @@ export function TagsPage() {
       <EnTeteSection
         niveau={1}
         titre="Tags"
-        sousTitre="Les étiquettes posées sur les œuvres. Elles décrivent l'œuvre, pas une collection : elles sont communes à tous les comptes."
       />
 
       {tagsQuery.isError && <ErrorBanner message={tagsQuery.error.message} />}
@@ -75,7 +74,7 @@ export function TagsPage() {
 
       {tagsQuery.isSuccess && tags.length === 0 && (
         <p className="text-textDim">
-          Aucun tag pour l'instant. Ils se créent depuis une fiche d'œuvre, dans « Plus d'options ».
+          Aucun tag pour l'instant.
         </p>
       )}
 
@@ -175,7 +174,7 @@ function LigneTag({
         </div>
         {/* Renaming detaches nothing: the tag keeps its identity, only its name
             changes - on the 12 works at once, not one by one. */}
-        <span className="text-xs text-textDim">{porte} — le nouveau nom s'appliquera partout.</span>
+        <span className="text-xs text-textDim">{porte}</span>
         {renommage.isError && <ErrorBanner message={renommage.error.message} />}
       </form>
     )

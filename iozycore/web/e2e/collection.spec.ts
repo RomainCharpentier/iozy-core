@@ -55,7 +55,7 @@ test('create a universe, add a work to it, and find it again rather than duplica
   await page.getByRole('button', { name: `Ajouter « ${oeuvre} »` }).click()
 
   // --- 3. The preview says what it is: a work not yet owned
-  await expect(page.getByText("Cette œuvre n'est pas encore dans ta collection.")).toBeVisible()
+  await expect(page.getByText('Pas encore dans ta collection.')).toBeVisible()
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
 
   // --- 4. We arrive on ITS detail page, not on a generic page

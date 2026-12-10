@@ -69,10 +69,8 @@ describe('the count', () => {
 })
 
 describe('rename', () => {
-  it('keeps the tag and warns that the name will apply everywhere', async () => {
+  it('keeps the tag when it is renamed', async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Renommer le tag seinen' }))
-
-    expect(screen.getByText(/le nouveau nom s'appliquera partout/)).toBeInTheDocument()
 
     const champ = screen.getByLabelText('Nouveau nom du tag seinen')
     await userEvent.clear(champ)

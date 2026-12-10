@@ -201,9 +201,6 @@ export function ListingDetectionPanel({
           <ImagePlus size={14} />
           Envoyer mes photos
         </button>
-        <span className="text-xs text-textDim">
-          IozyCore y lit les séries et les tomes, puis tu confirmes.
-        </span>
         {refusees && (
           <span className="text-xs text-textDim" role="status">
             {refusees}
@@ -451,11 +448,7 @@ export function ListingDetectionPanel({
               , sans dire lesquels.
             </span>
           </p>
-          <p className="text-xs text-textDim">
-            {serieAnnoncee
-              ? 'Précisez les tomes ci-dessous, ou envoyez les photos : elles le disent souvent mieux que le texte.'
-              : "Aucune série n'est nommée. Envoyez les photos, ou saisissez le lot à la main."}
-          </p>
+          {!serieAnnoncee && <p className="text-xs text-textDim">Aucune série nommée.</p>}
           {serieAnnoncee && (
             <button
               type="button"
@@ -476,15 +469,12 @@ export function ListingDetectionPanel({
         <p className="flex items-start gap-1.5 text-xs text-textDim" role="status">
           <AlertCircle size={13} className="mt-0.5 shrink-0" />
           Le lot en contient {tomesDansLeLot} pour {nombreAnnonce} annoncés
-          {tomesDansLeLot < nombreAnnonce
-            ? " — le prix par tome sera calculé sur ce que tu as saisi."
-            : " — vérifie que tu n'en as pas ajouté en trop."}
         </p>
       )}
 
       {resultat && groupes.length === 0 && !mutation.isPending && nombreAnnonce === null && (
         <p className="text-xs text-textDim">
-          Rien n'a pu être détecté automatiquement. Ajoutez les tomes à la main juste en dessous.
+          Rien détecté.
         </p>
       )}
 
@@ -516,7 +506,7 @@ export function ListingDetectionPanel({
               <HelpCircle size={13} className="shrink-0" />
               {resultat.unidentifiedCount} élément{resultat.unidentifiedCount > 1 ? 's' : ''} visible
               {resultat.unidentifiedCount > 1 ? 's' : ''} sur les photos mais non identifié
-              {resultat.unidentifiedCount > 1 ? 's' : ''} — à ajouter à la main si besoin.
+              {resultat.unidentifiedCount > 1 ? 's' : ''}
             </p>
           )}
 

@@ -183,7 +183,6 @@ export function ListeManques() {
           <EtatVide
             icone={ShoppingBag}
             titre="Rien à acheter pour l’instant."
-            detail="Tes envies, la suite de tes séries et les sorties à venir arriveront ici."
           />
         ) : (
           <div className="gap-12 xl:columns-2">{sections.map(section)}</div>
@@ -234,16 +233,16 @@ function PourAcheterMieux() {
         fort
         icone={<ScanBarcode size={18} />}
         titre="Scanner en rayon"
-        detail="À toi, dans ta liste ou pas chez toi, puis « Je l’achète ». Mangas seulement."
+        detail="Mangas seulement"
       />
-      <Carte to="/to-buy?vue=frise" icone={<CalendarDays size={18} />} titre="Calendrier des sorties" detail="Ce qui est sorti et ce qui arrive, jour par jour" />
-      <Carte to="analyse" icone={<Tag size={18} />} titre="Analyser une annonce" detail="Un lot d’occasion : ce qui t’intéresse dedans, et à quel prix" />
+      <Carte to="/to-buy?vue=frise" icone={<CalendarDays size={18} />} titre="Calendrier des sorties" />
+      <Carte to="analyse" icone={<Tag size={18} />} titre="Analyser une annonce" />
     </nav>
   )
 }
 
 /** A way to buy better (maquette): an icon, what it is, what it is for. */
-function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: ReactNode; titre: string; detail: string; fort?: boolean }) {
+function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: ReactNode; titre: string; detail?: string; fort?: boolean }) {
   return (
     <Link to={to} className="flex items-center gap-4 rounded-2xl barre-verre p-4 ring-1 ring-ligneVerre transition hover:ring-textDim">
       <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-full ${fort ? 'bg-accent text-accentInk' : 'bg-surface2 text-textPrimary'}`}>
@@ -251,7 +250,7 @@ function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: 
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-bold text-textPrimary">{titre}</span>
-        <span className="text-[13px] leading-snug text-textDim">{detail}</span>
+        {detail && <span className="text-[13px] leading-snug text-textDim">{detail}</span>}
       </span>
       <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-textDim" />
     </Link>

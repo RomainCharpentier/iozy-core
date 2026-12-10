@@ -48,30 +48,13 @@ const LIBELLES_DECOMPTE: Record<FiltreCollection, (n: number) => string> = {
 const OEUVRES_PAR_SALLE = 10
 const RETOUR_COLLECTION = { to: '/collection', libelle: 'Ma collection' }
 
-/** An empty screen must say WHY it is empty, and how to get out of it. */
-function messageVide(filtre: FiltreCollection, filtresActifs: boolean): { titre: string; detail: string } {
-  if (filtresActifs) {
-    return { titre: 'Rien ne correspond à ces filtres.', detail: '' }
-  }
-  if (filtre === 'completer') {
-    return { titre: 'Rien à compléter.', detail: 'Il ne manque aucun tome connu à tes séries.' }
-  }
-  if (filtre === 'suivies') {
-    return {
-      titre: 'Aucune œuvre suivie.',
-      detail: 'Sur une fiche, « Suivre cette œuvre » la fera apparaître ici, et ses sorties au calendrier.',
-    }
-  }
-  if (filtre === 'envies') {
-    return {
-      titre: 'Aucune envie en cours.',
-      detail: "Sur une fiche, « Je le veux » sur un élément manquant le fera apparaître ici.",
-    }
-  }
-  return {
-    titre: "Rien ici pour l'instant.",
-    detail: 'Utilise l\'onglet « Catalogue » pour commencer ta collection.',
-  }
+/** An empty screen names what is empty; the button under it is the way out. */
+function messageVide(filtre: FiltreCollection, filtresActifs: boolean): string {
+  if (filtresActifs) return 'Rien ne correspond à ces filtres.'
+  if (filtre === 'completer') return 'Rien à compléter.'
+  if (filtre === 'suivies') return 'Aucune œuvre suivie.'
+  if (filtre === 'envies') return 'Aucune envie en cours.'
+  return "Rien ici pour l'instant."
 }
 
 /**
@@ -304,8 +287,7 @@ export function ShelfPage() {
                     ? CalendarCheck
                     : Library
             }
-            titre={vide.titre}
-            detail={vide.detail || undefined}
+            titre={vide}
             action={
               filtres.nombreActifs > 0 ? (
                 <button type="button" onClick={filtres.reinitialiser} className="btn-secondaire">

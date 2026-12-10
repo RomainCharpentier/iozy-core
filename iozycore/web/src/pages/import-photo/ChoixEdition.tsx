@@ -39,7 +39,7 @@ export function ChoixEdition({
             onChange={(e) => onEdition(e.target.value)}
             disabled={enRecherche}
             aria-invalid={manquante}
-            className="champ w-full min-w-0 cursor-pointer appearance-none truncate pr-10 text-sm font-normal"
+            className="champ w-full min-w-0 cursor-pointer appearance-none truncate pr-10 text-sm font-normal aria-invalid:border-warning"
           >
             <option value="">{enRecherche ? 'Recherche des éditions…' : 'Choisir une édition'}</option>
             {proposees.map((nom) => (
@@ -55,7 +55,6 @@ export function ChoixEdition({
           />
         </span>
       </label>
-      {manquante && <span className="text-xs text-warning">À choisir pour pouvoir ajouter.</span>}
     </div>
   )
 }

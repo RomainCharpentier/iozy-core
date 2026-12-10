@@ -120,15 +120,13 @@ export function GrilleElements({
           )
         }
 
-        // A missing element shows its own cover when it is known, faded under the
-        // outline: without it, a row of empty slots says nothing (owner, 2026-12-10).
+        // A missing element shows its own cover when it is known, grey and faint
+        // under the outline: recognisable, never louder than what is owned (owner, 2026-12-10).
         const couvertureManquant =
           element.state !== 'OWNED' && element.coverImageUrl && forme !== null ? (
-            <Jaquette src={element.coverImageUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-50" />
+            <Jaquette src={element.coverImageUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
           ) : null
-        const numeroManquant = (
-          <span className={`relative ${couvertureManquant ? 'text-white [text-shadow:0_1px_6px_#000]' : ''}`}>{visible}</span>
-        )
+        const numeroManquant = <span className="relative">{visible}</span>
         const enArc = !!onVoir && element.number !== null
         const armeeIci = armee === element.key
         const basculer = () => setArmee(armeeIci ? null : element.key)

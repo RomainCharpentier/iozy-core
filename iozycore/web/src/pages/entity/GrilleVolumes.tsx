@@ -390,13 +390,11 @@ function TuileVolume({
           onJeLAi={onActiver}
           className="aspect-[2/3] w-full rounded-lg text-[17px]"
         >
-          {/* Its own cover, faded under the outline, when it is known. */}
+          {/* Its own cover, grey and faint under the outline, when it is known. */}
           {volume.jaquetteUrl && (
-            <Jaquette src={volume.jaquetteUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-50" />
+            <Jaquette src={volume.jaquetteUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
           )}
-          <span className={`relative ${volume.jaquetteUrl ? 'text-white [text-shadow:0_1px_6px_#000]' : ''}`}>
-            {String(volume.numero).padStart(2, '0')}
-          </span>
+          <span className="relative">{String(volume.numero).padStart(2, '0')}</span>
           {volume.voulu && (
             <span
               title="Dans mes envies"

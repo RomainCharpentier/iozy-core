@@ -2896,8 +2896,10 @@ est là, le prix payé et la note. La section « Lectures » de la fiche, plus a
 Le serveur donnait déjà la jaquette d'un tome manquant quand il la connaissait (celle du tome catalogué, sinon celle du
 calendrier des sorties) ; la grille l'ignorait.
 
-- Un tome manquant montre sa propre jaquette, à demi effacée sous le contour pointillé qui respire ; son numéro passe
-  en blanc ombré, comme sur un tome possédé. Même chose sur la grille de l'étagère du volet.
+- Un tome manquant montre sa propre jaquette, grise et très effacée sous le contour pointillé qui respire ; son numéro
+  garde la couleur du contour. Une première version (à demi effacée, numéro blanc) rendait les tomes manquants plus
+  voyants que les tomes possédés : corrigée le même jour à la demande du propriétaire. Même chose sur la grille de
+  l'étagère du volet.
 - Sans jaquette connue, l'emplacement reste vide : jamais la jaquette de la série prêtée à un autre tome.
 - La popup d'un tome prend la jaquette du tome, sinon celle du calendrier, sinon celle de la série.
 

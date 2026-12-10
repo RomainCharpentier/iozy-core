@@ -1025,7 +1025,6 @@ export function EntityDetailPage() {
                 jaquetteSerie={couvertureUrl}
                 prix={prixQuery.data?.find((p) => p.group === groupeActif.editionName)}
                 exemplaires={variante ? ownerships.filter((o) => o.variantId === variante.id && o.status === 'OWNED') : []}
-                lectures={variante ? experiences.filter((e) => e.variantId === variante.id) : []}
                 voulu={!!variante && tomesVoulus.has(variante.id)}
                 invite={estInvite}
               />

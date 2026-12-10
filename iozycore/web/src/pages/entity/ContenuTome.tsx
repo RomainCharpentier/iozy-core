@@ -1,9 +1,8 @@
 import { Jaquette } from '@/common/components/Jaquette'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
-import { libelleExperienceType } from '@/common/lib/experiences'
 import { formaterDateCourte, formaterEuros } from '@/common/lib/formats'
 import { formatReleaseDate, RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
-import type { ExperienceResponse, OwnershipResponse, UnitPriceDto, VariantDto } from '@/common/types/api'
+import type { OwnershipResponse, UnitPriceDto, VariantDto } from '@/common/types/api'
 
 /**
  * The page of one volume (owner, 2026-12-10), in a panel beside its series:
@@ -16,7 +15,6 @@ export function ContenuTome({
   jaquetteSerie,
   prix,
   exemplaires,
-  lectures,
   voulu,
   invite,
 }: {
@@ -29,7 +27,6 @@ export function ContenuTome({
   prix?: UnitPriceDto
   /** The active copies of this volume. */
   exemplaires: OwnershipResponse[]
-  lectures: ExperienceResponse[]
   voulu: boolean
   /** A visitor has no copy, no reading, no wish. */
   invite: boolean
@@ -74,13 +71,6 @@ export function ContenuTome({
               </div>
             ))
           )}
-          {lectures.map((lecture) => (
-            <p key={lecture.id} className="text-sm text-textPrimary">
-              {libelleExperienceType(lecture.experienceType)} · {formaterDateCourte(lecture.occurredAt)}
-              {lecture.rating != null && ` · ${lecture.rating}/10`}
-              {lecture.comment && <span className="block text-textDim">{lecture.comment}</span>}
-            </p>
-          ))}
         </section>
       )}
     </div>

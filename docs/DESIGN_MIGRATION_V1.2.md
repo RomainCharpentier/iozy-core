@@ -2886,3 +2886,6 @@ Le propriétaire préfère une popup stylisée et un peu transparente, posée au
 « Lu » (lot 274) est retiré : l'app ne fait pas de suivi de lecture pour l'instant (propriétaire, 2026-12-10). L'arc
 d'un tome possédé n'a plus que deux icônes, 👁 Voir et 🗑 Retirer, posées de part et d'autre du sommet. Rien d'autre ne
 bouge : les lectures déjà enregistrées restent où elles étaient.
+
+La popup d'un tome ne montre plus les lectures non plus (même jour) : « Mon exemplaire » dit seulement depuis quand il
+est là, le prix payé et la note. La section « Lectures » de la fiche, plus ancienne, n'a pas été touchée.

@@ -2,7 +2,7 @@
  * <b>The page of one volume.</b>
  *
  * <p>What breaks silently: a price or a date nobody knows written as zero or
- * left blank, the copy or the readings of another volume, a visitor shown
+ * left blank, the copy of another volume, a visitor shown
  * a collection that is not theirs.
  */
 import { render, screen } from '@testing-library/react'
@@ -22,7 +22,6 @@ describe('the page of one volume', () => {
         jaquetteSerie={null}
         prix={{ group: 'Kana', newPrice: 6.9, usedPrice: 2.5, ownedCount: 1 }}
         exemplaires={[{ ...possession({ entityId: 'frieren', variantId: variante.id }), purchasePrice: 5 }]}
-        lectures={[{ id: 'l', entityId: 'frieren', variantId: variante.id, experienceType: 'READ', occurredAt: '2026-02-01', rating: 8, comment: null }]}
         voulu={false}
         invite={false}
       />,
@@ -32,11 +31,10 @@ describe('the page of one volume', () => {
     expect(texte()).toContain('≈ 2,50 €')
     expect(texte()).toContain('Dans ta collection depuis le 15 janv. 2026')
     expect(texte()).toContain('Payé 5,00 €')
-    expect(texte()).toContain('8/10')
   })
 
   it('says what is unknown, and a missing volume is not in the collection', () => {
-    render(<ContenuTome edition="" jaquetteSerie={null} exemplaires={[]} lectures={[]} voulu invite={false} />)
+    render(<ContenuTome edition="" jaquetteSerie={null} exemplaires={[]} voulu invite={false} />)
     expect(texte()).toContain('Non précisée')
     expect(texte()).toContain('Date inconnue')
     expect(screen.getAllByText('Inconnu')).toHaveLength(2)
@@ -45,7 +43,7 @@ describe('the page of one volume', () => {
   })
 
   it('shows a visitor no copy', () => {
-    render(<ContenuTome edition="Kana" jaquetteSerie={null} exemplaires={[]} lectures={[]} voulu={false} invite />)
+    render(<ContenuTome edition="Kana" jaquetteSerie={null} exemplaires={[]} voulu={false} invite />)
     expect(screen.queryByRole('region', { name: 'Mon exemplaire' })).not.toBeInTheDocument()
   })
 })

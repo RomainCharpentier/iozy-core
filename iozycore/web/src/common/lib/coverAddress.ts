@@ -26,3 +26,8 @@ export function useCoverAddress(): (url: string) => string {
   const throughServer = useContext(CoversThroughServer)
   return throughServer ? coverAddress : (url) => url
 }
+
+/** Google Books draws a curled page corner on its thumbnails (`edge=curl`): not part of the cover. */
+export function sansCoinCorne(url: string): string {
+  return url.replace(/([?&])edge=curl(&|$)/, (_, avant: string, apres: string) => (apres ? avant : ''))
+}

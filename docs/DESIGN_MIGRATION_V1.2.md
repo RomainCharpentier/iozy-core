@@ -2924,3 +2924,21 @@ catalogués : rien ne portait leur jaquette.
 Même jour : le gris ne distinguait rien, beaucoup de jaquettes de manga sont déjà en noir et blanc (propriétaire). La
 jaquette d'un tome manquant est seulement effacée (30 %), sans gris, sur la fiche, sur la grille de l'étagère et sur
 l'écran d'ajout de tomes.
+
+### Lot 279 — Ce que montrait la capture de Solanin
+
+Le propriétaire a envoyé une capture (tome 1 possédé, tome 2 manquant) : le manquant était plus voyant que le possédé.
+Trois défauts, un correctif chacun :
+
+1. **L'effacement ne s'appliquait jamais.** `Jaquette` ajoutait `opacity-100` à l'image une fois chargée, et cette
+   classe battait l'`opacity-30` de l'appelant. Le tome manquant (lots 277–278) et l'ancien « atténué » de l'écran
+   d'ajout s'affichaient donc en pleine force depuis toujours. `Jaquette` ne pose plus d'opacité une fois l'image
+   arrivée ; un test le garde.
+2. **Le coin de page corné du tome 1** n'est pas sur la jaquette : Google Books le dessine sur ses vignettes
+   (`edge=curl`). Il est retiré à l'affichage (`sansCoinCorne`, pour les adresses déjà en base) et à la source (les
+   trois lecteurs Google Books).
+3. **Coins carrés contre coins ronds** : une tuile possédée n'avait pas d'arrondi, le contour d'un manquant oui. Les
+   deux sont arrondis pareil.
+
+Non corrigé : la vignette Google du tome 1 est petite (`zoom=1`) et porte une bande blanche en haut ; la BnF a une
+jaquette du même tome, plus nette, mais un tome possédé garde la jaquette qu'on lui a donnée.

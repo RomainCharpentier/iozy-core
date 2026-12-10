@@ -466,7 +466,7 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
 
             String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asText(null);
             if (imageUrl != null) {
-                imageUrl = imageUrl.replaceFirst("^http://", "https://");
+                imageUrl = imageUrl.replaceFirst("^http://", "https://").replace("&edge=curl", ""); // no drawn page curl
             }
 
             // 0 = volume number not extracted (see isBareTitleMention

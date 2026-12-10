@@ -184,7 +184,7 @@ public class GoogleBooksTitleSearchProvider implements MetadataProvider {
 
             String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asText(null);
             if (imageUrl != null) {
-                imageUrl = imageUrl.replaceFirst("^http://", "https://");
+                imageUrl = imageUrl.replaceFirst("^http://", "https://").replace("&edge=curl", ""); // no drawn page curl
             }
 
             candidates.add(new MetadataCandidate("GOOGLE_BOOKS", id, title, imageUrl, attributes));

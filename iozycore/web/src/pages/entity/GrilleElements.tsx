@@ -339,8 +339,9 @@ function TuileJaquette({
       className={`flex w-full items-end bg-[color-mix(in_srgb,var(--color-textPrimary)_10%,transparent)] p-2 ${forme ?? 'aspect-[2/3]'}`}
     />
   )
+  // Rounded like the outline of a missing element, so both read as the same object.
   return (
-    <span className={`relative block overflow-hidden shadow-token-sm ${forme ?? ''}`}>
+    <span className={`relative block overflow-hidden rounded-xl shadow-token-sm ${forme ?? ''}`}>
       <Jaquette
         src={jaquette}
         repli={repli}

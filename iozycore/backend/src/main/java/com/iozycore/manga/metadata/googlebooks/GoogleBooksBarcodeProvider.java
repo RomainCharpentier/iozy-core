@@ -121,7 +121,7 @@ public class GoogleBooksBarcodeProvider implements BarcodeMetadataProvider {
         // force https to avoid any mixed content problem on the web side.
         String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asText(null);
         if (imageUrl != null) {
-            imageUrl = imageUrl.replaceFirst("^http://", "https://");
+            imageUrl = imageUrl.replaceFirst("^http://", "https://").replace("&edge=curl", ""); // no drawn page curl
         }
 
         Map<String, Object> attributes = new HashMap<>();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useCoverAddress } from '@/common/lib/coverAddress'
+import { sansCoinCorne, useCoverAddress } from '@/common/lib/coverAddress'
 
 type Props = {
   /** The URL of the cover. Absent or empty: `repli` is rendered directly. */
@@ -55,7 +55,8 @@ export function Jaquette({ src, className, repli, loading = 'lazy' }: Props) {
   // a plan B: when the server holds the BnF back, a direct load is the very burst
   // that gets the address blocked.
   const versAdresse = useCoverAddress()
-  const adresse = src && !echecs.includes(versAdresse(src)) ? versAdresse(src) : undefined
+  const propre = src ? sansCoinCorne(src) : src
+  const adresse = propre && !echecs.includes(versAdresse(propre)) ? versAdresse(propre) : undefined
 
   useEffect(() => {
     const img = ref.current
@@ -66,6 +67,8 @@ export function Jaquette({ src, className, repli, loading = 'lazy' }: Props) {
 
   // Fades in once downloaded (batch 191): a cover that pops in over its
   // fallback, a few hundred milliseconds after the page, read as a glitch.
+  // Once there, no opacity of its own: a caller's (a faded missing volume)
+  // must win, and `opacity-100` here silently beat it (2026-12-10).
   const arrivee = urlChargee === adresse
   return (
     <img
@@ -75,7 +78,7 @@ export function Jaquette({ src, className, repli, loading = 'lazy' }: Props) {
       loading={loading}
       onLoad={() => setUrlChargee(adresse)}
       onError={() => setEchecs((avant) => [...avant, adresse])}
-      className={`${className ?? ''} transition-opacity duration-300 ${arrivee ? 'opacity-100' : 'opacity-0'}`}
+      className={`${className ?? ''} transition-opacity duration-300 ${arrivee ? '' : 'opacity-0'}`}
     />
   )
 }

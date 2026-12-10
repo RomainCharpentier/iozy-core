@@ -30,6 +30,15 @@ describe('Jaquette', () => {
     expect(image(container)).toHaveAttribute('src', BNF)
   })
 
+  it("keeps the caller's fade once the cover has arrived (a missing volume)", () => {
+    const { container } = render(<Jaquette src="https://cdn.example/t2.jpg" repli={null} className="opacity-30" />)
+    const img = container.querySelector('img')!
+    fireEvent.load(img)
+    // A class of its own beat the caller's: the missing volume showed at full strength.
+    expect(img.className).toContain('opacity-30')
+    expect(img.className).not.toMatch(/opacity-(0|100)\b/)
+  })
+
   it('keeps the other hosts direct', () => {
     const url = 'https://s4.anilist.co/file/cover.jpg'
     const { container } = render(<Jaquette src={url} repli={<span>Repli</span>} />)

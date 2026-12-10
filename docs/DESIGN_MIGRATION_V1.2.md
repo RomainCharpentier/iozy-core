@@ -2942,3 +2942,18 @@ Trois défauts, un correctif chacun :
 
 Non corrigé : la vignette Google du tome 1 est petite (`zoom=1`) et porte une bande blanche en haut ; la BnF a une
 jaquette du même tome, plus nette, mais un tome possédé garde la jaquette qu'on lui a donnée.
+
+### Lot 280 — Des libellés qui disent ce qu'ils font
+
+Le propriétaire a demandé à quoi servaient deux blocs de la fiche : leurs libellés ne le disaient pas. Les fonctions ne
+changent pas, seulement leurs noms.
+
+- **« Où j'en suis » devient « Je complète cette série ? »**, avec **Oui / Plus tard / Non, je m'arrête là** (avant : Je
+  continue / Je fais une pause / Je la garde telle quelle). « Où j'en suis » faisait penser à un suivi de lecture, que
+  l'app ne fait pas. Les phrases suivent : « Tu la complèteras plus tard : ce qui manque ne compte plus », « Tu t'arrêtes
+  là… », et le message après un ajout : « Tu complètes X ? » avec « Oui, je la complète ».
+- **Le total se dit avec son nombre** : « 18 tomes, selon toi » ou « 12 tomes, selon la BnF et Google Books » (avant :
+  « Total d'après les listes françaises », sans le nombre). Un seul lien, **Corriger** ; « Effacer le total », rare, est
+  dans le champ de correction.
+
+Non touché : « Mettre en pause » dans le menu d'une ligne de « Mes manques », qui dit déjà ce qu'il fait.

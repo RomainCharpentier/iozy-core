@@ -115,7 +115,7 @@ describe('the panel of a work', () => {
     const work = oeuvre({ collectorStatus: 'PAUSED', missingCount: 0 })
     render(<PanneauOeuvre avecGeste work={work} consultation={false} total={null} grille={grille(work)} />)
     expect(screen.queryByText(/Il t’en manque/)).not.toBeInTheDocument()
-    expect(screen.getByText('Tu fais une pause : ce qui manque ne compte plus')).toBeInTheDocument()
+    expect(screen.getByText('Tu la complèteras plus tard : ce qui manque ne compte plus')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeInTheDocument()
   })
 
@@ -244,10 +244,13 @@ describe('the total of an edition', () => {
     expect(onEnregistrer).toHaveBeenCalledWith(18)
   })
 
-  it('says where a known total comes from, and clears it', () => {
+  it('says the total and where it comes from, and clears it from the correction only', () => {
     const onEnregistrer = vi.fn(async () => undefined)
-    render(<TotalOeuvre total={18} provenance="saisi par toi" editable enCours={false} erreur={null} onEnregistrer={onEnregistrer} />)
-    expect(screen.getByText('Total saisi par toi')).toBeInTheDocument()
+    render(<TotalOeuvre total={18} provenance="selon toi" editable enCours={false} erreur={null} onEnregistrer={onEnregistrer} />)
+    expect(screen.getByText('18 tomes, selon toi')).toBeInTheDocument()
+    // Clearing is rare: not a link of its own on the page.
+    expect(screen.queryByRole('button', { name: 'Effacer le total' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Corriger le total' }))
     fireEvent.click(screen.getByRole('button', { name: 'Effacer le total' }))
     expect(onEnregistrer).toHaveBeenCalledWith(null)
   })
@@ -262,8 +265,9 @@ describe('the collector status', () => {
   it('names the three choices and sends the one picked', () => {
     const onChoisir = vi.fn()
     render(<StatutCollection statut="ONGOING" enCours={false} onChoisir={onChoisir} />)
-    expect(screen.getByRole('radio', { name: 'Je continue' })).toBeChecked()
-    fireEvent.click(screen.getByRole('radio', { name: 'Je la garde telle quelle' }))
+    expect(screen.getByRole('radiogroup', { name: 'Je complète cette série ?' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Oui' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Non, je m’arrête là' }))
     expect(onChoisir).toHaveBeenCalledWith('DROPPED')
   })
 })

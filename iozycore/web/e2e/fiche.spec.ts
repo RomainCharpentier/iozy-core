@@ -76,24 +76,24 @@ test('a paused series keeps its gaps drawn, no longer counts them, and asks on a
   await page.goto(`/entity/${entityId}`)
   await expect(page.getByText('Il t’en manque 3')).toBeVisible()
 
-  await page.getByRole('radio', { name: 'Je fais une pause' }).click()
-  await expect(page.getByText('Tu fais une pause : ce qui manque ne compte plus')).toBeVisible()
+  await page.getByRole('radio', { name: 'Plus tard', exact: true }).click()
+  await expect(page.getByText('Tu la complèteras plus tard : ce qui manque ne compte plus')).toBeVisible()
   await expect(page.getByText(/Il t’en manque/)).toHaveCount(0)
   // Still drawn, still a click away.
   await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
 
   // The status is the collector's word, kept by the server.
   await page.reload()
-  await expect(page.getByRole('radio', { name: 'Je fais une pause' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Plus tard', exact: true })).toBeChecked()
   await expect(page.getByText(/Il t’en manque/)).toHaveCount(0)
 
   // A volume added to a paused series: the message asks, it does not decide (A-19.5).
   await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
   await page.getByRole('button', { name: "J'ai le tome 2" }).click()
-  await expect(page.getByText(`Tome 2 ajouté. Tu continues ${titre} ?`)).toBeVisible()
-  await expect(page.getByRole('radio', { name: 'Je fais une pause' })).toBeChecked()
-  await page.getByRole('button', { name: 'Je continue' }).click()
-  await expect(page.getByRole('radio', { name: 'Je continue' })).toBeChecked()
+  await expect(page.getByText(`Tome 2 ajouté. Tu complètes ${titre} ?`)).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Plus tard', exact: true })).toBeChecked()
+  await page.getByRole('button', { name: 'Oui, je la complète' }).click()
+  await expect(page.getByRole('radio', { name: 'Oui', exact: true })).toBeChecked()
   await expect(page.getByText('Il t’en manque 2')).toBeVisible()
 })
 

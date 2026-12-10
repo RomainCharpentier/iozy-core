@@ -752,7 +752,7 @@ export function EntityDetailPage() {
    */
   function proposerDeContinuer(libelle: string): boolean {
     if (!work || work.collectorStatus === 'ONGOING' || !work.collectorStatusChosen) return false
-    toast(`${libelle} ajouté. Tu continues ${work.title} ?`, { label: 'Je continue', onAction: () => statutMutation.mutate('ONGOING') })
+    toast(`${libelle} ajouté. Tu complètes ${work.title} ?`, { label: 'Oui, je la complète', onAction: () => statutMutation.mutate('ONGOING') })
     return true
   }
 

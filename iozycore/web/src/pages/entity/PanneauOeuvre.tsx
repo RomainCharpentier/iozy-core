@@ -139,6 +139,16 @@ export function TotalOeuvre({
         <button type="button" onClick={() => setSaisie(null)} className="min-h-11 px-2 text-sm text-textDim">
           Annuler
         </button>
+        {total !== null && (
+          <button
+            type="button"
+            disabled={enCours}
+            onClick={() => void onEnregistrer(null).then(() => setSaisie(null), () => undefined)}
+            className="min-h-11 px-2 text-sm text-textDim underline underline-offset-4 disabled:opacity-50"
+          >
+            Effacer le total
+          </button>
+        )}
         {erreur && <span className="w-full text-sm text-dangerText">{erreur}</span>}
       </form>
     )
@@ -146,26 +156,24 @@ export function TotalOeuvre({
 
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-textDim">
-      {total === null ? <span>total inconnu</span> : provenance && <span>Total {provenance}</span>}
+      {total === null ? (
+        <span>total inconnu</span>
+      ) : (
+        <span>
+          {total} {total > 1 ? 'tomes' : 'tome'}
+          {provenance && `, ${provenance}`}
+        </span>
+      )}
       {editable && (
         <>
           <button
             type="button"
             onClick={() => setSaisie(total === null ? '' : String(total))}
+            aria-label={total === null ? undefined : 'Corriger le total'}
             className="min-h-11 font-semibold text-textPrimary underline decoration-[var(--color-vive)] underline-offset-4"
           >
-            {total === null ? 'Saisir le total' : 'Modifier le total'}
+            {total === null ? 'Saisir le total' : 'Corriger'}
           </button>
-          {total !== null && (
-            <button
-              type="button"
-              disabled={enCours}
-              onClick={() => void onEnregistrer(null)}
-              className="min-h-11 text-textDim underline underline-offset-4 disabled:opacity-50"
-            >
-              Effacer le total
-            </button>
-          )}
         </>
       )}
       {erreur && <span className="w-full text-sm text-dangerText">{erreur}</span>}
@@ -173,7 +181,7 @@ export function TotalOeuvre({
   )
 }
 
-/** Je continue / Je fais une pause / Je la garde telle quelle: what the collector does with this work. */
+/** Does the collector complete this work? Yes / later / no: whether its gaps count as missing. */
 export function StatutCollection({
   statut,
   onChoisir,
@@ -185,8 +193,8 @@ export function StatutCollection({
 }) {
   const ordre: CollectorStatus[] = ['ONGOING', 'PAUSED', 'DROPPED']
   return (
-    <div role="radiogroup" aria-label="Où j’en suis" className="flex flex-wrap items-center gap-2">
-      <span className="text-[13px] font-semibold text-textDim">Où j’en suis</span>
+    <div role="radiogroup" aria-label="Je complète cette série ?" className="flex flex-wrap items-center gap-2">
+      <span className="text-[13px] font-semibold text-textDim">Je complète cette série ?</span>
       {ordre.map((choix) => {
         const actif = choix === statut
         return (

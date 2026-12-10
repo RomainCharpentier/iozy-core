@@ -67,7 +67,7 @@ test('visit without an account: the catalog, nothing personal, and no write', as
   }
   await expect(pageVisiteur.getByText('3 au catalogue')).toBeVisible()
   await expect(pageVisiteur.getByText(/manquant|possédé|manque/i)).toHaveCount(0)
-  await expect(pageVisiteur.getByRole('radiogroup', { name: 'Où j’en suis' })).toHaveCount(0)
+  await expect(pageVisiteur.getByRole('radiogroup', { name: 'Je complète cette série ?' })).toHaveCount(0)
   // No gesture that a visitor could not finish: no "Je l'ai", no "Mettre de côté".
   await expect(pageVisiteur.getByRole('button', { name: /je l'ai/i })).toHaveCount(0)
   await expect(pageVisiteur.getByRole('button', { name: /de côté/ })).toHaveCount(0)

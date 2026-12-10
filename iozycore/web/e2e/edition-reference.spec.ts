@@ -47,7 +47,7 @@ test('type the total of an edition, see "X / Y" appear, then clear it', async ({
   // --- After: the progress exists, on the same screen, without a reload, and says its source
   await expect(page.getByText('2 / 18')).toBeVisible()
   await expect(page.getByText('Il t’en manque 16')).toBeVisible()
-  await expect(page.getByText('Total saisi par toi')).toBeVisible()
+  await expect(page.getByText('18 tomes, selon toi')).toBeVisible()
 
   // --- The publisher, through the single "Éditer" of the side panel
   await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
@@ -71,6 +71,7 @@ test('type the total of an edition, see "X / Y" appear, then clear it', async ({
 
   // --- Cleared: the total is unknown again, and nothing is guessed in its place
   await page.goto(`/entity/${entityId}`)
+  await page.getByRole('button', { name: 'Corriger le total' }).click()
   await page.getByRole('button', { name: 'Effacer le total' }).click()
   await expect(page.getByText('total inconnu', { exact: true })).toBeVisible()
   await expect(page.getByText('2 / 18')).toHaveCount(0)

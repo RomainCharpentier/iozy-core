@@ -6,7 +6,11 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.metadata.CoverImageCheck;
+import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.manga.metadata.RelatedSeriesService;
+import com.iozycore.manga.metadata.StoredVolumeSearch;
+import com.iozycore.manga.metadata.StoredVolumeSearchKey;
+import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
 import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.manga.metadata.VolumeSearchResult;
@@ -21,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Fills the missing covers of the manga volumes, by itself.
@@ -53,6 +59,12 @@ import java.util.Optional;
  * usual state of an instance, and the covers come from the BnF - stopping
  * there would fill one series a day. The catalogue is shared, so this runs
  * outside any session, like that refresh.
+ *
+ * <h2>The volumes nobody catalogued</h2>
+ * A series never searched is searched too, once (owner, 2026-12-10): the
+ * stored result gives the covers of the volumes it misses, which the work page
+ * shows faded (see MangaWorkElements). Only a series with an author: a row
+ * stored without one is never lent (Batch 126).
  */
 @Component
 @Slf4j
@@ -69,6 +81,7 @@ public class MangaCoverBackfill {
     private final TomeSearchService tomeSearchService;
     private final RelatedSeriesService relatedSeriesService;
     private final List<CoverImageCheck> coverChecks;
+    private final VolumeSearchCacheRepository volumeSearchCacheRepository;
     private final boolean enabled;
     private final int seriesPerRun;
     private final Duration pause;
@@ -77,21 +90,24 @@ public class MangaCoverBackfill {
     public MangaCoverBackfill(EntityTypeRepository entityTypeRepository, EntityRepository entityRepository,
                               TomeSearchService tomeSearchService, RelatedSeriesService relatedSeriesService,
                               List<CoverImageCheck> coverChecks,
+                              VolumeSearchCacheRepository volumeSearchCacheRepository,
                               @Value("${iozycore.covers.backfill.enabled:true}") boolean enabled,
                               @Value("${iozycore.covers.backfill.series-per-run:25}") int seriesPerRun,
                               @Value("${iozycore.covers.backfill.pause-ms:1500}") long pauseMs) {
-        this(entityTypeRepository, entityRepository, tomeSearchService, relatedSeriesService, coverChecks, enabled,
-                seriesPerRun, Duration.ofMillis(pauseMs));
+        this(entityTypeRepository, entityRepository, tomeSearchService, relatedSeriesService, coverChecks,
+                volumeSearchCacheRepository, enabled, seriesPerRun, Duration.ofMillis(pauseMs));
     }
 
     MangaCoverBackfill(EntityTypeRepository entityTypeRepository, EntityRepository entityRepository,
                        TomeSearchService tomeSearchService, RelatedSeriesService relatedSeriesService,
-                       List<CoverImageCheck> coverChecks, boolean enabled, int seriesPerRun, Duration pause) {
+                       List<CoverImageCheck> coverChecks, VolumeSearchCacheRepository volumeSearchCacheRepository,
+                       boolean enabled, int seriesPerRun, Duration pause) {
         this.entityTypeRepository = entityTypeRepository;
         this.entityRepository = entityRepository;
         this.tomeSearchService = tomeSearchService;
         this.relatedSeriesService = relatedSeriesService;
         this.coverChecks = coverChecks;
+        this.volumeSearchCacheRepository = volumeSearchCacheRepository;
         this.enabled = enabled;
         this.seriesPerRun = seriesPerRun;
         this.pause = pause;
@@ -129,9 +145,14 @@ public class MangaCoverBackfill {
         EntityType type = manga.get();
         int searched = 0;
         int set = 0;
+        Set<String> searchedKeys = volumeSearchCacheRepository.findKeysByEntityTypeId(type.id()).stream()
+                .map(StoredVolumeSearchKey::key).collect(Collectors.toSet());
         for (Entity entity : entityRepository.findAllByType(type.id())) {
             List<Variant> missing = volumesWithoutCover(entity);
-            if (missing.isEmpty()) {
+            String author = authorOf(entity);
+            boolean neverSearched = !author.isBlank() && !searchedKeys.contains(StoredVolumeSearch.key(
+                    TexteRecherche.normaliser(entity.title()), TexteRecherche.normaliser(author)));
+            if (missing.isEmpty() && !neverSearched) {
                 continue;
             }
             if (searched >= seriesPerRun) {

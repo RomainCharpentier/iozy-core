@@ -19,6 +19,8 @@ import com.iozycore.manga.domain.followededition.FollowedEdition;
 import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import com.iozycore.manga.insights.CollectionProgressService;
 import com.iozycore.manga.testing.InMemoryMangaEditionRepository;
+import com.iozycore.manga.testing.InMemoryVolumeSearchCacheRepository;
+import com.iozycore.manga.metadata.VolumeCandidate;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -40,8 +42,9 @@ class MangaWorkElementsTest {
     private final InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
     private final InMemoryMangaEditionRepository editions = new InMemoryMangaEditionRepository();
     private final FakeFollowedEditions followed = new FakeFollowedEditions();
+    private final InMemoryVolumeSearchCacheRepository searches = new InMemoryVolumeSearchCacheRepository();
     private final MangaWorkElements source = new MangaWorkElements(
-            new CollectionProgressService(entities, ownerships, editions), followed);
+            new CollectionProgressService(entities, ownerships, editions), followed, searches);
 
     @Test
     void with_a_known_total_lists_every_volume_and_the_gaps_are_missing() {
@@ -177,12 +180,39 @@ class MangaWorkElementsTest {
         noFullScan.save(MangaEdition.create(UUID.randomUUID(), "Autre", "Kana", EditionTier.STANDARD, "Kana", 9,
                 null, false, false, null));
         MangaWorkElements scoped = new MangaWorkElements(
-                new CollectionProgressService(entities, ownerships, noFullScan), followed);
+                new CollectionProgressService(entities, ownerships, noFullScan), followed, searches);
 
         List<WorkElements> result = scoped.elementsOf(new WorkElementsContext(EntityTypeFixtures.MANGA,
                 List.of(serie), List.of(), List.of(), List.of(), TODAY));
 
         assertThat(result).singleElement().extracting(WorkElements::totalCount).isEqualTo(3);
+    }
+
+    @Test
+    void a_missing_volume_takes_the_cover_its_search_found_for_its_number_never_another() {
+        Entity serie = Entity.create(EntityTypeFixtures.MANGA.id(), "Pluto");
+        serie.mergeAttributes(Map.of("mangaka", "Naoki Urasawa"));
+        Variant one = serie.addVariant("Tome 1", Map.of("edition", "Kana", "volumeNumber", 1,
+                "coverImageUrl", "https://img/own-1.jpg"));
+        entities.save(serie);
+        editions.save(MangaEdition.create(serie.id(), "Pluto", "Kana", EditionTier.STANDARD, "Kana", 4,
+                null, false, false, null));
+        searches.store("pluto", "naoki urasawa",
+                new VolumeCandidate("Kana", 1, "https://bnf/kana-1.jpg", "Pluto 1", null, null, null),
+                new VolumeCandidate("Deluxe", 2, "https://bnf/deluxe-2.jpg", "Pluto 2", null, null, null),
+                new VolumeCandidate("Kana", 2, "https://bnf/kana-2.jpg", "Pluto 2", null, null, null),
+                new VolumeCandidate("Deluxe", 3, "https://bnf/deluxe-3.jpg", "Pluto 3", null, null, null));
+        Ownership copy = Ownership.acquire(serie.id(), one.id(), OwnershipCondition.NEW, TODAY, null);
+
+        Map<Integer, String> covers = new java.util.HashMap<>();
+        elementsOf(serie, List.of(copy), List.of(), List.of()).elements()
+                .forEach(element -> covers.put(element.number(), element.coverImageUrl()));
+
+        // Its own cover wins; then the same edition; then the number in another edition; never a guess.
+        assertThat(covers).containsEntry(1, "https://img/own-1.jpg")
+                .containsEntry(2, "https://bnf/kana-2.jpg")
+                .containsEntry(3, "https://bnf/deluxe-3.jpg");
+        assertThat(covers.get(4)).isNull();
     }
 
     private WorkElements elementsOf(Entity serie, List<Ownership> owned, List<WishlistEntry> wished,

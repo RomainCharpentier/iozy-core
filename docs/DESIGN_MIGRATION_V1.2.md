@@ -2905,3 +2905,18 @@ calendrier des sorties) ; la grille l'ignorait.
 
 Limite constatée sur la base locale : 2 tomes manquants catalogués sur 2 ont une jaquette, mais la plupart des tomes
 manquants ne sont pas catalogués (déduits du total) et personne n'a cherché leur jaquette. Ils restent vides.
+
+### Lot 278 — Chercher les jaquettes des tomes manquants
+
+Suite du lot 277, à la demande du propriétaire (« oui, cherche-les »). La plupart des tomes manquants ne sont pas
+catalogués : rien ne portait leur jaquette.
+
+- **Ce qui est déjà su** : chaque recherche de tomes d'une série (BnF, puis Google Books) est gardée en base avec ses
+  jaquettes. La fiche les lit maintenant, en une seule lecture pour toutes les séries : un tome sans jaquette propre
+  prend celle que la recherche a trouvée pour **son numéro**, de la même édition d'abord, sinon d'une autre édition ;
+  jamais celle d'un autre numéro. Une ligne gardée sans auteur peut être un homonyme (lot 126) : elle ne prête rien.
+- **Ce qui ne l'est pas encore** : le travail horaire des jaquettes (`MangaCoverBackfill`) cherche aussi, une fois,
+  chaque série jamais cherchée (avec un auteur), au même rythme prudent : 25 séries par passage au plus, une pause entre
+  deux, arrêt quand la source utile se tait.
+- Mesure sur la base locale : 8 séries, 5 déjà cherchées (leurs tomes manquants ont leur jaquette tout de suite), 3 le
+  seront au prochain passage (deux minutes après le démarrage, puis chaque heure).

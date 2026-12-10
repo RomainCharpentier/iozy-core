@@ -18,6 +18,9 @@ import com.iozycore.core.domain.work.WorkElementsContext;
 import com.iozycore.manga.domain.followededition.FollowedEdition;
 import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import com.iozycore.manga.insights.CollectionProgressService;
+import com.iozycore.manga.metadata.StoredVolumeSearch;
+import com.iozycore.manga.metadata.VolumeCandidate;
+import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -52,6 +55,13 @@ import java.util.stream.Collectors;
  * <h2>The state of a volume</h2>
  * Owned (an active ownership), wanted (a wish on that volume), announced (its
  * release is ahead, from the stored volume search) or missing.
+ *
+ * <h2>The cover of a volume</h2>
+ * Its own when it is catalogued with one; otherwise the one the stored volume
+ * search found for that number, of the same edition first (owner, 2026-12-10:
+ * a row of empty slots says nothing); otherwise the one of its release. Never
+ * the cover of another number. A row stored without author may be a homonym
+ * (Batch 126): it lends no cover.
  */
 @Component
 @RequiredArgsConstructor
@@ -62,6 +72,7 @@ public class MangaWorkElements implements WorkElementsSource {
 
     private final CollectionProgressService progressService;
     private final FollowedEditionRepository followedEditionRepository;
+    private final VolumeSearchCacheRepository volumeSearchCacheRepository;
 
     @Override
     public boolean supports(EntityType entityType) {
@@ -82,6 +93,13 @@ public class MangaWorkElements implements WorkElementsSource {
         Map<UUID, List<Ownership>> ownerships = context.ownershipsByWork();
         Map<UUID, List<WishlistEntry>> wishes = context.wishesByWork();
         Map<UUID, List<ReleaseEntry>> releases = context.releasesByWork();
+        // The stored volume searches of all the series, in one read.
+        Map<String, StoredVolumeSearch> storedByKey = volumeSearchCacheRepository
+                .findAllByEntityTypeIdAndSeriesTitleIn(context.entityType().id(), context.works().stream()
+                        .map(series -> TexteRecherche.normaliser(series.title())).collect(Collectors.toSet()))
+                .stream()
+                .filter(stored -> !stored.author().isBlank())
+                .collect(Collectors.toMap(StoredVolumeSearch::key, Function.identity(), (a, b) -> a));
 
         List<WorkElements> result = new ArrayList<>();
         for (Entity series : context.works()) {
@@ -90,7 +108,8 @@ public class MangaWorkElements implements WorkElementsSource {
             volumesOf(series, edition.orElse(null),
                     ownerships.getOrDefault(series.id(), List.of()),
                     wishes.getOrDefault(series.id(), List.of()),
-                    releases.getOrDefault(series.id(), List.of()), context.today())
+                    releases.getOrDefault(series.id(), List.of()), context.today(),
+                    foundVolumesOf(series, storedByKey))
                     .ifPresent(result::add);
         }
         return result;
@@ -129,7 +148,8 @@ public class MangaWorkElements implements WorkElementsSource {
      */
     private static Optional<WorkElements> volumesOf(Entity series, EditionProgress edition,
                                                     List<Ownership> activeOwnerships, List<WishlistEntry> wishes,
-                                                    List<ReleaseEntry> releases, LocalDate today) {
+                                                    List<ReleaseEntry> releases, LocalDate today,
+                                                    List<VolumeCandidate> found) {
         List<String> sourceEditions = edition == null ? List.of() : edition.sourceEditions();
         String editionName = edition == null ? "" : TexteRecherche.normaliser(edition.editionName());
         Integer total = edition == null ? null : edition.totalVolumes();
@@ -152,6 +172,21 @@ public class MangaWorkElements implements WorkElementsSource {
             if (sameEdition) {
                 releaseByNumber.merge(entry.volumeNumber(), entry,
                         (a, b) -> a.date().compareTo(b.date()) <= 0 ? a : b);
+            }
+        }
+
+        // The cover the volume search found for each number: of this edition first.
+        Map<Integer, String> foundCoverByNumber = new HashMap<>();
+        for (VolumeCandidate candidate : found) {
+            if (candidate.imageUrl() == null || candidate.imageUrl().isBlank()) {
+                continue;
+            }
+            boolean sameEdition = TexteRecherche.normaliser(candidate.edition() == null ? "" : candidate.edition())
+                    .equals(editionName);
+            if (sameEdition) {
+                foundCoverByNumber.put(candidate.volumeNumber(), candidate.imageUrl());
+            } else {
+                foundCoverByNumber.putIfAbsent(candidate.volumeNumber(), candidate.imageUrl());
             }
         }
 
@@ -178,6 +213,7 @@ public class MangaWorkElements implements WorkElementsSource {
                     : variant == null ? null : ReleaseDate.parse(variant.attributes().get("releaseDate")).orElse(null);
             String cover = variant != null && WorkElementsContext.coverOf(variant.attributes()) != null
                     ? WorkElementsContext.coverOf(variant.attributes())
+                    : foundCoverByNumber.containsKey(number) ? foundCoverByNumber.get(number)
                     : release == null ? null : release.coverImageUrl();
             elements.add(new WorkElement("volume-" + number, "Tome " + number, number, cover,
                     WorkElement.stateOf(ownership.isPresent(), wanted, date, today), date,
@@ -212,5 +248,13 @@ public class MangaWorkElements implements WorkElementsSource {
     private static String editionOf(Variant variant) {
         Object value = variant.attributes().get("edition");
         return value instanceof String s ? s.trim() : "";
+    }
+
+    private static List<VolumeCandidate> foundVolumesOf(Entity series, Map<String, StoredVolumeSearch> storedByKey) {
+        Object mangaka = series.attributes().get("mangaka");
+        String author = mangaka instanceof String text ? text : "";
+        StoredVolumeSearch stored = storedByKey.get(StoredVolumeSearch.key(TexteRecherche.normaliser(series.title()),
+                TexteRecherche.normaliser(author)));
+        return stored == null ? List.of() : stored.volumes();
     }
 }

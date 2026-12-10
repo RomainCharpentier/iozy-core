@@ -13,7 +13,7 @@ import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.StoredVolumeSearchKey;
 import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
-import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
+import com.iozycore.manga.testing.InMemoryVolumeSearchCacheRepository;
 import com.iozycore.manga.metadata.VolumeSearchProvider;
 import org.junit.jupiter.api.Test;
 
@@ -36,12 +36,13 @@ class MangaCoverBackfillTest {
 
     private final InMemoryEntityRepository entities = new InMemoryEntityRepository();
     private final ScriptedProvider provider = new ScriptedProvider();
-    private final TomeSearchService tomeSearchService = new TomeSearchService(List.of(provider), new FakeCache());
+    private final InMemoryVolumeSearchCacheRepository cache = new InMemoryVolumeSearchCacheRepository();
+    private final TomeSearchService tomeSearchService = new TomeSearchService(List.of(provider), cache);
     private final List<CoverImageCheck> checks = new ArrayList<>();
 
     private MangaCoverBackfill backfill(int seriesPerRun) {
         return new MangaCoverBackfill(new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA), entities, tomeSearchService,
-                new RelatedSeriesService(List.of()), checks, true, seriesPerRun, Duration.ZERO);
+                new RelatedSeriesService(List.of()), checks, cache, true, seriesPerRun, Duration.ZERO);
     }
 
     @Test
@@ -78,6 +79,8 @@ class MangaCoverBackfillTest {
         Entity complete = serie("Complète", "Auteur");
         tome(complete, 1, "Kana", "https://ok/1.jpg");
         entities.save(complete);
+        // Already searched once: nothing left to look for.
+        cache.store("complete", "auteur");
         Entity pluto = serie("Pluto", "Naoki Urasawa");
         Variant t1 = tome(pluto, 1, "Kana", null);
         entities.save(pluto);
@@ -89,6 +92,26 @@ class MangaCoverBackfillTest {
         assertThat(result).isEqualTo(new MangaCoverBackfill.Result(1, 0, false));
         assertThat(provider.titles).containsExactly("Pluto");
         assertThat(cover(entities.findById(pluto.id()).orElseThrow(), t1)).isNull();
+    }
+
+    @Test
+    void searches_once_a_series_never_searched_for_the_covers_of_the_volumes_it_misses() {
+        Entity complete = serie("Monster", "Naoki Urasawa");
+        tome(complete, 1, "Kana", "https://ok/1.jpg");
+        entities.save(complete);
+        Entity anonyme = serie("Sans auteur", "");
+        tome(anonyme, 1, "Kana", "https://ok/a1.jpg");
+        entities.save(anonyme);
+        provider.answers.put("Monster", List.of(candidate("Kana", 2, "https://bnf/monster-2.jpg")));
+
+        assertThat(backfill(10).run()).isEqualTo(new MangaCoverBackfill.Result(1, 0, false));
+        // The result is stored for the work page; a series without author is never searched (Batch 126).
+        assertThat(provider.titles).containsExactly("Monster");
+        assertThat(cache.findKeysByEntityTypeId(EntityTypeFixtures.MANGA.id())).isNotEmpty();
+
+        provider.titles.clear();
+        assertThat(backfill(10).run()).isEqualTo(new MangaCoverBackfill.Result(0, 0, false));
+        assertThat(provider.titles).isEmpty();
     }
 
     @Test
@@ -127,7 +150,7 @@ class MangaCoverBackfillTest {
         bnf.answers.put("C", List.of(candidate("Kana", 1, "https://bnf/c1.jpg")));
         ScriptedProvider google = new ScriptedProvider();
         google.failAfter = 0;
-        TomeSearchService service = new TomeSearchService(List.of(bnf, google), new FakeCache());
+        TomeSearchService service = new TomeSearchService(List.of(bnf, google), cache);
         Entity a = serie("A", "Auteur A");
         Variant a1 = tome(a, 1, "Kana", null);
         entities.save(a);
@@ -141,7 +164,7 @@ class MangaCoverBackfillTest {
         tome(d, 1, "Kana", null);
         entities.save(d);
         MangaCoverBackfill backfill = new MangaCoverBackfill(new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA), entities,
-                service, new RelatedSeriesService(List.of()), checks, true, 10, Duration.ZERO);
+                service, new RelatedSeriesService(List.of()), checks, cache, true, 10, Duration.ZERO);
 
         MangaCoverBackfill.Result result = backfill.run();
 
@@ -156,7 +179,7 @@ class MangaCoverBackfillTest {
     @Test
     void does_nothing_on_an_instance_without_the_manga_category() {
         MangaCoverBackfill backfill = new MangaCoverBackfill(new InMemoryEntityTypeRepository(), entities, tomeSearchService,
-                new RelatedSeriesService(List.of()), checks, true, 10, Duration.ZERO);
+                new RelatedSeriesService(List.of()), checks, cache, true, 10, Duration.ZERO);
         assertThat(backfill.run()).isEqualTo(new MangaCoverBackfill.Result(0, 0, false));
     }
 
@@ -205,37 +228,6 @@ class MangaCoverBackfillTest {
                 throw new QuotaExceededException("quota dépassé");
             }
             return answers.getOrDefault(seriesTitle, List.of());
-        }
-    }
-
-    private static class FakeCache implements VolumeSearchCacheRepository {
-        private final Map<String, StoredVolumeSearch> store = new HashMap<>();
-
-        @Override
-        public Optional<StoredVolumeSearch> find(UUID entityTypeId, String seriesTitle, String author) {
-            return Optional.ofNullable(store.get(StoredVolumeSearch.key(seriesTitle, author)));
-        }
-
-        @Override
-        public void save(UUID entityTypeId, String seriesTitle, String author, List<VolumeCandidate> volumes, int chainVersion,
-                         java.time.Instant fetchedAt) {
-            store.put(StoredVolumeSearch.key(seriesTitle, author),
-                    new StoredVolumeSearch(seriesTitle, author, volumes, fetchedAt, chainVersion));
-        }
-
-        @Override
-        public void delete(UUID entityTypeId, String seriesTitle, String author) {
-            store.remove(StoredVolumeSearch.key(seriesTitle, author));
-        }
-
-        @Override
-        public List<StoredVolumeSearch> findAllByEntityTypeIdAndSeriesTitleIn(UUID entityTypeId, Collection<String> seriesTitles) {
-            return store.values().stream().filter(stored -> seriesTitles.contains(stored.seriesTitle())).toList();
-        }
-
-        @Override
-        public List<StoredVolumeSearchKey> findKeysByEntityTypeId(UUID entityTypeId) {
-            return List.of();
         }
     }
 }

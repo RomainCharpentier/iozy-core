@@ -241,4 +241,17 @@ class GeminiRequestsTest {
             }
         };
     }
+
+    @Test
+    void a_thinking_level_goes_into_the_generation_config_and_none_keeps_the_model_default() throws Exception {
+        var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+        var low = objectMapper.readTree(GeminiRequests.requestBody(objectMapper, "p", java.util.List.of(), "low"));
+        var none = objectMapper.readTree(GeminiRequests.requestBody(objectMapper, "p", java.util.List.of(), null));
+
+        assertThat(low.path("generationConfig").path("thinkingConfig").path("thinkingLevel").asText()).isEqualTo("low");
+        assertThat(none.path("generationConfig").has("thinkingConfig")).isFalse();
+        assertThat(none.path("generationConfig").path("responseMimeType").asText())
+                .isEqualTo("application/json");
+    }
 }

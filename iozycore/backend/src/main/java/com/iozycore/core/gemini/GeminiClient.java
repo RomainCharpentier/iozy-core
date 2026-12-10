@@ -53,6 +53,12 @@ public class GeminiClient {
     private static final Logger log = LoggerFactory.getLogger(GeminiClient.class);
     private static final Duration TEXT_TIMEOUT = Duration.ofSeconds(20);
 
+    /**
+     * The lowest thinking level every current Gemini model accepts ("minimal" is refused by
+     * some). Thinking is billed as output: for a few plain sentences it is most of the cost.
+     */
+    static final String LOW_THINKING = "low";
+
     /** Reads the model's text into a value; empty when the text is not a usable answer. */
     @FunctionalInterface
     public interface AnswerReader<T> {
@@ -99,12 +105,22 @@ public class GeminiClient {
 
     /** A text question, 20 seconds at most. {@code policy} null: never cached. */
     public <T> AiAnswer<T> ask(AiCachePolicy policy, String prompt, AnswerReader<T> reader) {
-        return ask(policy, prompt, List.of(), TEXT_TIMEOUT, reader);
+        return ask(policy, prompt, List.of(), null, TEXT_TIMEOUT, reader);
+    }
+
+    /** A short text question: the model thinks little before it writes, which costs fewer tokens. */
+    public <T> AiAnswer<T> askBriefly(AiCachePolicy policy, String prompt, AnswerReader<T> reader) {
+        return ask(policy, prompt, List.of(), LOW_THINKING, TEXT_TIMEOUT, reader);
     }
 
     /** A question with images in front of the prompt. {@code policy} null: never cached. */
     public <T> AiAnswer<T> ask(AiCachePolicy policy, String prompt, List<GeminiRequests.InlineImage> images,
                                Duration timeout, AnswerReader<T> reader) {
+        return ask(policy, prompt, images, null, timeout, reader);
+    }
+
+    private <T> AiAnswer<T> ask(AiCachePolicy policy, String prompt, List<GeminiRequests.InlineImage> images,
+                                String thinkingLevel, Duration timeout, AnswerReader<T> reader) {
         if (!isConfigured()) {
             return AiAnswer.failed(AiAnswer.NOT_CONFIGURED);
         }
@@ -118,7 +134,7 @@ public class GeminiClient {
         }
         try {
             GeminiTransport.Reply reply = transport.send(settings.apiKey(), settings.model(),
-                    settings.fallbackModel(), prompt, images, timeout);
+                    settings.fallbackModel(), prompt, images, thinkingLevel, timeout);
             if (reply.status() != 200) {
                 log.warn("Gemini ({}) answered {}{}: {}", model(), reply.status(), kindOf(policy),
                         GeminiRequests.snippet(reply.body()));

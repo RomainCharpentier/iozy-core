@@ -17,9 +17,10 @@ public class HttpGeminiTransport implements GeminiTransport {
 
     @Override
     public Reply send(String apiKey, String model, String fallbackModel, String prompt,
-                      List<GeminiRequests.InlineImage> images, Duration timeout) throws Exception {
+                      List<GeminiRequests.InlineImage> images, String thinkingLevel, Duration timeout)
+            throws Exception {
         HttpResponse<String> response = GeminiRequests.send(httpClient, objectMapper, apiKey, model, fallbackModel,
-                prompt, images, timeout);
+                prompt, images, thinkingLevel, timeout);
         return new Reply(response.statusCode(), response.body());
     }
 }

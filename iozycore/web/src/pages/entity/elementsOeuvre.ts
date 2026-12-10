@@ -6,7 +6,6 @@ import type {
   WorkElementDto,
   WorkNextReleaseDto,
 } from '@/common/types/api'
-import type { WishlistTarget } from '@/common/api/wishlist'
 import { libelleJour, libelleMois, parseReleaseDate } from '@/common/lib/releaseDate'
 import { formaterEuros } from '@/common/lib/formats'
 
@@ -134,31 +133,6 @@ export function provenanceDuTotal(edition: EditionProgressDto | null): string | 
   // The volume search reads the BnF, then Google Books (EditionTotalBackfill).
   if (edition.totalSource === 'PROVIDER') return 'selon la BnF et Google Books'
   return null
-}
-
-/** The elements a "mettre de côté" gesture would add to the wishes: missing, counted, not wished yet. */
-export function elementsAMettreDeCote(work: WorkDto): WorkElementDto[] {
-  if (work.collectorStatus !== 'ONGOING') return []
-  return work.elements.filter((e) => e.state === 'MISSING' && e.countedAsMissing)
-}
-
-/**
- * Each element "mettre de côté" can really wish, with its wish: by its catalog
- * variant, or by its number in the edition the work is counted in. An element
- * with neither is left out, so the label always names an element that is sent.
- */
-export function ciblesAMettreDeCote(
-  work: WorkDto,
-  compteParEditions: boolean,
-  edition: string | undefined,
-): { element: WorkElementDto; cible: WishlistTarget }[] {
-  return elementsAMettreDeCote(work).flatMap((element): { element: WorkElementDto; cible: WishlistTarget }[] =>
-    element.variantId
-      ? [{ element, cible: { entityId: work.entityId, variantId: element.variantId } }]
-      : compteParEditions && element.number !== null
-        ? [{ element, cible: { entityId: work.entityId, volumeNumber: element.number, edition } }]
-        : [],
-  )
 }
 
 /**

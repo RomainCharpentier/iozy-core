@@ -14,6 +14,7 @@ public interface GeminiTransport {
     record Reply(int status, String body) {
     }
 
+    /** {@code thinkingLevel}: how much the model thinks before it writes; null keeps the model's default. */
     Reply send(String apiKey, String model, String fallbackModel, String prompt,
-               List<GeminiRequests.InlineImage> images, Duration timeout) throws Exception;
+               List<GeminiRequests.InlineImage> images, String thinkingLevel, Duration timeout) throws Exception;
 }

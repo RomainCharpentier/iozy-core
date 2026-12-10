@@ -8,10 +8,8 @@ import { describe, expect, it } from 'vitest'
 import type { WorkDto, WorkElementDto } from '@/common/types/api'
 import { edition, possession } from '@/test/fixtures'
 import {
-  ciblesAMettreDeCote,
   copiesARetirer,
   editionComptee,
-  elementsAMettreDeCote,
   gesteJeLAi,
   phraseDesManques,
   phraseProchaineSortie,
@@ -137,28 +135,6 @@ describe('the total of the counted edition', () => {
       'selon la BnF et Google Books',
     )
     expect(provenanceDuTotal({ ...edition({ possedes: [], total: null }), totalSource: 'MANUAL' })).toBeNull()
-  })
-})
-
-describe('what can be set aside', () => {
-  it('is what counts as missing, and nothing for a paused work', () => {
-    const elements = [
-      element({ key: 'a' }),
-      element({ key: 'b', state: 'WANTED' }),
-      element({ key: 'c', state: 'UPCOMING', countedAsMissing: false }),
-    ]
-    expect(elementsAMettreDeCote(oeuvre({ elements })).map((e) => e.key)).toEqual(['a'])
-    expect(elementsAMettreDeCote(oeuvre({ elements, collectorStatus: 'PAUSED' }))).toEqual([])
-  })
-})
-
-describe('the wishes of "mettre de côté"', () => {
-  it('names the element that is really sent, not the first one missing', () => {
-    // The first missing element has neither variant nor number: it cannot be wished.
-    const elements = [element({ key: 'boite', label: 'Boîte' }), element({ key: 'volume-3', label: 'Tome 3', number: 3 })]
-    const paires = ciblesAMettreDeCote(oeuvre({ elements }), true, 'Kana')
-    expect(paires.map((p) => p.element.label)).toEqual(['Tome 3'])
-    expect(paires[0].cible).toEqual({ entityId: 'e', volumeNumber: 3, edition: 'Kana' })
   })
 })
 

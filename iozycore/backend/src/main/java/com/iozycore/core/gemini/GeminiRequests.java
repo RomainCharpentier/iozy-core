@@ -148,7 +148,7 @@ public final class GeminiRequests {
      */
     public static HttpResponse<String> send(HttpClient httpClient, ObjectMapper objectMapper, String apiKey, String model,
                                       String prompt, List<InlineImage> images, Duration timeout) throws Exception {
-        return send(httpClient, objectMapper, apiKey, model, null, prompt, images, timeout);
+        return send(httpClient, objectMapper, apiKey, model, null, prompt, images, null, timeout);
     }
 
     /**
@@ -161,18 +161,8 @@ public final class GeminiRequests {
      */
     public static HttpResponse<String> send(HttpClient httpClient, ObjectMapper objectMapper, String apiKey, String model,
                                       String fallbackModel, String prompt, List<InlineImage> images,
-                                      Duration timeout) throws Exception {
-        List<Map<String, Object>> parts = new ArrayList<>();
-        for (InlineImage image : images) {
-            parts.add(Map.of("inline_data", Map.of(
-                    "mime_type", image.mediaType(),
-                    "data", Base64.getEncoder().encodeToString(image.bytes()))));
-        }
-        parts.add(Map.of("text", prompt));
-
-        String requestBody = objectMapper.writeValueAsString(Map.of(
-                "contents", List.of(Map.of("parts", parts)),
-                "generationConfig", Map.of("responseMimeType", "application/json", "temperature", 0.2)));
+                                      String thinkingLevel, Duration timeout) throws Exception {
+        String requestBody = requestBody(objectMapper, prompt, images, thinkingLevel);
 
         String principal = effectiveModel(model);
         String repli = effectiveFallbackModel(fallbackModel, principal);
@@ -181,6 +171,29 @@ public final class GeminiRequests {
         return avecRepli(modele -> avecReprises(() -> httpClient.send(
                         requete(apiKey, modele, requestBody, timeout), HttpResponse.BodyHandlers.ofString()),
                 PAUSE_INITIALE_MS), principal, repli);
+    }
+
+    /**
+     * The JSON body of a generateContent call. A thinking level, when given, caps the hidden
+     * reasoning the model is billed for; null keeps the model's own default.
+     */
+    static String requestBody(ObjectMapper objectMapper, String prompt, List<InlineImage> images,
+                              String thinkingLevel) throws Exception {
+        List<Map<String, Object>> parts = new ArrayList<>();
+        for (InlineImage image : images) {
+            parts.add(Map.of("inline_data", Map.of(
+                    "mime_type", image.mediaType(),
+                    "data", Base64.getEncoder().encodeToString(image.bytes()))));
+        }
+        parts.add(Map.of("text", prompt));
+        Map<String, Object> config = new java.util.LinkedHashMap<>();
+        config.put("responseMimeType", "application/json");
+        config.put("temperature", 0.2);
+        if (thinkingLevel != null) {
+            config.put("thinkingConfig", Map.of("thinkingLevel", thinkingLevel));
+        }
+        return objectMapper.writeValueAsString(Map.of("contents", List.of(Map.of("parts", parts)),
+                "generationConfig", config));
     }
 
     private static HttpRequest requete(String apiKey, String modele, String requestBody, Duration timeout) {

@@ -17,7 +17,6 @@ export function PanneauOeuvre({
   consultation,
   total,
   statut,
-  miseDeCote,
   grille,
   question,
 }: {
@@ -26,8 +25,6 @@ export function PanneauOeuvre({
   total: ReactNode
   /** The collector status control; absent for a visitor. */
   statut?: ReactNode
-  /** The "mettre de côté" gesture, when there is something to set aside. */
-  miseDeCote?: ReactNode
   grille: ReactNode
   /** A question the last gesture asks before it runs (which console), in place. */
   question?: ReactNode
@@ -62,12 +59,7 @@ export function PanneauOeuvre({
                 )}
               </div>
             </div>
-            {(statut || miseDeCote) && (
-              <div className="flex flex-wrap items-center gap-3">
-                {statut}
-                {miseDeCote}
-              </div>
-            )}
+            {statut && <div className="flex flex-wrap items-center gap-3">{statut}</div>}
           </div>
           {total}
         </>

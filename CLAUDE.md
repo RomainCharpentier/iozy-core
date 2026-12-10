@@ -8,7 +8,7 @@ Le dépôt d'IozyCore et du site. IozyTest l'a partagé du 2026-10-17 au 2026-11
 - `docs/` : les documents communs (déploiement, exploitation, conception, journal des lots).
 - `tools/` : outillage personnel, hors produit (lab Claude, Nomik). Aucune app n'en dépend.
 
-Le site reste une seule adresse : `/` la page d'accueil, `/core/` IozyCore, `/test/` IozyTest, `/api/` l'API. Le nginx d'IozyCore (`iozycore/web/nginx.conf`) route tout ; `iozycore/backend/docker-compose.yml` lance la pile complète en local.
+Le site reste une seule adresse : `/` mène à IozyCore (pas de page d'accueil depuis le 2026-12-10), `/core/` IozyCore, `/test/` IozyTest, `/api/` l'API. Le nginx d'IozyCore (`iozycore/web/nginx.conf`) route tout ; `iozycore/backend/docker-compose.yml` lance la pile complète en local.
 
 ## Règles qui valent partout
 

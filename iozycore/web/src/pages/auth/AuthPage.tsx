@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { CLASSE_CARTE } from '@/common/components/Carte'
-import { AppSwitcher } from '@/common/components/layout/AppSwitcher'
+import { Brand } from '@/common/components/layout/Brand'
 import { PiedDePage } from '@/common/components/layout/PiedDePage'
 import { useAuth } from '@/common/hooks/useAuth'
 
@@ -61,11 +61,10 @@ export function AuthPage() {
   return (
     <>
       {/* The same bar as on every page of the site, across the whole width and
-          at the very top, outside the centered column: the brand and its menu
-          on the left, the account link on the right - here "Connexion" is the
+          at the very top, outside the centered column: the brand on the left, the account link on the right - here "Connexion" is the
           page itself, so it is marked current and leads nowhere else. */}
       <header className="iozy-barre">
-        <AppSwitcher compact />
+        <Brand compact />
         <div className="iozy-barre__droite">
           <a href={import.meta.env.BASE_URL} aria-current="page" className="iozy-compte">
             Connexion

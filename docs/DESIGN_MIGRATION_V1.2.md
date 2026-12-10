@@ -2776,3 +2776,16 @@ manques.
 
 Vérifié : 816 tests web, typecheck, lint, frontières ; suite backend complète depuis `clean` (1 678 tests) ; e2e
 acheter (4 sur 4, dont écarter le tome 8 puis le reprendre).
+
+### Lot 270 — Calendrier à gauche, onglet sans chiffre, plus de page d'accueil du site
+
+Retours du propriétaire après la fusion de Mes manques (2026-12-10) :
+
+- **Plus de bascule Liste / Frise.** La liste est la page. Le calendrier des sorties s'ouvre depuis une carte de la
+  colonne de gauche, entre « Scanner en rayon » et « Analyser une annonce » ; sa page s'appelle « Calendrier des
+  sorties » et revient à la liste par le bouton « Mes manques » à côté de son titre. L'ancienne adresse `/releases`
+  y mène toujours.
+- **L'onglet « Mes manques » ne porte plus de chiffre.** Le nombre en vente reste sous le titre de la page.
+- **Plus de page d'accueil du site ni de menu des apps.** `/` renvoie vers `/core/` (302). La marque en haut à gauche
+  est un simple lien vers l'accueil d'IozyCore (`Brand`, à la place d'`AppSwitcher`) ; le pied de page n'a plus
+  « Toutes les apps ». IozyTest reste à `/test/`. La page `web/home/` et sa seconde entrée Vite sont supprimées.

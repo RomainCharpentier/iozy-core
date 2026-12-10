@@ -8,7 +8,7 @@ IozyCore et le site des apps Iozy : des apps personnelles, auto-hébergées, ser
 | `docs/` | Déploiement, exploitation, conception, journal des lots. | — |
 | `tools/` | Outillage personnel, hors produit : lab d'entraînement à l'API Claude, graphe de code Nomik. | — |
 
-La racine du site, `/`, est la page d'accueil ; dans chaque app, la marque en haut à gauche ouvre le menu pour passer à l'autre.
+La racine du site, `/`, mène à IozyCore. IozyTest se rejoint par son adresse, `/test/`.
 
 ## Lancer tout en local
 
@@ -18,7 +18,6 @@ Docker Desktop suffit pour IozyCore :
 cd iozycore/backend && docker compose up --build
 ```
 
-- http://localhost:8081/ : la page d'accueil
 - http://localhost:8081/core/ : IozyCore (API sur :8080)
 - http://localhost:8081/test/ : IozyTest, s'il est lancé ; sinon une page le dit
 

@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { AppSwitcher } from './AppSwitcher'
+import { Brand } from './Brand'
 import { ChampRecherche } from './ChampRecherche'
 import { GlobalShortcuts } from './GlobalShortcuts'
 import { LienNav } from './LienNav'
@@ -11,8 +11,7 @@ import { useAuth } from '@/common/hooks/useAuth'
  * over the blurred cover in three pieces of glass, like the validated
  * prototype - the capsule of the brand and the destinations, the
  * "Chercher ou ajouter" field, and the shortcuts with the avatar. The same
- * classes (charte `.iozy-barre`) draw the bar of IozyTest and of the home
- * page of the site.
+ * classes (charte `.iozy-barre`) draw the bar of IozyTest.
  *
  * <p>The destinations are NAV_ITEMS, the list the thumb bar reads too.
  */
@@ -24,10 +23,8 @@ export function BarreDuHaut() {
   return (
     <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden">
       <div className="iozy-verre iozy-barre__pilule iozy-teinte shrink-0">
-        {/* IozyTest is a neighbour app since lot 234: not a destination of this bar,
-            but the other entry of the app switcher the brand opens. */}
         <div className="iozy-barre__marque">
-          <AppSwitcher />
+          <Brand />
         </div>
         <nav className="iozy-barre__nav" aria-label="Navigation principale">
           {destinations.map((item) => (

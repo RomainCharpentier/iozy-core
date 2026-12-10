@@ -79,8 +79,8 @@ Les suivants sont quasi instantanés. La base PostgreSQL est initialisée
 automatiquement (migrations Flyway), avec les 3 types historiques (manga,
 jeu vidéo, jeu de société) déjà en place.
 Cette même commande lance aussi un build de l'app web sur
-`http://localhost:8081/core/` (voir Partie 3, Option B ; la racine `/` est la
-page d'accueil, `/test/` IozyTest) — si tu veux juste tester
+`http://localhost:8081/core/` (voir Partie 3, Option B ; la racine `/` y
+mène, `/test/` est IozyTest) — si tu veux juste tester
 l'API seule, ignore ce port.
 
 **Vérifier que ça tourne :**

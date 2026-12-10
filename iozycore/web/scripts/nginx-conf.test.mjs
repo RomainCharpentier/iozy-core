@@ -73,9 +73,13 @@ describe('compression and cache', () => {
     const assets = directives(location('/core/assets/'))
     expect(assets).toMatch(/^expires max;$/m)
     expect(assets).toMatch(/^try_files \$uri =404;$/m)
-    for (const signature of ['= /core/sw.js', '= /', '= /core/index.html']) {
+    for (const signature of ['= /core/sw.js', '= /core/index.html']) {
       expect(directives(location(signature))).toMatch(/^expires epoch;$/m)
     }
+  })
+
+  it('sends the root to IozyCore, never for good', () => {
+    expect(directives(location('= /'))).toMatch(/^return 302 \/core\/;$/m)
   })
 })
 

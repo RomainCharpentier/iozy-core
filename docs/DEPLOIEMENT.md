@@ -67,8 +67,8 @@ docker compose up -d --build
 >   psql -U iozycore -d iozycore -c "ALTER USER iozycore WITH PASSWORD '<nouveau>';"
 > ```
 
-**Vérifier** : `http://<ip-du-nas>:8081` affiche la page d'accueil, et
-`http://<ip-du-nas>:8081/core/` l'écran de connexion d'IozyCore.
+**Vérifier** : `http://<ip-du-nas>:8081` mène à `http://<ip-du-nas>:8081/core/`,
+l'écran de connexion d'IozyCore.
 
 > **Ce piège est réglé** (il valait la peine de l'être). nginx résolvait le nom
 > `iozycore-api` **au démarrage** et gardait l'ancienne adresse : après un
@@ -105,12 +105,10 @@ Quinze contrôles, tous en GET, aucun compte requis.
 
 ## Une seule adresse pour toutes les apps
 
-`https://ton-nom.synology.me` est la page d'accueil : elle présente les
-deux apps et mène à chacune. IozyCore vit sous `/core`, IozyTest sous `/test`.
+`https://ton-nom.synology.me` mène à IozyCore, qui vit sous `/core` ;
+IozyTest vit sous `/test`. Le site n'a plus de page d'accueil (2026-12-10).
 Une ancienne adresse d'IozyCore (un favori, un lien de partage, l'app
-installée sur le téléphone) est redirigée sous `/core` avec le même chemin ;
-l'app installée avant ce changement s'ouvre donc sur la page d'accueil,
-la réinstaller depuis `/core/` la ramène à son écran.
+installée sur le téléphone) est redirigée sous `/core` avec le même chemin.
 
 Le blindtest vit sous `https://ton-nom.synology.me/test`. Rien à
 ajouter côté DSM : l'entrée de reverse proxy ci-dessus suffit, nginx (conteneur
@@ -126,10 +124,9 @@ seul, et `/test/` répond par une courte page « IozyTest n'est pas lancé ». P
 l'avoir aussi, clone-le à côté de ce dépôt (`../iozytest`) et lance
 `docker compose --profile iozytest up --build`, puis `http://localhost:8081/test/`.
 
-La page d'accueil est construite avec le web (`iozycore/web/home/`) et servie
-par le même nginx à la racine. Dans chaque app, la marque en haut à gauche
-ouvre le menu des apps (IozyCore, IozyTest) ; les pieds de page
-renvoient à la page d'accueil.
+La racine renvoie vers `/core/` (302, jamais gardé par le navigateur). Dans
+IozyCore, la marque en haut à gauche ramène à l'accueil de l'app ; il n'y a
+plus de menu des apps.
 
 L'ancienne adresse `/play/` redirige vers `/test/` avec le même chemin : une
 invitation déjà envoyée arrive toujours.
@@ -326,8 +323,8 @@ qui sert déjà des gens :
 | le manifeste sort en `application/manifest+json` | l'invite d'installation disparaît, sans un message ; le type vient du serveur, pas du fichier |
 | `sw.js` interdit la mise en cache | les visiteurs restent sur l'ancienne coquille, parfois des jours, sans moyen de le savoir |
 | `/tier-lists` rend du HTML en 200 | pas de repli SPA : l'app marche tant qu'on navigue et casse au premier F5 ou au premier lien partagé |
-| `/` rend la page d'accueil, pas la coquille de l'app | la règle nginx de la racine manque : l'adresse répond 200 avec l'app, et la page a disparu sans erreur nulle part |
-| `/tier-lists` (ancienne adresse) est redirigé vers `/core/tier-lists` | les favoris, liens de partage et l'app installée d'avant le déménagement tombent sur la page d'accueil au lieu de leur écran |
+| `/` renvoie vers `/core/` | la règle nginx de la racine manque : l'adresse répond avec la coquille de l'app hors de sa base, et ses fichiers manquent |
+| `/tier-lists` (ancienne adresse) est redirigé vers `/core/tier-lists` | les favoris, liens de partage et l'app installée d'avant le déménagement n'arrivent pas sur leur écran |
 
 Les mêmes contrôles valent sur la pile Docker locale
 (`npm run check:deploiement http://localhost:8081`) : c'est là qu'ils ont été

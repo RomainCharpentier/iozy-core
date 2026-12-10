@@ -36,8 +36,8 @@ if (!adresse) {
 }
 
 const base = adresse.replace(/\/+$/, '')
-// Where the app lives on the site: /core by default (the root is the home of
-// the home page of the site); empty for a deployment of the app alone at the root.
+// Where the app lives on the site: /core by default (the root leads there);
+// empty for a deployment of the app alone at the root.
 const app = (process.env.IOZYCORE_BASE_PATH ?? '/core').replace(/\/+$/, '')
 const problemes = []
 const reussites = []
@@ -174,19 +174,19 @@ try {
   problemes.push(`/tier-lists unreachable — ${cause.message}`)
 }
 
-// --- 6 bis. The root is the home page of the site, and old addresses still arrive
+// --- 6 bis. The root leads to the app, and old addresses still arrive
 //
-//     The root serves the home page (built with the app, web/home/).
-//     Without the nginx rule, it would answer 200 with the app shell, and
-//     the page would be gone with no error anywhere.
+//     The site has no home page of its own (2026-12-10): the root sends to
+//     the app. Without the nginx rule, it would answer 200 with the app
+//     shell at the wrong base, and every file of the app would be missing.
 try {
-  const accueil = await demander('/')
-  verifier(accueil.status === 200, '/ (the home page) answers 200', `received ${accueil.status}`)
-  const type = accueil.headers.get('content-type') ?? ''
-  verifier(type.includes('text/html'), '/ returns HTML', `content-type: ${type || 'absent'}`)
-  if (accueil.status === 200 && type.includes('text/html')) {
-    const corps = await accueil.text()
-    verifier(corps.includes('Iozy<span>Test'), '/ is the home page, not the app shell', 'IozyTest not named in the page')
+  if (app) {
+    const racine = await demander('/')
+    verifier(
+      racine.status === 302 && (racine.headers.get('location') ?? '').endsWith(`${app}/`),
+      `/ leads to ${app}/`,
+      `received ${racine.status} ${racine.headers.get('location') ?? ''}`,
+    )
   }
   // An address of the app from before it moved (a bookmark, a share link,
   // the installed PWA) must still arrive, with the same path.

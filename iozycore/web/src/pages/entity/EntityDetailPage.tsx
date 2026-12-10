@@ -1022,7 +1022,7 @@ export function EntityDetailPage() {
               <ContenuTome
                 edition={groupeActif.editionName}
                 variante={variante}
-                jaquetteSerie={couvertureUrl}
+                jaquetteRepli={work?.elements.find((e) => e.key === `volume-${tomeOuvert}`)?.coverImageUrl ?? couvertureUrl}
                 prix={prixQuery.data?.find((p) => p.group === groupeActif.editionName)}
                 exemplaires={variante ? ownerships.filter((o) => o.variantId === variante.id && o.status === 'OWNED') : []}
                 voulu={!!variante && tomesVoulus.has(variante.id)}

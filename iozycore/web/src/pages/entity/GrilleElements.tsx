@@ -120,6 +120,15 @@ export function GrilleElements({
           )
         }
 
+        // A missing element shows its own cover when it is known, faded under the
+        // outline: without it, a row of empty slots says nothing (owner, 2026-12-10).
+        const couvertureManquant =
+          element.state !== 'OWNED' && element.coverImageUrl && forme !== null ? (
+            <Jaquette src={element.coverImageUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-50" />
+          ) : null
+        const numeroManquant = (
+          <span className={`relative ${couvertureManquant ? 'text-white [text-shadow:0_1px_6px_#000]' : ''}`}>{visible}</span>
+        )
         const enArc = !!onVoir && element.number !== null
         const armeeIci = armee === element.key
         const basculer = () => setArmee(armeeIci ? null : element.key)
@@ -172,7 +181,8 @@ export function GrilleElements({
                 immobile={immobile}
                 className={`w-full ${forme ?? 'p-0'} ${enCours.has(element.key) ? 'cursor-wait' : ''}`}
               >
-                <span>{visible}</span>
+                {couvertureManquant}
+                {numeroManquant}
               </ElementManquant>
               {armeeIci && (
                 <ArcActions
@@ -257,7 +267,8 @@ export function GrilleElements({
                 <TuileJaquette forme={null} jaquette={jaquetteOeuvre} visible="" estompee />
               </span>
             )}
-            <span className={forme === null ? 'absolute bottom-2 left-2' : ''}>{visible}</span>
+            {couvertureManquant}
+            {forme === null ? <span className="absolute bottom-2 left-2">{visible}</span> : numeroManquant}
           </>
         )
         if (!geste) {

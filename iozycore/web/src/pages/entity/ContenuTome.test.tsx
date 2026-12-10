@@ -19,7 +19,7 @@ describe('the page of one volume', () => {
       <ContenuTome
         edition="Kana"
         variante={variante}
-        jaquetteSerie={null}
+        jaquetteRepli={null}
         prix={{ group: 'Kana', newPrice: 6.9, usedPrice: 2.5, ownedCount: 1 }}
         exemplaires={[{ ...possession({ entityId: 'frieren', variantId: variante.id }), purchasePrice: 5 }]}
         voulu={false}
@@ -34,7 +34,7 @@ describe('the page of one volume', () => {
   })
 
   it('says what is unknown, and a missing volume is not in the collection', () => {
-    render(<ContenuTome edition="" jaquetteSerie={null} exemplaires={[]} voulu invite={false} />)
+    render(<ContenuTome edition="" jaquetteRepli={null} exemplaires={[]} voulu invite={false} />)
     expect(texte()).toContain('Non précisée')
     expect(texte()).toContain('Date inconnue')
     expect(screen.getAllByText('Inconnu')).toHaveLength(2)
@@ -43,7 +43,7 @@ describe('the page of one volume', () => {
   })
 
   it('shows a visitor no copy', () => {
-    render(<ContenuTome edition="Kana" jaquetteSerie={null} exemplaires={[]} voulu={false} invite />)
+    render(<ContenuTome edition="Kana" jaquetteRepli={null} exemplaires={[]} voulu={false} invite />)
     expect(screen.queryByRole('region', { name: 'Mon exemplaire' })).not.toBeInTheDocument()
   })
 })

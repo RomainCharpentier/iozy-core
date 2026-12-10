@@ -12,7 +12,7 @@ import type { OwnershipResponse, UnitPriceDto, VariantDto } from '@/common/types
 export function ContenuTome({
   edition,
   variante,
-  jaquetteSerie,
+  jaquetteRepli,
   prix,
   exemplaires,
   voulu,
@@ -22,7 +22,8 @@ export function ContenuTome({
   edition: string
   /** Absent for a volume only deduced from the total: nothing is known of it yet. */
   variante?: VariantDto
-  jaquetteSerie: string | null
+  /** When the volume has no cover of its own: the one the release calendar knows, else the series'. */
+  jaquetteRepli: string | null
   /** The two prices of one volume of this edition; absent when none is known. */
   prix?: UnitPriceDto
   /** The active copies of this volume. */
@@ -44,7 +45,7 @@ export function ContenuTome({
     <div className="flex flex-col gap-5">
       <div className="flex gap-4">
         <Jaquette
-          src={jaquette ?? jaquetteSerie}
+          src={jaquette ?? jaquetteRepli}
           repli={null}
           className="aspect-[2/3] w-28 shrink-0 rounded-lg object-cover shadow-token-sm ring-1 ring-line"
         />

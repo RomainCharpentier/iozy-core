@@ -2889,3 +2889,17 @@ bouge : les lectures déjà enregistrées restent où elles étaient.
 
 La popup d'un tome ne montre plus les lectures non plus (même jour) : « Mon exemplaire » dit seulement depuis quand il
 est là, le prix payé et la note. La section « Lectures » de la fiche, plus ancienne, n'a pas été touchée.
+
+### Lot 277 — La jaquette d'un tome manquant
+
+« Il faut pouvoir voir la jaquette des tomes même ceux qu'on a pas, sinon c'est pas clair » (propriétaire, 2026-12-10).
+Le serveur donnait déjà la jaquette d'un tome manquant quand il la connaissait (celle du tome catalogué, sinon celle du
+calendrier des sorties) ; la grille l'ignorait.
+
+- Un tome manquant montre sa propre jaquette, à demi effacée sous le contour pointillé qui respire ; son numéro passe
+  en blanc ombré, comme sur un tome possédé. Même chose sur la grille de l'étagère du volet.
+- Sans jaquette connue, l'emplacement reste vide : jamais la jaquette de la série prêtée à un autre tome.
+- La popup d'un tome prend la jaquette du tome, sinon celle du calendrier, sinon celle de la série.
+
+Limite constatée sur la base locale : 2 tomes manquants catalogués sur 2 ont une jaquette, mais la plupart des tomes
+manquants ne sont pas catalogués (déduits du total) et personne n'a cherché leur jaquette. Ils restent vides.

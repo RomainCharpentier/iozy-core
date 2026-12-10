@@ -207,6 +207,16 @@ describe('the grid of the elements', () => {
     expect(onJeLAi).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-2' }))
   })
 
+  it('shows the cover of a missing volume when it is known, never the cover of the work', () => {
+    const work = oeuvre({ elements: [tome(1, 'OWNED'), { ...tome(2, 'MISSING'), coverImageUrl: 'https://x/t2.jpg' }, tome(3, 'MISSING')] })
+    render(grille(work, { onVoir: vi.fn(), jaquetteOeuvre: 'https://x/serie.jpg' }))
+    const images = (nom: string) =>
+      [...(screen.getByRole('button', { name: nom }).querySelectorAll('img'))].map((img) => img.getAttribute('src'))
+    expect(images('Tome 2, manquant')).toEqual(['https://x/t2.jpg'])
+    // No cover known: the empty slot, not a borrowed cover.
+    expect(images('Tome 3, manquant')).toEqual([])
+  })
+
   it('folds the arc with Escape or a click elsewhere', () => {
     render(grille(oeuvre(), { onVoir: vi.fn() }))
     fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))

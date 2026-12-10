@@ -2680,3 +2680,18 @@ ce qui n'est pas encore sorti est dans la Frise. Un visiteur sans compte n'a plu
 personnel (Sorties lui montrait le calendrier du catalogue).
 
 Vérifié : 816 tests web, typecheck, lint, frontières ; e2e barre, acheter, annonce, sorties (8 sur 8).
+
+### Lot 264 — La Liste rangée par type, deux formes de ligne
+
+La Liste de « Mes manques » ne range plus par raison (sortis, suite, envies) mais **par type** : une section par
+type, avec ce qu'elle compte (« 15 tomes · ≈ 105 € »), le type le plus fourni en premier. Dans une section, ce qui
+vient de sortir passe devant, puis la suite des séries, puis les envies. Les séries en pause ou gardées telles quelles
+se replient au bas de **leur** type.
+
+La forme de la ligne vient de l'œuvre, pas du type (un jeu vidéo peut être une saga) : une **série** montre où elle en
+est (« 6 sur 8 », la bande de dos) et une **puce par élément manquant** (« T. 7 », « Asie ») ; un **objet seul** montre
+son titre et pourquoi il est là. Une puce choisit cet élément seul ; le rond choisit le prochain, ou vide le choix de
+la ligne. « Je les ai » prend tout ce qui est choisi, élément par élément. Le prix d'une ligne couvre tous ses
+éléments manquants ; sans prix connu, la ligne dit « prix ? », jamais une estimation inventée.
+
+Vérifié : 817 tests web, typecheck, lint ; e2e acheter (4 sur 4).

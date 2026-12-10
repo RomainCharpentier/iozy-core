@@ -12,8 +12,8 @@ import { LigneAAcheter } from './LigneAAcheter'
 import { BarreChoix } from './BarreChoix'
 import { SeriesRepliees } from './SeriesRepliees'
 import { estimerCout } from './coutPourFinir'
-import { grouperLignes, raisonDeLaLigne, type GroupesAAcheter } from '@/common/lib/groupesAAcheter'
-import { detailDepense, libelleMoisDepense, prochain } from '@/common/lib/libellesAchat'
+import { grouperLignes, raisonDeLaLigne } from '@/common/lib/groupesAAcheter'
+import { detailDepense, libelleMoisDepense } from '@/common/lib/libellesAchat'
 import { PanneauLateral } from './PanneauLateral'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
@@ -22,7 +22,8 @@ import { Squelette, SqueletteListe } from '@/common/components/Squelette'
 import { formaterEuros } from '@/common/lib/formats'
 import { isoLocal } from '@/common/lib/releaseDate'
 import { grandeLigneDuMois } from './grandeLigneDuMois'
-import type { EntityTypeDto, MonthSpendingDto, ToBuyLineDto } from '@/common/types/api'
+import type { EntityTypeDto, MonthSpendingDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
+import { cleElement, compteSection, manquesParType, type SectionManques } from './manquesParType'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { fetchPocket, listWorks } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -86,82 +87,86 @@ export function ListeManques() {
   const premiere = groupes.sortis[0] ?? groupes.suite[0] ?? lignes[0]
   usePleinCadre(premiere ? (premiere.elements[0]?.coverImageUrl ?? premiere.coverImageUrl) : null)
 
-  // Choose, then act (A-22): the choice is a set of line keys; a line gone from the list leaves it.
+  // Choose, then act (A-22): the choice is a set of element keys; an element gone from the list leaves it.
   const [choix, setChoix] = useState<Set<string>>(new Set())
-  const choisies = lignes.filter((l) => choix.has(cleLigne(l)))
-  const basculer = (ligne: ToBuyLineDto) =>
+  const choisies = lignes.flatMap((l) => {
+    const elements = l.elements.filter((e) => choix.has(cleElement(l, e)))
+    return elements.length > 0 ? [{ ...l, elements }] : []
+  })
+  const basculer = (cles: string[], ajouter: boolean) =>
     setChoix((avant) => {
       const apres = new Set(avant)
-      const cle = cleLigne(ligne)
-      if (apres.has(cle)) apres.delete(cle)
-      else apres.add(cle)
+      for (const cle of cles) {
+        if (ajouter) apres.add(cle)
+        else apres.delete(cle)
+      }
       return apres
     })
+  // The round takes the next element, or empties the line's choice.
+  const basculerLigne = (ligne: ToBuyLineDto) => {
+    const cles = ligne.elements.map((e) => cleElement(ligne, e))
+    const aucune = !cles.some((c) => choix.has(c))
+    basculer(aucune ? cles.slice(0, 1) : cles, aucune)
+  }
+  const basculerElement = (ligne: ToBuyLineDto, element: ToBuyElementDto) => {
+    const cle = cleElement(ligne, element)
+    basculer([cle], !choix.has(cle))
+  }
   const vider = useCallback(() => setChoix(new Set()), [])
-  const prixDe = (ligne: ToBuyLineDto) => estimerCout(prochain(ligne), couts)
+  const prixDe = (ligne: ToBuyLineDto) => estimerCout(ligne, couts)
   const prixConnus = choisies.map(prixDe).filter((p): p is NonNullable<typeof p> => p !== null)
   const totalChoisi = prixConnus.length > 0 ? Math.round(prixConnus.reduce((s, p) => s + p.montant, 0) * 100) / 100 : null
+  const nombreChoisi = choisies.reduce((n, l) => n + l.elements.length, 0)
 
-  const typeDe = (ligne: ToBuyLineDto): EntityTypeDto | undefined => types.data?.find((t) => t.id === ligne.entityTypeId)
+  const typeDe = (id: string): EntityTypeDto | undefined => types.data?.find((t) => t.id === id)
   const bandeDe = (ligne: ToBuyLineDto) => {
     if (ligne.kind === 'WISH') return null
     const oeuvre = oeuvres.data?.find((o) => o.entityId === ligne.entityId)
     const copie = poche.data?.find((o) => o.entityId === ligne.entityId)
     return oeuvre?.totalCount && copie ? { possedes: copie.ownedNumbers, total: oeuvre.totalCount } : null
   }
-  const enPause = (oeuvres.data ?? []).filter((o) => o.collectorStatus === 'PAUSED')
-  const tellesQuelles = (oeuvres.data ?? []).filter((o) => o.collectorStatus === 'DROPPED')
+  const sections = useMemo(() => manquesParType(lignes, oeuvres.data ?? [], aujourdHui), [lignes, oeuvres.data, aujourdHui])
 
-  const groupe = (cle: keyof GroupesAAcheter, titre: string, action?: ReactNode) => {
-    const contenu = groupes[cle]
-    if (contenu.length === 0) return null
-    const toutesChoisies = contenu.every((l) => choix.has(cleLigne(l)))
+  const section = ({ entityTypeId, lignes: contenu, enPause, tellesQuelles }: SectionManques) => {
+    const type = typeDe(entityTypeId)
+    const nom = type?.label ?? 'Autres'
+    const prix = contenu.map(({ ligne }) => prixDe(ligne)).filter((p): p is NonNullable<typeof p> => p !== null)
+    const somme = prix.reduce((s, p) => s + p.montant, 0)
     return (
-      <section aria-labelledby={`groupe-${cle}`} className="flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id={`groupe-${cle}`} className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
-            {titre}
+      <section key={entityTypeId} aria-labelledby={`type-${entityTypeId}`} className="mb-10 flex break-inside-avoid flex-col">
+        <div className="flex items-baseline justify-between gap-3 border-b border-ligneVerre pb-2">
+          <h2 id={`type-${entityTypeId}`} className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
+            {nom}
           </h2>
-          {action ??
-            (!estInvite && contenu.length > 1 && (
-              <button
-                type="button"
-                className="min-h-11 px-1 text-[13px] font-semibold text-textDim hover:text-textPrimary"
-                onClick={() =>
-                  setChoix((avant) => {
-                    const apres = new Set(avant)
-                    for (const l of contenu) {
-                      if (toutesChoisies) apres.delete(cleLigne(l))
-                      else apres.add(cleLigne(l))
-                    }
-                    return apres
-                  })
-                }
-              >
-                {toutesChoisies ? 'Tout enlever' : 'Tout choisir'}
-              </button>
-            ))}
+          {contenu.length > 0 && (
+            <span className="text-[13.5px] text-textDim tabular-nums">
+              {compteSection(contenu.map((c) => c.ligne))}
+              {prix.length > 0 && ` · ≈ ${formaterEuros(Math.round(somme * 100) / 100)}`}
+            </span>
+          )}
         </div>
-        <ul className="flex flex-col border-t border-ligneVerre">
-          {contenu.map((ligne) => (
+        <ul className="flex flex-col">
+          {contenu.map(({ ligne, groupe }) => (
             <LigneAAcheter
               key={cleLigne(ligne)}
               ligne={ligne}
-              type={typeDe(ligne)}
-              raison={raisonDeLaLigne(ligne, cle, aujourdHui, typeDe(ligne)?.label)}
+              type={type}
+              raison={raisonDeLaLigne(ligne, groupe, aujourdHui)}
               prix={prixDe(ligne)}
-              bande={cle === 'envies' ? null : bandeDe(ligne)}
-              choisie={choix.has(cleLigne(ligne))}
-              onChoisir={estInvite ? undefined : () => basculer(ligne)}
+              bande={groupe === 'envies' ? null : bandeDe(ligne)}
+              choisis={new Set(ligne.elements.filter((e) => choix.has(cleElement(ligne, e))).map((e) => e.key))}
+              onChoisir={estInvite ? undefined : () => basculerLigne(ligne)}
+              onChoisirElement={estInvite ? undefined : (element) => basculerElement(ligne, element)}
             />
           ))}
         </ul>
+        <SeriesRepliees statut="PAUSED" series={enPause} lecture={estInvite} />
+        <SeriesRepliees statut="DROPPED" series={tellesQuelles} lecture={estInvite} />
       </section>
     )
   }
 
-  // What comes later is in the Frise view: only what is on sale counts here.
-  const rien = groupes.sortis.length + groupes.suite.length + groupes.envies.length === 0 && enPause.length === 0 && tellesQuelles.length === 0
+  const rien = sections.length === 0
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 pb-28 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-12">
       <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
@@ -203,33 +208,16 @@ export function ListeManques() {
             detail="Tes envies, la suite de tes séries et les sorties à venir arriveront ici."
           />
         ) : (
-          <div className="grid gap-10 xl:grid-cols-2 xl:gap-12">
-            <div className="flex min-w-0 flex-col gap-10">
-              {groupe('sortis', 'Sortis, pas encore chez toi')}
-              {groupe('suite', 'La suite de tes séries')}
-            </div>
-            <div className="flex min-w-0 flex-col gap-10">
-              {groupe('envies', 'Tes envies')}
-              {(enPause.length > 0 || tellesQuelles.length > 0) && (
-                <section aria-label="Séries que tu ne suis pas en ce moment" className="flex flex-col">
-                  <p className="pb-2 text-[13px] text-textDim">Jamais comptées dans tes achats :</p>
-                  <div className="border-t border-ligneVerre">
-                    <SeriesRepliees statut="PAUSED" series={enPause} lecture={estInvite} />
-                    <SeriesRepliees statut="DROPPED" series={tellesQuelles} lecture={estInvite} />
-                  </div>
-                </section>
-              )}
-            </div>
-          </div>
+          <div className="gap-12 xl:columns-2">{sections.map(section)}</div>
         )}
       </div>
 
       {/* On a phone the list comes first: the tools wait under it. */}
       <PourAcheterMieux className="flex lg:hidden" />
 
-      {choisies.length > 0 && (
+      {nombreChoisi > 0 && (
         <BarreChoix
-          nombre={choisies.length}
+          nombre={nombreChoisi}
           total={totalChoisi}
           enCours={jeLesAi.isPending}
           onVider={vider}

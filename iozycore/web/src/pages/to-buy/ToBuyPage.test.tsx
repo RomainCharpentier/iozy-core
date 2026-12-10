@@ -30,7 +30,12 @@ const analyse = vi.hoisted(() => ({ getNearCompleteSuggestions: vi.fn() }))
 vi.mock('@/common/api/purchaseAnalysis', () => analyse)
 vi.mock('@/common/api/ownerships', () => possessions)
 vi.mock('@/common/api/wishlist', () => envies)
-vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: vi.fn().mockResolvedValue([]) }))
+vi.mock('@/common/api/entityTypes', () => ({
+  listEntityTypes: vi.fn().mockResolvedValue([
+    { id: 'manga', label: 'Mangas' },
+    { id: 'jeux', label: 'Jeux de société' },
+  ]),
+}))
 const oeuvres = vi.hoisted(() => ({ listWorks: vi.fn(), fetchPocket: vi.fn(), setCollectorStatus: vi.fn() }))
 vi.mock('@/common/api/works', () => oeuvres)
 const auth = vi.hoisted(() => ({ estInvite: false }))
@@ -162,18 +167,29 @@ describe('the to-buy page', () => {
     expect(screen.getByLabelText('Budget du mois (€)')).toHaveValue('120')
   })
 
-  it('sorts what to buy by reason, each line with why it is there', async () => {
+  it('puts what to buy under its type: a series with a chip per missing element, a wish as one object', async () => {
     afficher()
 
-    // The next one, not the gap (A-19): the rest is a count.
-    expect(await screen.findByRole('heading', { name: 'La suite de tes séries' })).toBeInTheDocument()
-    expect(screen.getByText('Frieren, tome 11')).toBeInTheDocument()
-    expect(screen.getByText('et 1 autre ensuite')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Tes envies' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Mangas' })).toBeInTheDocument()
+    expect(screen.getByText('2 tomes')).toBeInTheDocument()
+    const manques = screen.getByRole('list', { name: 'Ce qui manque de Frieren' })
+    expect(manques).toHaveTextContent('T. 11T. 12')
+    expect(screen.getByRole('heading', { name: 'Jeux de société' })).toBeInTheDocument()
+    expect(screen.getByText('1 objet')).toBeInTheDocument()
     expect(screen.getByText('Catan : Marins')).toBeInTheDocument()
     expect(screen.getByText('dans tes envies')).toBeInTheDocument()
-    // An empty group says nothing.
-    expect(screen.queryByRole('heading', { name: 'Bientôt' })).not.toBeInTheDocument()
+  })
+
+  it('chooses one element alone with its chip', async () => {
+    api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false })
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Tome 12, Frieren' }))
+    expect(screen.getByRole('button', { name: 'Tome 12, Frieren' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('region', { name: 'Ce que tu as choisi' })).toHaveTextContent('1 choisi')
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+    await waitFor(() => expect(api.acquireElement).toHaveBeenCalledWith('frieren', 'volume-12'))
+    expect(api.acquireElement).toHaveBeenCalledTimes(1)
   })
 
   it('puts a volume out in the last weeks first, with its date', async () => {
@@ -182,12 +198,10 @@ describe('the to-buy page', () => {
     api.listToBuy.mockResolvedValue([{ ...FRIEREN, elements: [{ ...FRIEREN.elements[0], releaseDate: iso }] }])
     afficher()
 
-    expect(await screen.findByRole('heading', { name: 'Sortis, pas encore chez toi' })).toBeInTheDocument()
-    expect(screen.getByText(/^sorti le \d+ \p{L}+$/u)).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'La suite de tes séries' })).not.toBeInTheDocument()
+    expect(await screen.findByText(/^sorti le \d+ \p{L}+$/u)).toBeInTheDocument()
   })
 
-  it('says what the next volume costs, and no price when nothing is known', async () => {
+  it('says what the missing volumes cost, and "prix ?" when nothing is known', async () => {
     analyse.getNearCompleteSuggestions.mockResolvedValue([
       {
         entityId: 'frieren', seriesTitle: 'Frieren', editionName: 'Ki-oon', ownedCount: 10, totalVolumes: 12, missingCount: 2,
@@ -195,9 +209,10 @@ describe('the to-buy page', () => {
       },
     ])
     afficher()
-    // 15,90 € for the two missing: the next one alone is half of it.
-    expect(await screen.findByText(/^≈ 7,95\s€$/)).toBeInTheDocument()
-    expect(screen.getAllByText(/≈/)).toHaveLength(1)
+    // The line and its type say the same sum; the wish has no price, and says so.
+    expect(await screen.findByText(/^≈ 15,90\s€$/)).toBeInTheDocument()
+    expect(screen.getByText(/^2 tomes · ≈ 15,90\s€$/)).toBeInTheDocument()
+    expect(screen.getByText('prix ?')).toBeInTheDocument()
   })
 
   it('chooses lines, then "Je les ai" takes them at once, and "Annuler" undoes all', async () => {
@@ -265,7 +280,6 @@ describe('the to-buy page', () => {
     afficher()
 
     expect(await screen.findByText('En pause · 1 série')).toBeInTheDocument()
-    expect(screen.getByText('Jamais comptées dans tes achats :')).toBeInTheDocument()
     await userEvent.click(screen.getByText('En pause · 1 série'))
     await userEvent.click(screen.getByRole('button', { name: 'Je reprends One Punch Man' }))
     await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('opm', 'ONGOING'))

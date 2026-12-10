@@ -71,16 +71,15 @@ test('the listing analysis opens beside the list, and closes back to it', async 
   await expect(page.getByRole('heading', { name: 'Analyser une annonce' })).toBeVisible()
 })
 
-test('a series to continue shows its next volume, where the series stands, and what it costs', async ({ page }) => {
-  // The next one, not the gap (A-19): one volume at 9 € of reference price,
-  // with no market reading; the basis is NAMED for a screen reader (lot 223).
+test('a series to continue shows what it lacks, where it stands, and what it costs', async ({ page }) => {
+  // Two volumes at 9 € of reference price, with no market reading; the basis
+  // is NAMED for a screen reader (lot 223). One chip per missing volume.
   const titre = `Pluto ${Date.now()}`
   await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 8, tomesPossedes: [1, 2, 3, 4, 5, 6], prixNeufAuTome: 9 })
 
   await page.goto('/to-buy')
-  const ligne = page.getByRole('link', { name: `${titre}, tome 7 : ouvrir la fiche` })
-  await expect(ligne).toContainText('6 sur 8 chez toi')
-  await expect(ligne).toContainText('et 1 autre ensuite')
-  const item = page.getByRole('listitem').filter({ has: ligne })
-  await expect(item).toContainText(/≈ 9,00\s€ \(théorique\)/)
+  const ligne = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `${titre} : ouvrir la fiche` }) })
+  await expect(ligne).toContainText('6 sur 8')
+  await expect(ligne.getByRole('list', { name: `Ce qui manque de ${titre}` })).toHaveText('T. 7T. 8')
+  await expect(ligne).toContainText(/≈ 18,00\s€ \(théorique\)/)
 })

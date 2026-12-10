@@ -162,6 +162,9 @@ export interface TypeValueDto {
   knownValue: number
   pricedCount: number
   totalCount: number
+  /** The same at the second-hand price: the median of the listings seen, never guessed. */
+  usedKnownValue: number
+  usedPricedCount: number
 }
 
 /** "Calcul automatique de la valeur de la collection" (§15 V2) - see
@@ -173,6 +176,9 @@ export interface CollectionValueDto {
   pricedOwnershipCount: number
   totalActiveOwnershipCount: number
   byType: TypeValueDto[]
+  /** What the collection is worth second-hand, and how many owned objects have such a price. */
+  usedKnownValue: number
+  usedPricedCount: number
 }
 
 /** "Bilan annuel" - see StatsService.computeYearlyRecap on the backend side. No

@@ -23,8 +23,9 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
 import { Squelette, SqueletteListe } from '@/common/components/Squelette'
 import { formaterEuros } from '@/common/lib/formats'
+import { montantEstime } from '@/common/lib/couverture'
 import { isoLocal } from '@/common/lib/releaseDate'
-import type { CollectionSpendingDto, EntityTypeDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
+import type { CollectionSpendingDto, CollectionValueDto, EntityTypeDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { cleElement, compteSection, manquesParType, type SectionManques } from './manquesParType'
 import { listEntityTypes } from '@/common/api/entityTypes'
@@ -54,7 +55,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
  * The cover of the first thing to buy: what the page is about right now.
  */
 export function ListeManques() {
-  const { liste, paye, couts } = useAcheter()
+  const { liste, paye, vaut, couts } = useAcheter()
   const { estInvite } = useAuth()
   const [aPrix, setAPrix] = useState<AchatSansPrix[] | null>(null)
   const arreter = useArreterDeVouloir()
@@ -169,7 +170,7 @@ export function ListeManques() {
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 pb-28 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-12">
       <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-        <Bilan lignes={enVente} prixDe={prixDe} paye={paye} />
+        <Bilan lignes={enVente} prixDe={prixDe} paye={paye} vaut={vaut} />
         <PourAcheterMieux />
       </aside>
 
@@ -267,10 +268,12 @@ function Bilan({
   lignes,
   prixDe,
   paye,
+  vaut,
 }: {
   lignes: ToBuyLineDto[]
   prixDe: (ligne: ToBuyLineDto) => { montant: number } | null
   paye: UseQueryResult<CollectionSpendingDto>
+  vaut: UseQueryResult<CollectionValueDto>
 }) {
   const n = lignes.reduce((s, l) => s + l.elements.length, 0)
   const avecPrix = lignes.filter((l) => prixDe(l) !== null)
@@ -301,6 +304,37 @@ function Bilan({
             : `${paye.data.unpricedCount} exemplaire${paye.data.unpricedCount > 1 ? 's' : ''} sans prix, non compté${paye.data.unpricedCount > 1 ? 's' : ''}`}
         </p>
       )}
+      <Vaut vaut={vaut} />
     </section>
+  )
+}
+
+/**
+ * What the collection is worth (owner, 2026-12-10): at the new price and at
+ * the second-hand price, next to what it cost. Each value adds the known
+ * prices only, and says how many objects it covers.
+ */
+function Vaut({ vaut }: { vaut: UseQueryResult<CollectionValueDto> }) {
+  if (vaut.isError) return <p className="text-[12.5px]">Valeur indisponible</p>
+  const v = vaut.data
+  const ligne = (libelle: string, montant: number, avecPrix: number) => (
+    <p className="flex items-baseline justify-between gap-3 text-sm">
+      <span>{libelle}</span>
+      <span className="font-display text-xl font-bold whitespace-nowrap tabular-nums">
+        {!v ? '…' : avecPrix === 0 ? '—' : montantEstime(montant, avecPrix, v.totalActiveOwnershipCount)}
+      </span>
+    </p>
+  )
+  return (
+    <>
+      <hr className="my-3 border-accentInk/30" />
+      {ligne('Vaut en neuf', v?.totalKnownValue ?? 0, v?.pricedOwnershipCount ?? 0)}
+      {ligne('Vaut en occasion', v?.usedKnownValue ?? 0, v?.usedPricedCount ?? 0)}
+      {v && v.totalActiveOwnershipCount > 0 && (
+        <p className="text-[12.5px]">
+          Prix connu pour {v.pricedOwnershipCount} sur {v.totalActiveOwnershipCount} en neuf, {v.usedPricedCount} en occasion
+        </p>
+      )}
+    </>
   )
 }

@@ -2789,3 +2789,23 @@ Retours du propriétaire après la fusion de Mes manques (2026-12-10) :
 - **Plus de page d'accueil du site ni de menu des apps.** `/` renvoie vers `/core/` (302). La marque en haut à gauche
   est un simple lien vers l'accueil d'IozyCore (`Brand`, à la place d'`AppSwitcher`) ; le pied de page n'a plus
   « Toutes les apps ». IozyTest reste à `/test/`. La page `web/home/` et sa seconde entrée Vite sont supprimées.
+
+### Lot 271 — La valeur en neuf et en occasion
+
+Le propriétaire veut voir la valeur de sa collection avec deux prix par objet, le neuf et l'occasion (2026-12-10).
+
+- **En neuf** : le prix éditeur par tome de l'édition, comme avant.
+- **En occasion** : la médiane par tome des annonces analysées pour cette édition, le même chiffre que l'analyse
+  d'achat. Seulement les annonces réelles : jamais la décote théorique ni une estimation IA. Une édition sans annonce
+  n'a pas de valeur d'occasion.
+- Chaque valeur dit combien d'objets elle couvre ; un prix inconnu n'est jamais deviné ni écrit « 0,00 € ».
+- **Mes manques** : sous « Déjà payé pour ta collection », « Vaut en neuf » et « Vaut en occasion », puis une ligne
+  « Prix connu pour X sur Y en neuf, Z en occasion ».
+- **Statistiques** : la section « Valeur de la collection » montre les deux valeurs côte à côte (en grand si elles
+  couvrent au moins 80 % des objets, sinon une phrase), et le détail par type donne les deux.
+
+Limite connue : seuls les mangas ont ces prix (le neuf vient des éditions, l'occasion des annonces analysées). Les jeux
+vidéo et jeux de société comptent dans le total des objets, sans valeur.
+
+Serveur : `OwnedValueSource.OwnedValue` porte la valeur d'occasion, `GET /api/insights/value` ajoute
+`usedKnownValue` et `usedPricedCount` (au total et par type).

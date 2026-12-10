@@ -116,11 +116,11 @@ class SharedSpaceQueryTest {
     void the_value_comes_out_only_above_the_threshold_of_prices() {
         BigDecimal total = new BigDecimal("312.40");
         // 4 prices: one odd price would make the number.
-        assertThat(SharedSpaceQuery.soundValueOf(new CollectionValue(total, 4, 4, List.of()))).isNull();
+        assertThat(SharedSpaceQuery.soundValueOf(new CollectionValue(total, 4, 4, List.of(), BigDecimal.ZERO, 0))).isNull();
         // 5 prices out of 11: the total is the value of a minority.
-        assertThat(SharedSpaceQuery.soundValueOf(new CollectionValue(total, 5, 11, List.of()))).isNull();
+        assertThat(SharedSpaceQuery.soundValueOf(new CollectionValue(total, 5, 11, List.of(), BigDecimal.ZERO, 0))).isNull();
         // 5 out of 10: enough.
-        assertThat(SharedSpaceQuery.soundValueOf(new CollectionValue(total, 5, 10, List.of())))
+        assertThat(SharedSpaceQuery.soundValueOf(new CollectionValue(total, 5, 10, List.of(), BigDecimal.ZERO, 0)))
                 .isEqualTo(new SharedSpace.SharedValue(total, 5, 10));
     }
 

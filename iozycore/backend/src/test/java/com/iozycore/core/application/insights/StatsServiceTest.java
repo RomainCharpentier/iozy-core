@@ -17,6 +17,11 @@ import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import com.iozycore.core.testing.InMemoryTagRepository;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import com.iozycore.manga.testing.InMemoryMangaEditionRepository;
+import com.iozycore.manga.testing.InMemoryMarketPriceObservationRepository;
+import com.iozycore.manga.domain.deals.Condition;
+import com.iozycore.manga.domain.deals.MarketPriceObservation;
+import com.iozycore.manga.domain.deals.VolumeRange;
+import com.iozycore.core.listing.ListingPlatform;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -66,7 +71,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository))),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         StatsSummary summary = statsService.computeSummary();
@@ -119,7 +124,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository))),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         List<StatsSummary.MonthlyPoint> timeline = statsService.computeTimeline();
@@ -163,7 +168,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository))),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         YearlyRecap recap = statsService.computeYearlyRecap(2026);
@@ -189,7 +194,7 @@ class StatsServiceTest {
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository))),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), new InMemoryMarketPriceObservationRepository())),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         YearlyRecap recap = statsService.computeYearlyRecap(2020);
@@ -220,8 +225,16 @@ class StatsServiceTest {
         entityRepository.save(hollowKnight);
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
-        editionRepository.save(MangaEdition.create(deathNote.id(), "Death Note", "Black Édition",
-                EditionTier.INTEGRAL, "Kana", 6, new BigDecimal("14.90"), false, false, null));
+        MangaEdition black = MangaEdition.create(deathNote.id(), "Death Note", "Black Édition",
+                EditionTier.INTEGRAL, "Kana", 6, new BigDecimal("14.90"), false, false, null);
+        editionRepository.save(black);
+        // Two listings seen for this edition: 5,00 for volume 1, 12,00 for volumes 1-2,
+        // so 5,00 and 6,00 per volume - a median of 5,50.
+        InMemoryMarketPriceObservationRepository listings = new InMemoryMarketPriceObservationRepository();
+        listings.save(MarketPriceObservation.record_(black.id(), VolumeRange.single(1), new BigDecimal("5.00"),
+                ListingPlatform.VINTED, Condition.GOOD, LocalDate.now(), null));
+        listings.save(MarketPriceObservation.record_(black.id(), new VolumeRange(1, 2), new BigDecimal("12.00"),
+                ListingPlatform.LEBONCOIN, Condition.GOOD, LocalDate.now(), null));
 
         // The PAID price is deliberately absurd: it must enter no
         // total. What the collection is worth does not depend on what it cost.
@@ -245,7 +258,7 @@ class StatsServiceTest {
         ownershipRepository.save(sold);
 
         StatsService statsService = new StatsService(
-                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository))),
+                List.of(new MangaOwnedValueSource(editionRepository, new CollectionProgressService(entityRepository, ownershipRepository, editionRepository), listings)),
                 entityRepository, ownershipRepository, experienceRepository, wishlistEntryRepository, tagRepository, entityTypeRepository);
 
         CollectionValue value = statsService.computeCollectionValue();
@@ -254,16 +267,22 @@ class StatsServiceTest {
         assertThat(value.totalKnownValue()).isEqualByComparingTo(new BigDecimal("29.80"));
         assertThat(value.pricedOwnershipCount()).isEqualTo(2);
         assertThat(value.totalActiveOwnershipCount()).isEqualTo(3); // the sold game is excluded
+        // Second-hand: 2 volumes x 5,50, from the listings seen, never guessed for the game.
+        assertThat(value.usedKnownValue()).isEqualByComparingTo(new BigDecimal("11.00"));
+        assertThat(value.usedPricedCount()).isEqualTo(2);
 
         CollectionValue.TypeValue mangaValue = value.byType().stream()
                 .filter(t -> t.entityTypeLabel().equals("Manga")).findFirst().orElseThrow();
         assertThat(mangaValue.knownValue()).isEqualByComparingTo(new BigDecimal("29.80"));
         assertThat(mangaValue.pricedCount()).isEqualTo(2);
         assertThat(mangaValue.totalCount()).isEqualTo(2);
+        assertThat(mangaValue.usedKnownValue()).isEqualByComparingTo(new BigDecimal("11.00"));
+        assertThat(mangaValue.usedPricedCount()).isEqualTo(2);
 
         CollectionValue.TypeValue jeuValue = value.byType().stream()
                 .filter(t -> t.entityTypeLabel().equals("Jeu vidéo")).findFirst().orElseThrow();
         assertThat(jeuValue.knownValue()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(jeuValue.pricedCount()).isZero();
+        assertThat(jeuValue.usedPricedCount()).isZero();
     }
 }

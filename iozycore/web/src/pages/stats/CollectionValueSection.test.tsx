@@ -28,12 +28,14 @@ function enrobage({ children }: { children: ReactNode }) {
   )
 }
 
-function valeur(knownValue: number, priced: number, total: number) {
+function valeur(knownValue: number, priced: number, total: number, usedKnownValue = 0, usedPricedCount = 0) {
   return {
     totalKnownValue: knownValue,
     pricedOwnershipCount: priced,
     totalActiveOwnershipCount: total,
-    byType: [{ entityTypeLabel: 'Manga', knownValue, pricedCount: priced, totalCount: total }],
+    usedKnownValue,
+    usedPricedCount,
+    byType: [{ entityTypeLabel: 'Manga', knownValue, pricedCount: priced, totalCount: total, usedKnownValue, usedPricedCount }],
   }
 }
 
@@ -43,7 +45,7 @@ describe('a number says what it covers (A-28)', () => {
     render(<CollectionValueSection />, { wrapper: enrobage })
 
     expect(await screen.findByText(/^≈ 1\s074,00\s€$/)).toBeInTheDocument()
-    expect(screen.getByText('Au prix neuf. Prix connu pour 132 objets sur 145.')).toBeInTheDocument()
+    expect(screen.getByText('Prix connu pour 132 objets sur 145.')).toBeInTheDocument()
   })
 
   it('drops the sign when every object has a price', async () => {
@@ -51,7 +53,7 @@ describe('a number says what it covers (A-28)', () => {
     render(<CollectionValueSection />, { wrapper: enrobage })
 
     expect(await screen.findByText(/^84,00\s€$/)).toBeInTheDocument()
-    expect(screen.getByText('Au prix neuf. Prix connu pour tes 6 objets.')).toBeInTheDocument()
+    expect(screen.getByText('Prix connu pour tes 6 objets.')).toBeInTheDocument()
   })
 
   it('turns a total that covers too little into a sentence', async () => {
@@ -68,7 +70,26 @@ describe('a number says what it covers (A-28)', () => {
     render(<CollectionValueSection />, { wrapper: enrobage })
 
     expect(await screen.findByText('Aucun prix neuf connu pour tes 12 objets : pas de valeur à donner.')).toBeInTheDocument()
+    expect(screen.getByText('Aucun prix d’occasion connu pour tes 12 objets : pas de valeur à donner.')).toBeInTheDocument()
     expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
+  })
+
+  it('shows the second-hand value next to the new one, each with its own coverage', async () => {
+    insights.getCollectionValue.mockResolvedValue(valeur(1074, 132, 145, 430, 120))
+    render(<CollectionValueSection />, { wrapper: enrobage })
+
+    expect(await screen.findByRole('heading', { name: 'En neuf' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'En occasion' })).toBeInTheDocument()
+    expect(screen.getByText(/^≈ 1\s074,00\s€$/)).toBeInTheDocument()
+    expect(screen.getByText(/^≈ 430,00\s€$/)).toBeInTheDocument()
+    expect(screen.getByText('Prix connu pour 120 objets sur 145.')).toBeInTheDocument()
+  })
+
+  it('turns a second-hand value that covers too little into a sentence', async () => {
+    insights.getCollectionValue.mockResolvedValue(valeur(84, 6, 6, 9, 2))
+    render(<CollectionValueSection />, { wrapper: enrobage })
+
+    expect(await screen.findByText(/^Le prix d’occasion n’est connu que pour 2 de tes 6 objets : 9,00\s€ pour ceux-là\.$/)).toBeInTheDocument()
   })
 
   it('gives the administrator the way to complete the prices', async () => {
@@ -86,16 +107,18 @@ describe('the value by type', () => {
       totalKnownValue: 42,
       pricedOwnershipCount: 6,
       totalActiveOwnershipCount: 7,
+      usedKnownValue: 18,
+      usedPricedCount: 6,
       byType: [
-        { entityTypeLabel: 'Manga', knownValue: 42, pricedCount: 6, totalCount: 6 },
-        { entityTypeLabel: 'Jeux vidéo', knownValue: 0, pricedCount: 0, totalCount: 1 },
+        { entityTypeLabel: 'Manga', knownValue: 42, pricedCount: 6, totalCount: 6, usedKnownValue: 18, usedPricedCount: 6 },
+        { entityTypeLabel: 'Jeux vidéo', knownValue: 0, pricedCount: 0, totalCount: 1, usedKnownValue: 0, usedPricedCount: 0 },
       ],
     })
 
     render(<CollectionValueSection />, { wrapper: enrobage })
 
-    expect(await screen.findByText('Jeux vidéo : prix neuf inconnu (1 possession)')).toBeInTheDocument()
-    expect(screen.getByText('Manga : 42,00 € (6/6)')).toBeInTheDocument()
+    expect(await screen.findByText('Jeux vidéo : neuf inconnu · occasion inconnu')).toBeInTheDocument()
+    expect(screen.getByText('Manga : 42,00 € en neuf (6/6) · 18,00 € en occasion (6/6)')).toBeInTheDocument()
     expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
   })
 })

@@ -20,8 +20,12 @@ public record CollectionValue(
         BigDecimal totalKnownValue,
         long pricedOwnershipCount,
         long totalActiveOwnershipCount,
-        List<TypeValue> byType
+        List<TypeValue> byType,
+        BigDecimal usedKnownValue,
+        long usedPricedCount
 ) {
-    public record TypeValue(String entityTypeLabel, BigDecimal knownValue, long pricedCount, long totalCount) {
+    /** {@code usedKnownValue} and {@code usedPricedCount}: the same, at the second-hand price (median of the listings seen). */
+    public record TypeValue(String entityTypeLabel, BigDecimal knownValue, long pricedCount, long totalCount,
+                            BigDecimal usedKnownValue, long usedPricedCount) {
     }
 }

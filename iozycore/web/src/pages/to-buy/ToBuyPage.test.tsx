@@ -44,6 +44,8 @@ const oeuvres = vi.hoisted(() => ({
   includeElement: vi.fn(),
 }))
 vi.mock('@/common/api/works', () => oeuvres)
+const valeurs = vi.hoisted(() => ({ getCollectionValue: vi.fn() }))
+vi.mock('@/common/api/insights', () => valeurs)
 const auth = vi.hoisted(() => ({ estInvite: false }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: auth.estInvite }) }))
 
@@ -100,6 +102,9 @@ beforeEach(() => {
   vi.clearAllMocks()
   api.listToBuy.mockResolvedValue([FRIEREN, CATAN])
   api.fetchCollectionSpending.mockResolvedValue({ spent: 2340, pricedCount: 180, unpricedCount: 12 })
+  valeurs.getCollectionValue.mockResolvedValue({
+    totalKnownValue: 2900, pricedOwnershipCount: 190, totalActiveOwnershipCount: 192, usedKnownValue: 1100, usedPricedCount: 150, byType: [],
+  })
   analyse.getNearCompleteSuggestions.mockResolvedValue([])
   oeuvres.listWorks.mockResolvedValue([])
   oeuvres.fetchPocket.mockResolvedValue([])
@@ -123,6 +128,10 @@ describe('the to-buy page', () => {
     expect(bilan).toHaveTextContent(/≈ 15,90\s€/)
     expect(bilan).toHaveTextContent(/Déjà payé pour ta collection2\s340,00\s€/)
     expect(bilan).toHaveTextContent('12 exemplaires sans prix, non comptés')
+    // What it is worth, new and second-hand, each from known prices only.
+    await waitFor(() => expect(bilan).toHaveTextContent(/Vaut en neuf≈ 2\s900,00\s€/))
+    expect(bilan).toHaveTextContent(/Vaut en occasion≈ 1\s100,00\s€/)
+    expect(bilan).toHaveTextContent('Prix connu pour 190 sur 192 en neuf, 150 en occasion')
     expect(screen.queryByText(/budget/i)).not.toBeInTheDocument()
   })
 
@@ -347,12 +356,17 @@ describe('the to-buy page', () => {
   it('says when there is nothing to buy and nothing bought', async () => {
     api.listToBuy.mockResolvedValue([])
     api.fetchCollectionSpending.mockResolvedValue({ spent: 0, pricedCount: 0, unpricedCount: 4 })
+    valeurs.getCollectionValue.mockResolvedValue({
+      totalKnownValue: 0, pricedOwnershipCount: 0, totalActiveOwnershipCount: 4, usedKnownValue: 0, usedPricedCount: 0, byType: [],
+    })
     afficher()
 
     expect(await screen.findByText('Rien à acheter pour l’instant.')).toBeInTheDocument()
     expect(await screen.findByText('Aucun prix noté sur tes exemplaires')).toBeInTheDocument()
     // A zero is never written in large type (A-28): the slot holds a word.
     expect(screen.getByText('Rien')).toBeInTheDocument()
+    // No known value either: a dash, never "0,00 €".
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Pour tout avoir' })).toHaveTextContent('Vaut en occasion—'))
     expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
   })
 

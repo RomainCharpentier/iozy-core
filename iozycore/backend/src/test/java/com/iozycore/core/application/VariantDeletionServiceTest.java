@@ -12,6 +12,7 @@ import com.iozycore.core.domain.shared.VariantDeletionNotAllowedException;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
 import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
 import org.junit.jupiter.api.Test;
+import com.iozycore.manga.testing.InMemoryMarketPriceObservationRepository;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryExperienceRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
@@ -209,39 +210,5 @@ class VariantDeletionServiceTest {
 
         Entity reloaded = entityRepository.findById(entity.id()).orElseThrow(); // still there
         assertThat(reloaded.variants()).isEmpty(); // the volume, itself, is gone
-    }
-
-    /** Fake in-memory repository for MarketPriceObservation - just enough to check
-     * that the Edition cascade (step 5) spares an Edition that carries real data. */
-    private static class InMemoryMarketPriceObservationRepository implements MarketPriceObservationRepository {
-        private final List<MarketPriceObservation> store = new ArrayList<>();
-
-        @Override
-        public MarketPriceObservation save(MarketPriceObservation observation) {
-            store.add(observation);
-            return observation;
-        }
-
-        @Override
-        public void deleteById(UUID id) {
-            store.removeIf(o -> o.id().equals(id));
-        }
-
-        @Override
-        public List<MarketPriceObservation> findAll() {
-            return List.copyOf(store);
-        }
-
-        @Override
-        public List<MarketPriceObservation> findByEditionId(UUID mangaEditionId) {
-            return store.stream().filter(o -> o.mangaEditionId().equals(mangaEditionId)).toList();
-        }
-
-        @Override
-        public int countByEditionIdAllOwners(UUID mangaEditionId) {
-            // In memory, there is only one owner: both
-            // questions are the same.
-            return findByEditionId(mangaEditionId).size();
-        }
     }
 }

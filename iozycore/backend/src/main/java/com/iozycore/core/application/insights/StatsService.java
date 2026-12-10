@@ -259,8 +259,12 @@ public class StatsService {
         // takes one click - this computation had no source at all left.
         BigDecimal totalKnownValue = BigDecimal.ZERO;
         long pricedCount = 0;
+        BigDecimal totalUsedValue = BigDecimal.ZERO;
+        long usedPricedCount = 0;
         Map<String, BigDecimal> valueByTypeLabel = new HashMap<>();
         Map<String, Long> pricedCountByTypeLabel = new HashMap<>();
+        Map<String, BigDecimal> usedValueByTypeLabel = new HashMap<>();
+        Map<String, Long> usedCountByTypeLabel = new HashMap<>();
         Map<String, Long> totalCountByTypeLabel = new HashMap<>();
 
         for (Ownership ownership : activeOwnerships) {
@@ -293,6 +297,10 @@ public class StatsService {
                 pricedCount += valeur.unites();
                 valueByTypeLabel.merge(typeLabel, valeur.valeur(), BigDecimal::add);
                 pricedCountByTypeLabel.merge(typeLabel, valeur.unites(), Long::sum);
+                totalUsedValue = totalUsedValue.add(valeur.occasion());
+                usedPricedCount += valeur.unitesOccasion();
+                usedValueByTypeLabel.merge(typeLabel, valeur.occasion(), BigDecimal::add);
+                usedCountByTypeLabel.merge(typeLabel, valeur.unitesOccasion(), Long::sum);
             }
         }
 
@@ -300,11 +308,14 @@ public class StatsService {
                 .map(entry -> new CollectionValue.TypeValue(entry.getKey(),
                         valueByTypeLabel.getOrDefault(entry.getKey(), BigDecimal.ZERO),
                         pricedCountByTypeLabel.getOrDefault(entry.getKey(), 0L),
-                        entry.getValue()))
+                        entry.getValue(),
+                        usedValueByTypeLabel.getOrDefault(entry.getKey(), BigDecimal.ZERO),
+                        usedCountByTypeLabel.getOrDefault(entry.getKey(), 0L)))
                 .sorted(Comparator.comparing(CollectionValue.TypeValue::knownValue).reversed())
                 .toList();
 
-        return new CollectionValue(totalKnownValue, pricedCount, activeOwnerships.size(), byType);
+        return new CollectionValue(totalKnownValue, pricedCount, activeOwnerships.size(), byType,
+                totalUsedValue, usedPricedCount);
     }
 
     private List<StatsSummary.TagCount> computeTopTags(List<Entity> ownedEntities) {

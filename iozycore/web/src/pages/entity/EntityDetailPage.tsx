@@ -27,7 +27,7 @@ import { creatorFrom } from '@/common/lib/creatorInfo'
 import { libelleExperienceType, libelleSectionExperiences } from '@/common/lib/experiences'
 import { buildTiles } from './tomeTiles'
 import { numeroDe, variantLabel } from '@/common/lib/attributsTome'
-import type { OwnershipResponse } from '@/common/types/api'
+import type { OwnershipResponse, VariantDto } from '@/common/types/api'
 import { attributsARecharger, avecDetails, candidatCorrespondant, identifiantsSource } from './rechargerSource'
 import { usePropositionTomes } from './usePropositionTomes'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
@@ -496,6 +496,18 @@ export function EntityDetailPage() {
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) }),
+  })
+
+  // Administrator: one volume asked again at the source, forcing it, to find its cover.
+  const rechargerTomeMutation = useMutation({
+    mutationFn: async (variante: VariantDto) => {
+      const oeuvre = entityQuery.data!
+      const reponse = await searchVolumes(oeuvre.entityTypeId, oeuvre.title, { ...indicesDe(oeuvre.attributes), forceRefresh: true })
+      const url = reponse.quotaExceeded ? null : findBestCoverMatch(reponse.volumes, variante)?.imageUrl
+      if (url) await mergeVariantAttributes(entityId, variante.id, { coverImageUrl: url })
+      return url ? 'Jaquette trouvée' : reponse.quotaExceeded ? 'Source muette, réessaie plus tard' : 'Aucune jaquette à la source'
+    },
+    onSuccess: () => invalidateAfterWorkLooks(queryClient, entityId),
   })
 
   const coverMutation = useMutation({
@@ -1020,6 +1032,21 @@ export function EntityDetailPage() {
               />
             )
           })()}
+          {compte?.admin && tuiles.find((t) => t.volumeNumber === tomeOuvert)?.variant && (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => rechargerTomeMutation.mutate(tuiles.find((t) => t.volumeNumber === tomeOuvert)!.variant!)}
+                disabled={rechargerTomeMutation.isPending}
+                className="flex min-h-11 w-fit items-center gap-2 rounded-xl bg-surface px-3.5 text-sm font-semibold text-textPrimary shadow-token-sm disabled:opacity-50"
+              >
+                <RefreshCw size={15} />
+                {rechargerTomeMutation.isPending ? 'Rechargement...' : 'Recharger depuis la source'}
+              </button>
+              {rechargerTomeMutation.isSuccess && rechargerTomeMutation.variables.id === tuiles.find((t) => t.volumeNumber === tomeOuvert)?.variant?.id && <span className="text-[13px] text-textDim">{rechargerTomeMutation.data}</span>}
+              {rechargerTomeMutation.isError && <span className="text-[13px] text-dangerText">{rechargerTomeMutation.error.message}</span>}
+            </div>
+          )}
         </PopupTome>
       )}
 

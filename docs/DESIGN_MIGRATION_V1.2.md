@@ -3039,3 +3039,10 @@ fournisseurs.
 
 Pas fermé, à décider : l'import d'une sauvegarde remet les prix du fichier, et le prix demandé d'une annonce analysée
 peut être tapé, puis compte comme prix d'occasion relevé.
+
+### Lot 285 — Recharger un tome depuis la source
+
+Dans la fenêtre d'un tome, l'admin a « Recharger depuis la source » : la liste des tomes est redemandée en forçant la
+source, et la jaquette qui correspond à ce tome est enregistrée. La fenêtre dit « Jaquette trouvée », « Aucune
+jaquette à la source » ou « Source muette, réessaie plus tard ». Le serveur ignore déjà le forçage pour les autres
+comptes.

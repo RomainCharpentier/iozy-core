@@ -47,10 +47,13 @@ test('type the total of an edition, see "X / Y" appear, then clear it', async ({
   // --- After: the progress exists, on the same screen, without a reload, and says its source
   await expect(page.getByText('2 / 18')).toBeVisible()
   await expect(page.getByText('Il t’en manque 16')).toBeVisible()
+
+  // --- A known total leaves the page: it is said, and corrected, in the side panel
+  await expect(page.getByRole('button', { name: 'Saisir le total' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
   await expect(page.getByText('18 tomes, selon toi')).toBeVisible()
 
   // --- The publisher, through the single "Éditer" of the side panel
-  await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
   await page.getByRole('button', { name: 'Éditer', exact: true }).click()
   await page.getByPlaceholder('Éditeur (ex: Kana)').fill('Kana')
   await page.getByRole('button', { name: 'Enregistrer la fiche' }).click()
@@ -71,8 +74,10 @@ test('type the total of an edition, see "X / Y" appear, then clear it', async ({
 
   // --- Cleared: the total is unknown again, and nothing is guessed in its place
   await page.goto(`/entity/${entityId}`)
+  await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
   await page.getByRole('button', { name: 'Corriger le total' }).click()
   await page.getByRole('button', { name: 'Effacer le total' }).click()
+  await page.getByRole('button', { name: 'Fermer le volet' }).click()
   await expect(page.getByText('total inconnu', { exact: true })).toBeVisible()
   await expect(page.getByText('2 / 18')).toHaveCount(0)
 })

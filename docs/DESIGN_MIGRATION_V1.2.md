@@ -2957,3 +2957,12 @@ changent pas, seulement leurs noms.
   dans le champ de correction.
 
 Non touché : « Mettre en pause » dans le menu d'une ligne de « Mes manques », qui dit déjà ce qu'il fait.
+
+Même jour, suite (« ça me semble peu utile parfois », choix « Seulement si utile ») : les deux blocs ne s'affichent
+plus que là où ils servent.
+
+- **« Je complète cette série ? »** n'apparaît que s'il manque des tomes (manquants ou voulus), ou si la série n'est
+  plus à « Oui » : on peut toujours revenir sur son choix.
+- **Le total** n'est sur la fiche que s'il est inconnu (« Saisir le total »). Connu, il est dit et corrigé dans le
+  volet « Notes, tags et outils » (« 18 tomes, selon toi », « Corriger »). Le chiffre « 2 / 18 » de la fiche le montre
+  déjà.

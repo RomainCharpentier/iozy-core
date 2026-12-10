@@ -568,6 +568,10 @@ export function EntityDetailPage() {
   // The edition the works read model counts, which is the one whose total the page types.
   const editionDuTotal = editionComptee(groupes, editionSuivie)
   const totalEditable = !estInvite && !!editionDuTotal && editionDuTotal.editionName !== ''
+  // Shown only where they serve (owner, 2026-12-10): the question when something is
+  // missing (or a status is set, to take it back), the total on the page when unknown.
+  const questionUtile =
+    !!work && (work.collectorStatus !== 'ONGOING' || work.elements.some((e) => e.state === 'MISSING' || e.state === 'WANTED'))
   // The shape the type declares; null for a custom type left as created: the whole cover.
   const forme = declaredAspectClassName(entityType)
 
@@ -924,17 +928,19 @@ export function EntityDetailPage() {
                 ) : undefined
               }
               total={
+                work.totalCount === null ? (
                 <TotalOeuvre
-                  total={work.totalCount}
-                  provenance={provenanceDuTotal(editionDuTotal)}
-                  editable={totalEditable}
-                  enCours={totalMutation.isPending}
-                  erreur={totalMutation.isError ? totalMutation.error.message : null}
-                  onEnregistrer={(total) => totalMutation.mutateAsync(total)}
-                />
+                    total={work.totalCount}
+                    provenance={provenanceDuTotal(editionDuTotal)}
+                    editable={totalEditable}
+                    enCours={totalMutation.isPending}
+                    erreur={totalMutation.isError ? totalMutation.error.message : null}
+                    onEnregistrer={(total) => totalMutation.mutateAsync(total)}
+                  />
+                ) : null
               }
               statut={
-                estInvite ? undefined : (
+                estInvite || !questionUtile ? undefined : (
                   <StatutCollection
                     statut={work.collectorStatus}
                     enCours={statutMutation.isPending}
@@ -1081,6 +1087,17 @@ export function EntityDetailPage() {
             </button>
           )}
         </div>
+        {/* A known total is corrected here, not on the page: it is rarely wrong. */}
+        {totalEditable && work && work.totalCount !== null && (
+          <TotalOeuvre
+            total={work.totalCount}
+            provenance={provenanceDuTotal(editionDuTotal)}
+            editable={totalEditable}
+            enCours={totalMutation.isPending}
+            erreur={totalMutation.isError ? totalMutation.error.message : null}
+            onEnregistrer={(total) => totalMutation.mutateAsync(total)}
+          />
+        )}
 
       {(editingTitle || editingCover) && (
         <div className="relative">

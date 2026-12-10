@@ -88,6 +88,22 @@ class PurchaseHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_copy_owned_with_a_price_counts_in_what_the_collection_cost() throws Exception {
+        JsonNode before = objectMapper.readTree(mockMvc.perform(get("/api/purchases/collection"))
+                .andReturn().getResponse().getContentAsString());
+        mockMvc.perform(post("/api/entities/quick-add").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityTypeId", EntityTypeFixtures.BOARD_GAME.id(),
+                                "title", "Patchwork " + UUID.randomUUID(), "condition", "NEW", "purchasePrice", 21.5))))
+                .andExpect(status().is2xxSuccessful());
+
+        mockMvc.perform(get("/api/purchases/collection"))
+                .andExpect(jsonPath("$.spent").value(
+                        before.get("spent").decimalValue().add(new BigDecimal("21.5")).doubleValue()))
+                .andExpect(jsonPath("$.pricedCount").value(before.get("pricedCount").asInt() + 1))
+                .andExpect(jsonPath("$.unpricedCount").value(before.get("unpricedCount").asInt()));
+    }
+
+    @Test
     void a_wish_is_on_the_list_and_je_l_ai_moves_it_to_the_collection() throws Exception {
         String title = "Cascadia " + UUID.randomUUID();
         String created = mockMvc.perform(post("/api/wishlist").contentType(MediaType.APPLICATION_JSON)

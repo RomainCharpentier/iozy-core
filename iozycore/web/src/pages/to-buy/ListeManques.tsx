@@ -1,4 +1,3 @@
-import { NombreAnime } from '@/common/components/NombreAnime'
 import { Suspense, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useOutlet } from 'react-router-dom'
@@ -7,13 +6,11 @@ import { cleLigne } from '@/common/hooks/useJeLAi'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useAcheter } from './useAcheter'
 import { useJeLesAi } from './useJeLesAi'
-import { BlocBudget } from './BlocBudget'
 import { LigneAAcheter } from './LigneAAcheter'
 import { BarreChoix } from './BarreChoix'
 import { SeriesRepliees } from './SeriesRepliees'
 import { estimerCout } from './coutPourFinir'
 import { grouperLignes, raisonDeLaLigne } from '@/common/lib/groupesAAcheter'
-import { detailDepense, libelleMoisDepense } from '@/common/lib/libellesAchat'
 import { PanneauLateral } from './PanneauLateral'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
@@ -21,46 +18,24 @@ import { EtatVide } from '@/common/components/EtatVide'
 import { Squelette, SqueletteListe } from '@/common/components/Squelette'
 import { formaterEuros } from '@/common/lib/formats'
 import { isoLocal } from '@/common/lib/releaseDate'
-import { grandeLigneDuMois } from './grandeLigneDuMois'
-import type { EntityTypeDto, MonthSpendingDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
+import type { CollectionSpendingDto, EntityTypeDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
+import type { UseQueryResult } from '@tanstack/react-query'
 import { cleElement, compteSection, manquesParType, type SectionManques } from './manquesParType'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { fetchPocket, listWorks } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
 
 /**
- * The size of the month spent: as big as it gets, but always on one line in
- * its panel. A digit of the display font is about 0.58 of its size wide, so
- * the size is the width of the panel (`cqi`) shared among the characters.
- */
-function tailleDuMontant(montant: string): string {
-  return `min(150px, calc(100cqi / ${(montant.length * 0.58).toFixed(2)}))`
-}
-
-function GrandeLigneDuMois({ mois }: { mois: MonthSpendingDto }) {
-  const ligne = grandeLigneDuMois(mois)
-  if (ligne.genre === 'montant' && !ligne.complet) {
-    return <p className="font-display text-outil leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">{ligne.texte}</p>
-  }
-  return (
-    <p className="font-display leading-[0.85] font-bold tracking-[-0.06em] whitespace-nowrap" style={{ fontSize: tailleDuMontant(ligne.texte) }}>
-      {ligne.genre === 'montant' ? <NombreAnime valeur={mois.spent} format={formaterEuros} /> : ligne.texte}
-    </p>
-  )
-}
-
-/**
  * The "Liste" view of "Mes manques" (lot 216, then the merge with Sorties):
  * what is on sale and not here yet. The "Frise" view is the former Sorties page.
  *
- * <h2>Three things, one screen</h2>
+ * <h2>Two sums, one list</h2>
  * <ul>
- *   <li>the month spent, in a huge number: the prices of the copies bought
- *       this month, by purchase date (see MonthSpending on the server);</li>
- *   <li>the optional budget, a ring in the vivid tone when it is set;</li>
- *   <li>ONE list of what to buy: releases ahead, what completes an ongoing
- *       work, wishes - soonest release first, then the work closest to
- *       complete. "Je l'ai" acts in place, at once, with "Annuler".</li>
+ *   <li>what it costs to have everything on sale, from the known prices only,
+ *       and what the collection owned today already cost (no budget: the
+ *       owner does not want one);</li>
+ *   <li>the list, one section per type (see manquesParType): choose, then
+ *       "Je les ai" in the bar, at once, with "Annuler".</li>
  * </ul>
  *
  * <h2>The listing analysis opens beside it</h2>
@@ -73,7 +48,7 @@ function GrandeLigneDuMois({ mois }: { mois: MonthSpendingDto }) {
  * The cover of the first thing to buy: what the page is about right now.
  */
 export function ListeManques() {
-  const { liste, mois, couts, budget } = useAcheter()
+  const { liste, paye, couts } = useAcheter()
   const { estInvite } = useAuth()
   const jeLesAi = useJeLesAi()
   const panneau = useOutlet()
@@ -167,32 +142,11 @@ export function ListeManques() {
   }
 
   const rien = sections.length === 0
+  const enVente = sections.flatMap((s) => s.lignes.map((c) => c.ligne))
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 pb-28 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-12">
       <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-        <section aria-labelledby="titre-depense" className="flex min-w-0 flex-col gap-3 bg-accent [container-type:inline-size] p-7 text-accentInk [&_.iozy-verre]:!bg-background [&_.iozy-verre]:text-textPrimary">
-          <h2 id="titre-depense" className="iozy-teinte text-[13px] font-bold tracking-[0.16em] uppercase">
-            {mois.data ? libelleMoisDepense(mois.data.month) : 'Dépensé ce mois-ci'}
-          </h2>
-          {mois.isPending ? (
-            <Squelette lignes={2} />
-          ) : mois.isError ? (
-            <ErrorBanner message={mois.error.message} />
-          ) : (
-            <>
-              <GrandeLigneDuMois mois={mois.data} />
-              <p className="text-base font-medium">{detailDepense(mois.data.pricedCount, mois.data.unpricedCount)}</p>
-              <div className="mt-3">
-                <BlocBudget
-                  depense={mois.data.spent}
-                  budget={mois.data.monthlyBudget}
-                  enregistrement={budget.isPending}
-                  onEnregistrer={(montant) => budget.mutateAsync(montant)}
-                />
-              </div>
-            </>
-          )}
-        </section>
+        <Bilan lignes={enVente} prixDe={prixDe} paye={paye} />
         <PourAcheterMieux className="hidden lg:flex" />
       </aside>
 
@@ -258,5 +212,53 @@ function Carte({ to, icone, titre, detail }: { to: string; icone: ReactNode; tit
       </span>
       <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-textDim" />
     </Link>
+  )
+}
+
+/**
+ * The two sums of "Mes manques" (maquette `mes-manques-v5.html`). The first
+ * adds the known prices only and says how many it covers: a price nobody
+ * knows is never guessed. The second is what the copies owned today cost;
+ * a copy without a price is counted apart.
+ */
+function Bilan({
+  lignes,
+  prixDe,
+  paye,
+}: {
+  lignes: ToBuyLineDto[]
+  prixDe: (ligne: ToBuyLineDto) => { montant: number } | null
+  paye: UseQueryResult<CollectionSpendingDto>
+}) {
+  const n = lignes.reduce((s, l) => s + l.elements.length, 0)
+  const avecPrix = lignes.filter((l) => prixDe(l) !== null)
+  const couverts = avecPrix.reduce((s, l) => s + l.elements.length, 0)
+  const total = Math.round(avecPrix.reduce((s, l) => s + (prixDe(l)?.montant ?? 0), 0) * 100) / 100
+  const detail =
+    n === 0 ? 'Rien en vente pour l’instant' : couverts === 0 ? `${n} en vente · aucun prix connu` : couverts === n ? `${n} en vente · tous les prix connus` : `${n} en vente · prix connu pour ${couverts}`
+  return (
+    <section aria-labelledby="titre-bilan" className="flex flex-col gap-1 rounded-[20px] bg-accent p-6 text-accentInk">
+      <h2 id="titre-bilan" className="text-[12px] font-bold tracking-[0.14em] uppercase">
+        Pour tout avoir
+      </h2>
+      <p className="mt-1 font-display text-[52px] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">
+        {couverts > 0 ? `≈ ${formaterEuros(total)}` : n === 0 ? 'Rien' : 'prix ?'}
+      </p>
+      <p className="text-[13.5px]">{detail}</p>
+      <hr className="my-3 border-accentInk/30" />
+      <p className="flex items-baseline justify-between gap-3 text-sm">
+        <span>Déjà payé pour ta collection</span>
+        <span className="font-display text-2xl font-bold whitespace-nowrap tabular-nums">
+          {paye.isPending ? '…' : paye.isError ? 'indisponible' : paye.data.pricedCount === 0 ? '—' : formaterEuros(paye.data.spent)}
+        </span>
+      </p>
+      {paye.data && (paye.data.unpricedCount > 0 || paye.data.pricedCount === 0) && (
+        <p className="text-[12.5px]">
+          {paye.data.pricedCount === 0
+            ? 'Aucun prix noté sur tes exemplaires'
+            : `${paye.data.unpricedCount} exemplaire${paye.data.unpricedCount > 1 ? 's' : ''} sans prix, non compté${paye.data.unpricedCount > 1 ? 's' : ''}`}
+        </p>
+      )}
+    </section>
   )
 }

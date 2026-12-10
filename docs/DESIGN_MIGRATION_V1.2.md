@@ -2695,3 +2695,20 @@ la ligne. « Je les ai » prend tout ce qui est choisi, élément par élément.
 éléments manquants ; sans prix connu, la ligne dit « prix ? », jamais une estimation inventée.
 
 Vérifié : 817 tests web, typecheck, lint ; e2e acheter (4 sur 4).
+
+### Lot 265 — Deux sommes à la place du mois et du budget
+
+Entretien du 2026-12-10 : « je veux bien voir la somme de ma collection mais je m'en fous du budget ». Le grand
+chiffre du mois et le budget mensuel quittent l'écran. À leur place, un bloc :
+
+- **Pour tout avoir** : la somme des prix **connus** de ce qui est en vente, et ce qu'elle couvre (« 23 en vente ·
+  prix connu pour 20 »). Sans aucun prix connu, le bloc dit « prix ? » ; rien n'est deviné.
+- **Déjà payé pour ta collection** : la somme des prix d'achat des exemplaires possédés aujourd'hui (un exemplaire
+  vendu ou perdu ne compte plus), avec le nombre d'exemplaires sans prix, comptés à part. Nouvelle route
+  `GET /api/purchases/collection` (`CollectionSpending`).
+
+Les routes `GET /api/purchases/month` et `PUT /api/purchases/budget` restent côté serveur, sans écran : retirer le
+budget enregistré demanderait une migration qui efface une donnée, à décider par le propriétaire.
+
+Vérifié : 806 tests web, typecheck, lint, frontières ; backend `CollectionSpendingTest`, `PurchaseHttpContractTest`,
+`ModulesTest`, `LayersTest` ; e2e acheter (4 sur 4).

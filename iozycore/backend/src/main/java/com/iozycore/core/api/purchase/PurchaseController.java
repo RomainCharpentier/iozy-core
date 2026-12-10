@@ -4,6 +4,7 @@ import com.iozycore.core.api.dto.PurchaseDtos.AcquireRequest;
 import com.iozycore.core.api.dto.PurchaseDtos.AcquiredResponse;
 import com.iozycore.core.api.dto.PurchaseDtos.BudgetRequest;
 import com.iozycore.core.api.dto.PurchaseDtos.BudgetResponse;
+import com.iozycore.core.api.dto.PurchaseDtos.CollectionSpendingResponse;
 import com.iozycore.core.api.dto.PurchaseDtos.MonthResponse;
 import com.iozycore.core.api.dto.PurchaseDtos.ToBuyLineResponse;
 import com.iozycore.core.application.purchase.PurchaseService;
@@ -39,6 +40,12 @@ public class PurchaseController {
     @GetMapping("/month")
     public MonthResponse month() {
         return MonthResponse.from(purchases.thisMonth(), purchases.budget().orElse(null));
+    }
+
+    @Operation(summary = "What the copies owned today cost, and how many have no price")
+    @GetMapping("/collection")
+    public CollectionSpendingResponse collection() {
+        return CollectionSpendingResponse.from(purchases.collection());
     }
 
     @Operation(summary = "The monthly budget, null when there is none")

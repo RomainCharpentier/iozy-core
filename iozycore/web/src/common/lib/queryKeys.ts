@@ -89,7 +89,7 @@ export const queryKeys = {
   purchases: {
     all: ['purchases'] as const,
     toBuy: ['purchases', 'toBuy'] as const,
-    month: ['purchases', 'month'] as const,
+    collection: ['purchases', 'collection'] as const,
   },
   purchaseAnalysis: {
     history: ['purchaseAnalysis', 'history'] as const,

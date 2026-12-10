@@ -596,20 +596,12 @@ export interface ToBuyLineDto {
   elements: ToBuyElementDto[]
 }
 
-/** GET /api/purchases/month: spent this month by purchase date (acquiredAt), Paris time. */
-export interface MonthSpendingDto {
-  /** "2026-11" */
-  month: string
+/** GET /api/purchases/collection: what the copies owned today cost. */
+export interface CollectionSpendingDto {
   spent: number
   pricedCount: number
-  /** Copies bought this month without a price: not in `spent`. */
+  /** Copies owned without a price: not in `spent`. */
   unpricedCount: number
-  /** Null: the account has no budget. */
-  monthlyBudget: number | null
-}
-
-export interface BudgetDto {
-  monthlyBudget: number | null
 }
 
 /** POST /api/purchases/acquire: what "Je l'ai" created, to undo it. */

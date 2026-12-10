@@ -14,12 +14,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { ToBuyPage } from './ToBuyPage'
 import { ToastContext, type ToastAction } from '@/common/lib/toast'
-import type { MonthSpendingDto, ToBuyLineDto } from '@/common/types/api'
+import type { ToBuyLineDto } from '@/common/types/api'
 
 const api = vi.hoisted(() => ({
   listToBuy: vi.fn(),
-  fetchMonthSpending: vi.fn(),
-  setBudget: vi.fn(),
+  fetchCollectionSpending: vi.fn(),
   acquireElement: vi.fn(),
 }))
 const possessions = vi.hoisted(() => ({ deleteOwnership: vi.fn() }))
@@ -43,9 +42,6 @@ vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: auth.est
 
 const messages: { texte: string; action?: ToastAction }[] = []
 
-function mois(patch: Partial<MonthSpendingDto> = {}): MonthSpendingDto {
-  return { month: '2026-11', spent: 42.3, pricedCount: 3, unpricedCount: 0, monthlyBudget: 150, ...patch }
-}
 
 const FRIEREN: ToBuyLineDto = {
   entityId: 'frieren',
@@ -96,7 +92,7 @@ beforeEach(() => {
   messages.length = 0
   vi.clearAllMocks()
   api.listToBuy.mockResolvedValue([FRIEREN, CATAN])
-  api.fetchMonthSpending.mockResolvedValue(mois())
+  api.fetchCollectionSpending.mockResolvedValue({ spent: 2340, pricedCount: 180, unpricedCount: 12 })
   analyse.getNearCompleteSuggestions.mockResolvedValue([])
   oeuvres.listWorks.mockResolvedValue([])
   oeuvres.fetchPocket.mockResolvedValue([])
@@ -104,67 +100,28 @@ beforeEach(() => {
 })
 
 describe('the to-buy page', () => {
-  it('shows the month spent in a big number, and the budget with what is left', async () => {
+  it('adds the known prices only, and says what the collection already cost', async () => {
+    analyse.getNearCompleteSuggestions.mockResolvedValue([
+      {
+        entityId: 'frieren', seriesTitle: 'Frieren', editionName: 'Ki-oon', ownedCount: 10, totalVolumes: 12, missingCount: 2,
+        missingVolumeNumbers: [11, 12], cataloguedMissingVolumeNumbers: [], estimatedCostToComplete: 15.9, costToCompleteBasis: 'OBSERVED_MARKET',
+      },
+    ])
     afficher()
 
-    expect(await screen.findByRole('heading', { name: 'Dépensé en novembre' })).toBeInTheDocument()
-    expect(screen.getByText(/^42,30\s€$/)).toBeInTheDocument()
-    expect(screen.getByText('3 achats')).toBeInTheDocument()
-    expect(screen.getByText(/42,30\s€ sur 150,00\s€/)).toBeInTheDocument()
-    expect(screen.getByText(/Il te reste 107,70\s€/)).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /28 % du budget/ })).toBeInTheDocument()
-  })
-
-  it('shows no budget when there is none, and offers to set one', async () => {
-    api.fetchMonthSpending.mockResolvedValue(mois({ monthlyBudget: null }))
-    api.setBudget.mockResolvedValue({ monthlyBudget: 120 })
-    afficher()
-
-    expect(await screen.findByText('Pas de budget ce mois-ci.')).toBeInTheDocument()
-    expect(screen.queryByText(/sur 150/)).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Fixer un budget' }))
-    await userEvent.type(screen.getByLabelText('Budget du mois (€)'), '120')
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-    await waitFor(() => expect(api.setBudget).toHaveBeenCalledWith(120))
+    const bilan = await screen.findByRole('region', { name: 'Pour tout avoir' })
+    // Catan has no price: it is counted, never guessed.
+    await waitFor(() => expect(bilan).toHaveTextContent('3 en vente · prix connu pour 2'))
+    expect(bilan).toHaveTextContent(/≈ 15,90\s€/)
+    expect(bilan).toHaveTextContent(/Déjà payé pour ta collection2\s340,00\s€/)
+    expect(bilan).toHaveTextContent('12 exemplaires sans prix, non comptés')
+    expect(screen.queryByText(/budget/i)).not.toBeInTheDocument()
   })
 
   it('names the page "Mes manques" as its main heading', async () => {
     afficher()
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Mes manques' })).toBeInTheDocument()
-  })
-
-  it('refuses a budget that rounds to zero cents', async () => {
-    api.fetchMonthSpending.mockResolvedValue(mois({ monthlyBudget: null }))
-    afficher()
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Fixer un budget' }))
-    await userEvent.type(screen.getByLabelText('Budget du mois (€)'), '0,004')
-    expect(screen.getByText('Un montant positif, jusqu’à 100 000 €.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
-    expect(api.setBudget).not.toHaveBeenCalled()
-  })
-
-  it('moves the focus into the budget field, and back to its button on "Annuler"', async () => {
-    api.fetchMonthSpending.mockResolvedValue(mois({ monthlyBudget: null }))
-    afficher()
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Fixer un budget' }))
-    expect(screen.getByLabelText('Budget du mois (€)')).toHaveFocus()
-    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
-    expect(screen.getByRole('button', { name: 'Fixer un budget' })).toHaveFocus()
-  })
-
-  it('keeps the amount typed when the budget is refused', async () => {
-    api.fetchMonthSpending.mockResolvedValue(mois({ monthlyBudget: null }))
-    api.setBudget.mockRejectedValue(new Error('Le serveur ne répond pas'))
-    afficher()
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Fixer un budget' }))
-    await userEvent.type(screen.getByLabelText('Budget du mois (€)'), '120')
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-    await waitFor(() => expect(messages.at(-1)?.texte).toBe("Impossible d'enregistrer le budget : Le serveur ne répond pas"))
-    expect(screen.getByLabelText('Budget du mois (€)')).toHaveValue('120')
   })
 
   it('puts what to buy under its type: a series with a chip per missing element, a wish as one object', async () => {
@@ -209,8 +166,8 @@ describe('the to-buy page', () => {
       },
     ])
     afficher()
-    // The line and its type say the same sum; the wish has no price, and says so.
-    expect(await screen.findByText(/^≈ 15,90\s€$/)).toBeInTheDocument()
+    // The line and the sum at the top say the same; its type too. The wish has no price, and says so.
+    expect(await screen.findAllByText(/^≈ 15,90\s€$/)).toHaveLength(2)
     expect(screen.getByText(/^2 tomes · ≈ 15,90\s€$/)).toBeInTheDocument()
     expect(screen.getByText('prix ?')).toBeInTheDocument()
   })
@@ -288,13 +245,13 @@ describe('the to-buy page', () => {
 
   it('says when there is nothing to buy and nothing bought', async () => {
     api.listToBuy.mockResolvedValue([])
-    api.fetchMonthSpending.mockResolvedValue(mois({ spent: 0, pricedCount: 0, monthlyBudget: null }))
+    api.fetchCollectionSpending.mockResolvedValue({ spent: 0, pricedCount: 0, unpricedCount: 4 })
     afficher()
 
     expect(await screen.findByText('Rien à acheter pour l’instant.')).toBeInTheDocument()
-    expect(await screen.findByText('Aucun achat noté ce mois-ci')).toBeInTheDocument()
+    expect(await screen.findByText('Aucun prix noté sur tes exemplaires')).toBeInTheDocument()
     // A zero is never written in large type (A-28): the slot holds a word.
-    expect(screen.getByText('Rien encore.')).toBeInTheDocument()
+    expect(screen.getByText('Rien')).toBeInTheDocument()
     expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
   })
 

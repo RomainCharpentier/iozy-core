@@ -2809,3 +2809,21 @@ vidéo et jeux de société comptent dans le total des objets, sans valeur.
 
 Serveur : `OwnedValueSource.OwnedValue` porte la valeur d'occasion, `GET /api/insights/value` ajoute
 `usedKnownValue` et `usedPricedCount` (au total et par type).
+
+### Lot 272 — Les deux prix sur la fiche d'une œuvre
+
+Le propriétaire veut voir les prix sur les fiches : celle d'une collection (une série, un groupe d'items) et celle d'un
+item (un tome, un jeu) (2026-12-10). La liste de Ma collection reste sans prix.
+
+Dans le bloc d'informations de la fiche :
+
+- **Ce que tu as vaut** : la somme de tes tomes, en neuf et en occasion. « ≈ » quand des tomes possédés n'ont pas de
+  prix, pour ne pas faire passer une somme partielle pour complète.
+- **Prix d'un tome** : les deux prix d'un tome de l'édition affichée. Le prix d'occasion porte toujours « ≈ » : c'est
+  une médiane d'annonces.
+- Un prix inconnu se dit (« neuf inconnu », « occasion inconnue »), jamais « 0,00 € ». Sans aucun prix, rien n'est
+  affiché.
+
+Serveur : `GET /api/insights/value/{entityId}` donne, par édition, le prix neuf et le prix d'occasion d'un item et le
+nombre possédé (`OwnedValueSource.unitPrices`, implémenté pour les mangas). Limite connue : un jeu n'a aucune source de
+prix, sa fiche n'en montre donc pas.

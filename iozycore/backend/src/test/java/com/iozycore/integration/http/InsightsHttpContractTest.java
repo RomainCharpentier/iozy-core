@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -51,6 +52,13 @@ class InsightsHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.editions[0].ownedVolumeNumbers[0]").value(3))
                 .andExpect(jsonPath("$.editions[0].cataloguedVolumeNumbers[0]").value(3))
                 .andExpect(jsonPath("$.editions[0].sourceEditions[0]").value("Kana"));
+    }
+
+    @Test
+    void serves_the_item_prices_of_a_work_and_an_empty_list_when_none_is_known() throws Exception {
+        mockMvc.perform(get("/api/insights/value/" + ABSENT))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
     @Test

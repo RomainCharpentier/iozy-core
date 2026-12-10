@@ -28,6 +28,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import com.iozycore.core.domain.insights.CollectionValue;
+import com.iozycore.core.domain.insights.UnitPrice;
 import com.iozycore.core.domain.insights.StatsSummary;
 import com.iozycore.core.domain.insights.YearlyRecap;
 
@@ -316,6 +317,11 @@ public class StatsService {
 
         return new CollectionValue(totalKnownValue, pricedCount, activeOwnerships.size(), byType,
                 totalUsedValue, usedPricedCount);
+    }
+
+    /** The two prices of one item of a work, per group, from every universe: for its page. */
+    public List<UnitPrice> unitPrices(UUID entityId) {
+        return valueSources.stream().flatMap(source -> source.unitPrices(entityId).stream()).toList();
     }
 
     private List<StatsSummary.TagCount> computeTopTags(List<Entity> ownedEntities) {

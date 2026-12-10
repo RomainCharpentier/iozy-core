@@ -10,7 +10,7 @@ import { listExperiences } from '@/common/api/experiences'
 import { listTags } from '@/common/api/tags'
 import { relationshipsFrom, relationshipsTo } from '@/common/api/relationships'
 import { listEntityTypes } from '@/common/api/entityTypes'
-import { getEntityProgress } from '@/common/api/insights'
+import { getEntityProgress, getUnitPrices } from '@/common/api/insights'
 import { findEdition } from '@/common/api/purchaseAnalysis'
 import { getEntityTierSummary } from '@/common/api/tierLists'
 import { followEdition, listFollowedEdition, unfollowEdition } from '@/common/api/followedEdition'
@@ -82,6 +82,7 @@ import {
   provenanceDuTotal,
 } from './elementsOeuvre'
 import { faitsDeLOeuvre, type Fait } from './faitsDeLOeuvre'
+import { faitsDeValeur } from './valeurFiche'
 import { ConsoleExemplaire } from './ConsoleExemplaire'
 
 /**
@@ -518,6 +519,8 @@ export function EntityDetailPage() {
     queryKey: queryKeys.insights.progressOf(entityId),
     queryFn: () => getEntityProgress(entityId),
   })
+  // The two prices of one item (owner, 2026-12-10): optional, the page reads without them.
+  const prixQuery = useQuery({ queryKey: queryKeys.insights.unitPrices(entityId), queryFn: () => getUnitPrices(entityId), retry: false })
 
   // Only a work counted in numbered editions has some (the progress of the
   // server says so): its volumes are owned and wished by their number.
@@ -630,6 +633,7 @@ export function EntityDetailPage() {
       valeur: <ConsoleExemplaire exemplaire={exemplaire} consoles={consolesDeLOeuvre(entity.attributes)} />,
     })),
     ...faitsDeLOeuvre(entityType?.code, entity.attributes),
+    ...faitsDeValeur(prixQuery.data ?? [], groupeActif?.editionName ?? null),
   ]
   /**
    * A single "Éditer" for the whole page (user request of

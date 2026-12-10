@@ -181,6 +181,17 @@ export interface CollectionValueDto {
   usedPricedCount: number
 }
 
+/** GET /api/insights/value/{entityId}: the two prices of one item of a work, per edition. */
+export interface UnitPriceDto {
+  /** The edition; `''` for the volumes without one. */
+  group: string
+  /** null when nobody knows it - never guessed. */
+  newPrice: number | null
+  /** The median of the listings seen; null when there is none. */
+  usedPrice: number | null
+  ownedCount: number
+}
+
 /** "Bilan annuel" - see StatsService.computeYearlyRecap on the backend side. No
  * public/unauthenticated endpoint: sharing is done by downloading the image generated on the client side. */
 export interface YearlyRecapDto {

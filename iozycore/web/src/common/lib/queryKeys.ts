@@ -65,6 +65,8 @@ export const queryKeys = {
     timeline: ['insights', 'timeline'] as const,
     yearlyRecap: (year: number) => ['insights', 'yearlyRecap', year] as const,
     value: ['insights', 'value'] as const,
+    /** Under 'insights': refreshed with every change of ownership. */
+    unitPrices: (entityId: string) => ['insights', 'value', entityId] as const,
     progress: ['insights', 'progress'] as const,
     /** Prefixed by `progress` ON PURPOSE: the existing invalidations
      *  (`insights.progress`) therefore also carry the progress of a work,

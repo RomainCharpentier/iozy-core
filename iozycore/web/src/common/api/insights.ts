@@ -1,5 +1,5 @@
 import { get, post, buildQuery } from './client'
-import type { CollectionProgressDto, CollectionValueDto, MonthlyPointDto, ReleaseCalendarDto, ReleaseRefreshStatusDto, StatsSummaryDto, YearlyRecapDto } from '@/common/types/api'
+import type { CollectionProgressDto, CollectionValueDto, MonthlyPointDto, ReleaseCalendarDto, ReleaseRefreshStatusDto, StatsSummaryDto, YearlyRecapDto, UnitPriceDto } from '@/common/types/api'
 
 export function getStats(): Promise<StatsSummaryDto> {
   return get<StatsSummaryDto>('/insights/stats')
@@ -8,6 +8,11 @@ export function getStats(): Promise<StatsSummaryDto> {
 /** "Automatic calculation of the collection value" (§15 V2). */
 export function getCollectionValue(): Promise<CollectionValueDto> {
   return get<CollectionValueDto>('/insights/value')
+}
+
+/** The two prices of one item of a work (new, second-hand), per edition. Empty when none is known. */
+export function getUnitPrices(entityId: string): Promise<UnitPriceDto[]> {
+  return get<UnitPriceDto[]>(`/insights/value/${encodeURIComponent(entityId)}`)
 }
 
 /** "Evolution of my collection" - from oldest to newest, counts only. */

@@ -284,5 +284,15 @@ class StatsServiceTest {
         assertThat(jeuValue.knownValue()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(jeuValue.pricedCount()).isZero();
         assertThat(jeuValue.usedPricedCount()).isZero();
+
+        // The page of the series: the two prices of one volume of its edition, and how many are owned.
+        assertThat(statsService.unitPrices(deathNote.id())).singleElement().satisfies(price -> {
+            assertThat(price.group()).isEqualTo("Black Édition");
+            assertThat(price.newPrice()).isEqualByComparingTo(new BigDecimal("14.90"));
+            assertThat(price.usedPrice()).isEqualByComparingTo(new BigDecimal("5.50"));
+            assertThat(price.ownedCount()).isEqualTo(2);
+        });
+        // A game has no price source: nothing to show, never a zero.
+        assertThat(statsService.unitPrices(hollowKnight.id())).isEmpty();
     }
 }

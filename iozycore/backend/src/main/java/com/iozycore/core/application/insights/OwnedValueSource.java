@@ -1,5 +1,7 @@
 package com.iozycore.core.application.insights;
 
+import com.iozycore.core.domain.insights.UnitPrice;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -14,6 +16,11 @@ import java.util.UUID;
 public interface OwnedValueSource {
 
     List<OwnedValue> valeurs();
+
+    /** The two prices of one item of a work, per group (edition): for its page. None known: an empty list. */
+    default List<UnitPrice> unitPrices(UUID entityId) {
+        return List.of();
+    }
 
     /**
      * A work and what is owned of it is worth, with the number of units each value covers.

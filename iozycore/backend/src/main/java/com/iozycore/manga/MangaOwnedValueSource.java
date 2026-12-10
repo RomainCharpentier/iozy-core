@@ -2,6 +2,7 @@ package com.iozycore.manga;
 
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.application.insights.OwnedValueSource;
+import com.iozycore.core.domain.insights.UnitPrice;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
 import com.iozycore.manga.domain.deals.MarketPrice;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -43,33 +45,13 @@ public class MangaOwnedValueSource implements OwnedValueSource {
 
     @Override
     public List<OwnedValue> valeurs() {
-        Map<UUID, List<MarketPriceObservation>> observationsByEdition = observationRepository.findAll().stream()
-                .collect(Collectors.groupingBy(MarketPriceObservation::mangaEditionId));
-        Map<String, BigDecimal> newPriceByEdition = new HashMap<>();
-        Map<String, BigDecimal> usedPriceByEdition = new HashMap<>();
-        for (MangaEdition edition : mangaEditionRepository.findAll()) {
-            if (edition.entityId() == null) {
-                continue;
-            }
-            String key = CollectionProgress.editionKey(edition.entityId(), edition.editionName());
-            if (edition.retailPriceNewPerVolume() != null) {
-                newPriceByEdition.put(key, edition.retailPriceNewPerVolume());
-            }
-            List<MarketPriceObservation> observations = observationsByEdition.getOrDefault(edition.id(), List.of());
-            if (!observations.isEmpty()) {
-                MarketPrice market = marketPriceCalculator.computePerVolume(edition, observations);
-                if (market.observationCount() > 0) {
-                    usedPriceByEdition.put(key, market.observedMedian());
-                }
-            }
-        }
-
+        Prices prices = prices(mangaEditionRepository.findAll(), observationRepository.findAll());
         List<OwnedValue> valeurs = new ArrayList<>();
         for (CollectionProgress progression : progressService.computeAll()) {
             for (CollectionProgress.EditionProgress groupe : progression.editions()) {
                 String key = CollectionProgress.editionKey(progression.entityId(), groupe.editionName());
-                BigDecimal newPrice = newPriceByEdition.get(key);
-                BigDecimal usedPrice = usedPriceByEdition.get(key);
+                BigDecimal newPrice = prices.newByEdition().get(key);
+                BigDecimal usedPrice = prices.usedByEdition().get(key);
                 long tomes = groupe.ownedVolumeNumbers().size();
                 if (tomes == 0 || (newPrice == null && usedPrice == null)) {
                     continue;
@@ -81,5 +63,52 @@ public class MangaOwnedValueSource implements OwnedValueSource {
             }
         }
         return valeurs;
+    }
+
+    @Override
+    public List<UnitPrice> unitPrices(UUID entityId) {
+        Optional<CollectionProgress> progression = progressService.compute(entityId);
+        if (progression.isEmpty()) {
+            return List.of();
+        }
+        Prices prices = prices(mangaEditionRepository.findByEntityId(entityId), observationRepository.findAll());
+        List<UnitPrice> unitPrices = new ArrayList<>();
+        for (CollectionProgress.EditionProgress groupe : progression.get().editions()) {
+            String key = CollectionProgress.editionKey(entityId, groupe.editionName());
+            BigDecimal newPrice = prices.newByEdition().get(key);
+            BigDecimal usedPrice = prices.usedByEdition().get(key);
+            if (newPrice != null || usedPrice != null) {
+                unitPrices.add(new UnitPrice(groupe.editionName(), newPrice, usedPrice, groupe.ownedVolumeNumbers().size()));
+            }
+        }
+        return unitPrices;
+    }
+
+    /** The new and second-hand price of one volume, per edition key (see CollectionProgress.editionKey). */
+    private record Prices(Map<String, BigDecimal> newByEdition, Map<String, BigDecimal> usedByEdition) {
+    }
+
+    private Prices prices(List<MangaEdition> editions, List<MarketPriceObservation> allObservations) {
+        Map<UUID, List<MarketPriceObservation>> observationsByEdition = allObservations.stream()
+                .collect(Collectors.groupingBy(MarketPriceObservation::mangaEditionId));
+        Map<String, BigDecimal> newByEdition = new HashMap<>();
+        Map<String, BigDecimal> usedByEdition = new HashMap<>();
+        for (MangaEdition edition : editions) {
+            if (edition.entityId() == null) {
+                continue;
+            }
+            String key = CollectionProgress.editionKey(edition.entityId(), edition.editionName());
+            if (edition.retailPriceNewPerVolume() != null) {
+                newByEdition.put(key, edition.retailPriceNewPerVolume());
+            }
+            List<MarketPriceObservation> observations = observationsByEdition.getOrDefault(edition.id(), List.of());
+            if (!observations.isEmpty()) {
+                MarketPrice market = marketPriceCalculator.computePerVolume(edition, observations);
+                if (market.observationCount() > 0) {
+                    usedByEdition.put(key, market.observedMedian());
+                }
+            }
+        }
+        return new Prices(newByEdition, usedByEdition);
     }
 }

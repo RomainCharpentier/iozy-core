@@ -1,6 +1,7 @@
 package com.iozycore.core.api.insights;
 
 import com.iozycore.core.domain.insights.CollectionValue;
+import com.iozycore.core.domain.insights.UnitPrice;
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.application.insights.DiscoveryService;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
@@ -60,6 +61,12 @@ public class InsightsController {
     @GetMapping("/value")
     public CollectionValue value() {
         return statsService.computeCollectionValue();
+    }
+
+    @Operation(summary = "The new and second-hand price of one item of a work, per edition, and how many are owned")
+    @GetMapping("/value/{entityId}")
+    public List<UnitPrice> unitPrices(@PathVariable UUID entityId) {
+        return statsService.unitPrices(entityId);
     }
 
     @Operation(summary = "\"Evolution of my collection\": number of volumes/copies added per month, "

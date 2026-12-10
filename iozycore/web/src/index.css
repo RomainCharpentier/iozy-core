@@ -1063,3 +1063,22 @@ a.tuile:focus-visible {
     transition: none;
   }
 }
+
+/* The popup of a volume (lot 275) grows out of the volume that opened it:
+   its transform-origin is set to that volume. */
+.iozy-popup-tome {
+  animation: popup-tome 240ms cubic-bezier(0.2, 1.25, 0.4, 1) backwards;
+}
+
+@keyframes popup-tome {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iozy-popup-tome {
+    animation: entree-voile 120ms ease-out backwards;
+  }
+}

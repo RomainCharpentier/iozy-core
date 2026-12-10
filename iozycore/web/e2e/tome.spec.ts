@@ -1,6 +1,6 @@
 /**
- * <b>The page of one volume.</b> An owned volume opens beside its
- * series, with its own address: its prices and the copy owned are there, and
+ * <b>The page of one volume.</b> An owned volume opens in a popup beside
+ * itself, with its own address: its prices and the copy owned are there, and
  * the back button puts it away.
  */
 import { expect, test } from '@playwright/test'
@@ -22,9 +22,19 @@ test('open an owned volume, read its price, close it with back', async ({ page }
   await page.getByRole('button', { name: 'Voir le tome 2' }).click()
 
   await expect(page).toHaveURL(/[?&]tome=2/)
-  const panneau = page.getByRole('complementary', { name: 'Tome 2' })
+  const panneau = page.getByRole('dialog', { name: 'Tome 2' })
   await expect(panneau.getByText('7,00 €')).toBeVisible()
   await expect(panneau.getByText(/Dans ta collection depuis le/)).toBeVisible()
+  // Beside its volume, never over it, and inside the screen.
+  const tuile = (await page.locator('[data-element-cle="volume-2"]').boundingBox())!
+  await expect
+    .poll(async () => {
+      const boite = (await panneau.boundingBox())!
+      const aCote = boite.x >= tuile.x + tuile.width || boite.x + boite.width <= tuile.x || boite.y >= tuile.y + tuile.height
+      const dedans = boite.x >= 0 && boite.y >= 0 && boite.x + boite.width <= page.viewportSize()!.width
+      return aCote && dedans
+    })
+    .toBe(true)
 
   await page.goBack()
   await expect(panneau).toBeHidden()

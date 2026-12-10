@@ -84,6 +84,7 @@ import {
 import { faitsDeLOeuvre, type Fait } from './faitsDeLOeuvre'
 import { faitsDeValeur } from './valeurFiche'
 import { ContenuTome } from './ContenuTome'
+import { PopupTome } from './PopupTome'
 import { ConsoleExemplaire } from './ConsoleExemplaire'
 
 /**
@@ -162,13 +163,11 @@ export function EntityDetailPage() {
   const [voletOuvert, setVoletOuvert] = useState(false)
   const refBoutonVolet = useRef<HTMLButtonElement>(null)
   const fermerVolet = useCallback(() => setVoletOuvert(false), [])
-  // The page of one volume (owner, 2026-12-10): a panel with its own address,
-  // so the back button closes it and a link opens it.
+  // The page of one volume (owner, 2026-12-10): a popup beside the volume, with
+  // its own address, so the back button closes it and a link opens it.
   const [parametres, setParametres] = useSearchParams()
   const tomeOuvert = Number(parametres.get('tome')) || null
-  const refRetourTome = useRef<HTMLButtonElement>(null)
   const ouvrirTome = (numero: number) => {
-    setVoletOuvert(false)
     setParametres((p) => {
       p.set('tome', String(numero))
       return p
@@ -1028,7 +1027,7 @@ export function EntityDetailPage() {
       </div>
 
       {groupeActif && tomeOuvert !== null && (
-        <VoletFiche ouvert onFermer={fermerTome} retourFocus={refRetourTome} titre={`Tome ${tomeOuvert}`}>
+        <PopupTome numero={tomeOuvert} onFermer={fermerTome}>
           {(() => {
             const variante = tuiles.find((t) => t.volumeNumber === tomeOuvert)?.variant
             return (
@@ -1044,7 +1043,7 @@ export function EntityDetailPage() {
               />
             )
           })()}
-        </VoletFiche>
+        </PopupTome>
       )}
 
       <VoletFiche ouvert={voletOuvert} onFermer={fermerVolet} retourFocus={refBoutonVolet}>

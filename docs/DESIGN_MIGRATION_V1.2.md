@@ -2864,3 +2864,19 @@ Ce qui ne change pas : l'arc ne vaut que pour les tomes d'une série comptée pa
 les types personnalisés gardent le clic direct « je l'ai » et le retrait en deux clics sur la tuile. Un tome manquant
 ne s'ajoute donc plus en un seul clic : c'est le prix d'un geste qui en propose trois. « Lu » n'est offert que si le
 type connaît la lecture (`READ`), et jamais au visiteur.
+
+### Lot 275 — La page d'un tome dans une popup
+
+Le propriétaire préfère une popup stylisée et un peu transparente, posée au niveau du tome, au panneau latéral du lot
+273 (2026-12-10, « je te fais confiance » pour le détail).
+
+- **Verre** (`iozy-verre--fort`) : la série reste lisible derrière, floutée. Pas de voile, la page reste utilisable.
+- **Placée à côté du tome** qui l'a ouverte : à droite s'il y a la place, sinon à gauche, sinon dessous (téléphone),
+  toujours dans l'écran. Elle suit le tome au défilement. Ouverte par un lien (`?tome=N`) sans tome visible, elle se
+  centre. La règle vit dans `placerPopup.ts`, testée seule ; le parcours `e2e/tome.spec.ts` vérifie dans un vrai
+  navigateur qu'elle ne couvre pas son tome.
+- **Elle sort du tome** : elle grandit depuis le centre de la tuile (`transform-origin` posé sur elle), avec un léger
+  rebond ; un simple fondu quand le système demande moins de mouvement.
+- Échap, un clic ailleurs, la croix ou « retour » la ferment ; le focus revient au tome. Ouverte depuis l'étagère du
+  volet « Notes, tags et outils », elle se pose au-dessus du volet sans le fermer.
+- Le contenu ne change pas (lot 273). Le volet latéral redevient le seul « Notes, tags et outils ».

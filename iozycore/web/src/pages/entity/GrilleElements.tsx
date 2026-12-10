@@ -130,7 +130,7 @@ export function GrilleElements({
         if (element.state === 'OWNED' && enArc) {
           const retirable = !!onRetirer && peutRetirer(element)
           return (
-            <li key={element.key} className="relative" data-arc-ouvert={armeeIci || undefined}>
+            <li key={element.key} className="relative" data-element-cle={element.key} data-arc-ouvert={armeeIci || undefined}>
               <button
                 type="button"
                 aria-label={element.label}
@@ -170,7 +170,7 @@ export function GrilleElements({
           const geste = gesteDe(element)
           const voulu = element.state === 'WANTED'
           return (
-            <li key={element.key} className="relative" data-arc-ouvert={armeeIci || undefined}>
+            <li key={element.key} className="relative" data-element-cle={element.key} data-arc-ouvert={armeeIci || undefined}>
               <ElementManquant
                 libelle={element.label}
                 onJeLAi={basculer}

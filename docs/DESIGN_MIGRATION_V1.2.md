@@ -2740,3 +2740,17 @@ Chaque choix le dit dans le message, avec un « Annuler » réel : le statut rev
 arrive avec le lot suivant, qui l'enregistre côté serveur.
 
 Vérifié : 811 tests web, typecheck, lint, frontières ; e2e acheter (4 sur 4).
+
+### Lot 268 — Le scan en deux temps, en haut de Mes manques
+
+En boutique, le scan dit d'abord **où en est le tome** : « À toi », « Dans ta liste » (en envie, ou manquant d'une
+série que tu continues) ou « Pas chez toi ». C'est lu dans les éléments de l'œuvre (`GET /api/works/{id}`), pas dans
+« une fiche existe » : une œuvre en envie a une fiche et aucun exemplaire. Ensuite seulement, **Je l'achète** (qui
+remplace « Ajouter à ma collection » dans la fenêtre du scan) crée l'exemplaire.
+
+Dans Mes manques, la carte « Scanner en rayon » passe en premier, dans le ton vif, et se trouve **au-dessus** de la
+liste sur téléphone aussi (elle attendait sous la liste). Elle dit sa limite : le code-barres est lu par les sources
+de livres, donc **mangas seulement**.
+
+Vérifié : 815 tests web, typecheck, lint ; e2e acheter et porte (8 sur 8). Le scan par caméra n'a pas été rejoué
+(pas de caméra dans la pile de test) ; la saisie de l'ISBN, qui suit le même chemin, est couverte par les tests.

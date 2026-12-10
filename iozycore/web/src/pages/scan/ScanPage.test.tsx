@@ -22,6 +22,8 @@ vi.mock('@/common/api/metadata', () => metadata)
 const api = vi.hoisted(() => ({ quickAdd: vi.fn(), searchEntities: vi.fn(), listEntityTypes: vi.fn() }))
 vi.mock('@/common/api/entities', () => ({ quickAdd: api.quickAdd, searchEntities: api.searchEntities }))
 vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: api.listEntityTypes }))
+const oeuvres = vi.hoisted(() => ({ fetchWork: vi.fn() }))
+vi.mock('@/common/api/works', () => oeuvres)
 vi.mock('@/common/hooks/useWishlist', () => ({
   useWishlist: () => ({ entries: [], variantsVoulus: new Set(), isLoading: false, entryFor: () => undefined }),
 }))
@@ -61,11 +63,35 @@ describe('a scanned volume', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
 
     expect(await screen.findByText('Tome 1 · Édition originale')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Ajouter à ma collection' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’achète' }))
 
     expect(api.quickAdd).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'One Piece', volumeNumber: 1, edition: 'Édition originale' }),
     )
+  })
+})
+
+describe('a scan in a shop', () => {
+  it('says first where the volume stands: not here when IozyCore does not know the work', async () => {
+    rendre()
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
+
+    expect(await screen.findByText('Pas chez toi')).toBeInTheDocument()
+    expect(oeuvres.fetchWork).not.toHaveBeenCalled()
+  })
+
+  it('reads the volume in its work: owned, or in the list', async () => {
+    api.searchEntities.mockResolvedValue([{ id: 'op', title: 'One Piece' }])
+    oeuvres.fetchWork.mockResolvedValue({
+      elements: [{ key: 'volume-1', number: 1, state: 'OWNED', countedAsMissing: false }],
+    })
+    rendre()
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
+
+    expect(await screen.findByText('À toi')).toBeInTheDocument()
+    expect(oeuvres.fetchWork).toHaveBeenCalledWith('op')
   })
 })
 
@@ -75,7 +101,7 @@ describe('a scan that fails', () => {
     rendre()
     await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter à ma collection' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’achète' }))
 
     expect(
       await screen.findByText("One Piece n'a pas été ajouté : Le serveur a refusé - rescanne pour réessayer"),

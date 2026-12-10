@@ -155,7 +155,7 @@ export function ListeManques() {
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 pb-28 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-12">
       <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
         <Bilan lignes={enVente} prixDe={prixDe} paye={paye} />
-        <PourAcheterMieux className="hidden lg:flex" />
+        <PourAcheterMieux />
       </aside>
 
       <div className="min-w-0">
@@ -173,9 +173,6 @@ export function ListeManques() {
           <div className="gap-12 xl:columns-2">{sections.map(section)}</div>
         )}
       </div>
-
-      {/* On a phone the list comes first: the tools wait under it. */}
-      <PourAcheterMieux className="flex lg:hidden" />
 
       {nombreChoisi > 0 && (
         <BarreChoix
@@ -199,21 +196,32 @@ export function ListeManques() {
   )
 }
 
-/** The two tools under the month (maquette): a listing to judge, a shelf to check. */
-function PourAcheterMieux({ className }: { className: string }) {
+/**
+ * The tools under the sums (maquette), above the list on a phone too: the
+ * scan must not wait at the bottom of the page (owner, 2026-12-10). The scan
+ * comes first, in the vivid tone; then a listing to judge. The scan reads a
+ * book's barcode: mangas only, and it says so.
+ */
+function PourAcheterMieux() {
   return (
-    <nav aria-label="Pour acheter mieux" className={`flex-col gap-3 ${className}`}>
+    <nav aria-label="Pour acheter mieux" className="flex flex-col gap-3">
+      <Carte
+        to="/scan"
+        fort
+        icone={<ScanBarcode size={18} />}
+        titre="Scanner en rayon"
+        detail="À toi, dans ta liste ou pas chez toi, puis « Je l’achète ». Mangas seulement."
+      />
       <Carte to="analyse" icone={<Tag size={18} />} titre="Analyser une annonce" detail="Un lot d’occasion : ce qui t’intéresse dedans, et à quel prix" />
-      <Carte to="/scan" icone={<ScanBarcode size={18} />} titre="En boutique" detail="Scanne en rayon : tu sais tout de suite si tu l’as" />
     </nav>
   )
 }
 
-/** A way to buy better, under the month (maquette): an icon, what it is, what it is for. */
-function Carte({ to, icone, titre, detail }: { to: string; icone: ReactNode; titre: string; detail: string }) {
+/** A way to buy better (maquette): an icon, what it is, what it is for. */
+function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: ReactNode; titre: string; detail: string; fort?: boolean }) {
   return (
     <Link to={to} className="flex items-center gap-4 rounded-2xl barre-verre p-4 ring-1 ring-ligneVerre transition hover:ring-textDim">
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface2 text-textPrimary">
+      <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-full ${fort ? 'bg-accent text-accentInk' : 'bg-surface2 text-textPrimary'}`}>
         {icone}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

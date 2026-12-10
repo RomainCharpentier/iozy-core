@@ -1,4 +1,8 @@
-import { BookPlus, ExternalLink, ListPlus, SkipForward, X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { ExternalLink, ListPlus, ShoppingBag, SkipForward, X } from 'lucide-react'
+import { fetchWork } from '@/common/api/works'
+import { queryKeys } from '@/common/lib/queryKeys'
+import { etatScan, LIBELLES_ETAT_SCAN } from './etatScan'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
 import { WishlistToggle } from '@/common/components/WishlistToggle'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
@@ -58,6 +62,13 @@ export function ScanActionMenu({
 }) {
   const containerRef = useModalA11y<HTMLDivElement>(true, onSkip)
   const { candidate, entityTypeId, volumeNumber, edition, existingEntity } = pending
+  // Step one of a scan in a shop (Mes manques): where it stands, before anything is written.
+  const oeuvre = useQuery({
+    queryKey: queryKeys.works.detail(existingEntity?.id ?? ''),
+    queryFn: () => fetchWork(existingEntity!.id),
+    enabled: existingEntity !== null,
+  })
+  const etat = existingEntity === null || oeuvre.isSuccess ? etatScan(oeuvre.data ?? null, volumeNumber) : null
 
   return (
     <>
@@ -83,10 +94,13 @@ export function ScanActionMenu({
               {volumeNumber !== undefined ? `Tome ${volumeNumber}` : 'Numéro de tome non détecté'}
               {edition && ` · ${edition}`}
             </span>
-            {/* Verifiable fact: a page exists. Saying "already in your
-                    collection" would be false for a work only added to the
-                    wishlist, which has a page and zero copies. */}
-            {existingEntity && <span className="text-xs text-accentText">Déjà connu d'IozyCore</span>}
+            {/* Read from the elements of the work, not from "a page exists": a wished
+                    work has a page and zero copies. Silent while the work loads or fails. */}
+            {etat && (
+              <span className={`mt-1 self-start rounded-full px-2.5 py-0.5 text-xs font-bold ${etat === 'PAS_CHEZ_TOI' ? 'bg-surface2 text-textPrimary' : 'bg-accent text-accentInk'}`}>
+                {LIBELLES_ETAT_SCAN[etat]}
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -105,8 +119,8 @@ export function ScanActionMenu({
             disabled={busy}
             className="flex items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm font-semibold text-textPrimary hover:bg-rowHover disabled:opacity-50"
           >
-            <BookPlus size={16} className="shrink-0 text-accentText" />
-            {busy ? 'Ajout en cours...' : 'Ajouter à ma collection'}
+            <ShoppingBag size={16} className="shrink-0 text-accentText" />
+            {busy ? 'Ajout en cours...' : 'Je l’achète'}
           </button>
 
           {/* The volume is only guessed from the title, with no guarantee (read by the backend

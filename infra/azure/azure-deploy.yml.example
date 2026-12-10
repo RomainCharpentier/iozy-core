@@ -1,0 +1,99 @@
+# Example workflow: roll the images published by "Deploiement" out to Azure.
+#
+# It is NOT active: it lives in infra/azure/ with a .example suffix. To use it,
+# copy it to .github/workflows/azure-deploy.yml after the one-time setup
+# described in infra/azure/README.md (federated credential + repository
+# secrets AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID and the
+# repository variable AZURE_RESOURCE_GROUP).
+#
+# It does not build anything: the images already exist in GHCR.
+
+name: Azure deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to deploy, for example v1.3.1. Empty means the latest release tag.'
+        required: false
+  workflow_run:
+    workflows: [Deploiement]
+    types: [completed]
+    branches: [main]
+
+# Two rollouts at once would fight over the same revision.
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write   # OIDC login to Azure, no stored password
+
+jobs:
+  deploy:
+    name: Roll out to Container Apps
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      API_APP: iozycore-api
+      WEB_APP: iozycore-web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolve the image tag
+        id: release
+        run: |
+          tag="${{ github.event.inputs.image_tag }}"
+          if [ -z "$tag" ]; then
+            # "Deploiement" tags the commit AFTER publishing the images.
+            tag="$(git describe --tags --abbrev=0 --match 'v*')"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "repository=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # The API first: the web app only proxies to it.
+      # Each update creates a new revision, and a new API revision logs
+      # everybody out (sessions are in memory).
+      - name: Update the API
+        run: |
+          az containerapp update \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$API_APP" \
+            --image "ghcr.io/${{ steps.release.outputs.repository }}-api:${{ steps.release.outputs.tag }}"
+
+      - name: Update the web app
+        run: |
+          az containerapp update \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$WEB_APP" \
+            --image "ghcr.io/${{ steps.release.outputs.repository }}-web:${{ steps.release.outputs.tag }}"
+
+      - name: Read the public address
+        id: site
+        run: |
+          fqdn="$(az containerapp show \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$WEB_APP" \
+            --query properties.configuration.ingress.fqdn -o tsv)"
+          echo "url=https://$fqdn" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The same eleven read-only checks as for the other deployments.
+      - name: Check the deployment
+        working-directory: web
+        run: node scripts/verifier-deploiement.mjs "${{ steps.site.outputs.url }}"

@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useOutlet } from 'react-router-dom'
-import { ChevronRight, ScanBarcode, ShoppingBag, Tag } from 'lucide-react'
+import { CalendarDays, ChevronRight, ScanBarcode, ShoppingBag, Tag } from 'lucide-react'
 import { cleLigne } from '@/common/hooks/useJeLAi'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useAcheter } from './useAcheter'
@@ -221,7 +221,8 @@ export function ListeManques() {
 /**
  * The tools under the sums (maquette), above the list on a phone too: the
  * scan must not wait at the bottom of the page (owner, 2026-12-10). The scan
- * comes first, in the vivid tone; then a listing to judge. The scan reads a
+ * comes first, in the vivid tone; then the release calendar (owner,
+ * 2026-12-10: a card on the left, not a Liste/Frise switch); then a listing to judge. The scan reads a
  * book's barcode: mangas only, and it says so.
  */
 function PourAcheterMieux() {
@@ -234,6 +235,7 @@ function PourAcheterMieux() {
         titre="Scanner en rayon"
         detail="À toi, dans ta liste ou pas chez toi, puis « Je l’achète ». Mangas seulement."
       />
+      <Carte to="/to-buy?vue=frise" icone={<CalendarDays size={18} />} titre="Calendrier des sorties" detail="Ce qui est sorti et ce qui arrive, jour par jour" />
       <Carte to="analyse" icone={<Tag size={18} />} titre="Analyser une annonce" detail="Un lot d’occasion : ce qui t’intéresse dedans, et à quel prix" />
     </nav>
   )

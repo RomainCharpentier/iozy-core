@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { GrandTitre } from '@/common/components/GrandTitre'
 import { Squelette } from '@/common/components/Squelette'
 import { useNombreEnVente } from '@/common/hooks/useListeAAcheter'
@@ -13,12 +14,10 @@ const ReleasesPage = lazy(() => import('./frise/ReleasesPage').then((m) => ({ de
  * It took the place of "Sorties" and "À acheter", which spoke of the same
  * things at two moments.
  *
- * <ul>
- *   <li><b>Liste</b> (the default): what is on sale now, ready to be bought;</li>
- *   <li><b>Frise</b> (`?vue=frise`, and the old `/releases`): time, with what
- *       came out on the left of today and what is coming on its right.</li>
- * </ul>
- * The view is in the address, so a link, the back button and a reload keep it.
+ * <p>The list is the page. The release calendar (`?vue=frise`, and the old
+ * `/releases`) opens from a card on the left of the list, and comes back to
+ * it from its title. The view is in the address, so a link, the back button
+ * and a reload keep it.
  */
 export function ToBuyPage() {
   const [params] = useSearchParams()
@@ -28,13 +27,15 @@ export function ToBuyPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8">
       <GrandTitre
-        titre="Mes manques"
-        sousTitre={enVente > 0 ? `${enVente} en vente, pas encore chez toi` : undefined}
+        titre={frise ? 'Calendrier des sorties' : 'Mes manques'}
+        sousTitre={!frise && enVente > 0 ? `${enVente} en vente, pas encore chez toi` : undefined}
         action={
-          <nav aria-label="Vue" className="flex rounded-2xl bg-surface2 p-1">
-            <Vue to="/to-buy" active={!frise} libelle="Liste" />
-            <Vue to="/to-buy?vue=frise" active={frise} libelle="Frise" />
-          </nav>
+          frise ? (
+            <Link to="/to-buy" className="btn-secondaire inline-flex min-h-11 items-center gap-2">
+              <ArrowLeft size={16} aria-hidden="true" />
+              Mes manques
+            </Link>
+          ) : undefined
         }
       />
       {frise ? (
@@ -45,20 +46,5 @@ export function ToBuyPage() {
         <ListeManques />
       )}
     </div>
-  )
-}
-
-function Vue({ to, active, libelle }: { to: string; active: boolean; libelle: string }) {
-  return (
-    <Link
-      to={to}
-      replace
-      aria-current={active ? 'page' : undefined}
-      className={`inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold transition ${
-        active ? 'bg-surface text-textPrimary shadow-sm' : 'text-textDim hover:text-textPrimary'
-      }`}
-    >
-      {libelle}
-    </Link>
   )
 }

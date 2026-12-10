@@ -171,17 +171,15 @@ describe('the grid of the elements', () => {
     expect(onRetirer).not.toHaveBeenCalled()
   })
 
-  it('fans out the arc of an owned volume: see it, mark it read, remove it in two clicks', () => {
+  it('fans out the arc of an owned volume: see it, remove it in two clicks', () => {
     const onVoir = vi.fn()
-    const onLu = vi.fn()
     const onRetirer = vi.fn()
     const work = oeuvre({ elements: [{ ...tome(1, 'OWNED'), variantId: 'v1' }, tome(2, 'MISSING')] })
-    render(grille(work, { onVoir, onLu, onRetirer }))
+    render(grille(work, { onVoir, onRetirer }))
     fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
     const arc = screen.getByRole('group', { name: 'Actions du tome' })
     expect(within(arc).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Voir le tome 1',
-      'Marquer le tome 1 comme lu',
       'Retirer Tome 1',
     ])
     // Removing destroys: the first click only arms it.
@@ -191,9 +189,6 @@ describe('the grid of the elements', () => {
     expect(onRetirer).toHaveBeenCalledWith(expect.objectContaining({ key: 'volume-1' }))
     // Each action folds the arc.
     expect(screen.queryByRole('group', { name: 'Actions du tome' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Marquer le tome 1 comme lu' }))
-    expect(onLu).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Tome 1' }))
     fireEvent.click(screen.getByRole('button', { name: 'Voir le tome 1' }))
     expect(onVoir).toHaveBeenCalled()

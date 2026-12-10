@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpenCheck, Check, Eye, Heart, Trash2 } from 'lucide-react'
+import { Check, Eye, Heart, Trash2 } from 'lucide-react'
 import { ElementManquant } from '@/common/components/ElementManquant'
 import { Jaquette } from '@/common/components/Jaquette'
 import type { WorkElementDto } from '@/common/types/api'
@@ -35,7 +35,6 @@ export function GrilleElements({
   onRetirer,
   peutRetirer = () => true,
   onVoir,
-  onLu,
   onJeLeVeux,
   immobile,
   consultation,
@@ -55,8 +54,6 @@ export function GrilleElements({
   /** Opens the page of a numbered element (a volume). Given, a click on a volume
    *  fans out the arc of its actions instead of acting at once (lot 274). */
   onVoir?: (element: WorkElementDto) => void
-  /** Marks an owned volume as read; absent for a type that is not read. */
-  onLu?: (element: WorkElementDto) => void
   /** Puts a missing volume into the wishes, or takes it out. */
   onJeLeVeux?: (element: WorkElementDto) => void
   /** Paused or dropped: what is missing does not breathe. */
@@ -145,9 +142,6 @@ export function GrilleElements({
                 <ArcActions
                   actions={[
                     { libelle: `Voir le tome ${element.number}`, icone: <Eye size={19} />, onClick: agir(() => onVoir(element)) },
-                    ...(onLu && element.variantId
-                      ? [{ libelle: `Marquer le tome ${element.number} comme lu`, icone: <BookOpenCheck size={19} />, onClick: agir(() => onLu(element)) }]
-                      : []),
                     ...(retirable
                       ? [
                           {

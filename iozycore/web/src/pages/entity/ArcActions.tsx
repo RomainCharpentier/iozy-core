@@ -12,8 +12,9 @@ export interface ActionArc {
   desactive?: boolean
 }
 
-/** Up and over the tile: left, top, right. */
+/** Up and over the tile: left, top, right; two icons sit either side of the top. */
 const ANGLES = [-150, -90, -30]
+const ANGLES_A_DEUX = [-125, -55]
 const RAYON = 58
 
 /**
@@ -26,7 +27,7 @@ export function ArcActions({ actions }: { actions: ActionArc[] }) {
   return (
     <div role="group" aria-label="Actions du tome" className="absolute top-[38%] left-1/2 z-30">
       {actions.slice(0, 3).map((action, index) => {
-        const angle = (ANGLES[actions.length === 1 ? 1 : actions.length === 2 ? index * 2 : index] * Math.PI) / 180
+        const angle = ((actions.length === 1 ? -90 : actions.length === 2 ? ANGLES_A_DEUX[index] : ANGLES[index]) * Math.PI) / 180
         const armeeIci = armee === action.libelle
         const fond = armeeIci
           ? 'bg-danger text-dangerInk'

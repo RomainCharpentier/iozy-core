@@ -25,7 +25,7 @@ export function BasculeAffichage({
             role="radio"
             aria-checked={actif}
             onClick={() => onChoisir(cle)}
-            className={`min-h-11 rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors ${
+            className={`min-h-11 rounded-full px-2.5 text-[13px] sm:px-3.5 whitespace-nowrap transition-colors ${
               actif ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
             }`}
           >

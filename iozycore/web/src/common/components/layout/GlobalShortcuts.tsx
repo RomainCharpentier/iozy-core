@@ -8,6 +8,8 @@ import { useAuth } from '@/common/hooks/useAuth'
 
 /** The theme, administration and exit buttons share one glass capsule. */
 const GROUPE = 'iozy-verre flex h-[52px] items-center gap-0.5 rounded-full px-1'
+// On a phone the buttons touch: with the gaps of the desktop, the header was 367 px for 343 at 375 px.
+const GROUPE_COMPACT = 'iozy-verre flex h-[52px] items-center rounded-full px-1'
 
 /**
  * The two header accesses: <b>administration</b>, and the profile.
@@ -92,8 +94,8 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
     // The same nesting as below: the theme button keeps its node when the
     // account turns out to be a visit.
     return (
-      <div className="flex items-center gap-3">
-        <div className={GROUPE}>
+      <div className={`flex items-center ${compact ? 'gap-2' : 'gap-3'}`}>
+        <div className={compact ? GROUPE_COMPACT : GROUPE}>
           <BoutonTheme compact={compact} />
           <BoutonSortie compact={compact} />
         </div>
@@ -109,8 +111,8 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
   const surReglages = pathname === '/settings'
 
   return (
-    <div className="flex items-center gap-3">
-      <div className={GROUPE}>
+    <div className={`flex items-center ${compact ? 'gap-2' : 'gap-3'}`}>
+      <div className={compact ? GROUPE_COMPACT : GROUPE}>
       <BoutonTheme compact={compact} />
 
       <Link

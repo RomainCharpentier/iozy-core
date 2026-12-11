@@ -3238,3 +3238,15 @@ extensions une par ligne, « Cities Anniversary Pack » coupé en deux, à côt�
 - Les séries de mangas y gagnent aussi : la page passe de 3 106 à 2 724 px au bureau.
 - La jaquette d'une ligne est celle du prochain tome pour une série ; pour un jeu, la boîte, plus la première extension
   qui manque.
+
+### Lot 301 — Téléphone : plus rien ne déborde en haut de l'écran
+
+Tour des écrans sur téléphone, en sombre (2026-12-11), de 360 à 430 px. Aucun écran n'est cassé, mais :
+
+- La barre du haut mesurait 367 px pour 343 à 375 px : l'avatar sortait de l'écran et la page glissait de côté. Les
+  boutons du groupe se touchent et les écarts passent de 12 à 8 px : elle tient dès 360 px.
+- Dans la Collection, le « … » tombait seul sur une troisième ligne, au téléphone comme dans la colonne de 400 px du
+  bureau. Dans une rangée étroite, « Filtres » ne garde que son icône (le mot reste lu, et s'affiche au survol) ; la
+  rangée suit sa propre largeur, pas celle de l'écran. Elle tient sur une ligne dès 375 px.
+- Vu sans y toucher : sur le Catalogue, le cœur d'une envie garde sa place à droite de la légende (lot 198), ce qui
+  coupe les titres des cartes de 110 px.

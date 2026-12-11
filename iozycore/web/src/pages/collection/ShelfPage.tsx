@@ -227,7 +227,7 @@ export function ShelfPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="@container flex flex-wrap items-center gap-2">
           <BarreVues
             filtre={filtre}
             onFiltre={choisirFiltre}
@@ -242,14 +242,17 @@ export function ShelfPage() {
               type="button"
               onClick={filtres.ouvrir}
               aria-expanded={filtres.ouverts}
-              className={`flex min-h-11 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
+              title="Filtres"
+              // In a narrow row (a phone, the 400 px column of the desktop) the word hides, still read aloud:
+              // with it, the "…" fell alone on the next row.
+              className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors @sm:px-3.5 ${
                 filtres.nombreActifs > 0
                   ? 'border-transparent bg-accentTint text-accentText'
                   : 'border-line bg-surface text-textPrimary shadow-token-sm hover:bg-rowHover'
               }`}
             >
-              <SlidersHorizontal size={15} />
-              Filtres
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span className="@max-md:sr-only">Filtres</span>
               {filtres.nombreActifs > 0 && (
                 <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-accentInk">
                   {filtres.nombreActifs}

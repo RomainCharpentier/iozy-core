@@ -229,6 +229,18 @@ describe('the view', () => {
 })
 
 describe('"À compléter"', () => {
+  it('counts as titles only what is owned: a work only wished is said apart', () => {
+    const voulue = oeuvre({ titre: 'Pluto', typeId: MANGA.id })
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      entities: [BERSERK, VAGABOND, voulue],
+      oeuvresVoulues: new Set([voulue.id]),
+    })
+    render(<ShelfPage />, { wrapper: enrobage })
+
+    expect(screen.getByText('2 titres · 1 pas encore à toi')).toBeInTheDocument()
+  })
+
   it('keeps only the owned series that lack a volume', async () => {
     donnees.useDonneesCollection.mockReturnValue({
       ...donnees.useDonneesCollection(),

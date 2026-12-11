@@ -472,7 +472,8 @@ function SearchPageContenu() {
   const catalogueEnChargement =
     localMatchQuery.isLoading || entityTypesQuery.isLoading || (!estInvite && ownershipsQuery.isLoading)
   const possedees = localMatches.filter((entity) => entityIdsPossedes.has(entity.id)).length
-  const voulues = localMatches.filter((entity) => !entityIdsPossedes.has(entity.id) && idsEnEnvies.has(entity.id)).length
+  // Every wished work, owned or not: the same count as the Envies filter of Collection and the profile.
+  const voulues = localMatches.filter((entity) => idsEnEnvies.has(entity.id)).length
 
   return (
     <div className="flex flex-col gap-5">

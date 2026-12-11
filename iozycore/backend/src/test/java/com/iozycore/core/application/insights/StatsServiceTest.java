@@ -67,7 +67,10 @@ class StatsServiceTest {
         experienceRepository.save(Experience.record_(deathNote.id(), null, "READ", LocalDate.now(), 9, null));
         experienceRepository.save(Experience.record_(deathNote.id(), null, "READ", LocalDate.now(), 7, null));
 
-        wishlistEntryRepository.save(WishlistEntry.add(UUID.randomUUID(), LocalDate.now()));
+        // Two volumes of the same work: still one wish.
+        UUID wished = UUID.randomUUID();
+        wishlistEntryRepository.save(WishlistEntry.addVariant(wished, UUID.randomUUID(), LocalDate.now()));
+        wishlistEntryRepository.save(WishlistEntry.addVariant(wished, UUID.randomUUID(), LocalDate.now()));
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(

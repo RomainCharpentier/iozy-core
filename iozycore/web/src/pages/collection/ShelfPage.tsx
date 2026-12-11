@@ -162,6 +162,7 @@ export function ShelfPage() {
    */
   const isLoading = donnees.chargement
   const affiches = triees.length
+  const possedesAffiches = useMemo(() => triees.filter((e) => etats.get(e.id)?.possede).length, [triees, etats])
   // The figure of the page: the copies the collector holds, whatever the view.
   const objetsPossedes = useMemo(() => ownerships.filter((o) => o.status === 'OWNED').length, [ownerships])
   const vide = messageVide(filtre, filtres.nombreActifs > 0)
@@ -198,7 +199,16 @@ export function ShelfPage() {
           <p className="text-secondaire font-medium opacity-80">
             {!isLoading ? (
               <>
-                {affiches} {LIBELLES_DECOMPTE[filtre](affiches)}
+                {filtre === 'tout' && possedesAffiches < affiches ? (
+                  // "Tout" also shows the works only wished or followed: they are not counted as titles of the collection.
+                  <>
+                    {possedesAffiches} {LIBELLES_DECOMPTE.tout(possedesAffiches)} · {affiches - possedesAffiches} pas encore à toi
+                  </>
+                ) : (
+                  <>
+                    {affiches} {LIBELLES_DECOMPTE[filtre](affiches)}
+                  </>
+                )}
                 {filtre !== 'envies' &&
                   addedThisMonthCount > 0 &&
                   ` · ${addedThisMonthCount} ajout${addedThisMonthCount > 1 ? 's' : ''} ce mois`}

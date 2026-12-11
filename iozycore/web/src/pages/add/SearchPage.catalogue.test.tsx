@@ -173,6 +173,14 @@ describe('the catalogue as covers', () => {
     wishlist.entries = [{ id: 'envie-celeste', entityId: celeste.id, variantId: null, addedAt: '2026-10-01' }]
   })
 
+  it('counts every wished work as a wish, owned or not', async () => {
+    auth.estInvite = false
+    wishlist.entries = [...wishlist.entries, { id: 'envie-monster', entityId: monster.id, variantId: null, addedAt: '2026-10-02' }]
+    rendre()
+
+    expect(await screen.findByText('4 œuvres · 2 possédées · 2 dans tes envies')).toBeInTheDocument()
+  })
+
   it('lays one shelf per universe, and counts what it shows', async () => {
     auth.estInvite = false
     rendre()

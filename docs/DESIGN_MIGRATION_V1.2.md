@@ -3203,3 +3203,18 @@ propriétaire a choisi **le journal**, mis en page comme l'accueil.
   le titre lu par le lecteur d'écran et au survol ; les envies en liste de titres.
 - Plus de sommaire : la page est courte. La page visiteur passe à la largeur de Profil (1 600 px au lieu de 1 024) : le
   même profil pour tous. La mise en page suit la largeur du bloc (requêtes de conteneur), pas celle de l'écran.
+
+### Lot 298 — Les mêmes chiffres sur tous les écrans
+
+Tour des écrans sur la copie (2026-12-11) : la même collection se comptait de quatre façons. Collection disait
+« 33 titres », Statistiques « 31 œuvres » et « 9 envies », le Profil « 7 envies », le Catalogue « 2 dans tes envies ».
+
+Une règle pour tous : une œuvre de la collection est une œuvre possédée ; une envie est une œuvre voulue, comptée une
+fois, possédée ou non.
+
+- Statistiques compte une envie par œuvre, plus une par tome voulu (9 devient 7, comme au lot 296 pour le profil).
+- Collection, vue « Tout », ne compte comme titres que ce qui est possédé et dit le reste à part : « 31 titres · 2 pas
+  encore à toi ». Les rayons gardent les œuvres voulues ou suivies, avec leur cœur.
+- Le Catalogue compte toutes les œuvres voulues parmi ses résultats, plus seulement celles qu'on n'a pas.
+
+Relevé sur la copie après coup : 31 et 7 sur Collection, Statistiques, Catalogue et Profil.

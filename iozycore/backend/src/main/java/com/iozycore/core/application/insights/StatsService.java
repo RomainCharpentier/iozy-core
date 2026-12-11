@@ -10,6 +10,7 @@ import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.experience.ExperienceRepository;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import org.springframework.stereotype.Service;
 
@@ -112,7 +113,8 @@ public class StatsService {
 
         long totalEntities = byType.stream().mapToLong(StatsSummary.TypeStats::entityCount).sum();
         long totalActiveOwnerships = byType.stream().mapToLong(StatsSummary.TypeStats::activeOwnershipCount).sum();
-        long wishlistCount = wishlistEntryRepository.findAll().size();
+        // One wish per work, as on Collection and the profile: a work wished volume by volume is one wish.
+        long wishlistCount = wishlistEntryRepository.findAll().stream().map(WishlistEntry::entityId).distinct().count();
 
         int currentYear = LocalDate.now().getYear();
         long experiencesThisYear = allExperiences.stream()

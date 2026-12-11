@@ -101,7 +101,9 @@ export function ListeManques() {
 
   const typeDe = (id: string): EntityTypeDto | undefined => types.data?.find((t) => t.id === id)
   const bandeDe = (ligne: ToBuyLineDto) => {
-    if (ligne.kind === 'WISH') return null
+    // The strip counts numbered volumes: expansions have no number, and a game
+    // with two of them read "0 sur 29" over 29 empty slots.
+    if (ligne.kind === 'WISH' || !ligne.elements.some((element) => element.number !== null)) return null
     const oeuvre = oeuvres.data?.find((o) => o.entityId === ligne.entityId)
     const copie = poche.data?.find((o) => o.entityId === ligne.entityId)
     return oeuvre?.totalCount && copie ? { possedes: copie.ownedNumbers, total: oeuvre.totalCount } : null

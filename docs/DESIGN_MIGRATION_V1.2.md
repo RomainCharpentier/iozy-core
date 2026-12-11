@@ -3095,3 +3095,13 @@ la salle, ceux de l'étagère d'une fiche et le fond plein cadre posaient un `<i
   thèmes, alors que la BnF a refusé 150 jaquettes pendant ces captures.
 
 Reste : la console garde une ligne « Failed to load resource » par jaquette refusée, c'est le navigateur qui l'écrit.
+
+### Lot 290 — 7 Wonders n'est plus à « 0 sur 29 »
+
+Vu sur la copie de la collection (2026-12-11).
+
+- **Mes manques** : la ligne d'un jeu de société disait « 0 sur 29 » au-dessus de 29 cases vides, alors que deux
+  pièces de 7 Wonders sont possédées. La bande et son compte lisent les numéros de tomes possédés ; une extension n'en
+  a pas. Elles ne s'affichent plus que pour une série dont les manques sont numérotés.
+- **Profil ▸ Mes données** : la phrase citait les « jetons de partage », partis au lot 288. Elle devient
+  « L'historique des analyses d'achat n'est pas exporté. », ce que l'export confirme.

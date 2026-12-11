@@ -154,6 +154,33 @@ describe('the to-buy page', () => {
     expect(screen.getByText('dans tes envies')).toBeInTheDocument()
   })
 
+  it('counts the volumes of a numbered series, never the expansions of a game', async () => {
+    const wonders: ToBuyLineDto = {
+      ...FRIEREN,
+      entityId: 'wonders',
+      entityTypeId: 'jeux',
+      title: '7 Wonders',
+      elements: [
+        { key: 'exp-armada', label: 'Armada', number: null, coverImageUrl: null, state: 'MISSING', releaseDate: null },
+        { key: 'exp-babel', label: 'Babel', number: null, coverImageUrl: null, state: 'MISSING', releaseDate: null },
+      ],
+    }
+    api.listToBuy.mockResolvedValue([FRIEREN, wonders])
+    const oeuvre = (entityId: string, ownedCount: number, totalCount: number, ownedNumbers: number[]) => ({
+      entityId, entityTypeId: 'x', title: entityId, ownedCount, totalCount, wishedCount: 0, ownedNumbers, missingNumbers: [], ownedLabels: [],
+    })
+    oeuvres.listWorks.mockResolvedValue([
+      { ...oeuvre('frieren', 10, 13, []), coverImageUrl: null, collectorStatus: 'ONGOING', missingCount: 3, nextReleaseDate: null, lastMovedAt: null },
+      { ...oeuvre('wonders', 2, 29, []), coverImageUrl: null, collectorStatus: 'ONGOING', missingCount: 27, nextReleaseDate: null, lastMovedAt: null },
+    ])
+    oeuvres.fetchPocket.mockResolvedValue([oeuvre('frieren', 10, 13, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), oeuvre('wonders', 2, 29, [])])
+    afficher()
+
+    expect(await screen.findByText('10 sur 13')).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Ce qui manque de 7 Wonders' })).toHaveTextContent('ArmadaBabel')
+    expect(screen.queryByText('0 sur 29')).not.toBeInTheDocument()
+  })
+
   it('chooses one element alone with its chip', async () => {
     api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false })
     afficher()

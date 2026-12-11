@@ -58,15 +58,25 @@ export function LigneAAcheter({
 }) {
   const [toutVoir, setToutVoir] = useState(false)
   const serie = bande !== null || ligne.elements.length > 1
-  const couverture = ligne.elements[0]?.coverImageUrl ?? ligne.coverImageUrl
+  // The next volume shows its own cover; an expansion does not stand for its game: the box does.
+  const prochain = ligne.elements[0]
+  const couverture = (prochain?.number != null ? prochain.coverImageUrl : null) ?? ligne.coverImageUrl ?? prochain?.coverImageUrl ?? null
   const titre = titreLigne(ligne)
   const choisie = choisis.size > 0
   const forme = `h-[60px] max-w-[110px] shrink-0 ${getEntityTypeVisual(type).aspectClassName}`
   const visibles = toutVoir ? ligne.elements : ligne.elements.slice(0, PUCES_MAX)
   const caches = ligne.elements.length - visibles.length
   return (
-    <li className={`flex items-center gap-3 border-b border-ligneVerre py-3 last:border-b-0 sm:gap-4 ${choisie ? 'bg-accentTint/40' : ''}`}>
-      <Link to={`/entity/${ligne.entityId}`} className="flex shrink-0 justify-center rounded-md pointer-coarse:min-w-11" aria-label={`${ligne.title} : ouvrir la fiche`}>
+    // Two rows: the chips go under the title, across the price, the menu and the round. On one row they had
+    // about 130 px in a column, one chip per line for an expansion ("Cities Anniversary Pack").
+    <li
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-x-3 gap-y-2 border-b border-ligneVerre py-3 last:border-b-0 sm:gap-x-4 ${choisie ? 'bg-accentTint/40' : ''}`}
+    >
+      <Link
+        to={`/entity/${ligne.entityId}`}
+        className={`flex shrink-0 justify-center self-start rounded-md pointer-coarse:min-w-11 ${serie ? 'row-span-2' : ''}`}
+        aria-label={`${ligne.title} : ouvrir la fiche`}
+      >
         <Jaquette
           src={couverture}
           className={`${forme} object-cover`}
@@ -77,7 +87,7 @@ export function LigneAAcheter({
           }
         />
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-[15px] leading-tight font-bold text-textPrimary sm:text-base">
           {serie ? ligne.title : titre}
           {serie && bande && (
@@ -87,24 +97,7 @@ export function LigneAAcheter({
           )}
         </p>
         {bande && <BandeDeDos possedes={bande.possedes} total={bande.total} prochain={ligne.elements[0]?.number ?? null} />}
-        {serie ? (
-          <ul aria-label={`Ce qui manque de ${ligne.title}`} className="flex flex-wrap gap-1.5">
-            {visibles.map((element) => (
-              <li key={element.key}>
-                <Puce element={element} titre={ligne.title} choisie={choisis.has(element.key)} onChoisir={onChoisirElement} />
-              </li>
-            ))}
-            {caches > 0 && (
-              <li>
-                <button type="button" className="min-h-8 rounded-full px-2 text-[12.5px] font-semibold text-textDim hover:text-textPrimary pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setToutVoir(true)}>
-                  +{caches}
-                </button>
-              </li>
-            )}
-          </ul>
-        ) : (
-          <span className="text-[13px] leading-snug text-textDim">{raison}</span>
-        )}
+        {!serie && <span className="text-[13px] leading-snug text-textDim">{raison}</span>}
       </div>
       <p className="shrink-0 text-right">
         {prix ? (
@@ -142,6 +135,22 @@ export function LigneAAcheter({
           </span>
         </button>
       )}
+      {serie && (
+        <ul aria-label={`Ce qui manque de ${ligne.title}`} className="col-span-4 col-start-2 flex flex-wrap gap-1.5">
+          {visibles.map((element) => (
+            <li key={element.key}>
+              <Puce element={element} titre={ligne.title} choisie={choisis.has(element.key)} onChoisir={onChoisirElement} />
+            </li>
+          ))}
+          {caches > 0 && (
+            <li>
+              <button type="button" className="min-h-8 rounded-full px-2 text-[12.5px] font-semibold text-textDim hover:text-textPrimary pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setToutVoir(true)}>
+                +{caches}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
     </li>
   )
 }
@@ -163,7 +172,7 @@ function Puce({
   onChoisir?: (element: ToBuyElementDto) => void
 }) {
   // 32 px under a mouse keeps a long series compact; 44 px under a finger (lot 291).
-  const classe = `inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-[12.5px] font-semibold tabular-nums pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
+  const classe = `inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-[12.5px] whitespace-nowrap font-semibold tabular-nums pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
     choisie ? 'bg-accent text-accentInk' : 'bg-surface2 text-textPrimary'
   }`
   if (!onChoisir) return <span className={classe}>{libellePuce(element)}</span>

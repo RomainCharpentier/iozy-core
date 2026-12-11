@@ -3227,3 +3227,14 @@ avec 700 px de vide dessous ; le visiteur lisait « Pas encore de favori. ». C'
 - Sans favori, pas de une : les chiffres et « Les plus avancées » se partagent la largeur.
 - Le propriétaire garde une ligne au-dessus (« elle passe en une de ton profil ») ; le visiteur ne lit rien sur les
   favoris.
+
+### Lot 300 — Mes manques : les extensions d'un jeu se lisent
+
+Vu au tour des écrans (2026-12-11), choisi par le propriétaire : sur Mes manques, la ligne de 7 Wonders empilait ses
+extensions une par ligne, « Cities Anniversary Pack » coupé en deux, à côté de la jaquette de l'extension Armada.
+
+- Une ligne passe sur deux rangées : jaquette, titre, prix, « … » et rond en haut ; les pastilles dessous, sur toute
+  la largeur. Elles avaient environ 130 px, elles en ont le double ; une pastille ne se coupe plus.
+- Les séries de mangas y gagnent aussi : la page passe de 3 106 à 2 724 px au bureau.
+- La jaquette d'une ligne est celle du prochain tome pour une série ; pour un jeu, la boîte, plus la première extension
+  qui manque.

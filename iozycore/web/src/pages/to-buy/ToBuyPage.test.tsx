@@ -160,8 +160,9 @@ describe('the to-buy page', () => {
       entityId: 'wonders',
       entityTypeId: 'jeux',
       title: '7 Wonders',
+      coverImageUrl: 'https://example.com/boite.jpg',
       elements: [
-        { key: 'exp-armada', label: 'Armada', number: null, coverImageUrl: null, state: 'MISSING', releaseDate: null },
+        { key: 'exp-armada', label: 'Armada', number: null, coverImageUrl: 'https://example.com/armada.jpg', state: 'MISSING', releaseDate: null },
         { key: 'exp-babel', label: 'Babel', number: null, coverImageUrl: null, state: 'MISSING', releaseDate: null },
       ],
     }
@@ -179,6 +180,8 @@ describe('the to-buy page', () => {
     expect(await screen.findByText('10 sur 13')).toBeInTheDocument()
     expect(await screen.findByRole('list', { name: 'Ce qui manque de 7 Wonders' })).toHaveTextContent('ArmadaBabel')
     expect(screen.queryByText('0 sur 29')).not.toBeInTheDocument()
+    // The line shows the box of the game, not the cover of its first missing expansion.
+    expect(screen.getByRole('link', { name: '7 Wonders : ouvrir la fiche' }).querySelector('img')?.getAttribute('src')).toContain('boite.jpg')
   })
 
   it('chooses one element alone with its chip', async () => {

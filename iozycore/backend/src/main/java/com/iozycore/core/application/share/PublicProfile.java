@@ -1,18 +1,26 @@
 package com.iozycore.core.application.share;
 
+import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.application.auth.UtilisateurCourant;
+import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.share.AccountAvatar;
+import com.iozycore.core.domain.share.FavoriteWorks;
 import com.iozycore.core.domain.share.ProfileVisibility;
 import com.iozycore.core.domain.user.AppUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * The public page of an account, at /u/pseudo (owner, 2026-12-10): public by
- * default, its owner can close it. It shows the works really owned and the
- * wishes. Since 2026-12-11 it is the only way to share: no secret link, no gift
- * list.
+ * default, its owner can close it. It shows the photo, the favorite works, the
+ * works really owned and the wishes. Since 2026-12-11 it is the only way to
+ * share (no secret link, no gift list), and it IS the profile: the owner sees
+ * the same page on Profil, even closed.
  */
 @Service
 @RequiredArgsConstructor
@@ -23,15 +31,68 @@ public class PublicProfile {
     private final ReadOnBehalfOf readOnBehalfOf;
     private final SharedSpaceQuery sharedSpaceQuery;
     private final UtilisateurCourant utilisateurCourant;
+    private final FavoriteWorks favorites;
+    private final AccountAvatar avatars;
+    private final EntityRepository entities;
 
     /** Empty when nobody has this pseudo, the page is closed, or it would show nothing. */
     public Optional<SharedSpace> read(String pseudo) {
         // The visitor has no account: the isolation cannot come from the session.
         // It comes from the PSEUDO, which names the owner whose data is read.
-        return accounts.findByPseudo(pseudo)
-                .filter(account -> visibility.isPublic(account.id()))
-                .map(account -> readOnBehalfOf.run(account.id(), sharedSpaceQuery::current))
-                .filter(space -> !space.collection().isEmpty() || !space.wishlist().isEmpty());
+        return openAccount(pseudo)
+                .map(this::spaceOf)
+                .filter(space -> !space.showsNothing());
+    }
+
+    /** The page of the signed-in account as a visitor sees it - even closed, even empty. */
+    public SharedSpace mine() {
+        return spaceOf(utilisateurCourant.proprietaire());
+    }
+
+    /** The photo of an open page; empty when there is none or the page is closed. */
+    public Optional<byte[]> avatarOf(String pseudo) {
+        return openAccount(pseudo).flatMap(avatars::find).map(AccountAvatar.Avatar::jpeg);
+    }
+
+    public Optional<byte[]> myAvatar() {
+        return avatars.find(utilisateurCourant.proprietaire()).map(AccountAvatar.Avatar::jpeg);
+    }
+
+    /** When the photo of an account last changed, in milliseconds; null without photo. */
+    public Long avatarVersion(UUID accountId) {
+        return avatars.updatedAt(accountId).map(Instant::toEpochMilli).orElse(null);
+    }
+
+    /**
+     * Keeps the centre square of the image, encoded again ({@link AvatarImage}).
+     *
+     * @return the new version of the photo
+     * @throws IllegalArgumentException not an image this server reads, or too large
+     */
+    public long setAvatar(byte[] upload) {
+        byte[] jpeg = AvatarImage.square(upload);
+        Instant now = Instant.now();
+        avatars.save(utilisateurCourant.proprietaire(), jpeg, now);
+        return now.toEpochMilli();
+    }
+
+    public void removeAvatar() {
+        avatars.delete(utilisateurCourant.proprietaire());
+    }
+
+    /** The ids of the favorite works of the signed-in account, the oldest first. */
+    public List<UUID> favoriteIds() {
+        return favorites.of(utilisateurCourant.proprietaire());
+    }
+
+    /** @throws NotFoundException no such work in the catalog */
+    public void addFavorite(UUID entityId) {
+        entities.findById(entityId).orElseThrow(() -> new NotFoundException("Cette œuvre n'existe plus."));
+        favorites.add(utilisateurCourant.proprietaire(), entityId);
+    }
+
+    public void removeFavorite(UUID entityId) {
+        favorites.remove(utilisateurCourant.proprietaire(), entityId);
     }
 
     public boolean isPublic() {
@@ -40,5 +101,16 @@ public class PublicProfile {
 
     public void setPublic(boolean open) {
         visibility.setPublic(utilisateurCourant.proprietaire(), open);
+    }
+
+    private Optional<UUID> openAccount(String pseudo) {
+        return accounts.findByPseudo(pseudo)
+                .filter(account -> visibility.isPublic(account.id()))
+                .map(account -> account.id());
+    }
+
+    private SharedSpace spaceOf(UUID ownerId) {
+        SharedSpace space = readOnBehalfOf.run(ownerId, sharedSpaceQuery::current);
+        return space.with(sharedSpaceQuery.favorites(favorites.of(ownerId)), avatarVersion(ownerId));
     }
 }

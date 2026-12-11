@@ -43,7 +43,18 @@ public class SharedSpaceQuery {
 
     /** The collection and the wishes of the current owner, both always computed. */
     public SharedSpace current() {
-        return new SharedSpace(sharedCollection(), sharedWishlist());
+        return new SharedSpace(sharedCollection(), sharedWishlist(), List.of(), null);
+    }
+
+    /** The favorite works, in the given order; a work gone from the catalog is left out. */
+    public List<SharedSpace.SharedFavorite> favorites(List<UUID> entityIds) {
+        Map<UUID, Entity> byId = entityRepository.findAllById(entityIds).stream()
+                .collect(Collectors.toMap(Entity::id, entity -> entity, (a, b) -> a));
+        return entityIds.stream()
+                .map(byId::get)
+                .filter(java.util.Objects::nonNull)
+                .map(work -> new SharedSpace.SharedFavorite(work.title(), coverOf(work)))
+                .toList();
     }
 
     /** What is really owned, grouped by universe - never the plain catalog. */

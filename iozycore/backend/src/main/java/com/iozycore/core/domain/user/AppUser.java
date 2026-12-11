@@ -39,13 +39,9 @@ import java.util.regex.Pattern;
  * @param pseudo       the only name under which a person appears. Unique
  *                     (see migration V27), required, and never
  *                     the e-mail address: it is used to log in, not to
- *                     be shown. Set at sign-up, and changed by its owner
- *                     only, from the common profile (lot 218, the owner's
- *                     request: one profile for both apps). The rules are the
- *                     sign-up ones (see {@link #withPseudo}). No IozyCore
- *                     data stores a pseudo to designate someone (rows carry
- *                     the account id), so a pseudo given up and taken by
- *                     another account points to nothing old
+ *                     be shown. Set at sign-up and never changed
+ *                     (2026-12-11): it is the address of the public page,
+ *                     /u/pseudo, and a link given out must keep working
  */
 public record AppUser(UUID id, String email, String passwordHash, String pseudo, boolean admin,
                        Instant createdAt) {
@@ -143,18 +139,5 @@ public record AppUser(UUID id, String email, String passwordHash, String pseudo,
 
     public static AppUser nouveau(String email, String passwordHash, String pseudo) {
         return new AppUser(UUID.randomUUID(), email, passwordHash, pseudo, false, Instant.now());
-    }
-
-    /**
-     * The same account under another pseudo. The form is checked here; the
-     * uniqueness, which needs the other accounts, by the caller.
-     *
-     * @throws IllegalArgumentException the pseudo does not have a valid form
-     */
-    public AppUser withPseudo(String newPseudo) {
-        if (!estUnPseudoValide(newPseudo)) {
-            throw new IllegalArgumentException(PSEUDO_RULE);
-        }
-        return new AppUser(id, email, passwordHash, newPseudo.trim(), admin, createdAt);
     }
 }

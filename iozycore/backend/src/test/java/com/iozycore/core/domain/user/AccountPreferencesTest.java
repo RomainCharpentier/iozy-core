@@ -71,14 +71,4 @@ class AccountPreferencesTest {
         assertThat(Appearance.parse(" system ")).isEqualTo(Appearance.SYSTEM);
         assertThatThrownBy(() -> Accent.parse("violet")).hasMessage("Couleur inconnue : violet");
     }
-
-    @Test
-    void a_pseudo_change_keeps_the_sign_up_form() {
-        AppUser account = AppUser.nouveau("a@example.com", "{noop}x", "Alice");
-
-        assertThat(account.withPseudo("  Rémi_2 ").pseudo()).isEqualTo("Rémi_2");
-        assertThat(account.withPseudo("Rémi_2").id()).isEqualTo(account.id());
-        assertThatThrownBy(() -> account.withPseudo("a b c")).hasMessage(AppUser.PSEUDO_RULE);
-        assertThatThrownBy(() -> account.withPseudo(null)).isInstanceOf(IllegalArgumentException.class);
-    }
 }

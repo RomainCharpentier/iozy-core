@@ -100,30 +100,31 @@ public class AuthController {
      * two?" before even knowing whether there is someone.
      */
     public record CompteReponse(UUID id, String email, String pseudo, boolean admin, boolean invite,
-                                PreferencesDto preferences) {
+                                PreferencesDto preferences, Long avatarVersion) {
         static CompteReponse de(AppUser compte) {
-            return new CompteReponse(compte.id(), compte.email(), compte.pseudo(), compte.admin(), false, null);
+            return new CompteReponse(compte.id(), compte.email(), compte.pseudo(), compte.admin(), false, null, null);
         }
 
         /**
-         * The account with its preferences (lot 218): what {@code GET /me} and
-         * {@code PATCH /me} answer. The other routes leave {@code preferences}
-         * null: "not said here", which a client tells from "nothing chosen"
-         * (an object whose fields are null).
+         * The account with its preferences (lot 218) and the version of its
+         * photo, null without one: what {@code GET /me} and {@code PATCH /me}
+         * answer. The other routes leave {@code preferences} null: "not said
+         * here", which a client tells from "nothing chosen" (an object whose
+         * fields are null).
          */
-        static CompteReponse de(AppUser compte, AccountPreferences preferences) {
+        static CompteReponse de(AppUser compte, AccountPreferences preferences, Long avatarVersion) {
             return new CompteReponse(compte.id(), compte.email(), compte.pseudo(), compte.admin(), false,
-                    PreferencesDto.from(preferences));
+                    PreferencesDto.from(preferences), avatarVersion);
         }
 
         /** A visitor: no id, no address, no account. Just a word to name them. */
         static CompteReponse pourUnVisiteur() {
-            return new CompteReponse(null, null, "Visiteur", false, true, null);
+            return new CompteReponse(null, null, "Visiteur", false, true, null, null);
         }
 
         static CompteReponse de(AppUserDetailsService.Principal principal) {
             return new CompteReponse(principal.id(), principal.email(), principal.pseudo(), principal.admin(), false,
-                    null);
+                    null, null);
         }
     }
 
@@ -290,9 +291,9 @@ public class AuthController {
             return CompteReponse.pourUnVisiteur();
         }
         if (qui instanceof AppUserDetailsService.Principal principal) {
-            // Read again, not taken from the session: the pseudo can change
-            // after sign-in (lot 218), from this tab or from another one.
-            return CompteReponse.de(profile.account(principal.id()), profile.preferences());
+            // Read again, not taken from the session: the photo can change from another tab.
+            return CompteReponse.de(profile.account(principal.id()), profile.preferences(),
+                    profile.avatarVersion(principal.id()));
         }
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
     }
@@ -302,8 +303,8 @@ public class AuthController {
      * 218). A visit is refused before reaching here (read-only, see
      * SecurityConfig).
      */
-    @Operation(summary = "Change the pseudo and/or the preferences of the signed-in account. "
-            + "Null fields are kept. 400 with the reason for a bad or taken pseudo or a bad value.")
+    @Operation(summary = "Change the preferences of the signed-in account. Null fields are kept. "
+            + "400 with the reason for a bad value, or for another pseudo: it is chosen once, at sign-up.")
     @PatchMapping("/me")
     public CompteReponse update(@RequestBody UpdateRequest requete, Authentication authentifie,
                                 HttpServletRequest requeteHttp, HttpServletResponse reponseHttp) {
@@ -314,18 +315,7 @@ public class AuthController {
                 ? null
                 : requete.preferences().toDomain();
         AppUser compte = profile.update(principal.id(), requete == null ? null : requete.pseudo(), change);
-        if (!compte.pseudo().equals(principal.pseudo())) {
-            // The session keeps the principal written at sign-in: it gets the
-            // new pseudo too, so nothing reads the old one later.
-            var renomme = new AppUserDetailsService.Principal(principal.id(), principal.email(),
-                    principal.motDePasseHache(), compte.pseudo(), principal.admin());
-            SecurityContext contexte = SecurityContextHolder.createEmptyContext();
-            contexte.setAuthentication(new UsernamePasswordAuthenticationToken(renomme, null,
-                    authentifie.getAuthorities()));
-            SecurityContextHolder.setContext(contexte);
-            contextes.saveContext(contexte, requeteHttp, reponseHttp);
-        }
-        return CompteReponse.de(compte, profile.preferences());
+        return CompteReponse.de(compte, profile.preferences(), profile.avatarVersion(principal.id()));
     }
 
     @Operation(summary = "Close the session.")

@@ -1,9 +1,6 @@
 package com.iozycore.integration.http;
 
-import com.iozycore.core.domain.user.AppUser;
-import com.iozycore.core.domain.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Map;
@@ -14,15 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * The common profile (lot 218): {@code PATCH /api/auth/me} changes the pseudo
- * and the preferences of the signed-in account, {@code GET /api/auth/me}
- * gives them back. The door itself (anonymous, visit, real session) is in
+ * The common profile (lot 218): {@code PATCH /api/auth/me} changes the
+ * preferences of the signed-in account, {@code GET /api/auth/me} gives them
+ * back. The pseudo is chosen at sign-up and never changes (2026-12-11). The door itself (anonymous, visit, real session) is in
  * {@link AuthHttpContractTest}.
  */
 class AccountProfileHttpContractTest extends HttpContractTestBase {
-
-    @Autowired
-    private AppUserRepository accounts;
 
     private org.springframework.test.web.servlet.ResultActions update(Object body) throws Exception {
         return mockMvc.perform(patch("/api/auth/me").contentType("application/json").content(json(body)));
@@ -41,37 +35,18 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void the_pseudo_changes_and_me_says_the_new_one() throws Exception {
-        update(Map.of("pseudo", "  Néo-2  "))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.pseudo").value("Néo-2"));
-
-        mockMvc.perform(get("/api/auth/me")).andExpect(jsonPath("$.pseudo").value("Néo-2"));
-    }
-
-    @Test
-    void a_pseudo_with_a_bad_form_is_refused_with_the_sign_up_rule() throws Exception {
-        update(Map.of("pseudo", "jean dupont"))
+    void the_pseudo_chosen_at_sign_up_never_changes() throws Exception {
+        update(Map.of("pseudo", "Néo-2"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value(AppUser.PSEUDO_RULE));
-        update(Map.of("pseudo", "ab")).andExpect(status().isBadRequest());
-        update(Map.of("pseudo", "moi@example.com")).andExpect(status().isBadRequest());
+                .andExpect(jsonPath("$.error").value("Le pseudo se choisit à la création du compte et ne change plus."));
+        update(Map.of("pseudo", "TEST")).andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/auth/me")).andExpect(jsonPath("$.pseudo").value("Test"));
     }
 
     @Test
-    void a_pseudo_taken_by_another_account_is_refused_whatever_the_case() throws Exception {
-        accounts.save(AppUser.nouveau("autre@example.com", "{noop}x", "Pris"));
-
-        update(Map.of("pseudo", "pRIS"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Ce pseudo est déjà pris."));
-    }
-
-    @Test
-    void its_own_pseudo_with_other_capitals_is_not_taken() throws Exception {
-        update(Map.of("pseudo", "TEST"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.pseudo").value("TEST"));
+    void naming_its_own_pseudo_changes_nothing() throws Exception {
+        update(Map.of("pseudo", " Test ")).andExpect(status().isOk()).andExpect(jsonPath("$.pseudo").value("Test"));
     }
 
     @Test

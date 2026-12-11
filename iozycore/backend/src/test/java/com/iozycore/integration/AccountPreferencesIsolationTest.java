@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The preferences of one account are nobody else's (lot 218): another
@@ -97,12 +98,15 @@ class AccountPreferencesIsolationTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void a_new_pseudo_is_written_on_the_account_itself() {
+    void a_refused_pseudo_changes_neither_account() {
         signIn(bob);
-        String pseudo = "neo" + UUID.randomUUID().toString().substring(0, 8);
-        profile.update(bob, pseudo, null);
+        String before = accounts.findById(bob).orElseThrow().pseudo();
+        String other = accounts.findById(alice).orElseThrow().pseudo();
 
-        assertThat(accounts.findById(bob).orElseThrow().pseudo()).isEqualTo(pseudo);
-        assertThat(accounts.findById(alice).orElseThrow().pseudo()).isNotEqualTo(pseudo);
+        assertThatThrownBy(() -> profile.update(bob, "neo" + UUID.randomUUID().toString().substring(0, 8), null))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(accounts.findById(bob).orElseThrow().pseudo()).isEqualTo(before);
+        assertThat(accounts.findById(alice).orElseThrow().pseudo()).isEqualTo(other);
     }
 }

@@ -15,7 +15,22 @@ import java.util.List;
  * field by field from the domain, never an internal model serialized as is.
  * Any addition here must redo this reasoning.
  */
-public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistItem> wishlist) {
+public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistItem> wishlist,
+                          List<SharedFavorite> favorites, Long avatarVersion) {
+
+    /** The same space with the favorites and the photo of its owner ({@code avatarVersion} null: no photo). */
+    public SharedSpace with(List<SharedFavorite> favorites, Long avatarVersion) {
+        return new SharedSpace(collection, wishlist, favorites, avatarVersion);
+    }
+
+    /** Nothing to show: the page answers 404, like a closed one. Not "isEmpty": Jackson would publish it. */
+    public boolean showsNothing() {
+        return collection.isEmpty() && wishlist.isEmpty() && favorites.isEmpty();
+    }
+
+    /** A favorite work, in the order its owner chose them: a title and a cover, nothing more. */
+    public record SharedFavorite(String title, String coverImageUrl) {
+    }
 
     public record SharedUniverse(String label, List<SharedCollectionItem> items) {
     }

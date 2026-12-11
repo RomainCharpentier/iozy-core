@@ -225,21 +225,6 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void a_new_pseudo_is_the_one_the_session_says_from_then_on() throws Exception {
-        MockHttpSession session = connecter();
-
-        mockMvc.perform(patch("/api/auth/me").session(session).with(csrf()).contentType("application/json")
-                        .content(json(Map.of("pseudo", "Renomme"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.pseudo").value("Renomme"));
-
-        mockMvc.perform(get("/api/auth/me").session(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.pseudo").value("Renomme"))
-                .andExpect(jsonPath("$.email").value("connecte@example.com"));
-    }
-
-    @Test
     void a_profile_change_without_the_csrf_token_is_refused() throws Exception {
         MockHttpSession session = connecter();
 

@@ -60,7 +60,9 @@ public class JdbcDonneesParProprietaire implements DonneesParProprietaire {
             "purchase_budget",
             "account_preferences",
             "ai_response_cache",
-            "private_profile");
+            "private_profile",
+            "favorite_work",
+            "account_avatar");
 
     /**
      * Five counts, one single query.

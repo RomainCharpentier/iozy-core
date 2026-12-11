@@ -11,9 +11,16 @@ import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockMultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -21,8 +28,12 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,6 +50,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
     @Autowired private OwnershipRepository ownerships;
     @Autowired private WishlistEntryRepository wishes;
     @Autowired private AppUserRepository accounts;
+    @Autowired private EntityManager entityManager;
 
     private Entity work(String prefix) {
         return entities.save(Entity.create(MANGA, prefix + " " + UUID.randomUUID()));
@@ -109,7 +121,8 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
 
         JsonNode page = page(IDENTITE_DE_TEST.pseudo());
 
-        assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist");
+        // avatarVersion is null without a photo.
+        assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist", "favorites", "avatarVersion");
         JsonNode universe = page.get("collection").get(0);
         assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "items");
         assertThat(fieldNames(universe.get("items").get(0))).containsExactlyInAnyOrder(
@@ -167,6 +180,79 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
                 .doesNotContain("entityId")
                 .doesNotContain("ownership")
                 .contains(work.title());
+    }
+
+    @Test
+    void the_favorites_come_in_the_order_chosen_with_a_title_and_a_cover_only() throws Exception {
+        Entity naruto = owned("Naruto");
+        Entity monster = wished("Monster");
+        Entity berserk = owned("Berserk");
+        // The favorites are written in native SQL, with a foreign key to the work: the works must be in the table.
+        entityManager.flush();
+        for (Entity favorite : List.of(monster, naruto, berserk)) {
+            mockMvc.perform(put("/api/share/profile/favorites/{id}", favorite.id())).andExpect(status().isNoContent());
+        }
+        mockMvc.perform(delete("/api/share/profile/favorites/{id}", naruto.id())).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/share/profile/favorites"))
+                .andExpect(jsonPath("$[0]").value(monster.id().toString()))
+                .andExpect(jsonPath("$[1]").value(berserk.id().toString()))
+                .andExpect(jsonPath("$.length()").value(2));
+        JsonNode favorites = page(IDENTITE_DE_TEST.pseudo()).get("favorites");
+        assertThat(favorites).hasSize(2);
+        assertThat(favorites.get(0).get("title").asText()).isEqualTo(monster.title());
+        assertThat(fieldNames(favorites.get(0))).containsExactlyInAnyOrder("title", "coverImageUrl");
+        mockMvc.perform(put("/api/share/profile/favorites/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void the_profile_of_its_owner_is_the_page_even_closed() throws Exception {
+        Entity frieren = wished("Frieren");
+        mockMvc.perform(put("/api/share/profile").contentType("application/json").content("{\"open\":false}"));
+
+        mockMvc.perform(get("/api/share/profile/space"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.wishlist[0].title").value(frieren.title()));
+    }
+
+    @Test
+    void a_photo_is_kept_as_a_square_jpeg_and_shown_while_the_page_is_open() throws Exception {
+        wished("Frieren");
+        String pseudo = IDENTITE_DE_TEST.pseudo();
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(300, 200, BufferedImage.TYPE_INT_ARGB), "png", png);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/share/profile/avatar")
+                        .file(new MockMultipartFile("image", "moi.png", "image/png", png.toByteArray())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarVersion").isNumber());
+
+        byte[] served = mockMvc.perform(get("/api/public/profiles/{pseudo}/avatar", pseudo))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg"))
+                .andReturn().getResponse().getContentAsByteArray();
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(served));
+        assertThat(image.getWidth()).isEqualTo(256);
+        assertThat(image.getHeight()).isEqualTo(256);
+        mockMvc.perform(get("/api/auth/me")).andExpect(jsonPath("$.avatarVersion").isNumber());
+        assertThat(page(pseudo).get("avatarVersion").isNumber()).isTrue();
+
+        mockMvc.perform(put("/api/share/profile").contentType("application/json").content("{\"open\":false}"));
+        mockMvc.perform(get("/api/public/profiles/{pseudo}/avatar", pseudo)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/share/profile/avatar")).andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/share/profile/avatar")).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/share/profile/avatar")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/auth/me")).andExpect(jsonPath("$.avatarVersion").value(nullValue()));
+    }
+
+    @Test
+    void a_file_that_is_not_an_image_is_refused_with_the_reason() throws Exception {
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/share/profile/avatar")
+                        .file(new MockMultipartFile("image", "moi.png", "image/png", "<svg onload=alert(1)>".getBytes())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Image illisible : envoie une photo en JPEG ou en PNG."));
+        mockMvc.perform(get("/api/share/profile/avatar")).andExpect(status().isNotFound());
     }
 
     @Test

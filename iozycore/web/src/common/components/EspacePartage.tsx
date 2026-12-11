@@ -2,32 +2,73 @@ import { useState, type ReactNode } from 'react'
 import type { SharedCollectionItemDto, SharedSpaceDto, SharedWishlistItemDto } from '@/common/types/share'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
-import { resumeEspace } from './libelles'
+import { AvatarCompte } from '@/common/components/AvatarCompte'
+import { resumeEspace } from '@/common/lib/espacePartage'
 
 /**
- * The public page of an account as a visitor sees it: the pseudo, then the
- * collection and the wishes on glass, one tab each.
+ * The public page of an account: the photo and the pseudo, the favorites,
+ * then the collection and the wishes on glass, one tab each. Its owner sees
+ * the same page on Profil (2026-12-11), with their own controls in `actions`.
  *
  * <h2>Read-only</h2>
  * No card is clickable: there is no public detail page, and sending an
  * anonymous visitor to a private one would expose prices and notes. What
  * arrives is already filtered by the server.
  */
-export function EspacePartage({ pseudo, data }: { pseudo: string; data: SharedSpaceDto }) {
+export function EspacePartage({
+  pseudo,
+  data,
+  avatar,
+  proprietaire = false,
+  actions,
+}: {
+  pseudo: string
+  data: SharedSpaceDto
+  /** The address of the photo, null without one. */
+  avatar: string | null
+  /** Its owner looks at it: the page says how to fill it. */
+  proprietaire?: boolean
+  actions?: ReactNode
+}) {
   const [onglet, setOnglet] = useState<'collection' | 'wishlist'>('collection')
   const nombreOeuvres = data.collection.reduce((n, u) => n + u.items.length, 0)
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <span className="iozy-teinte text-[13px] font-semibold tracking-[0.16em] text-accentText uppercase">
-          IozyCore · page publique
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <span className="iozy-teinte flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-vive font-display text-3xl font-bold text-encreVive sm:h-32 sm:w-32 sm:text-4xl">
+          <AvatarCompte pseudo={pseudo} src={avatar} />
         </span>
-        <h1 className="font-display text-[clamp(44px,9vw,84px)] leading-[0.92] font-bold tracking-[-0.035em] [overflow-wrap:anywhere] text-textPrimary">
-          {pseudo}
-        </h1>
-        <p className="text-base text-textDim">{resumeEspace(data)}</p>
+        <div className="flex min-w-0 flex-col gap-3">
+          <span className="iozy-teinte text-[13px] font-semibold tracking-[0.16em] text-accentText uppercase">
+            IozyCore · page publique
+          </span>
+          <h1 className="font-display text-[clamp(44px,9vw,84px)] leading-[0.92] font-bold tracking-[-0.035em] [overflow-wrap:anywhere] text-textPrimary">
+            {pseudo}
+          </h1>
+          <p className="text-base text-textDim">{resumeEspace(data, !proprietaire)}</p>
+          {actions}
+        </div>
       </header>
+
+      {data.favorites.length > 0 ? (
+        <section aria-labelledby="titre-favoris" className="flex flex-col gap-3">
+          <h2 id="titre-favoris" className="font-display text-section font-bold text-textPrimary">
+            Favoris
+          </h2>
+          <GrilleOeuvres>
+            {data.favorites.map((item) => (
+              <CarteOeuvre key={item.title} title={item.title} coverImageUrl={item.coverImageUrl} sousTitre={null} />
+            ))}
+          </GrilleOeuvres>
+        </section>
+      ) : (
+        proprietaire && (
+          <p className="text-sm text-textDim">
+            Mets une œuvre en favori avec l’étoile de sa fiche : tes favoris passent en tête de cette page.
+          </p>
+        )
+      )}
 
       <nav aria-label="Sections" className="iozy-verre flex w-fit gap-1 rounded-full p-1">
         {(

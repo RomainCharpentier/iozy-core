@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Wrench } from 'lucide-react'
-import { initiales } from '@/common/lib/initiales'
+import { Settings, Wrench } from 'lucide-react'
+import { AvatarCompte } from '@/common/components/AvatarCompte'
+import { myAvatarAddress } from '@/common/api/share'
 import { BoutonSortie } from '@/common/components/BoutonSortie'
 import { BoutonTheme } from '@/common/components/BoutonTheme'
 import { useAuth } from '@/common/hooks/useAuth'
@@ -25,8 +26,8 @@ const GROUPE = 'iozy-verre flex h-[52px] items-center gap-0.5 rounded-full px-1'
  *
  * <h2>Two links, and no menu</h2>
  * The avatar leads straight to Profile - one click, not a panel to open then
- * close again for a choice between two entries. The settings are ON Profile
- * (batch 140), in plain view: a single screen talks about the same person.
+ * close again for a choice between two entries. Profile is the public page
+ * since 2026-12-11; the settings have their own gear, next to the theme.
  *
  * <h2>And the exit, which applies to everyone</h2>
  * {@link BoutonSortie} goes with them, and it is the ONLY place from which one
@@ -70,6 +71,9 @@ const GROUPE = 'iozy-verre flex h-[52px] items-center gap-0.5 rounded-full px-1'
  * text color, ringed by the vivid tone of the cover on screen. The color of
  * the pseudo gave way: one accent at a time, and it is the cover's.
  *
+ * <h2>The photo (2026-12-11)</h2>
+ * An account that sent a photo sees it in the avatar, in the same ring.
+ *
  * <p>The fallback stays "IO", and it is reachable: this
  * component lives in the {@code AppShell}, which only renders when signed in, but the
  * account arrives through a request - so there is a moment, at first
@@ -98,16 +102,28 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
   }
 
   const taille = compact ? 'h-11 w-11' : 'h-10 w-10'
-  const marque = initiales(compte?.pseudo ?? '') || 'IO'
   // The pseudo is SAID, not only drawn: "RO" read aloud by a
   // screen reader tells nobody anything.
   const intitule = compte ? `Mon profil — ${compte.pseudo}` : 'Mon profil'
   const surAdministration = pathname.startsWith('/administration')
+  const surReglages = pathname === '/settings'
 
   return (
     <div className="flex items-center gap-3">
       <div className={GROUPE}>
       <BoutonTheme compact={compact} />
+
+      <Link
+        to="/settings"
+        title="Réglages"
+        aria-label="Réglages"
+        aria-current={surReglages ? 'page' : undefined}
+        className={`flex ${taille} shrink-0 items-center justify-center rounded-full transition-colors ${
+          surReglages ? 'bg-textPrimary text-background' : 'text-textDim hover:bg-rowHover hover:text-textPrimary'
+        }`}
+      >
+        <Settings size={17} />
+      </Link>
 
       {/* The tooling of the application, on its own button. An icon only:
           the header must stay calm, and "Administration" next to an avatar
@@ -141,9 +157,9 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
         title={intitule}
         aria-label={intitule}
         aria-current={pathname === '/profile' ? 'page' : undefined}
-        className={`iozy-verre iozy-avatar iozy-teinte ${compact ? '!h-11 !w-11 !text-sm' : ''}`}
+        className={`iozy-verre iozy-avatar iozy-teinte overflow-hidden ${compact ? '!h-11 !w-11 !text-sm' : ''}`}
       >
-        {marque}
+        <AvatarCompte pseudo={compte?.pseudo ?? ''} src={myAvatarAddress(compte?.avatarVersion)} />
       </Link>
     </div>
   )

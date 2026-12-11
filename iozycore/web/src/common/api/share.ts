@@ -1,4 +1,4 @@
-import { get, put } from './client'
+import { del, get, put, request } from './client'
 import type { SharedSpaceDto } from '@/common/types/share'
 
 /**
@@ -8,6 +8,45 @@ import type { SharedSpaceDto } from '@/common/types/share'
  */
 export function getPublicProfile(pseudo: string): Promise<SharedSpaceDto> {
   return get<SharedSpaceDto>(`/public/profiles/${encodeURIComponent(pseudo)}`)
+}
+
+/** The page of the signed-in account, as visitors see it - even while it is closed. */
+export function getMySpace(): Promise<SharedSpaceDto> {
+  return get<SharedSpaceDto>('/share/profile/space')
+}
+
+/** The works put first on the page, oldest first. */
+export function listFavorites(): Promise<string[]> {
+  return get<string[]>('/share/profile/favorites')
+}
+
+export function addFavorite(entityId: string): Promise<void> {
+  return put<void>(`/share/profile/favorites/${entityId}`)
+}
+
+export function removeFavorite(entityId: string): Promise<void> {
+  return del<void>(`/share/profile/favorites/${entityId}`)
+}
+
+/** The server crops the photo to a square and keeps it as a small JPEG. */
+export function setAvatar(image: Blob): Promise<{ avatarVersion: number }> {
+  const form = new FormData()
+  form.append('image', image, 'photo.jpg')
+  return request<{ avatarVersion: number }>('/share/profile/avatar', { method: 'PUT', body: form })
+}
+
+export function removeAvatar(): Promise<void> {
+  return del<void>('/share/profile/avatar')
+}
+
+/** The photo of the signed-in account; the version changes the address when the photo changes. */
+export function myAvatarAddress(version: number | null | undefined): string | null {
+  return version ? `/api/share/profile/avatar?v=${version}` : null
+}
+
+/** The photo shown on an open public page. */
+export function publicAvatarAddress(pseudo: string, version: number | null | undefined): string | null {
+  return version ? `/api/public/profiles/${encodeURIComponent(pseudo)}/avatar?v=${version}` : null
 }
 
 export function getProfileVisibility(): Promise<{ open: boolean }> {

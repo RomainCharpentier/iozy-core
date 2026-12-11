@@ -105,8 +105,7 @@ describe('the Administration button', () => {
     await avatarDe('kenshin', true)
 
     const acces = screen.getAllByRole('link')
-    expect(acces).toHaveLength(2)
-    expect(acces.map((a) => a.getAttribute('href'))).toEqual(['/administration', '/profile'])
+    expect(acces.map((a) => a.getAttribute('href'))).toEqual(['/settings', '/administration', '/profile'])
   })
 
   it('is not offered to a regular account, which can change nothing there', async () => {

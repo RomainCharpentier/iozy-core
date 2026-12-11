@@ -23,7 +23,8 @@
 > **Collection** `/collection` (et les fiches `/entity/:id`), **Sorties**
 > `/releases`, **À acheter** `/to-buy` (avec l'analyse d'annonce en panneau,
 > `/to-buy/analyse`). **Partager** `/share` a disparu le 2026-12-11 (lot 288) : la
-> page publique `/u/<pseudo>` se règle dans Profil, `/share` y mène. Découvrir, Suggestions et le
+> page publique `/u/<pseudo>` est le Profil lui-même depuis le lot 295, et s'ouvre ou se ferme dans
+> Réglages (`/settings`, l'engrenage de l'en-tête) ; `/share` mène à Profil. Découvrir, Suggestions et le
 > Bilan comme page ont disparu au lot 222 : `/discover` mène à l'accueil,
 > `/suggestions` à À acheter, `/recap` à Profil. Les Tier Lists se
 > rejoignent depuis le Profil. Les parcours décrits plus bas qui partent de
@@ -1210,7 +1211,7 @@ séries déjà possédées.
 
 > **Retiré le 2026-12-11 (lot 288).** Plus de lien secret, de liste de cadeaux ni
 > d'incontournables : la page publique à son pseudo (`/u/<pseudo>`, collection et
-> envies) s'ouvre ou se ferme dans Profil. Un ancien lien dit « Ce lien n'existe
+> envies) s'ouvre ou se ferme dans Réglages. Un ancien lien dit « Ce lien n'existe
 > plus. » La suite décrit l'ancien partage.
 
 *(unifié le 2026-08-21 ; remplace les parcours « Partager ma collection » et
@@ -1284,6 +1285,13 @@ n'appelant que l'endpoint public.
 ## 10. Parcours — Profil (et ses réglages), Administration
 
 ### 54. Consulter son profil
+
+> **Depuis le lot 295 (2026-12-11)**, Profil est la page publique vue par son
+> propriétaire : la photo (envoyée depuis Profil), le pseudo fixé à
+> l'inscription, les favoris (l'étoile de la fiche), puis la collection et les
+> envies. Les réglages ont leur écran, Réglages (`/settings`). La suite décrit
+> l'état d'avant.
+
 **Résultat** : valeur estimée (ou « Pas encore de prix renseigné »), nombre de
 titres et de tomes possédés, aperçu des Tier Lists, partage de collection, et
 les **réglages en clair** — « Mon compte » (adresse, emporter et restaurer sa

@@ -71,12 +71,12 @@ test('logging in then logging out really closes', async ({ page }) => {
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await expect(accueil(page)).toBeVisible()
 
-  // By the PATH, not by the URL: avatar ▸ Profil, where "Mon compte" is read
-  // directly (batch 140: no more Paramètres subscreen), and the exit is in the
-  // header, the same button on all screens.
+  // By the PATH, not by the URL: avatar ▸ Profil, the gear ▸ Réglages, where
+  // "Mon compte" is read; the exit is in the header, the same button on all screens.
   await page.getByRole('link', { name: new RegExp(`Mon profil — ${COMPTE.pseudo}`) }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: COMPTE.pseudo })).toBeVisible()
+  await page.getByRole('link', { name: 'Réglages', exact: true }).first().click()
   await expect(page.getByRole('region', { name: 'Mon compte' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Paramètres/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
   await expect(page.getByRole('heading', { name: 'Se connecter' })).toBeVisible()
 

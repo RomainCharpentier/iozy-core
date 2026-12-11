@@ -21,6 +21,7 @@ import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { useOeuvresSuivies } from '@/common/hooks/useOeuvresSuivies'
+import { useFavoris } from '@/common/hooks/useFavoris'
 import { gradientFor } from '@/common/theme/gradient'
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
@@ -33,7 +34,7 @@ import { usePropositionTomes } from './usePropositionTomes'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { TierBadge } from '@/common/components/TierBadge'
-import { BoutonEnviesHero, BoutonSuivreHero } from './FicheHero'
+import { BoutonEnviesHero, BoutonFavoriHero, BoutonSuivreHero } from './FicheHero'
 import { CartesEditions, type EditionAffichee } from './CartesEditions'
 import { GrilleTomes, type FiltreTomes } from './GrilleTomes'
 import { ChampInspecteur, ColonneSource, InspecteurFiche, RangeeDateDeSortie, RangeeInspecteur, ReleveInspecteur } from './InspecteurFiche'
@@ -153,6 +154,7 @@ export function EntityDetailPage() {
   // lib/useRefusDeVisite: hiding them one by one in about forty
   // places amounted to betting that none would be forgotten.
   const { estInvite, compte } = useAuth()
+  const favoris = useFavoris({ enabled: !estInvite })
   const toast = useToast()
   const [filtre, setFiltre] = useState<FiltreTomes>('tous')
   const [question, setQuestion] = useState<QuestionAssistant | null>(null)
@@ -1011,6 +1013,13 @@ export function EntityDetailPage() {
             </button>
             {!estInvite && (
               <BoutonSuivreHero suivie={suivie} onBasculer={() => suivis.basculer(entityId)} disabled={suivis.isPending} />
+            )}
+            {!estInvite && (
+              <BoutonFavoriHero
+                favori={favoris.estFavori(entityId)}
+                onBasculer={() => favoris.basculer(entityId)}
+                disabled={favoris.isPending}
+              />
             )}
             {/* An owned work cannot be wanted (the server refuses it). It stays
                 while a wish from before that rule remains, so that it can be removed. */}

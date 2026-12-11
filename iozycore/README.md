@@ -107,7 +107,8 @@ curl -X POST http://localhost:8080/api/auth/register -H 'Content-Type: applicati
 Le **pseudo** est obligatoire et unique sur l'instance : 3 à 24 caractères,
 lettres (accents compris), chiffres, `.`, `-`, `_`, sans espace ni arobase.
 C'est le seul nom sous lequel quelqu'un apparaît — l'adresse e-mail sert à se
-connecter, jamais à se montrer.
+connecter, jamais à se montrer. Il ne change plus après l'inscription : c'est
+l'adresse de la page publique, `/u/<pseudo>`.
 
 Les comptes **suivants** exigent un code d'invitation, à définir dans
 l'environnement (`IOZYCORE_INVITE_CODE`). Non défini, la création est **fermée**

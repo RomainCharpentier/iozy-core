@@ -55,6 +55,8 @@ export const queryKeys = {
   /** The public page by pseudo, and its owner's open/closed switch. */
   publicProfile: (pseudo: string) => ['share', 'profile', pseudo] as const,
   profileVisibility: ['share', 'profile-visibility'] as const,
+  mySpace: ['share', 'my-space'] as const,
+  favorites: ['share', 'favorites'] as const,
   insights: {
     stats: ['insights', 'stats'] as const,
     timeline: ['insights', 'timeline'] as const,

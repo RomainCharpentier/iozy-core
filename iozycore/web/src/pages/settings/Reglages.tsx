@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Download, Upload, Wrench } from 'lucide-react'
@@ -16,16 +16,17 @@ import { ChoixTitres } from './ChoixTitres'
 import { resumeTitres } from './resumeTitres'
 
 /**
- * The common profile, one glass panel (lot 218): the pseudo, the color, the
- * appearance, the title languages, the blindtest sound, and the data.
+ * The settings of the account (lot 218), on their own screen since
+ * 2026-12-11: the account, the public page, the color, the appearance, the
+ * title languages, the blindtest sound, and the data. Profil is the public
+ * page itself.
  *
  * <h2>One place, for both apps</h2>
  * These settings live on the ACCOUNT: IozyCore and IozyTest read them, on
  * any browser. Each one applies at once on this device, which keeps a copy:
  * without an answer from the server, the choice stays here and the panel
- * says so (see usePreferencesCompte). The pseudo and the sound have no local
- * copy in this app: they are saved directly, and a refusal is said on their
- * row.
+ * says so (see usePreferencesCompte). The sound has no local copy in this
+ * app: it is saved directly, and a refusal is said on its row.
  *
  * <h2>What is not here</h2>
  * The sign-out is in the header, the same button everywhere. The
@@ -48,7 +49,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
         <h2 id="section-mon-compte" className="sr-only">
           Mon compte
         </h2>
-        <LignePseudo compte={compte} />
+        <LigneCompte compte={compte} />
         <LignePagePublique pseudo={compte.pseudo} />
         <LigneCouleur />
         <LigneApparence />
@@ -91,8 +92,8 @@ function messageDe(erreur: unknown): string {
 
 /**
  * The public page at /u/pseudo (owner, 2026-12-10): open by default, it shows
- * the collection and the wishes. Its address follows the pseudo, so it sits
- * just under it.
+ * the favorites, the collection and the wishes. Its address is the pseudo, so
+ * it sits just under it.
  */
 function LignePagePublique({ pseudo }: { pseudo: string }) {
   const queryClient = useQueryClient()
@@ -135,97 +136,19 @@ function LignePagePublique({ pseudo }: { pseudo: string }) {
 }
 
 /**
- * The pseudo, changed in place. The rules are the sign-up ones, checked by
- * the server, which says why it refuses (form, or taken). The avatar of the
- * top bar follows at once: it reads the same account.
+ * The account: the pseudo, then the address that signs in. The pseudo is
+ * chosen at sign-up and never changes (2026-12-11): it is the address of the
+ * public page, and a link given out must keep working.
  */
-function LignePseudo({ compte }: { compte: Compte }) {
-  const [edition, setEdition] = useState(false)
-  const [saisie, setSaisie] = useState(compte.pseudo)
-  const sauvegarde = useModifierCompte()
-  const champ = useRef<HTMLInputElement>(null)
-  const ouvreur = useRef<HTMLButtonElement>(null)
-  const rendreLeFocus = useRef(false)
-  const idAide = useId()
-
-  useEffect(() => {
-    if (edition) champ.current?.select()
-    else if (rendreLeFocus.current) ouvreur.current?.focus()
-  }, [edition])
-
-  function fermer() {
-    rendreLeFocus.current = true
-    sauvegarde.reset()
-    setEdition(false)
-  }
-
-  async function soumettre(event: FormEvent) {
-    event.preventDefault()
-    const pseudo = saisie.trim()
-    if (pseudo === compte.pseudo) return fermer()
-    try {
-      await sauvegarde.mutateAsync({ pseudo })
-      fermer()
-    } catch {
-      // The reason is shown under the field; what was typed stays.
-    }
-  }
-
+function LigneCompte({ compte }: { compte: Compte }) {
   return (
-    <Ligne titre="Pseudo" idTitre="ligne-pseudo">
-      {edition ? (
-        <form onSubmit={soumettre} className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1.5 text-sm font-semibold text-textPrimary">
-            Nouveau pseudo
-            <input
-              ref={champ}
-              className="champ"
-              value={saisie}
-              onChange={(e) => setSaisie(e.target.value)}
-              maxLength={24}
-              autoComplete="nickname"
-              aria-describedby={idAide}
-              aria-invalid={sauvegarde.isError || undefined}
-            />
-          </label>
-          {sauvegarde.isError ? (
-            <p id={idAide} role="alert" className="text-sm text-dangerText">
-              {messageDe(sauvegarde.error)}
-            </p>
-          ) : (
-            <p id={idAide} className="text-xs text-textDim">
-              3 à 24 caractères, sans espace ni arobase. Ton avatar et IozyTest le prennent aussitôt.
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className="btn-primaire" disabled={saisie.trim() === '' || sauvegarde.isPending}>
-              Enregistrer
-            </button>
-            <button type="button" className="btn-discret" onClick={fermer}>
-              Annuler
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-base text-textPrimary">{compte.pseudo}</span>
-            {/* The address signs in, it is never shown as a name. */}
-            <span className="truncate text-xs text-textDim">{compte.email}</span>
-          </div>
-          <button
-            ref={ouvreur}
-            type="button"
-            className="btn-secondaire"
-            onClick={() => {
-              setSaisie(compte.pseudo)
-              setEdition(true)
-            }}
-          >
-            Modifier le pseudo
-          </button>
-        </div>
-      )}
+    <Ligne titre="Compte" idTitre="ligne-compte">
+      <div className="flex min-w-0 flex-col pt-2.5">
+        <span className="truncate text-base text-textPrimary">{compte.pseudo}</span>
+        {/* The address signs in, it is never shown as a name. */}
+        <span className="truncate text-xs text-textDim">{compte.email}</span>
+      </div>
+      <p className="text-xs text-textDim">Le pseudo est l’adresse de ta page publique : il ne change pas.</p>
     </Ligne>
   )
 }

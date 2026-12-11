@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { getPublicProfile } from '@/common/api/share'
+import { getPublicProfile, publicAvatarAddress } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
 import { Squelette } from '@/common/components/Squelette'
 import { FondPleinCadre, PleinCadreProvider } from '@/common/components/pleinCadre/PleinCadre'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
-import { EspacePartage } from './EspacePartage'
-import { jaquetteDeFond } from './libelles'
+import { EspacePartage } from '@/common/components/EspacePartage'
+import { jaquetteDeFond } from '@/common/lib/espacePartage'
 
 /**
  * The public page of an account, at /u/pseudo, seen by someone who has no
@@ -69,7 +69,9 @@ function Contenu() {
           <p className="text-textDim">{message}</p>
         </div>
       )}
-      {data && pseudo && <EspacePartage pseudo={pseudo} data={data} />}
+      {data && pseudo && (
+        <EspacePartage pseudo={pseudo} data={data} avatar={publicAvatarAddress(pseudo, data.avatarVersion)} />
+      )}
     </div>
   )
 }

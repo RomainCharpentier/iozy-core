@@ -44,6 +44,8 @@ export interface Compte {
    * account": the device keeps its own setting.
    */
   preferences?: PreferencesCompte | null
+  /** When the photo last changed, in milliseconds; null without photo. Given by `GET /auth/me` only. */
+  avatarVersion?: number | null
 }
 
 /** The accent: the colors of the cover on screen, or the brand terracotta. */
@@ -61,8 +63,8 @@ export interface PreferencesCompte {
 }
 
 /** A change of the profile: only the fields named change. */
+/** The pseudo is not here: it is chosen at sign-up and never changes (2026-12-11). */
 export interface ModificationCompte {
-  pseudo?: string
   preferences?: Partial<PreferencesCompte>
 }
 
@@ -100,10 +102,7 @@ export function entrerEnVisite(): Promise<Compte> {
   return post<Compte>('/auth/visite')
 }
 
-/**
- * Changes the pseudo and/or the preferences of the signed-in account (lot
- * 218). A bad or taken pseudo is refused with its reason (400).
- */
+/** Changes the preferences of the signed-in account (lot 218); a bad value is refused with its reason (400). */
 export function modifierCompte(modification: ModificationCompte): Promise<Compte> {
   return patch<Compte>('/auth/me', modification)
 }

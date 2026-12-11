@@ -691,9 +691,9 @@ function SearchPageContenu() {
                 still less where to change it. The link does not say "Paramètres",
                 it says what we are going to set there. */}
             <Link
-              to="/profile"
-              // The setting is a row of the profile panel (lot 218): the
-              // profile opens it and scrolls to it, not to the top of a page.
+              to="/settings"
+              // The setting is a row of Réglages: the screen opens it and
+              // scrolls to it, not to the top of a page.
               state={{ focusAppareil: true }}
               className="flex min-h-11 items-center gap-1.5 text-xs font-semibold text-accentText"
             >

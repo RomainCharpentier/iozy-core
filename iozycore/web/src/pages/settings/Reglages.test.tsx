@@ -75,31 +75,12 @@ afterEach(() => {
 })
 
 describe('the pseudo', () => {
-  it('is changed in place and saved on the account', async () => {
+  it('is read, never changed: it is the address of the public page', () => {
     afficher()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Modifier le pseudo' }))
-    const champ = screen.getByLabelText('Nouveau pseudo')
-    await userEvent.clear(champ)
-    await userEvent.type(champ, 'neo-2')
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-
-    expect(api.modifierCompte).toHaveBeenCalledWith({ pseudo: 'neo-2' })
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Modifier le pseudo' })).toHaveFocus())
-  })
-
-  it('says why the server refuses it, and keeps what was typed', async () => {
-    api.modifierCompte.mockRejectedValue(new Error('Ce pseudo est déjà pris.'))
-    afficher()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Modifier le pseudo' }))
-    const champ = screen.getByLabelText('Nouveau pseudo')
-    await userEvent.clear(champ)
-    await userEvent.type(champ, 'pris')
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ce pseudo est déjà pris.')
-    expect(screen.getByLabelText('Nouveau pseudo')).toHaveValue('pris')
+    expect(screen.getByText(COMPTE.pseudo)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 })
 

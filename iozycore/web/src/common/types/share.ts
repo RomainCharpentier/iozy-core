@@ -24,8 +24,17 @@ export interface SharedWishlistItemDto {
   addedAt: string
 }
 
-/** What a visitor of /u/pseudo receives: the collection (owned works only) and the wishes. */
+/** A work its owner put first on the page, with its star on the work page. */
+export interface SharedFavoriteDto {
+  title: string
+  coverImageUrl: string | null
+}
+
+/** What a visitor of /u/pseudo receives: the favorites, the collection (owned works only) and the wishes. */
 export interface SharedSpaceDto {
+  favorites: SharedFavoriteDto[]
   collection: SharedUniverseDto[]
   wishlist: SharedWishlistItemDto[]
+  /** When the photo last changed, in milliseconds; null without photo. */
+  avatarVersion: number | null
 }

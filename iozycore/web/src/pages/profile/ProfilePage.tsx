@@ -1,69 +1,74 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { ChevronRight } from 'lucide-react'
 import { useAuth } from '@/common/hooks/useAuth'
-import { fetchHomeWeek } from '@/common/api/home'
-import { initiales } from '@/common/lib/initiales'
+import { getMySpace, getProfileVisibility, myAvatarAddress } from '@/common/api/share'
+import { jaquetteDeFond } from '@/common/lib/espacePartage'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
-import { ChevronRight } from 'lucide-react'
-import { Reglages } from './Reglages'
+import { EspacePartage } from '@/common/components/EspacePartage'
+import { Squelette } from '@/common/components/Squelette'
+import { PhotoProfil } from './PhotoProfil'
 
 /**
- * The common profile (lot 218): one profile for the collection and for
- * IozyTest.
+ * Profil is the public page (owner, 2026-12-11): what visitors of /u/pseudo
+ * see, the photo and the favorites first, with the controls of its owner.
+ * The settings left for their own screen, Réglages.
  *
- * <h2>The person first</h2>
- * The pseudo at 48 px beside a round badge in the vivid tone, then the
- * settings as rows on the backdrop: pseudo, color, appearance, title
- * languages, blindtest sound, data (see {@link Reglages}). Every setting
- * applies at once and follows the account.
+ * <h2>Even closed</h2>
+ * The owner sees the page while it is closed, and the page says that nobody
+ * else does.
  *
  * <h2>Then where to go next (lot 229)</h2>
- * The rankings and the value were cards here; they live on their own
- * screens, one row each leads there, in the tool template. The public page
- * is a row of the settings since the "Partager" screen left (2026-12-11).
- *
- * <h2>The backdrop</h2>
- * The cover of the week's lead, the same as the home page: the profile is
- * still the same app, in the same colors.
+ * The rankings and the figures live on their own screens, one row each.
  */
 export function ProfilePage() {
   const { compte } = useAuth()
-  const semaine = useQuery({ queryKey: queryKeys.works.home, queryFn: fetchHomeWeek, enabled: !!compte })
-  usePleinCadre(semaine.data?.une?.work.coverImageUrl ?? null)
+  const espace = useQuery({ queryKey: queryKeys.mySpace, queryFn: getMySpace, enabled: !!compte })
+  const visibilite = useQuery({ queryKey: queryKeys.profileVisibility, queryFn: getProfileVisibility, enabled: !!compte })
+  usePleinCadre(jaquetteDeFond(espace.data))
 
-  const location = useLocation()
-  // "Langue des titres" of the add search: the title row, open.
-  const focusTitres = !!(location.state as { focusAppareil?: boolean } | null)?.focusAppareil
-
-  const pseudo = compte?.pseudo ?? ''
+  if (!compte) return null
+  const avatarVersion = espace.data?.avatarVersion ?? compte.avatarVersion ?? null
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Lot 229, the tool template: a 760 px column, the title at 48 px, rows on the
-          backdrop. A profile has no figure, so no flat block: the initials are a
-          round badge, as everything that stands for a person. */}
-      <header className="flex items-center gap-5 lg:pt-4">
-        <span
-          aria-hidden="true"
-          className="iozy-teinte flex h-18 w-18 shrink-0 items-center justify-center rounded-full bg-vive font-display text-bloc font-bold text-encreVive"
-        >
-          {initiales(pseudo) || 'IO'}
-        </span>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="font-display text-outil font-bold tracking-[-0.045em] [overflow-wrap:anywhere] text-textPrimary">
-            {pseudo || 'Mon profil'}
-          </h1>
-        </div>
-      </header>
+    <div className="flex flex-col gap-10 lg:pt-4">
+      {visibilite.data?.open === false && (
+        <p role="status" className="iozy-verre rounded-2xl px-4 py-3 text-sm text-textPrimary">
+          Ta page est fermée : personne d’autre ne la voit.{' '}
+          <Link to="/settings" className="font-semibold text-accentText underline">
+            L’ouvrir dans Réglages
+          </Link>
+        </p>
+      )}
 
-      <Reglages ouvrirTitres={focusTitres} />
+      {espace.data ? (
+        <EspacePartage
+          pseudo={compte.pseudo}
+          data={espace.data}
+          avatar={myAvatarAddress(avatarVersion)}
+          proprietaire
+          actions={<PhotoProfil aUnePhoto={avatarVersion !== null} />}
+        />
+      ) : espace.isError ? (
+        <>
+          <h1 className="font-display text-outil font-bold text-textPrimary">{compte.pseudo}</h1>
+          <p role="alert" className="text-dangerText">
+            Impossible de charger ton profil pour le moment.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 className="font-display text-outil font-bold text-textPrimary">{compte.pseudo}</h1>
+          <Squelette lignes={3} />
+        </>
+      )}
 
-      {/* The rankings and the value live on their own screens: one row each leads there. */}
       <nav aria-label="Aller plus loin" className="flex flex-col border-t border-ligneVerre">
         {[
           { to: '/stats', titre: 'Statistiques' },
           { to: '/tier-lists', titre: 'Tier Lists' },
+          { to: '/settings', titre: 'Réglages' },
         ].map((acces) => (
           <Link
             key={acces.to}

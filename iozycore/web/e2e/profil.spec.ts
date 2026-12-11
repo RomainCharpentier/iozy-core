@@ -1,54 +1,55 @@
 import { expect, test } from '@playwright/test'
 import { CODE_INVITATION } from './compte'
 
+/** A 1x1 PNG: the server crops it to a square JPEG. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+
 /**
- * The common profile (lot 218): the pseudo changes in place, and the avatar
- * of the top bar says the new one at once - then still after a reload, so
- * it was saved on the account and not only in the cache of the page.
+ * Profil is the public page (2026-12-11): a photo sent from it shows at once
+ * in the avatar of the top bar, still after a reload, and goes away again.
+ * The pseudo, chosen at sign-up, cannot change.
  *
- * <p>An account created for the occasion, with the invitation code of the
- * stack: renaming the account of the suite would break every journey that
- * looks for "Mon profil — compte-e2e".
+ * <p>An account created for the occasion: the photo of the suite's account
+ * would show in every other journey.
  */
-test('change the pseudo, and the avatar says the new one', async ({ browser }) => {
-  const suffixe = String(Date.now()).slice(-6)
-  const avant = `profil-${suffixe}`
-  const apres = `Neo_Renomme${suffixe}`
+test('send a photo, and the avatar shows it; the pseudo stays', async ({ browser }) => {
+  const pseudo = `photo-test${String(Date.now()).slice(-6)}`
 
   const contexte = await browser.newContext({ storageState: { cookies: [], origins: [] } })
   const page = await contexte.newPage()
   await page.goto('/')
   await page.getByRole('button', { name: 'Créer un compte avec une invitation' }).click()
-  await page.getByLabel('Adresse e-mail').fill(`profil-${suffixe}@iozycore.test`)
+  await page.getByLabel('Adresse e-mail').fill(`${pseudo}@iozycore.test`)
   await page.getByLabel('Mot de passe').fill('un-mot-de-passe-profil')
-  await page.getByLabel('Pseudo').fill(avant)
+  await page.getByLabel('Pseudo').fill(pseudo)
   await page.getByLabel('Code d’invitation').fill(CODE_INVITATION)
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
   await expect(page.getByRole('heading', { name: /Ta première jaquette/ })).toBeVisible()
 
   // By the avatar, as a person would.
-  await page.getByRole('link', { name: `Mon profil — ${avant}` }).first().click()
-  await expect(page.getByRole('heading', { level: 1, name: avant })).toBeVisible()
+  const avatar = page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first()
+  await avatar.click()
+  await expect(page.getByRole('heading', { level: 1, name: pseudo })).toBeVisible()
+  await expect(avatar).toHaveText('PT')
 
-  await page.getByRole('button', { name: 'Modifier le pseudo' }).click()
-  await page.getByLabel('Nouveau pseudo').fill(apres)
-  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await page.locator('input[type=file]').setInputFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PNG })
+  await expect(page.getByRole('button', { name: 'Changer la photo' })).toBeVisible()
+  await expect(avatar.locator('img')).toBeVisible()
 
-  await expect(page.getByRole('heading', { level: 1, name: apres })).toBeVisible()
-  const avatar = page.getByRole('link', { name: `Mon profil — ${apres}` }).first()
-  await expect(avatar).toBeVisible()
-  // The initials follow too: "Neo_Renomme…" reads NR.
-  await expect(avatar).toHaveText('NR')
-
-  // Saved on the account, not only in the page: a reload reads it again.
+  // Saved on the account, not only in the page.
   await page.reload()
-  await expect(page.getByRole('link', { name: `Mon profil — ${apres}` }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first().locator('img')).toBeVisible()
 
-  // A pseudo with a space is refused, with the rule.
-  await page.getByRole('button', { name: 'Modifier le pseudo' }).click()
-  await page.getByLabel('Nouveau pseudo').fill('deux mots')
-  await page.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'sans espace ni arobase' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retirer la photo' }).click()
+  await expect(page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first()).toHaveText('PT')
+
+  // Réglages reads the pseudo and offers no way to change it.
+  await page.goto('/settings')
+  await expect(page.getByText('Le pseudo est l’adresse de ta page publique : il ne change pas.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /pseudo/i })).toHaveCount(0)
 
   await contexte.close()
 })

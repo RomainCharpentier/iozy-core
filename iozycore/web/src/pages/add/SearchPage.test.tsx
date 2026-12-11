@@ -166,8 +166,8 @@ describe('the title language', () => {
     await chercher()
 
     const lien = screen.getByRole('link', { name: /Langue des titres/ })
-    // The setting lives in "Cet appareil", on Profil (batch 140).
-    expect(lien).toHaveAttribute('href', '/profile')
+    // The setting is a row of Réglages (2026-12-11).
+    expect(lien).toHaveAttribute('href', '/settings')
   })
 
   it('does not appear before there are titles to govern', async () => {

@@ -74,7 +74,7 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   await expect(avant.page.getByRole('button', { name: new RegExp(`${titre}.*2/4 tomes`) })).toBeVisible()
 
   // --- Take away: the file is the button's one, not a separate API call
-  await avant.page.goto('/profile')
+  await avant.page.goto('/settings')
   const [telechargement] = await Promise.all([
     avant.page.waitForEvent('download'),
     avant.page.getByRole('link', { name: 'Télécharger en JSON' }).click(),
@@ -112,7 +112,7 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   await expect(apres.page.getByRole('button', { name: titre })).toContainText('Pas encore possédé')
 
   // --- Restore: first what the import would do, then do it
-  await apres.page.goto('/profile')
+  await apres.page.goto('/settings')
   await apres.page.getByRole('link', { name: 'Importer un fichier' }).click()
   await expect(apres.page).toHaveURL(/\/profile\/import$/)
   await apres.page.getByLabel('Fichier d’export (.json)').setInputFiles(fichier)

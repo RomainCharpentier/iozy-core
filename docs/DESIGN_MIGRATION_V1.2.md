@@ -3148,3 +3148,25 @@ Nintendo World Championships, et 7 Wonders comptait 27 extensions manquantes.
 Mesuré sur la copie après relecture : Zelda sur Switch passe de 7 jeux à 3 (Tears of the Kingdom, Echoes of Wisdom,
 Hyrule Warriors), 7 Wonders de 27 manques à 18, les Aventuriers du Rail de 100 cartes de fans à 20 vraies extensions.
 Reste : « Companion App » de 7 Wonders, que BGG range parmi les extensions ; « Pas ce tome » l'écarte.
+
+### Lot 295 — Profil et Réglages séparés, la photo, les favoris
+
+Demandé par le propriétaire (2026-12-11) : « différencier réglages et profil », une photo, un pseudo qui ne change
+plus, des œuvres en favori. Profil est la page publique.
+
+- **Profil** (`/profile`) montre ce que voit un visiteur de `/u/<pseudo>`, même fermée (la page le dit) : la photo,
+  le pseudo, les favoris en tête, puis la collection et les envies. Sans favori, une phrase dit d'utiliser l'étoile.
+- **Réglages** (`/settings`) a son écran, ouvert par un engrenage dans l'en-tête : compte (pseudo et adresse en
+  lecture), page publique, couleur, apparence, titres, son du blindtest, données.
+- **Pseudo fixé** : `PATCH /auth/me` refuse un autre pseudo (« Le pseudo se choisit à la création du compte et ne
+  change plus. ») ; c'est l'adresse de la page, un lien donné doit continuer de marcher.
+- **Photo** : envoyée depuis Profil, réduite dans le navigateur, puis recadrée en carré de 256 px et réencodée en
+  JPEG par le serveur (3 Mo au plus, 8 000 px au plus, sinon « Image illisible »). Elle remplace les initiales dans
+  l'avatar de l'en-tête et sur la page publique, tant que celle-ci est ouverte.
+- **Favoris** : une étoile sur la fiche, à côté de « Suivre », avec « Annuler ». Ordre : le plus ancien d'abord.
+- Migration V55 : tables `favorite_work` et `account_avatar`, supprimées avec le compte.
+
+Vérifié en direct sur la copie, puis remis à l'état d'avant (0 favori, 0 photo) : l'étoile sur Frieren, une photo
+de 900 × 600 servie en 256 × 256, la page vue d'un visiteur sans session avec ses favoris et sa photo, Réglages sans
+bouton de pseudo. Parcours e2e `profil.spec` (photo envoyée, gardée au rechargement, retirée) et `partage.spec`
+(l'étoile, puis « Favoris » chez le visiteur).

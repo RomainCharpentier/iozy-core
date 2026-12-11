@@ -62,6 +62,7 @@ const AnalysisHistoryPage = page(() => import('@/pages/purchase-analysis/history
 const AnalysisHistoryDetailPage = page(
   () => import('@/pages/purchase-analysis/history/AnalysisHistoryDetailPage'), 'AnalysisHistoryDetailPage')
 const ProfilePage = page(() => import('@/pages/profile/ProfilePage'), 'ProfilePage')
+const SettingsPage = page(() => import('@/pages/settings/SettingsPage'), 'SettingsPage')
 const ImportBggPage = page(() => import('@/pages/profile/import-bgg/ImportBggPage'), 'ImportBggPage')
 const AdministrationPage = page(() => import('@/pages/profile/administration/AdministrationPage'), 'AdministrationPage')
 const ComptesPage = page(() => import('@/pages/profile/administration/ComptesPage'), 'ComptesPage')
@@ -296,11 +297,8 @@ export default function App() {
                   <Route path="/types" element={<EntityTypesPage />} />
                   <Route path="/types/new" element={<EntityTypeFormPage mode="create" />} />
                   <Route path="/types/:id/edit" element={<EntityTypeFormPage mode="edit" />} />
-                  {/* Settings are ON Profile since batch 140; the
-                      old addresses lead there - a bookmark must not
-                      land on "page introuvable" because one screen
-                      merged with its neighbour. */}
-                  <Route path="/settings" element={<Navigate to="/profile" replace />} />
+                  {/* Réglages left Profil on 2026-12-11: Profil is the public page. */}
+                  <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/settings/import" element={<Navigate to="/profile/import" replace />} />
                   {/* Pages that left with the redesign (lot 222): their content
                       lives on the wall and on À acheter. */}

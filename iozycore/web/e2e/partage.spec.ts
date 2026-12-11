@@ -29,9 +29,12 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await page.getByRole('button', { name: `Ajouter « ${oeuvre} »` }).click()
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
   await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()
+  // The star puts it first on the page.
+  await page.getByRole('button', { name: 'Mettre en favori' }).click()
+  await expect(page.getByRole('button', { name: 'Retirer des favoris' })).toBeVisible()
 
-  // --- Profil shows the address, open by default
-  await page.goto('/profile')
+  // --- Réglages shows the address, open by default
+  await page.goto('/settings')
   await expect(page.getByRole('radio', { name: 'Ouverte' })).toBeChecked()
   const adresse = await page.getByRole('link', { name: new RegExp(`/u/${COMPTE.pseudo}$`) }).getAttribute('href')
   expect(adresse).toMatch(new RegExp(`/u/${COMPTE.pseudo}$`))
@@ -41,6 +44,7 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   const pageVisiteur = await visiteur.newPage()
   await pageVisiteur.goto(adresse!)
   await expect(pageVisiteur.getByRole('heading', { level: 1, name: COMPTE.pseudo })).toBeVisible()
+  await expect(pageVisiteur.getByRole('heading', { name: 'Favoris' })).toBeVisible()
   // Several occurrences: the title and the fallback in place of the missing cover.
   await expect(pageVisiteur.getByText(oeuvre).first()).toBeVisible()
   // What a visitor must never see: the owner's private navigation.

@@ -1,95 +1,104 @@
 /**
- * <b>The common profile: the person first, one panel, nothing borrowed.</b>
+ * <b>Profil is the public page, seen by its owner (2026-12-11).</b>
  *
- * <p>Lot 218 makes this screen the profile of both apps: the pseudo, very
- * large, then one panel of settings that follow the account. It is still not
- * a <b>corridor</b>: no "Paramètres" link, no listing analysis, no yearly
- * review. The administration of the instance comes back only as a discreet
- * link, and only for the account that can use it.
+ * <p>The photo and the favorites first, then the collection and the wishes:
+ * what a visitor of /u/pseudo sees. The settings left for Réglages; the
+ * pseudo cannot change.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ReactNode } from 'react'
+import type { SharedSpaceDto } from '@/common/types/share'
 import { ProfilePage } from './ProfilePage'
 
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
-vi.mock('@/common/api/home', () => ({ fetchHomeWeek: vi.fn(() => new Promise(() => {})) }))
+const partage = vi.hoisted(() => ({
+  getMySpace: vi.fn(),
+  getProfileVisibility: vi.fn(),
+  setAvatar: vi.fn(),
+  removeAvatar: vi.fn(),
+}))
+vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), ...partage }))
 
-// Three live sections of this screen, each with its own queries:
-// this test is about what the profile carries, not about what they display.
-vi.mock('./ProfileValueHero', () => ({ ProfileValueHero: () => null }))
-vi.mock('./ProfileTierListsSection', () => ({ ProfileTierListsSection: () => null }))
-vi.mock('./ShareSection', () => ({ ShareSection: () => null }))
+const espace: SharedSpaceDto = {
+  favorites: [{ title: 'Mononoke', coverImageUrl: null }],
+  collection: [{ label: 'Manga', items: [{ title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
+  wishlist: [],
+  avatarVersion: null,
+}
 
-function enrobage({ children }: { children: ReactNode }) {
-  return (
+function afficher(data: SharedSpaceDto = espace, open = true) {
+  auth.useAuth.mockReturnValue({
+    compte: { id: 'u1', email: 'moi@example.com', pseudo: 'romain', admin: false, invite: false, preferences: null },
+  })
+  partage.getMySpace.mockResolvedValue(data)
+  partage.getProfileVisibility.mockResolvedValue({ open })
+  render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>{children}</MemoryRouter>
-    </QueryClientProvider>
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
-function afficher(admin: boolean) {
-  auth.useAuth.mockReturnValue({
-    compte: { id: 'u1', email: 'moi@example.com', pseudo: 'romain', admin, invite: false, preferences: null },
-  })
-  render(<ProfilePage />, { wrapper: enrobage })
-}
+beforeEach(() => vi.clearAllMocks())
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  localStorage.clear()
-})
+describe('the profile', () => {
+  it('is the public page: the pseudo, the favorites first, then the collection', async () => {
+    afficher()
 
-describe('the identity', () => {
-  it('names the person in large', () => {
-    afficher(false)
-
+    expect(await screen.findByRole('heading', { name: 'Favoris' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'romain' })).toBeInTheDocument()
-    // The address signs in; it is read in the panel, never as a name.
-    expect(screen.getByText('moi@example.com')).toBeInTheDocument()
+    expect(screen.getAllByText('Mononoke').length).toBeGreaterThan(0)
+    expect(screen.getByText('2/6')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
+  })
+
+  it('says how to choose favorites while there is none', async () => {
+    afficher({ ...espace, favorites: [] })
+
+    expect(await screen.findByText(/l’étoile de sa fiche/)).toBeInTheDocument()
+  })
+
+  it('says when nobody else sees it, and where to open it', async () => {
+    afficher(espace, false)
+
+    expect(await screen.findByText(/personne d’autre ne la voit/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'L’ouvrir dans Réglages' })).toHaveAttribute('href', '/settings')
+  })
+
+  it('leads to the settings, which are no longer on it', async () => {
+    afficher()
+
+    await screen.findByRole('heading', { name: 'Favoris' })
+    expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/settings')
+    expect(screen.queryByRole('heading', { name: 'Couleur' })).not.toBeInTheDocument()
   })
 })
 
-describe('the settings, on the page itself', () => {
-  it('are one panel, without a Paramètres link', () => {
-    afficher(false)
+describe('the photo', () => {
+  it('is sent from the profile and shown at once', async () => {
+    partage.setAvatar.mockResolvedValue({ avatarVersion: 42 })
+    afficher()
 
-    expect(screen.getByRole('region', { name: 'Mon compte' })).toBeInTheDocument()
-    for (const ligne of ['Pseudo', 'Couleur', 'Apparence', 'Titres des mangas', 'Son du blindtest', 'Mes données']) {
-      expect(screen.getByRole('heading', { name: ligne })).toBeInTheDocument()
-    }
-    expect(screen.queryByRole('link', { name: /Paramètres/ })).not.toBeInTheDocument()
-  })
-})
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une photo' }))
+    const champ = document.querySelector<HTMLInputElement>('input[type=file]')!
+    await userEvent.upload(champ, new File(['x'], 'moi.png', { type: 'image/png' }))
 
-describe('what the profile does not duplicate', () => {
-  it('leads neither to the listing analysis, nor to the yearly review, nor to "Demander à ma collection"', () => {
-    afficher(true)
-
-    expect(screen.queryByRole('link', { name: /Analyser une annonce/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Bilan annuel/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Demander à ma collection/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Se déconnecter/ })).not.toBeInTheDocument()
-  })
-})
-
-describe('the administration of the instance', () => {
-  it('is a discreet link for an administrator', () => {
-    afficher(true)
-
-    expect(screen.getByRole('link', { name: 'Administration de l’instance' })).toHaveAttribute(
-      'href',
-      '/administration',
-    )
+    expect(partage.setAvatar).toHaveBeenCalledTimes(1)
   })
 
-  it('is not offered to an account that cannot use it', () => {
-    afficher(false)
+  it('can be removed once there is one', async () => {
+    partage.removeAvatar.mockResolvedValue(undefined)
+    afficher({ ...espace, avatarVersion: 7 })
 
-    expect(screen.queryByRole('link', { name: /Administration/ })).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Changer la photo' })).toBeInTheDocument()
+    expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/share/profile/avatar?v=7')
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer la photo' }))
+    expect(partage.removeAvatar).toHaveBeenCalled()
   })
 })

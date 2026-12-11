@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { Heart, Pencil, Scale, CalendarCheck, CalendarPlus } from 'lucide-react'
+import { Heart, Pencil, Scale, CalendarCheck, CalendarPlus, Star } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { CLASSE_BANDE_PLEINE_LARGEUR, CLASSE_CONTENU_BANDE } from '@/common/components/layout/AppShell'
 import { tonDe } from '@/common/lib/teinte/useTeinteJaquette'
@@ -259,6 +259,34 @@ export function BoutonEnviesHero({
 /** The "Suivre" button of the hero: same shape as the wishes button, a
  *  calendar as icon - following means waiting for releases. The accessible
  *  name carries the ACTION; the state is read in the pill of the title. */
+/** The star: the work goes first on the profile, which is the public page (2026-12-11). */
+export function BoutonFavoriHero({
+  favori,
+  onBasculer,
+  disabled,
+}: {
+  favori: boolean
+  onBasculer: () => void
+  disabled?: boolean
+}) {
+  const libelle = favori ? 'Retirer des favoris' : 'Mettre en favori'
+  return (
+    <button
+      type="button"
+      onClick={onBasculer}
+      disabled={disabled}
+      aria-label={libelle}
+      aria-pressed={favori}
+      title={libelle}
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-50 ${
+        favori ? 'bg-accentTint text-accentText' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
+      }`}
+    >
+      <Star size={16} fill={favori ? 'currentColor' : 'none'} />
+    </button>
+  )
+}
+
 export function BoutonSuivreHero({
   suivie,
   onBasculer,

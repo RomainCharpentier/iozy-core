@@ -58,7 +58,7 @@ export function ImportPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <LienRetour parDefaut={{ to: '/profile', libelle: 'Mon profil' }} />
+      <LienRetour parDefaut={{ to: '/settings', libelle: 'Réglages' }} />
 
       <EnTeteSection
         niveau={1}

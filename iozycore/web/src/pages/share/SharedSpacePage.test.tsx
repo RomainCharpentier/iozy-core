@@ -12,7 +12,7 @@ import { getPublicProfile } from '@/common/api/share'
 import { ApiError } from '@/common/api/client'
 import type { SharedSpaceDto } from '@/common/types/share'
 
-vi.mock('@/common/api/share', () => ({ getPublicProfile: vi.fn() }))
+vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), getPublicProfile: vi.fn() }))
 
 function ouvrir(adresse = '/u/camille') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -29,6 +29,8 @@ function ouvrir(adresse = '/u/camille') {
 }
 
 const profil: SharedSpaceDto = {
+  favorites: [{ title: 'Nausicaä', coverImageUrl: null }],
+  avatarVersion: 1765400000000,
   collection: [{ label: 'Manga', items: [{ title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 4, totalVolumes: 6 }] }],
   wishlist: [{ title: 'Pluto', coverImageUrl: null, addedAt: '2026-11-01' }],
 }
@@ -42,6 +44,10 @@ describe('SharedSpacePage', () => {
 
     expect(await screen.findByText('4/6')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'camille' })).toBeInTheDocument()
+    // The favorites come first, whatever the tab.
+    expect(screen.getByRole('heading', { name: 'Favoris' })).toBeInTheDocument()
+    expect(screen.getAllByText('Nausicaä').length).toBeGreaterThan(0)
+    expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/public/profiles/camille/avatar?v=1765400000000')
     expect(getPublicProfile).toHaveBeenCalledWith('camille')
     expect(screen.queryByText('Pluto')).not.toBeInTheDocument()
 

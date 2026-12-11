@@ -8,7 +8,7 @@ const BASE = 'IozyCore'
  * found again in the history, a bookmark or a pinned tab.
  *
  * <p>First match wins. A pattern ending in `/*` covers the page and its
- * sub-pages. Pages that only redirect (`/settings`, `/recap`...) need no row:
+ * sub-pages. Pages that only redirect (`/share`, `/recap`...) need no row:
  * the title follows the address they end up on.
  */
 const PAGES: Array<[pattern: string, name: string]> = [
@@ -23,6 +23,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
   ['/public/share/*', 'Espace partagé'],
   ['/u/:pseudo', 'Page publique'],
   ['/profile/*', 'Profil'],
+  ['/settings', 'Réglages'],
   ['/import-bgg', 'Import BoardGameGeek'],
   ['/administration/comptes', 'Comptes'],
   ['/administration/tags', 'Tags'],

@@ -20,6 +20,19 @@ export function lignesCollection(item: SharedCollectionItemDto): string[] {
   return [progression, item.editions.join(' · ')].filter((ligne): ligne is string => !!ligne)
 }
 
+/**
+ * The works closest to complete, in every category: only with a known total
+ * and at least one volume, the most complete first.
+ */
+export function plusAvancees(data: SharedSpaceDto, combien: number) {
+  return data.collection
+    .flatMap((u) => u.items)
+    .filter((item) => item.totalVolumes !== null && item.totalVolumes > 0 && item.ownedVolumeCount > 0)
+    .map((item) => ({ item, part: Math.min(1, item.ownedVolumeCount / item.totalVolumes!) }))
+    .sort((a, b) => b.part - a.part)
+    .slice(0, combien)
+}
+
 /** The cover of the backdrop: the first cover shown. */
 export function jaquetteDeFond(data: SharedSpaceDto | undefined): string | null {
   if (!data) return null

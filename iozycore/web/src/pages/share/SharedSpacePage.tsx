@@ -55,7 +55,7 @@ function Contenu() {
         : 'Impossible de charger cette page pour le moment.'
       : null
   return (
-    <div className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-8">
+    <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px] flex-col gap-5 px-4 py-8 sm:px-8">
       {pseudo && profil.isLoading && (
         <>
           <h1 className="font-display text-4xl font-bold [overflow-wrap:anywhere] text-textPrimary">{pseudo}</h1>

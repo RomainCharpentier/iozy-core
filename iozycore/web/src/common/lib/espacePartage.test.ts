@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
-import { jaquetteDeFond, lignesCollection } from './espacePartage'
+import { jaquetteDeFond, lignesCollection, plusAvancees } from './espacePartage'
 
 const espace: SharedSpaceDto = {
   favorites: [],
@@ -15,6 +15,21 @@ describe('the profile in words', () => {
     expect(lignesCollection({ ...akira, editions: ['Glénat'] })).toEqual(['2 tomes sur 6', 'Glénat'])
     expect(lignesCollection({ ...akira, ownedVolumeCount: 1, totalVolumes: null })).toEqual(['1 tome'])
     expect(lignesCollection({ ...akira, ownedVolumeCount: 0, totalVolumes: null })).toEqual([])
+  })
+
+  it('ranks the works closest to complete, only with a known total', () => {
+    const item = espace.collection[0].items[0]
+    const avancees = plusAvancees(
+      {
+        ...espace,
+        collection: [
+          { label: 'Manga', items: [item, { ...item, title: 'Pluto', ownedVolumeCount: 8, totalVolumes: 8 }] },
+          { label: 'Jeu vidéo', items: [{ ...item, title: 'Hades', ownedVolumeCount: 0, totalVolumes: null }] },
+        ],
+      },
+      5,
+    )
+    expect(avancees.map((a) => a.item.title)).toEqual(['Pluto', 'Akira'])
   })
 
   it('takes the backdrop from the first cover shown', () => {

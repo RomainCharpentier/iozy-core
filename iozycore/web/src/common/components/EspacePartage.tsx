@@ -1,19 +1,21 @@
-import { useId, type ReactNode } from 'react'
-import type { SharedSpaceDto } from '@/common/types/share'
+import type { ReactNode } from 'react'
+import type { SharedFavoriteDto, SharedSpaceDto } from '@/common/types/share'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
-import { lignesCollection, nombreDe } from '@/common/lib/espacePartage'
+import { lignesCollection, nombreDe, plusAvancees } from '@/common/lib/espacePartage'
 
 /**
  * The profile of an account, the same for its owner (on Profil, with their
  * controls in `actions`) and for anyone (at /u/pseudo).
  *
- * <h2>Readable by anyone (2026-12-11)</h2>
- * The figures first, in words; a contents line that leads to each part; then
- * everything on one page - the favorites, each category, the wishes - with
- * no tab to find. Covers in a dense grid, like the shelf; titles on two
- * lines; the progress said in words ("6 tomes sur 16"), never "6/16".
+ * <h2>The journal (2026-12-11)</h2>
+ * Chosen by the owner from three compositions: laid out like a magazine. The
+ * pseudo as a masthead; the first favorite on the front page, the next ones
+ * numbered; the figures of each category on the one flat color of the screen;
+ * the series closest to complete, said in words ("6 tomes sur 16"); then an
+ * index of covers per category, each in its own shape, and the wishes as a
+ * list of titles.
  *
  * <h2>Read-only</h2>
  * No card is clickable: there is no public detail page, and sending an
@@ -35,82 +37,135 @@ export function EspacePartage({
   proprietaire?: boolean
   actions?: ReactNode
 }) {
-  const base = useId()
   const nombreOeuvres = data.collection.reduce((n, u) => n + u.items.length, 0)
-  const parties = [
-    ...(data.favorites.length > 0 ? [{ id: `${base}-favoris`, titre: 'Favoris', nombre: data.favorites.length }] : []),
-    ...data.collection.map((u, i) => ({ id: `${base}-u${i}`, titre: u.label, nombre: u.items.length })),
-    ...(data.wishlist.length > 0 ? [{ id: `${base}-envies`, titre: 'Envies', nombre: data.wishlist.length }] : []),
-  ]
+  const avancees = plusAvancees(data, 5)
+  const [une, ...suivants] = data.favorites
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-        <span className="iozy-teinte flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-vive font-display text-3xl font-bold text-encreVive sm:h-32 sm:w-32 sm:text-4xl">
-          <AvatarCompte pseudo={pseudo} src={avatar} />
-        </span>
-        <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="font-display text-[clamp(44px,9vw,84px)] leading-[0.92] font-bold tracking-[-0.035em] [overflow-wrap:anywhere] text-textPrimary">
+    <div className="@container flex flex-col gap-12">
+      <header className="flex flex-col gap-5 border-b border-lineStrong pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 items-center gap-5 sm:gap-7">
+          <span className="iozy-teinte flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-vive font-display text-2xl font-bold text-encreVive sm:h-28 sm:w-28 sm:text-4xl">
+            <AvatarCompte pseudo={pseudo} src={avatar} />
+          </span>
+          <h1 className="min-w-0 font-display text-[clamp(48px,10vw,128px)] leading-[0.85] font-bold tracking-[-0.045em] [overflow-wrap:anywhere] text-textPrimary">
             {pseudo}
           </h1>
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-base text-textDim">
-            <Chiffre nombre={nombreOeuvres} mot="œuvre" />
-            <Chiffre nombre={data.wishlist.length} mot="envie" />
-            {data.favorites.length > 0 && <Chiffre nombre={data.favorites.length} mot="favori" />}
-          </ul>
+        </div>
+        <div className="flex flex-col gap-3 sm:items-end">
+          <p className="text-base text-textDim sm:text-right">
+            {nombreDe(nombreOeuvres, 'œuvre')} · {nombreDe(data.wishlist.length, 'envie')}
+          </p>
           {actions}
         </div>
       </header>
 
-      {parties.length > 1 && (
-        <nav aria-label="Sommaire du profil" className="flex flex-wrap gap-2">
-          {parties.map((partie) => (
-            <button
-              key={partie.id}
-              type="button"
-              onClick={() => document.getElementById(partie.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              className="iozy-verre flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-textPrimary transition-colors hover:text-accentText"
-            >
-              {partie.titre}
-              <span className="font-normal text-textDim">{partie.nombre}</span>
-            </button>
-          ))}
-        </nav>
-      )}
+      {/* By the width of the profile itself, not of the screen: the visitor page and Profil differ. */}
+      <div className="grid gap-12 @5xl:grid-cols-[minmax(0,1fr)_340px] @7xl:grid-cols-[minmax(0,1fr)_400px] @7xl:gap-16">
+        <section aria-labelledby="profil-favoris" className="flex min-w-0 flex-col gap-5">
+          <h2 id="profil-favoris" className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+            Favoris
+          </h2>
+          {une ? (
+            <div className="flex flex-col gap-8 @xl:flex-row @xl:items-end">
+              <div className="w-44 shrink-0 @xl:w-52 @5xl:w-64 @7xl:w-72">
+                <Couverture oeuvre={une} className="aspect-[2/3] w-full shadow-2xl" loading="eager" />
+              </div>
+              <div className="flex min-w-0 flex-col gap-8">
+                <p className="font-display text-[clamp(30px,3.4vw,60px)] leading-[0.95] font-bold tracking-[-0.03em] break-words text-textPrimary">
+                  {une.title}
+                </p>
+                {suivants.length > 0 && (
+                  <ol className="flex flex-wrap gap-5 border-t border-lineStrong pt-5">
+                    {suivants.map((oeuvre, i) => (
+                      <li key={oeuvre.title} className="flex w-32 flex-col gap-2 sm:w-40">
+                        <span className="font-display text-xl font-bold text-textDim">{i + 2}</span>
+                        <Couverture oeuvre={oeuvre} className="aspect-[2/3] w-full" />
+                        <TexteCoupe as="p" texte={oeuvre.title} className="line-clamp-2 text-sm leading-snug font-semibold text-textPrimary" />
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="text-base text-textDim">
+              {proprietaire
+                ? 'Mets une œuvre en favori avec l’étoile de sa fiche : elle s’affiche ici, en grand.'
+                : 'Pas encore de favori.'}
+            </p>
+          )}
+        </section>
 
-      {data.favorites.length > 0 ? (
-        <Partie id={`${base}-favoris`} titre="Favoris" nombre={data.favorites.length}>
-          {data.favorites.map((item) => (
-            <CarteOeuvre key={item.title} title={item.title} coverImageUrl={item.coverImageUrl} />
-          ))}
-        </Partie>
-      ) : (
-        proprietaire && (
-          <p className="text-base text-textDim">
-            Mets une œuvre en favori avec l’étoile de sa fiche : tes favoris passent en tête de ton profil.
-          </p>
-        )
-      )}
+        <aside className="flex flex-col gap-9 @2xl:grid @2xl:grid-cols-2 @2xl:items-start @5xl:flex @5xl:items-stretch">
+          {data.collection.length > 0 && (
+            <dl className="iozy-teinte flex flex-col bg-vive px-7 py-6 text-encreVive">
+              {data.collection.map((u) => (
+                <Chiffre key={u.label} libelle={u.label} nombre={u.items.length} />
+              ))}
+              <Chiffre libelle="Envies" nombre={data.wishlist.length} />
+            </dl>
+          )}
+          {avancees.length > 0 && (
+            <section aria-labelledby="profil-avancees" className="flex flex-col">
+              <h2 id="profil-avancees" className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+                Les plus avancées
+              </h2>
+              <ol className="mt-2">
+                {avancees.map(({ item, part }) => (
+                  <li key={item.title} className="flex items-center gap-4 border-b border-line py-3">
+                    <Couverture oeuvre={item} className="aspect-[2/3] w-10 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <TexteCoupe as="p" texte={item.title} className="truncate text-base font-semibold text-textPrimary" />
+                      <p className="text-sm text-textDim">{lignesCollection(item)[0]}</p>
+                    </div>
+                    <span className="font-display text-xl font-bold text-textPrimary">{Math.round(part * 100)} %</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </aside>
+      </div>
 
-      {data.collection.map((universe, i) => (
-        <Partie key={universe.label} id={`${base}-u${i}`} titre={universe.label} nombre={universe.items.length}>
-          {universe.items.map((item) => (
-            <CarteOeuvre
-              key={`${universe.label}-${item.title}`}
-              title={item.title}
-              coverImageUrl={item.coverImageUrl}
-              lignes={lignesCollection(item)}
-            />
-          ))}
-        </Partie>
+      {data.collection.map((universe) => (
+        <section key={universe.label} aria-label={universe.label} className="flex flex-col gap-5 border-t border-lineStrong pt-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="font-display text-[28px] leading-tight font-bold text-textPrimary">{universe.label}</h2>
+            <span className="text-base text-textDim">{nombreDe(universe.items.length, 'œuvre')}</span>
+          </div>
+          <ul className="flex flex-wrap gap-2.5 sm:gap-3.5">
+            {universe.items.map((item) => (
+              // The image's own height and width: each category keeps the shape of its covers.
+              <li key={item.title} title={item.title} className="h-28 sm:h-40">
+                <Jaquette
+                  src={item.coverImageUrl}
+                  className="h-full w-auto min-w-16 object-cover"
+                  repli={<span className="flex h-full w-24 items-center justify-center bg-surface2 px-2 text-center text-xs text-textDim">{item.title}</span>}
+                />
+                <span className="sr-only">
+                  {[item.title, ...lignesCollection(item)].join(', ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
 
       {data.wishlist.length > 0 && (
-        <Partie id={`${base}-envies`} titre="Envies" nombre={data.wishlist.length}>
-          {data.wishlist.map((item) => (
-            <CarteOeuvre key={item.title} title={item.title} coverImageUrl={item.coverImageUrl} />
-          ))}
-        </Partie>
+        <section aria-labelledby="profil-envies" className="flex flex-col gap-4 border-t border-lineStrong pt-5">
+          <h2 id="profil-envies" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
+            Envies
+          </h2>
+          <ul className="gap-x-16 sm:columns-2">
+            {data.wishlist.map((item) => (
+              <li key={item.title} className="flex break-inside-avoid items-center gap-4 py-2">
+                <Couverture oeuvre={item} className="aspect-[2/3] w-9 shrink-0" />
+                <span className="text-base font-semibold text-textPrimary">{item.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {nombreOeuvres === 0 && data.wishlist.length === 0 && (
@@ -120,54 +175,32 @@ export function EspacePartage({
   )
 }
 
-function Chiffre({ nombre, mot }: { nombre: number; mot: string }) {
-  const [chiffre, ...reste] = nombreDe(nombre, mot).split(' ')
+function Chiffre({ libelle, nombre }: { libelle: string; nombre: number }) {
   return (
-    <li>
-      <span className="font-display text-2xl font-bold text-textPrimary">{chiffre}</span> {reste.join(' ')}
-    </li>
+    <div className="flex items-baseline justify-between gap-4 border-b border-encreVive/20 py-3 last:border-b-0">
+      <dt className="font-display text-xl font-medium">{libelle}</dt>
+      <dd className="font-display text-[44px] leading-none font-bold">{nombre}</dd>
+    </div>
   )
 }
 
-/** One part of the profile: its name and its count, then its covers. */
-function Partie({ id, titre, nombre, children }: { id: string; titre: string; nombre: number; children: ReactNode }) {
-  return (
-    // scroll-mt: the floating top bar must not cover the title reached from the contents.
-    <section aria-labelledby={id} className="flex scroll-mt-28 flex-col gap-4">
-      <h2 id={id} className="font-display text-section font-bold text-textPrimary">
-        {titre} <span className="text-base font-normal text-textDim">· {nombreDe(nombre, 'œuvre')}</span>
-      </h2>
-      <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">{children}</div>
-    </section>
-  )
-}
-
-function CarteOeuvre({
-  title,
-  coverImageUrl,
-  lignes = [],
+function Couverture({
+  oeuvre,
+  className,
+  loading,
 }: {
-  title: string
-  coverImageUrl: string | null
-  /** Under the title: the progress first, then the edition. */
-  lignes?: string[]
+  oeuvre: SharedFavoriteDto
+  className: string
+  loading?: 'eager'
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface2">
-        <Jaquette
-          src={coverImageUrl}
-          loading="lazy"
-          className="h-full w-full object-cover"
-          repli={<span className="flex h-full w-full items-center justify-center px-2 text-center text-xs text-textDim">{title}</span>}
-        />
-      </div>
-      <TexteCoupe as="p" texte={title} className="line-clamp-2 text-sm leading-snug font-semibold text-textPrimary" />
-      {lignes.map((ligne) => (
-        <p key={ligne} className="-mt-0.5 text-[13px] leading-snug text-textDim">
-          {ligne}
-        </p>
-      ))}
+    <div className={`overflow-hidden bg-surface2 ${className}`}>
+      <Jaquette
+        src={oeuvre.coverImageUrl}
+        loading={loading}
+        className="h-full w-full object-cover"
+        repli={<span className="flex h-full w-full items-center justify-center px-1 text-center text-xs text-textDim">{oeuvre.title}</span>}
+      />
     </div>
   )
 }

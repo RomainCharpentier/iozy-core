@@ -3188,3 +3188,18 @@ bureau et 5 800 px au téléphone, les envies cachées derrière un onglet, « 6
 - Une œuvre voulue tome par tome n'est plus qu'une envie : Frieren et Vinland Saga paraissaient deux fois.
 
 Mesuré sur la copie, envies comprises : 2 700 px au bureau, 4 300 px au téléphone.
+
+### Lot 297 — Le profil en journal
+
+Le lot 296 « n'atteignait pas encore les objectifs » (2026-12-11) : une grille de jaquettes avec des chiffres, rien qui
+raconte qui est la personne. Trois compositions faites avec les vraies jaquettes (vitrine, mur, journal) ; le
+propriétaire a choisi **le journal**, mis en page comme l'accueil.
+
+- Le pseudo en titre de une, sous un filet ; « 31 œuvres · 7 envies » à droite.
+- Le premier favori à la une, jaquette en grand et titre en gros ; les suivants numérotés dessous.
+- Le seul aplat de l'écran : un chiffre par catégorie, puis les envies. À côté, « Les plus avancées » : les cinq œuvres
+  au total connu les plus proches du complet, en mots et en pour cent.
+- Puis un index de jaquettes par catégorie, chacune dans sa forme (la hauteur est fixée, la largeur vient de l'image),
+  le titre lu par le lecteur d'écran et au survol ; les envies en liste de titres.
+- Plus de sommaire : la page est courte. La page visiteur passe à la largeur de Profil (1 600 px au lieu de 1 024) : le
+  même profil pour tous. La mise en page suit la largeur du bloc (requêtes de conteneur), pas celle de l'écran.

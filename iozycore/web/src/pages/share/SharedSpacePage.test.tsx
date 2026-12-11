@@ -3,7 +3,7 @@
  * one, and an old secret link.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SharedSpacePage } from './SharedSpacePage'
@@ -37,7 +37,7 @@ const profil: SharedSpaceDto = {
 beforeEach(() => vi.clearAllMocks())
 
 describe('SharedSpacePage', () => {
-  it('shows everything on one page, in order: favorites, categories, wishes', async () => {
+  it('reads like a journal: the favorite on the front page, the figures, then each category and the wishes', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
@@ -48,14 +48,14 @@ describe('SharedSpacePage', () => {
     expect(getPublicProfile).toHaveBeenCalledWith('camille')
     // No tab to find: the wishes are on the page with the rest.
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Favoris · 1 œuvre',
-      'Manga · 1 œuvre',
-      'Envies · 1 œuvre',
+      'Favoris',
+      'Les plus avancées',
+      'Manga',
+      'Envies',
     ])
+    expect(screen.getByText('Nausicaä', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('67 %')).toBeInTheDocument()
     expect(screen.getAllByText('Pluto').length).toBeGreaterThan(0)
-    // The contents leads to each part.
-    const sommaire = screen.getByRole('navigation', { name: 'Sommaire du profil' })
-    expect(within(sommaire).getAllByRole('button').map((b) => b.textContent)).toEqual(['Favoris1', 'Manga1', 'Envies1'])
   })
 
   it('stays neutral on a closed or unknown page', async () => {

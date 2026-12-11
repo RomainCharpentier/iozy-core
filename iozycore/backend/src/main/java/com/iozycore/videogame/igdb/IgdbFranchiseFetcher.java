@@ -26,7 +26,9 @@ import java.util.stream.Collectors;
 
 /**
  * The licence of a game on IGDB: its collections (the series, "The Legend of
- * Zelda") and its franchises, then every game of them.
+ * Zelda"), then every game of them. Its franchises only when it has no
+ * collection: a franchise also holds every crossover (Super Smash Bros. is in
+ * 27 of them), so asking both put Smash and NES Remix among the Zelda games.
  *
  * <p>Two calls per game: the game itself for its collections and franchises,
  * then their games with cover, consoles and first release. Only the games
@@ -118,14 +120,9 @@ public class IgdbFranchiseFetcher implements FranchiseSource {
         }
 
         String where() {
-            List<String> parts = new ArrayList<>();
-            if (!collections.isEmpty()) {
-                parts.add("collections = (" + String.join(",", collections.keySet()) + ")");
-            }
-            if (!franchises.isEmpty()) {
-                parts.add("franchises = (" + String.join(",", franchises.keySet()) + ")");
-            }
-            return "(" + String.join(" | ", parts) + ")";
+            return collections.isEmpty()
+                    ? "franchises = (" + String.join(",", franchises.keySet()) + ")"
+                    : "collections = (" + String.join(",", collections.keySet()) + ")";
         }
     }
 

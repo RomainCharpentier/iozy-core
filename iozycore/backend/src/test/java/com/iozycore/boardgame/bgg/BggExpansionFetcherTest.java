@@ -23,6 +23,7 @@ class BggExpansionFetcherTest {
                   <link type="boardgameexpansion" id="926" value="Catan: Cities &amp; Knights"/>
                   <link type="boardgameexpansion" id="325" value="Catan: Seafarers"/>
                   <link type="boardgameexpansion" id="5" value="Base of something" inbound="true"/>
+                  <link type="boardgameexpansion" id="77" value="Austria (Fan Expansion of Catan)"/>
                 </item></items>""";
 
         List<BoardGameExpansion> expansions = BggExpansionFetcher.parseLinks(xml);

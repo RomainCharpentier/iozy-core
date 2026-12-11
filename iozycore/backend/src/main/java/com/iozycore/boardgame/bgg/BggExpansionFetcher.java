@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * The expansions of a base game on BoardGameGeek, with their covers.
@@ -42,6 +43,11 @@ public class BggExpansionFetcher implements ExpansionSource {
     static final int IDS_PER_CALL = 20;
     /** A game with more expansions keeps the first ones: promos and fan packs pile up on BGG. */
     static final int MAX_EXPANSIONS = 100;
+    /**
+     * BGG names a fan-made expansion "Austria (fan expansion of Ticket to Ride)": not sold, never missing. Left out
+     * before {@link #MAX_EXPANSIONS}: sorted by name, they filled all 100 places of Ticket to Ride.
+     */
+    private static final Pattern FAN_EXPANSION = Pattern.compile("\\(fan expansion\\b", Pattern.CASE_INSENSITIVE);
 
     @Value("${bgg.application-token:}")
     private String applicationToken;
@@ -124,7 +130,7 @@ public class BggExpansionFetcher implements ExpansionSource {
             }
             String id = link.getAttribute("id").trim();
             String name = link.getAttribute("value").trim();
-            if (!id.isEmpty() && !name.isEmpty()) {
+            if (!id.isEmpty() && !name.isEmpty() && !FAN_EXPANSION.matcher(name).find()) {
                 byId.putIfAbsent(id, new BoardGameExpansion(id, name, null, null));
             }
         }

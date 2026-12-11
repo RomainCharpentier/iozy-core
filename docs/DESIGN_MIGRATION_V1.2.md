@@ -3131,3 +3131,20 @@ trous dessinés, et un tome écarté par « Pas ce tome » y revenait. La fiche 
 Vérifié en direct sur la copie de la collection, puis remise à l'état d'avant : One Piece « au moins 42 », tome 3 écarté
 « au moins 41 », toujours 41 une fois la série en pause (42 avant ce lot). Le balayage du jour, au téléphone et au
 bureau, ne trouve plus ni cible trop petite, ni image cassée, ni débordement sur douze écrans.
+
+### Lot 294 — Les intrus d'IGDB et de BGG
+
+Vu sur la copie de la collection (2026-12-11) : la licence de Breath of the Wild listait Super Smash Bros. Ultimate et
+Nintendo World Championships, et 7 Wonders comptait 27 extensions manquantes.
+
+- **IGDB** : la licence d'un jeu est sa collection (la série). Sa franchise n'est lue que s'il n'en a pas : une
+  franchise contient chaque crossover (Smash Bros. est dans 27). Perdu au passage : Cadence of Hyrule, rangé seulement
+  dans la franchise.
+- **BGG** : les extensions de fans (« Austria (fan expansion of Ticket to Ride) ») ne sont plus gardées. Triées par
+  nom, elles prenaient les 100 places des Aventuriers du Rail avant les vraies extensions.
+- Migration V54 : les licences et les extensions déjà lues sont marquées périmées, relues au passage suivant des
+  travaux de fond ; l'ancienne liste reste affichée d'ici là.
+
+Mesuré sur la copie après relecture : Zelda sur Switch passe de 7 jeux à 3 (Tears of the Kingdom, Echoes of Wisdom,
+Hyrule Warriors), 7 Wonders de 27 manques à 18, les Aventuriers du Rail de 100 cartes de fans à 20 vraies extensions.
+Reste : « Companion App » de 7 Wonders, que BGG range parmi les extensions ; « Pas ce tome » l'écarte.

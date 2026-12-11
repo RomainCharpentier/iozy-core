@@ -13,13 +13,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class IgdbFranchiseFetcherTest {
 
     @Test
-    void the_collection_names_the_licence_and_both_kinds_of_group_are_asked() {
+    void the_collection_names_the_licence_and_alone_says_its_games_without_the_crossovers_of_the_franchise() {
         IgdbFranchiseFetcher.Groups groups = IgdbFranchiseFetcher.parseGroups("""
                 [{"id": 7346, "collections": [{"id": 106, "name": "The Legend of Zelda"}],
                   "franchises": [{"id": 596, "name": "Zelda"}]}]""");
 
         assertThat(groups.name()).isEqualTo("The Legend of Zelda");
-        assertThat(groups.where()).isEqualTo("(collections = (106) | franchises = (596))");
+        assertThat(groups.where()).isEqualTo("collections = (106)");
+    }
+
+    @Test
+    void a_game_without_collection_reads_its_franchise() {
+        assertThat(IgdbFranchiseFetcher.parseGroups("[{\"id\": 1, \"franchises\": [{\"id\": 596, \"name\": \"Zelda\"}]}]")
+                .where()).isEqualTo("franchises = (596)");
     }
 
     @Test

@@ -8,8 +8,7 @@ import type { EntityTypeDto } from '@/common/types/api'
  * fixed three columns below 768 px gave 215 px tiles in a reduced window,
  * six covers on the screen where a phone showed twelve (owner, 2026-11-01:
  * "on voit pas toutes les couvertures"). `items-start`: a tile holds its
- * own height, so the heart pinned at its foot stays with its text and not
- * at the bottom of the tallest tile of the row.
+ * own height, not the height of the tallest tile of the row.
  */
 export const CLASSE_GRILLE_CATALOGUE =
   'grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] items-start gap-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] md:gap-4'

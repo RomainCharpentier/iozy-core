@@ -56,8 +56,8 @@ export function WishlistToggle({
   if (parTome) return null
 
   const base = 'flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-50'
-  // `icone` (lot 198): the heart alone, a 44 px square at the foot of a
-  // cover tile, where a word would cover the title it lives next to.
+  // `icone` (lot 198): the heart alone, on the corner of a cover (lot 302): a 44 px target
+  // around a 32 px glass disc, so the title under the cover keeps its whole width.
   const taille =
     variant === 'inline'
       ? 'min-h-11 rounded-lg px-2 text-xs'
@@ -67,7 +67,9 @@ export function WishlistToggle({
   // Outside a list row, this is a REAL secondary action, with its
   // own surface (mockup v4): placed bare next to a filled button, it no longer
   // read as a button at all - just as gray text.
-  const couleur = dedans
+  const couleur = variant === 'icone'
+    ? ''
+    : dedans
     ? 'bg-accentTint text-accentText hover:bg-accent/25'
     : variant === 'default'
       ? 'bg-softBtn text-textPrimary hover:bg-softPress'
@@ -108,7 +110,13 @@ export function WishlistToggle({
       {variant === 'icone' ? (
         // The state is the heart itself: filled once wanted, like the ring of
         // the tile it sits on. The accessible name still says the action.
-        <Heart size={16} fill={dedans ? 'currentColor' : 'none'} />
+        <span
+          className={`flex size-8 items-center justify-center rounded-full ${
+            dedans ? 'bg-accent text-accentInk' : 'iozy-verre iozy-verre--fort text-textPrimary'
+          }`}
+        >
+          <Heart size={15} fill={dedans ? 'currentColor' : 'none'} />
+        </span>
       ) : dedans ? (
         <HeartOff size={variant === 'inline' ? 13 : 16} />
       ) : (

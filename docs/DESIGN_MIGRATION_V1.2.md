@@ -3250,3 +3250,13 @@ Tour des écrans sur téléphone, en sombre (2026-12-11), de 360 à 430 px. Aucu
   rangée suit sa propre largeur, pas celle de l'écran. Elle tient sur une ligne dès 375 px.
 - Vu sans y toucher : sur le Catalogue, le cœur d'une envie garde sa place à droite de la légende (lot 198), ce qui
   coupe les titres des cartes de 110 px.
+
+### Lot 302 — Catalogue : le cœur passe sur la jaquette
+
+Choix du propriétaire (2026-12-11), après le tour du lot 301. Au pied de la légende (lot 198), le cœur d'une envie
+gardait 44 px sur les 110 d'une carte de téléphone, et coupait les titres (« The Legend… »).
+
+- Le cœur est dans le coin haut droit de la jaquette : une pastille de 32 px, cible de 44 px. Vide, elle est en verre
+  fort (lisible sur une jaquette claire) ; voulue, elle prend la couleur d'accent, comme le cadre de la carte.
+- La légende reprend toute la largeur de la carte.
+- Rien ne change pour les mangas : une série se veut tome par tome, elle n'a pas de cœur.

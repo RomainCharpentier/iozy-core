@@ -65,8 +65,8 @@ interface CoverTileProps {
    * word on the tile, the sentence only exists for screen readers. Absent:
    * no state at all - a visitor, or a shelf that only shows what is owned. */
   etat?: EtatTuile
-  /** A control that lives on the tile, at the foot of its text (the heart
-   * of the catalogue). A sibling of the button, never inside it: a button
+  /** A control that lives on the corner of the cover (the heart of the
+   * catalogue, lot 302: at the foot of the text it cut the titles of a phone). A sibling of the button, never inside it: a button
    * in a button is not valid markup, and each target keeps its own name. */
   action?: ReactNode
   onClick?: () => void
@@ -133,9 +133,8 @@ export function CoverTile({
           )}
         </div>
         {/* Literal spacing that was asked: frame -> 8px -> title -> 4px ->
-            subtitle -> 6px -> badge. With a control at the foot of the tile,
-            the text keeps clear of it and is at least as tall. */}
-        <div className={`mt-2 flex min-w-0 flex-col ${action ? 'min-h-11 pr-11' : ''}`}>
+            subtitle -> 6px -> badge. */}
+        <div className="mt-2 flex min-w-0 flex-col">
           <TexteCoupe texte={title} className="line-clamp-2 text-sm font-semibold text-textPrimary" />
           {subtitle && <TexteCoupe texte={subtitle} className="mt-1 line-clamp-1 text-xs text-textDim" />}
           {mention && <span className="mt-0.5 text-xs text-faint">{mention}</span>}
@@ -152,7 +151,7 @@ export function CoverTile({
           {phrase && <span className="sr-only">{phrase}</span>}
         </div>
       </button>
-      {action && <div className="absolute right-0 bottom-0 z-10">{action}</div>}
+      {action && <div className="absolute top-0 right-0 z-10">{action}</div>}
     </div>
   )
 }

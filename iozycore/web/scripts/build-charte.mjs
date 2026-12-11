@@ -46,7 +46,8 @@ const css = [
 
 const cible = join(dossier, 'tokens.css')
 if (process.argv.includes('--check')) {
-  if (readFileSync(cible, 'utf8') !== css) {
+  // A Windows checkout (core.autocrlf) has CRLF; the generated text has LF.
+  if (readFileSync(cible, 'utf8').replace(/\r\n/g, '\n') !== css) {
     console.error('tokens.css does not match tokens.json: run `npm run charte`.')
     process.exit(1)
   }

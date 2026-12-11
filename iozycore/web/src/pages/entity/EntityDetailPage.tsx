@@ -68,7 +68,7 @@ import { animerEntreeFiche } from './entreeFiche'
 import { plageDeTomes } from './etages'
 import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import type { CollectorStatus, QuickAddResponse, WorkElementDto } from '@/common/types/api'
-import { fetchWork, ownWorkElement, setCollectorStatus } from '@/common/api/works'
+import { fetchWork, listExclusions, ownWorkElement, setCollectorStatus } from '@/common/api/works'
 import { setEditionTotal } from '@/common/api/editionTotal'
 import { Jaquette } from '@/common/components/Jaquette'
 import { GrilleElements } from './GrilleElements'
@@ -193,6 +193,9 @@ export function EntityDetailPage() {
   // The work as the collection sees it: its elements, its counts, its next release.
   const workQuery = useQuery({ queryKey: queryKeys.works.detail(entityId), queryFn: () => fetchWork(entityId) })
   const work = workQuery.data ?? null
+  // "Pas ce tome": the work view says nothing of it once the series is paused, the list does.
+  const exclusionsQuery = useQuery({ queryKey: queryKeys.works.exclusions, queryFn: listExclusions, enabled: !estInvite })
+  const ecartes = new Set(exclusionsQuery.data?.filter((x) => x.entityId === entityId).map((x) => x.elementKey))
 
   const entityQuery = useQuery({ queryKey: queryKeys.entities.detail(entityId), queryFn: () => getEntity(entityId) })
   const ownershipsQuery = useQuery({ queryKey: queryKeys.ownerships(entityId), queryFn: () => listOwnerships(entityId) })
@@ -919,6 +922,7 @@ export function EntityDetailPage() {
           ) : work ? (
             <PanneauOeuvre
               work={work}
+              ecartes={ecartes}
               consultation={estInvite}
               question={
                 consoleDemandee && !estInvite ? (

@@ -19,8 +19,11 @@ export function PanneauOeuvre({
   statut,
   grille,
   question,
+  ecartes,
 }: {
   work: WorkDto
+  /** The keys of the elements of this work set aside with "Pas ce tome". */
+  ecartes?: ReadonlySet<string>
   consultation: boolean
   total: ReactNode
   /** The collector status control; absent for a visitor. */
@@ -30,6 +33,7 @@ export function PanneauOeuvre({
   question?: ReactNode
 }) {
   const totalConnu = work.totalCount !== null
+  const manques = phraseDesManques(work, ecartes)
   return (
     <section aria-label="Ma collection de cette œuvre" className="flex flex-col gap-5">
       {consultation ? (
@@ -50,7 +54,7 @@ export function PanneauOeuvre({
                 <span className="sr-only">{phraseDuCompte(work)}</span>
               </p>
               <div className="flex flex-col">
-                {phraseDesManques(work) && <p className="text-section font-bold">{phraseDesManques(work)}</p>}
+                {manques && <p className="text-section font-bold">{manques}</p>}
                 {work.nextRelease && (
                   <p className="text-secondaire font-medium">
                     <span className="font-bold">Prochaine sortie : </span>

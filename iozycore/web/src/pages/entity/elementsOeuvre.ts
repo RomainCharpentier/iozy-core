@@ -67,13 +67,13 @@ export const LIBELLES_STATUT: Record<CollectorStatus, string> = {
  * The same sentence whatever the status (owner, 2026-12-10): the answer picked
  * under "Je complète cette série ?" says the status, the text does not.
  */
-export function phraseDesManques(work: WorkDto): string {
-  // The server counts no gap once paused or stopped: count the drawn ones then.
-  // shortcut: a volume set aside with "Pas ce tome" counts again here while paused; read it from the server if that matters.
+export function phraseDesManques(work: WorkDto, ecartes: ReadonlySet<string> = new Set()): string {
+  // The server counts no gap once paused or stopped: count the drawn ones then,
+  // minus those set aside with "Pas ce tome" (GET /works/exclusions).
   const manques =
     work.collectorStatus === 'ONGOING'
       ? work.missingCount
-      : work.elements.filter((e) => (e.state === 'MISSING' || e.state === 'WANTED') && !e.optional).length
+      : work.elements.filter((e) => (e.state === 'MISSING' || e.state === 'WANTED') && !e.optional && !ecartes.has(e.key)).length
   // Without a known total, only the gaps before the last volume owned are
   // counted: the series may go on, so it is a floor, not the number missing.
   if (manques > 0) return `Il t’en manque ${work.totalKnown ? '' : 'au moins '}${manques}`

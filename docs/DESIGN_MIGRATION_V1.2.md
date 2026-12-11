@@ -3121,3 +3121,13 @@ La mesure de Profil au téléphone comptait 9 cibles sous 44 px. Huit sont des f
 masqués des pastilles et la case « Effets sonores », dont on touche l'étiquette de 44 px. La neuvième était réelle :
 le lien de l'adresse publique faisait 20 px de haut. Il en fait 44. Au bureau, les trois icônes de l'en-tête restent à
 40 px sous la souris, comme le veut le lot 291.
+
+### Lot 293 — Un tome écarté ne recompte plus sur une série en pause
+
+Ferme la limite connue du lot 281. Sur une série mise à « Plus tard » ou « Non, je m'arrête là », la fiche compte les
+trous dessinés, et un tome écarté par « Pas ce tome » y revenait. La fiche lit maintenant la liste des éléments écartés
+(`GET /works/exclusions`, celle de Mes manques) et les laisse hors du compte.
+
+Vérifié en direct sur la copie de la collection, puis remise à l'état d'avant : One Piece « au moins 42 », tome 3 écarté
+« au moins 41 », toujours 41 une fois la série en pause (42 avant ce lot). Le balayage du jour, au téléphone et au
+bureau, ne trouve plus ni cible trop petite, ni image cassée, ni débordement sur douze écrans.

@@ -98,6 +98,10 @@ describe('the line under the count', () => {
     expect(
       phraseDesManques(oeuvre({ elements: trous, collectorStatus: 'DROPPED', collectorStatusChosen: false, missingCount: 0 })),
     ).toBe(enCours)
+    // A volume set aside with "Pas ce tome" stays out of the count once paused.
+    expect(phraseDesManques(oeuvre({ elements: trous, collectorStatus: 'PAUSED', missingCount: 0 }), new Set(['volume-3']))).toBe(
+      'Il t’en manque 3',
+    )
   })
 
   it('says complete only when the total is known and reached', () => {

@@ -3218,3 +3218,12 @@ fois, possédée ou non.
 - Le Catalogue compte toutes les œuvres voulues parmi ses résultats, plus seulement celles qu'on n'a pas.
 
 Relevé sur la copie après coup : 31 et 7 sur Collection, Statistiques, Catalogue et Profil.
+
+### Lot 299 — Un profil sans favori n'a plus de une vide
+
+Vu au tour des écrans (2026-12-11) : sans favori, la colonne de la une ne gardait qu'une phrase, face aux chiffres,
+avec 700 px de vide dessous ; le visiteur lisait « Pas encore de favori. ». C'est l'état de tout profil neuf.
+
+- Sans favori, pas de une : les chiffres et « Les plus avancées » se partagent la largeur.
+- Le propriétaire garde une ligne au-dessus (« elle passe en une de ton profil ») ; le visiteur ne lit rien sur les
+  favoris.

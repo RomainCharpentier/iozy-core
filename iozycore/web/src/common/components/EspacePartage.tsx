@@ -61,12 +61,19 @@ export function EspacePartage({
       </header>
 
       {/* By the width of the profile itself, not of the screen: the visitor page and Profil differ. */}
-      <div className="grid gap-12 @5xl:grid-cols-[minmax(0,1fr)_340px] @7xl:grid-cols-[minmax(0,1fr)_400px] @7xl:gap-16">
-        <section aria-labelledby="profil-favoris" className="flex min-w-0 flex-col gap-5">
-          <h2 id="profil-favoris" className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
-            Favoris
-          </h2>
-          {une ? (
+      {/* Without a favorite, no front page: the figures take the whole width instead of facing a hole. */}
+      <div
+        className={
+          une
+            ? 'grid gap-12 @5xl:grid-cols-[minmax(0,1fr)_340px] @7xl:grid-cols-[minmax(0,1fr)_400px] @7xl:gap-16'
+            : 'flex flex-col gap-8'
+        }
+      >
+        {une ? (
+          <section aria-labelledby="profil-favoris" className="flex min-w-0 flex-col gap-5">
+            <h2 id="profil-favoris" className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+              Favoris
+            </h2>
             <div className="flex flex-col gap-8 @xl:flex-row @xl:items-end">
               <div className="w-44 shrink-0 @xl:w-52 @5xl:w-64 @7xl:w-72">
                 <Couverture oeuvre={une} className="aspect-[2/3] w-full shadow-2xl" loading="eager" />
@@ -88,16 +95,22 @@ export function EspacePartage({
                 )}
               </div>
             </div>
-          ) : (
+          </section>
+        ) : (
+          proprietaire && (
             <p className="text-base text-textDim">
-              {proprietaire
-                ? 'Mets une œuvre en favori avec l’étoile de sa fiche : elle s’affiche ici, en grand.'
-                : 'Pas encore de favori.'}
+              Mets une œuvre en favori avec l’étoile de sa fiche : elle passe en une de ton profil.
             </p>
-          )}
-        </section>
+          )
+        )}
 
-        <aside className="flex flex-col gap-9 @2xl:grid @2xl:grid-cols-2 @2xl:items-start @5xl:flex @5xl:items-stretch">
+        <aside
+          className={
+            une
+              ? 'flex flex-col gap-9 @2xl:grid @2xl:grid-cols-2 @2xl:items-start @5xl:flex @5xl:items-stretch'
+              : 'grid gap-9 @2xl:grid-cols-2 @2xl:items-start'
+          }
+        >
           {data.collection.length > 0 && (
             <dl className="iozy-teinte flex flex-col bg-vive px-7 py-6 text-encreVive">
               {data.collection.map((u) => (

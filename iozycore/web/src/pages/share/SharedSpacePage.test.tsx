@@ -58,6 +58,15 @@ describe('SharedSpacePage', () => {
     expect(screen.getAllByText('Pluto').length).toBeGreaterThan(0)
   })
 
+  it('without a favorite, leaves no empty front page: the figures come first', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites: [] })
+    ouvrir()
+
+    expect(await screen.findByText('67 %')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Favoris' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/favori/i)).not.toBeInTheDocument()
+  })
+
   it('stays neutral on a closed or unknown page', async () => {
     vi.mocked(getPublicProfile).mockRejectedValue(new ApiError(404, 'Profil introuvable'))
     ouvrir()

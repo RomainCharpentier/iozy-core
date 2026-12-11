@@ -3057,3 +3057,12 @@ Décision du propriétaire (2026-12-10) : un profil est public par défaut, tous
 - **« Page à ton pseudo »** sur « Partager » : l'interrupteur « Page publique », l'adresse, « Copier l'adresse ».
 - Serveur : `GET /api/public/profiles/{pseudo}` (sans session), `GET`/`PUT /api/share/profile`. La table
   `private_profile` (V53) ne garde que les pages fermées : pas de ligne, page ouverte. Supprimer un compte la vide.
+
+### Lot 287 — Les réglages se comprennent sans explication
+
+La règle du lot 282 passe sur `Reglages.tsx`, laissé de côté alors. Retirées : « Ces réglages suivent ton compte… »,
+les phrases sous « Couleur » (les pastilles disent déjà « Suit la jaquette » et « Vert-bleu »), « Suit le réglage
+clair ou sombre de ton appareil. », « IozyTest lit ce réglage… ». Gardés : « Enregistrement sur ton compte… », le
+secours « ce réglage reste sur cet appareil », « Pas encore réglé sur ton compte » pour le son.
+
+Au passage, `build-charte.mjs --check` ignore les CRLF : sous Windows le test de la charte échouait à tort.

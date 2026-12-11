@@ -109,7 +109,6 @@ describe('the appearance and the color', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Vert-bleu' }))
     expect(screen.getByRole('radio', { name: 'Vert-bleu' })).toBeChecked()
-    expect(screen.getByText('La couleur d’Iozy partout, quelle que soit la jaquette.')).toBeInTheDocument()
 
     expect(choix).toEqual([{ appearance: 'LIGHT' }, { accent: 'TERRACOTTA' }])
   })
@@ -182,7 +181,7 @@ describe('the blindtest sound', () => {
 describe('where a setting lives', () => {
   it('admits when the account did not answer and the device keeps the choice', () => {
     afficher()
-    expect(screen.getByRole('status')).toHaveTextContent('Ces réglages suivent ton compte')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
 
     act(() => declarerEnregistrement('appareil'))
 

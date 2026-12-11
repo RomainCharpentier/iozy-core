@@ -56,7 +56,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
           ? 'Enregistrement sur ton compte…'
           : etat === 'appareil'
             ? 'Ton compte n’a pas répondu : ce réglage reste sur cet appareil pour l’instant.'
-            : 'Ces réglages suivent ton compte, sur IozyCore comme sur IozyTest.'}
+            : null}
       </p>
       {compte.admin && (
         <Link to="/administration" className="btn-discret self-start">
@@ -235,11 +235,6 @@ function LigneCouleur() {
         ]}
         onChoix={(choix) => setAccent(choix)}
       />
-      <p className="text-xs text-textDim">
-        {accent === 'AUTO'
-          ? 'Les boutons et ce qui manque prennent la couleur de la jaquette à l’écran.'
-          : 'La couleur d’Iozy partout, quelle que soit la jaquette.'}
-      </p>
     </Ligne>
   )
 }
@@ -259,9 +254,6 @@ function LigneApparence() {
         ]}
         onChoix={setPreference}
       />
-      {preference === 'system' && (
-        <p className="text-xs text-textDim">Suit le réglage clair ou sombre de ton appareil.</p>
-      )}
     </Ligne>
   )
 }
@@ -369,11 +361,11 @@ function LigneSon({ compte }: { compte: Compte }) {
           Pas enregistré : {messageDe(sauvegarde.error)}
         </p>
       ) : (
-        <p className="text-xs text-textDim">
-          {duCompte
-            ? 'IozyTest lit ce réglage : le changer là-bas le change ici.'
-            : 'Pas encore réglé sur ton compte : IozyTest garde pour l’instant le réglage de chaque appareil.'}
-        </p>
+        !duCompte && (
+          <p className="text-xs text-textDim">
+            Pas encore réglé sur ton compte : IozyTest garde pour l’instant le réglage de chaque appareil.
+          </p>
+        )
       )}
     </Ligne>
   )

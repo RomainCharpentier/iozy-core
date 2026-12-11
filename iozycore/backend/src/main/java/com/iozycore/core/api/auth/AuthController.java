@@ -40,7 +40,7 @@ import java.util.UUID;
  * {@code /etat} tells a client whether it should offer "create the first account"
  * or "sign in" - and serves as the first call, the one that sets the CSRF
  * token. {@code /register} and {@code /login} are open by
- * necessity. {@code /visite} is for the same reason as a share link:
+ * necessity. {@code /visite} is for the same reason as a public page:
  * the person who comes in this way has no account, and does not want one. All the
  * rest of the API asks for a session, {@code /api/public/**} excepted (see
  * SecurityConfig).

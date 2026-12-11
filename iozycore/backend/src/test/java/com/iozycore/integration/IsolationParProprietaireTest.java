@@ -22,9 +22,9 @@ import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
-import com.iozycore.core.api.share.PublicShareController;
-import com.iozycore.core.domain.share.ShareSettings;
-import com.iozycore.core.domain.share.ShareSettingsRepository;
+import com.iozycore.core.application.share.PublicProfile;
+import com.iozycore.core.domain.user.AppUser;
+import com.iozycore.core.domain.user.AppUserRepository;
 import com.iozycore.core.domain.shared.DefaultOwner;
 import com.iozycore.core.domain.tierlist.EntityRank;
 import com.iozycore.core.domain.tierlist.EntityRankRepository;
@@ -58,6 +58,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -117,8 +118,8 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
     @Autowired private FollowedWorkRepository oeuvresSuivies;
     @Autowired private EntityRepository catalogue;
     @Autowired private JdbcTemplate jdbc;
-    @Autowired private ShareSettingsRepository partages;
-    @Autowired private PublicShareController partagePublic;
+    @Autowired private PublicProfile publicProfile;
+    @Autowired private AppUserRepository comptes;
     @Autowired private PurchaseAnalysisService purchaseAnalysis;
     @Autowired private MangaEditionRepository mangaEditions;
     @Autowired private OwnedWorks ownedWorks;
@@ -141,7 +142,7 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
             jdbc.update("DELETE FROM entity WHERE id = ?", oeuvre);
         }
         jdbc.update("DELETE FROM tier_list WHERE owner_id IN (?, ?)", ALICE, BOB);
-        jdbc.update("DELETE FROM share_settings WHERE owner_id IN (?, ?)", ALICE, BOB);
+        jdbc.update("DELETE FROM app_user WHERE id = ?", BOB);
         oeuvresCreees.clear();
         for (UUID analysis : createdAnalyses) {
             jdbc.update("DELETE FROM purchase_analysis WHERE id = ?", analysis);
@@ -443,7 +444,7 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
         connecte(BOB);
         assertThat(ownerships.findByEntityId(serie.id())).isEmpty();
 
-        // The mechanism of the share link: explicit, limited, and restored when
+        // The mechanism of the public page: explicit, limited, and restored when
         // leaving the block.
         List<Ownership> vueDAlice = AuNomDe.executer(ALICE, () -> ownerships.findByEntityId(serie.id()));
         assertThat(vueDAlice).hasSize(1);
@@ -452,23 +453,26 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void un_lien_de_partage_montre_la_collection_de_SON_proprietaire() {
-        // The only path where a read crosses the border, and so the only one
-        // that can break it: the recipient has no session, and what
-        // they must see belongs to someone else.
+    void une_page_publique_montre_la_collection_de_SON_proprietaire() {
+        // A path where a read crosses the border, and so one that can break
+        // it: the visitor has no session, and what they must see belongs to
+        // the account named by the pseudo.
         Entity serieDAlice = oeuvre("Akira");
         Entity serieDeBob = oeuvre("Dorohedoro");
 
         connecte(ALICE);
         ownerships.save(Ownership.acquire(serieDAlice.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
+        Entity envieDAlice = oeuvre("Pluto");
+        envies.save(WishlistEntry.add(envieDAlice.id(), LocalDate.now()));
 
         connecte(BOB);
         ownerships.save(Ownership.acquire(serieDeBob.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
-        ShareSettings lienDeBob = partages.save(ShareSettings.withNewToken(BOB));
+        String pseudoDeBob = "bob" + BOB.toString().substring(0, 6);
+        comptes.save(new AppUser(BOB, pseudoDeBob + "@example.com", "hache", pseudoDeBob, false, Instant.now()));
 
-        // Nobody anymore: exactly the situation of the link recipient.
+        // Nobody anymore: exactly the situation of the visitor.
         SecurityContextHolder.clearContext();
-        var espace = partagePublic.shared(lienDeBob.token());
+        var espace = publicProfile.read(pseudoDeBob).orElseThrow();
 
         List<String> titresVus = espace.collection().stream()
                 .flatMap(univers -> univers.items().stream())
@@ -476,6 +480,8 @@ class IsolationParProprietaireTest extends PostgresIntegrationTest {
                 .toList();
         assertThat(titresVus).contains(serieDeBob.title());
         assertThat(titresVus).doesNotContain(serieDAlice.title());
+        // Bob has no wish: Alice's do not fill the gap.
+        assertThat(espace.wishlist()).isEmpty();
     }
 
     // ------------------------------------------------------------------

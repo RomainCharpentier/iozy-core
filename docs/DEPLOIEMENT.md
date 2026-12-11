@@ -353,8 +353,9 @@ seul comportement.
 - **Le service worker sert la coquille de l'app, jamais `/api`.** Une version
   déployée est donc visible dès la visite suivante, et jamais une donnée
   périmée (voir `public/sw.js`).
-- **`GET /api/public/share/{token}` reste ouvert**, par construction : c'est le
-  lien de partage, dont le destinataire n'a pas de compte. Tout le reste,
+- **`GET /api/public/profiles/{pseudo}` reste ouvert**, par construction : c'est
+  la page publique, dont le visiteur n'a pas de compte. Elle répond 404 si la
+  page est fermée. Tout le reste,
   Swagger compris, demande une session.
 - **La base est la seule chose irremplaçable.** Railway garde des sauvegardes,
   mais un export régulier depuis l'app (Profil ▸ Paramètres ▸ Administration ▸

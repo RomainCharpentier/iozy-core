@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Download, Upload, Wrench } from 'lucide-react'
 import type { AccentCompte, Compte } from '@/common/api/auth'
@@ -8,6 +9,9 @@ import { setAccent, useAccent } from '@/common/lib/accent'
 import { useEtatEnregistrement } from '@/common/lib/preferencesCompte'
 import { useTheme, type PreferenceTheme } from '@/common/lib/theme'
 import { useTitleComposition } from '@/common/lib/titleLanguage'
+import { getProfileVisibility, setProfileVisibility } from '@/common/api/share'
+import { queryKeys } from '@/common/lib/queryKeys'
+import { BoutonCopier } from './BoutonCopier'
 import { ChoixTitres } from './ChoixTitres'
 import { resumeTitres } from './resumeTitres'
 
@@ -45,6 +49,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
           Mon compte
         </h2>
         <LignePseudo compte={compte} />
+        <LignePagePublique pseudo={compte.pseudo} />
         <LigneCouleur />
         <LigneApparence />
         <LigneTitres ouvrir={ouvrirTitres} />
@@ -82,6 +87,51 @@ function Ligne({ titre, idTitre, children }: { titre: string; idTitre: string; c
 
 function messageDe(erreur: unknown): string {
   return erreur instanceof Error && erreur.message ? erreur.message : 'Ton compte n’a pas répondu.'
+}
+
+/**
+ * The public page at /u/pseudo (owner, 2026-12-10): open by default, it shows
+ * the collection and the wishes. Its address follows the pseudo, so it sits
+ * just under it.
+ */
+function LignePagePublique({ pseudo }: { pseudo: string }) {
+  const queryClient = useQueryClient()
+  const visibilite = useQuery({ queryKey: queryKeys.profileVisibility, queryFn: getProfileVisibility })
+  const changer = useMutation({
+    mutationFn: (open: boolean) => setProfileVisibility(open),
+    onSuccess: (etat) => queryClient.setQueryData(queryKeys.profileVisibility, etat),
+  })
+  const adresse = `${window.location.origin}${import.meta.env.BASE_URL}u/${encodeURIComponent(pseudo)}`
+  const erreur = visibilite.error ?? changer.error
+  return (
+    <Ligne titre="Page publique" idTitre="ligne-page-publique">
+      {visibilite.data && (
+        <Pastilles<'ouverte' | 'fermee'>
+          nom="page-publique"
+          idTitre="ligne-page-publique"
+          valeur={visibilite.data.open ? 'ouverte' : 'fermee'}
+          options={[
+            { valeur: 'ouverte', libelle: 'Ouverte' },
+            { valeur: 'fermee', libelle: 'Fermée' },
+          ]}
+          onChoix={(choix) => changer.mutate(choix === 'ouverte')}
+        />
+      )}
+      {visibilite.data?.open && (
+        <div className="flex flex-wrap items-center gap-2">
+          <a href={adresse} target="_blank" rel="noreferrer" className="text-sm break-all text-accentText underline">
+            {adresse}
+          </a>
+          <BoutonCopier texte={adresse} libelle="Copier l’adresse" />
+        </div>
+      )}
+      {erreur && (
+        <p role="alert" className="text-sm text-dangerText">
+          {messageDe(erreur)}
+        </p>
+      )}
+    </Ligne>
+  )
 }
 
 /**

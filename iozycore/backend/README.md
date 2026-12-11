@@ -542,10 +542,10 @@ d'isolation et à connaître avant d'écrire un dépôt :
   compte. Toutes passent désormais par une lecture filtrée, puis une
   suppression de ce qui a été trouvé.
 
-**Le seul franchissement légitime** est le lien de partage : son destinataire
+**Le seul franchissement légitime** est la page publique à un pseudo : son visiteur
 n'a pas de compte, et ce qu'il doit voir appartient à quelqu'un d'autre. Il
 passe par `readOnBehalfOf.run(proprietaire, …)`, écrit en toutes lettres dans
-le cas d'usage `SharedSpaceQuery`. Le port `ReadOnBehalfOf` est implémenté en
+le cas d'usage `PublicProfile`. Le port `ReadOnBehalfOf` est implémenté en
 infrastructure sur `AuNomDe`.
 
 ## Renommer le projet

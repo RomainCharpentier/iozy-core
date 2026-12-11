@@ -73,7 +73,6 @@ const EditionsPage = page(() => import('@/pages/editions/EditionsPage'), 'Editio
 const EntityTypesPage = page(() => import('@/pages/entity-types/EntityTypesPage'), 'EntityTypesPage')
 const ImportPage = page(() => import('@/pages/profile/import/ImportPage'), 'ImportPage')
 const SharedSpacePage = page(() => import('@/pages/share/SharedSpacePage'), 'SharedSpacePage')
-const SharePage = page(() => import('@/pages/share/SharePage'), 'SharePage')
 
 /**
  * EntityTypeFormPage takes a prop: `lazy` returns a component, not an
@@ -206,8 +205,8 @@ function PorteDeVisite({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-/** The route /public/share/:token lives outside AppShell (see SharedSpacePage):
- * someone who opens a share link has no
+/** The public page /u/:pseudo lives outside AppShell (see SharedSpacePage):
+ * someone who opens it has no
  * account and must never see the private tab bar nor be able to
  * navigate in it. All the rest of the app stays in AppShell, unchanged.
  *
@@ -277,8 +276,8 @@ export default function App() {
                   <Route path="/purchase-analysis" element={<PurchaseAnalysisPage />} />
                   <Route path="/purchase-analysis/history" element={<AnalysisHistoryPage />} />
                   <Route path="/purchase-analysis/history/:id" element={<AnalysisHistoryDetailPage />} />
-                  {/* "Partager" (lot 217): the link, its preview, the gift list and the image. */}
-                  <Route path="/share" element={<SharePage />} />
+                  {/* "Partager" left on 2026-12-11: the public page is set on Profil. */}
+                  <Route path="/share" element={<Navigate to="/profile" replace />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/import-bgg" element={<ImportBggPage />} />
                   <Route path="/administration" element={<AdministrationPage />} />
@@ -304,10 +303,10 @@ export default function App() {
                   <Route path="/settings" element={<Navigate to="/profile" replace />} />
                   <Route path="/settings/import" element={<Navigate to="/profile/import" replace />} />
                   {/* Pages that left with the redesign (lot 222): their content
-                      lives on the wall, on À acheter and on Partager. */}
+                      lives on the wall and on À acheter. */}
                   <Route path="/discover" element={<Navigate to="/" replace />} />
                   <Route path="/suggestions" element={<Navigate to="/to-buy" replace />} />
-                  <Route path="/recap" element={<Navigate to="/share" replace />} />
+                  <Route path="/recap" element={<Navigate to="/profile" replace />} />
                   <Route path="/profile/import" element={<ImportPage />} />
                   {/* The fallback, last: without it an unknown URL rendered
                       an empty `<main>` with the navigation around it - a screen that

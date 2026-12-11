@@ -20,7 +20,7 @@ version: "3.9"
 #
 # What stays open, and the server decides it (see SecurityConfig,
 # not this file): the login, the state of the instance, and
-# GET /api/public/share/{token} - whose token acts as a password.
+# GET /api/public/profiles/{pseudo} - the public page of an account.
 #
 # Practical consequence: two Traefik routers instead of four. The
 # path exceptions have no reason to exist since there is no door

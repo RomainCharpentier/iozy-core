@@ -12,9 +12,9 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
 
-  // --- The four destinations, Accueil lit at home. "Mes manques" took the place of
+  // --- The three destinations, Accueil lit at home. "Mes manques" took the place of
   //     Sorties and À acheter, and carries no count (owner, 2026-12-10).
-  await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Collection', 'Mes manques', 'Partager'])
+  await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Collection', 'Mes manques'])
   await expect(nav.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page')
 
   await nav.getByRole('link', { name: /^Mes manques/ }).click()
@@ -33,11 +33,9 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await expect(page).toHaveURL(/\/to-buy\?vue=frise$/)
   await expect(nav.getByRole('link', { name: /^Mes manques/ })).toHaveAttribute('aria-current', 'page')
 
-  // --- "Partager" opens its own page (lot 217)
-  await nav.getByRole('link', { name: 'Partager' }).click()
-  await expect(page).toHaveURL(/\/share$/)
-  await expect(page.getByRole('heading', { name: 'Ta page publique' })).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Partager' })).toHaveAttribute('aria-current', 'page')
+  // --- The old "Partager" address leads to Profil, where the public page is set
+  await page.goto('/share')
+  await expect(page).toHaveURL(/\/profile$/)
 
   // --- The search sends its text to the catalog
   const champ = page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).first()

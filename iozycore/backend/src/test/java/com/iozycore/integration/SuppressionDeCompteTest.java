@@ -19,10 +19,6 @@ import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import com.iozycore.core.domain.work.CollectorStatus;
 import com.iozycore.core.domain.purchase.MonthlyBudget;
 import com.iozycore.core.domain.purchase.MonthlyBudgetRepository;
-import com.iozycore.core.domain.share.GiftLink;
-import com.iozycore.core.domain.share.GiftLinkRepository;
-import com.iozycore.core.domain.share.PinnedWorks;
-import com.iozycore.core.domain.share.PinnedWorksRepository;
 import com.iozycore.core.domain.user.AccountPreferences;
 import com.iozycore.core.domain.user.AccountPreferencesRepository;
 import com.iozycore.core.domain.work.WorkCollectorStatus;
@@ -78,8 +74,6 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
     @Autowired private FollowedWorkRepository suivies;
     @Autowired private WorkCollectorStatusRepository statuts;
     @Autowired private MonthlyBudgetRepository budgets;
-    @Autowired private GiftLinkRepository giftLinks;
-    @Autowired private PinnedWorksRepository pins;
     @Autowired private AccountPreferencesRepository preferences;
     @Autowired private JdbcTemplate jdbc;
 
@@ -161,8 +155,13 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         suivies.save(FollowedWork.follow(serie.id(), LocalDate.now()));
         statuts.save(WorkCollectorStatus.create(serie.id(), CollectorStatus.PAUSED, Instant.now()));
         budgets.save(MonthlyBudget.create(new BigDecimal("150"), Instant.now()));
-        giftLinks.save(GiftLink.issue(bob.id(), Instant.now()));
-        pins.replace(new PinnedWorks(List.of(serie.id())));
+        // Rows left by the removed "Partager" screen (no code writes them since 2026-12-11).
+        jdbc.update("INSERT INTO share_settings (owner_id, token) VALUES (?, ?)",
+                bob.id(), "old-" + UUID.randomUUID());
+        jdbc.update("INSERT INTO gift_link (id, owner_id, token, token_hash, expires_at) VALUES (?, ?, ?, ?, now())",
+                UUID.randomUUID(), bob.id(), "old-" + UUID.randomUUID(), UUID.randomUUID().toString());
+        jdbc.update("INSERT INTO share_pin (id, owner_id, entity_id, position) VALUES (?, ?, ?, 0)",
+                UUID.randomUUID(), bob.id(), serie.id());
         preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, null, null, null));
 
         connecte(DefaultOwner.ID);
@@ -171,6 +170,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         assertThat(lignesDe("followed_work", bob.id())).isZero();
         assertThat(lignesDe("work_collector_status", bob.id())).isZero();
         assertThat(lignesDe("purchase_budget", bob.id())).isZero();
+        assertThat(lignesDe("share_settings", bob.id())).isZero();
         assertThat(lignesDe("gift_link", bob.id())).isZero();
         assertThat(lignesDe("share_pin", bob.id())).isZero();
         assertThat(lignesDe("account_preferences", bob.id())).isZero();

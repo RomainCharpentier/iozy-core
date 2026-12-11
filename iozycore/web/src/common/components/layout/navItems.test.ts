@@ -21,7 +21,6 @@ const ROUTES: [chemin: string, destination: string][] = [
   ['/purchase-analysis', 'acheter'],
   ['/purchase-analysis/history', 'acheter'],
   ['/purchase-analysis/history/42', 'acheter'],
-  ['/share', 'partager'],
 ]
 
 function allumees(pathname: string): string[] {
@@ -48,16 +47,11 @@ describe('the navigation highlighting', () => {
 
 describe('the list itself', () => {
   it('carries the destinations of the site, in their order', () => {
-    expect(NAV_ITEMS.map((item) => item.label)).toEqual(['Accueil', 'Collection', 'Mes manques', 'Partager'])
+    expect(NAV_ITEMS.map((item) => item.label)).toEqual(['Accueil', 'Collection', 'Mes manques'])
   })
 
   it('leaves IozyTest out: a neighbour app, reached by the app switcher (lot 234)', () => {
     expect(NAV_ITEMS.some((item) => item.label === 'IozyTest' || item.href === '/test/')).toBe(false)
-  })
-
-  it('opens the "Partager" page (lot 217)', () => {
-    const partager = NAV_ITEMS.find((item) => item.cle === 'partager')
-    expect(partager?.to).toBe('/share')
   })
 
   it('gives each entry a short label that fits in the thumb bar', () => {
@@ -73,6 +67,6 @@ describe('the navigation of a visitor', () => {
   })
 
   it('keeps everything for an account', () => {
-    expect(destinationsPour(false)).toHaveLength(4)
+    expect(destinationsPour(false)).toHaveLength(3)
   })
 })

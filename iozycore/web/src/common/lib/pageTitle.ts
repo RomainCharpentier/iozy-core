@@ -20,7 +20,6 @@ const PAGES: Array<[pattern: string, name: string]> = [
   ['/tier-lists/*', 'Classements'],
   ['/to-buy/*', 'Mes manques'],
   ['/purchase-analysis/*', 'Analyse d’achat'],
-  ['/share', 'Partager'],
   ['/public/share/*', 'Espace partagé'],
   ['/u/:pseudo', 'Page publique'],
   ['/profile/*', 'Profil'],

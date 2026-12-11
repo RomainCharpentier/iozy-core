@@ -23,4 +23,4 @@ Ce dossier est IozyCore, le cœur de ce dépôt (IozyTest a le sien depuis le 20
 
 Le backend est un **modulith DDD** : un cœur (`core`) et quatre univers (`manga`, `videogame`, `boardgame`, `custom`). Un univers dépend du cœur, jamais l'inverse, jamais d'un autre univers. Le cœur expose des points d'extension que les univers implémentent. `ModulesTest` (Spring Modulith) vérifie ces frontières à chaque build.
 
-Sécurité : l'API demande une session (cookie), sauf connexion, état de l'instance et liens de partage. Les données privées sont filtrées par propriétaire par `@TenantId` (Hibernate), pas dans les requêtes. Détails dans `backend/CLAUDE.md`.
+Sécurité : l'API demande une session (cookie), sauf connexion, état de l'instance et page publique à un pseudo. Les données privées sont filtrées par propriétaire par `@TenantId` (Hibernate), pas dans les requêtes. Détails dans `backend/CLAUDE.md`.

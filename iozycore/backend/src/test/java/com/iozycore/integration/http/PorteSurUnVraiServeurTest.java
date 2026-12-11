@@ -69,12 +69,20 @@ class PorteSurUnVraiServeurTest {
     private int port;
 
     @Test
-    void un_lien_de_partage_inconnu_rend_404_a_un_visiteur_anonyme_et_non_401() {
-        ResponseEntity<String> reponse = http.getForEntity("/api/public/share/jeton-qui-n-existe-pas", String.class);
+    void une_page_publique_inconnue_rend_404_a_un_visiteur_anonyme_et_non_401() {
+        ResponseEntity<String> reponse = http.getForEntity("/api/public/profiles/pseudo-qui-n-existe-pas", String.class);
 
-        // A 401 here would mean "create an account to see this link" - which
+        // A 401 here would mean "create an account to see this page" - which
         // empties of its meaning the only feature planned for people
         // who will never have one.
+        assertThat(reponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void an_old_share_link_answers_404_to_an_anonymous_visitor() {
+        // The secret links are gone (2026-12-11): one already sent must stop working.
+        ResponseEntity<String> reponse = http.getForEntity("/api/public/share/un-ancien-jeton", String.class);
+
         assertThat(reponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 

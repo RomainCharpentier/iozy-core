@@ -7,10 +7,11 @@ import java.util.function.Supplier;
 /**
  * Work on behalf of another owner, for the length of one block, and say so.
  *
- * <h2>The only legitimate case</h2>
- * A share link: its recipient has no account, and what they must
- * see belongs to someone else. The isolation cannot come from
- * the session - it comes from the <b>token</b>, which names its owner.
+ * <h2>The only legitimate cases</h2>
+ * The public page of an account and the calendar feed: their reader has no
+ * session, and what they must see belongs to someone else. The isolation cannot
+ * come from the session - it comes from the <b>pseudo</b> or the <b>token</b>,
+ * which names the owner.
  *
  * <h2>Why it is read at the place where it happens</h2>
  * Reading on behalf of someone else is exactly what an isolation is meant to
@@ -19,7 +20,7 @@ import java.util.function.Supplier;
  * lines concerned.
  *
  * <pre>{@code
- * return AuNomDe.executer(settings.ownerId(), () -> collectionPartagee());
+ * return AuNomDe.executer(account.id(), () -> sharedSpaceQuery.current());
  * }</pre>
  *
  * <p>The restore is guaranteed ({@code finally} block), even if the

@@ -3066,3 +3066,19 @@ clair ou sombre de ton appareil. », « IozyTest lit ce réglage… ». Gardés 
 secours « ce réglage reste sur cet appareil », « Pas encore réglé sur ton compte » pour le son.
 
 Au passage, `build-charte.mjs --check` ignore les CRLF : sous Windows le test de la charte échouait à tort.
+
+### Lot 288 — Un profil public, plus d'écran « Partager »
+
+Décision du propriétaire (2026-12-11) : un profil public, sans l'écran « Partager ».
+
+- **L'écran « Partager » disparaît**, avec son entrée dans la barre (trois destinations), le raccourci « Partager
+  ma collection » de Collection et la ligne de Profil. `/share` et `/recap` mènent à Profil.
+- **Profil ▸ Mon compte ▸ « Page publique »**, sous le pseudo : Ouverte / Fermée, l'adresse `/u/<pseudo>` (un lien)
+  et « Copier l'adresse ».
+- **La page publique** montre le pseudo, la collection (ce qui est possédé) et les envies, un onglet chacun.
+  Fermée, absente ou vide : « Cette page n'existe pas ou n'est pas publique. »
+- **Retirés, serveur compris** : le lien secret, la liste de cadeaux, « Mes incontournables », la valeur et les Tier
+  Lists sur la page publique, l'image de l'année. Sans écran pour le fermer, un lien déjà envoyé serait resté ouvert :
+  `/api/public/share/{token}` n'existe plus, et un ancien lien affiche « Ce lien n'existe plus. »
+
+Les tables de l'ancien partage restent en base (aucune migration) ; supprimer un compte les vide toujours.

@@ -35,8 +35,8 @@ import java.util.UUID;
  * only safe way to be wrong.
  *
  * <h2>Reading on behalf of another, explicitly</h2>
- * One legitimate case exists: a share link. Its recipient has no
- * account, and what they must see belongs to someone else. This goes through
+ * Two legitimate cases exist: the public page of an account and the calendar
+ * feed. Their reader has no session, and what they must see belongs to someone else. This goes through
  * {@link AuNomDe}, which says it in plain words at the place where it happens -
  * rather than through a silent exception in the resolver.
  */

@@ -27,6 +27,8 @@ const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
 const api = vi.hoisted(() => ({ modifierCompte: vi.fn() }))
 vi.mock('@/common/api/auth', () => api)
+const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn() }))
+vi.mock('@/common/api/share', () => partage)
 
 const COMPTE: Compte = {
   id: 'u1',
@@ -63,6 +65,8 @@ beforeEach(() => {
   choix.length = 0
   window.addEventListener(EVENEMENT_PREFERENCE_CHOISIE, ecoute)
   api.modifierCompte.mockImplementation(async (m) => ({ ...COMPTE, ...m }))
+  partage.getProfileVisibility.mockResolvedValue({ open: true })
+  partage.setProfileVisibility.mockImplementation(async (open: boolean) => ({ open }))
 })
 
 afterEach(() => {
@@ -96,6 +100,21 @@ describe('the pseudo', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ce pseudo est déjà pris.')
     expect(screen.getByLabelText('Nouveau pseudo')).toHaveValue('pris')
+  })
+})
+
+describe('the public page', () => {
+  it('shows its address while open, and closes in one choice', async () => {
+    afficher()
+
+    const adresse = await screen.findByRole('link', { name: /\/u\/romain$/ })
+    expect(adresse).toHaveAttribute('href', expect.stringMatching(/\/u\/romain$/))
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Fermée' }))
+
+    expect(partage.setProfileVisibility).toHaveBeenCalledWith(false)
+    await waitFor(() => expect(screen.queryByRole('link', { name: /\/u\/romain$/ })).not.toBeInTheDocument())
+    expect(screen.getByRole('radio', { name: 'Fermée' })).toBeChecked()
   })
 })
 

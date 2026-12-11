@@ -22,9 +22,10 @@
 > d'IozyCore plus IozyTest, lues dans `navItems.ts` : **Accueil** `/` (le mur),
 > **Collection** `/collection` (et les fiches `/entity/:id`), **Sorties**
 > `/releases`, **À acheter** `/to-buy` (avec l'analyse d'annonce en panneau,
-> `/to-buy/analyse`) et **Partager** `/share`. Découvrir, Suggestions et le
+> `/to-buy/analyse`). **Partager** `/share` a disparu le 2026-12-11 (lot 288) : la
+> page publique `/u/<pseudo>` se règle dans Profil, `/share` y mène. Découvrir, Suggestions et le
 > Bilan comme page ont disparu au lot 222 : `/discover` mène à l'accueil,
-> `/suggestions` à À acheter, `/recap` à Partager. Les Tier Lists se
+> `/suggestions` à À acheter, `/recap` à Profil. Les Tier Lists se
 > rejoignent depuis le Profil. Les parcours décrits plus bas qui partent de
 > Découvrir datent d'avant ; le code et les parcours e2e font foi.
 
@@ -1206,6 +1207,12 @@ séries déjà possédées.
 **Statut** : `COMPLET`
 
 ### 53. Partager son espace — collection, envies, ou les deux
+
+> **Retiré le 2026-12-11 (lot 288).** Plus de lien secret, de liste de cadeaux ni
+> d'incontournables : la page publique à son pseudo (`/u/<pseudo>`, collection et
+> envies) s'ouvre ou se ferme dans Profil. Un ancien lien dit « Ce lien n'existe
+> plus. » La suite décrit l'ancien partage.
+
 *(unifié le 2026-08-21 ; remplace les parcours « Partager ma collection » et
 « Partager ma liste d'envies », qui étaient deux systèmes séparés)*
 
@@ -1659,7 +1666,7 @@ IozyCore
 ├── À acheter  (/to-buy)             manques, budget, coût pour finir une série
 │   └── Analyse (/to-buy/analyse)    → 35 à 41
 │
-├── Partager  (/share)               → 53 Partager son espace · 56 Bilan en image
+├── Page publique  (/u/<pseudo>, réglée dans Profil)
 │
 ├── Chercher  (/add, Catalogue)      → 27 à 31
 │   ├── Scan (/scan)                 → 32 caméra (iPhone compris) · 33 saisie · 34 menu

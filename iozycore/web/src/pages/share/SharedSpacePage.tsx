@@ -1,31 +1,30 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { getPublicProfile, getSharedSpace } from '@/common/api/share'
+import { getPublicProfile } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
 import { Squelette } from '@/common/components/Squelette'
 import { FondPleinCadre, PleinCadreProvider } from '@/common/components/pleinCadre/PleinCadre'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { EspacePartage } from './EspacePartage'
-import { jaquetteDeFond, MESSAGE_LIEN_EXPIRE } from './libelles'
+import { jaquetteDeFond } from './libelles'
 
 /**
- * The shared space, seen by someone who has no account.
+ * The public page of an account, at /u/pseudo, seen by someone who has no
+ * account.
  *
  * **Strictly read-only.** Deliberately outside the private AppShell: no
  * private navigation, no avatar, no deep link to the application. What the
  * page receives is already filtered by the server.
  *
- * <h2>Plein cadre (lot 217)</h2>
- * The page has its own backdrop: the first pinned work ("Mes
- * incontournables"), blurred, lends its colors to the page - else the first
- * cover shown, else the brand tones. The content is {@link EspacePartage}, the
- * same component as the owner's preview.
+ * <h2>Plein cadre</h2>
+ * The first cover shown, blurred, lends its colors to the page.
  *
- * <h2>Three ways a link stops</h2>
- * 404 (unknown or revoked) shows a neutral message, never a detail that would
- * let one guess the link existed. 410 is a gift list past its thirty days:
- * "Ce lien a expiré", so the visitor asks for a new one.
+ * <h2>When there is nothing to show</h2>
+ * Unknown pseudo, closed page or empty page: the server answers 404 for all
+ * three, and the page says the same neutral sentence. The old secret links
+ * (/public/share/token, removed on 2026-12-11) land here too and say they no
+ * longer work, without asking the server.
  */
 export function SharedSpacePage() {
   return (
@@ -37,42 +36,40 @@ export function SharedSpacePage() {
 }
 
 function Contenu() {
-  // A share link carries a token; the public page of an account, a pseudo.
-  const { token, pseudo } = useParams<{ token?: string; pseudo?: string }>()
-  const sharedQuery = useQuery({
-    queryKey: pseudo ? queryKeys.publicProfile(pseudo) : queryKeys.sharedSpace(token!),
-    queryFn: () => (pseudo ? getPublicProfile(pseudo) : getSharedSpace(token!)),
+  const { pseudo } = useParams<{ pseudo?: string }>()
+  const profil = useQuery({
+    queryKey: queryKeys.publicProfile(pseudo ?? ''),
+    queryFn: () => getPublicProfile(pseudo!),
+    enabled: !!pseudo,
     retry: false,
   })
-  const data = sharedQuery.data
+  const data = profil.data
   usePleinCadre(jaquetteDeFond(data))
 
-  const statut = sharedQuery.error instanceof ApiError ? sharedQuery.error.status : null
+  const statut = profil.error instanceof ApiError ? profil.error.status : null
+  const message = !pseudo
+    ? "Ce lien n'existe plus."
+    : profil.isError
+      ? statut === 404
+        ? "Cette page n'existe pas ou n'est pas publique."
+        : 'Impossible de charger cette page pour le moment.'
+      : null
   return (
     <div className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-8">
-      {sharedQuery.isLoading && (
+      {pseudo && profil.isLoading && (
         <>
-          <h1 className="font-display text-4xl font-bold text-textPrimary">Espace partagé</h1>
+          <h1 className="font-display text-4xl font-bold [overflow-wrap:anywhere] text-textPrimary">{pseudo}</h1>
           <Squelette lignes={3} />
         </>
       )}
-      {sharedQuery.isError && (
-        // Without data, a neutral title: announcing "Envies partagées" on a
-        // revoked link would suggest it once led somewhere.
+      {message && (
+        // A neutral title: naming the pseudo on a closed page would confirm the account exists.
         <div className="iozy-verre iozy-verre--fort flex flex-col gap-2 rounded-3xl p-6">
-          <h1 className="font-display text-4xl font-bold text-textPrimary">Espace partagé</h1>
-          <p className="text-textDim">
-            {statut === 404
-              ? pseudo
-                ? "Cette page n'existe pas ou n'est pas publique."
-                : "Ce lien n'existe pas ou n'est plus actif."
-              : statut === 410
-                ? `${MESSAGE_LIEN_EXPIRE} Demande un nouveau lien à la personne qui te l’a envoyé.`
-                : 'Impossible de charger cette page pour le moment.'}
-          </p>
+          <h1 className="font-display text-4xl font-bold text-textPrimary">Page publique</h1>
+          <p className="text-textDim">{message}</p>
         </div>
       )}
-      {data && <EspacePartage data={data} />}
+      {data && pseudo && <EspacePartage pseudo={pseudo} data={data} />}
     </div>
   )
 }

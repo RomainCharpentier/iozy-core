@@ -16,7 +16,7 @@ import java.util.Optional;
  * <h2>The token names the owner</h2>
  * The app has no session, so the isolation cannot come from one: the releases
  * are read on behalf of the owner of the link ({@link ReadOnBehalfOf}), the same
- * crossing as a share link, written at the place where it happens.
+ * crossing as the public page of an account, written at the place where it happens.
  *
  * <h2>Which period</h2>
  * From a month ago to eleven months ahead. The past month keeps a release the

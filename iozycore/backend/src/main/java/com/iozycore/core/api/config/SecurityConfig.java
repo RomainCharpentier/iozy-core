@@ -44,8 +44,8 @@ import java.util.List;
  * <h2>What stays open, and why</h2>
  * Only three paths: the <b>creation of the first account</b> and
  * <b>sign-in</b> (otherwise nobody could ever enter), and
- * <b>{@code /api/public/**}</b> - the share links, whose whole
- * purpose it is: a visitor who is sent a link has no account.
+ * <b>{@code /api/public/**}</b> - the public page of an account, whose whole
+ * purpose it is: a visitor who is sent its address has no account.
  * Their filtering is done on the server side and covered by a test that looks for
  * private data in the serialized response.
  *
@@ -357,8 +357,8 @@ public class SecurityConfig {
                         // below. Since Spring Security 6, the chain
                         // also applies to this internal redirect: without
                         // this line, a 404 meant for an anonymous visitor
-                        // went back to 401 - seen live on a share
-                        // link, while the MockMvc tests, which do not
+                        // went back to 401 - seen live on a public
+                        // page, while the MockMvc tests, which do not
                         // replay this redirect, said 404.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/etat").permitAll()
@@ -366,7 +366,7 @@ public class SecurityConfig {
                         // session it gives can only read the shared catalog
                         // (see LectureSeuleInvite).
                         .requestMatchers("/api/auth/visite").permitAll()
-                        // The share links: their recipient has no account.
+                        // The public pages of the accounts: their visitor has no account.
                         .requestMatchers("/api/public/**").permitAll()
                         // The administration of the INSTANCE - who has an account, and
                         // deleting one. Declared BEFORE `anyRequest`, otherwise

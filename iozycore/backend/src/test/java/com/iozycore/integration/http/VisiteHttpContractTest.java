@@ -15,9 +15,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -111,12 +111,10 @@ class VisiteHttpContractTest extends PostgresIntegrationTest {
                 // in a failure, or in an error on their side.
                 .andExpect(jsonPath("$.error").value(Matchers.containsString("lecture seule")));
 
-        // Setting the sharing of their host, in particular: a visitor has nothing
-        // to decide about what their host exposes.
-        mockMvc.perform(patch("/api/share").session(visite).with(csrf())
-                        .contentType("application/json").content("{\"shareWishlist\":false}"))
-                .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/share").session(visite).with(csrf()))
+        // Opening or closing a public page, in particular: a visitor has nothing
+        // to decide about what an account exposes.
+        mockMvc.perform(put("/api/share/profile").session(visite).with(csrf())
+                        .contentType("application/json").content("{\"open\":false}"))
                 .andExpect(status().isForbidden());
     }
 

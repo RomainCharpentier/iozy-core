@@ -162,7 +162,7 @@ Les autres écrans s'atteignent depuis ces trois-là :
 - l'éditeur de types de collection (`/types`), le profil (`/profile`, avec
   l'import BGG et l'import de collection) et l'administration
   (`/administration`, réservée à l'administrateur) ;
-- la page d'un lien de partage (`/public/share/:token`), sans compte.
+- la page publique d'un compte (`/u/:pseudo`), sans compte.
 
 Volontairement pas construit : un cache hors-ligne des données. TanStack Query
 sert de cache mémoire pendant la session, mais rien n'est persisté (voir la

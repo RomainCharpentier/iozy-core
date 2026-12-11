@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** The public page of an account, by its pseudo: no authentication, like a share link. */
+/** The public page of an account, by its pseudo: no authentication. */
 @RestController
 @RequestMapping("/api/public/profiles")
 @Tag(name = "Public profile", description = "Read only, unauthenticated, open unless its owner closed it")

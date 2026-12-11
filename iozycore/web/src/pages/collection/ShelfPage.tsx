@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { BarChart3, CalendarCheck, Heart, Layers, Library, Link2, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
+import { BarChart3, CalendarCheck, Heart, Layers, Library, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { BarreCategories } from './BarreCategories'
@@ -403,21 +403,6 @@ export function ShelfPage() {
               </button>
               </>
             )}
-            {/* Shortcut to the common sharing, not a second mechanism:
-                collection and wishes are shared by the SAME link, and this
-                shortcut leads to the "Partager" page (lot 217), like the bar.
-                Entering from here does not create one more token. */}
-            <button
-              type="button"
-              onClick={() => {
-                setHubMenuOpen(false)
-                navigate('/share')
-              }}
-              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
-            >
-              <Link2 size={17} />
-              Partager ma collection
-            </button>
           </div>
         </>
       )}

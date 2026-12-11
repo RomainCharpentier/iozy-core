@@ -19,9 +19,9 @@ import { Reglages } from './Reglages'
  * applies at once and follows the account.
  *
  * <h2>Then where to go next (lot 229)</h2>
- * The share settings, the rankings and the value were three cards here.
- * Sharing has its own page since lot 217, the value lives on Statistiques:
- * one row each now leads there, in the tool template.
+ * The rankings and the value were cards here; they live on their own
+ * screens, one row each leads there, in the tool template. The public page
+ * is a row of the settings since the "Partager" screen left (2026-12-11).
  *
  * <h2>The backdrop</h2>
  * The cover of the week's lead, the same as the home page: the profile is
@@ -59,14 +59,11 @@ export function ProfilePage() {
 
       <Reglages ouvrirTitres={focusTitres} />
 
-      {/* What used to be three cards (the share settings, the rankings, the value)
-          lives on its own screen: here, one row each leads there. Sharing is set on
-          Partager since lot 217. */}
+      {/* The rankings and the value live on their own screens: one row each leads there. */}
       <nav aria-label="Aller plus loin" className="flex flex-col border-t border-ligneVerre">
         {[
           { to: '/stats', titre: 'Statistiques' },
           { to: '/tier-lists', titre: 'Tier Lists' },
-          { to: '/share', titre: 'Partager' },
         ].map((acces) => (
           <Link
             key={acces.to}

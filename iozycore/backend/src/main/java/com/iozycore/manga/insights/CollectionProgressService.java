@@ -215,7 +215,7 @@ public class CollectionProgressService implements SeriesProgressSource {
     }
 
     /** The attributes are an untyped bag: the same field can arrive as an Integer from one
-     * provider and as a String from another (see PublicShareController). */
+     * provider and as a String from another. */
     private static Integer volumeNumberOf(Variant variant) {
         Object value = variant.attributes().get(VOLUME_NUMBER);
         if (value instanceof Number number) {

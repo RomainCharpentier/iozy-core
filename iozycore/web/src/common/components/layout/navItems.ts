@@ -1,4 +1,4 @@
-import { House, Library, Share2, ShoppingBag, type LucideIcon } from 'lucide-react'
+import { House, Library, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { estReserveeAuxComptes } from '@/common/lib/accesInvite'
 
 export interface NavItem {
@@ -23,8 +23,8 @@ export interface NavItem {
  * The global destinations of the site - **a single list**, read by the top
  * bar and by the thumb bar.
  *
- * <h2>Four destinations</h2>
- * Accueil, Collection, Mes manques, Partager. "Mes manques" took the place of
+ * <h2>Three destinations</h2>
+ * Accueil, Collection, Mes manques. "Mes manques" took the place of
  * "Sorties" and "À acheter", which spoke of the same things: what one wants,
  * on sale now (its Liste view) or coming (its Frise view, at `/releases`).
  * Searching and adding are not a tab: they live in the "Chercher ou ajouter"
@@ -56,15 +56,6 @@ export const NAV_ITEMS: NavItem[] = [
     // The listing analysis opens in a side panel of the page and keeps its own
     // address; `/releases` is the old Sorties page, now the Frise view.
     activeWhen: (p) => p.startsWith('/to-buy') || p.startsWith('/purchase-analysis') || p.startsWith('/releases'),
-  },
-  {
-    cle: 'partager',
-    // Its own page since lot 217.
-    to: '/share',
-    label: 'Partager',
-    labelCourt: 'Partager',
-    icon: Share2,
-    activeWhen: (p) => p === '/share' || p.startsWith('/share/'),
   },
 ]
 

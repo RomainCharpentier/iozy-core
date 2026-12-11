@@ -74,9 +74,9 @@ Deux trous que `@TenantId` ne bouche pas :
 - `findById` JPA charge par clé primaire **sans requête**, donc sans filtre. Utilise les `findOneById` dérivés.
 - `deleteById` et les `deleteBy…` en masse ignorent le filtre. Lis d'abord (filtré), supprime ensuite ce qui a été trouvé.
 
-Le seul franchissement légitime en JPA est le lien de partage (`readOnBehalfOf.run(proprietaire, …)` dans `SharedSpaceQuery`, port `ReadOnBehalfOf` implémenté sur `AuNomDe`).
+Le seul franchissement légitime en JPA est la page publique à un pseudo (`readOnBehalfOf.run(proprietaire, …)` dans `PublicProfile`, port `ReadOnBehalfOf` implémenté sur `AuNomDe`).
 
-Le SQL natif (`nativeQuery`, `JdbcTemplate`) ne passe **pas** par `@TenantId` : il doit nommer `owner_id` lui-même. C'est le cas des écritures « insère ou remplace » (`ON CONFLICT (owner_id)`), des épingles du partage, des liens cadeaux et du jeton de calendrier. Trois lectures traversent la cloison exprès, et le disent : `JdbcDonneesParProprietaire` (suppression de compte), `SqlEntityReferenceCounter` (ce qui retient une œuvre partagée, tous comptes confondus) et `countByEditionIdAllOwners` (les observations de prix qui retiennent une édition). Une nouvelle requête native sur une table privée sans `owner_id` montre la collection des autres.
+Le SQL natif (`nativeQuery`, `JdbcTemplate`) ne passe **pas** par `@TenantId` : il doit nommer `owner_id` lui-même. C'est le cas des écritures « insère ou remplace » (`ON CONFLICT (owner_id)`), de la page publique fermée et du jeton de calendrier. Trois lectures traversent la cloison exprès, et le disent : `JdbcDonneesParProprietaire` (suppression de compte), `SqlEntityReferenceCounter` (ce qui retient une œuvre partagée, tous comptes confondus) et `countByEditionIdAllOwners` (les observations de prix qui retiennent une édition). Une nouvelle requête native sur une table privée sans `owner_id` montre la collection des autres.
 
 ## Sécurité et sessions
 

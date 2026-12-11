@@ -97,10 +97,10 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
     // ------------------------------------------------------- What is open
 
     @Test
-    void un_lien_de_partage_reste_lisible_par_qui_n_a_pas_de_compte() throws Exception {
-        // This is the whole reason for these routes. An unknown token returns 404,
+    void une_page_publique_reste_lisible_par_qui_n_a_pas_de_compte() throws Exception {
+        // This is the whole reason for these routes. An unknown pseudo returns 404,
         // which proves that the request did reach the controller.
-        mockMvc.perform(get("/api/public/share/jeton-qui-n-existe-pas"))
+        mockMvc.perform(get("/api/public/profiles/pseudo-qui-n-existe-pas"))
                 .andExpect(status().isNotFound());
     }
 

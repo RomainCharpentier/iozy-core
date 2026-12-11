@@ -91,3 +91,10 @@ Dessiner a contredit le texte à plusieurs endroits. Chaque ligne a modifié une
 | Sur téléphone, un champ de recherche en haut est hors de portée du pouce | La palette met son champ en bas (N-13) |
 
 La suite de cette liste (lignes 6 à 25), issue des écrans dessinés ensuite puis des scénarios rejoués de bout en bout, est dans l'[évaluation de la cible](03-evaluation-de-la-cible.md).
+
+## 2026-12-11 : plus d'écran « Partager »
+
+Décision du propriétaire, livrée au lot 288 : la page publique à son pseudo se règle dans Profil (ouverte ou fermée)
+et montre la collection et les envies. L'écran « Partager », le lien secret, la liste de cadeaux avec réservation et
+« Mes incontournables » sortent de la cible : A-12 se réduit à cette page. Les maquettes « Partager » et « Page
+publique » (réserver, classements) ne font plus foi.

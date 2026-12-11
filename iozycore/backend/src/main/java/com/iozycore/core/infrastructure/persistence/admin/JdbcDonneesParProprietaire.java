@@ -48,6 +48,7 @@ public class JdbcDonneesParProprietaire implements DonneesParProprietaire {
             "followed_edition",
             "followed_work",
             "collector_preferences",
+            // No code writes these three since 2026-12-11; old rows still go with the account.
             "share_settings",
             "share_pin",
             "gift_link",

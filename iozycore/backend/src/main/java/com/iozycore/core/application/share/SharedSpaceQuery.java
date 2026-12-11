@@ -92,7 +92,13 @@ public class SharedSpaceQuery {
         // per wish: this path is not authenticated and anyone can call it again
         // as many times as they want.
         Map<UUID, Entity> worksById = allWorks();
-        return wishlistEntryRepository.findAll().stream()
+        // One line per work: a work wished volume by volume is still one wish
+        // for a visitor, dated by its first one.
+        Map<UUID, WishlistEntry> onePerWork = new LinkedHashMap<>();
+        wishlistEntryRepository.findAll().stream()
+                .sorted(Comparator.comparing(WishlistEntry::addedAt))
+                .forEach(entry -> onePerWork.putIfAbsent(entry.entityId(), entry));
+        return onePerWork.values().stream()
                 .map(entry -> toWishlistItem(entry, worksById.get(entry.entityId())))
                 .flatMap(Optional::stream)
                 .sorted(Comparator.comparing(SharedWishlistItem::title, String.CASE_INSENSITIVE_ORDER))

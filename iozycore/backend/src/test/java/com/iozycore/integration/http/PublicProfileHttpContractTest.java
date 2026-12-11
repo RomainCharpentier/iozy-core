@@ -147,6 +147,19 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_work_wished_volume_by_volume_is_one_wish() throws Exception {
+        Entity pluto = work("Pluto");
+        var tome1 = pluto.addVariant("Tome 1", java.util.Map.of("volumeNumber", 1));
+        var tome2 = pluto.addVariant("Tome 2", java.util.Map.of("volumeNumber", 2));
+        entities.save(pluto);
+        entityManager.flush();
+        wishes.save(WishlistEntry.addVariant(pluto.id(), tome1.id(), LocalDate.now()));
+        wishes.save(WishlistEntry.addVariant(pluto.id(), tome2.id(), LocalDate.now()));
+
+        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("wishlist")).hasSize(1);
+    }
+
+    @Test
     void a_work_both_owned_and_wished_appears_in_both_sections() throws Exception {
         Entity vinland = owned("Vinland Saga");
         wishes.save(WishlistEntry.add(vinland.id(), LocalDate.now()));

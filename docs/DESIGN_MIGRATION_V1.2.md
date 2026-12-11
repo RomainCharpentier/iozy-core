@@ -3105,3 +3105,12 @@ Vu sur la copie de la collection (2026-12-11).
   a pas. Elles ne s'affichent plus que pour une série dont les manques sont numérotés.
 - **Profil ▸ Mes données** : la phrase citait les « jetons de partage », partis au lot 288. Elle devient
   « L'historique des analyses d'achat n'est pas exporté. », ce que l'export confirme.
+
+### Lot 291 — Mes manques au doigt : des cibles de 44 px
+
+Mesuré sur la copie de la collection (2026-12-11) : 141 cibles sous 44 px au téléphone, presque toutes les puces
+« T. 12 » (43 × 32) et les « +N » (40 × 32), plus les jaquettes-liens des mangas (40 px de large).
+
+- Sous un pointeur tactile (`pointer-coarse`), puces, « +N » et jaquettes-liens font au moins 44 × 44 px.
+- À la souris, rien ne bouge : les puces gardent 32 px, ce qui tient une longue série en peu de lignes.
+- Mesuré après : 0 cible sous 44 px au téléphone (390 px), 125 au bureau comme avant, toutes des puces.

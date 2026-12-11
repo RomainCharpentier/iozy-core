@@ -66,7 +66,7 @@ export function LigneAAcheter({
   const caches = ligne.elements.length - visibles.length
   return (
     <li className={`flex items-center gap-3 border-b border-ligneVerre py-3 last:border-b-0 sm:gap-4 ${choisie ? 'bg-accentTint/40' : ''}`}>
-      <Link to={`/entity/${ligne.entityId}`} className="shrink-0 rounded-md" aria-label={`${ligne.title} : ouvrir la fiche`}>
+      <Link to={`/entity/${ligne.entityId}`} className="flex shrink-0 justify-center rounded-md pointer-coarse:min-w-11" aria-label={`${ligne.title} : ouvrir la fiche`}>
         <Jaquette
           src={couverture}
           className={`${forme} object-cover`}
@@ -96,7 +96,7 @@ export function LigneAAcheter({
             ))}
             {caches > 0 && (
               <li>
-                <button type="button" className="min-h-8 rounded-full px-2 text-[12.5px] font-semibold text-textDim hover:text-textPrimary" onClick={() => setToutVoir(true)}>
+                <button type="button" className="min-h-8 rounded-full px-2 text-[12.5px] font-semibold text-textDim hover:text-textPrimary pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setToutVoir(true)}>
                   +{caches}
                 </button>
               </li>
@@ -162,7 +162,8 @@ function Puce({
   choisie: boolean
   onChoisir?: (element: ToBuyElementDto) => void
 }) {
-  const classe = `inline-flex min-h-8 items-center rounded-full px-2.5 text-[12.5px] font-semibold tabular-nums ${
+  // 32 px under a mouse keeps a long series compact; 44 px under a finger (lot 291).
+  const classe = `inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-[12.5px] font-semibold tabular-nums pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
     choisie ? 'bg-accent text-accentInk' : 'bg-surface2 text-textPrimary'
   }`
   if (!onChoisir) return <span className={classe}>{libellePuce(element)}</span>

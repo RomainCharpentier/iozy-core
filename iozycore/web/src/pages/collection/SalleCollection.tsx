@@ -1,8 +1,7 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, Heart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Jaquette } from '@/common/components/Jaquette'
-import { useCoverAddress } from '@/common/lib/coverAddress'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { gradientFor } from '@/common/theme/gradient'
 import type { AffichageCollection } from '@/common/lib/preferencesCollection'
@@ -319,22 +318,24 @@ function Objet({
   )
 }
 
-/** A slice of the real cover when the volume is here, an empty slot when it is not. */
+/**
+ * A slice of the real cover when the volume is here, an empty slot when it is
+ * not. A volume cover that does not load gives way to the series cover, then
+ * to the bare spine: never the browser's broken image.
+ */
 function Dos({ volume, jaquetteSerie }: { volume: DosSalle; jaquetteSerie: string | null }) {
-  const tranche = volume.etat === 'possede' ? (volume.jaquetteUrl ?? jaquetteSerie) : null
-  const versAdresse = useCoverAddress()
+  const possede = volume.etat === 'possede'
+  const tranche = (src: string | null, propre: boolean, repli: ReactNode) => (
+    <Jaquette
+      src={src}
+      repli={repli}
+      className="h-full w-full object-cover"
+      style={{ objectPosition: `${positionDeLaTranche(volume.numero, propre)}% 50%` }}
+    />
+  )
   return (
     <span data-dos="" className={`salle-dos salle-dos-${volume.etat}`}>
-      {tranche && (
-        <img
-          src={versAdresse(tranche)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover"
-          style={{ objectPosition: `${positionDeLaTranche(volume.numero, Boolean(volume.jaquetteUrl))}% 50%` }}
-        />
-      )}
+      {possede && tranche(volume.jaquetteUrl, true, tranche(jaquetteSerie, false, null))}
     </span>
   )
 }

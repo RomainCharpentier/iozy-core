@@ -173,6 +173,19 @@ describe('an owned volume without a cover', () => {
     expect(container.querySelector('img[src="https://x/serie.jpg"]')).toBeNull()
   })
 
+  it('falls back to the series cover when its own does not load, then to a bare spine', () => {
+    const avecJaquette = { ...volume(7, 'possede'), jaquetteUrl: 'https://x/tome.jpg' }
+    const { container } = render(<Etagere volumes={[avecJaquette]} mode="navigation" jaquetteSerie="https://x/serie.jpg" />)
+
+    fireEvent.error(container.querySelector('img[src="https://x/tome.jpg"]')!)
+    const serie = container.querySelector('img[src="https://x/serie.jpg"]')
+    expect(serie).not.toBeNull()
+    fireEvent.error(serie!)
+    // The browser's broken image never shows: no img is left on the spine.
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getAllByText('7').length).toBeGreaterThan(0)
+  })
+
   it('never lends the cover to a missing volume: it is a hole', () => {
     const { container } = render(<Etagere volumes={[volume(7, 'manquant')]} mode="navigation" jaquetteSerie="https://x/serie.jpg" />)
 

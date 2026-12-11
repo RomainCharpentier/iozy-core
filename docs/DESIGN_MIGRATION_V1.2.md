@@ -3082,3 +3082,16 @@ Décision du propriétaire (2026-12-11) : un profil public, sans l'écran « Par
   `/api/public/share/{token}` n'existe plus, et un ancien lien affiche « Ce lien n'existe plus. »
 
 Les tables de l'ancien partage restent en base (aucune migration) ; supprimer un compte les vide toujours.
+
+### Lot 289 — Plus d'image cassée sur les dos
+
+Vu sur la copie de la collection (2026-12-11), pendant que la BnF refusait ses jaquettes : des dos de la salle
+Manga et de Collection montraient l'icône d'image cassée du navigateur (Berserk, Blue Period, Dandadan). Les dos de
+la salle, ceux de l'étagère d'une fiche et le fond plein cadre posaient un `<img>` sans secours.
+
+- **Les trois passent par `Jaquette`.** Un tome dont la jaquette ne charge pas prend la tranche de la jaquette de la
+  série, puis reste un dos nu. Le fond plein cadre garde son voile seul.
+- Mesuré : 7 images cassées sur Collection et 13 sur la salle Manga avant, aucune sur six écrans après, dans les deux
+  thèmes, alors que la BnF a refusé 150 jaquettes pendant ces captures.
+
+Reste : la console garde une ligne « Failed to load resource » par jaquette refusée, c'est le navigateur qui l'écrit.

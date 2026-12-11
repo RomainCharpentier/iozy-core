@@ -3,7 +3,7 @@ import { Contexte } from './usePleinCadre'
 import { useTheme } from '@/common/lib/theme'
 import { TERRACOTTA, deriverTeintes, enRgb } from '@/common/lib/teinte/derivation'
 import { useAccent } from '@/common/lib/accent'
-import { useCoverAddress } from '@/common/lib/coverAddress'
+import { Jaquette } from '@/common/components/Jaquette'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 
 /**
@@ -73,13 +73,12 @@ export function PleinCadreProvider({ children }: { children: ReactNode }) {
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>
 }
 
-/** The full-screen backdrop: the blurred cover under its veil. Decorative. */
+/** The full-screen backdrop: the blurred cover under its veil. Decorative: a cover that does not load leaves the veil alone. */
 export function FondPleinCadre() {
   const { url } = useContext(Contexte)
-  const versAdresse = useCoverAddress()
   return (
     <div aria-hidden="true" className="fond-plein-cadre">
-      {url && <img key={url} src={versAdresse(url)} alt="" className="fond-plein-cadre__image" decoding="async" />}
+      {url && <Jaquette key={url} src={url} className="fond-plein-cadre__image" repli={null} loading="eager" />}
       <div className="fond-plein-cadre__voile" />
       <div className="fond-plein-cadre__aurore" />
     </div>

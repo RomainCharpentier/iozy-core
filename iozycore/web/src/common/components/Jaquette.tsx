@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { sansCoinCorne, useCoverAddress } from '@/common/lib/coverAddress'
 
 type Props = {
@@ -17,6 +17,8 @@ type Props = {
    *  only loads what is close to the screen. `eager` for the cover of the
    *  hero of a detail page, which is always the first thing we see. */
   loading?: 'lazy' | 'eager'
+  /** The style of the image itself: a spine shows one slice of the cover (object-position). */
+  style?: CSSProperties
 }
 
 /**
@@ -39,7 +41,7 @@ type Props = {
  * twenty-first time - which is exactly what happened. Here the rule lives in a
  * single place.
  */
-export function Jaquette({ src, className, repli, loading = 'lazy' }: Props) {
+export function Jaquette({ src, className, repli, loading = 'lazy', style }: Props) {
   // We remember the faulty URLs, not a simple boolean: otherwise, fixing the
   // cover of a series ("Modifier la couverture") would leave the fallback
   // displayed for the NEW URL, which has never failed.
@@ -76,6 +78,7 @@ export function Jaquette({ src, className, repli, loading = 'lazy' }: Props) {
       src={adresse}
       alt=""
       loading={loading}
+      style={style}
       onLoad={() => setUrlChargee(adresse)}
       onError={() => setEchecs((avant) => [...avant, adresse])}
       className={`${className ?? ''} transition-opacity duration-300 ${arrivee ? '' : 'opacity-0'}`}

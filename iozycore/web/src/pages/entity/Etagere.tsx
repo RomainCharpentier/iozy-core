@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
-import { useCoverAddress } from '@/common/lib/coverAddress'
 import { mouvementReduit } from '@/common/lib/volJaquette'
 import { tonDe } from '@/common/lib/teinte/useTeinteJaquette'
 import type { VolumeAffiche } from './GrilleVolumes'
@@ -414,7 +413,6 @@ function Dos({
       ? 'bg-accentTint ring-2 ring-accentText ring-inset'
       : 'bg-surface/40 ring-1 ring-lineStrong ring-inset'
   const tranche = present ? (jaquetteUrl ?? jaquetteSerie ?? null) : null
-  const versAdresse = useCoverAddress()
 
   return (
     <button
@@ -434,15 +432,21 @@ function Dos({
         ...(present && !tranche && teinte ? { background: tonDe(teinte, 100, 0.35) } : {}),
       }}
     >
-      {tranche && (
-        // A slice of the cover: the colors of the real book, not its text.
-        <img
-          src={versAdresse(tranche)}
-          alt=""
-          loading="lazy"
-          decoding="async"
+      {present && (
+        // A slice of the cover: the colors of the real book, not its text. A volume
+        // cover that does not load gives way to the series cover, then to the bare spine.
+        <Jaquette
+          src={jaquetteUrl}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: `${positionTranche(numero, Boolean(jaquetteUrl))}% 50%` }}
+          style={{ objectPosition: `${positionTranche(numero, true)}% 50%` }}
+          repli={
+            <Jaquette
+              src={jaquetteSerie}
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: `${positionTranche(numero, false)}% 50%` }}
+              repli={null}
+            />
+          }
         />
       )}
       <span

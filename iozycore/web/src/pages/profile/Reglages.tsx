@@ -425,8 +425,7 @@ function LigneDonnees() {
   return (
     <Ligne titre="Mes données" idTitre="ligne-donnees">
       <p className="text-sm text-textDim">
-        Toute ta collection dans un format ouvert, lisible sans cette app, et le chemin du retour. Restent dehors,
-        volontairement : l’historique d’analyses d’achat et les jetons de partage, qui sont des secrets.
+        L’historique des analyses d’achat n’est pas exporté.
       </p>
       <div className="flex flex-wrap gap-2">
         <a href="/api/export/json" download className="btn-secondaire">

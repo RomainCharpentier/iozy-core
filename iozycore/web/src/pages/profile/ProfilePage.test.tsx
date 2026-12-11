@@ -67,8 +67,8 @@ describe('the profile', () => {
   it('says when nobody else sees it, and where to open it', async () => {
     afficher(espace, false)
 
-    expect(await screen.findByText(/personne d’autre ne la voit/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'L’ouvrir dans Réglages' })).toHaveAttribute('href', '/settings')
+    expect(await screen.findByText(/personne d’autre ne le voit/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Le rendre public dans Réglages' })).toHaveAttribute('href', '/settings')
   })
 
   it('leads to the settings, which are no longer on it', async () => {

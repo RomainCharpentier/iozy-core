@@ -3170,3 +3170,7 @@ Vérifié en direct sur la copie, puis remis à l'état d'avant (0 favori, 0 pho
 de 900 × 600 servie en 256 × 256, la page vue d'un visiteur sans session avec ses favoris et sa photo, Réglages sans
 bouton de pseudo. Parcours e2e `profil.spec` (photo envoyée, gardée au rechargement, retirée) et `partage.spec`
 (l'étoile, puis « Favoris » chez le visiteur).
+
+Retouche demandée le même jour : c'est le même profil pour soi et pour les autres, donc plus de « page publique »
+à l'écran. Le surtitre disparaît, Réglages dit « Mon profil : Public / Privé », la page fermée dit « Ce profil
+n'existe pas ou n'est pas public. »

@@ -48,7 +48,7 @@ test('send a photo, and the avatar shows it; the pseudo stays', async ({ browser
 
   // Réglages reads the pseudo and offers no way to change it.
   await page.goto('/settings')
-  await expect(page.getByText('Le pseudo est l’adresse de ta page publique : il ne change pas.')).toBeVisible()
+  await expect(page.getByText('Le pseudo est l’adresse de ton profil : il ne change pas.')).toBeVisible()
   await expect(page.getByRole('button', { name: /pseudo/i })).toHaveCount(0)
 
   await contexte.close()

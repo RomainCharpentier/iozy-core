@@ -105,15 +105,15 @@ function LignePagePublique({ pseudo }: { pseudo: string }) {
   const adresse = `${window.location.origin}${import.meta.env.BASE_URL}u/${encodeURIComponent(pseudo)}`
   const erreur = visibilite.error ?? changer.error
   return (
-    <Ligne titre="Page publique" idTitre="ligne-page-publique">
+    <Ligne titre="Mon profil" idTitre="ligne-page-publique">
       {visibilite.data && (
         <Pastilles<'ouverte' | 'fermee'>
           nom="page-publique"
           idTitre="ligne-page-publique"
           valeur={visibilite.data.open ? 'ouverte' : 'fermee'}
           options={[
-            { valeur: 'ouverte', libelle: 'Ouverte' },
-            { valeur: 'fermee', libelle: 'Fermée' },
+            { valeur: 'ouverte', libelle: 'Public' },
+            { valeur: 'fermee', libelle: 'Privé' },
           ]}
           onChoix={(choix) => changer.mutate(choix === 'ouverte')}
         />
@@ -148,7 +148,7 @@ function LigneCompte({ compte }: { compte: Compte }) {
         {/* The address signs in, it is never shown as a name. */}
         <span className="truncate text-xs text-textDim">{compte.email}</span>
       </div>
-      <p className="text-xs text-textDim">Le pseudo est l’adresse de ta page publique : il ne change pas.</p>
+      <p className="text-xs text-textDim">Le pseudo est l’adresse de ton profil : il ne change pas.</p>
     </Ligne>
   )
 }

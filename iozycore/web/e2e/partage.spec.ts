@@ -35,7 +35,7 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
 
   // --- Réglages shows the address, open by default
   await page.goto('/settings')
-  await expect(page.getByRole('radio', { name: 'Ouverte' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Public' })).toBeChecked()
   const adresse = await page.getByRole('link', { name: new RegExp(`/u/${COMPTE.pseudo}$`) }).getAttribute('href')
   expect(adresse).toMatch(new RegExp(`/u/${COMPTE.pseudo}$`))
 
@@ -51,10 +51,10 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(pageVisiteur.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0)
 
   // --- "Fermée" closes it at once
-  await page.getByRole('radiogroup', { name: 'Page publique' }).getByText('Fermée', { exact: true }).click()
-  await expect(page.getByRole('radio', { name: 'Fermée' })).toBeChecked()
+  await page.getByRole('radiogroup', { name: 'Mon profil' }).getByText('Privé', { exact: true }).click()
+  await expect(page.getByRole('radio', { name: 'Privé' })).toBeChecked()
   await pageVisiteur.reload()
-  await expect(pageVisiteur.getByText("Cette page n'existe pas ou n'est pas publique.")).toBeVisible()
+  await expect(pageVisiteur.getByText("Ce profil n'existe pas ou n'est pas public.")).toBeVisible()
   await expect(pageVisiteur.getByText(oeuvre)).toHaveCount(0)
 
   // --- An old secret link says it no longer works
@@ -62,7 +62,7 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(pageVisiteur.getByText("Ce lien n'existe plus.")).toBeVisible()
 
   // Back as it was.
-  await page.getByRole('radiogroup', { name: 'Page publique' }).getByText('Ouverte', { exact: true }).click()
-  await expect(page.getByRole('radio', { name: 'Ouverte' })).toBeChecked()
+  await page.getByRole('radiogroup', { name: 'Mon profil' }).getByText('Public', { exact: true }).click()
+  await expect(page.getByRole('radio', { name: 'Public' })).toBeChecked()
   await visiteur.close()
 })

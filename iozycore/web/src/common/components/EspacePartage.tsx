@@ -40,9 +40,6 @@ export function EspacePartage({
           <AvatarCompte pseudo={pseudo} src={avatar} />
         </span>
         <div className="flex min-w-0 flex-col gap-3">
-          <span className="iozy-teinte text-[13px] font-semibold tracking-[0.16em] text-accentText uppercase">
-            IozyCore · page publique
-          </span>
           <h1 className="font-display text-[clamp(44px,9vw,84px)] leading-[0.92] font-bold tracking-[-0.035em] [overflow-wrap:anywhere] text-textPrimary">
             {pseudo}
           </h1>

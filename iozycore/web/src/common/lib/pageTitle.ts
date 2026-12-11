@@ -21,7 +21,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
   ['/to-buy/*', 'Mes manques'],
   ['/purchase-analysis/*', 'Analyse d’achat'],
   ['/public/share/*', 'Espace partagé'],
-  ['/u/:pseudo', 'Page publique'],
+  ['/u/:pseudo', 'Profil'],
   ['/profile/*', 'Profil'],
   ['/settings', 'Réglages'],
   ['/import-bgg', 'Import BoardGameGeek'],

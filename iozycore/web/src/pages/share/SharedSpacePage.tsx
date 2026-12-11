@@ -51,7 +51,7 @@ function Contenu() {
     ? "Ce lien n'existe plus."
     : profil.isError
       ? statut === 404
-        ? "Cette page n'existe pas ou n'est pas publique."
+        ? "Ce profil n'existe pas ou n'est pas public."
         : 'Impossible de charger cette page pour le moment.'
       : null
   return (
@@ -65,7 +65,7 @@ function Contenu() {
       {message && (
         // A neutral title: naming the pseudo on a closed page would confirm the account exists.
         <div className="iozy-verre iozy-verre--fort flex flex-col gap-2 rounded-3xl p-6">
-          <h1 className="font-display text-4xl font-bold text-textPrimary">Page publique</h1>
+          <h1 className="font-display text-4xl font-bold text-textPrimary">Profil</h1>
           <p className="text-textDim">{message}</p>
         </div>
       )}

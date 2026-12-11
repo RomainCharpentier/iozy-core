@@ -35,9 +35,9 @@ export function ProfilePage() {
     <div className="flex flex-col gap-10 lg:pt-4">
       {visibilite.data?.open === false && (
         <p role="status" className="iozy-verre rounded-2xl px-4 py-3 text-sm text-textPrimary">
-          Ta page est fermée : personne d’autre ne la voit.{' '}
+          Ton profil est privé : personne d’autre ne le voit.{' '}
           <Link to="/settings" className="font-semibold text-accentText underline">
-            L’ouvrir dans Réglages
+            Le rendre public dans Réglages
           </Link>
         </p>
       )}

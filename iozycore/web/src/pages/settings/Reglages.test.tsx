@@ -91,11 +91,11 @@ describe('the public page', () => {
     const adresse = await screen.findByRole('link', { name: /\/u\/romain$/ })
     expect(adresse).toHaveAttribute('href', expect.stringMatching(/\/u\/romain$/))
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Fermée' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Privé' }))
 
     expect(partage.setProfileVisibility).toHaveBeenCalledWith(false)
     await waitFor(() => expect(screen.queryByRole('link', { name: /\/u\/romain$/ })).not.toBeInTheDocument())
-    expect(screen.getByRole('radio', { name: 'Fermée' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Privé' })).toBeChecked()
   })
 })
 

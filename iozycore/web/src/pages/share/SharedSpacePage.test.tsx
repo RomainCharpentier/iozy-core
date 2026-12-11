@@ -59,7 +59,7 @@ describe('SharedSpacePage', () => {
     vi.mocked(getPublicProfile).mockRejectedValue(new ApiError(404, 'Profil introuvable'))
     ouvrir()
 
-    expect(await screen.findByText("Cette page n'existe pas ou n'est pas publique.")).toBeInTheDocument()
+    expect(await screen.findByText("Ce profil n'existe pas ou n'est pas public.")).toBeInTheDocument()
     expect(screen.queryByText('camille')).not.toBeInTheDocument()
   })
 

@@ -1,17 +1,23 @@
-import type { SharedSpaceDto } from '@/common/types/share'
+import type { SharedCollectionItemDto, SharedSpaceDto } from '@/common/types/share'
 
-/** The words of the public page, kept pure for tests. */
+/** The words of the profile, kept pure for tests. */
 
-/** "12 œuvres · 3 catégories · 4 envies · en lecture seule"; its owner can act on it, so no "lecture seule". */
-export function resumeEspace(data: SharedSpaceDto, lectureSeule = true): string {
-  const objets = data.collection.reduce((n, u) => n + u.items.length, 0)
-  const categories = data.collection.length
-  const envies = data.wishlist.length
-  const morceaux = [`${objets} œuvre${objets > 1 ? 's' : ''}`]
-  if (categories > 0) morceaux.push(`${categories} catégorie${categories > 1 ? 's' : ''}`)
-  morceaux.push(`${envies} envie${envies > 1 ? 's' : ''}`)
-  if (lectureSeule) morceaux.push('en lecture seule')
-  return morceaux.join(' · ')
+export function nombreDe(n: number, mot: string): string {
+  return `${n} ${mot}${n > 1 ? 's' : ''}`
+}
+
+/**
+ * The lines under a cover: "6 tomes sur 16", then the edition, "Kurokawa".
+ * The total only when it is really known - never an "X sur ?" nor a guess.
+ */
+export function lignesCollection(item: SharedCollectionItemDto): string[] {
+  const progression =
+    item.totalVolumes !== null
+      ? `${nombreDe(item.ownedVolumeCount, 'tome')} sur ${item.totalVolumes}`
+      : item.ownedVolumeCount > 0
+        ? nombreDe(item.ownedVolumeCount, 'tome')
+        : null
+  return [progression, item.editions.join(' · ')].filter((ligne): ligne is string => !!ligne)
 }
 
 /** The cover of the backdrop: the first cover shown. */

@@ -3174,3 +3174,17 @@ bouton de pseudo. Parcours e2e `profil.spec` (photo envoyée, gardée au recharg
 Retouche demandée le même jour : c'est le même profil pour soi et pour les autres, donc plus de « page publique »
 à l'écran. Le surtitre disparaît, Réglages dit « Mon profil : Public / Privé », la page fermée dit « Ce profil
 n'existe pas ou n'est pas public. »
+
+### Lot 296 — Un profil lisible par tous
+
+Demandé par le propriétaire (2026-12-11) : « plus lisible par tous ». Vu sur la copie : une page de 3 400 px au
+bureau et 5 800 px au téléphone, les envies cachées derrière un onglet, « 6/16 » en 12 px, des titres coupés.
+
+- Les chiffres en tête, en grand : « 31 œuvres · 7 envies · 3 favoris ». Plus de « catégories » ni de « lecture seule ».
+- Un sommaire (Favoris, chaque catégorie, Envies) qui fait défiler jusqu'à la partie ; plus d'onglet, tout est sur la
+  page, chaque partie titrée avec son compte.
+- Grille dense comme l'étagère (3 colonnes au téléphone, 7 au bureau), titres sur deux lignes, progression en mots
+  (« 6 tomes sur 16 ») puis l'édition, chacune sur sa ligne.
+- Une œuvre voulue tome par tome n'est plus qu'une envie : Frieren et Vinland Saga paraissaient deux fois.
+
+Mesuré sur la copie, envies comprises : 2 700 px au bureau, 4 300 px au téléphone.

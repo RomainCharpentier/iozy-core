@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
-import { jaquetteDeFond, resumeEspace } from './espacePartage'
+import { jaquetteDeFond, lignesCollection } from './espacePartage'
 
 const espace: SharedSpaceDto = {
   favorites: [],
@@ -9,11 +9,12 @@ const espace: SharedSpaceDto = {
   wishlist: [{ title: 'Pluto', coverImageUrl: 'pluto.jpg', addedAt: '2026-11-01' }],
 }
 
-describe('the public page in words', () => {
-  it('counts what is shown and says it is read-only', () => {
-    expect(resumeEspace(espace)).toBe('1 œuvre · 1 catégorie · 1 envie · en lecture seule')
-    expect(resumeEspace({ ...espace, collection: [] })).toBe('0 œuvre · 1 envie · en lecture seule')
-    expect(resumeEspace(espace, false)).toBe('1 œuvre · 1 catégorie · 1 envie')
+describe('the profile in words', () => {
+  it('says the progress in words, and never guesses a total', () => {
+    const akira = espace.collection[0].items[0]
+    expect(lignesCollection({ ...akira, editions: ['Glénat'] })).toEqual(['2 tomes sur 6', 'Glénat'])
+    expect(lignesCollection({ ...akira, ownedVolumeCount: 1, totalVolumes: null })).toEqual(['1 tome'])
+    expect(lignesCollection({ ...akira, ownedVolumeCount: 0, totalVolumes: null })).toEqual([])
   })
 
   it('takes the backdrop from the first cover shown', () => {

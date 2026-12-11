@@ -3,8 +3,7 @@
  * one, and an old secret link.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SharedSpacePage } from './SharedSpacePage'
@@ -38,21 +37,25 @@ const profil: SharedSpaceDto = {
 beforeEach(() => vi.clearAllMocks())
 
 describe('SharedSpacePage', () => {
-  it('shows the pseudo, the collection, then the wishes', async () => {
+  it('shows everything on one page, in order: favorites, categories, wishes', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    expect(await screen.findByText('4/6')).toBeInTheDocument()
+    // The progress in words, never "4/6".
+    expect(await screen.findByText('4 tomes sur 6')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'camille' })).toBeInTheDocument()
-    // The favorites come first, whatever the tab.
-    expect(screen.getByRole('heading', { name: 'Favoris' })).toBeInTheDocument()
-    expect(screen.getAllByText('Nausicaä').length).toBeGreaterThan(0)
     expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/public/profiles/camille/avatar?v=1765400000000')
     expect(getPublicProfile).toHaveBeenCalledWith('camille')
-    expect(screen.queryByText('Pluto')).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Envies, 1 œuvre' }))
+    // No tab to find: the wishes are on the page with the rest.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Favoris · 1 œuvre',
+      'Manga · 1 œuvre',
+      'Envies · 1 œuvre',
+    ])
     expect(screen.getAllByText('Pluto').length).toBeGreaterThan(0)
+    // The contents leads to each part.
+    const sommaire = screen.getByRole('navigation', { name: 'Sommaire du profil' })
+    expect(within(sommaire).getAllByRole('button').map((b) => b.textContent)).toEqual(['Favoris1', 'Manga1', 'Envies1'])
   })
 
   it('stays neutral on a closed or unknown page', async () => {

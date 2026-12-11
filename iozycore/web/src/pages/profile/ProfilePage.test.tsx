@@ -48,13 +48,13 @@ function afficher(data: SharedSpaceDto = espace, open = true) {
 beforeEach(() => vi.clearAllMocks())
 
 describe('the profile', () => {
-  it('is the public page: the pseudo, the favorites first, then the collection', async () => {
+  it('is the same page visitors see: the pseudo, the favorites first, then the collection', async () => {
     afficher()
 
-    expect(await screen.findByRole('heading', { name: 'Favoris' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Favoris/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'romain' })).toBeInTheDocument()
     expect(screen.getAllByText('Mononoke').length).toBeGreaterThan(0)
-    expect(screen.getByText('2/6')).toBeInTheDocument()
+    expect(screen.getByText('2 tomes sur 6')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
   })
 
@@ -74,7 +74,7 @@ describe('the profile', () => {
   it('leads to the settings, which are no longer on it', async () => {
     afficher()
 
-    await screen.findByRole('heading', { name: 'Favoris' })
+    await screen.findByRole('heading', { name: /^Favoris/ })
     expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/settings')
     expect(screen.queryByRole('heading', { name: 'Couleur' })).not.toBeInTheDocument()
   })

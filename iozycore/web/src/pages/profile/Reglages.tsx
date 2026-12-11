@@ -119,7 +119,7 @@ function LignePagePublique({ pseudo }: { pseudo: string }) {
       )}
       {visibilite.data?.open && (
         <div className="flex flex-wrap items-center gap-2">
-          <a href={adresse} target="_blank" rel="noreferrer" className="text-sm break-all text-accentText underline">
+          <a href={adresse} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm break-all text-accentText underline">
             {adresse}
           </a>
           <BoutonCopier texte={adresse} libelle="Copier l’adresse" />

@@ -3114,3 +3114,10 @@ Mesuré sur la copie de la collection (2026-12-11) : 141 cibles sous 44 px au t�
 - Sous un pointeur tactile (`pointer-coarse`), puces, « +N » et jaquettes-liens font au moins 44 × 44 px.
 - À la souris, rien ne bouge : les puces gardent 32 px, ce qui tient une longue série en peu de lignes.
 - Mesuré après : 0 cible sous 44 px au téléphone (390 px), 125 au bureau comme avant, toutes des puces.
+
+### Lot 292 — Profil : l'adresse publique se touche au doigt
+
+La mesure de Profil au téléphone comptait 9 cibles sous 44 px. Huit sont des faux positifs : sept boutons radio
+masqués des pastilles et la case « Effets sonores », dont on touche l'étiquette de 44 px. La neuvième était réelle :
+le lien de l'adresse publique faisait 20 px de haut. Il en fait 44. Au bureau, les trois icônes de l'en-tête restent à
+40 px sous la souris, comme le veut le lot 291.

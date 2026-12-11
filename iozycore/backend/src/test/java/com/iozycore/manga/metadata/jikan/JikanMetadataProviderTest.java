@@ -121,4 +121,21 @@ class JikanMetadataProviderTest {
 
         assertThat(candidates).isEmpty();
     }
+
+    @Test
+    void never_suggests_an_adult_work() throws Exception {
+        String body = """
+                {
+                  "data": [
+                    { "mal_id": 1, "title": "Explicit", "genres": [ { "name": "Romance" } ], "explicit_genres": [ { "name": "Hentai" } ] },
+                    { "mal_id": 3, "title": "Erotic", "genres": [ { "name": "Erotica" } ] },
+                    { "mal_id": 2, "title": "Death Note", "genres": [ { "name": "Mystery" } ] }
+                  ]
+                }
+                """;
+
+        List<MetadataCandidate> candidates = new JikanMetadataProvider().parse(body);
+
+        assertThat(candidates).extracting(MetadataCandidate::title).containsExactly("Death Note");
+    }
 }

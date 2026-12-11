@@ -38,7 +38,7 @@ import java.util.Map;
 @Slf4j
 public class JikanMetadataProvider implements MetadataProvider {
 
-    private static final String SEARCH_URL = "https://api.jikan.moe/v4/manga?q=%s&limit=10";
+    private static final String SEARCH_URL = "https://api.jikan.moe/v4/manga?q=%s&limit=10&sfw=true";
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -91,6 +91,10 @@ public class JikanMetadataProvider implements MetadataProvider {
         List<MetadataCandidate> candidates = new ArrayList<>();
 
         for (JsonNode item : data) {
+            // No adult work among the suggestions: `sfw` asks Jikan, and we check again.
+            if (isAdult(item)) {
+                continue;
+            }
             String malId = item.path("mal_id").asText();
             String defaultTitle = item.path("title").asText();
             String imageUrl = item.path("images").path("jpg").path("image_url").asText(null);
@@ -158,6 +162,18 @@ public class JikanMetadataProvider implements MetadataProvider {
     }
 
     /** Extracts "1999" from "1999-09-21T00:00:00+00:00" (the published.from format of Jikan). */
+    private static boolean isAdult(JsonNode item) {
+        for (String field : List.of("genres", "explicit_genres")) {
+            for (JsonNode genre : item.path(field)) {
+                String name = genre.path("name").asText("");
+                if (name.equals("Hentai") || name.equals("Erotica")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static String extractYear(String isoDateTime) {
         return isoDateTime != null && isoDateTime.length() >= 4 ? isoDateTime.substring(0, 4) : null;
     }

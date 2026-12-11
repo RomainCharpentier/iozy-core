@@ -153,6 +153,9 @@ public class GoogleBooksTitleSearchProvider implements MetadataProvider {
             if (!"fr".equals(volumeInfo.path("language").asText(null))) {
                 continue; // langRestrict is a preference, not a guarantee - we check again
             }
+            if ("MATURE".equals(volumeInfo.path("maturityRating").asText(null))) {
+                continue; // no adult work among the suggestions (2026-12-11)
+            }
             String rawTitle = volumeInfo.path("title").asText(null);
             if (id == null || rawTitle == null || rawTitle.isBlank()) {
                 continue;

@@ -126,4 +126,20 @@ class GoogleBooksTitleSearchProviderTest {
         assertThat(provider.supports(com.iozycore.core.domain.catalog.EntityTypeFixtures.MANGA)).isTrue();
         assertThat(provider.supports(com.iozycore.core.domain.catalog.EntityTypeFixtures.VIDEO_GAME)).isFalse();
     }
+
+    @Test
+    void never_suggests_a_book_marked_mature() throws Exception {
+        String body = """
+                {
+                  "items": [
+                    { "id": "adult", "volumeInfo": { "title": "Explicite Tome 1", "language": "fr", "maturityRating": "MATURE", "publisher": "Pika" } },
+                    { "id": "ok", "volumeInfo": { "title": "Fragments d'elles Tome 1", "language": "fr", "maturityRating": "NOT_MATURE", "publisher": "Pika" } }
+                  ]
+                }
+                """;
+
+        List<MetadataCandidate> result = new GoogleBooksTitleSearchProvider().parse(body);
+
+        assertThat(result).extracting(MetadataCandidate::externalId).containsExactly("ok");
+    }
 }

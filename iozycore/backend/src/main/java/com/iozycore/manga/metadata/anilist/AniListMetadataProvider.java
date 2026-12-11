@@ -53,8 +53,8 @@ public class AniListMetadataProvider implements MetadataProvider {
     private static final String QUERY = """
             query ($q: String) {
               Page(perPage: 10) {
-                media(search: $q, type: MANGA, sort: [POPULARITY_DESC]) {
-                  id idMal format status volumes
+                media(search: $q, type: MANGA, isAdult: false, sort: [POPULARITY_DESC]) {
+                  id idMal isAdult format status volumes
                   startDate { year }
                   title { romaji english native }
                   coverImage { large }
@@ -115,7 +115,8 @@ public class AniListMetadataProvider implements MetadataProvider {
             String romaji = lisible(texte(titles, "romaji"));
             String english = lisible(texte(titles, "english"));
             String title = romaji != null ? romaji : english;
-            if (id == null || title == null) {
+            // No adult work among the suggestions (2026-12-11): the query asks AniList, and we check again.
+            if (id == null || title == null || media.path("isAdult").asBoolean(false)) {
                 continue;
             }
             // Same keys as Jikan (see JikanMetadataProvider.parse): everything

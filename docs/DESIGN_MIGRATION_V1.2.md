@@ -3260,3 +3260,13 @@ gardait 44 px sur les 110 d'une carte de téléphone, et coupait les titres (« 
   fort (lisible sur une jaquette claire) ; voulue, elle prend la couleur d'accent, comme le cadre de la carte.
 - La légende reprend toute la largeur de la carte.
 - Rien ne change pour les mangas : une série se veut tome par tome, elle n'a pas de cœur.
+
+### Lot 303 — Pas d'œuvre pour adultes dans les suggestions
+
+Vu en vérifiant le lot 302 (2026-12-11) : chercher « pandemic » proposait des mangas pour adultes, jaquettes explicites
+comprises, tous venus d'AniList. Aucun fournisseur n'était filtré. Choix du propriétaire : les écarter.
+
+- AniList : la requête demande `isAdult: false`, et la réponse est vérifiée à nouveau.
+- Jikan : `sfw=true`, et une œuvre aux genres Hentai ou Erotica est écartée.
+- Google Books : un livre marqué `MATURE` est écarté. MyAnimeList exclut déjà ces œuvres par défaut.
+- Ce qu'AniList classe seulement « ecchi » reste : le même filtre ôterait des séries grand public.

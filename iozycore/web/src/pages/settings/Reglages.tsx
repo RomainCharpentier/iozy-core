@@ -150,7 +150,6 @@ function LigneCompte({ compte }: { compte: Compte }) {
         {/* The address signs in, it is never shown as a name. */}
         <span className="truncate text-xs text-textDim">{compte.email}</span>
       </div>
-      <p className="text-xs text-textDim">Le pseudo est l’adresse de ton profil : il ne change pas.</p>
     </Ligne>
   )
 }

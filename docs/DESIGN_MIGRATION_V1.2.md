@@ -3359,3 +3359,9 @@ Une collection restaurée perdait donc ses favoris et rouvrait une page que son 
 - Les amis restent hors de l'export : une amitié appartient à deux comptes et ne se restaure pas ailleurs.
 - Le parcours e2e « exporter, perdre son compte, restaurer » vérifie le favori et la page fermée (une mutation qui
   rouvre la page le fait tomber).
+
+### Lot 311 — Réglages sans phrase explicative
+
+- La ligne « Compte » ne dit plus « Le pseudo est l'adresse de ton profil : il ne change pas. » : le pseudo affiché
+  et l'absence de bouton pour le changer suffisent.
+- Le parcours e2e du profil lit le pseudo dans la ligne « Compte » au lieu de la phrase.

@@ -53,7 +53,8 @@ test('send a photo, and the avatar shows it; the pseudo stays', async ({ browser
   await expect(page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first()).toHaveText('PT')
 
   // Réglages reads the pseudo and offers no way to change it.
-  await expect(page.getByText('Le pseudo est l’adresse de ton profil : il ne change pas.')).toBeVisible()
+  const ligneCompte = page.getByRole('heading', { name: 'Compte', exact: true }).locator('xpath=..')
+  await expect(ligneCompte.getByText(pseudo, { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /pseudo/i })).toHaveCount(0)
 
   await contexte.close()

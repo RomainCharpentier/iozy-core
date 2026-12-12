@@ -101,17 +101,40 @@ const dessin = (() => {
 })()
 
 /**
- * The strokes alone, white on transparent: the in-page logo uses it as a CSS
- * mask, so the tile and the ink follow the theme of the app (see Logo.tsx).
+ * The strokes alone, white on transparent, without the tile: the in-page logo
+ * uses it as a CSS mask, in the ink of the theme (see Logo.tsx). Cut to the
+ * smallest square around the strokes, so the symbol fills the box it is given.
  */
 const trait = (() => {
-  const px = new Uint8Array(source.px.length)
-  for (let i = 0; i < px.length; i += 4) {
+  const plein = new Uint8Array(source.px.length)
+  let [x0, y0, x1, y1] = [source.w, source.h, 0, 0]
+  for (let i = 0; i < plein.length; i += 4) {
     const encre = Math.min(1, Math.max(0, (source.px[i + 1] - SOURCE_TUILE_G) / (SOURCE_ENCRE_G - SOURCE_TUILE_G)))
-    px[i] = px[i + 1] = px[i + 2] = 255
-    px[i + 3] = Math.round(source.px[i + 3] * encre)
+    plein[i] = plein[i + 1] = plein[i + 2] = 255
+    plein[i + 3] = Math.round(source.px[i + 3] * encre)
+    if (plein[i + 3] > 127) {
+      const x = (i / 4) % source.w
+      const y = Math.floor(i / 4 / source.w)
+      x0 = Math.min(x0, x)
+      y0 = Math.min(y0, y)
+      x1 = Math.max(x1, x)
+      y1 = Math.max(y1, y)
+    }
   }
-  return px
+  const cote = Math.max(x1 - x0, y1 - y0) + 1
+  const cx = Math.round((x0 + x1 - cote) / 2)
+  const cy = Math.round((y0 + y1 - cote) / 2)
+  const px = new Uint8Array(cote * cote * 4)
+  for (let y = 0; y < cote; y++) {
+    for (let x = 0; x < cote; x++) {
+      const sx = cx + x
+      const sy = cy + y
+      if (sx < 0 || sy < 0 || sx >= source.w || sy >= source.h) continue
+      const i = (sy * source.w + sx) * 4
+      px.set(plein.subarray(i, i + 4), (y * cote + x) * 4)
+    }
+  }
+  return { w: cote, h: cote, px }
 })()
 
 // ============================================ Shrinking
@@ -128,9 +151,9 @@ const trait = (() => {
  *   the "maskable" icon: a launcher may cut a circle, and only the central
  *   80% is guaranteed to survive.
  */
-function reduire(taille, { plein = false, zone = 1 } = {}, image = dessin) {
-  const pas = source.w / (taille * zone)
-  const origine = source.w / 2 - (taille / 2) * pas
+function reduire(taille, { plein = false, zone = 1 } = {}, { w, h, px: image } = { w: source.w, h: source.h, px: dessin }) {
+  const pas = w / (taille * zone)
+  const origine = w / 2 - (taille / 2) * pas
   const sortie = new Uint8Array(taille * taille * 4)
   for (let y = 0; y < taille; y++) {
     for (let x = 0; x < taille; x++) {
@@ -146,7 +169,7 @@ function reduire(taille, { plein = false, zone = 1 } = {}, image = dessin) {
       for (let yy = y0; yy < y1; yy++) {
         for (let xx = x0; xx < x1; xx++) {
           n++
-          if (xx < 0 || yy < 0 || xx >= source.w || yy >= source.h) {
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) {
             // Outside the drawing: only happens when `zone` < 1, and the tile color fills it.
             r += ACCENT[0]
             g += ACCENT[1]
@@ -154,7 +177,7 @@ function reduire(taille, { plein = false, zone = 1 } = {}, image = dessin) {
             a += 1
             continue
           }
-          const i = (yy * source.w + xx) * 4
+          const i = (yy * w + xx) * 4
           const al = image[i + 3] / 255
           r += image[i] * al
           g += image[i + 1] * al
@@ -283,8 +306,8 @@ writeFileSync(join(racine, 'favicon-16.png'), png(16))
 writeFileSync(join(racine, 'favicon-32.png'), png(32))
 // 180: the size requested by iOS for the home screen. Opaque, iOS rounds it itself.
 writeFileSync(join(racine, 'apple-touch-icon.png'), png(180, { plein: true }))
-// The logo in the page: up to 64px shown, 128 for sharp edges on a 2x screen.
-writeFileSync(join(racine, 'brand-mark.png'), png(128, {}, trait))
+// The logo in the page: up to 128px shown (the sign-in screen), 256 for a 2x screen.
+writeFileSync(join(racine, 'brand-mark.png'), png(256, {}, trait))
 
 /**
  * 192 and 512 are the two sizes a browser requires to offer the

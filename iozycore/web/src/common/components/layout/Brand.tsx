@@ -12,11 +12,11 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <a
       href={import.meta.env.BASE_URL}
-      className={`flex h-full min-h-11 items-center gap-2.5 font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'text-base' : 'text-lg'}`}
+      className={`flex h-full min-h-11 items-center font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'gap-2 text-lg' : 'gap-3 text-2xl'}`}
     >
-      <Logo size={compact ? 28 : 30} />
-      {/* On a phone the tile alone leaves room for the shortcuts; the name stays for screen readers. */}
-      <span className={compact ? 'max-[420px]:sr-only' : undefined}>
+      <Logo size={compact ? 34 : 44} />
+      {/* Under 380px the symbol alone leaves room for the shortcuts; the name stays for screen readers. */}
+      <span className={compact ? 'max-[379px]:sr-only' : undefined}>
         Iozy<span className="text-accent">Core</span>
       </span>
     </a>

@@ -80,9 +80,9 @@ export function AuthPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(70%_60%_at_50%_0%,var(--color-accentTint),transparent_70%)]"
       />
-      <div className="flex flex-col gap-2">
-        <h1 className="flex items-center gap-4 font-display text-4xl font-bold tracking-[-0.03em] text-textPrimary">
-          <Logo size={56} />
+      <div className="flex flex-col items-center gap-2 text-center">
+        <h1 className="flex flex-col items-center gap-4 font-display text-5xl font-bold tracking-[-0.03em] text-textPrimary">
+          <Logo size={112} />
           <span>
             Iozy<span className="text-accent">Core</span>
           </span>

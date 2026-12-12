@@ -22,10 +22,11 @@ export function BarreDuHaut() {
 
   return (
     <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden">
-      <div className="iozy-verre iozy-barre__pilule iozy-teinte shrink-0">
-        <div className="iozy-barre__marque">
-          <Brand />
-        </div>
+      {/* The brand stands apart, off the glass, like a seal. */}
+      <div className="iozy-barre__marque shrink-0">
+        <Brand />
+      </div>
+      <div className="iozy-verre iozy-barre__pilule iozy-teinte shrink-0 !pl-2">
         <nav className="iozy-barre__nav" aria-label="Navigation principale">
           {destinations.map((item) => (
             <LienNav key={item.cle} item={item} active={item.activeWhen(pathname)} className="iozy-barre__lien iozy-teinte">

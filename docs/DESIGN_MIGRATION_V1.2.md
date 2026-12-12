@@ -3291,6 +3291,9 @@ téléphone ; l'app ne montrait que le mot « IozyCore ».
   tracé son encre, dans les deux thèmes.
 - Sous 420 px, l'en-tête mobile garde la tuile seule : avec le nom, l'avatar sortait de l'écran.
 - Le SVG de référence à l'étagère (terracotta) est retiré de la charte, qui décrit le nouveau logo.
+- Le même jour, choix sur planche (le sceau, parmi sceau, trait et colonne) : le symbole seul, sans tuile, à l'encre du
+  thème, détaché de la capsule de navigation (44 px) ; sur la porte d'entrée, 112 px au-dessus du nom centré. Seul
+  sous 380 px dans l'en-tête mobile.
 
 ### Lot 306 — Le profil, tel que tout le monde le voit
 

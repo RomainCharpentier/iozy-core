@@ -102,6 +102,6 @@ Règles pour un nouveau membre :
 - Les couleurs sont celles des tokens : tuile `accent`, encre `accent-ink`, dans les deux thèmes. Un favicon suit la préférence du **système** (`prefers-color-scheme`), car il vit dans le chrome du navigateur ; un logo dans une page suit le thème de l'**app** (SVG en ligne branché sur les variables).
 - Le mot-marque s'écrit en Space Grotesk 600/700, « Iozy » en encre du thème et le suffixe en accent (`Iozy<span>core</span>`, `Iozy<span>Test</span>`), jamais en dégradé, jamais dans un bloc coloré.
 
-Dans l'app, le logo est la tuile à l'accent et le tracé en encre posé par masque (`public/brand-mark.png`, sorti de `npm run icons`) : il précède le mot-marque dans la barre, l'en-tête mobile et la porte d'entrée, et prend la couleur vive comme lui.
+Dans l'app, le logo est le **symbole seul**, sans tuile (la tuile est pour les icônes d'installation et l'onglet), à l'encre du thème comme « Iozy » : noir en clair, crème en sombre. C'est un masque recadré sur le tracé (`public/brand-mark.png`, sorti de `npm run icons`). Il se tient à part, hors du verre, devant le mot-marque : 44 px dans la barre, 34 px dans l'en-tête mobile (seul sous 380 px), 112 px au-dessus du nom centré sur la porte d'entrée.
 
 Le SVG de `src/common/theme/charte/brand/` (IozyTest) est une copie de référence ; chaque app garde les siens (favicon, icône d'installation, composant logo) et les retouche ensemble.

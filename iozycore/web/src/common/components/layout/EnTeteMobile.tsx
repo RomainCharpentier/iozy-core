@@ -9,9 +9,7 @@ import { GlobalShortcuts } from './GlobalShortcuts'
 export function EnTeteMobile() {
   return (
     <header className="relative z-40 flex items-center gap-2 px-4 pt-3 lg:hidden">
-      <div className="iozy-verre iozy-barre__pilule !mr-0 !px-3.5">
-        <Brand compact />
-      </div>
+      <Brand compact />
       <div className="ml-auto">
         <GlobalShortcuts compact />
       </div>

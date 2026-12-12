@@ -141,7 +141,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
 
       {sorted.length === 0 && !formOpen && (
         <p className="text-[13.5px] text-faint">
-          Aucune expérience enregistrée — lecture, partie, visionnage…
+          Aucune expérience enregistrée.
         </p>
       )}
 

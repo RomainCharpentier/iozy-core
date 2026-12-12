@@ -101,12 +101,6 @@ export function TagsSection({ entityId, attachedTagIds, allTags }: TagsSectionPr
         </div>
       )}
 
-      {!peutEtiqueter && (
-        <span className="text-[13px] text-faint">
-          Les tags décrivent l'œuvre et sont communs à tous les comptes : seul un administrateur les pose.
-        </span>
-      )}
-
       {peutEtiqueter && (
       <form
         onSubmit={(e) => {

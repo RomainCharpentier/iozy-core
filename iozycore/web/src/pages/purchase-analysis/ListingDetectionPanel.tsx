@@ -208,7 +208,7 @@ export function ListingDetectionPanel({
         )}
         {envoiPhotos.isError && (
           <span className="text-xs text-dangerText" role="alert">
-            La détection a échoué. Tu peux ajouter les tomes à la main juste en dessous.
+            La détection a échoué.
           </span>
         )}
         <input
@@ -413,7 +413,7 @@ export function ListingDetectionPanel({
 
       {(mutation.isError || envoiPhotos.isError) && (
         <p className="text-xs text-dangerText" role="alert">
-          La détection a échoué. Tu peux ajouter les tomes à la main juste en dessous.
+          La détection a échoué.
         </p>
       )}
 

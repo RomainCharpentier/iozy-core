@@ -197,7 +197,6 @@ export function PastilleSaisi() {
   return (
     <span
       className="inline-flex items-center gap-1 rounded-full bg-softBtn px-1.5 py-0.5 text-[10.5px] font-medium text-textDim"
-      title="Saisi à la main : un rechargement depuis la source ne l'écrase pas. Vide le champ pour rendre la place à la source."
     >
       <PenLine size={10} aria-hidden="true" />
       saisi

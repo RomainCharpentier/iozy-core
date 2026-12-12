@@ -64,7 +64,7 @@ export function RelationshipsSection({ entityId, relationshipsFrom, relationship
       {/* Say what it is about rather than leaving a blank: "relationship"
           cannot be guessed, examples can. */}
       {relationshipsFrom.length === 0 && relationshipsTo.length === 0 && !formOpen && (
-        <p className="text-[13.5px] text-faint">Aucune relation enregistrée — adaptation, suite, spin-off…</p>
+        <p className="text-[13.5px] text-faint">Aucune relation enregistrée.</p>
       )}
 
       {/* Both directions in a single list, each explicitly labeled:

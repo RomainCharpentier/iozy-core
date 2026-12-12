@@ -100,7 +100,7 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
   if (!supported) {
     return (
       <p className="rounded-xl bg-surface p-3 text-sm text-textDim">
-        Ce navigateur ne donne pas accès à la caméra : saisis le code-barres ci-dessous.
+        Ce navigateur ne donne pas accès à la caméra.
       </p>
     )
   }

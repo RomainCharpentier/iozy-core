@@ -37,11 +37,7 @@ export function LotContentList({
   onRemove: (index: number) => void
 }) {
   if (items.length === 0 && !ligneEnCours) {
-    return (
-      <p className="rounded-lg bg-surface2 px-3 py-2 text-xs text-textDim">
-        Ce que tu confirmes arrive ici.
-      </p>
-    )
+    return null
   }
 
   return (

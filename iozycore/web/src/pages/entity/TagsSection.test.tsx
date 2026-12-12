@@ -48,8 +48,6 @@ describe('an ordinary account', () => {
     expect(screen.queryByRole('button', { name: /seinen/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /shonen/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Ajouter ce tag' })).not.toBeInTheDocument()
-    // And the screen SAYS why, instead of leaving people searching.
-    expect(screen.getByText(/seul un administrateur les pose/)).toBeInTheDocument()
   })
 })
 

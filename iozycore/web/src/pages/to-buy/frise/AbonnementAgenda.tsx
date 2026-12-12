@@ -109,12 +109,8 @@ export function AbonnementAgenda() {
         <>
           <LigneLien libelle="Lien webcal://" valeur={liens.webcal} copie={copie === 'webcal'} onCopier={() => copier(liens.webcal, 'webcal')} />
           <LigneLien libelle="Lien https://" valeur={liens.https} copie={copie === 'https'} onCopier={() => copier(liens.https, 'https')} />
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-textDim">
-            <li>Google Agenda : « Autres agendas », « + », « À partir de l'URL », puis colle le lien https://.</li>
-            <li>Apple Calendrier : ouvre le lien webcal:// sur ton iPhone ou ton Mac, puis « S'abonner ».</li>
-          </ul>
           <p className="text-sm text-textDim">
-            Ce lien est secret : qui l'a voit tes sorties. Un nouveau lien coupe l'ancien.
+            Ce lien est secret : qui l'a voit tes sorties.
           </p>
           {confirmation ? (
             <div role="group" aria-label="Couper l'ancien lien ?" className="flex flex-wrap items-center gap-2">

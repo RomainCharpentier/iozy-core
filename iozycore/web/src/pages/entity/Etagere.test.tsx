@@ -96,9 +96,8 @@ describe('the shelf', () => {
     expect(onRetirer).toHaveBeenCalledWith('1')
   })
 
-  it('says how to pick at rest, and only previews a volume under the pointer', () => {
+  it('only previews a volume under the pointer', () => {
     render(<Etagere volumes={VOLUMES} mode="navigation" onJeLAi={vi.fn()} />)
-    expect(screen.getByText('Clique un tome, Maj+clic pour une plage.')).toBeInTheDocument()
     fireEvent.pointerEnter(screen.getByRole('button', { name: 'Tome 2, manquant' }))
     expect(screen.getByText(/· manquant/)).toBeInTheDocument()
     // Nothing was picked by hovering.

@@ -162,7 +162,7 @@ export function AddVolumeSection({
           type="button"
           onClick={queueManualVolume}
           disabled={!volumeNumber.trim()}
-          title="Ajouter ce tome à la liste sans valider tout de suite - pratique pour en enchaîner plusieurs (ex: T4 et T5 d'une même édition)"
+          title="Ajouter ce tome à la liste"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface2 text-textPrimary disabled:opacity-50"
         >
           <Plus size={16} />

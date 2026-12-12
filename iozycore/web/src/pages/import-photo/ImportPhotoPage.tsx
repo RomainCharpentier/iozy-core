@@ -533,14 +533,12 @@ export function ImportPhotoPage() {
               titre={<span id="titre-lecture">Ce que la photo montre</span>}
               sousTitre={
                 lignes.length === 0
-                  ? 'Rien n’a pu être lu. Essaie une photo plus proche, une rangée à la fois.'
+                  ? 'Rien n’a pu être lu.'
                   : `${lignes.length} ${pluriel(lignes.length, 'tome lu', 'tomes lus')} sur ${resultat.analyzedImageCount} ${pluriel(resultat.analyzedImageCount, 'photo', 'photos')}${
                       dejaPossedes > 0
                         ? `, dont ${dejaPossedes} déjà dans ta collection ${pluriel(dejaPossedes, 'ignoré', 'ignorés')}`
                         : ''
-                    }${nbAjoutes > 0 ? `, ${nbAjoutes} ${pluriel(nbAjoutes, 'ajouté', 'ajoutés')} à l’instant` : ''}. ${
-                      aTraiter > 0 ? 'Vérifie, puis ajoute.' : 'Rien à ajouter.'
-                    }`
+                    }${nbAjoutes > 0 ? `, ${nbAjoutes} ${pluriel(nbAjoutes, 'ajouté', 'ajoutés')} à l’instant` : ''}.${aTraiter > 0 ? '' : ' Rien à ajouter.'}`
               }
             />
 

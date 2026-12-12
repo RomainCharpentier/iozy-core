@@ -421,7 +421,7 @@ describe('the summary', () => {
     await auRecapitulatif(user)
 
     expect(
-      screen.getByText('4 tomes lus sur 1 photo, dont 1 déjà dans ta collection ignoré. Vérifie, puis ajoute.'),
+      screen.getByText('4 tomes lus sur 1 photo, dont 1 déjà dans ta collection ignoré.'),
     ).toBeInTheDocument()
     // An owned volume has nothing to decide: it is only counted, never listed.
     expect(screen.queryByRole('checkbox', { name: /T4 de Naruto/ })).not.toBeInTheDocument()
@@ -456,7 +456,7 @@ describe('the summary', () => {
     await user.click(screen.getByRole('button', { name: 'Récapitulatif' }))
 
     expect(
-      await screen.findByText('26 tomes lus sur 1 photo, dont 20 déjà dans ta collection ignorés. Vérifie, puis ajoute.'),
+      await screen.findByText('26 tomes lus sur 1 photo, dont 20 déjà dans ta collection ignorés.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: /Naruto/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Vérifier l’ajout de 6 tomes' })).toBeEnabled()

@@ -262,7 +262,7 @@ function Apercu({
   jaquetteSerie?: string | null
 }) {
   if (!volume) {
-    return gestes ? <p className="min-w-0 text-[13.5px] text-textDim">Clique un tome, Maj+clic pour une plage.</p> : <span />
+    return <span />
   }
   const image = volume.jaquetteUrl ?? (volume.possede || !gestes ? jaquetteSerie : null)
   return (

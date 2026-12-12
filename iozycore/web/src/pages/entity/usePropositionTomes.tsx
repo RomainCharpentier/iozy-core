@@ -273,8 +273,7 @@ export function usePropositionTomes({
         )}
         {proposes.fournisseurMuet && (
           <p className="text-xs text-textDim">
-            Une de nos sources n’a pas répondu : il manque peut-être des tomes ou une édition. « Actualiser depuis la
-            source » la redemande.
+            Une de nos sources n’a pas répondu : il manque peut-être des tomes ou une édition.
           </p>
         )}
         {/* The server has long known how to search rare editions (integral, collector,

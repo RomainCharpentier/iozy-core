@@ -506,9 +506,6 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
           Historique
         </Link>
       </div>
-      <p className="text-sm text-textDim">
-        Colle le lien d'une annonce, ou renseigne le lot à la main.
-      </p>
 
       <ListingUrlField
         url={url}
@@ -775,7 +772,6 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
               </button>
             </div>
           </div>
-          <p className="text-xs text-textDim">Tomes : ex. "1-11" pour une plage, "1,3,5-9" pour plusieurs</p>
 
           {/* The edition comes AFTER the series and the volumes, as a result and
               not as a question: it was the only step of the product where the user was

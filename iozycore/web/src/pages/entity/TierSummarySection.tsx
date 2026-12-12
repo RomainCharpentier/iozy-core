@@ -71,7 +71,6 @@ export function TierSummarySection({
             <span className="text-[15px] font-medium text-textPrimary">
               {entityTypeLabel ? `${entityTypeLabel} — général` : 'Classement général'}
             </span>
-            <span className="text-[13px] text-textDim">Ton jugement, pas une note publique.</span>
           </span>
           <button
             type="button"

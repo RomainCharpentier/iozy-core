@@ -1,6 +1,8 @@
+import type { Rank } from '@/common/types/tierList'
+
 /** Mirror of SharedSpace on the backend side - see its javadoc for the list of what
  * is DELIBERATELY absent from the public view (identifiers, prices, estimated
- * value, acquisition dates, notes, tags, relations, analyses). */
+ * value, notes, tags, relations, analyses). */
 
 export interface SharedCollectionItemDto {
   /** The work in the shared catalog: its page, for a signed-in visitor. */
@@ -35,10 +37,29 @@ export interface SharedFavoriteDto {
 }
 
 /** What a visitor of /u/pseudo receives: the favorites, the collection (owned works only) and the wishes. */
+/** A work with one date: since when it is in progress, or when it arrived. */
+export interface SharedMomentDto {
+  entityId: string
+  title: string
+  coverImageUrl: string | null
+  date: string
+}
+
+export interface SharedTierListDto {
+  name: string
+  rows: { rank: Rank; works: SharedFavoriteDto[] }[]
+}
+
 export interface SharedSpaceDto {
   favorites: SharedFavoriteDto[]
   collection: SharedUniverseDto[]
   wishlist: SharedWishlistItemDto[]
   /** When the photo last changed, in milliseconds; null without photo. */
   avatarVersion: number | null
+  /** "2025-07": the month the account was created. */
+  memberSince: string | null
+  copies: number
+  now: SharedMomentDto[]
+  recent: SharedMomentDto[]
+  tierLists: SharedTierListDto[]
 }

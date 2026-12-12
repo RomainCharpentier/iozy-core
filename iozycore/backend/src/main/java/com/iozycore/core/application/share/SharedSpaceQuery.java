@@ -2,21 +2,36 @@ package com.iozycore.core.application.share;
 
 import com.iozycore.core.application.insights.SeriesProgressGateway;
 import com.iozycore.core.application.share.SharedSpace.SharedCollectionItem;
+import com.iozycore.core.application.share.SharedSpace.SharedFavorite;
+import com.iozycore.core.application.share.SharedSpace.SharedMoment;
+import com.iozycore.core.application.share.SharedSpace.SharedTierList;
+import com.iozycore.core.application.share.SharedSpace.SharedTierRow;
 import com.iozycore.core.application.share.SharedSpace.SharedUniverse;
 import com.iozycore.core.application.share.SharedSpace.SharedWishlistItem;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
+import com.iozycore.core.domain.experience.Experience;
+import com.iozycore.core.domain.experience.ExperienceRepository;
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.tierlist.EntityRank;
+import com.iozycore.core.domain.tierlist.EntityRankRepository;
+import com.iozycore.core.domain.tierlist.Rank;
+import com.iozycore.core.domain.tierlist.TierList;
+import com.iozycore.core.domain.tierlist.TierListItem;
+import com.iozycore.core.domain.tierlist.TierListItemRepository;
+import com.iozycore.core.domain.tierlist.TierListRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -34,16 +49,102 @@ import java.util.stream.Collectors;
 public class SharedSpaceQuery {
 
     private static final String COVER_IMAGE_URL = "coverImageUrl";
+    private static final String IN_PROGRESS = "IN_PROGRESS";
+    /** The newest arrivals only: a page, not the history of the collection. */
+    static final int RECENT_COUNT = 8;
 
     private final EntityRepository entityRepository;
     private final EntityTypeRepository entityTypeRepository;
     private final OwnershipRepository ownershipRepository;
     private final WishlistEntryRepository wishlistEntryRepository;
     private final SeriesProgressGateway progressService;
+    private final ExperienceRepository experienceRepository;
+    private final TierListRepository tierListRepository;
+    private final TierListItemRepository tierListItemRepository;
+    private final EntityRankRepository entityRankRepository;
 
-    /** The collection and the wishes of the current owner, both always computed. */
+    /** Everything of the current owner that a visitor may read; favorites, photo and account age come after. */
     public SharedSpace current() {
-        return new SharedSpace(sharedCollection(), sharedWishlist(), List.of(), null);
+        Map<UUID, Entity> works = allWorks();
+        List<Ownership> active = ownershipRepository.findAll().stream().filter(Ownership::isActive).toList();
+        Set<UUID> owned = active.stream().map(Ownership::entityId).collect(Collectors.toSet());
+        return new SharedSpace(sharedCollection(owned), sharedWishlist(works), List.of(), null, null,
+                active.size(), inProgress(works), recentArrivals(active, works), tierLists(owned, works));
+    }
+
+    /** The works whose last experience says "in progress", the latest started first. */
+    private List<SharedMoment> inProgress(Map<UUID, Entity> works) {
+        Map<UUID, Experience> last = experienceRepository.findAll().stream()
+                .collect(Collectors.toMap(Experience::entityId, Function.identity(),
+                        (a, b) -> a.occurredAt().isAfter(b.occurredAt()) ? a : b));
+        return last.values().stream()
+                .filter(experience -> IN_PROGRESS.equalsIgnoreCase(experience.experienceType()))
+                .sorted(Comparator.comparing(Experience::occurredAt).reversed())
+                .map(experience -> moment(works.get(experience.entityId()), experience.occurredAt()))
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    /** One line per work, at the date of its newest copy: a series bought tome by tome comes once. */
+    private List<SharedMoment> recentArrivals(List<Ownership> active, Map<UUID, Entity> works) {
+        Map<UUID, LocalDate> newest = active.stream()
+                .filter(ownership -> ownership.acquiredAt() != null)
+                .collect(Collectors.toMap(Ownership::entityId, Ownership::acquiredAt,
+                        (a, b) -> a.isAfter(b) ? a : b));
+        return newest.entrySet().stream()
+                .sorted(Map.Entry.<UUID, LocalDate>comparingByValue().reversed())
+                .map(entry -> moment(works.get(entry.getKey()), entry.getValue()))
+                .flatMap(Optional::stream)
+                .limit(RECENT_COUNT)
+                .toList();
+    }
+
+    /** The general board of each universe, then the lists of the owner; ranked works only. */
+    private List<SharedTierList> tierLists(Set<UUID> owned, Map<UUID, Entity> works) {
+        List<SharedTierList> lists = new ArrayList<>();
+        Map<UUID, Rank> general = owned.isEmpty() ? Map.of() : entityRankRepository.findByEntityIds(owned).stream()
+                .collect(Collectors.toMap(EntityRank::entityId, EntityRank::rank, (a, b) -> a));
+        List<EntityType> types = entityTypeRepository.findAll();
+        for (EntityType type : types) {
+            Map<UUID, Rank> ofType = new HashMap<>();
+            general.forEach((id, rank) -> {
+                Entity work = works.get(id);
+                if (work != null && type.id().equals(work.entityTypeId())) ofType.put(id, rank);
+            });
+            addIfRanked(lists, type.label(), ofType, works);
+        }
+        List<TierList> custom = new ArrayList<>();
+        types.forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
+        custom.addAll(tierListRepository.findAllUniversesLists());
+        // shortcut: one query per list on an open path; fine for a personal instance, batch it if lists grow to hundreds.
+        for (TierList list : custom) {
+            Map<UUID, Rank> ranks = new HashMap<>();
+            for (TierListItem item : tierListItemRepository.findByTierListId(list.id())) {
+                item.rank().ifPresent(rank -> ranks.put(item.entityId(), rank));
+            }
+            addIfRanked(lists, list.name(), ranks, works);
+        }
+        return lists;
+    }
+
+    private static void addIfRanked(List<SharedTierList> lists, String name, Map<UUID, Rank> ranks,
+                                    Map<UUID, Entity> works) {
+        List<SharedTierRow> rows = new ArrayList<>();
+        for (Rank rank : Rank.values()) {
+            List<SharedFavorite> ranked = ranks.entrySet().stream()
+                    .filter(entry -> entry.getValue() == rank)
+                    .map(entry -> works.get(entry.getKey()))
+                    .filter(Objects::nonNull)
+                    .sorted(Comparator.comparing(Entity::title, String.CASE_INSENSITIVE_ORDER))
+                    .map(work -> new SharedFavorite(work.id(), work.title(), coverOf(work)))
+                    .toList();
+            if (!ranked.isEmpty()) rows.add(new SharedTierRow(rank.name(), ranked));
+        }
+        if (!rows.isEmpty()) lists.add(new SharedTierList(name, rows));
+    }
+
+    private static Optional<SharedMoment> moment(Entity work, LocalDate date) {
+        return Optional.ofNullable(work).map(w -> new SharedMoment(w.id(), w.title(), coverOf(w), date));
     }
 
     /** The favorite works, in the given order; a work gone from the catalog is left out. */
@@ -58,13 +159,9 @@ public class SharedSpaceQuery {
     }
 
     /** What is really owned, grouped by universe - never the plain catalog. */
-    private List<SharedUniverse> sharedCollection() {
+    private List<SharedUniverse> sharedCollection(Set<UUID> owned) {
         Map<UUID, CollectionProgress> progressByEntity = progressService.computeAll().stream()
                 .collect(Collectors.toMap(CollectionProgress::entityId, p -> p));
-        Set<UUID> owned = ownershipRepository.findAll().stream()
-                .filter(Ownership::isActive)
-                .map(Ownership::entityId)
-                .collect(Collectors.toSet());
 
         List<SharedUniverse> universes = new ArrayList<>();
         for (EntityType type : entityTypeRepository.findAll()) {
@@ -87,11 +184,10 @@ public class SharedSpaceQuery {
      * often has no copy. A work both owned and wished appears in both sections -
      * these are two different intentions, not a duplicate.
      */
-    private List<SharedWishlistItem> sharedWishlist() {
+    private List<SharedWishlistItem> sharedWishlist(Map<UUID, Entity> worksById) {
         // The works are loaded IN ONE GO (one query per universe), not one query
         // per wish: this path is not authenticated and anyone can call it again
         // as many times as they want.
-        Map<UUID, Entity> worksById = allWorks();
         // One line per work: a work wished volume by volume is still one wish
         // for a visitor, dated by its first one.
         Map<UUID, WishlistEntry> onePerWork = new LinkedHashMap<>();

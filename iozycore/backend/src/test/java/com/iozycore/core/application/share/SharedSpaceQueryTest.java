@@ -4,9 +4,13 @@ import com.iozycore.core.application.insights.SeriesProgressGateway;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
+import com.iozycore.core.testing.InMemoryEntityRankRepository;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryEntityTypeRepository;
+import com.iozycore.core.testing.InMemoryExperienceRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
+import com.iozycore.core.testing.InMemoryTierListItemRepository;
+import com.iozycore.core.testing.InMemoryTierListRepository;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +27,9 @@ class SharedSpaceQueryTest {
 
     private final SharedSpaceQuery query = new SharedSpaceQuery(
             entities, new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA),
-            new InMemoryOwnershipRepository(), wishes, new SeriesProgressGateway(List.of()));
+            new InMemoryOwnershipRepository(), wishes, new SeriesProgressGateway(List.of()),
+            new InMemoryExperienceRepository(), new InMemoryTierListRepository(), new InMemoryTierListItemRepository(),
+            new InMemoryEntityRankRepository());
 
     @Test
     void nothing_owned_nor_wished_gives_two_empty_lists_never_null() {

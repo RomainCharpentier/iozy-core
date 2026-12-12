@@ -4,9 +4,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.experience.Experience;
+import com.iozycore.core.domain.experience.ExperienceRepository;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.tierlist.EntityRank;
+import com.iozycore.core.domain.tierlist.EntityRankRepository;
+import com.iozycore.core.domain.tierlist.Rank;
+import com.iozycore.core.domain.tierlist.TierList;
+import com.iozycore.core.domain.tierlist.TierListItem;
+import com.iozycore.core.domain.tierlist.TierListItemRepository;
+import com.iozycore.core.domain.tierlist.TierListRepository;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
@@ -25,6 +34,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,6 +61,10 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
     @Autowired private WishlistEntryRepository wishes;
     @Autowired private AppUserRepository accounts;
     @Autowired private EntityManager entityManager;
+    @Autowired private ExperienceRepository experiences;
+    @Autowired private EntityRankRepository ranks;
+    @Autowired private TierListRepository tierLists;
+    @Autowired private TierListItemRepository tierListItems;
 
     private Entity work(String prefix) {
         return entities.save(Entity.create(MANGA, prefix + " " + UUID.randomUUID()));
@@ -122,7 +136,8 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         JsonNode page = page(IDENTITE_DE_TEST.pseudo());
 
         // avatarVersion is null without a photo.
-        assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist", "favorites", "avatarVersion");
+        assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist", "favorites", "avatarVersion",
+                "memberSince", "copies", "now", "recent", "tierLists");
         JsonNode universe = page.get("collection").get(0);
         assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "items");
         assertThat(fieldNames(universe.get("items").get(0))).containsExactlyInAnyOrder(
@@ -171,6 +186,47 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void the_page_says_what_is_in_progress_what_arrived_last_and_the_ranks() throws Exception {
+        Entity frieren = owned("Frieren");
+        experiences.save(Experience.record_(frieren.id(), null, "READ", LocalDate.of(2025, 1, 4), 9, "Superbe, à relire"));
+        experiences.save(Experience.record_(frieren.id(), null, "IN_PROGRESS", LocalDate.of(2025, 7, 3), null, null));
+        // Started, then finished: no longer "in progress".
+        Entity monster = owned("Monster");
+        experiences.save(Experience.record_(monster.id(), null, "IN_PROGRESS", LocalDate.of(2024, 1, 2), null, null));
+        experiences.save(Experience.record_(monster.id(), null, "READ", LocalDate.of(2024, 6, 1), null, null));
+        Entity akira = work("Akira");
+        ownerships.save(Ownership.acquire(akira.id(), null, OwnershipCondition.NEW, LocalDate.of(2020, 5, 2), null));
+        ranks.save(EntityRank.assign(frieren.id(), Rank.S));
+        TierList seinen = tierLists.save(TierList.create("Seinen", MANGA, Set.of(Rank.values()), null));
+        TierListItem item = TierListItem.add(seinen.id(), monster.id());
+        item.setRank(Rank.A);
+        tierListItems.save(item);
+        // Added to a list but not ranked: not shown.
+        tierListItems.save(TierListItem.add(seinen.id(), akira.id()));
+        entityManager.flush();
+
+        JsonNode page = page(IDENTITE_DE_TEST.pseudo());
+
+        assertThat(page.get("now")).hasSize(1);
+        assertThat(page.get("now").get(0).get("title").asText()).isEqualTo(frieren.title());
+        assertThat(page.get("now").get(0).get("date").asText()).isEqualTo("2025-07-03");
+        JsonNode recent = page.get("recent");
+        assertThat(recent.get(recent.size() - 1).get("title").asText()).isEqualTo(akira.title());
+        assertThat(page.get("copies").asInt()).isEqualTo(3);
+        assertThat(page.get("memberSince").asText()).matches("\\d{4}-\\d{2}");
+        JsonNode general = page.get("tierLists").get(0);
+        assertThat(general.get("name").asText()).isEqualTo("Manga");
+        assertThat(general.get("rows").get(0).get("rank").asText()).isEqualTo("S");
+        assertThat(general.get("rows").get(0).get("works").get(0).get("title").asText()).isEqualTo(frieren.title());
+        JsonNode custom = page.get("tierLists").get(1);
+        assertThat(custom.get("name").asText()).isEqualTo("Seinen");
+        assertThat(custom.get("rows")).hasSize(1);
+        assertThat(custom.toString()).contains(monster.title()).doesNotContain(akira.title());
+        // The rating and the comment of an experience stay private.
+        assertThat(page.toString()).doesNotContain("Superbe").doesNotContain("rating");
+    }
+
+    @Test
     void no_private_data_ever_comes_out() throws Exception {
         Entity work = work("Death Note");
         Ownership ownership = Ownership.acquire(work.id(), null, OwnershipCondition.NEW, LocalDate.of(2024, 3, 14), null);
@@ -186,7 +242,8 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(json)
                 .doesNotContain("249.99")
                 .doesNotContain("Cadeau de ma soeur")
-                .doesNotContain("2024-03-14")
+                // The day it arrived is public since 2026-12-12 ("recent"); the field that stores it never is.
+                .contains("2024-03-14")
                 .doesNotContain(ownership.id().toString())
                 .doesNotContain("purchasePrice")
                 .doesNotContain("acquiredAt")

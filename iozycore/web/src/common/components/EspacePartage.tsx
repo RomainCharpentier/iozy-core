@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { SharedFavoriteDto, SharedSpaceDto } from '@/common/types/share'
+import type { SharedFavoriteDto, SharedMomentDto, SharedSpaceDto } from '@/common/types/share'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
-import { lignesCollection, nombreDe, plusAvancees } from '@/common/lib/espacePartage'
+import { lignesCollection, moisDe, nombreDe, plusAvancees, seriesCompletes } from '@/common/lib/espacePartage'
+import { formaterDateCourte } from '@/common/lib/formats'
+import { TierBadge } from '@/common/components/TierBadge'
 
 /**
  * The profile of an account, the same for its owner (on Profil, with their
@@ -48,6 +50,7 @@ export function EspacePartage({
     )
   const nombreOeuvres = data.collection.reduce((n, u) => n + u.items.length, 0)
   const avancees = plusAvancees(data, 5)
+  const completes = seriesCompletes(data)
   const [une, ...suivants] = data.favorites
 
   return (
@@ -63,6 +66,7 @@ export function EspacePartage({
         </div>
         <div className="flex flex-col gap-3 sm:items-end">
           <p className="text-base text-textDim sm:text-right">
+            {data.memberSince && <>Membre depuis {moisDe(data.memberSince)} · </>}
             {nombreDe(nombreOeuvres, 'œuvre')} · {nombreDe(data.wishlist.length, 'envie')}
           </p>
         </div>
@@ -119,6 +123,8 @@ export function EspacePartage({
                 <Chiffre key={u.label} libelle={u.label} nombre={u.items.length} />
               ))}
               <Chiffre libelle="Envies" nombre={data.wishlist.length} />
+              <Chiffre libelle="Exemplaires" nombre={data.copies} />
+              {completes > 0 && <Chiffre libelle={completes > 1 ? 'Séries complètes' : 'Série complète'} nombre={completes} />}
             </dl>
           )}
           {avancees.length > 0 && (
@@ -142,6 +148,17 @@ export function EspacePartage({
           )}
         </aside>
       </div>
+
+      {(data.now.length > 0 || data.recent.length > 0) && (
+        <div className="grid gap-12 border-t border-lineStrong pt-5 @5xl:grid-cols-2">
+          {data.now.length > 0 && (
+            <Rangee titre="En ce moment" id="profil-en-cours" oeuvres={data.now} date={(d) => `Depuis ${moisDe(d)}`} fiche={fiche} />
+          )}
+          {data.recent.length > 0 && (
+            <Rangee titre="Derniers ajouts" id="profil-ajouts" oeuvres={data.recent} date={formaterDateCourte} fiche={fiche} />
+          )}
+        </div>
+      )}
 
       {data.collection.map((universe) => (
         <section key={universe.label} aria-label={universe.label} className="flex flex-col gap-5 border-t border-lineStrong pt-5">
@@ -171,6 +188,36 @@ export function EspacePartage({
         </section>
       ))}
 
+      {data.tierLists.length > 0 && (
+        <section aria-labelledby="profil-tier-lists" className="flex flex-col gap-6 border-t border-lineStrong pt-5">
+          <h2 id="profil-tier-lists" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
+            Tier Lists
+          </h2>
+          <div className="grid gap-x-16 gap-y-10 @5xl:grid-cols-2">
+            {data.tierLists.map((liste, i) => (
+              <section key={`${liste.name}-${i}`} aria-label={liste.name} className="flex flex-col gap-3">
+                <h3 className="text-lg font-semibold text-textPrimary">{liste.name}</h3>
+                <ol className="flex flex-col gap-2">
+                  {liste.rows.map((ligne) => (
+                    <li key={ligne.rank} className="flex items-start gap-3">
+                      <TierBadge rank={ligne.rank} />
+                      <ul className="flex flex-wrap gap-1.5">
+                        {ligne.works.map((oeuvre) => (
+                          <li key={oeuvre.entityId} title={oeuvre.title}>
+                            {fiche(oeuvre, <Couverture oeuvre={oeuvre} className="aspect-[2/3] w-10" />)}
+                            <span className="sr-only">{oeuvre.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
+
       {data.wishlist.length > 0 && (
         <section aria-labelledby="profil-envies" className="flex flex-col gap-4 border-t border-lineStrong pt-5">
           <h2 id="profil-envies" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
@@ -191,6 +238,38 @@ export function EspacePartage({
         <p className="text-base text-textDim">Rien dans la collection ni dans les envies pour l’instant.</p>
       )}
     </div>
+  )
+}
+
+/** A rail of works with one date under each: what is in progress, what arrived last. */
+function Rangee({
+  titre,
+  id,
+  oeuvres,
+  date,
+  fiche,
+}: {
+  titre: string
+  id: string
+  oeuvres: SharedMomentDto[]
+  date: (iso: string) => string
+  fiche: (oeuvre: SharedMomentDto, contenu: ReactNode, className?: string) => ReactNode
+}) {
+  return (
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4">
+      <h2 id={id} className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+        {titre}
+      </h2>
+      <ol className="flex flex-wrap gap-4">
+        {oeuvres.map((oeuvre) => (
+          <li key={oeuvre.entityId} className="flex w-24 flex-col gap-1.5 sm:w-28">
+            {fiche(oeuvre, <Couverture oeuvre={oeuvre} className="aspect-[2/3] w-full" />)}
+            <TexteCoupe as="p" texte={oeuvre.title} className="line-clamp-2 text-sm leading-snug font-semibold text-textPrimary" />
+            <p className="text-xs text-textDim">{date(oeuvre.date)}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 

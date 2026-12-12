@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -111,6 +113,10 @@ public class PublicProfile {
 
     private SharedSpace spaceOf(UUID ownerId) {
         SharedSpace space = readOnBehalfOf.run(ownerId, sharedSpaceQuery::current);
-        return space.with(sharedSpaceQuery.favorites(favorites.of(ownerId)), avatarVersion(ownerId));
+        // The month only: the day and the hour say nothing a visitor needs.
+        YearMonth memberSince = accounts.findById(ownerId)
+                .map(account -> YearMonth.from(account.createdAt().atZone(ZoneOffset.UTC)))
+                .orElse(null);
+        return space.with(sharedSpaceQuery.favorites(favorites.of(ownerId)), avatarVersion(ownerId), memberSince);
     }
 }

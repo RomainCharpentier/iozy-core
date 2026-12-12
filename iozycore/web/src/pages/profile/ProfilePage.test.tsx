@@ -25,6 +25,11 @@ const espace: SharedSpaceDto = {
   favorites: [{ entityId: 'mononoke', title: 'Mononoke', coverImageUrl: null }],
   collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
   wishlist: [],
+  memberSince: null,
+  copies: 2,
+  now: [],
+  recent: [],
+  tierLists: [],
   avatarVersion: null,
 }
 

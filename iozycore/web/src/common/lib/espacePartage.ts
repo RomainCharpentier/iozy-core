@@ -33,6 +33,22 @@ export function plusAvancees(data: SharedSpaceDto, combien: number) {
     .slice(0, combien)
 }
 
+/** The series held whole: a known total, every volume owned. */
+export function seriesCompletes(data: SharedSpaceDto): number {
+  return data.collection
+    .flatMap((u) => u.items)
+    .filter((item) => item.totalVolumes !== null && item.totalVolumes > 0 && item.ownedVolumeCount >= item.totalVolumes).length
+}
+
+const MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
+
+/** "juillet 2025" from "2025-07" or "2025-07-03", read as a local date. */
+export function moisDe(iso: string): string {
+  const [annee, mois] = iso.split('-').map(Number)
+  if (!annee || !mois) return iso
+  return MOIS.format(new Date(annee, mois - 1, 1))
+}
+
 /** The cover of the backdrop: the first cover shown. */
 export function jaquetteDeFond(data: SharedSpaceDto | undefined): string | null {
   if (!data) return null

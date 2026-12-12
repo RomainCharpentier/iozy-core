@@ -3308,3 +3308,16 @@ puis les amis.
 - Le profil perd le bandeau « privé », le bouton de photo et le bloc « Aller plus loin ». La photo passe dans Réglages ›
   Mon profil ; Statistiques et Tier Lists, dans le menu « … » de la Collection, où leur lien de retour ramène.
 - Le texte qui expliquait comment choisir un favori est retiré.
+
+### Lot 307 — Le profil dit ce qu'on vit, ce qui arrive et ce qu'on classe
+
+Deuxième lot du profil (2026-12-12), avec les infos choisies par le propriétaire, toutes visibles par tous.
+
+- **En ce moment** : les œuvres dont la dernière expérience est « En cours », avec le mois du début.
+- **Derniers ajouts** : les huit œuvres arrivées le plus récemment, une ligne par œuvre, à la date de son dernier
+  exemplaire. C'est la seule date d'achat publique ; le prix et la note restent privés.
+- **Tier Lists** : le classement général de chaque catégorie, puis les listes personnelles, rangs classés seulement. Une
+  œuvre ajoutée à une liste sans rang n'y figure pas.
+- **Chiffres** : « Membre depuis » (le mois seulement) sous le pseudo ; les exemplaires et les séries complètes dans le
+  bloc des chiffres.
+- La note et le commentaire d'une expérience ne sortent jamais.

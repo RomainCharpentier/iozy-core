@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
-import { jaquetteDeFond, lignesCollection, plusAvancees } from './espacePartage'
+import { jaquetteDeFond, lignesCollection, moisDe, plusAvancees, seriesCompletes } from './espacePartage'
 
 const espace: SharedSpaceDto = {
   favorites: [],
   avatarVersion: null,
   collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: 'akira.jpg', editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
   wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: 'pluto.jpg', addedAt: '2026-11-01' }],
+  memberSince: null,
+  copies: 2,
+  now: [],
+  recent: [],
+  tierLists: [],
 }
 
 describe('the profile in words', () => {
@@ -30,6 +35,21 @@ describe('the profile in words', () => {
       5,
     )
     expect(avancees.map((a) => a.item.title)).toEqual(['Pluto', 'Akira'])
+  })
+
+  it('counts a series complete only with a known total, all owned', () => {
+    const item = { entityId: 'x', title: 'X', coverImageUrl: null, editions: [], ownedVolumeCount: 6 }
+    expect(
+      seriesCompletes({
+        ...espace,
+        collection: [{ label: 'Manga', items: [{ ...item, totalVolumes: 6 }, { ...item, totalVolumes: 7 }, { ...item, totalVolumes: null }] }],
+      }),
+    ).toBe(1)
+  })
+
+  it('says a month in words, from a month or a day', () => {
+    expect(moisDe('2025-07')).toBe('juillet 2025')
+    expect(moisDe('2026-12-03')).toBe('décembre 2026')
   })
 
   it('takes the backdrop from the first cover shown', () => {

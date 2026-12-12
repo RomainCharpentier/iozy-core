@@ -1,6 +1,7 @@
 package com.iozycore.core.application.share;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,18 +13,24 @@ import java.util.UUID;
  * No id but the one of the work in the shared catalog ({@code entityId}): a
  * signed-in visitor opens its page from a cover (owner, 2026-12-12), and that
  * page shows the VISITOR's own data. No id of an ownership, a volume or a wish,
- * no deep link into the collection of the owner. No price paid, no estimated value, no acquisition date, no rating
- * or personal comment, no tag, no relationship, no history, no purchase
- * analysis, no recorded price, no account information. These records are built
+ * no deep link into the collection of the owner. No price paid, no estimated value, no rating
+ * or personal comment, no tag, no relationship, no purchase
+ * analysis, no recorded price, no e-mail.
+ *
+ * <p>Shown since 2026-12-12, at the owner's request: the date a work arrived
+ * ({@code recent}, the newest only), what is in progress and since when
+ * ({@code now}), the ranks of the Tier Lists, the month the account was
+ * created and the number of copies held. These records are built
  * field by field from the domain, never an internal model serialized as is.
  * Any addition here must redo this reasoning.
  */
 public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistItem> wishlist,
-                          List<SharedFavorite> favorites, Long avatarVersion) {
+                          List<SharedFavorite> favorites, Long avatarVersion, YearMonth memberSince, long copies,
+                          List<SharedMoment> now, List<SharedMoment> recent, List<SharedTierList> tierLists) {
 
-    /** The same space with the favorites and the photo of its owner ({@code avatarVersion} null: no photo). */
-    public SharedSpace with(List<SharedFavorite> favorites, Long avatarVersion) {
-        return new SharedSpace(collection, wishlist, favorites, avatarVersion);
+    /** The same space with what lives outside the collection: favorites, photo ({@code null}: none), account age. */
+    public SharedSpace with(List<SharedFavorite> favorites, Long avatarVersion, YearMonth memberSince) {
+        return new SharedSpace(collection, wishlist, favorites, avatarVersion, memberSince, copies, now, recent, tierLists);
     }
 
     /** Nothing to show: the page answers 404, like a closed one. Not "isEmpty": Jackson would publish it. */
@@ -31,8 +38,19 @@ public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistIt
         return collection.isEmpty() && wishlist.isEmpty() && favorites.isEmpty();
     }
 
-    /** A favorite work, in the order its owner chose them: a title and a cover, nothing more. */
+    /** A favorite work, in the order its owner chose them: a title and a cover, nothing more. Also a ranked work. */
     public record SharedFavorite(UUID entityId, String title, String coverImageUrl) {
+    }
+
+    /** A work with one date: since when it is in progress, or when it arrived. */
+    public record SharedMoment(UUID entityId, String title, String coverImageUrl, LocalDate date) {
+    }
+
+    /** A Tier List with its ranked rows only, best first: the general board of a universe bears its label. */
+    public record SharedTierList(String name, List<SharedTierRow> rows) {
+    }
+
+    public record SharedTierRow(String rank, List<SharedFavorite> works) {
     }
 
     public record SharedUniverse(String label, List<SharedCollectionItem> items) {

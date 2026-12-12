@@ -3,7 +3,7 @@
  * one, and an old secret link.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SharedSpacePage } from './SharedSpacePage'
@@ -34,6 +34,11 @@ const profil: SharedSpaceDto = {
   avatarVersion: 1765400000000,
   collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 4, totalVolumes: 6 }] }],
   wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: null, addedAt: '2026-11-01' }],
+  memberSince: '2025-07',
+  copies: 4,
+  now: [{ entityId: 'elden', title: 'Elden Ring', coverImageUrl: null, date: '2025-07-03' }],
+  recent: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, date: '2026-12-03' }],
+  tierLists: [{ name: 'Seinen', rows: [{ rank: 'S', works: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null }] }] }],
 }
 
 beforeEach(() => {
@@ -42,6 +47,19 @@ beforeEach(() => {
 })
 
 describe('SharedSpacePage', () => {
+  it('says what is in progress, what arrived last, the ranks, and since when the account exists', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    expect(await screen.findByText(/Membre depuis juillet 2025/)).toBeInTheDocument()
+    const enCours = screen.getByRole('region', { name: 'En ce moment' })
+    expect(within(enCours).getByText('Elden Ring', { selector: 'p' })).toBeInTheDocument()
+    expect(within(enCours).getByText('Depuis juillet 2025')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Derniers ajouts' })).getByText('3 déc. 2026')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Seinen' })).getByText('Akira', { selector: '.sr-only' })).toBeInTheDocument()
+    expect(screen.getByText('Exemplaires')).toBeInTheDocument()
+  })
+
   it('opens the page of a work from its cover, for someone signed in', async () => {
     auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'lea' } })
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
@@ -73,7 +91,10 @@ describe('SharedSpacePage', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Favoris',
       'Les plus avancées',
+      'En ce moment',
+      'Derniers ajouts',
       'Manga',
+      'Tier Lists',
       'Envies',
     ])
     expect(screen.getByText('Nausicaä', { selector: 'p' })).toBeInTheDocument()

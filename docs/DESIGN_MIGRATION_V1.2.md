@@ -3371,3 +3371,5 @@ Une collection restaurée perdait donc ses favoris et rouvrait une page que son 
 - Les sections et les motifs du compte rendu d'import s'écrivaient sans accents (« Oeuvres et tomes », « deja suivie »,
   « Classements generaux »). Ils sont rétablis, et les tirets de séparation deviennent des deux-points.
 - Le parcours e2e de restauration lit la ligne « Œuvres et tomes ».
+- Puis la part manga du même compte rendu (« Éditions de référence », « Prix relevés », « Préférences d'analyse
+  d'achat ») et les catégories inconnues.

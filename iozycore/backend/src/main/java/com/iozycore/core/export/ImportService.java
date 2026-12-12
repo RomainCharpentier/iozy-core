@@ -232,7 +232,7 @@ public class ImportService {
                 String titre = nonVide(e.title(), "(sans titre)");
                 UUID typeId = e.entityTypeCode() == null ? null : typeParCode.get(e.entityTypeCode());
                 if (typeId == null) {
-                    cumul.ignore("entities", titre, "categorie « " + e.entityTypeCode() + " » inconnue");
+                    cumul.ignore("entities", titre, "catégorie « " + e.entityTypeCode() + " » inconnue");
                     continue;
                 }
                 if (e.title() == null || e.title().isBlank()) {
@@ -548,7 +548,7 @@ public class ImportService {
                 }
                 UUID typeId = t.entityTypeLabel() == null ? null : typeParLibelle.get(t.entityTypeLabel());
                 if (t.entityTypeLabel() != null && typeId == null) {
-                    cumul.ignore("tierLists", sujet, "categorie « " + t.entityTypeLabel() + " » inconnue");
+                    cumul.ignore("tierLists", sujet, "catégorie « " + t.entityTypeLabel() + " » inconnue");
                     continue;
                 }
                 List<TierList> candidates = typeId == null ? tierListRepository.findAllUniversesLists()

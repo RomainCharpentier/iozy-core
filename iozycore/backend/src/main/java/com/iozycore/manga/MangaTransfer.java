@@ -104,19 +104,19 @@ public class MangaTransfer implements TransferModule {
 
     @Override
     public void importerReferences(ImportContexte ctx) {
-        ctx.cumul.section("editions", "Editions de reference");
+        ctx.cumul.section("editions", "Éditions de référence");
         for (ExportDocument.MangaEditionExport ed : ImportContexte.liste(ctx.doc.editions())) {
             String sujet = ImportContexte.nonVide(ed.seriesTitle(), "?") + " · " + ImportContexte.nonVide(ed.editionName(), "?");
             if (ed.seriesTitle() == null || ed.seriesTitle().isBlank()
                     || ed.editionName() == null || ed.editionName().isBlank()) {
-                ctx.cumul.ignore("editions", sujet, "serie ou edition sans nom");
+                ctx.cumul.ignore("editions", sujet, "série ou édition sans nom");
                 continue;
             }
             Optional<MangaEdition> existante = mangaEditionRepository.findBySeriesAndEdition(ed.seriesTitle(),
                     ed.editionName());
             if (existante.isPresent()) {
                 ctx.editions.put(ed.id(), existante.get().id());
-                ctx.cumul.rattache("editions", sujet, "edition deja declaree");
+                ctx.cumul.rattache("editions", sujet, "édition déjà déclarée");
                 continue;
             }
             EditionTier tier = ImportContexte.enumOuNull(EditionTier.class, ed.tier());
@@ -142,16 +142,16 @@ public class MangaTransfer implements TransferModule {
     }
 
     private void editionsSuivies(ImportContexte ctx) {
-        ctx.cumul.section("followedEditions", "Editions suivies");
+        ctx.cumul.section("followedEditions", "Éditions suivies");
         for (ExportDocument.FollowedEditionExport f : ImportContexte.liste(ctx.doc.followedEditions())) {
             String sujet = ImportContexte.nonVide(f.entityTitle(), "?") + " · " + ImportContexte.nonVide(f.editionName(), "?");
             UUID entityId = ctx.oeuvreId(f.entityId());
             if (entityId == null || f.editionName() == null || f.editionName().isBlank()) {
-                ctx.cumul.ignore("followedEditions", sujet, entityId == null ? "oeuvre non importee" : "edition sans nom");
+                ctx.cumul.ignore("followedEditions", sujet, entityId == null ? "œuvre non importée" : "édition sans nom");
                 continue;
             }
             if (!ctx.oeuvresACreer.contains(f.entityId()) && followedEditionRepository.findByEntityId(entityId).isPresent()) {
-                ctx.cumul.rattache("followedEditions", sujet, "une edition est deja suivie pour cette serie");
+                ctx.cumul.rattache("followedEditions", sujet, "une édition est déjà suivie pour cette série");
                 continue;
             }
             if (ctx.ecrire) {
@@ -162,14 +162,14 @@ public class MangaTransfer implements TransferModule {
     }
 
     private void prixReleves(ImportContexte ctx) {
-        ctx.cumul.section("marketObservations", "Prix releves");
+        ctx.cumul.section("marketObservations", "Prix relevés");
         Map<UUID, List<MarketPriceObservation>> existantesParEdition = new HashMap<>();
         for (ExportDocument.MarketObservationExport o : ImportContexte.liste(ctx.doc.marketObservations())) {
             String sujet = ImportContexte.nonVide(o.seriesTitle(), "?") + " · " + ImportContexte.nonVide(o.editionName(), "?")
                     + (o.observedPrice() == null ? "" : " · " + o.observedPrice() + " €");
             UUID editionId = o.mangaEditionId() == null ? null : ctx.editions.get(o.mangaEditionId());
             if (editionId == null) {
-                ctx.cumul.ignore("marketObservations", sujet, "edition non importee");
+                ctx.cumul.ignore("marketObservations", sujet, "édition non importée");
                 continue;
             }
             try {
@@ -184,7 +184,7 @@ public class MangaTransfer implements TransferModule {
                         && x.observedPrice().compareTo(o.observedPrice()) == 0
                         && Objects.equals(x.observedAt(), o.observedAt()) && x.platform() == plateforme);
                 if (doublon) {
-                    ctx.cumul.rattache("marketObservations", sujet, "releve identique deja present");
+                    ctx.cumul.rattache("marketObservations", sujet, "relevé identique déjà présent");
                     continue;
                 }
                 MarketPriceObservation creee;
@@ -207,7 +207,7 @@ public class MangaTransfer implements TransferModule {
     }
 
     private void preferences(ImportContexte ctx) {
-        ctx.cumul.section("collectorPreferences", "Preferences d'analyse d'achat");
+        ctx.cumul.section("collectorPreferences", "Préférences d'analyse d'achat");
         ExportDocument.CollectorPreferencesExport p = ctx.doc.collectorPreferences();
         if (p == null) {
             return;
@@ -236,7 +236,7 @@ public class MangaTransfer implements TransferModule {
             // no possible duplicate, and the one in the file is the one
             // to restore. Said as is in the report.
             ctx.cumul.remplace("collectorPreferences", "Profil de collectionneur",
-                    "les preferences actuelles seront remplacees par celles du fichier");
+                    "les préférences actuelles seront remplacées par celles du fichier");
         } catch (IllegalArgumentException ex) {
             ctx.cumul.ignore("collectorPreferences", "Profil de collectionneur", ex.getMessage());
         }

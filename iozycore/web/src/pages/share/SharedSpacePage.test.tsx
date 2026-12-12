@@ -4,6 +4,7 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SharedSpacePage } from './SharedSpacePage'
@@ -13,6 +14,8 @@ import type { SharedSpaceDto } from '@/common/types/share'
 
 vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), getPublicProfile: vi.fn() }))
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
+const amis = vi.hoisted(() => ({ getFriends: vi.fn(), addFriend: vi.fn(), removeFriend: vi.fn() }))
+vi.mock('@/common/api/friends', () => amis)
 vi.mock('@/common/hooks/useAuth', () => auth)
 
 function ouvrir(adresse = '/u/camille') {
@@ -39,11 +42,53 @@ const profil: SharedSpaceDto = {
   now: [{ entityId: 'elden', title: 'Elden Ring', coverImageUrl: null, date: '2025-07-03' }],
   recent: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, date: '2026-12-03' }],
   tierLists: [{ name: 'Seinen', rows: [{ rank: 'S', works: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null }] }] }],
+  friends: [{ pseudo: 'lea', avatarVersion: null }],
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
   auth.useAuth.mockReturnValue({ compte: null })
+  amis.getFriends.mockResolvedValue({ friends: [], received: [], sent: [] })
+  amis.addFriend.mockResolvedValue(undefined)
+})
+
+describe('friends', () => {
+  it('lists the friends, each leading to their page', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    const liste = await screen.findByRole('region', { name: 'Amis' })
+    expect(within(liste).getByRole('link', { name: /lea/ })).toHaveAttribute('href', '/u/lea')
+  })
+
+  it('lets a signed-in visitor ask to be friends', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'sam', invite: false } })
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter en ami' }))
+    expect(amis.addFriend).toHaveBeenCalledWith('camille')
+  })
+
+  it('offers to accept a request already received', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'sam', invite: false } })
+    amis.getFriends.mockResolvedValue({ friends: [], received: [{ pseudo: 'Camille', avatarVersion: null }], sent: [] })
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    expect(await screen.findByRole('button', { name: 'Accepter' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Refuser' })).toBeInTheDocument()
+  })
+
+  it('offers nothing on one’s own page, nor without an account', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u1', pseudo: 'Camille', invite: false } })
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    await screen.findByRole('region', { name: 'Amis' })
+    expect(screen.queryByRole('button', { name: 'Ajouter en ami' })).not.toBeInTheDocument()
+    expect(amis.getFriends).not.toHaveBeenCalled()
+  })
 })
 
 describe('SharedSpacePage', () => {
@@ -96,6 +141,7 @@ describe('SharedSpacePage', () => {
       'Manga',
       'Tier Lists',
       'Envies',
+      'Amis',
     ])
     expect(screen.getByText('Nausicaä', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText('67 %')).toBeInTheDocument()

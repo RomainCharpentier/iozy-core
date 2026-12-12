@@ -69,7 +69,7 @@ public class SharedSpaceQuery {
         List<Ownership> active = ownershipRepository.findAll().stream().filter(Ownership::isActive).toList();
         Set<UUID> owned = active.stream().map(Ownership::entityId).collect(Collectors.toSet());
         return new SharedSpace(sharedCollection(owned), sharedWishlist(works), List.of(), null, null,
-                active.size(), inProgress(works), recentArrivals(active, works), tierLists(owned, works));
+                active.size(), inProgress(works), recentArrivals(active, works), tierLists(owned, works), List.of());
     }
 
     /** The works whose last experience says "in progress", the latest started first. */

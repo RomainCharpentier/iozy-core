@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '@/common/hooks/useAuth'
+import { BoutonAmi } from './BoutonAmi'
 import { getPublicProfile, publicAvatarAddress } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
@@ -73,7 +74,15 @@ function Contenu() {
         </div>
       )}
       {data && pseudo && (
-        <EspacePartage pseudo={pseudo} data={data} avatar={publicAvatarAddress(pseudo, data.avatarVersion)} lienFiche={!!compte} />
+        <EspacePartage
+          pseudo={pseudo}
+          data={data}
+          avatar={publicAvatarAddress(pseudo, data.avatarVersion)}
+          lienFiche={!!compte}
+          actions={
+            compte && !compte.invite && compte.pseudo.toLowerCase() !== pseudo.toLowerCase() ? <BoutonAmi pseudo={pseudo} /> : undefined
+          }
+        />
       )}
     </div>
   )

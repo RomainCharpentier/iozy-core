@@ -4,6 +4,7 @@ import type { SharedFavoriteDto, SharedMomentDto, SharedSpaceDto } from '@/commo
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
+import { publicAvatarAddress } from '@/common/api/share'
 import { lignesCollection, moisDe, nombreDe, plusAvancees, seriesCompletes } from '@/common/lib/espacePartage'
 import { formaterDateCourte } from '@/common/lib/formats'
 import { TierBadge } from '@/common/components/TierBadge'
@@ -32,6 +33,7 @@ export function EspacePartage({
   data,
   avatar,
   lienFiche = false,
+  actions,
 }: {
   pseudo: string
   data: SharedSpaceDto
@@ -39,6 +41,8 @@ export function EspacePartage({
   avatar: string | null
   /** Whether the covers open the page of their work: only for someone signed in. */
   lienFiche?: boolean
+  /** The gestures of a signed-in visitor toward this account (ask to be friends...). */
+  actions?: ReactNode
 }) {
   const fiche = (oeuvre: { entityId: string; title: string }, contenu: ReactNode, className = '') =>
     lienFiche ? (
@@ -69,6 +73,7 @@ export function EspacePartage({
             {data.memberSince && <>Membre depuis {moisDe(data.memberSince)} · </>}
             {nombreDe(nombreOeuvres, 'œuvre')} · {nombreDe(data.wishlist.length, 'envie')}
           </p>
+          {actions}
         </div>
       </header>
 
@@ -228,6 +233,26 @@ export function EspacePartage({
               <li key={item.title} className="flex break-inside-avoid items-center gap-4 py-2">
                 {fiche(item, <Couverture oeuvre={item} className="aspect-[2/3] w-9" />, 'shrink-0')}
                 <span className="text-base font-semibold text-textPrimary">{item.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.friends.length > 0 && (
+        <section aria-labelledby="profil-amis" className="flex flex-col gap-4 border-t border-lineStrong pt-5">
+          <h2 id="profil-amis" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
+            Amis
+          </h2>
+          <ul className="flex flex-wrap gap-5">
+            {data.friends.map((ami) => (
+              <li key={ami.pseudo}>
+                <Link to={`/u/${encodeURIComponent(ami.pseudo)}`} className="flex w-24 flex-col items-center gap-2 transition-opacity hover:opacity-85">
+                  <span className="iozy-teinte flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-vive font-display text-lg font-bold text-encreVive">
+                    <AvatarCompte pseudo={ami.pseudo} src={publicAvatarAddress(ami.pseudo, ami.avatarVersion)} />
+                  </span>
+                  <TexteCoupe as="span" texte={ami.pseudo} className="w-full truncate text-center text-sm font-semibold text-textPrimary" />
+                </Link>
               </li>
             ))}
           </ul>

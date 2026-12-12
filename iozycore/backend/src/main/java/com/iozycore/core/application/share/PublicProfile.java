@@ -36,6 +36,7 @@ public class PublicProfile {
     private final FavoriteWorks favorites;
     private final AccountAvatar avatars;
     private final EntityRepository entities;
+    private final Friends friends;
 
     /** Empty when nobody has this pseudo, the page is closed, or it would show nothing. */
     public Optional<SharedSpace> read(String pseudo) {
@@ -117,6 +118,7 @@ public class PublicProfile {
         YearMonth memberSince = accounts.findById(ownerId)
                 .map(account -> YearMonth.from(account.createdAt().atZone(ZoneOffset.UTC)))
                 .orElse(null);
-        return space.with(sharedSpaceQuery.favorites(favorites.of(ownerId)), avatarVersion(ownerId), memberSince);
+        return space.with(sharedSpaceQuery.favorites(favorites.of(ownerId)), avatarVersion(ownerId), memberSince,
+                friends.publicFriendsOf(ownerId));
     }
 }

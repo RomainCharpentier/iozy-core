@@ -30,6 +30,7 @@ const espace: SharedSpaceDto = {
   now: [],
   recent: [],
   tierLists: [],
+  friends: [],
   avatarVersion: null,
 }
 

@@ -1,0 +1,45 @@
+package com.iozycore.core.api.share;
+
+import com.iozycore.core.application.share.Friends;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** The friends of the signed-in account: one asks from the other's page, the other accepts. */
+@RestController
+@RequestMapping("/api/friends")
+@Tag(name = "Sharing")
+@RequiredArgsConstructor
+public class FriendsController {
+
+    private final Friends friends;
+
+    @Operation(summary = "The friends, the requests received and the requests sent")
+    @GetMapping
+    public Friends.MyFriends mine() {
+        return friends.mine();
+    }
+
+    @Operation(summary = "Ask an account to be friends, or accept when it already asked. "
+            + "404 when the pseudo does not exist, 400 for one's own pseudo")
+    @PutMapping("/{pseudo}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void add(@PathVariable String pseudo) {
+        friends.add(pseudo);
+    }
+
+    @Operation(summary = "Withdraw a request, refuse one, or remove a friend")
+    @DeleteMapping("/{pseudo}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@PathVariable String pseudo) {
+        friends.remove(pseudo);
+    }
+}

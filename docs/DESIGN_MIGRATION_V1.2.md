@@ -3321,3 +3321,18 @@ Deuxième lot du profil (2026-12-12), avec les infos choisies par le propriétai
 - **Chiffres** : « Membre depuis » (le mois seulement) sous le pseudo ; les exemplaires et les séries complètes dans le
   bloc des chiffres.
 - La note et le commentaire d'une expérience ne sortent jamais.
+
+### Lot 308 — Les amis
+
+Troisième lot du profil (2026-12-12). Un ami se demande, puis s'accepte : choix du propriétaire.
+
+- Sur la page d'un autre compte, un visiteur connecté voit « Ajouter en ami ». Le bouton devient ensuite « Annuler la
+  demande », « Accepter » et « Refuser », ou « Retirer de mes amis ». Rien sur sa propre page, rien sans compte ni pour
+  un compte de visite.
+- Les demandes reçues attendent en tête de l'Accueil, avec Accepter et Refuser ; il n'y a rien tant qu'aucune n'attend.
+- Une fois acceptés, chacun apparaît dans la section « Amis » du profil de l'autre (photo et pseudo, lien vers sa page),
+  visible par tous. Un ami dont la page est fermée n'y figure pas.
+- On ne peut pas demander un compte dont la page est fermée : la réponse est la même que pour un pseudo inconnu, pour ne
+  pas révéler qu'il existe. Accepter une demande reçue reste toujours possible.
+- Table `friendship` (V56), une ligne par paire. Supprimer un compte efface ses demandes et ses amitiés.
+- Le parcours e2e du profil envoie désormais la photo depuis Réglages (lot 306).

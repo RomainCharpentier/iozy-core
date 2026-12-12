@@ -62,7 +62,9 @@ public class JdbcDonneesParProprietaire implements DonneesParProprietaire {
             "ai_response_cache",
             "private_profile",
             "favorite_work",
-            "account_avatar");
+            "account_avatar",
+            // The links this account asked; the ones it was asked go by the foreign key on friend_id.
+            "friendship");
 
     /**
      * Five counts, one single query.

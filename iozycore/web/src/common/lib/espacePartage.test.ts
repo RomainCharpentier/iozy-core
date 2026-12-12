@@ -12,6 +12,7 @@ const espace: SharedSpaceDto = {
   now: [],
   recent: [],
   tierLists: [],
+  friends: [],
 }
 
 describe('the profile in words', () => {

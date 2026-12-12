@@ -15,6 +15,8 @@ import { useToast } from '@/common/lib/toast'
 import type { EntityTypeDto } from '@/common/types/api'
 import type { ChezToi, Objet, Scene } from './scene'
 import { useAccueil } from './useAccueil'
+import { DemandesAmis } from './DemandesAmis'
+import { useAuth } from '@/common/hooks/useAuth'
 
 /**
  * The home page, "la scène" (lot 258): one thing at a time in full frame,
@@ -25,6 +27,9 @@ import { useAccueil } from './useAccueil'
  */
 export function HomePage() {
   const a = useAccueil()
+  const { compte } = useAuth()
+  // A visit account writes nothing: no friend to answer.
+  const demandes = <DemandesAmis actif={!!compte && !compte.invite} />
   const [choisie, setChoisie] = useState(0)
   const { scenes } = a.accueil
   const scene = scenes[Math.min(choisie, Math.max(scenes.length - 1, 0))] as Scene | undefined
@@ -49,7 +54,14 @@ export function HomePage() {
       </div>
     )
   }
-  if (a.accueil.possedees === 0 && a.accueil.aPrendre.length === 0) return <AccueilVide />
+  if (a.accueil.possedees === 0 && a.accueil.aPrendre.length === 0) {
+    return (
+      <div className="flex flex-col gap-10">
+        {demandes}
+        <AccueilVide />
+      </div>
+    )
+  }
 
   const bandes = [
     { titre: 'Nouveau', objets: a.accueil.nouveau, lien: null },
@@ -60,6 +72,7 @@ export function HomePage() {
 
   return (
     <section aria-label="Ton accueil" className="flex flex-col gap-10">
+      {demandes}
       {scene && (
         <ScenePrincipale
           scene={scene}

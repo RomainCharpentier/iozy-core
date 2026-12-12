@@ -50,6 +50,18 @@ export interface SharedTierListDto {
   rows: { rank: Rank; works: SharedFavoriteDto[] }[]
 }
 
+/** Another account as one sees it: its pseudo and its photo (null: none). */
+export interface FriendDto {
+  pseudo: string
+  avatarVersion: number | null
+}
+
+export interface MyFriendsDto {
+  friends: FriendDto[]
+  received: FriendDto[]
+  sent: FriendDto[]
+}
+
 export interface SharedSpaceDto {
   favorites: SharedFavoriteDto[]
   collection: SharedUniverseDto[]
@@ -62,4 +74,6 @@ export interface SharedSpaceDto {
   now: SharedMomentDto[]
   recent: SharedMomentDto[]
   tierLists: SharedTierListDto[]
+  /** Accepted friends whose page is open. */
+  friends: FriendDto[]
 }

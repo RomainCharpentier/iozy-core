@@ -137,7 +137,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
 
         // avatarVersion is null without a photo.
         assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist", "favorites", "avatarVersion",
-                "memberSince", "copies", "now", "recent", "tierLists");
+                "memberSince", "copies", "now", "recent", "tierLists", "friends");
         JsonNode universe = page.get("collection").get(0);
         assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "items");
         assertThat(fieldNames(universe.get("items").get(0))).containsExactlyInAnyOrder(

@@ -20,17 +20,21 @@ import java.util.UUID;
  * <p>Shown since 2026-12-12, at the owner's request: the date a work arrived
  * ({@code recent}, the newest only), what is in progress and since when
  * ({@code now}), the ranks of the Tier Lists, the month the account was
- * created and the number of copies held. These records are built
+ * created and the number of copies held. The friends too: accepted links
+ * toward open pages, a pseudo and a photo each. These records are built
  * field by field from the domain, never an internal model serialized as is.
  * Any addition here must redo this reasoning.
  */
 public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistItem> wishlist,
                           List<SharedFavorite> favorites, Long avatarVersion, YearMonth memberSince, long copies,
-                          List<SharedMoment> now, List<SharedMoment> recent, List<SharedTierList> tierLists) {
+                          List<SharedMoment> now, List<SharedMoment> recent, List<SharedTierList> tierLists,
+                          List<Friends.Friend> friends) {
 
-    /** The same space with what lives outside the collection: favorites, photo ({@code null}: none), account age. */
-    public SharedSpace with(List<SharedFavorite> favorites, Long avatarVersion, YearMonth memberSince) {
-        return new SharedSpace(collection, wishlist, favorites, avatarVersion, memberSince, copies, now, recent, tierLists);
+    /** The same space with what lives outside the collection: favorites, photo ({@code null}: none), account age, friends. */
+    public SharedSpace with(List<SharedFavorite> favorites, Long avatarVersion, YearMonth memberSince,
+                            List<Friends.Friend> friends) {
+        return new SharedSpace(collection, wishlist, favorites, avatarVersion, memberSince, copies, now, recent, tierLists,
+                friends);
     }
 
     /** Nothing to show: the page answers 404, like a closed one. Not "isEmpty": Jackson would publish it. */

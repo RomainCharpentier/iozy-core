@@ -126,9 +126,12 @@ export function largeurObjet(ratio: number, nombreDeDos: number, mesures: Mesure
   return nombreDeDos > 0 ? Math.max(face + 3 + nombreDeDos * (mesures.dos + 2), 100) : Math.max(face, 70)
 }
 
+/** The most that spreading a shelf may add between two of its objects, in pixels. */
+const ETIREMENT_MAX = 48
+
 export interface Rangee<T> {
   objets: T[]
-  /** A shelf that is nearly full spreads over the width; a short last one stays on the left. */
+  /** A shelf spreads over the width when that adds little between its objects; any other stays on the left. */
   etalee: boolean
 }
 
@@ -153,9 +156,11 @@ export function couperEnRangees<T>(
       courante.occupe += ecart + taille
     }
   }
-  return lignes.map((ligne, index) => ({
+  return lignes.map((ligne) => ({
     objets: ligne.objets,
-    etalee: index < lignes.length - 1 || ligne.occupe > largeur * 0.8,
+    // Spreading puts all the free room between the objects: two series on a shelf 80 % full
+    // got a 170 px hole between them. Spread only when each gap grows by a little.
+    etalee: ligne.objets.length > 1 && (largeur - ligne.occupe) / (ligne.objets.length - 1) <= ETIREMENT_MAX,
   }))
 }
 

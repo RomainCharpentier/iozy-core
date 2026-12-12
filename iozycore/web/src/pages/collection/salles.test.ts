@@ -112,6 +112,14 @@ describe('couperEnRangees', () => {
     expect(rangees.map((r) => r.etalee)).toEqual([true, false])
   })
 
+  it('never spreads a shelf when that would open a hole between two series', () => {
+    const rangees = couperEnRangees([300, 300, 300], largeurDe, 760, 10)
+
+    expect(rangees.map((r) => r.objets.length)).toEqual([2, 1])
+    // 610 of 760 px: spreading would put 150 px between the two series.
+    expect(rangees[0].etalee).toBe(false)
+  })
+
   it('an object wider than the room still gets its shelf', () => {
     expect(couperEnRangees([500, 100], largeurDe, 320, 10).map((r) => r.objets)).toEqual([[500], [100]])
   })

@@ -3270,3 +3270,13 @@ comprises, tous venus d'AniList. Aucun fournisseur n'était filtré. Choix du pr
 - Jikan : `sfw=true`, et une œuvre aux genres Hentai ou Erotica est écartée.
 - Google Books : un livre marqué `MATURE` est écarté. MyAnimeList exclut déjà ces œuvres par défaut.
 - Ce qu'AniList classe seulement « ecchi » reste : le même filtre ôterait des séries grand public.
+
+### Lot 304 — Collection : plus de trou au milieu d'une étagère
+
+Tour des écrans au bureau, en sombre (2026-12-12). Rien de cassé, sauf les étagères de la Collection : toute étagère
+sauf la dernière s'étirait sur la largeur, et ses deux séries finissaient aux deux bouts, 170 à 200 px de vide entre
+elles (Frieren et Vinland Saga ; [Oshi no Ko] et Dandadan dans la vue Envies).
+
+- Une étagère ne s'étire plus que si chaque écart entre ses objets grandit de 48 px au plus. Sinon, ses objets restent
+  serrés à gauche, comme la dernière.
+- Les étagères presque pleines restent étirées, comme avant.

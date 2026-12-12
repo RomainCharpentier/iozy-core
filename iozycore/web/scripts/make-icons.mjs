@@ -100,6 +100,20 @@ const dessin = (() => {
   return px
 })()
 
+/**
+ * The strokes alone, white on transparent: the in-page logo uses it as a CSS
+ * mask, so the tile and the ink follow the theme of the app (see Logo.tsx).
+ */
+const trait = (() => {
+  const px = new Uint8Array(source.px.length)
+  for (let i = 0; i < px.length; i += 4) {
+    const encre = Math.min(1, Math.max(0, (source.px[i + 1] - SOURCE_TUILE_G) / (SOURCE_ENCRE_G - SOURCE_TUILE_G)))
+    px[i] = px[i + 1] = px[i + 2] = 255
+    px[i + 3] = Math.round(source.px[i + 3] * encre)
+  }
+  return px
+})()
+
 // ============================================ Shrinking
 
 /**
@@ -114,7 +128,7 @@ const dessin = (() => {
  *   the "maskable" icon: a launcher may cut a circle, and only the central
  *   80% is guaranteed to survive.
  */
-function reduire(taille, { plein = false, zone = 1 } = {}) {
+function reduire(taille, { plein = false, zone = 1 } = {}, image = dessin) {
   const pas = source.w / (taille * zone)
   const origine = source.w / 2 - (taille / 2) * pas
   const sortie = new Uint8Array(taille * taille * 4)
@@ -141,10 +155,10 @@ function reduire(taille, { plein = false, zone = 1 } = {}) {
             continue
           }
           const i = (yy * source.w + xx) * 4
-          const al = dessin[i + 3] / 255
-          r += dessin[i] * al
-          g += dessin[i + 1] * al
-          b += dessin[i + 2] * al
+          const al = image[i + 3] / 255
+          r += image[i] * al
+          g += image[i + 1] * al
+          b += image[i + 2] * al
           a += al
         }
       }
@@ -199,8 +213,8 @@ function bloc(type, donnees) {
   return Buffer.concat([entete, donnees, somme])
 }
 
-function png(taille, options) {
-  const px = reduire(taille, options)
+function png(taille, options, image) {
+  const px = reduire(taille, options, image)
   const octets = Buffer.alloc(taille * (taille * 4 + 1))
   for (let y = 0; y < taille; y++) {
     octets[y * (taille * 4 + 1)] = 0 // filter "None"
@@ -244,8 +258,8 @@ function manifeste(icones) {
     description: 'Ta collection, ce qu’il te manque, et ce que vaut une annonce.',
     lang: 'fr',
     dir: 'ltr',
-    // Relative to the manifest itself: the app lives at the root in dev and
-    // under /core/ in the Docker image, and the same file must hold for both.
+    // Relative to the manifest itself: it holds whatever path the app is
+    // built for.
     start_url: './',
     scope: './',
     // "standalone" and not "fullscreen": the app keeps the phone status bar
@@ -269,6 +283,8 @@ writeFileSync(join(racine, 'favicon-16.png'), png(16))
 writeFileSync(join(racine, 'favicon-32.png'), png(32))
 // 180: the size requested by iOS for the home screen. Opaque, iOS rounds it itself.
 writeFileSync(join(racine, 'apple-touch-icon.png'), png(180, { plein: true }))
+// The logo in the page: up to 64px shown, 128 for sharp edges on a 2x screen.
+writeFileSync(join(racine, 'brand-mark.png'), png(128, {}, trait))
 
 /**
  * 192 and 512 are the two sizes a browser requires to offer the

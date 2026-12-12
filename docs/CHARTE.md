@@ -93,7 +93,7 @@ Une **tuile** à l'accent (coins arrondis : 7,5 sur une grille de 32), un dessin
 
 | App | Objet sur l'étagère | Fichier |
 |---|---|---|
-| IozyCore | trois tranches, la troisième penchée (une collection) | `iozycore.svg` |
+| IozyCore | un « IC » tracé au pinceau, sans étagère depuis le 2026-12-10 | `iozycore/web/scripts/icon-source.png` |
 | IozyTest | un triangle « lecture » (le jeu, l'extrait) | `iozytest.svg` |
 
 Règles pour un nouveau membre :
@@ -102,4 +102,6 @@ Règles pour un nouveau membre :
 - Les couleurs sont celles des tokens : tuile `accent`, encre `accent-ink`, dans les deux thèmes. Un favicon suit la préférence du **système** (`prefers-color-scheme`), car il vit dans le chrome du navigateur ; un logo dans une page suit le thème de l'**app** (SVG en ligne branché sur les variables).
 - Le mot-marque s'écrit en Space Grotesk 600/700, « Iozy » en encre du thème et le suffixe en accent (`Iozy<span>core</span>`, `Iozy<span>Test</span>`), jamais en dégradé, jamais dans un bloc coloré.
 
-Les SVG de `src/common/theme/charte/brand/` sont des copies de référence ; chaque app garde les siens (favicon, icône d'installation, composant logo) et les retouche ensemble.
+Dans l'app, le logo est la tuile à l'accent et le tracé en encre posé par masque (`public/brand-mark.png`, sorti de `npm run icons`) : il précède le mot-marque dans la barre, l'en-tête mobile et la porte d'entrée, et prend la couleur vive comme lui.
+
+Le SVG de `src/common/theme/charte/brand/` (IozyTest) est une copie de référence ; chaque app garde les siens (favicon, icône d'installation, composant logo) et les retouche ensemble.

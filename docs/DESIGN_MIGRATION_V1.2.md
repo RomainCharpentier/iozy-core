@@ -3280,3 +3280,14 @@ elles (Frieren et Vinland Saga ; [Oshi no Ko] et Dandadan dans la vue Envies).
 - Une étagère ne s'étire plus que si chaque écart entre ses objets grandit de 48 px au plus. Sinon, ses objets restent
   serrés à gauche, comme la dernière.
 - Les étagères presque pleines restent étirées, comme avant.
+
+### Lot 305 — Le logo dans l'app
+
+Le « IC » au pinceau (l'icône depuis le 2026-12-10) n'apparaissait que dans l'onglet et sur l'écran d'accueil du
+téléphone ; l'app ne montrait que le mot « IozyCore ».
+
+- La tuile précède le mot-marque dans la barre du haut, l'en-tête mobile et la porte d'entrée (en grand, 56 px).
+- Le tracé est un masque (`public/brand-mark.png`, sorti de `npm run icons`) : la tuile prend la couleur vive et le
+  tracé son encre, dans les deux thèmes.
+- Sous 420 px, l'en-tête mobile garde la tuile seule : avec le nom, l'avatar sortait de l'écran.
+- Le SVG de référence à l'étagère (terracotta) est retiré de la charte, qui décrit le nouveau logo.

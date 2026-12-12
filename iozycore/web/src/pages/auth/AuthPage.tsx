@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { CLASSE_CARTE } from '@/common/components/Carte'
 import { Brand } from '@/common/components/layout/Brand'
+import { Logo } from '@/common/components/layout/Logo'
 import { PiedDePage } from '@/common/components/layout/PiedDePage'
 import { useAuth } from '@/common/hooks/useAuth'
 
@@ -80,8 +81,11 @@ export function AuthPage() {
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(70%_60%_at_50%_0%,var(--color-accentTint),transparent_70%)]"
       />
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-textPrimary">
-          Iozy<span className="text-accent">Core</span>
+        <h1 className="flex items-center gap-4 font-display text-4xl font-bold tracking-[-0.03em] text-textPrimary">
+          <Logo size={56} />
+          <span>
+            Iozy<span className="text-accent">Core</span>
+          </span>
         </h1>
         <p className="text-[15px] leading-relaxed text-textDim">
           {aucunCompteSurLInstance

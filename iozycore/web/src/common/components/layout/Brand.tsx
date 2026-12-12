@@ -1,3 +1,5 @@
+import { Logo } from './Logo'
+
 /**
  * The brand in the header: the name of the app, a link to its home. It does
  * not open the other Iozy apps any more: IozyCore stands on its own.
@@ -10,9 +12,11 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <a
       href={import.meta.env.BASE_URL}
-      className={`flex h-full min-h-11 items-center font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'text-base' : 'text-lg'}`}
+      className={`flex h-full min-h-11 items-center gap-2.5 font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'text-base' : 'text-lg'}`}
     >
-      <span>
+      <Logo size={compact ? 28 : 30} />
+      {/* On a phone the tile alone leaves room for the shortcuts; the name stays for screen readers. */}
+      <span className={compact ? 'max-[420px]:sr-only' : undefined}>
         Iozy<span className="text-accent">Core</span>
       </span>
     </a>

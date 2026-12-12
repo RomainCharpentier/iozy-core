@@ -8,9 +8,10 @@ const PNG = Buffer.from(
 )
 
 /**
- * Profil is the public page (2026-12-11): a photo sent from it shows at once
- * in the avatar of the top bar, still after a reload, and goes away again.
- * The pseudo, chosen at sign-up, cannot change.
+ * Profil is the public page (2026-12-11): a photo sent from Réglages (since
+ * 2026-12-12) shows at once in the avatar of the top bar and on the profile,
+ * still after a reload, and goes away again. The pseudo, chosen at sign-up,
+ * cannot change.
  *
  * <p>An account created for the occasion: the photo of the suite's account
  * would show in every other journey.
@@ -35,6 +36,7 @@ test('send a photo, and the avatar shows it; the pseudo stays', async ({ browser
   await expect(page.getByRole('heading', { level: 1, name: pseudo })).toBeVisible()
   await expect(avatar).toHaveText('PT')
 
+  await page.goto('/settings')
   await page.locator('input[type=file]').setInputFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PNG })
   await expect(page.getByRole('button', { name: 'Changer la photo' })).toBeVisible()
   await expect(avatar.locator('img')).toBeVisible()
@@ -43,11 +45,14 @@ test('send a photo, and the avatar shows it; the pseudo stays', async ({ browser
   await page.reload()
   await expect(page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first().locator('img')).toBeVisible()
 
+  await page.goto('/profile')
+  await expect(page.getByRole('heading', { level: 1, name: pseudo }).locator('xpath=..').locator('img')).toBeVisible()
+
+  await page.goto('/settings')
   await page.getByRole('button', { name: 'Retirer la photo' }).click()
   await expect(page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first()).toHaveText('PT')
 
   // Réglages reads the pseudo and offers no way to change it.
-  await page.goto('/settings')
   await expect(page.getByText('Le pseudo est l’adresse de ton profil : il ne change pas.')).toBeVisible()
   await expect(page.getByRole('button', { name: /pseudo/i })).toHaveCount(0)
 

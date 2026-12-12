@@ -36,6 +36,7 @@ public class Friends {
     }
 
     private static final String UNKNOWN = "Ce compte n'existe pas.";
+    static final int SEARCH_LIMIT = 8;
 
     private final Friendships friendships;
     private final AppUserRepository accounts;
@@ -72,6 +73,25 @@ public class Friends {
     /** Withdraw a request, refuse one, or remove a friend: the link goes, whoever asked. */
     public void remove(String pseudo) {
         friendships.remove(utilisateurCourant.proprietaire(), account(pseudo).id());
+    }
+
+    /**
+     * The open pages whose pseudo contains the text, for the search: a page
+     * closed or empty answers 404, so it is not offered. Two letters at least.
+     */
+    public List<Friend> search(String text) {
+        String wanted = AppUser.normaliserPseudo(text);
+        if (wanted.length() < 2) return List.of();
+        // shortcut: every account read in memory; fine for a personal instance, a SQL LIKE past a few hundred.
+        return accounts.lister().stream()
+                .filter(account -> AppUser.normaliserPseudo(account.pseudo()).contains(wanted))
+                .filter(account -> visibility.isPublic(account.id()) && visibility.showsSomething(account.id()))
+                .sorted(Comparator.comparing((AppUser account) -> !AppUser.normaliserPseudo(account.pseudo()).startsWith(wanted))
+                        .thenComparing(AppUser::pseudo, String.CASE_INSENSITIVE_ORDER))
+                .limit(SEARCH_LIMIT)
+                .map(account -> new Friend(account.pseudo(),
+                        avatars.updatedAt(account.id()).map(Instant::toEpochMilli).orElse(null)))
+                .toList();
     }
 
     /** The friends shown on a public page: accepted links only, toward pages that are open. */

@@ -8,4 +8,7 @@ public interface ProfileVisibility {
     boolean isPublic(UUID ownerId);
 
     void setPublic(UUID ownerId, boolean open);
+
+    /** Whether the page has anything to show: an owned work, a wish or a favorite. Empty, it answers 404. */
+    boolean showsSomething(UUID ownerId);
 }

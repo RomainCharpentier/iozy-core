@@ -3336,3 +3336,14 @@ Troisième lot du profil (2026-12-12). Un ami se demande, puis s'accepte : choix
   pas révéler qu'il existe. Accepter une demande reçue reste toujours possible.
 - Table `friendship` (V56), une ligne par paire. Supprimer un compte efface ses demandes et ses amitiés.
 - Le parcours e2e du profil envoie désormais la photo depuis Réglages (lot 306).
+
+### Lot 309 — Trouver un membre par son pseudo
+
+Après le lot 308, la page d'un autre compte ne s'atteignait qu'en connaissant son adresse : les amis étaient livrés
+mais inatteignables.
+
+- La recherche « Chercher ou ajouter » montre aussi les **membres** dont le pseudo contient le texte (deux lettres au
+  moins), ceux qui le commencent d'abord. Chacun mène à sa page, où l'on peut le demander en ami.
+- Seules les pages ouvertes et non vides sont proposées : une page fermée ou vide répond « n'existe pas », la recherche
+  ne la révèle donc pas. Soi-même n'y figure pas ; une visite ne cherche pas de membre.
+- Le parcours e2e des amis passe désormais par cette recherche.

@@ -27,8 +27,9 @@ public interface AppUserRepository {
      * All accounts, from the oldest to the newest - the order in which an
      * instance filled up, and the only one that makes sense here.
      * <p>
-     * Reserved to the administration of the instance (see {@code GestionDesComptes}):
-     * an ordinary account has no reason to know who else exists.
+     * Reserved to the administration of the instance (see {@code GestionDesComptes})
+     * and to the search of members, which keeps only the open pages (see {@code Friends.search}):
+     * an ordinary account learns of no one whose page is closed.
      */
     List<AppUser> lister();
 

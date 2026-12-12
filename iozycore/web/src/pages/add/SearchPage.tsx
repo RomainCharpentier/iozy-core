@@ -29,6 +29,7 @@ import { SqueletteGrille } from '@/common/components/Squelette'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { CLASSE_GRILLE_CATALOGUE, RayonCatalogue } from './RayonCatalogue'
 import { sousTitreCatalogue } from './sousTitreCatalogue'
+import { MembresTrouves } from './MembresTrouves'
 
 /**
  * What the header counts: the works on the screen, and among them what is
@@ -610,6 +611,8 @@ function SearchPageContenu() {
       )}
 
       {catalogueEnChargement && <SqueletteGrille tuiles={7} className={CLASSE_GRILLE_CATALOGUE} />}
+
+      <MembresTrouves texte={debouncedTitle} />
 
       {/* Personal state BEFORE the metadata (see §24/§420 of the brief): the
           owned collection comes as the first group, always visible before

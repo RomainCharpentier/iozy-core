@@ -10,8 +10,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /** The friends of the signed-in account: one asks from the other's page, the other accepts. */
 @RestController
@@ -26,6 +29,12 @@ public class FriendsController {
     @GetMapping
     public Friends.MyFriends mine() {
         return friends.mine();
+    }
+
+    @Operation(summary = "The open pages whose pseudo contains the text (two letters at least), the closest first")
+    @GetMapping("/search")
+    public List<Friends.Friend> search(@RequestParam("q") String text) {
+        return friends.search(text);
     }
 
     @Operation(summary = "Ask an account to be friends, or accept when it already asked. "

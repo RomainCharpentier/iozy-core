@@ -57,6 +57,7 @@ export const queryKeys = {
   profileVisibility: ['share', 'profile-visibility'] as const,
   mySpace: ['share', 'my-space'] as const,
   friends: ['share', 'friends'] as const,
+  members: (text: string) => ['share', 'members', text] as const,
   favorites: ['share', 'favorites'] as const,
   insights: {
     stats: ['insights', 'stats'] as const,

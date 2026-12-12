@@ -22,6 +22,15 @@ public class JdbcProfileVisibility implements ProfileVisibility {
     }
 
     @Override
+    public boolean showsSomething(UUID ownerId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM ownership WHERE owner_id = ? AND status = 'OWNED') "
+                        + "OR EXISTS (SELECT 1 FROM wishlist_entry WHERE owner_id = ?) "
+                        + "OR EXISTS (SELECT 1 FROM favorite_work WHERE owner_id = ?)",
+                Boolean.class, ownerId, ownerId, ownerId));
+    }
+
+    @Override
     public void setPublic(UUID ownerId, boolean open) {
         if (open) {
             jdbc.update("DELETE FROM private_profile WHERE owner_id = ?", ownerId);

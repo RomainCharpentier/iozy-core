@@ -2,13 +2,19 @@ package com.iozycore.integration.http;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.iozycore.core.application.auth.AppUserDetailsService;
+import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.share.FavoriteWorks;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +34,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FriendsHttpContractTest extends HttpContractTestBase {
 
     @Autowired private AppUserRepository accounts;
+    @Autowired private EntityManager entityManager;
+    @Autowired private EntityRepository entities;
+    @Autowired private FavoriteWorks favorites;
 
     private AppUserDetailsService.Principal account(String prefix) {
         String pseudo = prefix + UUID.randomUUID().toString().substring(0, 6);
@@ -106,6 +115,35 @@ class FriendsHttpContractTest extends HttpContractTestBase {
                 .andExpect(status().isNoContent());
         mockMvc.perform(put("/api/friends/{pseudo}", noa.pseudo())).andExpect(status().isNoContent());
         assertThat(pseudos(read(get("/api/friends")).get("friends"))).isEqualTo(noa.pseudo());
+    }
+
+    @Test
+    void the_search_finds_open_pages_that_show_something_the_closest_first() throws Exception {
+        String mot = "zq" + UUID.randomUUID().toString().substring(0, 4);
+        AppUserDetailsService.Principal loin = account("a" + mot);
+        AppUserDetailsService.Principal proche = account(mot);
+        AppUserDetailsService.Principal vide = account(mot + "v");
+        AppUserDetailsService.Principal ferme = account(mot + "f");
+        for (AppUserDetailsService.Principal avecUneEnvie : List.of(loin, proche, ferme)) {
+            wishes(avecUneEnvie);
+        }
+        mockMvc.perform(put("/api/share/profile").with(user(ferme))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"open\":false}"))
+                .andExpect(status().isOk());
+
+        JsonNode found = read(get("/api/friends/search").param("q", mot.toUpperCase()));
+
+        // Starting with the text first; the empty page and the closed one are not offered.
+        assertThat(pseudos(found)).isEqualTo(proche.pseudo() + " " + loin.pseudo());
+        assertThat(vide.pseudo()).isNotNull();
+        assertThat(read(get("/api/friends/search").param("q", "z")).size()).isZero();
+    }
+
+    /** A favorite, written in the name of the account: a page with it is not empty. */
+    private void wishes(AppUserDetailsService.Principal account) {
+        Entity work = entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Favori " + UUID.randomUUID()));
+        entityManager.flush();
+        favorites.add(account.id(), work.id());
     }
 
     @Test

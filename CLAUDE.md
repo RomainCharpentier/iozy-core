@@ -20,6 +20,7 @@ Le site reste une seule adresse : `/` IozyCore (sous `/core/` jusqu'au 2026-12-1
 - **Dépôt public** : jamais d'adresse, d'identifiant, de clé ni de réglage d'une installation précise dans un fichier suivi. Les notes personnelles vont dans un fichier `*.local.md` (ignoré par git). Les clés vont dans `iozycore/backend/.env`, jamais dans le code.
 - **Consolider plutôt qu'ajouter** : quand le travail n'est pas désigné, choisis dans cet ordre (1) ce qui est livré mais cassé ou incohérent, (2) ce qui est livré mais inatteignable ou muet, (3) ce qui est fragile. N'expose une interface que si la fonctionnalité derrière est réellement branchée.
 - **Aucun fournisseur n'est indispensable** : chaque écran a un secours, et l'app dit quand elle l'utilise.
+- **Pas de texte explicatif** : une fonctionnalité se comprend par ses symboles et sa forme. Jamais de phrase qui explique comment s'en servir (ex. interdit : « Mets une œuvre en favori avec l'étoile de sa fiche : elle passe en une de ton profil. »), sauf demande du propriétaire. Restent permis : les erreurs, l'avis de secours d'un fournisseur, les avertissements avant une action irréversible ou sur la vie privée.
 
 ## Vérifier un changement
 

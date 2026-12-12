@@ -164,7 +164,7 @@ public class ImportService {
         // ----- shared catalog ---------------------------------------------------------
 
         private void types() {
-            cumul.section("entityTypes", "Categories de collection");
+            cumul.section("entityTypes", "Catégories de collection");
             for (EntityType existant : entityTypeRepository.findAll()) {
                 typeParCode.put(existant.code(), existant.id());
                 typeParLibelle.put(existant.label(), existant.id());
@@ -175,7 +175,7 @@ public class ImportService {
                     continue;
                 }
                 if (typeParCode.containsKey(t.code())) {
-                    cumul.rattache("entityTypes", t.code(), "categorie deja declaree");
+                    cumul.rattache("entityTypes", t.code(), "catégorie déjà déclarée");
                     continue;
                 }
                 EntityType cree = EntityType.create(t.code(), t.label(), new HashSet<>(liste(t.allowedExperienceTypes())),
@@ -208,13 +208,13 @@ public class ImportService {
                     continue;
                 }
                 if (tagParLibelle.containsKey(libelle)) {
-                    cumul.rattache("tags", libelle, "tag deja present");
+                    cumul.rattache("tags", libelle, "tag déjà présent");
                     continue;
                 }
                 if (!peutCreerDesTags) {
                     // Same rule as the API: only an administrator puts a tag
                     // in the shared catalog (see SecurityConfig).
-                    cumul.ignore("tags", libelle, "seul un administrateur peut creer un tag - les oeuvres seront importees sans");
+                    cumul.ignore("tags", libelle, "seul un administrateur peut créer un tag : les œuvres seront importées sans");
                     continue;
                 }
                 Tag cree = new Tag(UUID.randomUUID(), libelle);
@@ -227,7 +227,7 @@ public class ImportService {
         }
 
         private void oeuvres() {
-            cumul.section("entities", "Oeuvres et tomes");
+            cumul.section("entities", "Œuvres et tomes");
             for (ExportDocument.EntityExport e : liste(doc.entities())) {
                 String titre = nonVide(e.title(), "(sans titre)");
                 UUID typeId = e.entityTypeCode() == null ? null : typeParCode.get(e.entityTypeCode());
@@ -265,8 +265,8 @@ public class ImportService {
                         }
                     }
                     cumul.rattache("entities", titre, tomesAjoutes == 0
-                            ? "oeuvre deja au catalogue, rien a ajouter"
-                            : "oeuvre deja au catalogue, " + tomesAjoutes + (tomesAjoutes > 1 ? " tomes ajoutes" : " tome ajoute"));
+                            ? "œuvre déjà au catalogue, rien à ajouter"
+                            : "œuvre déjà au catalogue, " + tomesAjoutes + (tomesAjoutes > 1 ? " tomes ajoutés" : " tome ajouté"));
                 } else {
                     oeuvre = Entity.create(typeId, e.title());
                     if (e.attributes() != null) {
@@ -332,11 +332,11 @@ public class ImportService {
                 String sujet = nonVide(f.entityTitle(), "?");
                 UUID entityId = oeuvreId(f.entityId());
                 if (entityId == null) {
-                    cumul.ignore("followedWorks", sujet, "oeuvre non importee");
+                    cumul.ignore("followedWorks", sujet, "œuvre non importée");
                     continue;
                 }
                 if (!oeuvresACreer.contains(f.entityId()) && followedWorkRepository.findByEntityId(entityId).isPresent()) {
-                    cumul.rattache("followedWorks", sujet, "deja suivie");
+                    cumul.rattache("followedWorks", sujet, "déjà suivie");
                     continue;
                 }
                 if (ecrire) {
@@ -354,11 +354,11 @@ public class ImportService {
                 String sujet = nonVide(f.entityTitle(), "?");
                 UUID entityId = oeuvreId(f.entityId());
                 if (entityId == null) {
-                    cumul.ignore("favorites", sujet, "oeuvre non importee");
+                    cumul.ignore("favorites", sujet, "œuvre non importée");
                     continue;
                 }
                 if (already.contains(entityId)) {
-                    cumul.rattache("favorites", sujet, "deja en favori");
+                    cumul.rattache("favorites", sujet, "déjà en favori");
                     continue;
                 }
                 if (ecrire) {
@@ -381,14 +381,14 @@ public class ImportService {
                 UUID source = oeuvreId(r.sourceEntityId());
                 UUID cible = oeuvreId(r.targetEntityId());
                 if (source == null || cible == null) {
-                    cumul.ignore("relationships", sujet, "une des deux oeuvres n'a pas ete importee");
+                    cumul.ignore("relationships", sujet, "une des deux œuvres n'a pas été importée");
                     continue;
                 }
                 boolean existe = relationshipRepository.findBySourceEntityId(source).stream()
                         .anyMatch(x -> x.targetEntityId().equals(cible)
                                 && Objects.equals(x.relationshipType(), r.relationshipType()));
                 if (existe) {
-                    cumul.rattache("relationships", sujet, "relation deja presente");
+                    cumul.rattache("relationships", sujet, "relation déjà présente");
                     continue;
                 }
                 try {
@@ -412,18 +412,18 @@ public class ImportService {
                 String sujet = nonVide(o.entityTitle(), "?") + (o.variantLabel() == null ? "" : " · " + o.variantLabel());
                 UUID entityId = oeuvreId(o.entityId());
                 if (entityId == null) {
-                    cumul.ignore("ownerships", sujet, "oeuvre non importee");
+                    cumul.ignore("ownerships", sujet, "œuvre non importée");
                     continue;
                 }
                 UUID variantId = o.variantId() == null ? null : tomes.get(o.variantId());
                 if (o.variantId() != null && variantId == null) {
-                    cumul.ignore("ownerships", sujet, "tome non retrouve");
+                    cumul.ignore("ownerships", sujet, "tome non retrouvé");
                     continue;
                 }
                 OwnershipCondition condition = enumOuNull(OwnershipCondition.class, o.condition());
                 OwnershipStatus statut = enumOuNull(OwnershipStatus.class, o.status());
                 if (condition == null || statut == null) {
-                    cumul.ignore("ownerships", sujet, "etat ou statut inconnu");
+                    cumul.ignore("ownerships", sujet, "état ou statut inconnu");
                     continue;
                 }
                 List<Ownership> existantes = existantesParOeuvre.computeIfAbsent(entityId,
@@ -432,7 +432,7 @@ public class ImportService {
                         && x.status() == statut && x.condition() == condition
                         && Objects.equals(x.acquiredAt(), o.acquiredAt()));
                 if (doublon) {
-                    cumul.rattache("ownerships", sujet, "exemplaire identique deja present");
+                    cumul.rattache("ownerships", sujet, "exemplaire identique déjà présent");
                     continue;
                 }
                 Ownership creee = Ownership.acquire(entityId, variantId, condition, o.acquiredAt(), o.note());
@@ -451,14 +451,14 @@ public class ImportService {
         }
 
         private void experiences() {
-            cumul.section("experiences", "Experiences");
+            cumul.section("experiences", "Expériences");
             Map<UUID, List<Experience>> existantesParOeuvre = new HashMap<>();
             for (ExportDocument.ExperienceExport x : liste(doc.experiences())) {
                 String sujet = nonVide(x.entityTitle(), "?") + " · " + nonVide(x.experienceType(), "?")
                         + (x.occurredAt() == null ? "" : " · " + x.occurredAt());
                 UUID entityId = oeuvreId(x.entityId());
                 if (entityId == null) {
-                    cumul.ignore("experiences", sujet, "oeuvre non importee");
+                    cumul.ignore("experiences", sujet, "œuvre non importée");
                     continue;
                 }
                 UUID variantId = x.variantId() == null ? null : tomes.get(x.variantId());
@@ -470,7 +470,7 @@ public class ImportService {
                         && Objects.equals(e.rating().orElse(null), x.rating())
                         && Objects.equals(e.comment(), x.comment()));
                 if (doublon) {
-                    cumul.rattache("experiences", sujet, "experience identique deja enregistree");
+                    cumul.rattache("experiences", sujet, "expérience identique déjà enregistrée");
                     continue;
                 }
                 try {
@@ -492,19 +492,19 @@ public class ImportService {
                 String sujet = nonVide(w.entityTitle(), "?") + (w.variantLabel() == null ? "" : " · " + w.variantLabel());
                 UUID entityId = oeuvreId(w.entityId());
                 if (entityId == null) {
-                    cumul.ignore("wishlist", sujet, "oeuvre non importee");
+                    cumul.ignore("wishlist", sujet, "œuvre non importée");
                     continue;
                 }
                 UUID variantId = w.variantId() == null ? null : tomes.get(w.variantId());
                 if (w.variantId() != null && variantId == null) {
-                    cumul.ignore("wishlist", sujet, "tome non retrouve");
+                    cumul.ignore("wishlist", sujet, "tome non retrouvé");
                     continue;
                 }
                 boolean existe = !oeuvresACreer.contains(w.entityId())
                         && wishlistEntryRepository.findAllByEntityId(entityId).stream()
                         .anyMatch(e -> Objects.equals(e.variantId().orElse(null), variantId));
                 if (existe) {
-                    cumul.rattache("wishlist", sujet, "envie deja notee");
+                    cumul.rattache("wishlist", sujet, "envie déjà notée");
                     continue;
                 }
                 LocalDate date = w.addedAt() == null ? LocalDate.now() : w.addedAt();
@@ -518,17 +518,17 @@ public class ImportService {
         }
 
         private void classementsGeneraux() {
-            cumul.section("generalRankings", "Classements generaux");
+            cumul.section("generalRankings", "Classements généraux");
             for (ExportDocument.GeneralRankExport r : liste(doc.generalRankings())) {
                 String sujet = nonVide(r.entityTitle(), "?");
                 UUID entityId = oeuvreId(r.entityId());
                 Rank rang = enumOuNull(Rank.class, r.rank());
                 if (entityId == null || rang == null) {
-                    cumul.ignore("generalRankings", sujet, entityId == null ? "oeuvre non importee" : "rang inconnu");
+                    cumul.ignore("generalRankings", sujet, entityId == null ? "œuvre non importée" : "rang inconnu");
                     continue;
                 }
                 if (!oeuvresACreer.contains(r.entityId()) && entityRankRepository.findByEntityId(entityId).isPresent()) {
-                    cumul.rattache("generalRankings", sujet, "deja classee - le classement actuel est conserve");
+                    cumul.rattache("generalRankings", sujet, "déjà classée : le classement actuel est conservé");
                     continue;
                 }
                 if (ecrire) {
@@ -593,9 +593,9 @@ public class ImportService {
                     }
                     ajoutes++;
                 }
-                String detail = ajoutes + " oeuvre(s) ajoutee(s)" + (ignores == 0 ? "" : ", " + ignores + " non importee(s)");
+                String detail = ajoutes + " œuvre(s) ajoutée(s)" + (ignores == 0 ? "" : ", " + ignores + " non importée(s)");
                 if (existante.isPresent()) {
-                    cumul.rattache("tierLists", sujet, "liste deja presente, " + detail);
+                    cumul.rattache("tierLists", sujet, "liste déjà présente, " + detail);
                 } else {
                     cumul.cree("tierLists");
                 }

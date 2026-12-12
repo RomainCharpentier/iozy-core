@@ -152,7 +152,7 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   // The catalog is shared: the export also takes the works of the other
   // journeys of the suite, all found again. What matters is the zero to
   // create and the zero ignored, not how many were already there.
-  await expect(apres.page.getByRole('row', { name: /^Oeuvres et tomes/ })).toHaveText(/Oeuvres et tomes\s*0\s*\d+\s*0/)
+  await expect(apres.page.getByRole('row', { name: /^Œuvres et tomes/ })).toHaveText(/Œuvres et tomes\s*0\s*\d+\s*0/)
 
   const possessions = await (await apres.page.request.get(`${ORIGINE}/api/ownerships?entityId=${entityId}`)).json()
   expect(possessions).toHaveLength(2)

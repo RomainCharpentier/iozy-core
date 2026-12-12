@@ -38,8 +38,16 @@ public record ExportDocument(
         // Added on 2026-09-11 with the Followed state: typed by hand, like a wish.
         List<FollowedWorkExport> followedWorks,
         List<EntityTypeExport> entityTypes,
-        CollectorPreferencesExport collectorPreferences
+        CollectorPreferencesExport collectorPreferences,
+        // Added with the profile (2026-12-12): the favorites are chosen by hand, and a page
+        // the owner closed must not open again on a restore. Null in older exports.
+        // Friends are left out: a friendship belongs to two accounts and cannot be restored elsewhere.
+        List<FavoriteExport> favorites,
+        Boolean publicPage
 ) {
+    public record FavoriteExport(UUID entityId, String entityTitle) {
+    }
+
     /**
      * {@code mangaEditionId} is the volume -> reference edition link. Added
      * in Batch 115: without it, a re-imported export lost this link, and

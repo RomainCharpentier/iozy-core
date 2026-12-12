@@ -1,6 +1,9 @@
 package com.iozycore.core.export;
 
+import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.domain.follow.FollowedWork;
+import com.iozycore.core.domain.share.FavoriteWorks;
+import com.iozycore.core.domain.share.ProfileVisibility;
 import com.iozycore.core.domain.follow.FollowedWorkRepository;
 
 import com.iozycore.core.domain.catalog.Entity;
@@ -27,6 +30,7 @@ import com.iozycore.core.domain.tierlist.TierListItemRepository;
 import com.iozycore.core.domain.tierlist.TierListRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -92,6 +96,10 @@ public class ImportService {
     private final TierListRepository tierListRepository;
     private final TierListItemRepository tierListItemRepository;
     /** What each universe imports in addition - manga, its editions and its prices (Batch 133). */
+    private final FavoriteWorks favoriteWorks;
+    private final EntityManager entityManager;
+    private final ProfileVisibility profileVisibility;
+    private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
 
     /** Tells what the import would do, without writing anything. */
@@ -143,6 +151,7 @@ public class ImportService {
             experiences();
             envies();
             oeuvresSuivies();
+            favoris();
             relations();
             classementsGeneraux();
             tierLists();
@@ -334,6 +343,34 @@ public class ImportService {
                     followedWorkRepository.save(FollowedWork.follow(entityId, f.followedAt()));
                 }
                 cumul.cree("followedWorks");
+            }
+        }
+
+        private void favoris() {
+            cumul.section("favorites", "Favoris");
+            UUID owner = utilisateurCourant.proprietaire();
+            List<UUID> already = favoriteWorks.of(owner);
+            for (ExportDocument.FavoriteExport f : liste(doc.favorites())) {
+                String sujet = nonVide(f.entityTitle(), "?");
+                UUID entityId = oeuvreId(f.entityId());
+                if (entityId == null) {
+                    cumul.ignore("favorites", sujet, "oeuvre non importee");
+                    continue;
+                }
+                if (already.contains(entityId)) {
+                    cumul.rattache("favorites", sujet, "deja en favori");
+                    continue;
+                }
+                if (ecrire) {
+                    // The work may have been created by JPA in this import; the favorite is written in SQL.
+                    entityManager.flush();
+                    favoriteWorks.add(owner, entityId);
+                }
+                cumul.cree("favorites");
+            }
+            // Only a closed page is carried over: an open one is the default, and a restore never opens a page.
+            if (ecrire && Boolean.FALSE.equals(doc.publicPage())) {
+                profileVisibility.setPublic(owner, false);
             }
         }
 

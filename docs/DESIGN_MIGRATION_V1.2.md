@@ -3347,3 +3347,15 @@ mais inatteignables.
 - Seules les pages ouvertes et non vides sont proposées : une page fermée ou vide répond « n'existe pas », la recherche
   ne la révèle donc pas. Soi-même n'y figure pas ; une visite ne cherche pas de membre.
 - Le parcours e2e des amis passe désormais par cette recherche.
+
+### Lot 310 — L'export emporte les favoris et la page fermée
+
+L'export « Mes données » oubliait deux choix faits à la main avec le profil : les **favoris**, et la **page fermée**.
+Une collection restaurée perdait donc ses favoris et rouvrait une page que son propriétaire avait fermée.
+
+- Le JSON porte `favorites` (œuvre et titre) et `publicPage` ; le CSV ajoute `favorites.csv`.
+- La restauration remet les favoris (section « Favoris » du compte rendu, sans doublon au second envoi) et referme la
+  page si elle l'était. Elle n'ouvre jamais une page : un export sans ces champs, d'avant ce lot, ne change rien.
+- Les amis restent hors de l'export : une amitié appartient à deux comptes et ne se restaure pas ailleurs.
+- Le parcours e2e « exporter, perdre son compte, restaurer » vérifie le favori et la page fermée (une mutation qui
+  rouvre la page le fait tomber).

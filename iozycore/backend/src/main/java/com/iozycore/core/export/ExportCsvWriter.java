@@ -63,6 +63,10 @@ public class ExportCsvWriter {
                 w -> List.of(str(w.id()), str(w.entityId()), str(w.entityTitle()), str(w.variantId()),
                         str(w.variantLabel()), str(w.addedAt()))));
 
+        files.put("favorites.csv", writeCsv(
+                List.of("entityId", "entityTitle"),
+                document.favorites() == null ? List.of() : document.favorites(),
+                f -> List.of(str(f.entityId()), str(f.entityTitle()))));
         files.put("followed-works.csv", writeCsv(
                 List.of("entityId", "entityTitle", "followedAt"),
                 document.followedWorks(),

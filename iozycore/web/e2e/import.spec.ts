@@ -70,6 +70,10 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
     data: { platform: 'Console du test' },
   })
   expect(console_.ok()).toBe(true)
+  // A favorite and a closed page: chosen by hand, they must come back too.
+  const jeton = { 'X-XSRF-TOKEN': await jetonCsrf(avant.page) }
+  expect((await avant.page.request.put(`/api/share/profile/favorites/${entityId}`, { headers: jeton })).ok()).toBe(true)
+  expect((await avant.page.request.put('/api/share/profile', { headers: jeton, data: { open: false } })).ok()).toBe(true)
   await avant.page.goto('/collection')
   await expect(avant.page.getByRole('button', { name: new RegExp(`${titre}.*2/4 tomes`) })).toBeVisible()
 
@@ -133,6 +137,8 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   await expect(apres.page.getByRole('button', { name: 'Tome 3, manquant' })).toBeVisible()
   const retrouvees = (await (await apres.page.request.get('/api/ownerships')).json()) as { platform: string | null }[]
   expect(retrouvees.map((o) => o.platform)).toContain('Console du test')
+  expect(await (await apres.page.request.get('/api/share/profile/favorites')).json()).toContain(entityId)
+  expect((await page.request.get(`/api/public/profiles/${COMPTE_B.pseudo}`)).status()).toBe(404)
 
   // --- The same file, sent again: nothing to create, everything is found -
   //     so nothing would be duplicated. Only the purchase analysis

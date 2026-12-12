@@ -1,9 +1,12 @@
 package com.iozycore.core.export;
 
+import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.domain.follow.FollowedWork;
 import com.iozycore.core.domain.follow.FollowedWorkRepository;
 
 import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.share.FavoriteWorks;
+import com.iozycore.core.domain.share.ProfileVisibility;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
@@ -54,6 +57,9 @@ public class ExportService {
     private final TierListRepository tierListRepository;
     private final TierListItemRepository tierListItemRepository;
     /** What each universe adds to the document - manga, its editions and its prices (Batch 133). */
+    private final FavoriteWorks favoriteWorks;
+    private final ProfileVisibility profileVisibility;
+    private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
 
     public ExportDocument buildExportDocument() {
@@ -140,7 +146,11 @@ public class ExportService {
         return new ExportDocument(Instant.now().toString(), entityExports, ownershipExports, experienceExports,
                 wishlistExports, relationshipExports, tagExports, univers.editions(), generalRankExports,
                 tierListExports, univers.marketObservations(), univers.followedEditions(), followedWorkExports, typeExports,
-                univers.collectorPreferences());
+                univers.collectorPreferences(),
+                favoriteWorks.of(utilisateurCourant.proprietaire()).stream()
+                        .map(id -> new ExportDocument.FavoriteExport(id, titleOf(id, entitiesById)))
+                        .toList(),
+                profileVisibility.isPublic(utilisateurCourant.proprietaire()));
     }
 
     private static ExportDocument.EntityExport toEntityExport(Entity entity, Map<UUID, EntityType> typesById,

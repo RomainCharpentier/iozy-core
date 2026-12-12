@@ -67,8 +67,7 @@ docker compose up -d --build
 >   psql -U iozycore -d iozycore -c "ALTER USER iozycore WITH PASSWORD '<nouveau>';"
 > ```
 
-**Vérifier** : `http://<ip-du-nas>:8081` mène à `http://<ip-du-nas>:8081/core/`,
-l'écran de connexion d'IozyCore.
+**Vérifier** : `http://<ip-du-nas>:8081` ouvre l'écran de connexion d'IozyCore.
 
 > **Ce piège est réglé** (il valait la peine de l'être). nginx résolvait le nom
 > `iozycore-api` **au démarrage** et gardait l'ancienne adresse : après un
@@ -105,10 +104,13 @@ Quinze contrôles, tous en GET, aucun compte requis.
 
 ## Une seule adresse pour toutes les apps
 
-`https://ton-nom.synology.me` mène à IozyCore, qui vit sous `/core` ;
-IozyTest vit sous `/test`. Le site n'a plus de page d'accueil (2026-12-10).
-Une ancienne adresse d'IozyCore (un favori, un lien de partage, l'app
-installée sur le téléphone) est redirigée sous `/core` avec le même chemin.
+`https://ton-nom.synology.me` est IozyCore, à la racine ; IozyTest vit sous
+`/test`. IozyCore a vécu sous `/core/` jusqu'au 2026-12-12 : une ancienne
+adresse (un favori, un lien de partage, l'app installée sur le téléphone)
+reçoit l'app, qui retire le préfixe d'elle-même. Pas de redirection : les
+navigateurs ont gardé la 301 qui envoyait `/x` vers `/core/x`, et une
+redirection inverse tournerait en boucle. L'app installée sous `/core/`
+s'ouvre encore, mais avec la barre du navigateur : la réinstaller une fois.
 
 Le blindtest vit sous `https://ton-nom.synology.me/test`. Rien à
 ajouter côté DSM : l'entrée de reverse proxy ci-dessus suffit, nginx (conteneur
@@ -124,8 +126,7 @@ seul, et `/test/` répond par une courte page « IozyTest n'est pas lancé ». P
 l'avoir aussi, clone-le à côté de ce dépôt (`../iozytest`) et lance
 `docker compose --profile iozytest up --build`, puis `http://localhost:8081/test/`.
 
-La racine renvoie vers `/core/` (302, jamais gardé par le navigateur). Dans
-IozyCore, la marque en haut à gauche ramène à l'accueil de l'app ; il n'y a
+Dans IozyCore, la marque en haut à gauche ramène à l'accueil de l'app ; il n'y a
 plus de menu des apps.
 
 L'ancienne adresse `/play/` redirige vers `/test/` avec le même chemin : une
@@ -323,8 +324,7 @@ qui sert déjà des gens :
 | le manifeste sort en `application/manifest+json` | l'invite d'installation disparaît, sans un message ; le type vient du serveur, pas du fichier |
 | `sw.js` interdit la mise en cache | les visiteurs restent sur l'ancienne coquille, parfois des jours, sans moyen de le savoir |
 | `/tier-lists` rend du HTML en 200 | pas de repli SPA : l'app marche tant qu'on navigue et casse au premier F5 ou au premier lien partagé |
-| `/` renvoie vers `/core/` | la règle nginx de la racine manque : l'adresse répond avec la coquille de l'app hors de sa base, et ses fichiers manquent |
-| `/tier-lists` (ancienne adresse) est redirigé vers `/core/tier-lists` | les favoris, liens de partage et l'app installée d'avant le déménagement n'arrivent pas sur leur écran |
+| `/core/tier-lists` (ancienne adresse) rend la coquille en 200 | les favoris, liens de partage et l'app installée d'avant le retour à la racine n'arrivent pas sur leur écran |
 
 Les mêmes contrôles valent sur la pile Docker locale
 (`npm run check:deploiement http://localhost:8081`) : c'est là qu'ils ont été

@@ -30,7 +30,7 @@
 
 const VERSION = 'iozycore-v1'
 
-// The path the app is served under ('/' or '/core/'): the one of this script.
+// The path the app is served under ('/' on the site): the one of this script.
 // Everything of the app shell is read relative to it; /api stays at the root.
 const BASE = new URL('./', self.location.href).pathname
 

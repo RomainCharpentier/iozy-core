@@ -5,10 +5,9 @@
 FROM node:24-alpine AS build
 WORKDIR /build
 
-# Where the app lives on the site: /core/, next to /test for IozyTest; the
-# root leads to /core/ (see nginx.conf). Dev and the e2e stack stay at
-# the root; an empty ARG would serve the app alone at the root.
-ARG IOZYCORE_BASE_PATH=/core
+# Where the app lives on the site: the root, next to /test for IozyTest
+# (see nginx.conf), as in dev and in the e2e stack.
+ARG IOZYCORE_BASE_PATH=
 ENV IOZYCORE_BASE_PATH=$IOZYCORE_BASE_PATH
 
 # The release number is fixed AT BUILD TIME: the bundle is a static file, so it
@@ -34,7 +33,6 @@ RUN npm run build
 # the option recommended in the TODO of
 # backend/src/main/java/com/iozycore/api/config/CorsConfig.java.
 FROM nginx:alpine
-# The build goes under /core so that files and URLs match.
-COPY --from=build /build/dist /usr/share/nginx/html/core
+COPY --from=build /build/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80

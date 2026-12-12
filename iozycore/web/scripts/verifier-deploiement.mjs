@@ -36,9 +36,8 @@ if (!adresse) {
 }
 
 const base = adresse.replace(/\/+$/, '')
-// Where the app lives on the site: /core by default (the root leads there);
-// empty for a deployment of the app alone at the root.
-const app = (process.env.IOZYCORE_BASE_PATH ?? '/core').replace(/\/+$/, '')
+// Where the app lives on the site: the root by default.
+const app = (process.env.IOZYCORE_BASE_PATH ?? '').replace(/\/+$/, '')
 const problemes = []
 const reussites = []
 /** Not a pass and not a failure: something the reader must see (IozyTest absent). */
@@ -174,26 +173,16 @@ try {
   problemes.push(`/tier-lists unreachable — ${cause.message}`)
 }
 
-// --- 6 bis. The root leads to the app, and old addresses still arrive
-//
-//     The site has no home page of its own (2026-12-10): the root sends to
-//     the app. Without the nginx rule, it would answer 200 with the app
-//     shell at the wrong base, and every file of the app would be missing.
+// --- 6 bis. Old addresses still arrive
 try {
-  if (app) {
-    const racine = await demander('/')
-    verifier(
-      racine.status === 302 && (racine.headers.get('location') ?? '').endsWith(`${app}/`),
-      `/ leads to ${app}/`,
-      `received ${racine.status} ${racine.headers.get('location') ?? ''}`,
-    )
-  }
-  // An address of the app from before it moved (a bookmark, a share link,
-  // the installed PWA) must still arrive, with the same path.
-  const ancienne = await demander('/tier-lists')
+  // The app lived under /core/ until 2026-12-12. A bookmark, a share link or
+  // the installed app still lands there and must get the shell (the app
+  // drops the prefix). Never a redirect: browsers keep the old 301 from /x
+  // to /core/x, and a redirect back would loop.
+  const ancienne = await demander('/core/tier-lists')
   verifier(
-    ancienne.status === 301 && (ancienne.headers.get('location') ?? '').endsWith(`${app}/tier-lists`),
-    `an old address of the app (/tier-lists) is redirected to ${app}/tier-lists`,
+    ancienne.status === 200 && (ancienne.headers.get('content-type') ?? '').includes('text/html'),
+    'an old address of the app (/core/tier-lists) returns the shell',
     `received ${ancienne.status} ${ancienne.headers.get('location') ?? ''}`,
   )
   // An invitation sent before IozyTest changed its address must still arrive.

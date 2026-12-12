@@ -70,16 +70,19 @@ describe('compression and cache', () => {
   })
 
   it('keeps the hashed files for long, and the shell never', () => {
-    const assets = directives(location('/core/assets/'))
+    const assets = directives(location('/assets/'))
     expect(assets).toMatch(/^expires max;$/m)
     expect(assets).toMatch(/^try_files \$uri =404;$/m)
-    for (const signature of ['= /core/sw.js', '= /core/index.html']) {
+    for (const signature of ['= /sw.js', '= /index.html']) {
       expect(directives(location(signature))).toMatch(/^expires epoch;$/m)
     }
   })
 
-  it('sends the root to IozyCore, never for good', () => {
-    expect(directives(location('= /'))).toMatch(/^return 302 \/core\/;$/m)
+  // Browsers keep the old 301 from /x to /core/x: any rule that sends
+  // /core/x back to /x would loop. The app drops the prefix itself.
+  it('serves IozyCore at the root, old /core/ addresses included, never by redirect', () => {
+    expect(directives(location('/'))).toMatch(/^try_files \$uri \$uri\/ \/index\.html;$/m)
+    expect(directives(conf)).not.toMatch(/\/core/)
   })
 })
 

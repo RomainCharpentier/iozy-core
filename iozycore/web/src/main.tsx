@@ -38,21 +38,28 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     // browsing) must not prevent the app from starting: it works
     // exactly the same without it, it just does not get installed.
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
-    // The worker registered when the app lived at the root of the site (scope
-    // `/`) can no longer update itself - its script moved under /core/ and
-    // the old address redirects - yet it still intercepts the home page and
-    // IozyTest. Let it go. Only under a prefix: at the root, that scope is ours.
-    if (import.meta.env.BASE_URL !== '/') {
-      navigator.serviceWorker
-        .getRegistrations()
-        .then((registrations) => {
-          for (const registration of registrations) {
-            if (registration.scope === `${window.location.origin}/`) registration.unregister()
+    // The app lived at the root, then under /core/ (until 2026-12-12). The
+    // worker left at the other address can no longer update itself, yet it
+    // still answers there. Let it go.
+    const oldScopes = ['/', '/core/'].filter((scope) => scope !== import.meta.env.BASE_URL)
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => {
+        for (const registration of registrations) {
+          if (oldScopes.some((scope) => registration.scope === `${window.location.origin}${scope}`)) {
+            registration.unregister()
           }
-        })
-        .catch(() => {})
-    }
+        }
+      })
+      .catch(() => {})
   })
+}
+
+// An address from when the app lived under /core/ (a bookmark, a share link,
+// the installed app): nginx serves the shell there, the prefix goes here.
+const { pathname, search, hash } = window.location
+if (import.meta.env.BASE_URL === '/' && /^\/core(\/|$)/.test(pathname)) {
+  window.history.replaceState(null, '', (pathname.slice('/core'.length) || '/') + search + hash)
 }
 
 createRoot(document.getElementById('root')!).render(

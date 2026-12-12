@@ -53,7 +53,7 @@ public class SharedSpaceQuery {
         return entityIds.stream()
                 .map(byId::get)
                 .filter(java.util.Objects::nonNull)
-                .map(work -> new SharedSpace.SharedFavorite(work.title(), coverOf(work)))
+                .map(work -> new SharedSpace.SharedFavorite(work.id(), work.title(), coverOf(work)))
                 .toList();
     }
 
@@ -118,7 +118,7 @@ public class SharedSpaceQuery {
     /** Empty if the referenced work has disappeared: an orphan entry must not break the public view. */
     private static Optional<SharedWishlistItem> toWishlistItem(WishlistEntry entry, Entity entity) {
         return Optional.ofNullable(entity)
-                .map(work -> new SharedWishlistItem(work.title(), coverOf(work), entry.addedAt()));
+                .map(work -> new SharedWishlistItem(work.id(), work.title(), coverOf(work), entry.addedAt()));
     }
 
     private static SharedCollectionItem toItem(Entity entity, CollectionProgress progress) {
@@ -133,7 +133,7 @@ public class SharedSpaceQuery {
         // picking one at random (see dominantEdition).
         Integer totalVolumes = progress.dominantEdition() == null ? null : progress.dominantEdition().totalVolumes();
 
-        return new SharedCollectionItem(entity.title(), coverOf(entity), editions,
+        return new SharedCollectionItem(entity.id(), entity.title(), coverOf(entity), editions,
                 progress.ownedVolumeCount(), totalVolumes);
     }
 

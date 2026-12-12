@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { BarChart3, CalendarCheck, Heart, Layers, Library, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
+import { BarChart3, CalendarCheck, Heart, Layers, Library, ListOrdered, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { BarreCategories } from './BarreCategories'
@@ -382,12 +382,35 @@ export function ShelfPage() {
               type="button"
               onClick={() => {
                 setHubMenuOpen(false)
-                navigate('/stats', { state: { focusValeur: true } })
+                navigate('/stats', { state: { focusValeur: true, retour: RETOUR_COLLECTION } })
               }}
               className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
             >
               <BarChart3 size={17} />
               Valeur de la collection
+            </button>
+            {/* Statistiques and Tier Lists lived at the foot of the profile, which now shows only what anyone sees. */}
+            <button
+              type="button"
+              onClick={() => {
+                setHubMenuOpen(false)
+                navigate('/stats', { state: { retour: RETOUR_COLLECTION } })
+              }}
+              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
+            >
+              <BarChart3 size={17} />
+              Statistiques
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHubMenuOpen(false)
+                navigate('/tier-lists', { state: { retour: RETOUR_COLLECTION } })
+              }}
+              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
+            >
+              <ListOrdered size={17} />
+              Tier Lists
             </button>
             {/* Categories are set by an administrator only (shared catalog). */}
             {compte?.admin === true && (

@@ -27,7 +27,7 @@ const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
 const api = vi.hoisted(() => ({ modifierCompte: vi.fn() }))
 vi.mock('@/common/api/auth', () => api)
-const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn() }))
+const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
 vi.mock('@/common/api/share', () => partage)
 
 const COMPTE: Compte = {
@@ -206,5 +206,26 @@ describe('the data', () => {
       'href',
       '/profile/import',
     )
+  })
+})
+
+describe('the photo', () => {
+  it('is sent from the settings, next to the public page', async () => {
+    partage.setAvatar.mockResolvedValue({ avatarVersion: 42 })
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une photo' }))
+    const champ = document.querySelector<HTMLInputElement>('input[type=file]')!
+    await userEvent.upload(champ, new File(['x'], 'moi.png', { type: 'image/png' }))
+
+    expect(partage.setAvatar).toHaveBeenCalledTimes(1)
+  })
+
+  it('can be removed once there is one', async () => {
+    partage.removeAvatar.mockResolvedValue(undefined)
+    afficher({ ...COMPTE, avatarVersion: 7 })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer la photo' }))
+    expect(partage.removeAvatar).toHaveBeenCalled()
   })
 })

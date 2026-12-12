@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import type { SharedFavoriteDto, SharedSpaceDto } from '@/common/types/share'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
@@ -17,26 +18,34 @@ import { lignesCollection, nombreDe, plusAvancees } from '@/common/lib/espacePar
  * index of covers per category, each in its own shape, and the wishes as a
  * list of titles.
  *
- * <h2>Read-only</h2>
- * No card is clickable: there is no public detail page, and sending an
- * anonymous visitor to a private one would expose prices and notes. What
- * arrives is already filtered by the server.
+ * <h2>A cover opens the work (2026-12-12)</h2>
+ * For anyone signed in (`lienFiche`), each cover leads to the page of the work
+ * in the shared catalog, which shows the data of the one who reads it, never
+ * the prices or notes of the profile's owner. A visitor without an account has
+ * no such page: their covers stay still. What arrives is already filtered by
+ * the server.
  */
 export function EspacePartage({
   pseudo,
   data,
   avatar,
-  proprietaire = false,
-  actions,
+  lienFiche = false,
 }: {
   pseudo: string
   data: SharedSpaceDto
   /** The address of the photo, null without one. */
   avatar: string | null
-  /** Its owner looks at it: the page says how to fill it. */
-  proprietaire?: boolean
-  actions?: ReactNode
+  /** Whether the covers open the page of their work: only for someone signed in. */
+  lienFiche?: boolean
 }) {
+  const fiche = (oeuvre: { entityId: string; title: string }, contenu: ReactNode, className = '') =>
+    lienFiche ? (
+      <Link to={`/entity/${oeuvre.entityId}`} aria-label={`${oeuvre.title} : ouvrir la fiche`} className={`block transition-opacity hover:opacity-85 ${className}`}>
+        {contenu}
+      </Link>
+    ) : (
+      contenu
+    )
   const nombreOeuvres = data.collection.reduce((n, u) => n + u.items.length, 0)
   const avancees = plusAvancees(data, 5)
   const [une, ...suivants] = data.favorites
@@ -56,7 +65,6 @@ export function EspacePartage({
           <p className="text-base text-textDim sm:text-right">
             {nombreDe(nombreOeuvres, 'œuvre')} · {nombreDe(data.wishlist.length, 'envie')}
           </p>
-          {actions}
         </div>
       </header>
 
@@ -76,7 +84,7 @@ export function EspacePartage({
             </h2>
             <div className="flex flex-col gap-8 @xl:flex-row @xl:items-end">
               <div className="w-44 shrink-0 @xl:w-52 @5xl:w-64 @7xl:w-72">
-                <Couverture oeuvre={une} className="aspect-[2/3] w-full shadow-2xl" loading="eager" />
+                {fiche(une, <Couverture oeuvre={une} className="aspect-[2/3] w-full shadow-2xl" loading="eager" />)}
               </div>
               <div className="flex min-w-0 flex-col gap-8">
                 <p className="font-display text-[clamp(30px,3.4vw,60px)] leading-[0.95] font-bold tracking-[-0.03em] break-words text-textPrimary">
@@ -87,7 +95,7 @@ export function EspacePartage({
                     {suivants.map((oeuvre, i) => (
                       <li key={oeuvre.title} className="flex w-32 flex-col gap-2 sm:w-40">
                         <span className="font-display text-xl font-bold text-textDim">{i + 2}</span>
-                        <Couverture oeuvre={oeuvre} className="aspect-[2/3] w-full" />
+                        {fiche(oeuvre, <Couverture oeuvre={oeuvre} className="aspect-[2/3] w-full" />)}
                         <TexteCoupe as="p" texte={oeuvre.title} className="line-clamp-2 text-sm leading-snug font-semibold text-textPrimary" />
                       </li>
                     ))}
@@ -96,13 +104,7 @@ export function EspacePartage({
               </div>
             </div>
           </section>
-        ) : (
-          proprietaire && (
-            <p className="text-base text-textDim">
-              Mets une œuvre en favori avec l’étoile de sa fiche : elle passe en une de ton profil.
-            </p>
-          )
-        )}
+        ) : null}
 
         <aside
           className={
@@ -127,7 +129,7 @@ export function EspacePartage({
               <ol className="mt-2">
                 {avancees.map(({ item, part }) => (
                   <li key={item.title} className="flex items-center gap-4 border-b border-line py-3">
-                    <Couverture oeuvre={item} className="aspect-[2/3] w-10 shrink-0" />
+                    {fiche(item, <Couverture oeuvre={item} className="aspect-[2/3] w-10" />, 'shrink-0')}
                     <div className="min-w-0 flex-1">
                       <TexteCoupe as="p" texte={item.title} className="truncate text-base font-semibold text-textPrimary" />
                       <p className="text-sm text-textDim">{lignesCollection(item)[0]}</p>
@@ -150,15 +152,19 @@ export function EspacePartage({
           <ul className="flex flex-wrap gap-2.5 sm:gap-3.5">
             {universe.items.map((item) => (
               // The image's own height and width: each category keeps the shape of its covers.
-              <li key={item.title} title={item.title} className="h-28 sm:h-40">
-                <Jaquette
-                  src={item.coverImageUrl}
-                  className="h-full w-auto min-w-16 object-cover"
-                  repli={<span className="flex h-full w-24 items-center justify-center bg-surface2 px-2 text-center text-xs text-textDim">{item.title}</span>}
-                />
-                <span className="sr-only">
-                  {[item.title, ...lignesCollection(item)].join(', ')}
-                </span>
+              <li key={item.entityId} title={item.title} className="h-28 sm:h-40">
+                {fiche(
+                  item,
+                  <>
+                    <Jaquette
+                      src={item.coverImageUrl}
+                      className="h-full w-auto min-w-16 object-cover"
+                      repli={<span className="flex h-full w-24 items-center justify-center bg-surface2 px-2 text-center text-xs text-textDim">{item.title}</span>}
+                    />
+                    <span className="sr-only">{[item.title, ...lignesCollection(item)].join(', ')}</span>
+                  </>,
+                  'h-full',
+                )}
               </li>
             ))}
           </ul>
@@ -173,7 +179,7 @@ export function EspacePartage({
           <ul className="gap-x-16 sm:columns-2">
             {data.wishlist.map((item) => (
               <li key={item.title} className="flex break-inside-avoid items-center gap-4 py-2">
-                <Couverture oeuvre={item} className="aspect-[2/3] w-9 shrink-0" />
+                {fiche(item, <Couverture oeuvre={item} className="aspect-[2/3] w-9" />, 'shrink-0')}
                 <span className="text-base font-semibold text-textPrimary">{item.title}</span>
               </li>
             ))}

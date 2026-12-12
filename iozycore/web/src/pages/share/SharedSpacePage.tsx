@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
+import { useAuth } from '@/common/hooks/useAuth'
 import { getPublicProfile, publicAvatarAddress } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
@@ -37,6 +38,8 @@ export function SharedSpacePage() {
 
 function Contenu() {
   const { pseudo } = useParams<{ pseudo?: string }>()
+  // A signed-in visitor opens the page of a work from its cover; the catalog is shared, the page shows their own data.
+  const { compte } = useAuth()
   const profil = useQuery({
     queryKey: queryKeys.publicProfile(pseudo ?? ''),
     queryFn: () => getPublicProfile(pseudo!),
@@ -70,7 +73,7 @@ function Contenu() {
         </div>
       )}
       {data && pseudo && (
-        <EspacePartage pseudo={pseudo} data={data} avatar={publicAvatarAddress(pseudo, data.avatarVersion)} />
+        <EspacePartage pseudo={pseudo} data={data} avatar={publicAvatarAddress(pseudo, data.avatarVersion)} lienFiche={!!compte} />
       )}
     </div>
   )

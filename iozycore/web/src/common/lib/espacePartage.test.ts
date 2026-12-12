@@ -5,8 +5,8 @@ import { jaquetteDeFond, lignesCollection, plusAvancees } from './espacePartage'
 const espace: SharedSpaceDto = {
   favorites: [],
   avatarVersion: null,
-  collection: [{ label: 'Manga', items: [{ title: 'Akira', coverImageUrl: 'akira.jpg', editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
-  wishlist: [{ title: 'Pluto', coverImageUrl: 'pluto.jpg', addedAt: '2026-11-01' }],
+  collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: 'akira.jpg', editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
+  wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: 'pluto.jpg', addedAt: '2026-11-01' }],
 }
 
 describe('the profile in words', () => {
@@ -35,6 +35,6 @@ describe('the profile in words', () => {
   it('takes the backdrop from the first cover shown', () => {
     expect(jaquetteDeFond(espace)).toBe('akira.jpg')
     expect(jaquetteDeFond({ ...espace, collection: [] })).toBe('pluto.jpg')
-    expect(jaquetteDeFond({ ...espace, favorites: [{ title: 'Mononoke', coverImageUrl: 'mononoke.jpg' }] })).toBe('mononoke.jpg')
+    expect(jaquetteDeFond({ ...espace, favorites: [{ entityId: 'mononoke', title: 'Mononoke', coverImageUrl: 'mononoke.jpg' }] })).toBe('mononoke.jpg')
   })
 })

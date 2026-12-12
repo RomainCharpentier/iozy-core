@@ -1,13 +1,11 @@
 /**
- * <b>Profil is the public page, seen by its owner (2026-12-11).</b>
+ * <b>Profil is the public page as anyone sees it (2026-12-12).</b>
  *
- * <p>The photo and the favorites first, then the collection and the wishes:
- * what a visitor of /u/pseudo sees. The settings left for Réglages; the
- * pseudo cannot change.
+ * <p>The favorites first, then the collection and the wishes: what a visitor
+ * of /u/pseudo sees, and nothing for its owner alone.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
@@ -24,8 +22,8 @@ const partage = vi.hoisted(() => ({
 vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), ...partage }))
 
 const espace: SharedSpaceDto = {
-  favorites: [{ title: 'Mononoke', coverImageUrl: null }],
-  collection: [{ label: 'Manga', items: [{ title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
+  favorites: [{ entityId: 'mononoke', title: 'Mononoke', coverImageUrl: null }],
+  collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
   wishlist: [],
   avatarVersion: null,
 }
@@ -58,47 +56,20 @@ describe('the profile', () => {
     expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
   })
 
-  it('says how to choose favorites while there is none', async () => {
-    afficher({ ...espace, favorites: [] })
-
-    expect(await screen.findByText(/l’étoile de sa fiche/)).toBeInTheDocument()
-  })
-
-  it('says when nobody else sees it, and where to open it', async () => {
+  it('shows nothing for its owner alone: no photo control, no visibility, no way to the settings', async () => {
     afficher(espace, false)
 
-    expect(await screen.findByText(/personne d’autre ne le voit/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Le rendre public dans Réglages' })).toHaveAttribute('href', '/settings')
-  })
-
-  it('leads to the settings, which are no longer on it', async () => {
-    afficher()
-
     await screen.findByRole('heading', { name: /^Favoris/ })
-    expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/settings')
-    expect(screen.queryByRole('heading', { name: 'Couleur' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /photo/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/personne d’autre/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Réglages' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/l’étoile de sa fiche/)).not.toBeInTheDocument()
   })
-})
 
-describe('the photo', () => {
-  it('is sent from the profile and shown at once', async () => {
-    partage.setAvatar.mockResolvedValue({ avatarVersion: 42 })
+  it('opens the page of a work from its cover', async () => {
     afficher()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une photo' }))
-    const champ = document.querySelector<HTMLInputElement>('input[type=file]')!
-    await userEvent.upload(champ, new File(['x'], 'moi.png', { type: 'image/png' }))
-
-    expect(partage.setAvatar).toHaveBeenCalledTimes(1)
-  })
-
-  it('can be removed once there is one', async () => {
-    partage.removeAvatar.mockResolvedValue(undefined)
-    afficher({ ...espace, avatarVersion: 7 })
-
-    expect(await screen.findByRole('button', { name: 'Changer la photo' })).toBeInTheDocument()
-    expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/share/profile/avatar?v=7')
-    await userEvent.click(screen.getByRole('button', { name: 'Retirer la photo' }))
-    expect(partage.removeAvatar).toHaveBeenCalled()
+    const liens = await screen.findAllByRole('link', { name: 'Akira : ouvrir la fiche' })
+    for (const lien of liens) expect(lien).toHaveAttribute('href', '/entity/akira')
   })
 })

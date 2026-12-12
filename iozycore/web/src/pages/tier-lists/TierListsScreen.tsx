@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ListOrdered, Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ListOrdered, Plus } from 'lucide-react'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { CreateTierListModal } from './CreateTierListModal'
@@ -12,6 +12,7 @@ import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { EtatVide } from '@/common/components/EtatVide'
 import { useDonneesTierLists } from '@/common/hooks/useDonneesTierLists'
 import { Squelette } from '@/common/components/Squelette'
+import { LienRetour } from '@/common/components/LienRetour'
 
 /**
  * "Tier Lists" screen in its own right - "second big experience, next
@@ -30,7 +31,6 @@ import { Squelette } from '@/common/components/Squelette'
  * as no list of this kind exists.
  */
 export function TierListsScreen() {
-  const navigate = useNavigate()
   // null in the state = modal closed; { id: null } = modal open on
   // "Toutes catégories" - two "null" of different meaning, hence the object.
   const [creatingFor, setCreatingFor] = useState<{ id: string | null } | null>(null)
@@ -53,11 +53,8 @@ export function TierListsScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* The tier lists are reached from the profile since Découvrir left (lot 222). */}
-      <button type="button" onClick={() => navigate('/profile')} className="flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-textDim">
-        <ArrowLeft size={15} />
-        Profil
-      </button>
+      {/* Reached from the tools of Ma collection since the profile shows only what anyone sees (2026-12-12). */}
+      <LienRetour parDefaut={{ to: '/collection', libelle: 'Ma collection' }} />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <EnTeteSection

@@ -12,6 +12,8 @@ import { ApiError } from '@/common/api/client'
 import type { SharedSpaceDto } from '@/common/types/share'
 
 vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), getPublicProfile: vi.fn() }))
+const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
+vi.mock('@/common/hooks/useAuth', () => auth)
 
 function ouvrir(adresse = '/u/camille') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -28,15 +30,36 @@ function ouvrir(adresse = '/u/camille') {
 }
 
 const profil: SharedSpaceDto = {
-  favorites: [{ title: 'Nausicaä', coverImageUrl: null }],
+  favorites: [{ entityId: 'nausicaa', title: 'Nausicaä', coverImageUrl: null }],
   avatarVersion: 1765400000000,
-  collection: [{ label: 'Manga', items: [{ title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 4, totalVolumes: 6 }] }],
-  wishlist: [{ title: 'Pluto', coverImageUrl: null, addedAt: '2026-11-01' }],
+  collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 4, totalVolumes: 6 }] }],
+  wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: null, addedAt: '2026-11-01' }],
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  auth.useAuth.mockReturnValue({ compte: null })
+})
 
 describe('SharedSpacePage', () => {
+  it('opens the page of a work from its cover, for someone signed in', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'lea' } })
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    const liens = await screen.findAllByRole('link', { name: 'Akira : ouvrir la fiche' })
+    for (const lien of liens) expect(lien).toHaveAttribute('href', '/entity/akira')
+    expect(screen.getByRole('link', { name: 'Pluto : ouvrir la fiche' })).toHaveAttribute('href', '/entity/pluto')
+  })
+
+  it('leaves the covers still for a visitor without an account: there is no page to open', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    expect(await screen.findByText('4 tomes sur 6')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /ouvrir la fiche/ })).not.toBeInTheDocument()
+  })
+
   it('reads like a journal: the favorite on the front page, the figures, then each category and the wishes', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()

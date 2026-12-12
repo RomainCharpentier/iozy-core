@@ -41,7 +41,7 @@ export function StatsPage() {
     <PageAffiche
       affiche={
         <>
-          <LienRetour parDefaut={{ to: '/profile', libelle: 'Mon profil' }} />
+          <LienRetour parDefaut={{ to: '/collection', libelle: 'Ma collection' }} />
           {/* The figure of the page (lot 228): the copies held, in the one flat block. */}
           <AplatChiffre
             titre="Statistiques"

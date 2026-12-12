@@ -2,14 +2,17 @@ package com.iozycore.core.application.share;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * What a visitor of a public page (/u/pseudo) receives, serialized as is: the
  * works really owned, by universe, and the wishes.
  *
  * <h2>What is deliberately absent</h2>
- * No id (entityId, variantId...) nor deep link: the visitor must only reach
- * this page. No price paid, no estimated value, no acquisition date, no rating
+ * No id but the one of the work in the shared catalog ({@code entityId}): a
+ * signed-in visitor opens its page from a cover (owner, 2026-12-12), and that
+ * page shows the VISITOR's own data. No id of an ownership, a volume or a wish,
+ * no deep link into the collection of the owner. No price paid, no estimated value, no acquisition date, no rating
  * or personal comment, no tag, no relationship, no history, no purchase
  * analysis, no recorded price, no account information. These records are built
  * field by field from the domain, never an internal model serialized as is.
@@ -29,7 +32,7 @@ public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistIt
     }
 
     /** A favorite work, in the order its owner chose them: a title and a cover, nothing more. */
-    public record SharedFavorite(String title, String coverImageUrl) {
+    public record SharedFavorite(UUID entityId, String title, String coverImageUrl) {
     }
 
     public record SharedUniverse(String label, List<SharedCollectionItem> items) {
@@ -43,11 +46,11 @@ public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistIt
      * @param totalVolumes     known total of the series, null if unknown: the progress is
      *                         then not shown rather than guessed
      */
-    public record SharedCollectionItem(String title, String coverImageUrl, List<String> editions,
+    public record SharedCollectionItem(UUID entityId, String title, String coverImageUrl, List<String> editions,
                                        int ownedVolumeCount, Integer totalVolumes) {
     }
 
     /** A wish: enough to recognize it to give it, nothing more. */
-    public record SharedWishlistItem(String title, String coverImageUrl, LocalDate addedAt) {
+    public record SharedWishlistItem(UUID entityId, String title, String coverImageUrl, LocalDate addedAt) {
     }
 }

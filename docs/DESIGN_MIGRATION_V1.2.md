@@ -3291,3 +3291,17 @@ téléphone ; l'app ne montrait que le mot « IozyCore ».
   tracé son encre, dans les deux thèmes.
 - Sous 420 px, l'en-tête mobile garde la tuile seule : avec le nom, l'avatar sortait de l'écran.
 - Le SVG de référence à l'étagère (terracotta) est retiré de la charte, qui décrit le nouveau logo.
+
+### Lot 306 — Le profil, tel que tout le monde le voit
+
+Demande du propriétaire (2026-12-12) : des jaquettes cliquables, rien qui ne serve qu'à soi, pas de texte explicatif.
+Premier des trois lots du profil ; viennent ensuite les infos (en ce moment, derniers ajouts, Tier Lists, membre depuis)
+puis les amis.
+
+- Une jaquette du profil ouvre la fiche de l'œuvre, pour qui est connecté. La fiche montre la collection de celui qui la
+  lit, jamais les prix ni les notes du propriétaire du profil. Sans compte, les jaquettes restent inertes.
+- La page publique porte pour cela l'identifiant de l'œuvre du catalogue partagé, et seulement lui : aucun identifiant
+  de possession, de tome ou d'envie.
+- Le profil perd le bandeau « privé », le bouton de photo et le bloc « Aller plus loin ». La photo passe dans Réglages ›
+  Mon profil ; Statistiques et Tier Lists, dans le menu « … » de la Collection, où leur lien de retour ramène.
+- Le texte qui expliquait comment choisir un favori est retiré.

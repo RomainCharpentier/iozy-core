@@ -3,6 +3,8 @@
  * value, acquisition dates, notes, tags, relations, analyses). */
 
 export interface SharedCollectionItemDto {
+  /** The work in the shared catalog: its page, for a signed-in visitor. */
+  entityId: string
   title: string
   coverImageUrl: string | null
   /** Editions really owned (often a single one, empty if not filled in). */
@@ -19,6 +21,7 @@ export interface SharedUniverseDto {
 }
 
 export interface SharedWishlistItemDto {
+  entityId: string
   title: string
   coverImageUrl: string | null
   addedAt: string
@@ -26,6 +29,7 @@ export interface SharedWishlistItemDto {
 
 /** A work its owner put first on the page, with its star on the work page. */
 export interface SharedFavoriteDto {
+  entityId: string
   title: string
   coverImageUrl: string | null
 }

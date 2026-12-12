@@ -49,6 +49,15 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(pageVisiteur.getByText(oeuvre).first()).toBeVisible()
   // What a visitor must never see: the owner's private navigation.
   await expect(pageVisiteur.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0)
+  // Without an account there is no page of the work to open: the covers stay still.
+  await expect(pageVisiteur.getByRole('link', { name: /ouvrir la fiche/ })).toHaveCount(0)
+
+  // --- Signed in, a cover of the profile opens the page of the work
+  await page.goto('/profile')
+  await page.getByRole('link', { name: `${oeuvre} : ouvrir la fiche` }).first().click()
+  await expect(page).toHaveURL(/\/entity\/[0-9a-f-]+$/)
+  await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()
+  await page.goto('/settings')
 
   // --- "Fermée" closes it at once
   await page.getByRole('radiogroup', { name: 'Mon profil' }).getByText('Privé', { exact: true }).click()

@@ -12,6 +12,7 @@ import { useTitleComposition } from '@/common/lib/titleLanguage'
 import { getProfileVisibility, setProfileVisibility } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { BoutonCopier } from './BoutonCopier'
+import { PhotoProfil } from './PhotoProfil'
 import { ChoixTitres } from './ChoixTitres'
 import { resumeTitres } from './resumeTitres'
 
@@ -50,7 +51,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
           Mon compte
         </h2>
         <LigneCompte compte={compte} />
-        <LignePagePublique pseudo={compte.pseudo} />
+        <LignePagePublique pseudo={compte.pseudo} avatarVersion={compte.avatarVersion ?? null} />
         <LigneCouleur />
         <LigneApparence />
         <LigneTitres ouvrir={ouvrirTitres} />
@@ -93,9 +94,9 @@ function messageDe(erreur: unknown): string {
 /**
  * The public page at /u/pseudo (owner, 2026-12-10): open by default, it shows
  * the favorites, the collection and the wishes. Its address is the pseudo, so
- * it sits just under it.
+ * it sits just under it. The photo too: the profile shows only what anyone sees (2026-12-12).
  */
-function LignePagePublique({ pseudo }: { pseudo: string }) {
+function LignePagePublique({ pseudo, avatarVersion }: { pseudo: string; avatarVersion: number | null }) {
   const queryClient = useQueryClient()
   const visibilite = useQuery({ queryKey: queryKeys.profileVisibility, queryFn: getProfileVisibility })
   const changer = useMutation({
@@ -106,6 +107,7 @@ function LignePagePublique({ pseudo }: { pseudo: string }) {
   const erreur = visibilite.error ?? changer.error
   return (
     <Ligne titre="Mon profil" idTitre="ligne-page-publique">
+      <PhotoProfil aUnePhoto={avatarVersion !== null} />
       {visibilite.data && (
         <Pastilles<'ouverte' | 'fermee'>
           nom="page-publique"

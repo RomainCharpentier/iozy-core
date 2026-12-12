@@ -126,9 +126,9 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         JsonNode universe = page.get("collection").get(0);
         assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "items");
         assertThat(fieldNames(universe.get("items").get(0))).containsExactlyInAnyOrder(
-                "title", "coverImageUrl", "editions", "ownedVolumeCount", "totalVolumes");
+                "entityId", "title", "coverImageUrl", "editions", "ownedVolumeCount", "totalVolumes");
         assertThat(fieldNames(page.get("wishlist").get(0))).containsExactlyInAnyOrder(
-                "title", "coverImageUrl", "addedAt");
+                "entityId", "title", "coverImageUrl", "addedAt");
         assertThat(page.toString()).contains(naruto.title()).contains(berserk.title());
     }
 
@@ -187,12 +187,13 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
                 .doesNotContain("249.99")
                 .doesNotContain("Cadeau de ma soeur")
                 .doesNotContain("2024-03-14")
-                .doesNotContain(work.id().toString())
+                .doesNotContain(ownership.id().toString())
                 .doesNotContain("purchasePrice")
                 .doesNotContain("acquiredAt")
-                .doesNotContain("entityId")
                 .doesNotContain("ownership")
-                .contains(work.title());
+                .contains(work.title())
+                // The work of the shared catalog, so a signed-in visitor opens its page from the cover.
+                .contains(work.id().toString());
     }
 
     @Test
@@ -214,7 +215,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         JsonNode favorites = page(IDENTITE_DE_TEST.pseudo()).get("favorites");
         assertThat(favorites).hasSize(2);
         assertThat(favorites.get(0).get("title").asText()).isEqualTo(monster.title());
-        assertThat(fieldNames(favorites.get(0))).containsExactlyInAnyOrder("title", "coverImageUrl");
+        assertThat(fieldNames(favorites.get(0))).containsExactlyInAnyOrder("entityId", "title", "coverImageUrl");
         mockMvc.perform(put("/api/share/profile/favorites/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
     }
 

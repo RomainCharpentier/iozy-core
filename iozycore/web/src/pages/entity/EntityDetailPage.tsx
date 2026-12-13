@@ -1070,7 +1070,7 @@ export function EntityDetailPage() {
               type="button"
               onClick={basculerModeEdition}
               aria-pressed={modeEdition}
-              className={`flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-secondaire font-semibold whitespace-nowrap transition-colors ${
+              className={`flex h-11 items-center gap-1.5 rounded-full px-3.5 text-secondaire font-semibold whitespace-nowrap transition-colors ${
                 modeEdition ? 'bg-accent text-accentInk' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
               }`}
             >
@@ -1092,7 +1092,7 @@ export function EntityDetailPage() {
                   },
                 })
               }
-              className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
             >
               <Scale size={14} />
               Évaluer une annonce
@@ -1105,7 +1105,7 @@ export function EntityDetailPage() {
                 setCoverUrlInput(couvertureUrl ?? '')
                 setEditingCover(true)
               }}
-              className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
             >
               Modifier la couverture
             </button>

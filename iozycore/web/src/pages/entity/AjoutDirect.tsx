@@ -58,7 +58,7 @@ export function AjoutDirect({
                 role="radio"
                 aria-checked={choisie === console}
                 onClick={() => setChoisie(choisie === console ? null : console)}
-                className={`min-h-11 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
+                className={`min-h-11 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
                   choisie === console
                     ? 'border-transparent bg-accentTint text-accentText'
                     : 'border-line bg-surface text-textDim hover:bg-rowHover'

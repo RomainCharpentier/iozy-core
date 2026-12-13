@@ -245,7 +245,7 @@ export function ShelfPage() {
               title="Filtres"
               // In a narrow row (a phone, the 400 px column of the desktop) the word hides, still read aloud:
               // with it, the "…" fell alone on the next row.
-              className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors @sm:px-3.5 ${
+              className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition-colors @sm:px-3.5 ${
                 filtres.nombreActifs > 0
                   ? 'border-transparent bg-accentTint text-accentText'
                   : 'border-line bg-surface text-textPrimary shadow-token-sm hover:bg-rowHover'
@@ -268,7 +268,7 @@ export function ShelfPage() {
             // takes its accessible name from the title alone, never announced on touch.
             aria-label="Plus d'outils"
             aria-expanded={hubMenuOpen}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-textPrimary shadow-token-sm transition-colors hover:bg-rowHover"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-textPrimary shadow-token-sm transition-colors hover:bg-rowHover"
           >
             <MoreHorizontal size={16} />
           </button>

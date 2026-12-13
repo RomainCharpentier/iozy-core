@@ -3414,3 +3414,12 @@ lot 225 :
 - Restent hors échelle, exprès : les pastilles et incrustations sur jaquette (9 à 11,5 px) et trois chiffres d'affiche.
 - Aucun débordement au bureau ni au téléphone sur les 27 écrans ; le thème sombre a été repassé sur 22 écrans, sans
   défaut.
+
+### Lot 317 — Tous les boutons encadrés en pilule
+
+- Une sonde relève, écran par écran, les boutons qui ont un fond ou un bord sans être des pilules. Il en restait sur
+  Collection (Filtres, « Plus d'outils »), la fiche (Suivre, favori, Éditer, Évaluer une annonce, ajout direct, envie)
+  et Comptes (Supprimer) : ils passent en `rounded-full`, comme le reste des contrôles depuis le lot 232.
+- Restent à coins arrondis, exprès : quelques champs de saisie, les lignes cliquables et les boutons sans fond,
+  dont la forme ne se voit pas, ainsi que les tuiles de choix d'icône.
+- Après coup, la sonde ne trouve plus aucun bouton encadré qui ne soit pas une pilule.

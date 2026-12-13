@@ -122,7 +122,7 @@ export function CategoryPage() {
             type="button"
             onClick={filtres.ouvrir}
             aria-expanded={filtres.ouverts}
-            className={`flex w-fit min-h-11 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
+            className={`flex w-fit min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
               filtres.nombreActifs > 0
                 ? 'border-transparent bg-accentTint text-accentText'
                 : 'border-line bg-surface text-textPrimary shadow-token-sm hover:bg-rowHover'

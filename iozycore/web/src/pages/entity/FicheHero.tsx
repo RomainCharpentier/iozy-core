@@ -187,7 +187,7 @@ export function FicheHero({
                   type="button"
                   onClick={onBasculerMode}
                   aria-pressed={modeEdition}
-                  className={`flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-secondaire font-semibold whitespace-nowrap transition-colors ${
+                  className={`flex h-11 items-center gap-1.5 rounded-full px-3.5 text-secondaire font-semibold whitespace-nowrap transition-colors ${
                     modeEdition ? 'bg-accent text-accentInk' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
                   }`}
                 >
@@ -204,7 +204,7 @@ export function FicheHero({
                 <button
                   type="button"
                   onClick={onEvaluer}
-                  className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
+                  className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
                 >
                   <Scale size={14} />
                   Évaluer une annonce
@@ -247,7 +247,7 @@ export function BoutonEnviesHero({
       aria-label={dedans ? 'Retirer de mes envies' : 'Ajouter à mes envies'}
       aria-pressed={dedans}
       title={dedans ? 'Retirer de mes envies' : 'Ajouter à mes envies'}
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-50 ${
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
         dedans ? 'bg-accentTint text-accentText' : 'bg-surface text-textDim shadow-token-sm hover:text-accentText'
       }`}
     >
@@ -278,7 +278,7 @@ export function BoutonFavoriHero({
       aria-label={libelle}
       aria-pressed={favori}
       title={libelle}
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-50 ${
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
         favori ? 'bg-accentTint text-accentText' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
       }`}
     >
@@ -305,7 +305,7 @@ export function BoutonSuivreHero({
       aria-label={libelle}
       aria-pressed={suivie}
       title={libelle}
-      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-secondaire font-semibold transition-colors disabled:opacity-50 ${
+      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-secondaire font-semibold transition-colors disabled:opacity-50 ${
         suivie ? 'bg-accentTint text-accentText' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
       }`}
     >

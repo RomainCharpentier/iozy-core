@@ -62,7 +62,7 @@ export function WishlistToggle({
     variant === 'inline'
       ? 'min-h-11 rounded-lg px-2 text-xs'
       : variant === 'icone'
-        ? 'h-11 w-11 justify-center rounded-xl'
+        ? 'h-11 w-11 justify-center rounded-full'
         : 'min-h-12 rounded-[14px] px-4 text-sm'
   // Outside a list row, this is a REAL secondary action, with its
   // own surface (mockup v4): placed bare next to a filled button, it no longer

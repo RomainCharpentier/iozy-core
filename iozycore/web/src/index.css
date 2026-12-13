@@ -415,6 +415,12 @@ button, a, input, textarea, select {
 }
 
 /* The small-capital label above a block (lot 315): one size for all of them. */
+/* A small badge on a row or a tile (an edition, a state, a role): one size,
+   one weight; the colour stays with each place. */
+@utility pastille {
+  @apply rounded-full px-2 py-0.5 text-[11px] font-semibold;
+}
+
 @utility surtitre {
   @apply text-mention font-bold tracking-[0.14em] uppercase;
 }

@@ -196,7 +196,7 @@ export function RangeeInspecteur({
 export function PastilleSaisi() {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-softBtn px-1.5 py-0.5 text-[10.5px] font-medium text-textDim"
+      className="inline-flex items-center gap-1 pastille bg-softBtn text-textDim"
     >
       <PenLine size={10} aria-hidden="true" />
       saisi

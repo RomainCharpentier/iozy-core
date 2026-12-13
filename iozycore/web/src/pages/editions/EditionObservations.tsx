@@ -99,7 +99,7 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
       </span>
 
       {observations.length === 0 && (
-        <span className="text-[11px] text-textDim">Aucun prix relevé pour cette édition.</span>
+        <span className="text-mention text-textDim">Aucun prix relevé pour cette édition.</span>
       )}
       <ul className="flex flex-col gap-0.5">
         {observations.map((observation) => (

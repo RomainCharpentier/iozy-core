@@ -104,7 +104,7 @@ export function ExperienceRow({
     // it must not distort the row when it exists.
     <li className="rounded-[15px] bg-background px-4 py-3 text-sm">
       <div className="flex items-center gap-3.5">
-        <span className="shrink-0 rounded-full bg-accentTint px-2.5 py-1 text-[11.5px] font-medium text-accentText">
+        <span className="shrink-0 pastille bg-accentTint text-accentText">
           {libelleExperienceType(experience.experienceType)}
         </span>
         <span className="min-w-0 flex-1 truncate text-secondaire text-textPrimary">

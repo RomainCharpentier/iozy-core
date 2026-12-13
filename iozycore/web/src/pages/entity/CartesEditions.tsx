@@ -135,7 +135,7 @@ export function CartesEditions({
                     {edition.nom || 'Édition non précisée'}
                   </span>
                   {suivie && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accentTint px-2 py-0.5 text-[10.5px] font-semibold tracking-[0.08em] text-accentText uppercase">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 pastille bg-accentTint text-accentText">
                       <Check size={10} strokeWidth={3} />
                       Suivie
                     </span>

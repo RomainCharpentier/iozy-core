@@ -3449,3 +3449,12 @@ lot 225 :
   Types et Scan, 24 sur Administration, 40 sur Réglages. Tous passent à 20 px (`gap-5`).
 - Réglages dessinait son propre `<h1>` : il prend `EnTeteSection` comme les autres écrans outils, et son titre se
   place à la hauteur de celui d'Administration.
+
+### Lot 321 — Un seul style de pastille
+
+- Les petites pastilles (« Suivie » d'une édition, état d'une tuile, type d'expérience, console de l'inspecteur,
+  « Administrateur ») avaient quatre tailles (10,5 à 11,5 px), deux graisses, des capitales pour deux d'entre elles.
+  Un utilitaire `pastille` les ramène à un style : 11 px, demi-gras, en minuscules ; chacune garde sa couleur.
+- La phrase « Aucun prix relevé pour cette édition. » passe de 11 px à `text-mention` : c'est du texte, pas une
+  pastille.
+- Mesuré au passage : l'écart entre le grand titre d'une destination et son sous-titre vaut déjà 12 px partout.

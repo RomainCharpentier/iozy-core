@@ -122,7 +122,7 @@ function LigneCompte({
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-textPrimary">{compte.pseudo}</span>
             {compte.admin && (
-              <span className="rounded-full bg-accentTint px-2 py-0.5 text-[10.5px] font-semibold tracking-wide text-accentText uppercase">
+              <span className="pastille bg-accentTint text-accentText">
                 Administrateur
               </span>
             )}

@@ -3432,3 +3432,13 @@ lot 225 :
   `ligneVerre`) ; la sauvegarde garde son liseré d'alerte.
 - Le bloc « Pour tout avoir » de Mes manques perd ses coins arrondis : un aplat de couleur est à angle droit
   (lot 225), comme ceux de Collection, Statistiques et du profil.
+
+### Lot 319 — Un arrondi et un fond pour les panneaux
+
+- Les panneaux posés dans la page avaient trois arrondis (12, 20 et 24 px) et deux fonds. Ils prennent tous 16 px
+  (`rounded-2xl`), comme les lignes-liens du lot 318 ; ceux à fond plein neutre passent au verre (`barre-verre`,
+  liseré `ligneVerre`) : assistant et ajout d'un tome de la fiche, relations, import photo, tableau de restauration,
+  ligne de prix de l'analyse, message de la caméra et lectures du scan.
+- Les panneaux teintés (danger, ajout de tomes) gardent leur teinte, avec le même arrondi.
+- Les feuilles, menus et bulles qui passent au-dessus de la page gardent un fond plein : lisibles quoi qu'il y ait
+  derrière.

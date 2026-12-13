@@ -42,7 +42,7 @@ export function BarreAjoutTomes({
   if (nombre === 0) return null
 
   return (
-    <div className="flex flex-col gap-4 rounded-[20px] border border-accent/30 bg-accentTint p-5">
+    <div className="flex flex-col gap-4 rounded-2xl border border-accent/30 bg-accentTint p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-medium text-textPrimary">
           {nombre} tome{nombre > 1 ? 's' : ''} sélectionné{nombre > 1 ? 's' : ''}

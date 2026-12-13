@@ -71,7 +71,7 @@ export function ReponseAssistant({
     // screen reader must announce it, otherwise the click "does nothing" for it.
     <div
       aria-live="polite"
-      className="flex flex-col gap-2 rounded-[20px] border border-surface2 bg-surface p-5 text-sm text-textPrimary shadow-token-sm"
+      className="flex flex-col gap-2 rounded-2xl barre-verre ring-1 ring-ligneVerre p-5 text-sm text-textPrimary"
     >
       <MissingAnswer
         editionName={editionName}
@@ -272,7 +272,7 @@ export function ReponseCatalogue({
   return (
     <div
       aria-live="polite"
-      className="flex flex-col gap-2 rounded-[20px] border border-surface2 bg-surface p-5 text-sm text-textPrimary shadow-token-sm"
+      className="flex flex-col gap-2 rounded-2xl barre-verre ring-1 ring-ligneVerre p-5 text-sm text-textPrimary"
     >
       {question === 'volumes' &&
         (totalVolumes !== null ? (

@@ -296,7 +296,7 @@ export function ScanPage() {
       {entries.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {entries.map((entry, index) => (
-            <li key={index} className="flex items-center gap-2 rounded-lg bg-surface p-2.5 text-sm">
+            <li key={index} className="flex items-center gap-2 rounded-2xl barre-verre ring-1 ring-ligneVerre p-3 text-sm">
               {entry.status === 'added' && (
                 <CheckCircle2 size={16} className={`shrink-0 ${entry.alreadyOwned ? 'text-textDim' : 'text-accentText'}`} />
               )}

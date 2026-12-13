@@ -182,7 +182,7 @@ function FicheExtrait({
   const recadrage = extrait.box ? recadrer(extrait.box) : null
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface p-3 sm:flex-row sm:items-start">
+    <div className="flex flex-col gap-3 rounded-2xl barre-verre ring-1 ring-ligneVerre p-4 sm:flex-row sm:items-start">
       {/* The piece of photo: the photo as background, enlarged and shifted onto the
           frame. Without a frame (reading from the text or from a barcode), we say
           so rather than showing a whole photo without a landmark. */}

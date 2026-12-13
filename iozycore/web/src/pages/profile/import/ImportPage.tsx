@@ -156,7 +156,7 @@ function Rapport({
         }
       />
 
-      <div className="overflow-x-auto rounded-xl bg-surface">
+      <div className="overflow-x-auto rounded-2xl barre-verre ring-1 ring-ligneVerre">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-textDim">

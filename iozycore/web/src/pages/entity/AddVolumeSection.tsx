@@ -122,7 +122,7 @@ export function AddVolumeSection({
   if (!ouvert) return null
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl bg-surface p-3">
+    <section className="flex flex-col gap-3 rounded-2xl barre-verre ring-1 ring-ligneVerre p-4">
       <h2 className="font-display text-sm font-semibold text-textPrimary">Ajouter un tome</h2>
 
       <div className="flex items-end gap-2">

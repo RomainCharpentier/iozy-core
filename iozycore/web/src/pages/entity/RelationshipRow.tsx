@@ -91,7 +91,7 @@ export function RelationshipRow({
   const Fleche = direction === 'outgoing' ? ArrowRight : ArrowLeft
 
   return (
-    <li className="rounded-xl bg-surface p-2.5 text-sm">
+    <li className="rounded-2xl barre-verre ring-1 ring-ligneVerre p-3 text-sm">
       <div className="flex items-start gap-2.5">
         <button
           type="button"

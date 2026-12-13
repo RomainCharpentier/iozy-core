@@ -663,7 +663,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
           <button
             type="button"
             onClick={() => setInfosDepliees(true)}
-            className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-surface px-3 text-left"
+            className="flex min-h-11 items-center justify-between gap-2 rounded-2xl barre-verre ring-1 ring-ligneVerre px-4 text-left"
           >
             <span className="text-sm text-textDim">
               Prix, frais de port, titre… <span className="text-textPrimary">à renseigner</span>

@@ -32,7 +32,7 @@ export const CLASSE_CARTE = 'border-t border-ligneVerre pt-6'
 /** Same card, in a danger zone: no shadow or border, a tinted background
  *  that signals by itself that we are no longer in the ordinary content (see the
  *  mockup v4, block "Supprimer cette fiche"). */
-export const CLASSE_CARTE_DANGER = 'rounded-[20px] bg-dangerTint p-5'
+export const CLASSE_CARTE_DANGER = 'rounded-2xl bg-dangerTint p-5'
 
 export function Carte({
   children,

@@ -866,7 +866,7 @@ function Relecture({
         }. Rien n’est écrit tant que tu n’as pas confirmé.`}
       />
 
-      <ul className="flex flex-col divide-y divide-line rounded-xl bg-surface px-3">
+      <ul className="flex flex-col divide-y divide-line rounded-2xl barre-verre ring-1 ring-ligneVerre px-4">
         {series.map(({ groupe, numeros }) => {
           const edition = editionDe(groupe).trim()
           const fiche = ficheGardee(groupe)
@@ -930,7 +930,7 @@ function Rapport({ rapport }: { rapport: RapportImportEtagereDto }) {
         titre={<span id="titre-rapport-etagere">Import terminé</span>}
         sousTitre={`${parties.join(' · ')}.`}
       />
-      <ul className="flex flex-col divide-y divide-line rounded-xl bg-surface px-3">
+      <ul className="flex flex-col divide-y divide-line rounded-2xl barre-verre ring-1 ring-ligneVerre px-4">
         {rapport.items.map((tome, index) => (
           <li key={`${tome.entityId}-${tome.volumeNumber}-${index}`} className="flex items-center justify-between gap-2 py-2 text-sm">
             <Link to={`/entity/${tome.entityId}`} className="min-w-0 truncate text-textPrimary">

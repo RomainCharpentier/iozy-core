@@ -11,7 +11,7 @@ export function DemandesAmis({ actif }: { actif: boolean }) {
   const occupe = ajouter.isPending || retirer.isPending
 
   return (
-    <section aria-labelledby="accueil-demandes" className="iozy-verre iozy-verre--fort flex flex-col gap-3 rounded-3xl p-5">
+    <section aria-labelledby="accueil-demandes" className="iozy-verre iozy-verre--fort flex flex-col gap-3 rounded-2xl p-5">
       <h2 id="accueil-demandes" className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
         Demandes d’amis
       </h2>

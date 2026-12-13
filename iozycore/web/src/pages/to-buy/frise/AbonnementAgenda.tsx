@@ -81,7 +81,7 @@ export function AbonnementAgenda() {
   return (
     <section aria-labelledby="abonnement-titre" className="iozy-verre flex flex-col gap-3 rounded-[20px] p-4 md:max-w-xl">
       <div className="flex items-start justify-between gap-3">
-        <h2 id="abonnement-titre" className="font-display text-lg font-bold tracking-[-0.02em] text-textPrimary">
+        <h2 id="abonnement-titre" className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
           S'abonner dans mon agenda
         </h2>
         <button

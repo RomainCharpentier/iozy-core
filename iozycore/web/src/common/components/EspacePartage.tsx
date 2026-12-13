@@ -168,7 +168,7 @@ export function EspacePartage({
       {data.collection.map((universe) => (
         <section key={universe.label} aria-label={universe.label} className="flex flex-col gap-5 border-t border-lineStrong pt-5">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-[28px] leading-tight font-bold text-textPrimary">{universe.label}</h2>
+            <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">{universe.label}</h2>
             <span className="text-base text-textDim">{nombreDe(universe.items.length, 'œuvre')}</span>
           </div>
           <ul className="flex flex-wrap gap-2.5 sm:gap-3.5">
@@ -195,7 +195,7 @@ export function EspacePartage({
 
       {data.tierLists.length > 0 && (
         <section aria-labelledby="profil-tier-lists" className="flex flex-col gap-6 border-t border-lineStrong pt-5">
-          <h2 id="profil-tier-lists" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
+          <h2 id="profil-tier-lists" className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
             Tier Lists
           </h2>
           <div className="grid gap-x-16 gap-y-10 @5xl:grid-cols-2">
@@ -225,7 +225,7 @@ export function EspacePartage({
 
       {data.wishlist.length > 0 && (
         <section aria-labelledby="profil-envies" className="flex flex-col gap-4 border-t border-lineStrong pt-5">
-          <h2 id="profil-envies" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
+          <h2 id="profil-envies" className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
             Envies
           </h2>
           <ul className="gap-x-16 sm:columns-2">
@@ -241,7 +241,7 @@ export function EspacePartage({
 
       {data.friends.length > 0 && (
         <section aria-labelledby="profil-amis" className="flex flex-col gap-4 border-t border-lineStrong pt-5">
-          <h2 id="profil-amis" className="font-display text-[28px] leading-tight font-bold text-textPrimary">
+          <h2 id="profil-amis" className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
             Amis
           </h2>
           <ul className="flex flex-wrap gap-5">

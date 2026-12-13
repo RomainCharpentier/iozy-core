@@ -42,7 +42,8 @@ export function EnTeteSection({
             niveau === 1
               ? // The title of a tool screen (lot 232): 48 px, the step under the giant one.
                 'font-display text-outil font-bold tracking-[-0.045em] text-textPrimary'
-              : 'font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary'
+              : // A section of a tool screen: the size every tool section takes.
+                'font-display text-section font-bold tracking-[-0.02em] text-textPrimary'
           }
         >
           {titre}

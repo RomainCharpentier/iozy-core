@@ -114,7 +114,7 @@ function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[];
   const id = `groupe-${titre.replace(/\s+/g, '-').toLowerCase()}`
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="font-display text-lg font-semibold text-textPrimary">
+      <h2 id={id} className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
         {titre}
       </h2>
       {children}

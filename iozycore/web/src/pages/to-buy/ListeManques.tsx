@@ -124,7 +124,7 @@ export function ListeManques() {
     return (
       <section key={entityTypeId} aria-labelledby={`type-${entityTypeId}`} className="mb-10 flex break-inside-avoid flex-col">
         <div className="flex items-baseline justify-between gap-3 border-b border-ligneVerre pb-2">
-          <h2 id={`type-${entityTypeId}`} className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
+          <h2 id={`type-${entityTypeId}`} className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
             {nom}
           </h2>
           {contenu.length > 0 && (

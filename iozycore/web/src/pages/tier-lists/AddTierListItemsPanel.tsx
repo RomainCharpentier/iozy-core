@@ -87,7 +87,7 @@ export function AddTierListItemsPanel({
         className="feuille-entree fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl bg-surface shadow-token-elevated md:inset-0 md:m-auto md:h-fit md:max-h-[85vh] md:w-[520px] md:rounded-2xl md:border md:border-surface2"
       >
         <div className="flex items-center justify-between gap-2 border-b border-surface2 p-4">
-          <h2 id="add-tier-items-title" className="font-display text-base font-semibold text-textPrimary">
+          <h2 id="add-tier-items-title" className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
             Ajouter des œuvres
           </h2>
           <button type="button" onClick={onClose} aria-label="Fermer" className="flex h-11 w-11 items-center justify-center rounded-full text-textDim hover:bg-rowHover">

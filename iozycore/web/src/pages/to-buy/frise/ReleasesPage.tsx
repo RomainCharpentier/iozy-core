@@ -196,7 +196,7 @@ export function ReleasesPage() {
         <>
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-textPrimary md:text-3xl">
+              <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
                 {derniere ? `Du ${jourDansLaPhrase(aujourdHui, aujourdHui)} ${derniere.precision === 'DAY' ? `au ${jourDansLaPhrase(derniere.date, aujourdHui)}` : `à ${moisDansLaPhrase(derniere.date)}`}` : 'À venir'}
               </h2>
               <div className="hidden shrink-0 gap-2 md:flex">

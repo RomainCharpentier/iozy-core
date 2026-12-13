@@ -100,7 +100,7 @@ export function ListingAssessmentCard({
   return (
     <div className={`flex flex-col gap-4 ${CLASSE_CARTE}`}>
       {/* The verdict dominates: a single main signal per card. */}
-      <h2 className={`font-display text-lg font-bold ${couleurSynthese}`}>{synthese.titre}</h2>
+      <h2 className={`font-display text-section font-bold tracking-[-0.02em] ${couleurSynthese}`}>{synthese.titre}</h2>
 
       {/* 1. What it brings you. The question no comparison tool knows how to ask. */}
       <section className="flex flex-col gap-1.5">

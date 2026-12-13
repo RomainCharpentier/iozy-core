@@ -12,7 +12,7 @@ export function DemandesAmis({ actif }: { actif: boolean }) {
 
   return (
     <section aria-labelledby="accueil-demandes" className="iozy-verre iozy-verre--fort flex flex-col gap-3 rounded-3xl p-5">
-      <h2 id="accueil-demandes" className="font-display text-lg font-bold text-textPrimary">
+      <h2 id="accueil-demandes" className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
         Demandes d’amis
       </h2>
       <ul className="flex flex-col gap-3">

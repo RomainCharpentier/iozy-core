@@ -3385,3 +3385,15 @@ déborde nulle part. Trois écarts corrigés au bureau :
   et non plus une pastille sous le titre.
 - **Boutons** : six boutons faits à la main (rectangles arrondis) prennent `btn-primaire` ou `btn-secondaire`
   (import photo, analyse d'annonce, rechargements de la fiche, rattrapages éditeurs et jaquettes).
+
+### Lot 314 — Deux tailles de titre de section
+
+Neuf tailles de titre de section vivaient côte à côte (12 à 34 px). Il n'en reste que deux, prises dans l'échelle du
+lot 225 :
+
+- `text-bloc` (28 px) pour les sections des écrans principaux : Accueil, Collection (étagères, au lieu de 34 px),
+  Mes manques, Catalogue, Statistiques, profil, fiche, calendrier.
+- `text-section` (20 px) pour les écrans outils (Tier Lists, Éditions, Administration, analyse d'annonce, connexion,
+  sections de l'import photo par `EnTeteSection` de niveau 2) et pour les titres de panneaux et de dialogues.
+- Les sur-titres en petites capitales (« Les plus avancées », « Pour tout avoir ») restent des étiquettes, pas des
+  titres : ils ne changent pas.

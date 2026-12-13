@@ -260,7 +260,7 @@ export function PurchaseAnalysisResultCard({
       )}
 
       <div className="flex flex-col gap-2">
-        <h2 className="font-display text-sm font-semibold text-textPrimary">Détail par série</h2>
+        <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Détail par série</h2>
         {analysis.itemBreakdown.map((item, index) => (
           <SeriesBreakdownItem key={index} item={item} />
         ))}

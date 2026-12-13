@@ -71,7 +71,7 @@ export function VoletSortie({
         </span>
         <div className="min-w-0 flex-1">
           {categorie && <p className="text-[11px] font-bold tracking-[0.16em] text-textDim uppercase">{categorie}</p>}
-          <h2 ref={titre} tabIndex={-1} className="mt-1 font-display text-2xl leading-tight font-bold text-textPrimary outline-none">
+          <h2 ref={titre} tabIndex={-1} className="mt-1 font-display text-section font-bold tracking-[-0.02em] text-textPrimary outline-none">
             {entry.entityTitle}
           </h2>
           {entry.label && <p className="mt-1 text-sm text-textDim">{entry.label}</p>}

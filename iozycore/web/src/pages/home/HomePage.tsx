@@ -90,7 +90,7 @@ export function HomePage() {
           {bandes.map((b) => (
             <section key={b.titre} aria-label={b.titre} className="min-w-0">
               <div className="mb-3 flex min-h-11 items-center gap-3">
-                <h2 className="font-display text-lg font-bold">{b.titre}</h2>
+                <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">{b.titre}</h2>
                 {b.lien && (
                   <Link to={b.lien.vers} className="ml-auto inline-flex min-h-11 items-center text-sm text-textDim hover:text-textPrimary">
                     {b.lien.texte} →
@@ -119,7 +119,7 @@ export function HomePage() {
       {a.accueil.collection.length > 0 && (
         <section aria-label="Ta collection" className="min-w-0">
           <div className="mb-3 flex min-h-11 items-center gap-3">
-            <h2 className="font-display text-lg font-bold">Ta collection</h2>
+            <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Ta collection</h2>
             {a.total != null && (
               <span className="text-sm text-textDim">
                 {a.total} {a.total > 1 ? 'objets' : 'objet'}

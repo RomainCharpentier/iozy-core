@@ -53,7 +53,7 @@ export function VoletFiche({
       className="iozy-verre iozy-verre--fort fixed inset-x-0 top-0 bottom-0 z-50 flex flex-col overflow-y-auto overscroll-contain rounded-none p-4 outline-none md:inset-x-auto md:top-3 md:right-3 md:bottom-3 md:w-[min(600px,calc(100vw-1.5rem))] md:rounded-[28px] md:p-6"
     >
       <div className="sticky top-0 z-10 -mx-1 mb-2 flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-textPrimary">Notes, tags et outils</h2>
+        <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Notes, tags et outils</h2>
         <button
           type="button"
           onClick={() => {

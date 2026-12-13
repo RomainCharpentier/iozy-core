@@ -95,7 +95,7 @@ export function AuthPage() {
       </div>
 
       <form onSubmit={envoyer} className={`flex flex-col gap-3 ${CLASSE_CARTE}`}>
-        <h2 className="font-display text-lg font-bold text-textPrimary">
+        <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
           {enCreation ? 'Créer un compte' : 'Se connecter'}
         </h2>
 

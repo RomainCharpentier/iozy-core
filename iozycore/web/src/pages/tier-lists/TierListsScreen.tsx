@@ -97,7 +97,7 @@ export function TierListsScreen() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="h-[11px] w-[11px] shrink-0 rounded-full" style={{ background: visual.color }} />
-                <h2 className="font-display text-base font-semibold text-textPrimary">{entityType.label}</h2>
+                <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">{entityType.label}</h2>
               </div>
               <button
                 type="button"
@@ -169,7 +169,7 @@ export function TierListsScreen() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="h-[11px] w-[11px] shrink-0 rounded-full bg-lineStrong" />
-              <h2 className="font-display text-base font-semibold text-textPrimary">Toutes catégories</h2>
+              <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Toutes catégories</h2>
             </div>
             <button type="button" onClick={() => setCreatingFor({ id: null })} className="inline-flex min-h-11 items-center text-xs font-semibold text-accentText">
               + Nouvelle liste

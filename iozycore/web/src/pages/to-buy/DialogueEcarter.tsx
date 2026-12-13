@@ -36,7 +36,7 @@ export function DialogueEcarter({
         className="entree-douce iozy-verre iozy-verre--fort relative flex max-h-[80vh] w-full max-w-md flex-col gap-4 rounded-3xl p-6"
       >
         <div>
-          <h2 id="titre-ecarter" className="font-display text-section font-bold text-textPrimary">
+          <h2 id="titre-ecarter" className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
             Pas ce tome : {ligne.title}
           </h2>
         </div>

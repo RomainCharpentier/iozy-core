@@ -521,7 +521,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
         {infosDepliees ? (
           <>
                     <section className="flex flex-col gap-3 border-t border-ligneVerre pt-4">
-                      <h2 className="font-display text-sm font-semibold text-textPrimary">Annonce</h2>
+                      <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Annonce</h2>
 
                       <div className="flex flex-col gap-1.5">
                         <span className="text-xs text-textDim">Plateforme</span>
@@ -688,7 +688,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
             <h2
               ref={titreLotRef}
               tabIndex={-1}
-              className="font-display text-sm font-semibold text-textPrimary focus:outline-none"
+              className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary focus:outline-none"
             >
               Contenu du lot
             </h2>
@@ -792,7 +792,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
         <section className="flex flex-col gap-2 border-t border-ligneVerre pt-4">
           {etatDeplie ? (
             <>
-              <h2 className="font-display text-sm font-semibold text-textPrimary">État déclaré</h2>
+              <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">État déclaré</h2>
               <div className="flex flex-wrap gap-2">
                 {CONDITIONS.map((c) => (
                   <Chip key={c} label={CONDITION_LABELS[c]} isActive={condition === c}

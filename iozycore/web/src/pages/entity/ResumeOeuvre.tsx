@@ -54,12 +54,12 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
       ) : (
         <>
           <div>
-            <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">De quoi ça parle</h2>
+            <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">De quoi ça parle</h2>
             <p className="mt-2 max-w-[70ch] text-corps text-textDim">{histoire.data.summary}</p>
           </div>
           {histoire.data.soFar && (
             <div>
-              <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
+              <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
                 Où j’en étais{histoire.data.upTo !== null && ` · jusqu’au tome ${histoire.data.upTo}`}
               </h2>
               <p className="mt-2 max-w-[70ch] text-corps text-textDim">{histoire.data.soFar}</p>

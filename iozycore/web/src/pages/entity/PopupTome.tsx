@@ -77,7 +77,7 @@ export function PopupTome({ numero, onFermer, children }: { numero: number; onFe
       style={place ? { left: place.left, top: place.top, transformOrigin: place.origine } : { left: 0, top: 0 }}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-textPrimary">Tome {numero}</h2>
+        <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Tome {numero}</h2>
         <button
           type="button"
           onClick={() => {

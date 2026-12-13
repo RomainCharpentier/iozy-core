@@ -54,7 +54,7 @@ export function EntityTypesPage() {
   if (compte?.admin !== true) return <ReserveeAdministrateur titre="Gérer les types" />
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <LienRetour parDefaut={{ to: '/administration', libelle: 'Administration' }} />
 
       <EnTeteSection

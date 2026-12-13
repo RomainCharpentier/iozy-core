@@ -3442,3 +3442,10 @@ lot 225 :
 - Les panneaux teintés (danger, ajout de tomes) gardent leur teinte, avec le même arrondi.
 - Les feuilles, menus et bulles qui passent au-dessus de la page gardent un fond plein : lisibles quoi qu'il y ait
   derrière.
+
+### Lot 320 — Le même écart sous le titre des écrans outils
+
+- Mesuré sur l'aperçu : l'écart entre le titre d'un écran outil et son contenu valait 20 px presque partout, 16 sur
+  Types et Scan, 24 sur Administration, 40 sur Réglages. Tous passent à 20 px (`gap-5`).
+- Réglages dessinait son propre `<h1>` : il prend `EnTeteSection` comme les autres écrans outils, et son titre se
+  place à la hauteur de celui d'Administration.

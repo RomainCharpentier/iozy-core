@@ -83,7 +83,7 @@ export function AdministrationPage() {
   const { compte } = useAuth()
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <EnTeteSection
         niveau={1}
         titre="Administration"

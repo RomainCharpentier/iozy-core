@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom'
+import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { Reglages } from './Reglages'
 
 /**
@@ -10,8 +11,8 @@ export function SettingsPage() {
   // "Langue des titres" of the add search: the title row, open.
   const focusTitres = !!(location.state as { focusAppareil?: boolean } | null)?.focusAppareil
   return (
-    <div className="flex flex-col gap-10">
-      <h1 className="font-display text-outil font-bold tracking-[-0.045em] text-textPrimary lg:pt-4">Réglages</h1>
+    <div className="flex flex-col gap-5">
+      <EnTeteSection niveau={1} titre="Réglages" />
       <Reglages ouvrirTitres={focusTitres} />
     </div>
   )

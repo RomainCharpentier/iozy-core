@@ -211,7 +211,7 @@ export function ScanPage() {
   // user to look for a setting that is fine.
   if (entityTypesQuery.isError) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <TitreScan />
         <ErrorBanner message={entityTypesQuery.error.message} />
       </div>
@@ -220,7 +220,7 @@ export function ScanPage() {
 
   if (entityTypesQuery.isLoading || !mangaType) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <TitreScan />
         <p className="text-textDim">
           {entityTypesQuery.isLoading
@@ -232,7 +232,7 @@ export function ScanPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <TitreScan />
 
       <CameraBarcodeScanner onScan={handleScan} />

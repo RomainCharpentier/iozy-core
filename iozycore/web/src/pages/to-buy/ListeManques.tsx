@@ -278,7 +278,7 @@ function Bilan({
     n === 0 ? 'Rien en vente pour l’instant' : couverts === 0 ? `${n} en vente · aucun prix connu` : couverts === n ? `${n} en vente · tous les prix connus` : `${n} en vente · prix connu pour ${couverts}`
   return (
     <section aria-labelledby="titre-bilan" className="flex flex-col gap-1 rounded-[20px] bg-accent p-6 text-accentInk">
-      <h2 id="titre-bilan" className="text-[12px] font-bold tracking-[0.14em] uppercase">
+      <h2 id="titre-bilan" className="surtitre">
         Pour tout avoir
       </h2>
       <p className="mt-1 font-display text-[52px] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">

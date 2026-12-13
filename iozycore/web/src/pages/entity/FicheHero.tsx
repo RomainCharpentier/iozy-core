@@ -149,7 +149,7 @@ export function FicheHero({
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
             <div className="flex min-w-0 flex-col gap-[7px]">
               {kicker && (
-                <span className="text-[11px] font-semibold tracking-[0.14em] text-textPrimary uppercase">{kicker}</span>
+                <span className="text-textPrimary surtitre">{kicker}</span>
               )}
               <h1 className="font-display text-[clamp(1.9rem,4.4vw,3.125rem)] leading-[1.06] font-semibold tracking-[-0.045em] break-words text-textPrimary">
                 {titre}

@@ -115,7 +115,7 @@ function GroupeRadio<T extends string | null>({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="px-2 text-[11px] font-semibold tracking-wide text-textDim uppercase">{titre}</span>
+      <span className="px-2 text-textDim surtitre">{titre}</span>
       <div role="radiogroup" aria-label={titre} className="flex flex-col gap-0.5">
         {options.map((opt) => {
           const choisi = valeur === opt.value

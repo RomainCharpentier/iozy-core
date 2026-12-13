@@ -66,7 +66,7 @@ export function ListingSummaryCard({
     <section className="flex flex-col gap-2 border-t border-ligneVerre pt-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-xs uppercase tracking-wide text-textDim">
+          <span className="text-textDim surtitre">
             {LISTING_PLATFORM_LABELS[platform]}
             {photoCount > 0 && ` · ${photoCount} photo${photoCount > 1 ? 's' : ''}`}
           </span>

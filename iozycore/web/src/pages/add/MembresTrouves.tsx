@@ -20,7 +20,7 @@ export function MembresTrouves({ texte }: { texte: string }) {
 
   return (
     <section aria-labelledby="recherche-membres" className="flex flex-col gap-2">
-      <h2 id="recherche-membres" className="text-xs font-semibold tracking-wide text-textDim uppercase">
+      <h2 id="recherche-membres" className="text-textDim surtitre">
         Membres
       </h2>
       <ul className="flex flex-wrap gap-2">

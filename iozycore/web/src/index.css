@@ -414,6 +414,11 @@ button, a, input, textarea, select {
   @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-vive px-4 text-sm font-semibold whitespace-nowrap text-encreVive shadow-token-accent transition duration-150 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 
+/* The small-capital label above a block (lot 315): one size for all of them. */
+@utility surtitre {
+  @apply text-mention font-bold tracking-[0.14em] uppercase;
+}
+
 /* The secondary button: a piece of light glass (lot 210). */
 @utility btn-secondaire {
   @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-verre px-4 text-sm font-semibold whitespace-nowrap text-textPrimary ring-1 ring-ligneVerre shadow-token-sm backdrop-blur-xl backdrop-saturate-150 transition duration-150 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;

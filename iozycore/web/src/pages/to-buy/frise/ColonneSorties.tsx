@@ -37,7 +37,7 @@ export function ColonneSorties({
           onClick={() => onChoisir(prochaine)}
           className="flex flex-col bg-accent p-5 text-left text-accentInk transition-[filter] [container-type:inline-size] hover:brightness-105 lg:p-7"
         >
-          <span className="text-[13px] font-bold tracking-[0.16em] uppercase">Prochaine sortie</span>
+          <span className="surtitre">Prochaine sortie</span>
           <h2 id="titre-sorties" className="mt-3 font-display font-bold lg:mt-4">
             <span className="sr-only">
               {jours <= 0 ? `Sorties : ${nomCourt(prochaine)} sort aujourd’hui.` : `Sorties : ${jours} jour${jours > 1 ? 's' : ''} avant ${nomCourt(prochaine)}.`}
@@ -53,7 +53,7 @@ export function ColonneSorties({
         </button>
       ) : (
         <div className="flex flex-col bg-accent p-5 text-accentInk lg:p-7">
-          <span className="text-[13px] font-bold tracking-[0.16em] uppercase">Sorties</span>
+          <span className="surtitre">Sorties</span>
           <h2 id="titre-sorties" className="mt-3 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] lg:mt-4">
             {annoncees > 0 ? 'Dates à venir.' : 'À jour.'}
           </h2>

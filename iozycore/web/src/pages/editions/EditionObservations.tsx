@@ -94,7 +94,7 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
 
   return (
     <div className="flex flex-col gap-1 border-t border-surface2 pt-2">
-      <span className="text-[11px] font-semibold tracking-wide text-textDim uppercase">
+      <span className="text-textDim surtitre">
         Prix relevés ({observations.length})
       </span>
 

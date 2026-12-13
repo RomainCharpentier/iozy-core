@@ -77,7 +77,7 @@ export function CartesEditions({
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-[18px]">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <span className="text-[11px] font-semibold tracking-[0.14em] text-textDim uppercase">
+        <span className="text-textDim surtitre">
           Éditions · {editions.length}
         </span>
         {/* The switch to edit mode left this row for the header of

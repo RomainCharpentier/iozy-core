@@ -143,7 +143,7 @@ export function TierBoard({
             hoveredZone === 'unranked' ? 'border-accent bg-accentTint' : 'border-transparent'
           }`}
         >
-          <span className="text-xs font-semibold tracking-wide text-textDim uppercase">
+          <span className="text-textDim surtitre">
             À classer ({unranked.length})
           </span>
           <div className="flex min-h-[40px] flex-wrap gap-2">

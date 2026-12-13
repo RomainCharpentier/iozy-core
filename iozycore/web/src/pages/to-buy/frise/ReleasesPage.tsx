@@ -247,7 +247,7 @@ export function ReleasesPage() {
               )}
 
               <div ref={aujourdhuiRef} aria-hidden="true" className="relative mx-2 flex h-[21rem] w-1 shrink-0 self-end rounded-full bg-textPrimary">
-                <span className="absolute top-0 right-4 w-32 text-right text-[11px] font-bold tracking-[0.16em] text-textPrimary uppercase">Aujourd’hui</span>
+                <span className="absolute top-0 right-4 w-32 text-right text-textPrimary surtitre">Aujourd’hui</span>
               </div>
 
               <ul aria-label="Ce qui sort" className="flex shrink-0 items-end gap-6">

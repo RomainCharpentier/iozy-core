@@ -46,7 +46,7 @@ export function AplatChiffre({
   const Titre = niveau === 1 ? 'h1' : 'h2'
   return (
     <section className="aplat flex flex-col gap-3 p-7 lg:p-8">
-      <Titre className="text-mention font-bold tracking-[0.16em] uppercase">{titre}</Titre>
+      <Titre className="surtitre">{titre}</Titre>
       {chiffre === 0 ? (
         <p className="font-display text-[clamp(3rem,6vw,4.5rem)] leading-[0.9] font-bold tracking-[-0.05em]">{motSiZero}</p>
       ) : (

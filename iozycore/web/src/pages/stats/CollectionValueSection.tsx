@@ -103,7 +103,7 @@ function Valeur({
 }) {
   return (
     <div>
-      <h3 className="text-[12px] font-bold tracking-[0.14em] text-textDim uppercase">{titre}</h3>
+      <h3 className="text-textDim surtitre">{titre}</h3>
       {estBienCouvert(avecPrix, total) ? (
         <>
           <p className="font-display text-outil font-bold tracking-[-0.05em] text-textPrimary tabular-nums">

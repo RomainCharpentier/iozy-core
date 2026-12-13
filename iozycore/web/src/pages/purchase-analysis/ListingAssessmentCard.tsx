@@ -104,7 +104,7 @@ export function ListingAssessmentCard({
 
       {/* 1. What it brings you. The question no comparison tool knows how to ask. */}
       <section className="flex flex-col gap-1.5">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-textDim uppercase">
+        <span className="flex items-center gap-1.5 text-textDim surtitre">
           <Layers size={12} />
           Intérêt pour ta collection
         </span>
@@ -153,7 +153,7 @@ export function ListingAssessmentCard({
 
       {/* 2. The price, separately - and honest about what it does not know. */}
       <section className="flex flex-col gap-1.5 border-t border-surface2 pt-3">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-textDim uppercase">
+        <span className="flex items-center gap-1.5 text-textDim surtitre">
           <Tag size={12} />
           Prix
         </span>
@@ -231,7 +231,7 @@ export function ListingAssessmentCard({
 
       {/* 3. The points to check - never merged into the price. */}
       <section className="flex flex-col gap-1.5 border-t border-surface2 pt-3">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-textDim uppercase">
+        <span className="flex items-center gap-1.5 text-textDim surtitre">
           <ShieldQuestion size={12} />
           {VIGILANCE[trust.level]}
         </span>

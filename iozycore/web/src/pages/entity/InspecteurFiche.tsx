@@ -139,7 +139,7 @@ function ColonneInspecteur({
     >
       <div className="flex items-center gap-2.5 pb-3">
         {icone}
-        <h2 className="text-[11px] font-semibold tracking-[0.14em] text-textPrimary uppercase">{titre}</h2>
+        <h2 className="text-textPrimary surtitre">{titre}</h2>
         <span aria-hidden="true" className={`ml-0 h-0.5 flex-1 rounded-full ${souligne}`} />
       </div>
       {children}

@@ -213,7 +213,7 @@ function ScenePrincipale({
       </Link>
 
       <div className="flex min-w-0 flex-col lg:pt-4">
-        <p className="text-xs font-bold tracking-[0.12em] text-textDim uppercase">
+        <p className="text-textDim surtitre">
           {scene.etiquette}
           {total > 1 && ` · ${rang + 1} sur ${total}`}
         </p>
@@ -244,7 +244,7 @@ function ScenePrincipale({
 
       {total > 1 && (
         <nav aria-label="Ensuite" className="hidden lg:block lg:pt-4">
-          <p className="mb-2 text-xs font-bold tracking-[0.12em] text-textDim uppercase">Ensuite</p>
+          <p className="mb-2 text-textDim surtitre">Ensuite</p>
           <ul className="flex flex-col gap-1">
             {file.map((s, i) => (
               <li key={s.cle}>
@@ -290,7 +290,7 @@ function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
   const caches = chezToi.numeros.length - vus.length
   return (
     <div className="mt-6">
-      <p className="mb-2 text-xs font-bold tracking-[0.12em] text-textDim uppercase">{chezToi.titre}</p>
+      <p className="mb-2 text-textDim surtitre">{chezToi.titre}</p>
       <ol className="flex flex-wrap items-end gap-1.5" aria-label={chezToi.titre}>
         {caches > 0 && <li className="self-center pr-1 text-sm text-textDim">+{caches}</li>}
         {vus.map((n) => (

@@ -724,7 +724,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
             tomesDansLeLot={nombreElementsDuLot}
           />
 
-          <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-textDim">
+          <h3 className="text-textDim surtitre">
             Ajouter manuellement
           </h3>
 

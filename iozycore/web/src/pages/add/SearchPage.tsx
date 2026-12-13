@@ -577,7 +577,7 @@ function SearchPageContenu() {
             <>
               <span className="h-6 w-px shrink-0 bg-lineStrong" aria-hidden="true" />
               <div role="group" aria-label="Filtrer par tag" className="flex shrink-0 items-center gap-2 sm:flex-wrap">
-                <span className="shrink-0 text-xs font-semibold tracking-wide text-textDim uppercase">Tag</span>
+                <span className="shrink-0 text-textDim surtitre">Tag</span>
                 {tags.map((tag) => (
                   <Chip
                     key={tag.id}
@@ -624,7 +624,7 @@ function SearchPageContenu() {
       {!catalogueEnChargement && localMatches.length > 0 && (
         <div className="flex flex-col gap-2">
           {titreCherche && (
-            <span className="text-xs font-semibold tracking-wide text-textDim uppercase">Déjà dans IozyCore</span>
+            <span className="text-textDim surtitre">Déjà dans IozyCore</span>
           )}
           {groupesLocaux.map(({ type, entities }) => (
             <RayonCatalogue
@@ -687,7 +687,7 @@ function SearchPageContenu() {
       {groupesAvecResultats.length > 0 && (
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide text-textDim uppercase">Suggestions</span>
+            <span className="text-textDim surtitre">Suggestions</span>
             {/* The setting that decides THESE titles, next to them.
                 "Ordre des langues de titre" lived in Settings, with no
                 link from the screen it governs (§16 of the journeys):

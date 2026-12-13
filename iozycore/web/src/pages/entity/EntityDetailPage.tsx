@@ -891,7 +891,7 @@ export function EntityDetailPage() {
           <div className="flex items-end justify-between gap-6 lg:gap-12">
             <div className="flex min-w-0 flex-col gap-4">
               {kicker && (
-                <p className="iozy-teinte text-mention font-bold tracking-[0.16em] text-vive uppercase">{kicker}</p>
+                <p className="iozy-teinte text-vive surtitre">{kicker}</p>
               )}
               <h1 className="font-display text-[clamp(3rem,8vw,8rem)] leading-[0.86] font-bold tracking-[-0.055em] break-words text-textPrimary [text-shadow:0_6px_40px_rgb(0_0_0/0.25)] [text-wrap:balance]">
                 {entity.title}
@@ -1386,7 +1386,7 @@ export function EntityDetailPage() {
                 ))}
                 {brouillon.edition && (
                   <>
-                    <div className="pt-3 pb-1 text-[11px] font-semibold tracking-[0.1em] text-faint uppercase">
+                    <div className="pt-3 pb-1 text-faint surtitre">
                       Édition « {brouillon.edition.nom} »
                     </div>
                     <RangeeInspecteur libelle="Éditeur" saisie>
@@ -1627,7 +1627,7 @@ export function EntityDetailPage() {
               not be found by accident in the middle of ordinary
               corrections. The confirmation lives in the button itself. */}
           <div className="mt-2 flex flex-col gap-2.5 rounded-2xl border border-danger/30 bg-dangerTint p-4">
-            <span className="text-[11px] font-semibold tracking-[0.14em] text-dangerText uppercase">
+            <span className="text-dangerText surtitre">
               Zone sensible
             </span>
             <DeleteEntitySection entityId={entityId} entityTitle={entity.title} />

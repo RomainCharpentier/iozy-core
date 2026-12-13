@@ -88,7 +88,7 @@ export function EspacePartage({
       >
         {une ? (
           <section aria-labelledby="profil-favoris" className="flex min-w-0 flex-col gap-5">
-            <h2 id="profil-favoris" className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+            <h2 id="profil-favoris" className="text-textDim surtitre">
               Favoris
             </h2>
             <div className="flex flex-col gap-8 @xl:flex-row @xl:items-end">
@@ -134,7 +134,7 @@ export function EspacePartage({
           )}
           {avancees.length > 0 && (
             <section aria-labelledby="profil-avancees" className="flex flex-col">
-              <h2 id="profil-avancees" className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+              <h2 id="profil-avancees" className="text-textDim surtitre">
                 Les plus avancées
               </h2>
               <ol className="mt-2">
@@ -282,7 +282,7 @@ function Rangee({
 }) {
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4">
-      <h2 id={id} className="text-sm font-semibold tracking-[0.14em] text-textDim uppercase">
+      <h2 id={id} className="text-textDim surtitre">
         {titre}
       </h2>
       <ol className="flex flex-wrap gap-4">

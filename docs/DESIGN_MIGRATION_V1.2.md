@@ -3397,3 +3397,11 @@ lot 225 :
   sections de l'import photo par `EnTeteSection` de niveau 2) et pour les titres de panneaux et de dialogues.
 - Les sur-titres en petites capitales (« Les plus avancées », « Pour tout avoir ») restent des étiquettes, pas des
   titres : ils ne changent pas.
+
+### Lot 315 — Un seul style de sur-titre
+
+- Les étiquettes en petites capitales au-dessus d'un bloc (« En cours · 1 sur 5 », « Les plus avancées », « Pour tout
+  avoir », « Ensuite »…) avaient sept tailles (11 à 14 px), trois graisses et cinq espacements. Elles prennent toutes
+  l'utilitaire `surtitre` (12 px, gras, 0,14 em). Chacune garde sa couleur.
+- Les pastilles en capitales (badge d'édition, « Administrateur ») restent des pastilles.
+- Mesuré sur neuf écrans de l'aperçu : un seul style de capitales.

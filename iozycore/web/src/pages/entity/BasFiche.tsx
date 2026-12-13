@@ -20,7 +20,7 @@ const VERBE: Record<string, string> = {
 function Rubrique({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <p className="font-display text-[11px] font-bold tracking-[0.1em] text-faint uppercase">{titre}</p>
+      <p className="text-faint surtitre">{titre}</p>
       {children}
     </div>
   )

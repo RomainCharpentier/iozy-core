@@ -30,7 +30,7 @@ export function GrandTitre({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-3">
       <div className="min-w-0">
-        {surTitre && <p className="iozy-teinte mb-2 text-[13px] font-bold tracking-[0.16em] text-accentText uppercase">{surTitre}</p>}
+        {surTitre && <p className="iozy-teinte mb-2 text-accentText surtitre">{surTitre}</p>}
         <h1 className="font-display text-[clamp(3.25rem,10vw,8.5rem)] leading-[0.85] font-bold tracking-[-0.06em] [overflow-wrap:break-word] text-textPrimary">
           {titre}
         </h1>

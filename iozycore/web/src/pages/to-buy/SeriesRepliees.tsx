@@ -50,7 +50,7 @@ export function SeriesRepliees({ statut, series, lecture }: { statut: 'PAUSED' |
           <span className="font-bold text-textPrimary">
             {nom} · {series.length} série{series.length > 1 ? 's' : ''}
           </span>
-          <span className="truncate text-[13px] text-textDim">{series.map((s) => s.title).join(', ')}</span>
+          <span className="truncate text-secondaire text-textDim">{series.map((s) => s.title).join(', ')}</span>
         </span>
         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-textDim transition group-open:rotate-180" />
       </summary>
@@ -59,7 +59,7 @@ export function SeriesRepliees({ statut, series, lecture }: { statut: 'PAUSED' |
           <li key={s.entityId} className="flex items-center gap-3 py-2">
             <Link to={`/entity/${s.entityId}`} className="flex min-w-0 flex-1 flex-col rounded-lg">
               <span className="truncate font-semibold text-textPrimary">{s.title}</span>
-              <span className="text-[13px] text-textDim">
+              <span className="text-secondaire text-textDim">
                 {s.totalCount ? `${s.ownedCount} sur ${s.totalCount} chez toi` : `${s.ownedCount} chez toi`}
               </span>
             </Link>

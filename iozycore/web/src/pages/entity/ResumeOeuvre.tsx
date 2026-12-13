@@ -46,11 +46,11 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
   return (
     <section aria-label="Résumé de l’œuvre" aria-busy={histoire.isPending} className="grid gap-x-14 gap-y-6 pt-4 md:grid-cols-2">
       {histoire.isPending ? (
-        <p className="text-[15px] text-textDim">Rédaction du résumé…</p>
+        <p className="text-corps text-textDim">Rédaction du résumé…</p>
       ) : histoire.isError ? (
-        <p className="text-[15px] text-dangerText">Le résumé n’a pas pu être chargé : {histoire.error.message}</p>
+        <p className="text-corps text-dangerText">Le résumé n’a pas pu être chargé : {histoire.error.message}</p>
       ) : !histoire.data.summary ? (
-        <p className="text-[15px] text-textDim">{histoire.data.note ?? 'Pas de résumé pour cette œuvre.'}</p>
+        <p className="text-corps text-textDim">{histoire.data.note ?? 'Pas de résumé pour cette œuvre.'}</p>
       ) : (
         <>
           <div>

@@ -225,14 +225,14 @@ function LigneTag({
               type="button"
               onClick={onConfirmerSuppression}
               disabled={suppressionEnCours}
-              className="rounded-xl bg-danger px-3.5 py-2.5 text-[13px] font-semibold text-dangerInk disabled:opacity-50"
+              className="rounded-xl bg-danger px-3.5 py-2.5 text-secondaire font-semibold text-dangerInk disabled:opacity-50"
             >
               {suppressionEnCours ? 'Suppression...' : 'Confirmer la suppression'}
             </button>
             <button
               type="button"
               onClick={onAnnulerSuppression}
-              className="rounded-xl px-3.5 py-2.5 text-[13px] text-textDim"
+              className="rounded-xl px-3.5 py-2.5 text-secondaire text-textDim"
             >
               Annuler
             </button>

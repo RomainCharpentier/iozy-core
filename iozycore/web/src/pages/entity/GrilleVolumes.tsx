@@ -209,7 +209,7 @@ export function GrilleVolumes({
             return (
               <span key={cle} className="flex items-center">
                 {index > 0 && (
-                  <span aria-hidden="true" className="px-1 text-[13px] text-lineStrong select-none">
+                  <span aria-hidden="true" className="px-1 text-secondaire text-lineStrong select-none">
                     ·
                   </span>
                 )}
@@ -219,12 +219,12 @@ export function GrilleVolumes({
                   aria-checked={actif}
                   aria-label={`${libelle} : ${compte} tome${compte > 1 ? 's' : ''}`}
                   onClick={() => onFiltre(cle)}
-                  className={`flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-[13.5px] whitespace-nowrap transition-colors ${
+                  className={`flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-secondaire whitespace-nowrap transition-colors ${
                     actif ? 'font-semibold text-textPrimary' : 'text-textDim hover:text-textPrimary'
                   }`}
                 >
                   {libelle}
-                  <span className={`text-[12.5px] tabular-nums ${actif ? 'text-accentText' : 'text-textDim'}`}>
+                  <span className={`text-mention tabular-nums ${actif ? 'text-accentText' : 'text-textDim'}`}>
                     {compte}
                   </span>
                 </button>
@@ -331,7 +331,7 @@ function TuileConsultation({ volume }: { volume: VolumeAffiche }) {
       <Jaquette src={volume.jaquetteUrl} repli={null} className="absolute inset-0 h-full w-full object-cover" />
       <span
         aria-hidden="true"
-        className={`relative font-display text-[17px] font-medium tracking-[0.01em] ${
+        className={`relative font-display text-corps font-medium tracking-[0.01em] ${
           volume.jaquetteUrl ? 'sr-only' : 'text-textDim'
         }`}
       >
@@ -388,7 +388,7 @@ function TuileVolume({
         <ElementManquant
           libelle={`Tome ${volume.numero}${volume.voulu ? ', dans mes envies' : ''}`}
           onJeLAi={onActiver}
-          className="aspect-[2/3] w-full rounded-lg text-[17px]"
+          className="aspect-[2/3] w-full rounded-lg text-corps"
         >
           {/* Its own cover, faint under the outline, when it is known (fading works on a black and white cover, grey does not). */}
           {volume.jaquetteUrl && (
@@ -457,7 +457,7 @@ function TuileVolume({
         {/* The number stays in the tree even under a cover: it is what
             carries the information, and without a cover it is all there is. */}
         <span
-          className={`relative font-display text-[17px] font-medium tracking-[0.01em] ${
+          className={`relative font-display text-corps font-medium tracking-[0.01em] ${
             volume.jaquetteUrl ? 'sr-only' : couleurNumero
           }`}
         >

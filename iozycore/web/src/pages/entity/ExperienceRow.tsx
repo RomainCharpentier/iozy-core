@@ -107,13 +107,13 @@ export function ExperienceRow({
         <span className="shrink-0 rounded-full bg-accentTint px-2.5 py-1 text-[11.5px] font-medium text-accentText">
           {libelleExperienceType(experience.experienceType)}
         </span>
-        <span className="min-w-0 flex-1 truncate text-[14.5px] text-textPrimary">
+        <span className="min-w-0 flex-1 truncate text-secondaire text-textPrimary">
           {[variant ? variantLabel(variant) : parTome ? 'Toute la série' : null, formaterDateCourte(experience.occurredAt)]
             .filter(Boolean)
             .join(' · ')}
         </span>
         {experience.rating !== null && (
-          <span className="flex shrink-0 items-center gap-1.5 font-display text-[14.5px] font-bold text-textPrimary">
+          <span className="flex shrink-0 items-center gap-1.5 font-display text-secondaire font-bold text-textPrimary">
             <Star size={13} className="fill-accent text-accent" />
             {experience.rating}/10
           </span>

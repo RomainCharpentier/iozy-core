@@ -143,7 +143,7 @@ function LigneCompte({
           <button
             type="button"
             onClick={onDemander}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-danger/35 px-3 text-[13px] font-medium text-dangerText hover:border-dangerText hover:bg-dangerText hover:text-dangerInk"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-danger/35 px-3 text-secondaire font-medium text-dangerText hover:border-dangerText hover:bg-dangerText hover:text-dangerInk"
           >
             <Trash2 size={14} />
             Supprimer
@@ -163,11 +163,11 @@ function LigneCompte({
               type="button"
               onClick={onConfirmer}
               disabled={enCours}
-              className="rounded-xl bg-danger px-3.5 py-2.5 text-[13px] font-semibold text-dangerInk disabled:opacity-50"
+              className="rounded-xl bg-danger px-3.5 py-2.5 text-secondaire font-semibold text-dangerInk disabled:opacity-50"
             >
               {enCours ? 'Suppression...' : 'Confirmer la suppression'}
             </button>
-            <button type="button" onClick={onAnnuler} className="rounded-xl px-3.5 py-2.5 text-[13px] text-textDim">
+            <button type="button" onClick={onAnnuler} className="rounded-xl px-3.5 py-2.5 text-secondaire text-textDim">
               Annuler
             </button>
           </div>

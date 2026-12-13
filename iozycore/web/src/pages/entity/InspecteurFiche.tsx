@@ -92,7 +92,7 @@ export function InspecteurFiche({
             onClick={() => setSourceOuverte((ouverte) => !ouverte)}
             aria-expanded={sourceOuverte}
             aria-controls="inspecteur-source"
-            className="flex min-h-11 w-full items-center gap-2.5 px-5 text-left text-[12.5px] font-medium text-textDim transition-colors hover:text-textPrimary"
+            className="flex min-h-11 w-full items-center gap-2.5 px-5 text-left text-mention font-medium text-textDim transition-colors hover:text-textPrimary"
           >
             <Download size={15} className="text-faint" aria-hidden="true" />
             Détails techniques
@@ -176,14 +176,14 @@ export function RangeeInspecteur({
         compact ? 'py-1.5' : 'py-[7px]'
       }`}
     >
-      <span className="flex w-[38%] shrink-0 items-center gap-1.5 text-[12.5px] text-faint">
+      <span className="flex w-[38%] shrink-0 items-center gap-1.5 text-mention text-faint">
         {libelle}
         {saisi && <PastilleSaisi />}
       </span>
       {saisie ? (
         <span className="min-w-0 flex-1">{children}</span>
       ) : (
-        <span className={`min-w-0 flex-1 font-medium text-textPrimary ${compact ? 'text-[13px]' : 'text-[13.5px]'}`}>
+        <span className={`min-w-0 flex-1 font-medium text-textPrimary ${compact ? 'text-secondaire' : 'text-secondaire'}`}>
           {children}
         </span>
       )}

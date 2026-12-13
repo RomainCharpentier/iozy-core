@@ -130,7 +130,7 @@ export function AideFlottante({
                 data-modal-initial-focus={index === 0 ? '' : undefined}
                 onClick={() => onQuestion(question === cle ? null : cle)}
                 aria-expanded={question === cle}
-                className={`flex items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13px] transition-colors ${
+                className={`flex items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left text-secondaire transition-colors ${
                   question === cle ? 'bg-accentTint text-accentText' : 'bg-softBtn text-textDim hover:text-textPrimary'
                 }`}
               >
@@ -155,7 +155,7 @@ export function AideFlottante({
         // A round icon on a phone, the word next to it from md: written out,
         // it covered a whole volume tile in the zone of the thumb (UI review
         // of 2026-10-13). The word stays in the tree for screen readers.
-        className="flex h-11 w-11 items-center justify-center gap-2.5 rounded-full bg-surface text-[13px] font-medium whitespace-nowrap text-textDim shadow-token-elevated ring-1 ring-line transition-transform ring-inset hover:-translate-y-px hover:text-accentText md:w-auto md:py-[11px] md:pr-4 md:pl-3.5"
+        className="flex h-11 w-11 items-center justify-center gap-2.5 rounded-full bg-surface text-secondaire font-medium whitespace-nowrap text-textDim shadow-token-elevated ring-1 ring-line transition-transform ring-inset hover:-translate-y-px hover:text-accentText md:w-auto md:py-[11px] md:pr-4 md:pl-3.5"
       >
         <Sparkles size={17} className="text-accent" aria-hidden="true" />
         <span className="sr-only md:not-sr-only">Aide</span>

@@ -51,7 +51,7 @@ export function LignesCollection() {
                   repli={<span className="block h-[50px] w-[34px] rounded-[2px] bg-surface2" />}
                 />
                 <span className="min-w-0">
-                  <span className="block truncate font-display text-[15px] font-semibold text-textPrimary">{oeuvre.title}</span>
+                  <span className="block truncate font-display text-corps font-semibold text-textPrimary">{oeuvre.title}</span>
                   <span className="block text-xs text-textDim">{nomDuType.get(oeuvre.entityTypeId) ?? 'Catégorie'}</span>
                 </span>
                 <span aria-hidden="true" className="col-span-3 row-start-2 h-2 sm:col-span-1 sm:row-start-auto sm:h-[18px]">
@@ -61,7 +61,7 @@ export function LignesCollection() {
                     </span>
                   )}
                 </span>
-                <span className="min-w-[72px] text-right font-display text-[15px] font-semibold whitespace-nowrap text-textPrimary">
+                <span className="min-w-[72px] text-right font-display text-corps font-semibold whitespace-nowrap text-textPrimary">
                   {oeuvre.ownedCount}
                   <span className="font-medium text-textDim">{total !== null ? `/${total}` : ' · total inconnu'}</span>
                 </span>

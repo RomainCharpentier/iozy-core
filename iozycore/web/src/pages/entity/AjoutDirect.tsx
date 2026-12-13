@@ -84,7 +84,7 @@ export function AjoutDirect({
       {apres}
       </div>
 
-      {attente && <p className="text-[13px] text-textDim">Chargement des informations de l&apos;œuvre...</p>}
+      {attente && <p className="text-secondaire text-textDim">Chargement des informations de l&apos;œuvre...</p>}
       {erreur && <ErrorBanner message={erreur} />}
     </div>
   )

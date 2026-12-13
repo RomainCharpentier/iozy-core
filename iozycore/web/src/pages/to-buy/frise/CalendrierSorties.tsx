@@ -73,7 +73,7 @@ export function CalendrierSorties({
                   <Link to={`/entity/${ligne.entityId}`} state={{ retour: RETOUR }} className="truncate font-bold text-textPrimary hover:underline">
                     {nomCourtLigne(ligne)}
                   </Link>
-                  <span className="text-[13px] text-textDim">
+                  <span className="text-secondaire text-textDim">
                     {jours !== null
                       ? jours <= 0
                         ? 'en boutique aujourd’hui'
@@ -89,7 +89,7 @@ export function CalendrierSorties({
                     onClick={() => onJeLAi(ligne)}
                     disabled={enCours}
                     aria-label={nomJeLAi(ligne)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-lineStrong px-3.5 text-[13px] font-semibold text-textPrimary hover:bg-surface2 disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-lineStrong px-3.5 text-secondaire font-semibold text-textPrimary hover:bg-surface2 disabled:opacity-60"
                   >
                     <Check size={16} aria-hidden="true" />
                     Je l’ai
@@ -126,7 +126,7 @@ export function CalendrierSorties({
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-bold text-textPrimary">{nomCourt(entry)}</span>
-                    <span className="text-[13px] text-textDim">
+                    <span className="text-secondaire text-textDim">
                       {entry.relation === 'OWNED'
                         ? 'déjà chez toi'
                         : jours === null

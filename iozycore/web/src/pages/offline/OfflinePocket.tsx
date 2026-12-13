@@ -44,7 +44,7 @@ export function OfflinePocket({
         <h1 className="font-display text-[clamp(2.5rem,9vw,4rem)] leading-[0.9] font-bold tracking-[-0.05em] text-textPrimary">
           Ta collection, sans réseau
         </h1>
-        <p className="mt-3 text-[15px] text-textDim">
+        <p className="mt-3 text-corps text-textDim">
           Copie du {DATE.format(new Date(copy.savedAt))}, {copy.works.length} œuvre{copy.works.length > 1 ? 's' : ''}. Ce que tu as ajouté depuis
           n’y est pas.
         </p>
@@ -64,7 +64,7 @@ export function OfflinePocket({
       </label>
 
       {searching && found.length === 0 && (
-        <p className="text-[15px] text-textPrimary">Pas dans ta collection ni tes envies, d’après cette copie.</p>
+        <p className="text-corps text-textPrimary">Pas dans ta collection ni tes envies, d’après cette copie.</p>
       )}
 
       {found.length > 0 && (
@@ -72,7 +72,7 @@ export function OfflinePocket({
           {found.slice(0, 40).map((w) => (
             <li key={w.entityId} className="border-t border-line py-3">
               <p className="font-display text-lg font-bold text-textPrimary">{w.title}</p>
-              <p className="text-[15px] text-textDim">{pocketLine(w)}</p>
+              <p className="text-corps text-textDim">{pocketLine(w)}</p>
             </li>
           ))}
         </ul>

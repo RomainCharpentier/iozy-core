@@ -50,8 +50,8 @@ export function TierSummarySection({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="font-display text-[16.5px] font-semibold text-textPrimary">Mes classements</h3>
-        <Link to="/tier-lists" className="flex min-h-11 items-center text-[13.5px] font-medium text-accentText">
+        <h3 className="font-display text-corps font-semibold text-textPrimary">Mes classements</h3>
+        <Link to="/tier-lists" className="flex min-h-11 items-center text-secondaire font-medium text-accentText">
           Toutes mes Tier Lists
         </Link>
       </div>
@@ -68,7 +68,7 @@ export function TierSummarySection({
         <div className="flex items-center gap-3.5 rounded-[15px] bg-gradient-to-br from-background to-surface2 p-4">
           <TierBadge rank={generalRank} />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[15px] font-medium text-textPrimary">
+            <span className="text-corps font-medium text-textPrimary">
               {entityTypeLabel ? `${entityTypeLabel} — général` : 'Classement général'}
             </span>
           </span>

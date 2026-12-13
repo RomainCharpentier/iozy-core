@@ -128,7 +128,7 @@ export function ListeManques() {
             {nom}
           </h2>
           {contenu.length > 0 && (
-            <span className="text-[13.5px] text-textDim tabular-nums">
+            <span className="text-secondaire text-textDim tabular-nums">
               {compteSection(contenu.map((c) => c.ligne))}
               {prix.length > 0 && ` · ≈ ${formaterEuros(Math.round(somme * 100) / 100)}`}
             </span>
@@ -246,7 +246,7 @@ function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: 
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-bold text-textPrimary">{titre}</span>
-        {detail && <span className="text-[13px] leading-snug text-textDim">{detail}</span>}
+        {detail && <span className="text-secondaire leading-snug text-textDim">{detail}</span>}
       </span>
       <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-textDim" />
     </Link>
@@ -284,7 +284,7 @@ function Bilan({
       <p className="mt-1 font-display text-[52px] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">
         {couverts > 0 ? `≈ ${formaterEuros(total)}` : n === 0 ? 'Rien' : 'prix ?'}
       </p>
-      <p className="text-[13.5px]">{detail}</p>
+      <p className="text-secondaire">{detail}</p>
       <hr className="my-3 border-accentInk/30" />
       <p className="flex items-baseline justify-between gap-3 text-sm">
         <span>Déjà payé pour ta collection</span>
@@ -293,7 +293,7 @@ function Bilan({
         </span>
       </p>
       {paye.data && (paye.data.unpricedCount > 0 || paye.data.pricedCount === 0) && (
-        <p className="text-[12.5px]">
+        <p className="text-mention">
           {paye.data.pricedCount === 0
             ? 'Aucun prix noté sur tes exemplaires'
             : `${paye.data.unpricedCount} exemplaire${paye.data.unpricedCount > 1 ? 's' : ''} sans prix, non compté${paye.data.unpricedCount > 1 ? 's' : ''}`}
@@ -310,7 +310,7 @@ function Bilan({
  * prices only, and says how many objects it covers.
  */
 function Vaut({ vaut }: { vaut: UseQueryResult<CollectionValueDto> }) {
-  if (vaut.isError) return <p className="text-[12.5px]">Valeur indisponible</p>
+  if (vaut.isError) return <p className="text-mention">Valeur indisponible</p>
   const v = vaut.data
   const ligne = (libelle: string, montant: number, avecPrix: number) => (
     <p className="flex items-baseline justify-between gap-3 text-sm">
@@ -326,7 +326,7 @@ function Vaut({ vaut }: { vaut: UseQueryResult<CollectionValueDto> }) {
       {ligne('Vaut en neuf', v?.totalKnownValue ?? 0, v?.pricedOwnershipCount ?? 0)}
       {ligne('Vaut en occasion', v?.usedKnownValue ?? 0, v?.usedPricedCount ?? 0)}
       {v && v.totalActiveOwnershipCount > 0 && (
-        <p className="text-[12.5px]">
+        <p className="text-mention">
           Prix connu pour {v.pricedOwnershipCount} sur {v.totalActiveOwnershipCount} en neuf, {v.usedPricedCount} en occasion
         </p>
       )}

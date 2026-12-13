@@ -88,16 +88,16 @@ export function LigneAAcheter({
         />
       </Link>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="flex flex-wrap items-baseline gap-x-2 text-[15px] leading-tight font-bold text-textPrimary sm:text-base">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-corps leading-tight font-bold text-textPrimary sm:text-base">
           {serie ? ligne.title : titre}
           {serie && bande && (
-            <span className="text-[12.5px] font-medium whitespace-nowrap text-textDim">
+            <span className="text-mention font-medium whitespace-nowrap text-textDim">
               {bande.possedes.length} sur {bande.total}
             </span>
           )}
         </p>
         {bande && <BandeDeDos possedes={bande.possedes} total={bande.total} prochain={ligne.elements[0]?.number ?? null} />}
-        {!serie && <span className="text-[13px] leading-snug text-textDim">{raison}</span>}
+        {!serie && <span className="text-secondaire leading-snug text-textDim">{raison}</span>}
       </div>
       <p className="shrink-0 text-right">
         {prix ? (
@@ -106,7 +106,7 @@ export function LigneAAcheter({
             {prix.base && <span className="sr-only"> ({prix.base})</span>}
           </>
         ) : (
-          <span className="text-[13px] text-textDim">prix ?</span>
+          <span className="text-secondaire text-textDim">prix ?</span>
         )}
       </p>
       {onArreter && (
@@ -144,7 +144,7 @@ export function LigneAAcheter({
           ))}
           {caches > 0 && (
             <li>
-              <button type="button" className="min-h-8 rounded-full px-2 text-[12.5px] font-semibold text-textDim hover:text-textPrimary pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setToutVoir(true)}>
+              <button type="button" className="min-h-8 rounded-full px-2 text-mention font-semibold text-textDim hover:text-textPrimary pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => setToutVoir(true)}>
                 +{caches}
               </button>
             </li>
@@ -172,7 +172,7 @@ function Puce({
   onChoisir?: (element: ToBuyElementDto) => void
 }) {
   // 32 px under a mouse keeps a long series compact; 44 px under a finger (lot 291).
-  const classe = `inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-[12.5px] whitespace-nowrap font-semibold tabular-nums pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
+  const classe = `inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-mention whitespace-nowrap font-semibold tabular-nums pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
     choisie ? 'bg-accent text-accentInk' : 'bg-surface2 text-textPrimary'
   }`
   if (!onChoisir) return <span className={classe}>{libellePuce(element)}</span>

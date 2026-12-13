@@ -141,7 +141,7 @@ export function TotalOeuvre({
   }
 
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-textDim">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-corps text-textDim">
       {total === null ? (
         <span>total inconnu</span>
       ) : (
@@ -180,7 +180,7 @@ export function StatutCollection({
   const ordre: CollectorStatus[] = ['ONGOING', 'PAUSED', 'DROPPED']
   return (
     <div role="radiogroup" aria-label="Je complète cette série ?" className="flex flex-wrap items-center gap-2">
-      <span className="text-[13px] font-semibold text-textDim">Je complète cette série ?</span>
+      <span className="text-secondaire font-semibold text-textDim">Je complète cette série ?</span>
       {ordre.map((choix) => {
         const actif = choix === statut
         return (

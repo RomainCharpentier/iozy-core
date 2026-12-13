@@ -305,7 +305,7 @@ function Objet({
       )}
       {!compact && (
         <span className="mt-[18px] block min-w-0">
-          <b className="block truncate text-[13.5px] font-semibold text-textPrimary">{tuile.title}</b>
+          <b className="block truncate text-secondaire font-semibold text-textPrimary">{tuile.title}</b>
           {tuile.signal && <small className="block truncate text-xs font-semibold text-accentText">{tuile.signal}</small>}
         </span>
       )}

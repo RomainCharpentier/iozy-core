@@ -45,12 +45,12 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="font-display text-[16.5px] font-semibold text-textPrimary">Expériences</h3>
+        <h3 className="font-display text-corps font-semibold text-textPrimary">Expériences</h3>
         <button
           type="button"
           onClick={() => setFormOpen((v) => !v)}
           aria-expanded={formOpen}
-          className="flex min-h-11 items-center gap-1.5 text-[13.5px] font-medium text-accentText"
+          className="flex min-h-11 items-center gap-1.5 text-secondaire font-medium text-accentText"
         >
           <Plus size={14} />
           Ajouter une expérience
@@ -140,7 +140,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
       )}
 
       {sorted.length === 0 && !formOpen && (
-        <p className="text-[13.5px] text-faint">
+        <p className="text-secondaire text-faint">
           Aucune expérience enregistrée.
         </p>
       )}

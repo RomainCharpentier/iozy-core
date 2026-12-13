@@ -73,7 +73,7 @@ export function BasFiche({
                   aria-pressed={rang === lettre}
                   disabled={classer.isPending}
                   onClick={() => classer.mutate(rang === lettre ? null : lettre)}
-                  className={`h-11 w-11 rounded-[11px] border font-display text-[17px] font-semibold transition hover:-translate-y-[3px] disabled:opacity-60 ${
+                  className={`h-11 w-11 rounded-[11px] border font-display text-corps font-semibold transition hover:-translate-y-[3px] disabled:opacity-60 ${
                     rang === lettre
                       ? 'border-accent bg-accent text-accentInk'
                       : 'border-line bg-surface text-textPrimary'

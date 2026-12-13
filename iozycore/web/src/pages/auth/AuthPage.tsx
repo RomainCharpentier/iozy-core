@@ -87,7 +87,7 @@ export function AuthPage() {
             Iozy<span className="text-accent">Core</span>
           </span>
         </h1>
-        <p className="text-[15px] leading-relaxed text-textDim">
+        <p className="text-corps leading-relaxed text-textDim">
           {aucunCompteSurLInstance
             ? 'Personne n’a encore de compte ici. Le premier créé reprend la collection déjà enregistrée.'
             : 'Ta collection, ce qu’il te manque, et ce que vaut une annonce.'}

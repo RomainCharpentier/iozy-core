@@ -3405,3 +3405,12 @@ lot 225 :
   l'utilitaire `surtitre` (12 px, gras, 0,14 em). Chacune garde sa couleur.
 - Les pastilles en capitales (badge d'édition, « Administrateur ») restent des pastilles.
 - Mesuré sur neuf écrans de l'aperçu : un seul style de capitales.
+
+### Lot 316 — Le texte courant sur l'échelle
+
+- 114 tailles de texte faites à la main (12, 12,5, 13, 13,5, 14, 14,5, 15, 16,5 et 17 px) reprennent l'échelle du
+  lot 225 : `text-mention` (12 px) pour 12 et 12,5, `text-secondaire` (14 px) de 13 à 14,5, `text-corps` (16 px) de 15
+  à 17.
+- Restent hors échelle, exprès : les pastilles et incrustations sur jaquette (9 à 11,5 px) et trois chiffres d'affiche.
+- Aucun débordement au bureau ni au téléphone sur les 27 écrans ; le thème sombre a été repassé sur 22 écrans, sans
+  défaut.

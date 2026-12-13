@@ -49,7 +49,7 @@ export function ColonneSorties({
               {jours <= 0 ? `${nomCourt(prochaine)} sort aujourd’hui.` : `jour${jours > 1 ? 's' : ''} avant ${nomCourt(prochaine)}.`}
             </span>
           </h2>
-          <p className="mt-2 text-[15px] leading-snug font-medium">{titreDuJour(prochaine.date)}</p>
+          <p className="mt-2 text-corps leading-snug font-medium">{titreDuJour(prochaine.date)}</p>
         </button>
       ) : (
         <div className="flex flex-col bg-accent p-5 text-accentInk lg:p-7">
@@ -58,7 +58,7 @@ export function ColonneSorties({
             {annoncees > 0 ? 'Dates à venir.' : 'À jour.'}
           </h2>
           {annoncees === 0 && (
-            <p className="mt-3 text-[15px] leading-snug font-medium">Aucune sortie annoncée pour l’année qui vient.</p>
+            <p className="mt-3 text-corps leading-snug font-medium">Aucune sortie annoncée pour l’année qui vient.</p>
           )}
         </div>
       )}
@@ -97,7 +97,7 @@ function Ligne({ grand, titre, detail, onClick }: { grand: number; titre: string
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-bold text-textPrimary">{titre}</span>
-        {detail && <span className="line-clamp-2 text-[13px] leading-snug text-textDim">{detail}</span>}
+        {detail && <span className="line-clamp-2 text-secondaire leading-snug text-textDim">{detail}</span>}
       </span>
       {onClick && <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-textDim transition-transform group-hover:translate-x-0.5" />}
     </>

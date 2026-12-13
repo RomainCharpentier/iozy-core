@@ -82,7 +82,7 @@ export function BarreCategories({
               <>
                 <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--u)]" />
                 {entityType.label}
-                <i className="font-sans text-[13px] font-normal text-faint not-italic">{nombre}</i>
+                <i className="font-sans text-secondaire font-normal text-faint not-italic">{nombre}</i>
               </>
             )}
           </button>

@@ -348,7 +348,7 @@ function TuileJaquette({
         className={forme ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'}
       />
       {!estompee && visible && (
-        <span className="absolute bottom-1.5 left-2 font-display text-[15px] font-bold text-white [text-shadow:0_1px_6px_#000]">
+        <span className="absolute bottom-1.5 left-2 font-display text-corps font-bold text-white [text-shadow:0_1px_6px_#000]">
           {visible}
         </span>
       )}

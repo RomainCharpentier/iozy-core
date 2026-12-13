@@ -238,7 +238,7 @@ export function ReleasesPage() {
                             repli={<span className="block h-full w-full bg-surface2" />}
                           />
                         </span>
-                        <span className="mt-2 block line-clamp-2 font-display text-[15px] leading-tight font-bold text-textPrimary">{nomCourtLigne(ligne)}</span>
+                        <span className="mt-2 block line-clamp-2 font-display text-corps leading-tight font-bold text-textPrimary">{nomCourtLigne(ligne)}</span>
                         <span className="block text-xs text-textDim">sorti, pas encore chez toi</span>
                       </Link>
                     </li>
@@ -371,7 +371,7 @@ function Sortie({
           <span className="text-3xl">{mois}</span>
         )}
       </span>
-      <span aria-hidden="true" className={`mt-2 block line-clamp-2 font-display leading-tight font-bold text-textPrimary ${grande ? 'text-xl' : 'text-[15px]'}`}>
+      <span aria-hidden="true" className={`mt-2 block line-clamp-2 font-display leading-tight font-bold text-textPrimary ${grande ? 'text-xl' : 'text-corps'}`}>
         {entry.entityTitle}
       </span>
       {entry.label && (

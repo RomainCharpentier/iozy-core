@@ -69,8 +69,8 @@ export function TagsSection({ entityId, attachedTagIds, allTags }: TagsSectionPr
   return (
     <section className="flex flex-col gap-3.5 border-t border-line pt-5">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="font-display text-[16.5px] font-semibold text-textPrimary">Tags</h3>
-        {attached.length === 0 && <span className="text-[13px] text-faint">Aucun tag pour l'instant</span>}
+        <h3 className="font-display text-corps font-semibold text-textPrimary">Tags</h3>
+        {attached.length === 0 && <span className="text-secondaire text-faint">Aucun tag pour l'instant</span>}
       </div>
 
       {failedMutation?.error && <ErrorBanner message={failedMutation.error.message} />}
@@ -85,7 +85,7 @@ export function TagsSection({ entityId, attachedTagIds, allTags }: TagsSectionPr
           ) : (
             <span
               key={tag.id}
-              className="rounded-full bg-accentTint px-3 py-1.5 text-[13px] font-medium text-accentText"
+              className="rounded-full bg-accentTint px-3 py-1.5 text-secondaire font-medium text-accentText"
             >
               {tag.label}
             </span>

@@ -1056,8 +1056,8 @@ export function EntityDetailPage() {
                 <RefreshCw size={15} />
                 {rechargerTomeMutation.isPending ? 'Rechargement...' : 'Recharger depuis la source'}
               </button>
-              {rechargerTomeMutation.isSuccess && rechargerTomeMutation.variables.id === tuiles.find((t) => t.volumeNumber === tomeOuvert)?.variant?.id && <span className="text-[13px] text-textDim">{rechargerTomeMutation.data}</span>}
-              {rechargerTomeMutation.isError && <span className="text-[13px] text-dangerText">{rechargerTomeMutation.error.message}</span>}
+              {rechargerTomeMutation.isSuccess && rechargerTomeMutation.variables.id === tuiles.find((t) => t.volumeNumber === tomeOuvert)?.variant?.id && <span className="text-secondaire text-textDim">{rechargerTomeMutation.data}</span>}
+              {rechargerTomeMutation.isError && <span className="text-secondaire text-dangerText">{rechargerTomeMutation.error.message}</span>}
             </div>
           )}
         </PopupTome>
@@ -1070,7 +1070,7 @@ export function EntityDetailPage() {
               type="button"
               onClick={basculerModeEdition}
               aria-pressed={modeEdition}
-              className={`flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+              className={`flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-secondaire font-semibold whitespace-nowrap transition-colors ${
                 modeEdition ? 'bg-accent text-accentInk' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
               }`}
             >
@@ -1092,7 +1092,7 @@ export function EntityDetailPage() {
                   },
                 })
               }
-              className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
+              className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
             >
               <Scale size={14} />
               Évaluer une annonce
@@ -1105,7 +1105,7 @@ export function EntityDetailPage() {
                 setCoverUrlInput(couvertureUrl ?? '')
                 setEditingCover(true)
               }}
-              className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-[13px] font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
+              className="flex h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
             >
               Modifier la couverture
             </button>
@@ -1279,13 +1279,13 @@ export function EntityDetailPage() {
                 libelle="Tier list">
                 {generalRank ? (
                   <span className="flex items-center gap-2.5">
-                    <span className="text-[13.5px] text-textPrimary">
+                    <span className="text-secondaire text-textPrimary">
                       {entityType?.label ? `${entityType.label} — général` : 'Classement général'}
                     </span>
                     <TierBadge rank={generalRank} size="compact" />
                   </span>
                 ) : (
-                  <span className="text-[13.5px] text-faint">Non classée</span>
+                  <span className="text-secondaire text-faint">Non classée</span>
                 )}
               </ReleveInspecteur>
               )}
@@ -1300,7 +1300,7 @@ export function EntityDetailPage() {
                     {meilleureNote} / 10
                   </span>
                 ) : (
-                  <span className="text-[13.5px] text-faint">Pas encore notée</span>
+                  <span className="text-secondaire text-faint">Pas encore notée</span>
                 )}
               </ReleveInspecteur>
               )}
@@ -1316,9 +1316,9 @@ export function EntityDetailPage() {
                     className="champ w-full"
                   />
                 ) : remarques ? (
-                  <span className="text-[13.5px] whitespace-pre-line text-textPrimary">{remarques}</span>
+                  <span className="text-secondaire whitespace-pre-line text-textPrimary">{remarques}</span>
                 ) : (
-                  <span className="text-[13.5px] text-faint">Aucune</span>
+                  <span className="text-secondaire text-faint">Aucune</span>
                 )}
               </ReleveInspecteur>
               )}
@@ -1326,19 +1326,19 @@ export function EntityDetailPage() {
               <ReleveInspecteur
                 libelle={libelleSectionExperiences(entityType?.allowedExperienceTypes ?? [])}>
                 {experiences.length === 0 ? (
-                  <span className="text-[13.5px] text-faint">Aucune enregistrée</span>
+                  <span className="text-secondaire text-faint">Aucune enregistrée</span>
                 ) : (
                   <span className="flex flex-col gap-0.5">
                     {experiences.slice(0, 4).map((experience) => {
                       const tome = entity.variants.find((v) => v.id === experience.variantId)
                       return (
-                        <span key={experience.id} className="text-[13.5px] text-textPrimary">
+                        <span key={experience.id} className="text-secondaire text-textPrimary">
                           · {tome ? variantLabel(tome) : entity.variants.length > 0 ? 'Série entière' : libelleExperienceType(experience.experienceType)}
                         </span>
                       )
                     })}
                     {experiences.length > 4 && (
-                      <span className="text-[13.5px] text-faint">· et {experiences.length - 4} autres</span>
+                      <span className="text-secondaire text-faint">· et {experiences.length - 4} autres</span>
                     )}
                   </span>
                 )}
@@ -1351,7 +1351,7 @@ export function EntityDetailPage() {
                 libelle="Tags">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {entity.tagIds.length === 0 ? (
-                    <span className="text-[13.5px] text-faint">Aucun tag</span>
+                    <span className="text-secondaire text-faint">Aucun tag</span>
                   ) : (
                     (tagsQuery.data ?? [])
                       .filter((tag) => entity.tagIds.includes(tag.id))
@@ -1407,7 +1407,7 @@ export function EntityDetailPage() {
                       />
                     </RangeeInspecteur>
                     <RangeeInspecteur libelle="Disponibilité" saisie>
-                      <label className="flex items-center gap-2 text-[13px] text-textPrimary">
+                      <label className="flex items-center gap-2 text-secondaire text-textPrimary">
                         <input
                           type="checkbox"
                           checked={brouillon.edition.outOfPrint}
@@ -1418,7 +1418,7 @@ export function EntityDetailPage() {
                     </RangeeInspecteur>
                     <RangeeInspecteur libelle="À venir" saisie>
                       <span className="flex flex-col gap-1.5">
-                        <label className="flex items-center gap-2 text-[13px] text-textPrimary">
+                        <label className="flex items-center gap-2 text-secondaire text-textPrimary">
                           <input
                             type="checkbox"
                             checked={brouillon.edition.betterEditionAnnounced}
@@ -1582,13 +1582,13 @@ export function EntityDetailPage() {
                 {rechargerMutation.isPending ? 'Rechargement...' : 'Recharger depuis la source'}
               </button>
               {jaquettesManquantes > 0 && !rechargerMutation.isPending && (
-                <span className="text-[13px] text-textDim">
+                <span className="text-secondaire text-textDim">
                   {jaquettesManquantes} jaquette{jaquettesManquantes > 1 ? 's' : ''} manquante
                   {jaquettesManquantes > 1 ? 's' : ''}
                 </span>
               )}
               {rechargerMutation.isSuccess && (
-                <span className="text-[13px] text-textDim">{resumeRechargement(rechargerMutation.data)}</span>
+                <span className="text-secondaire text-textDim">{resumeRechargement(rechargerMutation.data)}</span>
               )}
               {isManga && (
                 <button
@@ -1602,7 +1602,7 @@ export function EntityDetailPage() {
                 </button>
               )}
               {prixMutation.isSuccess && (
-                <span className="text-[13px] text-textDim">{resumePrix(prixMutation.data)}</span>
+                <span className="text-secondaire text-textDim">{resumePrix(prixMutation.data)}</span>
               )}
             </div>
           )}
@@ -1617,7 +1617,7 @@ export function EntityDetailPage() {
               setTitleInput(entity.title)
               setEditingTitle(true)
             }}
-            className="flex min-h-11 w-fit items-center text-[13px] text-textDim underline"
+            className="flex min-h-11 w-fit items-center text-secondaire text-textDim underline"
           >
             Renommer l’œuvre
           </button>

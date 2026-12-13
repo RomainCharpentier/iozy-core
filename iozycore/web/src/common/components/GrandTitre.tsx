@@ -34,7 +34,7 @@ export function GrandTitre({
         <h1 className="font-display text-[clamp(3.25rem,10vw,8.5rem)] leading-[0.85] font-bold tracking-[-0.06em] [overflow-wrap:break-word] text-textPrimary">
           {titre}
         </h1>
-        {sousTitre && <p className="mt-3 text-[15px] text-textDim">{sousTitre}</p>}
+        {sousTitre && <p className="mt-3 text-corps text-textDim">{sousTitre}</p>}
       </div>
       {action && <div className="flex max-w-full flex-wrap items-center gap-2">{action}</div>}
     </header>

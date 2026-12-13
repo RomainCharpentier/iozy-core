@@ -102,7 +102,7 @@ export function GrilleTomes({
           // The NAME alone, and only if there is a choice. Progress used to live
           // here too; it is already on the edition card, gauge included.
           plusieursEditions ? (
-            <h2 className="min-w-0 truncate font-display text-[14px] font-medium tracking-[-0.01em] text-textPrimary">
+            <h2 className="min-w-0 truncate font-display text-secondaire font-medium tracking-[-0.01em] text-textPrimary">
               {titre}
             </h2>
           ) : undefined

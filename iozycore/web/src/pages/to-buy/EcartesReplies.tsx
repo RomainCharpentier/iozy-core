@@ -22,7 +22,7 @@ export function EcartesReplies({
           <span className="font-bold text-textPrimary">
             Écarté{ecartes.length > 1 ? 's' : ''} · {ecartes.length}
           </span>
-          <span className="truncate text-[13px] text-textDim">{ecartes.map((e) => `${e.titre}, ${e.label}`).join(' · ')}</span>
+          <span className="truncate text-secondaire text-textDim">{ecartes.map((e) => `${e.titre}, ${e.label}`).join(' · ')}</span>
         </span>
         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-textDim transition group-open:rotate-180" />
       </summary>

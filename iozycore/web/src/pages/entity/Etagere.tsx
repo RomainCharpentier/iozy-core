@@ -266,7 +266,7 @@ function Apercu({
   }
   const image = volume.jaquetteUrl ?? (volume.possede || !gestes ? jaquetteSerie : null)
   return (
-    <div className="flex min-w-0 items-center gap-2.5 text-[13.5px] text-textDim">
+    <div className="flex min-w-0 items-center gap-2.5 text-secondaire text-textDim">
       {image && (
         <span className="h-12 w-8 shrink-0 overflow-hidden rounded-[3px] bg-surface2">
           <Jaquette src={image} className="h-full w-full object-cover" repli={null} />
@@ -318,9 +318,9 @@ function BarreChoix({
     <div
       role="toolbar"
       aria-label="Tomes choisis"
-      className="entree-douce flex min-h-[104px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-[14px] bg-surface2 py-2 pr-2 pl-3 shadow-token-elevated sm:min-h-[60px] sm:pl-4 max-sm:[&_button]:px-2.5 max-sm:[&_button]:text-[13px]"
+      className="entree-douce flex min-h-[104px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-[14px] bg-surface2 py-2 pr-2 pl-3 shadow-token-elevated sm:min-h-[60px] sm:pl-4 max-sm:[&_button]:px-2.5 max-sm:[&_button]:text-secondaire"
     >
-      <b className="min-w-0 truncate text-[14px] font-semibold text-textPrimary">{titre}</b>
+      <b className="min-w-0 truncate text-secondaire font-semibold text-textPrimary">{titre}</b>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
         <button type="button" onClick={onVider} aria-label="Reposer les tomes" className="btn-secondaire">
           Reposer

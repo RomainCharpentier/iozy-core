@@ -47,7 +47,7 @@ export function BarreAjoutTomes({
         <p className="text-sm font-medium text-textPrimary">
           {nombre} tome{nombre > 1 ? 's' : ''} sélectionné{nombre > 1 ? 's' : ''}
         </p>
-        <button type="button" onClick={onToutDeselectionner} className="text-[13px] text-textDim underline">
+        <button type="button" onClick={onToutDeselectionner} className="text-secondaire text-textDim underline">
           Tout désélectionner
         </button>
       </div>
@@ -65,7 +65,7 @@ export function BarreAjoutTomes({
       </div>
 
       {attente && (
-        <p className="text-[13px] text-textDim">
+        <p className="text-secondaire text-textDim">
           Informations de l'œuvre en cours de chargement — encore un instant avant de pouvoir ajouter.
         </p>
       )}

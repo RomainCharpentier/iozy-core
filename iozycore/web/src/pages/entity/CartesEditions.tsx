@@ -93,7 +93,7 @@ export function CartesEditions({
               <button
                 type="button"
                 onClick={onAjouterEdition}
-                className="flex h-[34px] items-center gap-1.5 rounded-[10px] border border-dashed border-lineStrong px-3 text-[12.5px] font-medium text-textDim hover:border-accent hover:text-accentText"
+                className="flex h-[34px] items-center gap-1.5 rounded-[10px] border border-dashed border-lineStrong px-3 text-mention font-medium text-textDim hover:border-accent hover:text-accentText"
               >
                 <Plus size={14} />
                 Ajouter une édition
@@ -131,7 +131,7 @@ export function CartesEditions({
                 className="flex flex-col gap-[7px] text-left"
               >
                 <span className="flex items-center justify-between gap-2.5">
-                  <span className="font-display text-[14.5px] font-medium tracking-[-0.01em] text-textPrimary">
+                  <span className="font-display text-secondaire font-medium tracking-[-0.01em] text-textPrimary">
                     {edition.nom || 'Édition non précisée'}
                   </span>
                   {suivie && (
@@ -151,7 +151,7 @@ export function CartesEditions({
                     deducing it from the number of volumes a search BROUGHT BACK
                     would poison the completeness engine, which uses it to say
                     what is missing and what it costs. */}
-                <span className="text-[12.5px] text-textDim">
+                <span className="text-mention text-textDim">
                   {[
                     edition.editeur,
                     edition.total !== null ? `${edition.total} tomes` : null,
@@ -171,7 +171,7 @@ export function CartesEditions({
                     )}
                   </span>
                   <span
-                    className={`font-display text-[12.5px] font-medium whitespace-nowrap ${
+                    className={`font-display text-mention font-medium whitespace-nowrap ${
                       edition.possedes > 0 ? 'text-accentText' : 'text-faint'
                     }`}
                   >

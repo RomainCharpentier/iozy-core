@@ -301,10 +301,10 @@ export function usePropositionTomes({
             // both screens show the same thing, they must announce it
             // the same way.
             <h2 className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="font-display text-[14px] font-medium tracking-[-0.01em] text-textPrimary">
+              <span className="font-display text-secondaire font-medium tracking-[-0.01em] text-textPrimary">
                 {editionActive || 'Édition non précisée'}
               </span>
-              <span className="text-[12.5px] text-faint">Quels tomes possèdes-tu ?</span>
+              <span className="text-mention text-faint">Quels tomes possèdes-tu ?</span>
               {/* The list comes from a cache that does not expire (see
                   useTomesProposes.actualiser): when it has holes, this is
                   where it is asked again from the source. */}

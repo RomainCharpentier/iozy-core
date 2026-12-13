@@ -25,7 +25,7 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await page.getByRole('link', { name: /^Calendrier des sorties/ }).click()
   await expect(page).toHaveURL(/\/to-buy\?vue=frise$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Calendrier des sorties' })).toBeVisible()
-  await page.getByRole('link', { name: 'Mes manques', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Mes manques', exact: true }).click()
   await expect(page).toHaveURL(/\/to-buy$/)
 
   // --- The old Sorties address opens the calendar of the same destination

@@ -74,7 +74,7 @@ export function RattrapageJaquettes({
         type="button"
         onClick={lancer}
         disabled={aTraiter.length === 0 || etat?.running}
-        className="flex min-h-11 w-fit items-center gap-2 rounded-xl border border-fieldBorder px-3.5 text-sm font-semibold text-textDim transition-colors hover:bg-rowHover disabled:opacity-40"
+        className="btn-secondaire w-fit"
       >
         <ImagePlus size={15} />
         {etat?.running ? `Jaquettes… ${etat.processed}/${etat.total}` : 'Retrouver les jaquettes manquantes'}

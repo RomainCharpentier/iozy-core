@@ -438,7 +438,7 @@ describe('the summary', () => {
     // other photos is still possible, but moves to the background.
     const autres = screen.getByRole('button', { name: 'Analyser d’autres photos' })
     expect(autres).toBeEnabled()
-    expect(autres.className).toContain('bg-surface')
+    expect(autres.className).toContain('btn-secondaire')
   })
 
   it('only walks through what is not owned when most of a long shelf is already in the collection', async () => {

@@ -3373,3 +3373,15 @@ Une collection restaurée perdait donc ses favoris et rouvrait une page que son 
 - Le parcours e2e de restauration lit la ligne « Œuvres et tomes ».
 - Puis la part manga du même compte rendu (« Éditions de référence », « Prix relevés », « Préférences d'analyse
   d'achat ») et les catégories inconnues.
+
+### Lot 313 — Harmonie : une même place pour le retour, les boutons communs
+
+Tour des 27 écrans au bureau et au téléphone, avec mesure du titre, de la colonne et des boutons. Le téléphone ne
+déborde nulle part. Trois écarts corrigés au bureau :
+
+- **Tier Lists** (l'index) passe dans la colonne des écrans outils (760 px, centrée) : en pleine largeur, la liste
+  occupait la moitié gauche et laissait la droite vide. Le tableau d'une liste reste en pleine largeur.
+- **Calendrier des sorties** : le retour « ← Mes manques » est au-dessus du titre, comme sur tous les autres écrans,
+  et non plus une pastille sous le titre.
+- **Boutons** : six boutons faits à la main (rectangles arrondis) prennent `btn-primaire` ou `btn-secondaire`
+  (import photo, analyse d'annonce, rechargements de la fiche, rattrapages éditeurs et jaquettes).

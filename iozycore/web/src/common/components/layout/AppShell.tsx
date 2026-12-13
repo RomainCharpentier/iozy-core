@@ -107,7 +107,7 @@ function contentWidthFor(pathname: string): ContentWidth {
     pathname === '/add' ||
     pathname === '/collection' ||
     pathname.startsWith('/collection/') ||
-    pathname === '/tier-lists' ||
+    // The board of one list; the index of the lists is a tool screen.
     pathname.startsWith('/tier-lists/')
   )
     return 'wide'

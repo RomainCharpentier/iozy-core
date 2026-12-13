@@ -78,7 +78,7 @@ export function RattrapageEditeurs({
         type="button"
         onClick={lancer}
         disabled={aTraiter.length === 0 || etat?.enCours}
-        className="flex min-h-11 w-fit items-center gap-2 rounded-xl border border-fieldBorder px-3.5 text-sm font-semibold text-textDim transition-colors hover:bg-rowHover disabled:opacity-40"
+        className="btn-secondaire w-fit"
       >
         <Building2 size={15} />
         {etat?.enCours ? `Éditeurs… ${etat.faites}/${aTraiter.length}` : 'Compléter les éditeurs'}

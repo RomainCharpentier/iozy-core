@@ -378,11 +378,7 @@ export function ListingDetectionPanel({
             type="button"
             onClick={() => champFichiers.current?.click()}
             disabled={enCours}
-            className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold disabled:opacity-50 ${
-              imageUrls.length > 0
-                ? 'bg-surface text-textPrimary'
-                : 'bg-accent text-accentInk'
-            }`}
+            className={imageUrls.length > 0 ? 'btn-secondaire' : 'btn-primaire'}
           >
             <ImagePlus size={14} />
             {envoiPhotos.isPending ? 'Analyse…' : 'Envoyer mes photos'}

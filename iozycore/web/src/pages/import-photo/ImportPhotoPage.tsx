@@ -455,9 +455,7 @@ export function ImportPhotoPage() {
             type="button"
             onClick={() => champFichiers.current?.click()}
             disabled={enCours}
-            className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50 ${
-              resultat ? 'bg-surface text-textPrimary shadow-token-sm' : 'bg-accent text-accentInk'
-            }`}
+            className={resultat ? 'btn-secondaire' : 'btn-primaire'}
           >
             <Camera size={16} />
             {lecture.isPending ? 'Lecture…' : resultat ? 'Analyser d’autres photos' : 'Choisir des photos'}

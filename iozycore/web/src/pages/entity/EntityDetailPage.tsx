@@ -1051,7 +1051,7 @@ export function EntityDetailPage() {
                 type="button"
                 onClick={() => rechargerTomeMutation.mutate(tuiles.find((t) => t.volumeNumber === tomeOuvert)!.variant!)}
                 disabled={rechargerTomeMutation.isPending}
-                className="flex min-h-11 w-fit items-center gap-2 rounded-xl bg-surface px-3.5 text-sm font-semibold text-textPrimary shadow-token-sm disabled:opacity-50"
+                className="btn-secondaire w-fit"
               >
                 <RefreshCw size={15} />
                 {rechargerTomeMutation.isPending ? 'Rechargement...' : 'Recharger depuis la source'}
@@ -1576,7 +1576,7 @@ export function EntityDetailPage() {
                 type="button"
                 onClick={() => rechargerMutation.mutate()}
                 disabled={rechargerMutation.isPending}
-                className="flex min-h-11 w-fit items-center gap-2 rounded-xl bg-surface px-3.5 text-sm font-semibold text-textPrimary shadow-token-sm disabled:opacity-50"
+                className="btn-secondaire w-fit"
               >
                 <RefreshCw size={15} />
                 {rechargerMutation.isPending ? 'Rechargement...' : 'Recharger depuis la source'}
@@ -1595,7 +1595,7 @@ export function EntityDetailPage() {
                   type="button"
                   onClick={() => prixMutation.mutate()}
                   disabled={prixMutation.isPending}
-                  className="flex min-h-11 w-fit items-center gap-2 rounded-xl bg-surface px-3.5 text-sm font-semibold text-textPrimary shadow-token-sm disabled:opacity-50"
+                  className="btn-secondaire w-fit"
                 >
                   <Euro size={15} />
                   {prixMutation.isPending ? 'Calcul...' : 'Recalculer le prix'}

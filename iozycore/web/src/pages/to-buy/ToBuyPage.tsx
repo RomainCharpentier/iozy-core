@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { GrandTitre } from '@/common/components/GrandTitre'
+import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
 import { useNombreEnVente } from '@/common/hooks/useListeAAcheter'
 import { ListeManques } from './ListeManques'
@@ -26,18 +26,14 @@ export function ToBuyPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8">
-      <GrandTitre
-        titre={frise ? 'Calendrier des sorties' : 'Mes manques'}
-        sousTitre={!frise && enVente > 0 ? `${enVente} en vente, pas encore chez toi` : undefined}
-        action={
-          frise ? (
-            <Link to="/to-buy" className="btn-secondaire inline-flex min-h-11 items-center gap-2">
-              <ArrowLeft size={16} aria-hidden="true" />
-              Mes manques
-            </Link>
-          ) : undefined
-        }
-      />
+      <div>
+        {/* Above the title, like every page one comes back from. */}
+        {frise && <LienRetour parDefaut={{ to: '/to-buy', libelle: 'Mes manques' }} />}
+        <GrandTitre
+          titre={frise ? 'Calendrier des sorties' : 'Mes manques'}
+          sousTitre={!frise && enVente > 0 ? `${enVente} en vente, pas encore chez toi` : undefined}
+        />
+      </div>
       {frise ? (
         <Suspense fallback={<Squelette lignes={6} />}>
           <ReleasesPage />

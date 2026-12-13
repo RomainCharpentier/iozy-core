@@ -123,7 +123,7 @@ function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[];
           <li key={to}>
             <Link
               to={to}
-              className="flex items-center gap-3 rounded-xl bg-surface p-3 transition-colors hover:bg-surface2"
+              className="flex items-center gap-3 rounded-2xl barre-verre p-4 ring-1 ring-ligneVerre transition hover:ring-textDim"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface2 text-accentText">
                 <Icon size={18} />

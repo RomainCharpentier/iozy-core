@@ -66,7 +66,7 @@ export function ImportPage() {
         sousTitre="Le fichier JSON de Profil ▸ Mes données."
       />
 
-      <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
+      <div className="flex flex-col gap-2 rounded-2xl barre-verre p-4 ring-1 ring-ligneVerre">
         <label htmlFor="fichier-import" className="flex items-center gap-2 font-medium text-textPrimary">
           <Upload size={16} className="shrink-0 text-accentText" />
           Fichier d’export (.json)
@@ -208,7 +208,7 @@ const GENRE: Record<ImportRemarque['genre'], string> = {
 function Remarques({ remarques, nonListees }: { remarques: ImportRemarque[]; nonListees: number }) {
   const ordonnees = [...remarques].sort((a, b) => poids(a) - poids(b))
   return (
-    <details className="rounded-xl bg-surface p-4">
+    <details className="rounded-2xl barre-verre p-4 ring-1 ring-ligneVerre">
       <summary className="cursor-pointer text-sm font-medium text-textPrimary">
         Le détail, ligne par ligne ({remarques.length}
         {nonListees > 0 ? ` sur ${remarques.length + nonListees}` : ''})

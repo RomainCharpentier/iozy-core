@@ -3423,3 +3423,12 @@ lot 225 :
 - Restent à coins arrondis, exprès : quelques champs de saisie, les lignes cliquables et les boutons sans fond,
   dont la forme ne se voit pas, ainsi que les tuiles de choix d'icône.
 - Après coup, la sonde ne trouve plus aucun bouton encadré qui ne soit pas une pilule.
+
+### Lot 318 — Un seul style de ligne-lien, l'aplat à angle droit
+
+- Une sonde relève les blocs dessinés (fond, bord, ombre) de chaque écran. Deux styles de ligne-lien coexistaient :
+  le verre aux coins de 16 px de Mes manques (« Scanner en rayon », « Calendrier des sorties »…) et un fond plein aux
+  coins de 12 px dans Administration et Restaurer. Ces derniers prennent le verre (`barre-verre`, liseré
+  `ligneVerre`) ; la sauvegarde garde son liseré d'alerte.
+- Le bloc « Pour tout avoir » de Mes manques perd ses coins arrondis : un aplat de couleur est à angle droit
+  (lot 225), comme ceux de Collection, Statistiques et du profil.

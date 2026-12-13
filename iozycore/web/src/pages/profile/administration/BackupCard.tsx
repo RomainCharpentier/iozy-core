@@ -26,7 +26,7 @@ export function BackupCard() {
   return (
     <div
       aria-busy={line === null}
-      className={`flex items-start gap-3 rounded-xl bg-surface p-3 ${attention ? 'ring-1 ring-warning' : ''}`}
+      className={`flex items-start gap-3 rounded-2xl barre-verre p-4 ring-1 ${attention ? 'ring-warning' : 'ring-ligneVerre'}`}
     >
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface2 ${attention ? 'text-warning' : 'text-accentText'}`}

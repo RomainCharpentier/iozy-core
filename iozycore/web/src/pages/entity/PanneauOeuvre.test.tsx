@@ -134,6 +134,27 @@ describe('the panel of a work', () => {
 })
 
 describe('the grid of the elements', () => {
+  it('folds a long series after the next three volumes, and unfolds it in one click (A-20)', () => {
+    const serie = Array.from({ length: 110 }, (_, i) => tome(i + 1, i === 0 ? 'OWNED' : 'MISSING'))
+    render(grille(oeuvre({ elements: serie })))
+    const noms = () => screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)
+    expect(screen.getByRole('button', { name: "Tome 4 : je l'ai" })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "Tome 5 : je l'ai" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Voir les 106 autres' }))
+    expect(screen.getByRole('button', { name: "Tome 110 : je l'ai" })).toBeInTheDocument()
+    expect(noms()).toContain('Réduire la liste')
+  })
+
+  it('never folds the gaps before the last volume owned, nor a series where nothing is owned', () => {
+    const trous = Array.from({ length: 12 }, (_, i) => tome(i + 1, i === 11 ? 'OWNED' : 'MISSING'))
+    const { unmount } = render(grille(oeuvre({ elements: trous })))
+    expect(screen.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /autres/ })).not.toBeInTheDocument()
+    unmount()
+    render(grille(oeuvre({ elements: Array.from({ length: 12 }, (_, i) => tome(i + 1, 'MISSING')) })))
+    expect(screen.queryByRole('button', { name: /autres/ })).not.toBeInTheDocument()
+  })
+
   it('names a missing element by what a click does, and adds it in one click', () => {
     const onJeLAi = vi.fn()
     render(grille(oeuvre(), { onJeLAi }))

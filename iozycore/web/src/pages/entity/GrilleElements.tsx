@@ -97,7 +97,12 @@ export function GrilleElements({
   // games of a big licence) are a catalogue, not a to-do list: the first few
   // show, the rest wait behind one button. What is owned or counted always shows.
   const facultatifsAbsents = elements.filter((e) => e.optional && e.state !== 'OWNED')
-  const masques = toutVoir || facultatifsAbsents.length <= PREMIERS_FACULTATIFS ? new Set<string>() : new Set(facultatifsAbsents.slice(PREMIERS_FACULTATIFS).map((e) => e.key))
+  const facultatifsRepliables = facultatifsAbsents.length > PREMIERS_FACULTATIFS ? facultatifsAbsents.slice(PREMIERS_FACULTATIFS) : []
+  // A-20: one volume of One Piece is not 109 empty slots. What is owned, the gaps before
+  // it and the next few show; the rest of the series folds into one tile.
+  const suiteRepliable = suiteARelier(elements)
+  const repliables = [...suiteRepliable, ...facultatifsRepliables]
+  const masques = toutVoir ? new Set<string>() : new Set(repliables.map((e) => e.key))
   const visibles = elements.filter((e) => !masques.has(e.key))
 
   return (
@@ -300,7 +305,21 @@ export function GrilleElements({
           </li>
         )
       })}
-      {(masques.size > 0 || (toutVoir && facultatifsAbsents.length > PREMIERS_FACULTATIFS)) && (
+      {!toutVoir && suiteRepliable.length > 0 && (
+        <li>
+          <button
+            type="button"
+            aria-expanded={false}
+            aria-label={`Voir les ${masques.size} autres`}
+            onClick={() => setToutVoir(true)}
+            className={`flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-textDim/50 text-textDim hover:text-textPrimary ${forme ?? 'aspect-[2/3]'}`}
+          >
+            <span className="font-display text-section font-bold tabular-nums text-textPrimary">{masques.size}</span>
+            <span className="text-secondaire">autres</span>
+          </button>
+        </li>
+      )}
+      {repliables.length > 0 && (toutVoir || suiteRepliable.length === 0) && (
         <li className="col-span-full">
           <button type="button" className="btn-secondaire" aria-expanded={toutVoir} onClick={() => setToutVoir(!toutVoir)}>
             {toutVoir ? 'Réduire la liste' : `Voir les ${masques.size} autres`}
@@ -313,6 +332,23 @@ export function GrilleElements({
 
 /** How many optional elements not owned show before the "see the others" button. */
 const PREMIERS_FACULTATIFS = 8
+
+/** How many missing elements still show after the last one owned. */
+const PROCHAINS_VISIBLES = 3
+
+/**
+ * The counted elements that fold away: the ones simply missing after the last
+ * owned element, past the next few. A wish or an element nothing is owned of
+ * yet never folds - the empty series shows whole. Folding a single slot saves nothing.
+ */
+function suiteARelier(elements: WorkElementDto[]): WorkElementDto[] {
+  const comptes = elements.filter((e) => !e.optional)
+  const dernier = comptes.findLastIndex((e) => e.state === 'OWNED')
+  if (dernier < 0) return []
+  const apres = comptes.slice(dernier + 1).filter((e) => e.state === 'MISSING' || e.state === 'UPCOMING')
+  const repliables = apres.slice(PROCHAINS_VISIBLES)
+  return repliables.length > 1 ? repliables : []
+}
 
 /** The columns follow the shape: a square box needs more room than a pocket volume. */
 function colonnesPour(forme: string | null): string {

@@ -3551,3 +3551,13 @@ lot 225 :
 - Test unitaire (il tombe quand la règle est retirée) ; le parcours `fiche-type-perso` vérifie qu'aucune fraction
   ne s'affiche, avant et après le retrait puis l'annulation.
 - Pas encore : la série d'un seul tome montrée comme un objet unique, le pli des manquants, la forme « à extensions ».
+
+### Lot 332 — Une longue série se replie (A-20, deuxième tranche)
+
+- Un tome de One Piece dessinait 109 cases vides. La grille de la fiche montre maintenant ce que j'ai, les trous
+  avant mon dernier tome, puis les trois suivants. Le reste tient dans une tuile en pointillés « 106 autres » ; un
+  clic déplie tout, « Réduire la liste » replie.
+- Ne se replient jamais : un tome voulu, les trous avant le dernier tome possédé, une série dont je n'ai rien. Une
+  seule case cachée ne vaut pas un pli. Les sorties annoncées après le pli s'y rangent aussi.
+- Deux tests unitaires (ils tombent quand le pli est retiré) ; les 30 parcours e2e passent.
+- Pas encore : la série d'un seul tome comme objet unique, la forme « à extensions ».

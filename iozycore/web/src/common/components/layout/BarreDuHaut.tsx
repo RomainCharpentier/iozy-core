@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import { Brand } from './Brand'
 import { ChampRecherche } from './ChampRecherche'
 import { GlobalShortcuts } from './GlobalShortcuts'
 import { LienNav } from './LienNav'
+import { Palette } from './Palette'
 import { destinationsPour } from './navItems'
 import { useAuth } from '@/common/hooks/useAuth'
 
@@ -19,6 +22,20 @@ export function BarreDuHaut() {
   const { pathname } = useLocation()
   const { estInvite } = useAuth()
   const destinations = destinationsPour(estInvite)
+  const [palette, setPalette] = useState(false)
+
+  // Ctrl K (Cmd K on a Mac) opens the palette from every screen (N-13).
+  useEffect(() => {
+    if (estInvite) return
+    const surTouche = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPalette(true)
+      }
+    }
+    window.addEventListener('keydown', surTouche)
+    return () => window.removeEventListener('keydown', surTouche)
+  }, [estInvite])
 
   return (
     <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden">
@@ -36,7 +53,24 @@ export function BarreDuHaut() {
         </nav>
       </div>
       <div className="iozy-barre__espace" />
-      <ChampRecherche />
+      {estInvite ? (
+        <ChampRecherche />
+      ) : (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K"
+          onClick={() => setPalette(true)}
+          className="iozy-verre iozy-recherche iozy-teinte min-w-[300px] max-w-[340px] flex-1 cursor-text text-left"
+        >
+          <Search size={18} aria-hidden="true" className="shrink-0" />
+          <span className="flex-1">Chercher ou ajouter</span>
+          <kbd aria-hidden="true" className="mr-2 rounded-md border border-textDim/40 px-1.5 py-0.5 text-xs">
+            Ctrl K
+          </kbd>
+        </button>
+      )}
+      {palette && <Palette onFermer={() => setPalette(false)} />}
       <GlobalShortcuts />
     </header>
   )

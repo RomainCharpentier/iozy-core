@@ -54,7 +54,7 @@ function normalize(text: string): string {
 }
 
 /** The works whose title holds every word typed, in any order. */
-export function searchPocketCopy(works: PocketWorkDto[], query: string): PocketWorkDto[] {
+export function searchPocketCopy<T extends { title: string }>(works: T[], query: string): T[] {
   const words = normalize(query).split(' ').filter(Boolean)
   if (words.length === 0) return []
   return works.filter((w) => {

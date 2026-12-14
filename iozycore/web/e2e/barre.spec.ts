@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 /**
  * <b>The glass top bar of the redesign (lot 210), for real.</b>
  *
- * The four destinations of the site, the "Chercher ou ajouter" field that
- * lands on the catalog search, and its two other ways to add. Each link is
+ * The four destinations of the site, and the "Chercher ou ajouter" field that
+ * opens the palette: the catalog search and the other ways to add. Each link is
  * the kind of thing that breaks in silence: the bar keeps drawing, a screen
  * simply stops being reachable.
  */
@@ -37,15 +37,16 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await page.goto('/share')
   await expect(page).toHaveURL(/\/profile$/)
 
-  // --- The search sends its text to the catalog
-  const champ = page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).first()
-  await champ.fill('Berserk')
+  // --- The field opens the palette, which sends what it does not know to the catalog (N-13)
+  await page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  const champ = page.getByRole('combobox', { name: 'Chercher ou ajouter' })
+  await champ.fill('Vagabond inconnu')
   await champ.press('Enter')
-  await expect(page).toHaveURL(/\/add\?q=Berserk$/)
+  await expect(page).toHaveURL(/\/add\?q=Vagabond%20inconnu$/)
 
-  // --- And its menu offers the two other ways to add
-  await page.getByRole('button', { name: "Autres façons d'ajouter" }).first().click()
-  await expect(page.getByRole('link', { name: 'Scanner un code' })).toHaveAttribute('href', '/scan')
-  await page.getByRole('link', { name: 'Depuis une photo' }).click()
+  // --- And, empty, it offers the other ways to add
+  await page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  await expect(page.getByRole('option', { name: 'Scanner un code-barres' })).toBeVisible()
+  await page.getByRole('option', { name: 'Ajouter depuis une photo d’étagère' }).click()
   await expect(page).toHaveURL(/\/import-photo$/)
 })

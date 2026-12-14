@@ -3571,3 +3571,18 @@ lot 225 :
 - La nature vient du fournisseur (BGG) : une nature posée sur la catégorie la remplacera. La question « Je complète
   cette série ? » garde son libellé sur un jeu.
 - Test unitaire (il tombe quand la forme est retirée). Aucun parcours e2e : la pile de test n'a pas de clé BGG.
+
+### Lot 334 — La palette, première tranche (N-13)
+
+- Ctrl K, ou un clic dans le champ « Chercher ou ajouter » de la barre (bureau), ouvre la palette par-dessus
+  l'écran où l'on est, selon la maquette.
+- Vide : les gestes (scanner, photo d'étagère, analyser une annonce, parcourir le catalogue) et les trois œuvres
+  reprises en dernier. En tapant : « Chez toi » d'abord (titres de ma collection, sans accents ni ordre des mots),
+  puis « Chercher « … » dans le catalogue », qui mène à la recherche existante. Flèches, Entrée, Échap.
+- La recherche « chez toi » se fait dans le navigateur, sur la liste des œuvres déjà chargée : aucun appel de plus.
+- Le menu « + » de la barre disparaît sur bureau (ses deux gestes sont dans la palette). Sur téléphone, la feuille de
+  recherche ne change pas ; le visiteur garde l'ancien champ.
+- Tests unitaires (dont un qui tombe quand « Chez toi » est retiré), parcours `palette` ; `barre` et `amis` passent
+  par la palette.
+- Pas encore : l'aperçu à droite, Ctrl + Entrée pour ajouter, « frieren 14 », les résultats du catalogue dans la
+  palette, la palette sur téléphone.

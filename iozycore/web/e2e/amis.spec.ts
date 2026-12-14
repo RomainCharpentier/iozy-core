@@ -38,8 +38,9 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   const lui = await nouveauCompte(browser, pseudo)
 
   // --- He finds the suite's account by its pseudo, from the search, and asks from its page
-  await lui.page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).first().fill(COMPTE.pseudo)
-  await lui.page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).first().press('Enter')
+  await lui.page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  await lui.page.getByRole('combobox', { name: 'Chercher ou ajouter' }).fill(COMPTE.pseudo)
+  await lui.page.getByRole('combobox', { name: 'Chercher ou ajouter' }).press('Enter')
   await lui.page.getByRole('region', { name: 'Membres' }).getByRole('link', { name: COMPTE.pseudo }).click()
   await expect(lui.page).toHaveURL(new RegExp(`/u/${COMPTE.pseudo}$`))
   await lui.page.getByRole('button', { name: 'Ajouter en ami' }).click()

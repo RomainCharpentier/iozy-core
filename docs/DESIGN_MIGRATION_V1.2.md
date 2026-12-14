@@ -3617,3 +3617,12 @@ lot 225 :
   pour fermer et « Scanner ». L'onglet « Chercher » l'ouvre ; le visiteur garde l'ancien champ. Placer ce bouton au
   centre de la barre reste A-23.
 - Parcours `palette` en 390 × 844 : plein écran, la croix ferme, « Scanner » mène au scan. Les 33 parcours passent.
+
+### Lot 338 — Chercher au centre de la barre du téléphone (A-23)
+
+- La recherche devient le bouton central de la capsule : rond, 56 px, le seul plein, dans la couleur de la jaquette.
+  Il ouvre la palette (lot 337). Ordre : Accueil, Collection, le bouton, Manques. La maquette avait quatre
+  destinations autour ; depuis, « Mes manques » réunit Sorties et Achats, d'où trois.
+- « Partager » avait déjà quitté la capsule (2026-12-11, le profil) : la question ouverte d'A-23 est sans objet.
+- Le visiteur garde son onglet « Chercher » en bout de capsule et l'ancien champ.
+- Parcours `palette` : l'ordre des cibles, et aucune sous 44 px à 390 et 320 px. Les 33 parcours passent.

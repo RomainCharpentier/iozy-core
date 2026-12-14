@@ -62,6 +62,17 @@ test('"titre 3" then Ctrl + Enter adds the volume 3, and Annuler takes it back',
 test('on a phone, the search tab opens the palette full screen, with the scan at hand', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/collection')
+  // A-23: the search is the central button, between Collection and Manques; no target under 44 px, even at 320 px.
+  const barre = page.getByRole('navigation', { name: 'Navigation principale' })
+  await expect(barre.locator(':scope > *')).toHaveText(['Accueil', 'Collection', '', 'Manques'])
+  for (const largeur of [390, 320]) {
+    await page.setViewportSize({ width: largeur, height: 844 })
+    for (const cible of await barre.locator('a, button').all()) {
+      const taille = await cible.boundingBox()
+      expect(Math.min(taille!.width, taille!.height)).toBeGreaterThanOrEqual(44)
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Chercher', exact: true }).click()
   const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
   await expect(palette).toBeVisible()

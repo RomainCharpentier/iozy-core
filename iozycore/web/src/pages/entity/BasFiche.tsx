@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { setGeneralRank } from '@/common/api/tierLists'
 import { Carte } from '@/common/components/Carte'
 import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { libelleSectionExperiences } from '@/common/lib/experiences'
+import { mouvementReduit } from '@/common/lib/volJaquette'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { RANKS, type Rank } from '@/common/types/tierList'
 import type { ExperienceResponse, TagDto, VariantDto } from '@/common/types/api'
@@ -54,6 +55,11 @@ export function BasFiche({
 }) {
   const queryClient = useQueryClient()
   const [ouvert, setOuvert] = useState<'experiences' | 'tags' | null>(null)
+  // The form opens under the rest of the panel, often out of sight: bring it in.
+  const formulaire = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (ouvert) formulaire.current?.scrollIntoView?.({ behavior: mouvementReduit() ? 'auto' : 'smooth', block: 'nearest' })
+  }, [ouvert])
   const classer = useMutation({
     mutationFn: (nouveau: Rank | null) => setGeneralRank(entityId, nouveau),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.entitySummary(entityId) }),
@@ -114,20 +120,21 @@ export function BasFiche({
         </Rubrique>
       </div>
       {classer.isError && <ErrorBanner message={classer.error.message} />}
-      {ouvert === 'experiences' && (
-        <Carte>
-          <ExperiencesSection
-            entityId={entityId}
-            experiences={experiences}
-            allowedExperienceTypes={typesDExperience}
-            variants={variants}
-          />
-        </Carte>
-      )}
-      {ouvert === 'tags' && (
-        <Carte>
-          <TagsSection entityId={entityId} attachedTagIds={tagIds} allTags={tags} />
-        </Carte>
+      {ouvert && (
+        <div ref={formulaire}>
+          <Carte>
+            {ouvert === 'experiences' ? (
+              <ExperiencesSection
+                entityId={entityId}
+                experiences={experiences}
+                allowedExperienceTypes={typesDExperience}
+                variants={variants}
+              />
+            ) : (
+              <TagsSection entityId={entityId} attachedTagIds={tagIds} allTags={tags} />
+            )}
+          </Carte>
+        </div>
       )}
     </div>
   )

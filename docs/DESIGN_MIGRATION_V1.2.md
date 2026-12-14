@@ -3491,3 +3491,9 @@ lot 225 :
   le titre et restaient lisibles à travers. Le volet garde maintenant son titre fixe et seul le contenu défile, sous lui.
 - Vérifié au passage : aucune autre propriété préfixée n'a perdu sa jumelle dans le CSS servi (seules restent celles
   qui n'existent qu'en `-webkit-`).
+
+### Lot 326 — Le formulaire ouvert dans le volet vient sous les yeux
+
+- Dans le volet de la fiche, « Noter une lecture » et « Ajouter un tag » ouvraient leur formulaire en bas du volet,
+  souvent hors de vue : le clic semblait sans effet. Le volet défile maintenant jusqu'au formulaire ouvert (sans
+  animation si le système réduit les mouvements).

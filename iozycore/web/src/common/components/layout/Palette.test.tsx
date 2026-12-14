@@ -10,12 +10,18 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Palette } from './Palette'
 
-const works = vi.hoisted(() => ({ listWorks: vi.fn() }))
+const works = vi.hoisted(() => ({ listWorks: vi.fn(), fetchWork: vi.fn() }))
 vi.mock('@/common/api/works', () => works)
 const types = vi.hoisted(() => ({ listEntityTypes: vi.fn() }))
 vi.mock('@/common/api/entityTypes', () => types)
 const entities = vi.hoisted(() => ({ searchEntities: vi.fn() }))
 vi.mock('@/common/api/entities', () => entities)
+const purchases = vi.hoisted(() => ({ acquireElement: vi.fn() }))
+vi.mock('@/common/api/purchases', () => purchases)
+
+function tomeDe(numero: number, state: string) {
+  return { key: `volume-${numero}`, label: `Tome ${numero}`, number: numero, coverImageUrl: null, state, releaseDate: null, variantId: null, ownershipId: null, countedAsMissing: false, optional: false, linkedEntityId: null }
+}
 
 function fiche(id: string, title: string, tomes = 1) {
   return { id, entityTypeId: 't-jv', title, attributes: {}, tagIds: [], champsSaisis: [], variants: Array.from({ length: tomes }, (_, i) => ({ id: `${id}-v${i}` })) }
@@ -107,6 +113,31 @@ describe('the palette', () => {
     repondre([fiche('h2', 'Hades II')])
     await screen.findByRole('option', { name: /Hades II/ })
     expect(screen.getByRole('option', { name: /Chercher « hades »/ })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('turns "frieren 14" into adding the volume 14, run by Ctrl + Enter from any line', async () => {
+    works.fetchWork.mockResolvedValue({ entityId: 'e3', elements: [tomeDe(13, 'OWNED'), tomeDe(14, 'MISSING')] })
+    purchases.acquireElement.mockResolvedValue({ ownershipId: 'o', entityId: 'e3', variantId: null, wishRemoved: false })
+    const onFermer = afficher()
+    await screen.findByText('3 œuvres chez toi')
+    const champ = screen.getByRole('combobox')
+    fireEvent.change(champ, { target: { value: 'frieren 14' } })
+    const geste = await screen.findByRole('option', { name: 'Ajouter le tome 14 de Frieren à ta collection' })
+    expect(screen.getAllByRole('option')[0]).toBe(geste)
+    expect(screen.getByRole('option', { name: /^Frieren/ })).toBeInTheDocument()
+    fireEvent.keyDown(champ, { key: 'ArrowDown' })
+    fireEvent.keyDown(champ, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(purchases.acquireElement).toHaveBeenCalledWith('e3', 'volume-14'))
+    expect(onFermer).toHaveBeenCalled()
+  })
+
+  it('says I have the volume instead of offering to add it', async () => {
+    works.fetchWork.mockResolvedValue({ entityId: 'e3', elements: [tomeDe(13, 'OWNED')] })
+    afficher()
+    await screen.findByText('3 œuvres chez toi')
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'frieren 13' } })
+    expect(await screen.findByRole('option', { name: 'Tu as le tome 13 de Frieren' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Ajouter/ })).not.toBeInTheDocument()
   })
 
   it('opens the chosen line with the arrows and Enter', async () => {

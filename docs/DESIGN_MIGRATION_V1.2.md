@@ -3596,3 +3596,14 @@ lot 225 :
 - Tests unitaires (dont l'exclusion de ce que j'ai déjà, qui tombe quand on la retire) ; parcours `palette`, `barre`,
   `amis`.
 - Pas encore : l'aperçu, Ctrl + Entrée, « frieren 14 », le téléphone.
+
+### Lot 336 — « frieren 14 » dans la palette (N-13, troisième tranche)
+
+- Un titre suivi d'un numéro devient une question sur ce tome, pour une œuvre que j'ai. Si le tome me manque (ou est
+  dans mes envies), la première ligne est le geste « Ajouter le tome 14 de Frieren à ta collection » ; si je l'ai,
+  une réponse « Tu as le tome 14 de Frieren », qui ouvre la fiche. L'œuvre reste sous « Chez toi ».
+- Entrée sur le geste l'exécute ; Ctrl + Entrée l'exécute quelle que soit la ligne choisie. Le message « … : dans ta
+  collection » propose « Annuler », le même que « Je l'ai » d'À acheter (fonction partagée `annulationAcquisition`).
+- Tests unitaires (Ctrl + Entrée tombe quand on le retire) ; parcours `palette` sur une vraie série : 1 / 6, Ctrl +
+  Entrée, 2 / 6, « Annuler », 1 / 6. Les 32 parcours passent.
+- Pas encore : « Mettre le tome de côté », le prix neuf sous le geste, l'aperçu, le téléphone.

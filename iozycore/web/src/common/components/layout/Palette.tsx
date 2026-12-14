@@ -1,8 +1,12 @@
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { Camera, ClipboardList, Library, ScanLine, Search } from 'lucide-react'
-import { listWorks } from '@/common/api/works'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Camera, Check, ClipboardList, Library, Plus, ScanLine, Search } from 'lucide-react'
+import { fetchWork, listWorks } from '@/common/api/works'
+import { acquireElement } from '@/common/api/purchases'
+import { annulationAcquisition } from '@/common/hooks/useJeLAi'
+import { invaliderApresPossession } from '@/common/lib/invalidations'
+import { useToast } from '@/common/lib/toast'
 import { searchEntities } from '@/common/api/entities'
 import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
@@ -18,7 +22,10 @@ interface Ligne {
   titre: string
   sousTitre?: string
   visuel: ReactNode
-  aller: string
+  /** Where Enter leads; absent on a gesture. */
+  aller?: string
+  /** A gesture that writes: Enter, or Ctrl + Enter from any line, runs it. */
+  agir?: () => void
 }
 
 interface Groupe {
@@ -34,6 +41,12 @@ const CHEZ_TOI_MAX = 6
 const REPRIS_MAX = 3
 /** Works of the installation's catalogue shown at most. */
 const CATALOGUE_MAX = 5
+
+/** "frieren 14": a title, then the number of a volume. */
+function lireTome(texte: string): { titre: string; numero: number } | null {
+  const lu = /^(.+?)\s+(\d{1,3})$/.exec(texte.trim())
+  return lu ? { titre: lu[1], numero: Number(lu[2]) } : null
+}
 
 /**
  * N-13, the palette, first slice: opened over the screen one is on (Ctrl K,
@@ -59,7 +72,25 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
     enabled: recherche.length > 0,
   })
 
-  const groupes = useMemo<Groupe[]>(() => {
+  // "frieren 14": the work I have whose title is typed, and its volume 14.
+  const tomeLu = lireTome(recherche)
+  const candidat = tomeLu ? searchPocketCopy(oeuvres.data ?? [], tomeLu.titre)[0] : undefined
+  const detail = useQuery({
+    queryKey: queryKeys.works.detail(candidat?.entityId ?? ''),
+    queryFn: () => fetchWork(candidat!.entityId),
+    enabled: !!candidat,
+  })
+
+  const queryClient = useQueryClient()
+  const toast = useToast()
+  const ajout = useMutation({
+    mutationFn: (cible: { entityId: string; cle: string; nom: string }) => acquireElement(cible.entityId, cible.cle),
+    onSuccess: (acquis, cible) => toast(`${cible.nom} : dans ta collection`, annulationAcquisition(acquis, queryClient, toast)),
+    onError: (error) => toast(`Impossible de l'ajouter : ${error.message}`),
+    onSettled: () => invaliderApresPossession(queryClient),
+  })
+
+  const groupes = ((): Groupe[] => {
     const libelleType = new Map((types.data ?? []).map((t) => [t.id, t.label]))
     const ligneOeuvre = (o: WorkProgressDto): Ligne => ({
       id: `oeuvre-${o.entityId}`,
@@ -84,8 +115,35 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
         { titre: 'Repris récemment', lignes: (oeuvres.data ?? []).slice(0, REPRIS_MAX).map(ligneOeuvre) },
       ].filter((g) => g.lignes.length > 0)
     }
+    const tome = candidat && tomeLu && detail.data?.entityId === candidat.entityId
+      ? detail.data.elements.find((e) => e.number === tomeLu.numero && !e.optional)
+      : undefined
+    const nomTome = tome && candidat ? `${candidat.title} tome ${tome.number}` : ''
+    const geste: Groupe | null =
+      !tome || !candidat
+        ? null
+        : tome.state === 'OWNED'
+          ? {
+              titre: 'Réponse',
+              lignes: [{ id: `a-${tome.key}`, titre: `Tu as le tome ${tome.number} de ${candidat.title}`, visuel: <Check size={20} />, aller: `/entity/${candidat.entityId}` }],
+            }
+          : tome.state === 'MISSING' || tome.state === 'WANTED'
+            ? {
+                titre: 'Un geste',
+                lignes: [
+                  {
+                    id: `ajouter-${tome.key}`,
+                    titre: `Ajouter le tome ${tome.number} de ${candidat.title} à ta collection`,
+                    visuel: <Plus size={20} />,
+                    agir: () => ajout.mutate({ entityId: candidat.entityId, cle: tome.key, nom: nomTome }),
+                  },
+                ],
+              }
+            : null
+    const chezToi = searchPocketCopy(oeuvres.data ?? [], q)
     return [
-      { titre: 'Chez toi', lignes: searchPocketCopy(oeuvres.data ?? [], q).slice(0, CHEZ_TOI_MAX).map(ligneOeuvre) },
+      ...(geste ? [geste] : []),
+      { titre: 'Chez toi', lignes: (chezToi.length > 0 || !candidat ? chezToi : [candidat]).slice(0, CHEZ_TOI_MAX).map(ligneOeuvre) },
       {
         titre: 'Dans le catalogue de l’installation',
         // The rule of the catalogue page: a work with nothing catalogued is not offered.
@@ -112,7 +170,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
         ],
       },
     ].filter((g) => g.lignes.length > 0)
-  }, [texte, recherche, oeuvres.data, types.data, catalogue.data])
+  })()
 
   const lignes = groupes.flatMap((g) => g.lignes)
   const indexActif = Math.max(0, lignes.findIndex((l) => l.id === activeId))
@@ -121,7 +179,8 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
   function ouvrir(ligne: Ligne | undefined) {
     if (!ligne) return
     onFermer()
-    navigate(ligne.aller, ligne.id === 'chercher' ? { state: { recherche: maintenant() } } : undefined)
+    if (ligne.agir) ligne.agir()
+    else if (ligne.aller) navigate(ligne.aller, ligne.id === 'chercher' ? { state: { recherche: maintenant() } } : undefined)
   }
 
   function surTouche(event: KeyboardEvent<HTMLInputElement>) {
@@ -131,7 +190,8 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
       setActiveId(lignes[(indexActif + pas + lignes.length) % lignes.length]?.id ?? null)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      ouvrir(lignes[indexActif])
+      // Ctrl + Enter runs the gesture whatever line is chosen.
+      ouvrir(event.ctrlKey || event.metaKey ? lignes.find((l) => l.agir) : lignes[indexActif])
     }
   }
 

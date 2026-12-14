@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { jetonCsrf } from './amorcage'
+import { jetonCsrf, serieAvecEdition } from './amorcage'
 
 /**
  * <b>Ctrl K finds what I have, from any screen, without a click (N-13).</b>
@@ -38,4 +38,23 @@ test('Ctrl K finds an owned work and Enter opens it', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()
   await expect(palette).toBeHidden()
+})
+
+test('"titre 3" then Ctrl + Enter adds the volume 3, and Annuler takes it back', async ({ page }) => {
+  const suffixe = Date.now()
+  const titre = `Phare ${suffixe}`
+  const { entityId } = await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 6, tomePossede: 1 })
+
+  await page.goto(`/entity/${entityId}`)
+  await expect(page.getByText('1 / 6')).toBeVisible()
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox').fill(`phare ${suffixe} 3`)
+  const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
+  await expect(palette.getByRole('option').first()).toHaveText(`Ajouter le tome 3 de ${titre} à ta collection`)
+  await page.keyboard.press('Control+Enter')
+
+  await expect(palette).toBeHidden()
+  await expect(page.getByText('2 / 6')).toBeVisible()
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.getByText('1 / 6')).toBeVisible()
 })

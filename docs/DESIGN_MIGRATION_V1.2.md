@@ -3468,3 +3468,19 @@ lot 225 :
 - Les dernières tailles fixées à la main du CSS des étagères suivent l'échelle : nom de console 20 px → `section`,
   15 px → `corps` en vue compacte, éditeur 13 et 11,5 px → `secondaire` et `mention`. Le texte posé sur une jaquette
   (11 px) reste tel quel.
+
+### Lot 323 — Le verre floute dans tous les navigateurs
+
+- Le CSS de la charte écrivait `backdrop-filter` puis `-webkit-backdrop-filter`. Le minifieur ne garde que la dernière
+  ligne de la paire : hors Safari, `.iozy-verre`, `.iozy-verre--fort`, `.iozy-glass` et la barre n'avaient aucun flou.
+  Le volet « Notes, tags et outils » de la fiche laissait lire la page à travers lui.
+- La ligne préfixée passe en premier partout ; les deux restent dans le CSS servi.
+- `check:deploiement` vérifie désormais que `.iozy-verre` floute dans la feuille servie. Le contrôle tombe sur l'ancien
+  build et passe sur le nouveau.
+
+### Lot 324 — Une seule forme d'étiquette
+
+- Les tags de la fiche (volet et inspecteur) avaient leur propre pastille (`softBtn`, 12 px) alors que leur éditeur
+  utilisait `Chip`. Ils passent sur `Chip`.
+- Les choix de type d'expérience et de relation, dessinés à la main, passent aussi sur `Chip` cliquable, avec sa
+  hauteur tactile.

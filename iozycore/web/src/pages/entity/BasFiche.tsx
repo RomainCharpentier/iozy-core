@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { setGeneralRank } from '@/common/api/tierLists'
 import { Carte } from '@/common/components/Carte'
+import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { libelleSectionExperiences } from '@/common/lib/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -99,9 +100,7 @@ export function BasFiche({
         <Rubrique titre="Tags">
           <div className="flex flex-wrap items-center gap-1.5">
             {presents.map((tag) => (
-              <span key={tag.id} className="rounded-full bg-softBtn px-2.5 py-1 text-xs whitespace-nowrap text-textDim">
-                {tag.label}
-              </span>
+              <Chip key={tag.id} label={tag.label} />
             ))}
             <button
               type="button"

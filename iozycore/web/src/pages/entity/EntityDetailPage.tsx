@@ -18,6 +18,7 @@ import { followEdition, listFollowedEdition, unfollowEdition } from '@/common/ap
 import { isSeriesOngoing, libelleStatutSerie, statutAffiche } from './seriesInfo'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
+import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { useOeuvresSuivies } from '@/common/hooks/useOeuvresSuivies'
@@ -1356,9 +1357,7 @@ export function EntityDetailPage() {
                     (tagsQuery.data ?? [])
                       .filter((tag) => entity.tagIds.includes(tag.id))
                       .map((tag) => (
-                        <span key={tag.id} className="rounded-full bg-softBtn px-2.5 py-1 text-xs whitespace-nowrap text-textDim">
-                          {tag.label}
-                        </span>
+                        <Chip key={tag.id} label={tag.label} />
                       ))
                   )}
                 </div>

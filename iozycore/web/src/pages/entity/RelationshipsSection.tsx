@@ -6,6 +6,7 @@ import { createRelationship } from '@/common/api/relationships'
 import { RelationshipRow } from './RelationshipRow'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
+import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { RELATIONSHIP_TYPE_PRESETS } from '@/common/types/entityTypes'
 import type { RelationshipDto } from '@/common/types/api'
@@ -136,21 +137,15 @@ export function RelationshipsSection({ entityId, relationshipsFrom, relationship
 
           <div className="flex flex-wrap gap-2">
             {RELATIONSHIP_TYPE_PRESETS.map((preset) => (
-              <button
+              <Chip
                 key={preset.value}
-                type="button"
+                label={preset.label}
+                isActive={relationshipType === preset.value && !customType}
                 onClick={() => {
                   setRelationshipType(preset.value)
                   setCustomType('')
                 }}
-                className={`rounded-full px-3 py-1 text-sm font-medium ${
-                  relationshipType === preset.value && !customType
-                    ? 'bg-accent text-accentInk'
-                    : 'bg-surface2 text-textDim'
-                }`}
-              >
-                {preset.label}
-              </button>
+              />
             ))}
           </div>
           <input

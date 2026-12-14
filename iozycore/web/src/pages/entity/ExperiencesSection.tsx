@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { recordExperience } from '@/common/api/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ExperienceRow } from './ExperienceRow'
 import { variantLabel } from '@/common/lib/attributsTome'
@@ -76,16 +77,12 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
         >
           <div className="flex gap-2">
             {allowedExperienceTypes.map((type) => (
-              <button
+              <Chip
                 key={type}
-                type="button"
+                label={libelleExperienceType(type)}
+                isActive={experienceType === type}
                 onClick={() => setExperienceType(type)}
-                className={`rounded-full px-3 py-1 text-sm font-medium ${
-                  experienceType === type ? 'bg-accent text-accentInk' : 'bg-surface2 text-textDim'
-                }`}
-              >
-                {libelleExperienceType(type)}
-              </button>
+              />
             ))}
           </div>
 

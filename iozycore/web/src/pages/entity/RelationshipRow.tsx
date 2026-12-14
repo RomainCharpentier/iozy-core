@@ -7,6 +7,7 @@ import { createRelationship, deleteRelationship, updateRelationshipType } from '
 import { queryKeys } from '@/common/lib/queryKeys'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { useToast } from '@/common/lib/toast'
+import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { RELATIONSHIP_TYPE_PRESETS, relationshipTypeLabel } from '@/common/types/entityTypes'
 import type { RelationshipDto } from '@/common/types/api'
@@ -158,16 +159,12 @@ export function RelationshipRow({
         >
           <div className="flex flex-wrap gap-2">
             {RELATIONSHIP_TYPE_PRESETS.map((preset) => (
-              <button
+              <Chip
                 key={preset.value}
-                type="button"
+                label={preset.label}
+                isActive={type === preset.value}
                 onClick={() => setType(preset.value)}
-                className={`rounded-full px-3 py-1 text-sm font-medium ${
-                  type === preset.value ? 'bg-accent text-accentInk' : 'bg-surface2 text-textDim'
-                }`}
-              >
-                {preset.label}
-              </button>
+              />
             ))}
           </div>
           <input

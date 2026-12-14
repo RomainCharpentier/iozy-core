@@ -3497,3 +3497,10 @@ lot 225 :
 - Dans le volet de la fiche, « Noter une lecture » et « Ajouter un tag » ouvraient leur formulaire en bas du volet,
   souvent hors de vue : le clic semblait sans effet. Le volet défile maintenant jusqu'au formulaire ouvert (sans
   animation si le système réduit les mouvements).
+
+### Lot 327 — Les photos d'annonce ont un secours
+
+- Les tours d'écrans relevaient des 502 sur `/api/covers/image` : deux jaquettes que la BnF elle-même ne sert pas
+  (réponse 500). Déjà géré de bout en bout : le serveur retient l'absence un jour, l'app montre la jaquette de secours.
+- Restait une image sans secours : les photos récupérées d'une annonce dans « Évaluer une annonce ». Elles passent par
+  `Jaquette`, avec une case neutre si l'hébergeur ne les sert plus.

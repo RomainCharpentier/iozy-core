@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link2, Loader2, CheckCircle2, Info, X } from 'lucide-react'
 import { resolveListing } from '@/common/api/purchaseAnalysis'
+import { Jaquette } from '@/common/components/Jaquette'
 import { LISTING_PLATFORM_LABELS, type ListingPreviewDto } from '@/common/types/purchaseAnalysis'
 
 /** Recognises a platform by its HOST, never by the URL containing its
@@ -222,7 +223,11 @@ export function ListingPhotos({
       <div className="defilement-discret flex gap-2 overflow-x-auto pb-1">
         {imageUrls.map((imageUrl) => (
           <div key={imageUrl} className="relative shrink-0">
-            <img src={imageUrl} alt="" className="h-20 w-14 rounded-lg object-cover" />
+            <Jaquette
+              src={imageUrl}
+              className="h-20 w-14 rounded-lg object-cover"
+              repli={<div className="h-20 w-14 rounded-lg bg-surface2" />}
+            />
             <button
               type="button"
               onClick={() => onRemove(imageUrl)}

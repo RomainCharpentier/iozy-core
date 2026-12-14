@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { CollectorStatus, WorkDto } from '@/common/types/api'
-import { LIBELLES_STATUT, phraseDesManques, phraseDuCompte, phraseProchaineSortie } from './elementsOeuvre'
+import { estObjetUnique, LIBELLES_STATUT, phraseDesManques, phraseDuCompte, phraseProchaineSortie } from './elementsOeuvre'
 
 /**
  * The glass panel of the entity page (lot 213, mock-up "A · plein cadre"):
@@ -34,9 +34,18 @@ export function PanneauOeuvre({
 }) {
   const totalConnu = work.totalCount !== null
   const manques = phraseDesManques(work, ecartes)
+  // A single object has no count: its one element already says whether I have it.
+  const unique = estObjetUnique(work)
   return (
     <section aria-label="Ma collection de cette œuvre" className="flex flex-col gap-5">
-      {consultation ? (
+      {unique ? (
+        work.nextRelease && (
+          <p className="text-secondaire font-medium">
+            <span className="font-bold">Prochaine sortie : </span>
+            {phraseProchaineSortie(work.nextRelease)}
+          </p>
+        )
+      ) : consultation ? (
         <p className="font-display text-bloc font-bold text-textPrimary">
           {totalConnu ? `${work.totalCount} au catalogue` : `${work.elements.length} au catalogue`}
         </p>

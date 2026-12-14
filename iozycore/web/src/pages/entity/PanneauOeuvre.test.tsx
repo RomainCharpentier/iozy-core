@@ -106,6 +106,15 @@ describe('the panel of a work', () => {
     expect(screen.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeInTheDocument()
   })
 
+  it('counts nothing on a work that is a single object, not even "1 / 1" (A-20)', () => {
+    const jeu: WorkElementDto = { ...tome(1, 'OWNED'), key: 'work', label: 'Hades', number: null }
+    const autour: WorkElementDto = { ...tome(2, 'MISSING'), key: 'variant-h2', label: 'Hades II', optional: true, countedAsMissing: false }
+    const work = oeuvre({ ownedCount: 1, totalCount: 1, missingCount: 0, elements: [jeu, autour] })
+    render(<PanneauOeuvre work={work} consultation={false} total={<p>1 tome</p>} grille={grille(work)} />)
+    expect(screen.queryByText(/\d+ \/ \d+|possédé|Complet|1 tome/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hades' })).toBeInTheDocument()
+  })
+
   it('says the next release', () => {
     const work = oeuvre({
       nextRelease: { date: '2026-12-04', precision: 'DAY', label: 'Tome 7', volumeNumber: 7, price: null },

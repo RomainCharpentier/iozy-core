@@ -3539,4 +3539,15 @@ lot 225 :
 - Test à deux comptes sur une vraie base (`VariantDeletionIsolationTest`) : il tombe quand la garde est retirée.
 - Pas encore : la trace des corrections d'une fiche commune (avec le journal de N-10).
 - A-22 : l'accueil suit déjà la règle depuis la « scène » (lot 258). Sur Collection, le volet de la maquette
-  remplacerait le vol de la jaquette vers la fiche : question posée au propriétaire.
+  remplacerait le vol de la jaquette vers la fiche. Le propriétaire garde le vol (2026-12-14) : A-22 est close sur
+  Collection.
+
+### Lot 331 — Un objet unique ne se compte plus (A-20, première tranche)
+
+- Un jeu, une affiche, tout ce qui n'a pas de tomes affichait « 1 / 1 » en très grand, plus « total inconnu » ou
+  « 1 tome » et la question « Je complète cette série ? ». La fiche ne montre plus rien de tout cela quand le seul
+  élément compté est l'œuvre elle-même : l'élément dit à lui seul si je l'ai. La prochaine sortie reste.
+- Les éléments « Autour » (facultatifs) ne changent pas la forme : Hades garde sa suite à côté, hors de tout compte.
+- Test unitaire (il tombe quand la règle est retirée) ; le parcours `fiche-type-perso` vérifie qu'aucune fraction
+  ne s'affiche, avant et après le retrait puis l'annulation.
+- Pas encore : la série d'un seul tome montrée comme un objet unique, le pli des manquants, la forme « à extensions ».

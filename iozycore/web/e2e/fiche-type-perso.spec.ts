@@ -42,8 +42,8 @@ test('a custom type shows its work with the whole cover, and the same gestures',
 
   await page.goto(`/entity/${entityId}`)
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()
-  // The same count as any work: one owned piece out of one.
-  await expect(page.getByText('1 / 1')).toBeVisible()
+  // A single object has no count: never "1 / 1" (A-20).
+  await expect(page.getByText(/\d+ \/ \d+/)).toHaveCount(0)
 
   // --- The element is the work itself, in the proportions of its cover (3 to 1).
   const element = page.getByRole('button', { name: titre, exact: true })
@@ -57,10 +57,10 @@ test('a custom type shows its work with the whole cover, and the same gestures',
   // --- And the same two-step removal as a volume
   await element.click()
   await page.getByRole('button', { name: `Retirer ${titre}` }).click()
-  await expect(page.getByText('0 / 1')).toBeVisible()
   await expect(page.getByRole('button', { name: `${titre} : je l'ai` })).toBeVisible()
+  await expect(page.getByText(/\d+ \/ \d+/)).toHaveCount(0)
 
   // --- A whole work comes back with "Annuler", like a volume
   await page.getByRole('button', { name: 'Annuler' }).click()
-  await expect(page.getByText('1 / 1')).toBeVisible()
+  await expect(page.getByRole('button', { name: titre, exact: true })).toBeVisible()
 })

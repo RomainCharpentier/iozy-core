@@ -81,6 +81,7 @@ import {
   CLE_OEUVRE_ENTIERE,
   copiesARetirer,
   editionComptee,
+  estObjetUnique,
   gesteJeLAi,
   provenanceDuTotal,
 } from './elementsOeuvre'
@@ -571,7 +572,7 @@ export function EntityDetailPage() {
   // Shown only where they serve (owner, 2026-12-10): the question when something is
   // missing (or a status is set, to take it back), the total on the page when unknown.
   const questionUtile =
-    !!work && (work.collectorStatus !== 'ONGOING' || work.elements.some((e) => e.state === 'MISSING' || e.state === 'WANTED'))
+    !!work && !estObjetUnique(work) && (work.collectorStatus !== 'ONGOING' || work.elements.some((e) => e.state === 'MISSING' || e.state === 'WANTED'))
   // The shape the type declares; null for a custom type left as created: the whole cover.
   const forme = declaredAspectClassName(entityType)
 

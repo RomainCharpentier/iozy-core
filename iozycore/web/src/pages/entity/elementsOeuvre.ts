@@ -81,6 +81,12 @@ export function phraseDesManques(work: WorkDto, ecartes: ReadonlySet<string> = n
   return ''
 }
 
+/** A-20: a work made of itself alone (a game, a poster). Its count would only ever say "1 / 1". */
+export function estObjetUnique(work: WorkDto): boolean {
+  const comptes = work.elements.filter((e) => !e.optional)
+  return comptes.length === 1 && comptes[0].key === CLE_OEUVRE_ENTIERE
+}
+
 /** The count said in words: "1 possédé sur 6", "3 possédés, total inconnu". */
 export function phraseDuCompte(work: WorkDto): string {
   const possedes = `${work.ownedCount} ${work.ownedCount > 1 ? 'possédés' : 'possédé'}`

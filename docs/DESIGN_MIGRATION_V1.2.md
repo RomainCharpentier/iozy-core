@@ -3458,3 +3458,13 @@ lot 225 :
 - La phrase « Aucun prix relevé pour cette édition. » passe de 11 px à `text-mention` : c'est du texte, pas une
   pastille.
 - Mesuré au passage : l'écart entre le grand titre d'une destination et son sous-titre vaut déjà 12 px partout.
+
+### Lot 322 — Le tour du téléphone après l'harmonie
+
+- Tour des écrans en 390 × 844, clair et sombre, après les lots 314 à 321 : aucun débordement, titres et sur-titres
+  aux mêmes tailles qu'au bureau.
+- Un bouton y gardait sa forme à part : les onglets de catégorie de Collection (« Manga 17 »), visibles seulement sur
+  téléphone, en rectangle arrondi à 15 px de texte. Ils passent en pilule, à la taille `secondaire`.
+- Les dernières tailles fixées à la main du CSS des étagères suivent l'échelle : nom de console 20 px → `section`,
+  15 px → `corps` en vue compacte, éditeur 13 et 11,5 px → `secondaire` et `mention`. Le texte posé sur une jaquette
+  (11 px) reste tel quel.

@@ -24,7 +24,7 @@ export function VoletFiche({
   retourFocus: React.RefObject<HTMLButtonElement | null>
   children: ReactNode
 }) {
-  const ref = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!ouvert) return
@@ -47,12 +47,12 @@ export function VoletFiche({
   // (backdrop-filter) makes this panel the box of any fixed child.
   return (
     <aside
-      ref={ref}
-      tabIndex={-1}
       aria-label="Notes, tags et outils"
-      className="iozy-verre iozy-verre--fort fixed inset-x-0 top-0 bottom-0 z-50 flex flex-col overflow-y-auto overscroll-contain rounded-none p-4 outline-none md:inset-x-auto md:top-3 md:right-3 md:bottom-3 md:w-[min(600px,calc(100vw-1.5rem))] md:rounded-[28px] md:p-6"
+      className="iozy-verre iozy-verre--fort fixed inset-x-0 top-0 bottom-0 z-50 flex flex-col rounded-none p-4 md:inset-x-auto md:top-3 md:right-3 md:bottom-3 md:w-[min(600px,calc(100vw-1.5rem))] md:rounded-[28px] md:p-6"
     >
-      <div className="sticky top-0 z-10 -mx-1 mb-2 flex items-center justify-between gap-3">
+      {/* Only the content scrolls, under the title: a sticky title with no
+          background let the buttons show through it. */}
+      <div className="-mx-1 mb-2 flex shrink-0 items-center justify-between gap-3">
         <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Notes, tags et outils</h2>
         <button
           type="button"
@@ -66,7 +66,9 @@ export function VoletFiche({
           <X size={18} aria-hidden="true" />
         </button>
       </div>
-      <div className="flex flex-col gap-4">{children}</div>
+      <div ref={ref} tabIndex={-1} className="-mx-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 outline-none md:-mx-6 md:px-6">
+        {children}
+      </div>
     </aside>
   )
 }

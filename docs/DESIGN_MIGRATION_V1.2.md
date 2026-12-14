@@ -3484,3 +3484,10 @@ lot 225 :
   utilisait `Chip`. Ils passent sur `Chip`.
 - Les choix de type d'expérience et de relation, dessinés à la main, passent aussi sur `Chip` cliquable, avec sa
   hauteur tactile.
+
+### Lot 325 — Le titre du volet de la fiche ne chevauche plus son contenu
+
+- L'en-tête du volet « Notes, tags et outils » était collant mais sans fond : en défilant, les boutons passaient sous
+  le titre et restaient lisibles à travers. Le volet garde maintenant son titre fixe et seul le contenu défile, sous lui.
+- Vérifié au passage : aucune autre propriété préfixée n'a perdu sa jumelle dans le CSS servi (seules restent celles
+  qui n'existent qu'en `-webkit-`).

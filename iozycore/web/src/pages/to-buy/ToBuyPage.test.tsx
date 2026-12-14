@@ -269,12 +269,30 @@ describe('the to-buy page', () => {
       'Pas ce tome',
       'Mettre en pause',
       'Ne plus suivre',
+      'Chercher sur Vinted',
+      'Chercher sur Leboncoin',
     ])
     await userEvent.click(within(menu).getByRole('menuitem', { name: /Mettre en pause/ }))
     await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('frieren', 'PAUSED'))
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('Frieren en pause'))
     act(() => messages.at(-1)!.actions[0].onAction())
     await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('frieren', 'ONGOING'))
+  })
+
+  it('searches the next volume second-hand on a site, ready-filled, and a whole work by its title', async () => {
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Frieren' }))
+    expect(screen.getByRole('menuitem', { name: 'Chercher sur Vinted' })).toHaveAttribute(
+      'href',
+      'https://www.vinted.fr/catalog?search_text=Frieren%20tome%2011',
+    )
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('button', { name: 'Autres choix pour Catan : Marins' }))
+    expect(screen.getByRole('menuitem', { name: 'Chercher sur Leboncoin' })).toHaveAttribute(
+      'href',
+      'https://www.leboncoin.fr/recherche?text=Catan%20%3A%20Marins',
+    )
   })
 
   it('removes every wish on a work from its menu, and puts the same ones back on "Annuler"', async () => {

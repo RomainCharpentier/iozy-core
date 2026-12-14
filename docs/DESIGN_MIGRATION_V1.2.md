@@ -3516,3 +3516,14 @@ lot 225 :
   puisqu'un prix ne se tape jamais : l'exemplaire revient au prix neuf connu, comme tout ajout. L'annulation d'un
   tome passait par `quick-add`, qui ne garde pas la note et ne retrouvait le tome que par son numéro.
 - Parcours e2e : « Annuler » après le retrait d'un tome (`fiche.spec`) et d'une œuvre entière (`fiche-type-perso`).
+
+### Lot 329 — Chercher d'occasion en un geste (D-03)
+
+- Le menu « … » d'une ligne de Mes manques porte « Chercher sur Vinted » et « Chercher sur Leboncoin » : la recherche
+  du site s'ouvre dans un nouvel onglet, déjà remplie avec le titre et le prochain élément (« Pluto tome 7 »,
+  « Catan : Marins » pour une œuvre entière).
+- Un simple lien : le serveur n'appelle aucun site, et le lien tient même si le site change sa page. Absent sur une
+  sortie à venir, qui ne se trouve pas encore d'occasion.
+- Pas encore : le prix maximum dans la recherche, la liste de chasse, les adresses réglables par l'administrateur.
+- Lot 328 relu : le reste de N-10 (journal, corbeille de 30 jours, annulation d'un import) passe après. Chaque geste
+  en un appui a déjà son « Annuler », et l'import photo écrit après deux écrans de relecture.

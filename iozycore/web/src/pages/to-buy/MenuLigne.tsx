@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import type { ToBuyLineDto } from '@/common/types/api'
 import type { Arret } from './useArreterDeVouloir'
 
@@ -11,8 +11,22 @@ const CHOIX: Record<'suivi' | 'envie', { arret: Arret; titre: string }[]> = {
   envie: [{ arret: 'WISH', titre: 'Retirer de mes envies' }],
 }
 
+/** Second-hand sites, searched by a plain link: the app reads none of them (D-03). */
+const OCCASION = [
+  { site: 'Vinted', adresse: (texte: string) => `https://www.vinted.fr/catalog?search_text=${encodeURIComponent(texte)}` },
+  { site: 'Leboncoin', adresse: (texte: string) => `https://www.leboncoin.fr/recherche?text=${encodeURIComponent(texte)}` },
+]
+
+/** What a seller would write: the title, then the next element ("Berserk tome 12", "Catan Marins"). */
+function texteDeRecherche(ligne: ToBuyLineDto): string {
+  const prochain = ligne.elements[0]
+  if (!prochain || prochain.key === 'work') return ligne.title
+  return `${ligne.title} ${prochain.label.replace(/^Tome/, 'tome')}`
+}
+
 /**
- * The "…" of a line: ways to stop wanting it (see useArreterDeVouloir).
+ * The "…" of a line: ways to stop wanting it (see useArreterDeVouloir), and
+ * a search on a second-hand site, ready-filled, for what is out.
  * A menu button: Escape or a click beside it closes it, and the focus goes
  * back to the button.
  */
@@ -92,6 +106,22 @@ export function MenuLigne({
               </button>
             </li>
           ))}
+          {ligne.kind !== 'UPCOMING' &&
+            OCCASION.map(({ site, adresse }) => (
+              <li key={site} role="none">
+                <a
+                  role="menuitem"
+                  href={adresse(texteDeRecherche(ligne))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOuvert(false)}
+                  className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left hover:bg-surface2 focus-visible:bg-surface2"
+                >
+                  <span className="text-sm font-semibold text-textPrimary">Chercher sur {site}</span>
+                  <ExternalLink size={14} aria-hidden="true" className="shrink-0 text-textDim" />
+                </a>
+              </li>
+            ))}
         </ul>
       )}
     </div>

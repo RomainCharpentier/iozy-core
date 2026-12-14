@@ -86,8 +86,14 @@ test('a series to continue shows what it lacks, where it stands, and what it cos
   await expect(ligne.getByRole('list', { name: `Ce qui manque de ${titre}` })).toHaveText('T. 7T. 8')
   await expect(ligne).toContainText(/≈ 18,00\s€ \(théorique\)/)
 
-  // --- "Pas ce tome": volume 8 leaves the list, and comes back from "Écarté"
+  // --- The next volume is searched second-hand by a plain link, ready-filled
   await ligne.getByRole('button', { name: `Autres choix pour ${titre}` }).click()
+  await expect(page.getByRole('menuitem', { name: 'Chercher sur Vinted' })).toHaveAttribute(
+    'href',
+    `https://www.vinted.fr/catalog?search_text=${encodeURIComponent(`${titre} tome 7`)}`,
+  )
+
+  // --- "Pas ce tome": volume 8 leaves the list, and comes back from "Écarté"
   await page.getByRole('menuitem', { name: /Pas ce tome/ }).click()
   const dialogue = page.getByRole('dialog', { name: `Pas ce tome : ${titre}` })
   await dialogue.getByRole('checkbox', { name: 'Tome 8' }).check()

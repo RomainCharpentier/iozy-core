@@ -42,7 +42,7 @@ export function CollectionValueSection() {
   if (valueQuery.isError || valueQuery.isPending) {
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Valeur de la collection</h2>
+        <h2 className="surtitre text-textDim">Valeur de la collection</h2>
         {valueQuery.isError ? (
           <ErrorBanner message={`Valeur indisponible : ${valueQuery.error.message}`} />
         ) : (
@@ -58,8 +58,8 @@ export function CollectionValueSection() {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Valeur de la collection</h2>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <h2 className="surtitre text-textDim">Valeur de la collection</h2>
+      <div className="grid gap-5">
         <Valeur titre="En neuf" prix="neuf" montant={totalKnownValue} avecPrix={pricedOwnershipCount} total={totalActiveOwnershipCount}>
           {!estBienCouvert(pricedOwnershipCount, totalActiveOwnershipCount) && compte?.admin === true && (
             <Link to="/editions" className="btn-secondaire mt-3">

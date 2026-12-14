@@ -69,7 +69,6 @@ const ComptesPage = page(() => import('@/pages/profile/administration/ComptesPag
 const TagsPage = page(() => import('@/pages/profile/administration/TagsPage'), 'TagsPage')
 const ScanPage = page(() => import('@/pages/scan/ScanPage'), 'ScanPage')
 const ImportPhotoPage = page(() => import('@/pages/import-photo/ImportPhotoPage'), 'ImportPhotoPage')
-const StatsPage = page(() => import('@/pages/stats/StatsPage'), 'StatsPage')
 const EditionsPage = page(() => import('@/pages/editions/EditionsPage'), 'EditionsPage')
 const EntityTypesPage = page(() => import('@/pages/entity-types/EntityTypesPage'), 'EntityTypesPage')
 const ImportPage = page(() => import('@/pages/profile/import/ImportPage'), 'ImportPage')
@@ -292,7 +291,8 @@ export default function App() {
                       a shared link or a bookmark can still point here:
                       it takes the user to the right place instead of a not found page. */}
                   <Route path="/wishlist" element={<RedirectionEnvies />} />
-                  <Route path="/stats" element={<StatsPage />} />
+                  {/* Statistiques unfolds from the figure of Collection (A-26): its address stays. */}
+                  <Route path="/stats" element={<Navigate to="/collection?chiffres=1" replace />} />
                   <Route path="/editions" element={<EditionsPage />} />
                   <Route path="/types" element={<EntityTypesPage />} />
                   <Route path="/types/new" element={<EntityTypeFormPage mode="create" />} />

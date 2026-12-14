@@ -24,6 +24,9 @@ import { edition, oeuvre, possession, progressionDe, tag, tome, typeDeCollection
 const apiTags = vi.hoisted(() => ({ listTags: vi.fn(), createTag: vi.fn(), attachTag: vi.fn(), detachTag: vi.fn() }))
 vi.mock('@/common/api/tags', () => apiTags)
 
+const apiInsights = vi.hoisted(() => ({ getStats: vi.fn(), getCollectionValue: vi.fn(), getTimeline: vi.fn() }))
+vi.mock('@/common/api/insights', () => apiInsights)
+
 const donnees = vi.hoisted(() => ({ useDonneesCollection: vi.fn() }))
 vi.mock('./useDonneesCollection', () => donnees)
 
@@ -171,6 +174,29 @@ describe('the rooms', () => {
 
     expect(screen.queryByText('Trier')).not.toBeInTheDocument()
     expect(screen.queryByText('Regrouper')).not.toBeInTheDocument()
+  })
+})
+
+describe('the figures', () => {
+  it('unfold under the figure, in place of the Statistiques page, and fold back', async () => {
+    apiInsights.getStats.mockResolvedValue({
+      totalEntities: 2,
+      totalActiveOwnerships: 2,
+      wishlistCount: 0,
+      experiencesThisYear: 3,
+      byType: [{ entityTypeCode: 'MANGA', entityTypeLabel: 'Manga', activeOwnershipCount: 2, entityCount: 2, experienceCount: 3, averageRating: null }],
+      topTags: [],
+    })
+    apiInsights.getCollectionValue.mockReturnValue(new Promise(() => {}))
+    apiInsights.getTimeline.mockResolvedValue([])
+    render(<ShelfPage />, { wrapper: enrobage })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Les chiffres' }))
+
+    expect(await screen.findByRole('heading', { name: 'Par catégorie' })).toBeInTheDocument()
+    expect(screen.getByText('Aucune envie · 3 expériences cette année')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer les chiffres' }))
+    expect(screen.queryByRole('heading', { name: 'Par catégorie' })).not.toBeInTheDocument()
   })
 })
 

@@ -24,7 +24,7 @@ export function CollectionTimelineSection() {
   if (timelineQuery.isError || timelineQuery.isPending) {
     return (
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Évolution de ma collection</h2>
+        <h2 className="surtitre text-textDim">Évolution de ma collection</h2>
         {timelineQuery.isError ? (
           <ErrorBanner message={`Évolution indisponible : ${timelineQuery.error.message}`} />
         ) : (
@@ -40,16 +40,16 @@ export function CollectionTimelineSection() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Évolution de ma collection</h2>
+      <h2 className="surtitre text-textDim">Évolution de ma collection</h2>
       <div className="defilement-discret overflow-x-auto">
-        <div className="flex h-60 min-w-fit items-end gap-2">
+        <div className="flex h-36 min-w-fit items-end gap-1.5">
           {points.map((point) => (
-            <div key={point.month} className="flex min-w-10 flex-1 flex-col items-center gap-1.5">
+            <div key={point.month} className="flex min-w-7 flex-1 flex-col items-center gap-1.5">
               <span className="text-mention text-textDim tabular-nums">{point.tomesAdded}</span>
               <div
                 title={`${point.tomesAdded} tome${point.tomesAdded > 1 ? 's' : ''} en ${formatMonth(point.month)}`}
                 className="iozy-teinte w-full bg-vive"
-                style={{ height: `${Math.max(4, (point.tomesAdded / maxCount) * 180)}px` }}
+                style={{ height: `${Math.max(4, (point.tomesAdded / maxCount) * 96)}px` }}
               />
               <span className="text-mention whitespace-nowrap text-faint">{formatMonth(point.month)}</span>
             </div>

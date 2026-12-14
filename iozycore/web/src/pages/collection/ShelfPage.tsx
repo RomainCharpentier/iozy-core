@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { BarChart3, CalendarCheck, Heart, Layers, Library, ListOrdered, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { BarreCategories } from './BarreCategories'
 import { CollectionFilters } from './CollectionFilters'
 import { BarreVues } from './BarreVues'
+import { ChiffresCollection } from './ChiffresCollection'
 import { BasculeAffichage } from './BasculeAffichage'
 import { deplacer, sortirLesDos } from './mouvement'
 import { LignesCollection } from './LignesCollection'
@@ -74,6 +75,16 @@ export function ShelfPage() {
   const filtres = useFiltresCollection()
   const preferences = usePreferencesCollection()
   const [hubMenuOpen, setHubMenuOpen] = useState(false)
+  // The figures unfold under the figure (A-26); in the address, so that Back folds them.
+  const [parametres, setParametres] = useSearchParams()
+  const chiffres = parametres.has('chiffres')
+  const basculerChiffres = () =>
+    setParametres((avant) => {
+      const apres = new URLSearchParams(avant)
+      if (chiffres) apres.delete('chiffres')
+      else apres.set('chiffres', '1')
+      return apres
+    })
   // Escape + focus trap + focus returned to the trigger - see
   // useModalA11y (Batch 9).
   const hubMenuRef = useModalA11y<HTMLDivElement>(hubMenuOpen, () => setHubMenuOpen(false))
@@ -191,6 +202,17 @@ export function ShelfPage() {
             one flat block; what the current view counts follows, under it. */}
         <AplatChiffre
           titre="Ma collection"
+          action={
+            <button
+              type="button"
+              onClick={basculerChiffres}
+              aria-expanded={chiffres}
+              aria-label={chiffres ? 'Fermer les chiffres' : 'Les chiffres'}
+              className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/10"
+            >
+              {chiffres ? <X size={20} /> : <BarChart3 size={20} />}
+            </button>
+          }
           chiffre={isLoading ? '…' : objetsPossedes}
           legende={
             isLoading ? 'Chargement...' : objetsPossedes === 0 ? 'Aucun objet dans ta collection' : `${objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection`
@@ -221,7 +243,8 @@ export function ShelfPage() {
           </p>
         </AplatChiffre>
 
-        {!unSeulType && salles.length > 1 && (
+        {chiffres && <ChiffresCollection />}
+        {!chiffres && !unSeulType && salles.length > 1 && (
           <div className="hidden lg:block">
             <BarreCategories colonne salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
           </div>
@@ -373,34 +396,6 @@ export function ShelfPage() {
                 <X size={16} />
               </button>
             </div>
-            {/* "Valeur" leads TO the section that bears this name, not to a
-                screen titled "Statistiques" where it then had to be found
-                (UX-6). It was a visible button until the UI review of
-                2026-10-13: a figure one checks now and then, not a way of
-                reading the shelf. */}
-            <button
-              type="button"
-              onClick={() => {
-                setHubMenuOpen(false)
-                navigate('/stats', { state: { focusValeur: true, retour: RETOUR_COLLECTION } })
-              }}
-              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
-            >
-              <BarChart3 size={17} />
-              Valeur de la collection
-            </button>
-            {/* Statistiques and Tier Lists lived at the foot of the profile, which now shows only what anyone sees. */}
-            <button
-              type="button"
-              onClick={() => {
-                setHubMenuOpen(false)
-                navigate('/stats', { state: { retour: RETOUR_COLLECTION } })
-              }}
-              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
-            >
-              <BarChart3 size={17} />
-              Statistiques
-            </button>
             <button
               type="button"
               onClick={() => {

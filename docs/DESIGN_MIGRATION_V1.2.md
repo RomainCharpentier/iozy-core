@@ -3626,3 +3626,15 @@ lot 225 :
 - « Partager » avait déjà quitté la capsule (2026-12-11, le profil) : la question ouverte d'A-23 est sans objet.
 - Le visiteur garde son onglet « Chercher » en bout de capsule et l'ancien champ.
 - Parcours `palette` : l'ordre des cibles, et aucune sous 44 px à 390 et 320 px. Les 33 parcours passent.
+
+### Lot 339 — Les chiffres se déplient sous le chiffre de Collection (A-26, première tranche)
+
+- Un bouton au coin de l'aplat de Collection déplie les chiffres dans la colonne de gauche, à la place de l'index
+  des catégories : par catégorie (barres), envies et expériences de l'année, valeur en neuf et en occasion, entrées
+  par mois, tags. La croix les replie. L'état est dans l'adresse (`?chiffres=1`) : le retour du navigateur les replie.
+- La page Statistiques disparaît : `/stats` redirige vers `/collection?chiffres=1`. Ses deux entrées du menu « … » de
+  Collection partent avec elle. Perdus en route : le nombre de fiches et la note moyenne par catégorie.
+- Pas encore fait (maquette) : les éditeurs de mangas, le fond de l'aplat qui change de couleur à l'ouverture.
+- R8, fait mesuré le 2026-12-14 sur la copie : 2 listes de classement personnelles, 8 œuvres, un seul compte, créées
+  le 2026-10-14.
+- Parcours `chiffres` : `/stats`, la croix, le bouton. Les 34 parcours passent.

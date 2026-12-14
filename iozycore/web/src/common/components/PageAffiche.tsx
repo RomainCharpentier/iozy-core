@@ -32,9 +32,12 @@ export function AplatChiffre({
   chiffre,
   legende,
   motSiZero = 'Rien encore.',
+  action,
   children,
 }: {
   titre: ReactNode
+  /** A button in the top corner of the block. */
+  action?: ReactNode
   /** 1 when the block heads the page (its title is the page's `<h1>`). */
   niveau?: 1 | 2
   chiffre: ReactNode
@@ -45,7 +48,8 @@ export function AplatChiffre({
 }) {
   const Titre = niveau === 1 ? 'h1' : 'h2'
   return (
-    <section className="aplat flex flex-col gap-3 p-7 lg:p-8">
+    <section className="aplat relative flex flex-col gap-3 p-7 lg:p-8">
+      {action && <div className="absolute top-3 right-3">{action}</div>}
       <Titre className="surtitre">{titre}</Titre>
       {chiffre === 0 ? (
         <p className="font-display text-[clamp(3rem,6vw,4.5rem)] leading-[0.9] font-bold tracking-[-0.05em]">{motSiZero}</p>

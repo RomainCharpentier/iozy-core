@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { CollectorStatus, WorkDto } from '@/common/types/api'
-import { estObjetUnique, LIBELLES_STATUT, phraseDesManques, phraseDuCompte, phraseProchaineSortie } from './elementsOeuvre'
+import { compteDesExtensions, estObjetUnique, LIBELLES_STATUT, phraseDesManques, phraseDuCompte, phraseProchaineSortie } from './elementsOeuvre'
 
 /**
  * The glass panel of the entity page (lot 213, mock-up "A · plein cadre"):
@@ -36,15 +36,33 @@ export function PanneauOeuvre({
   const manques = phraseDesManques(work, ecartes)
   // A single object has no count: its one element already says whether I have it.
   const unique = estObjetUnique(work)
+  const extensions = compteDesExtensions(work)
+  const prochaineSortie = work.nextRelease && (
+    <p className="text-secondaire font-medium">
+      <span className="font-bold">Prochaine sortie : </span>
+      {phraseProchaineSortie(work.nextRelease)}
+    </p>
+  )
   return (
     <section aria-label="Ma collection de cette œuvre" className="flex flex-col gap-5">
       {unique ? (
-        work.nextRelease && (
-          <p className="text-secondaire font-medium">
-            <span className="font-bold">Prochaine sortie : </span>
-            {phraseProchaineSortie(work.nextRelease)}
-          </p>
-        )
+        prochaineSortie
+      ) : extensions && !consultation ? (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="aplat flex w-full flex-wrap items-baseline gap-x-5 gap-y-1 px-6 py-4 sm:w-auto">
+            <p className="font-display text-[clamp(3.5rem,6vw,5rem)] leading-[0.85] font-bold tracking-[-0.06em] tabular-nums">
+              {extensions.chezToi}
+            </p>
+            <div className="flex flex-col">
+              <p className="text-section font-bold">
+                {extensions.chezToi > 1 ? 'extensions chez toi' : 'extension chez toi'}
+              </p>
+              {extensions.existantes !== null && <p className="text-secondaire font-medium">Il en existe {extensions.existantes}</p>}
+              {prochaineSortie}
+            </div>
+          </div>
+          {statut && <div className="flex flex-wrap items-center gap-3">{statut}</div>}
+        </div>
       ) : consultation ? (
         <p className="font-display text-bloc font-bold text-textPrimary">
           {totalConnu ? `${work.totalCount} au catalogue` : `${work.elements.length} au catalogue`}
@@ -64,12 +82,7 @@ export function PanneauOeuvre({
               </p>
               <div className="flex flex-col">
                 {manques && <p className="text-section font-bold">{manques}</p>}
-                {work.nextRelease && (
-                  <p className="text-secondaire font-medium">
-                    <span className="font-bold">Prochaine sortie : </span>
-                    {phraseProchaineSortie(work.nextRelease)}
-                  </p>
-                )}
+                {prochaineSortie}
               </div>
             </div>
             {statut && <div className="flex flex-wrap items-center gap-3">{statut}</div>}

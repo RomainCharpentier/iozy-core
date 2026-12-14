@@ -87,6 +87,20 @@ export function estObjetUnique(work: WorkDto): boolean {
   return comptes.length === 1 && comptes[0].key === CLE_OEUVRE_ENTIERE
 }
 
+/**
+ * A-20: a game with expansions counts the expansions I have, never "complete".
+ * Null for any other work, and while none is owned (the game is then a single object).
+ * `existantes` is null when the provider could not be read: the list is the catalog's only.
+ */
+export function compteDesExtensions(work: WorkDto): { chezToi: number; existantes: number | null } | null {
+  // shortcut: the nature is read from the provider (BGG = expansions); a nature set on the category would replace it.
+  if (work.elementsSource?.provider !== 'BGG') return null
+  const extensions = work.elements.filter((e) => e.key !== CLE_OEUVRE_ENTIERE)
+  const chezToi = extensions.filter((e) => e.state === 'OWNED').length
+  if (chezToi === 0) return null
+  return { chezToi, existantes: work.elementsSource.fallback ? null : extensions.length }
+}
+
 /** The count said in words: "1 possédé sur 6", "3 possédés, total inconnu". */
 export function phraseDuCompte(work: WorkDto): string {
   const possedes = `${work.ownedCount} ${work.ownedCount > 1 ? 'possédés' : 'possédé'}`

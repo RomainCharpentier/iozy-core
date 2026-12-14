@@ -3561,3 +3561,13 @@ lot 225 :
   seule case cachée ne vaut pas un pli. Les sorties annoncées après le pli s'y rangent aussi.
 - Deux tests unitaires (ils tombent quand le pli est retiré) ; les 30 parcours e2e passent.
 - Pas encore : la série d'un seul tome comme objet unique, la forme « à extensions ».
+
+### Lot 333 — Un jeu compte ses extensions, jamais « complet » (A-20, troisième tranche)
+
+- Dès qu'une extension est possédée, le serveur suit toutes celles du jeu : la fiche disait « 3 / 6 » et « Il t'en
+  manque 3 », ou « Complet ». Elle dit maintenant « 2 extensions chez toi », puis « Il en existe 5 ». Ce nombre ne
+  s'affiche que si BoardGameGeek a été lu, sinon on ne le connaît pas.
+- Sans extension possédée, le jeu reste un objet unique (lot 331). Le compte des manques dans « À acheter » ne change pas.
+- La nature vient du fournisseur (BGG) : une nature posée sur la catégorie la remplacera. La question « Je complète
+  cette série ? » garde son libellé sur un jeu.
+- Test unitaire (il tombe quand la forme est retirée). Aucun parcours e2e : la pile de test n'a pas de clé BGG.

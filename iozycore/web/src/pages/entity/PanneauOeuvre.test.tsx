@@ -115,6 +115,26 @@ describe('the panel of a work', () => {
     expect(screen.getByRole('button', { name: 'Hades' })).toBeInTheDocument()
   })
 
+  it('counts the expansions of a game, never "complete" nor a fraction (A-20)', () => {
+    const jeu: WorkElementDto = { ...tome(1, 'OWNED'), key: 'work', label: 'Terraforming Mars', number: null }
+    const extension = (cle: string, etat: WorkElementDto['state']): WorkElementDto => ({ ...tome(2, etat), key: cle, label: cle, number: null })
+    const work = oeuvre({
+      ownedCount: 3,
+      totalCount: 3,
+      missingCount: 0,
+      elements: [jeu, extension('Prélude', 'OWNED'), extension('Venus Next', 'OWNED'), extension('Colonies', 'MISSING')],
+      elementsSource: { provider: 'BGG', fallback: false, note: null, groupName: null, scope: null },
+    })
+    const { unmount } = render(<PanneauOeuvre work={work} consultation={false} total={null} grille={grille(work)} />)
+    expect(screen.getByText('extensions chez toi')).toBeInTheDocument()
+    expect(screen.getByText('Il en existe 3')).toBeInTheDocument()
+    expect(screen.queryByText(/\d+ \/ \d+|Complet|manque/)).not.toBeInTheDocument()
+    unmount()
+    // Not read on BoardGameGeek: how many exist is not known, so it is not said.
+    render(<PanneauOeuvre work={{ ...work, elementsSource: { ...work.elementsSource!, fallback: true } }} consultation={false} total={null} grille={grille(work)} />)
+    expect(screen.queryByText(/Il en existe/)).not.toBeInTheDocument()
+  })
+
   it('says the next release', () => {
     const work = oeuvre({
       nextRelease: { date: '2026-12-04', precision: 'DAY', label: 'Tome 7', volumeNumber: 7, price: null },

@@ -3607,3 +3607,13 @@ lot 225 :
 - Tests unitaires (Ctrl + Entrée tombe quand on le retire) ; parcours `palette` sur une vraie série : 1 / 6, Ctrl +
   Entrée, 2 / 6, « Annuler », 1 / 6. Les 32 parcours passent.
 - Pas encore : « Mettre le tome de côté », le prix neuf sous le geste, l'aperçu, le téléphone.
+
+### Lot 337 — La palette sur téléphone (N-13, quatrième tranche)
+
+- Question de la fiche N-13 tranchée (2026-12-14) : le bouton de recherche du téléphone ouvre la palette, pas le scan.
+  Le scan reste à deux appuis (c'est son premier geste, et le bouton « Scanner » est à côté du champ) ; la question
+  « est-ce que je l'ai ? » se pose aussi sans caméra. Le raccourci de l'app installée (N-12) pourra ouvrir le scan.
+- Sous 1 024 px, la palette prend tout l'écran : les lignes en bas, sous le pouce, le champ tout en bas avec une croix
+  pour fermer et « Scanner ». L'onglet « Chercher » l'ouvre ; le visiteur garde l'ancien champ. Placer ce bouton au
+  centre de la barre reste A-23.
+- Parcours `palette` en 390 × 844 : plein écran, la croix ferme, « Scanner » mène au scan. Les 33 parcours passent.

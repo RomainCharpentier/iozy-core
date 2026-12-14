@@ -58,3 +58,19 @@ test('"titre 3" then Ctrl + Enter adds the volume 3, and Annuler takes it back',
   await page.getByRole('button', { name: 'Annuler' }).click()
   await expect(page.getByText('1 / 6')).toBeVisible()
 })
+
+test('on a phone, the search tab opens the palette full screen, with the scan at hand', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/collection')
+  await page.getByRole('button', { name: 'Chercher', exact: true }).click()
+  const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
+  await expect(palette).toBeVisible()
+  const boite = await palette.boundingBox()
+  expect(boite?.width).toBe(390)
+  await page.getByRole('button', { name: 'Fermer' }).click()
+  await expect(palette).toBeHidden()
+
+  await page.getByRole('button', { name: 'Chercher', exact: true }).click()
+  await page.getByRole('button', { name: 'Scanner' }).click()
+  await expect(page).toHaveURL(/\/scan$/)
+})

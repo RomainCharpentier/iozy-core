@@ -1,7 +1,7 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Camera, Check, ClipboardList, Library, Plus, ScanLine, Search } from 'lucide-react'
+import { Camera, Check, ClipboardList, Library, Plus, ScanLine, Search, X } from 'lucide-react'
 import { fetchWork, listWorks } from '@/common/api/works'
 import { acquireElement } from '@/common/api/purchases'
 import { annulationAcquisition } from '@/common/hooks/useJeLAi'
@@ -196,17 +196,21 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={onFermer}>
+    // On a phone it takes the whole screen, the lines under the thumb and the field at the bottom.
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 backdrop-blur-sm lg:px-4 lg:pt-[12vh]" onMouseDown={onFermer}>
       <div
         ref={boite}
         role="dialog"
         aria-modal="true"
         aria-label="Chercher ou ajouter"
         onMouseDown={(event) => event.stopPropagation()}
-        className="iozy-verre iozy-verre--fort entree-douce flex w-full max-w-[640px] flex-col overflow-hidden rounded-[26px]"
+        className="iozy-verre iozy-verre--fort entree-douce flex w-full flex-col overflow-hidden max-lg:h-full lg:max-w-[640px] lg:rounded-[26px]"
       >
-        <div className="flex items-center gap-3 border-b border-textDim/20 px-5">
-          <Search size={20} aria-hidden="true" className="shrink-0 text-textDim" />
+        <div className="flex items-center gap-3 border-textDim/20 px-5 max-lg:order-last max-lg:border-t max-lg:pb-[env(safe-area-inset-bottom)] lg:border-b">
+          <button type="button" onClick={onFermer} aria-label="Fermer" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-textDim lg:hidden">
+            <X size={20} />
+          </button>
+          <Search size={20} aria-hidden="true" className="shrink-0 text-textDim max-lg:hidden" />
           <input
             data-modal-initial-focus
             type="text"
@@ -224,9 +228,20 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
             onKeyDown={surTouche}
             className="h-16 min-w-0 flex-1 bg-transparent text-section text-textPrimary outline-none placeholder:text-textDim"
           />
-          <kbd className="rounded-md border border-textDim/40 px-1.5 py-0.5 text-xs text-textDim">Échap</kbd>
+          <kbd className="rounded-md border border-textDim/40 px-1.5 py-0.5 text-xs text-textDim max-lg:hidden">Échap</kbd>
+          <button
+            type="button"
+            onClick={() => {
+              onFermer()
+              navigate('/scan')
+            }}
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-vive px-4 font-semibold text-encreVive lg:hidden"
+          >
+            <ScanLine size={18} aria-hidden="true" />
+            Scanner
+          </button>
         </div>
-        <div id={idListe} role="listbox" aria-label="Résultats" className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto p-2">
+        <div id={idListe} role="listbox" aria-label="Résultats" className="flex flex-col gap-1 overflow-y-auto p-2 max-lg:flex-1 lg:max-h-[60vh] max-lg:[&>:first-child]:mt-auto">
           {groupes.map((groupe) => (
             <div key={groupe.titre} role="group" aria-label={groupe.titre} className="flex flex-col gap-0.5">
               <p aria-hidden="true" className="px-3 pt-2 pb-1 text-xs font-bold tracking-[0.12em] text-textDim uppercase">
@@ -258,7 +273,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
           ))}
         </div>
         {oeuvres.data && (
-          <p className="border-t border-textDim/20 px-5 py-2.5 text-right text-xs text-textDim">
+          <p className="border-t border-textDim/20 px-5 py-2.5 text-right text-xs text-textDim max-lg:hidden">
             {oeuvres.data.length} {oeuvres.data.length > 1 ? 'œuvres' : 'œuvre'} chez toi
           </p>
         )}

@@ -265,7 +265,7 @@ Les quatorze propositions ajoutées par la révision, chacune avec sa fiche comp
 - **Complexité** : M à L.
 - **Critères d'acceptation** : Ctrl K ouvre la palette sur chaque écran. Un titre possédé apparaît en premier. « frieren 14 » puis Ctrl + Entrée ajoute le tome 14, avec message et retour. `/add` redirige. La palette se pilote au clavier et s'annonce aux lecteurs d'écran.
 - **Priorité** : **P1**.
-- **Questions ouvertes** : le bouton central ouvre-t-il la palette, ou directement le scan ?
+- **Questions ouvertes** : aucune. Tranchée le 2026-12-14 : le bouton central ouvre la palette ; le scan est son premier geste et a son bouton à côté du champ (lot 337).
 
 ---
 

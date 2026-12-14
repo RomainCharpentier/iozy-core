@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { ChampRecherche } from './ChampRecherche'
 import { LienNav } from './LienNav'
+import { Palette } from './Palette'
 import { destinationsPour } from './navItems'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
@@ -10,8 +11,8 @@ import { useModalA11y } from '@/common/hooks/useModalA11y'
 /**
  * The thumb bar (under 1024 px, see AppShell.NAV_BREAKPOINT_PX): a capsule
  * of glass at the bottom of the screen with the same destinations as the top
- * bar (one list, navItems), and the search, which opens as a sheet over the
- * bar. Each target is at least 52 px high.
+ * bar (one list, navItems), and the search, which opens the palette full
+ * screen (N-13; a visitor gets the plain field as a sheet over the bar). Each target is at least 52 px high.
  */
 export function BarreOnglets() {
   const { pathname } = useLocation()
@@ -20,7 +21,8 @@ export function BarreOnglets() {
   // six tabs fit the thumb, seven do not.
   const destinations = destinationsPour(estInvite)
   const [recherche, setRecherche] = useState(false)
-  const feuille = useModalA11y<HTMLDivElement>(recherche, () => setRecherche(false))
+  // A visitor keeps the plain field: the palette searches a collection they do not have.
+  const feuille = useModalA11y<HTMLDivElement>(recherche && estInvite, () => setRecherche(false))
 
   return (
     <>
@@ -46,7 +48,8 @@ export function BarreOnglets() {
         </button>
       </nav>
 
-      {recherche && (
+      {recherche && !estInvite && <Palette onFermer={() => setRecherche(false)} />}
+      {recherche && estInvite && (
         <>
           <div className="voile-entree fixed inset-0 z-40 bg-scrim lg:hidden" onClick={() => setRecherche(false)} />
           <div

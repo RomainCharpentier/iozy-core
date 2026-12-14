@@ -113,7 +113,7 @@ Les phases 1 à 3 se suivent : chacune s'appuie sur la précédente. Les phases 
 
 **À la fin** : Ctrl K répond de partout. La barre garde cinq destinations et n'a plus de page « Catalogue ». Quatorze adresses, et les anciennes redirigent.
 
-**À valider avant** : la place des listes de classement personnelles, que les maquettes ne couvrent pas ([14](14-questions-ouvertes.md)). Ce que le bouton central ouvre sur téléphone : la palette ou le scan.
+**À valider avant** : la place des listes de classement personnelles, que les maquettes ne couvrent pas ([14](14-questions-ouvertes.md)). Le bouton central ouvre la palette (tranché le 2026-12-14).
 
 **Risque** : la recherche dans sa propre collection n'existe pas côté serveur. Sans elle la palette ne tient pas sa promesse « chez toi d'abord ».
 

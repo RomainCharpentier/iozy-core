@@ -73,7 +73,7 @@ Classées par la phase qu'elles bloquent ([12](12-feuille-de-route.md)). Les maq
 | **Il ouvre la palette**, dont le premier geste est « Scanner » | Chercher à un appui, scanner à deux |
 | Il ouvre le scan | Scanner à un appui ; chercher passe par le champ du haut, hors de portée du pouce |
 
-**Recommandation : la palette.** À confirmer sur un vrai téléphone : rien ne mesure lequel des deux gestes est le plus fréquent.
+**Recommandation : la palette.** À confirmer sur un vrai téléphone : rien ne mesure lequel des deux gestes est le plus fréquent. **Tranchée le 2026-12-14 : la palette** (le propriétaire n'avait pas de préférence ; lot 337), avec un bouton « Scanner » à côté de son champ. À revoir à l'usage.
 
 ### R7 - « Partager » peut-il quitter la capsule du téléphone ? (phase 3, A-23)
 

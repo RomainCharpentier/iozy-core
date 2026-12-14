@@ -6,6 +6,7 @@ import { BarreCategories } from './BarreCategories'
 import { CollectionFilters } from './CollectionFilters'
 import { BarreVues } from './BarreVues'
 import { ChiffresCollection } from './ChiffresCollection'
+import { ClassementCollection } from './ClassementCollection'
 import { BasculeAffichage } from './BasculeAffichage'
 import { deplacer, sortirLesDos } from './mouvement'
 import { LignesCollection } from './LignesCollection'
@@ -78,6 +79,7 @@ export function ShelfPage() {
   // The figures unfold under the figure (A-26); in the address, so that Back folds them.
   const [parametres, setParametres] = useSearchParams()
   const chiffres = parametres.has('chiffres')
+  const classement = parametres.get('vue') === 'classement'
   const basculerChiffres = () =>
     setParametres((avant) => {
       const apres = new URLSearchParams(avant)
@@ -189,6 +191,13 @@ export function ShelfPage() {
     deplacer(zone.current, () => preferences.definir({ filtre: suivant }))
 
   const choisirAffichage = (suivant: AffichageCollection) => {
+    if (classement)
+      setParametres((avant) => {
+        const apres = new URLSearchParams(avant)
+        apres.delete('vue')
+        apres.delete('categorie')
+        return apres
+      })
     if (suivant === preferences.affichage) return
     deplacer(zone.current, () => preferences.definir({ affichage: suivant }), sortirLesDos)
   }
@@ -258,7 +267,18 @@ export function ShelfPage() {
             avecCompleter={avecCompleter}
             pleineLargeur
           />
-          <BasculeAffichage affichage={preferences.affichage} onChoisir={choisirAffichage} />
+          <BasculeAffichage
+            affichage={preferences.affichage}
+            onChoisir={choisirAffichage}
+            classement={classement}
+            onClassement={() =>
+              setParametres((avant) => {
+                const apres = new URLSearchParams(avant)
+                apres.set('vue', 'classement')
+                return apres
+              })
+            }
+          />
           {/* Without any tag there is nothing to filter on: no button at all. */}
           {filtres.tags.length > 0 && (
             <button
@@ -340,13 +360,15 @@ export function ShelfPage() {
       )}
 
       {/* On a phone the poster has no room for the index: the rooms keep their sticky bar. */}
-      {!unSeulType && salles.length > 1 && (
+      {classement && <ClassementCollection categories={salles.map((salle) => salle.entityType)} />}
+
+      {!classement && !unSeulType && salles.length > 1 && (
         <div className="lg:hidden">
           <BarreCategories salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
         </div>
       )}
 
-      <div ref={zone} data-affichage={preferences.affichage} className="mt-3 flex flex-col">
+      <div ref={zone} data-affichage={preferences.affichage} className={`mt-3 flex flex-col ${classement ? 'hidden' : ''}`}>
         {preferences.affichage === 'lignes' && <LignesCollection />}
         {preferences.affichage !== 'lignes' && salles.map(({ entityType, objets, nombre }) => (
           <SalleCollection

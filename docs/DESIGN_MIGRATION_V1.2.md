@@ -3638,3 +3638,16 @@ lot 225 :
 - R8, fait mesuré le 2026-12-14 sur la copie : 2 listes de classement personnelles, 8 œuvres, un seul compte, créées
   le 2026-10-14.
 - Parcours `chiffres` : `/stats`, la croix, le bouton. Les 34 parcours passent.
+
+### Lot 340 — La vue Classement de Collection (A-26, deuxième tranche)
+
+- R8 tranchée le 2026-12-14 (le propriétaire « ne sait pas ») : on garde les listes personnelles. Les retirer
+  effacerait ses deux listes ; une pastille par liste, à côté des catégories, mène à sa page.
+- Collection gagne « Classement » dans sa bascule : le classement général d'une catégorie (pastilles), échelle S-F,
+  une jaquette puis un rang, « Classer rapidement ». La vue et la catégorie sont dans l'adresse
+  (`?vue=classement&categorie=`). La page du classement général disparaît : `/tier-lists/general/:id` y redirige,
+  avec la demande de classement rapide.
+- `TierBoard` et `useQuickRank` montent dans `common` (deux pages s'en servent).
+- Pas encore fait (maquette) : l'aplat « titres à classer », la barre des rangs en bas d'écran, « Liste » à la place
+  de « Lignes », la redirection de `/tier-lists`.
+- Parcours `classement` : une jaquette, le rang S, l'ancienne adresse. Les 35 parcours passent.

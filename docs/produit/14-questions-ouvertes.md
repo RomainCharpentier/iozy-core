@@ -98,7 +98,7 @@ Classées par la phase qu'elles bloquent ([12](12-feuille-de-route.md)). Les maq
 | Les fondre dans les étiquettes personnelles (N-11) | Un seul outil pour ranger à sa façon ; plus de travail |
 | Les retirer | Si elles ne servent pas |
 
-**Recommandation : le sélecteur.** À confirmer par un fait : combien de listes personnelles existent, et servent-elles ? Fait mesuré le 2026-12-14 : deux listes, huit œuvres, un seul compte, créées le 2026-10-14.
+**Recommandation : le sélecteur.** À confirmer par un fait : combien de listes personnelles existent, et servent-elles ? Fait mesuré le 2026-12-14 : deux listes, huit œuvres, un seul compte, créées le 2026-10-14. **Tranchée le 2026-12-14 : on les garde** (le propriétaire n'avait pas de préférence ; les retirer perdait ses classements), une pastille par liste dans la vue Classement (lot 340).
 
 ### R9 - Qui peut inviter ? (phase 5, A-27)
 

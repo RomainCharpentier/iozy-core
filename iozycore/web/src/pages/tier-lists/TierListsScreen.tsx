@@ -110,7 +110,7 @@ export function TierListsScreen() {
 
             {counts.total > 0 && (
               <Link
-                to={`/tier-lists/general/${entityType.id}`}
+                to={`/collection?vue=classement&categorie=${entityType.id}`}
                 className="flex flex-col gap-3 border-t border-ligneVerre pt-4 transition-colors hover:text-vive"
               >
                 <div className="flex items-center gap-2.5">

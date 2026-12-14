@@ -10,14 +10,20 @@ const AFFICHAGES: { cle: AffichageCollection; libelle: string }[] = [
 export function BasculeAffichage({
   affichage,
   onChoisir,
+  classement = false,
+  onClassement,
 }: {
   affichage: AffichageCollection
   onChoisir: (affichage: AffichageCollection) => void
+  /** The Classement view (A-26): in the address, not a remembered habit. */
+  classement?: boolean
+  /** Without it (a category page), no Classement option. */
+  onClassement?: () => void
 }) {
   return (
     <div role="radiogroup" aria-label="Affichage" className="flex items-center gap-1 rounded-full bg-softBtn p-1">
       {AFFICHAGES.map(({ cle, libelle }) => {
-        const actif = cle === affichage
+        const actif = !classement && cle === affichage
         return (
           <button
             key={cle}
@@ -33,6 +39,19 @@ export function BasculeAffichage({
           </button>
         )
       })}
+      {onClassement && (
+      <button
+        type="button"
+        role="radio"
+        aria-checked={classement}
+        onClick={onClassement}
+        className={`min-h-11 rounded-full px-2.5 text-secondaire sm:px-3.5 whitespace-nowrap transition-colors ${
+          classement ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
+        }`}
+      >
+        Classement
+      </button>
+      )}
     </div>
   )
 }

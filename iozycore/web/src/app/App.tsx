@@ -1,5 +1,5 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { PageIntrouvable } from '@/pages/not-found/PageIntrouvable'
 import { AppShell } from '@/common/components/layout/AppShell'
 import { HomePage } from '@/pages/home/HomePage'
@@ -24,6 +24,12 @@ import { OfflinePocket } from '@/pages/offline/OfflinePocket'
  * <p>`replace`: going back must return to where the user came from, not to a
  * URL that would redirect at once (same rule as the preview, Batch 36).
  */
+/** The general ranking became the Classement view of Collection (A-26); a quick ranking asked for still starts. */
+function RedirectionClassement() {
+  const { entityTypeId } = useParams<{ entityTypeId: string }>()
+  return <Navigate to={`/collection?vue=classement&categorie=${entityTypeId}`} replace state={useLocation().state} />
+}
+
 function RedirectionEnvies() {
   definirPreferencesCollection({ filtre: 'envies' })
   return <Navigate to="/collection" replace />
@@ -52,7 +58,6 @@ const SearchPage = page(() => import('@/pages/add/SearchPage'), 'SearchPage')
 const EntityDetailPage = page(() => import('@/pages/entity/EntityDetailPage'), 'EntityDetailPage')
 const ApercuOeuvrePage = page(() => import('@/pages/entity/apercu/ApercuOeuvrePage'), 'ApercuOeuvrePage')
 const TierListsScreen = page(() => import('@/pages/tier-lists/TierListsScreen'), 'TierListsScreen')
-const GeneralTierBoardPage = page(() => import('@/pages/tier-lists/board/GeneralTierBoardPage'), 'GeneralTierBoardPage')
 const CustomTierBoardPage = page(() => import('@/pages/tier-lists/board/CustomTierBoardPage'), 'CustomTierBoardPage')
 const CategoryPage = page(() => import('@/pages/collection/category/CategoryPage'), 'CategoryPage')
 const PurchaseAnalysisPage = page(() => import('@/pages/purchase-analysis/PurchaseAnalysisPage'), 'PurchaseAnalysisPage')
@@ -267,7 +272,7 @@ export default function App() {
                       read from the provider, without writing anything to the database. */}
                   <Route path="/apercu" element={<ApercuOeuvrePage />} />
                   <Route path="/tier-lists" element={<TierListsScreen />} />
-                  <Route path="/tier-lists/general/:entityTypeId" element={<GeneralTierBoardPage />} />
+                  <Route path="/tier-lists/general/:entityTypeId" element={<RedirectionClassement />} />
                   <Route path="/tier-lists/:id" element={<CustomTierBoardPage />} />
                   <Route path="/collection/:entityTypeId" element={<CategoryPage />} />
                   <Route path="/to-buy" element={<ToBuyPage />}>

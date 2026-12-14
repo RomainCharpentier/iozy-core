@@ -34,6 +34,17 @@ public class OwnershipController {
                 .collect(Collectors.toList());
     }
 
+    @Operation(summary = "Put back a copy just removed, with its date, condition, note and console (the undo of a "
+            + "removal). Its price is the new price the providers know, like any added copy. "
+            + "404 for an unknown work, 400 for a volume of another work.")
+    @ApiResponse(responseCode = "201", description = "The copy is back, under a new id")
+    @PostMapping
+    public ResponseEntity<OwnershipResponse> reinstate(@RequestBody OwnershipDtos.ReinstateRequest request) {
+        return ResponseEntity.status(201).body(OwnershipResponse.from(ownershipService.reinstate(
+                request.entityId(), request.variantId(), request.condition(), request.acquiredAt(),
+                request.note(), request.platform())));
+    }
+
     @Operation(summary = "Say or correct the console of a copy. A blank value clears it.")
     @PatchMapping("/{id}/platform")
     public OwnershipResponse updatePlatform(@PathVariable UUID id,

@@ -59,4 +59,8 @@ test('a custom type shows its work with the whole cover, and the same gestures',
   await page.getByRole('button', { name: `Retirer ${titre}` }).click()
   await expect(page.getByText('0 / 1')).toBeVisible()
   await expect(page.getByRole('button', { name: `${titre} : je l'ai` })).toBeVisible()
+
+  // --- A whole work comes back with "Annuler", like a volume
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.getByText('1 / 1')).toBeVisible()
 })

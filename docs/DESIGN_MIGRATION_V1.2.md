@@ -3504,3 +3504,15 @@ lot 225 :
   (réponse 500). Déjà géré de bout en bout : le serveur retient l'absence un jour, l'app montre la jaquette de secours.
 - Restait une image sans secours : les photos récupérées d'une annonce dans « Évaluer une annonce ». Elles passent par
   `Jaquette`, avec une case neutre si l'hébergeur ne les sert plus.
+
+### Lot 328 — Tout retrait se défait (N-10, première tranche)
+
+- Sur la fiche, « Annuler » n'existait qu'après le retrait d'un tome. Retirer un jeu vidéo, un jeu de société, une
+  œuvre entière ou une extension était définitif : la date d'achat, l'état, la note et la console partaient avec.
+  Chaque retrait propose maintenant « Annuler », y compris quand plusieurs exemplaires partent d'un coup (l'ancienne
+  annulation n'en rendait qu'un).
+- Nouvelle route `POST /api/ownerships` : elle remet un exemplaire retiré avec sa date, son état, sa note et sa
+  console. Elle refuse une œuvre inconnue (404) et un tome d'une autre œuvre (400). Le prix ne vient pas du client,
+  puisqu'un prix ne se tape jamais : l'exemplaire revient au prix neuf connu, comme tout ajout. L'annulation d'un
+  tome passait par `quick-add`, qui ne garde pas la note et ne retrouvait le tome que par son numéro.
+- Parcours e2e : « Annuler » après le retrait d'un tome (`fiche.spec`) et d'une œuvre entière (`fiche-type-perso`).

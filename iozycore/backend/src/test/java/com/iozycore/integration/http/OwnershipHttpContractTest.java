@@ -227,6 +227,43 @@ class OwnershipHttpContractTest extends HttpContractTestBase {
         mockMvc.perform(delete("/api/ownerships/{id}", ABSENT)).andExpect(status().isNoContent());
     }
 
+    // ====================================================== POST (undo a removal)
+
+    @Test
+    void a_removed_copy_comes_back_with_its_date_condition_and_console_but_no_typed_price() throws Exception {
+        Ownership exemplaire = unExemplaire();
+        mockMvc.perform(delete("/api/ownerships/{id}", exemplaire.id())).andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/ownerships").contentType("application/json").content("""
+                        {"entityId":"%s","variantId":"%s","condition":"USED","acquiredAt":"2026-08-26",
+                         "note":"dédicacé","platform":"Switch","purchasePrice":99}
+                        """.formatted(exemplaire.entityId(), exemplaire.variantId().orElseThrow())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.variantId").value(exemplaire.variantId().orElseThrow().toString()))
+                .andExpect(jsonPath("$.condition").value("USED"))
+                .andExpect(jsonPath("$.acquiredAt").value("2026-08-26"))
+                .andExpect(jsonPath("$.note").value("dédicacé"))
+                .andExpect(jsonPath("$.platform").value("Switch"))
+                .andExpect(jsonPath("$.purchasePrice").doesNotExist());
+        assertThat(ownershipRepository.findByEntityId(exemplaire.entityId())).hasSize(1);
+    }
+
+    @Test
+    void a_copy_comes_back_only_on_a_known_work_and_one_of_its_own_volumes() throws Exception {
+        Ownership exemplaire = unExemplaire();
+
+        mockMvc.perform(post("/api/ownerships").contentType("application/json")
+                        .content("{\"entityId\":\"%s\",\"condition\":\"NEW\"}".formatted(ABSENT)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/ownerships").contentType("application/json")
+                        .content("{\"entityId\":\"%s\",\"variantId\":\"%s\",\"condition\":\"NEW\"}"
+                                .formatted(exemplaire.entityId(), ABSENT)))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/ownerships").contentType("application/json")
+                        .content("{\"entityId\":\"%s\"}".formatted(exemplaire.entityId())))
+                .andExpect(status().isBadRequest());
+    }
+
     // ============================================== Several copies
 
     @Test

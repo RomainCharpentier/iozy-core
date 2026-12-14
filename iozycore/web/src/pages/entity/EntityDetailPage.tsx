@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { getEntity, mergeEntityAttributes, mergeVariantAttributes, quickAdd, renameEntity } from '@/common/api/entities'
-import { deleteOwnership, listOwnerships } from '@/common/api/ownerships'
+import { deleteOwnership, listOwnerships, reinstateOwnership } from '@/common/api/ownerships'
 import { detailsOeuvre, rechercherOeuvrePossedee, searchVolumes } from '@/common/api/metadata'
 import { findBestCoverMatch, rattraperJaquettes, variantsMissingCover } from '@/common/lib/backfillCovers'
 import { listExperiences } from '@/common/api/experiences'
@@ -28,7 +28,7 @@ import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/cover
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { libelleExperienceType, libelleSectionExperiences } from '@/common/lib/experiences'
 import { buildTiles } from './tomeTiles'
-import { numeroDe, variantLabel } from '@/common/lib/attributsTome'
+import { variantLabel } from '@/common/lib/attributsTome'
 import type { OwnershipResponse, VariantDto } from '@/common/types/api'
 import { attributsARecharger, avecDetails, candidatCorrespondant, identifiantsSource } from './rechargerSource'
 import { usePropositionTomes } from './usePropositionTomes'
@@ -233,20 +233,15 @@ export function EntityDetailPage() {
       titre: string
       numero: number
       edition?: string
-      /** Filled in only when this add UNDOES a removal: the copy is then restored
-       *  as it was, not a new one dated today. */
-      condition?: string
-      acquiredAt?: string
       /** Called as soon as the copy exists: the cover that follows can take thirty seconds. */
       quandEcrit?: (resultat: QuickAddResponse) => void
     }) => {
       const resultat = await quickAdd({
         entityTypeId: tome.entityTypeId,
         title: tome.titre,
-        condition: tome.condition ?? 'NEW',
+        condition: 'NEW',
         volumeNumber: tome.numero,
         edition: tome.edition,
-        acquiredAt: tome.acquiredAt,
       })
 
       // Ownership is written: the screen shows it RIGHT AWAY. What
@@ -298,67 +293,49 @@ export function EntityDetailPage() {
    * "perdu" were removed with the panel, so only one meaning is left for
    * this gesture - I no longer have it.
    */
-  /** The number of a volume from the id of its variant - the undo
-   *  of a removal must add THE SAME volume back, and `quick-add` designates it by its
-   *  number. Goes through `numeroDe`, the only reading of an attribute bag (Batch 62). */
-  function numeroDeVariant(variantId: string | null): number | null {
-    if (!variantId) return null
-    const variante = entity?.variants.find((v) => v.id === variantId)
-    return variante ? numeroDe(variante) : null
-  }
-
   /**
-   * Remove a volume, with the possibility of going back.
+   * Remove copies, with the possibility of going back.
    *
    * <p>The removal DELETES the Ownership: neither "vendu" nor "perdu" remain
-   * since Batch 55, so nothing keeps a trace of it. One click too many on a tile
-   * thus erased the real acquisition date, and the only way to go
-   * back - clicking again - made a new one, dated today.
-   * Seen on 2026-08-28 on a volume that went from 26/08 to 28/08.
+   * since Batch 55, so nothing keeps a trace of it. One click too many
+   * thus erased the real acquisition date. Seen on 2026-08-28 on a volume
+   * that went from 26/08 to 28/08.
    *
    * <p>Same convention as the wishes (see useWishlist): a short message and
-   * "Annuler". The undo gives back the copy as it was - its date, its
-   * condition, its purchase price. Its possible rating does not come back: the field
-   * lost its screen in Batch 55 and `quick-add` does not carry it.
+   * "Annuler", for any removal - a volume, a game, a whole work, several
+   * copies. The undo puts each copy back with its date, condition, note and
+   * console; its price is the new price the server knows, as for any add.
    */
   const retraitTome = useMutation({
     mutationFn: async (retrait: {
       retires: OwnershipResponse[]
-      /** What was removed, for the message when no undo is possible ("Marins retiré"). */
+      /** What was removed, for the message ("Marins retiré"); a volume of the shelf otherwise. */
       libelle?: string
-      /** The edition the volume is counted in, for the undo. */
-      edition?: string
     }) => {
       for (const possession of retrait.retires) {
         await deleteOwnership(possession.id)
       }
       return retrait
     },
-    onSuccess: ({ retires, libelle, edition }) => {
+    onSuccess: ({ retires, libelle }) => {
       invaliderApresPossession(queryClient)
-      const premier = retires[0]
-      if (!premier || !entity) return
-      const numero = compteParEditions ? numeroDeVariant(premier.variantId) : null
-      if (numero === null) {
-        // Only a volume is given back by its number: anything else would come
-        // back as a new copy dated today, which is not an undo.
-        toast(`${libelle ?? entity.title} retiré`)
-        return
-      }
-      toast(retires.length > 1 ? `${retires.length} exemplaires retirés` : 'Tome retiré', {
+      if (retires.length === 0) return
+      toast(retires.length > 1 ? `${retires.length} exemplaires retirés` : `${libelle ?? 'Tome'} retiré`, {
         label: 'Annuler',
-        onAction: () =>
-          ajoutTome.mutate({
-            entityTypeId: entity.entityTypeId,
-            titre: entity.title,
-            numero,
-            edition,
-            condition: premier.condition,
-            acquiredAt: premier.acquiredAt,
-          }),
+        onAction: () => void annulerRetrait(retires),
       })
     },
   })
+
+  async function annulerRetrait(retires: OwnershipResponse[]) {
+    try {
+      for (const copie of retires) await reinstateOwnership(copie)
+    } catch {
+      toast('L’annulation a échoué : vérifie tes tomes, certains manquent peut-être encore.')
+    } finally {
+      invaliderApresPossession(queryClient)
+    }
+  }
 
   const ajoutOeuvre = useMutation({
     mutationFn: (console?: string) =>
@@ -860,7 +837,7 @@ export function EntityDetailPage() {
     }
     attendre(element.key, true)
     retraitTome.mutate(
-      { retires, libelle: element.label, edition: editionDuTotal?.editionName || undefined },
+      { retires, libelle: element.label },
       { onSettled: () => attendre(element.key, false) },
     )
   }
@@ -1191,10 +1168,7 @@ export function EntityDetailPage() {
               // "Annuler" has only six seconds to give it back.
               const tuile = tuiles.find((t) => t.volumeNumber === numero)
               if (tuile?.status === 'owned' && tuile.variant) {
-                retraitTome.mutate({
-                  retires: ownerships.filter((o) => o.variantId === tuile.variant!.id),
-                  edition: groupeActif?.editionName || undefined,
-                })
+                retraitTome.mutate({ retires: ownerships.filter((o) => o.variantId === tuile.variant!.id) })
               }
             }}
             onJeLAi={(numero) =>

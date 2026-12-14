@@ -55,8 +55,9 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await page.getByRole('button', { name: 'Confirmer le retrait du tome 2' }).click()
   await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
   await expect(page.getByText('1 / 6')).toBeVisible()
-  await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
-  await page.getByRole('button', { name: "J'ai le tome 2" }).click()
+  // --- "Annuler" puts the same copy back
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.getByRole('button', { name: 'Tome 2', exact: true })).toBeVisible()
   await expect(page.getByText('2 / 6')).toBeVisible()
 
   // --- And Ma collection knows it too, without a manual reload

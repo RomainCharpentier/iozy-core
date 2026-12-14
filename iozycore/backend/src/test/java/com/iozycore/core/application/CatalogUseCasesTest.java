@@ -158,7 +158,29 @@ class CatalogUseCasesTest {
     class Copies {
 
         private final InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
-        private final OwnershipService service = new OwnershipService(ownerships);
+        private final OwnershipService service = new OwnershipService(ownerships, entities, event -> {
+        });
+
+        @Test
+        void a_removed_copy_comes_back_with_its_fields_and_only_on_its_own_work() {
+            Entity work = entities.save(Entity.create(manga, "Berserk"));
+            UUID volume = work.addVariant("Tome 3", Map.of()).id();
+            entities.save(work);
+            LocalDate bought = LocalDate.of(2026, 8, 26);
+
+            Ownership back = service.reinstate(work.id(), volume, OwnershipCondition.USED, bought, "dédicacé",
+                    " Switch ");
+
+            assertThat(back.variantId()).contains(volume);
+            assertThat(back.condition()).isEqualTo(OwnershipCondition.USED);
+            assertThat(back.acquiredAt()).isEqualTo(bought);
+            assertThat(back.note()).isEqualTo("dédicacé");
+            assertThat(back.platform()).contains("Switch");
+            assertThatThrownBy(() -> service.reinstate(work.id(), UUID.randomUUID(), OwnershipCondition.NEW,
+                    null, null, null)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> service.reinstate(UUID.randomUUID(), null, OwnershipCondition.NEW,
+                    null, null, null)).isInstanceOf(NotFoundException.class);
+        }
 
         @Test
         void sold_then_restored_and_an_active_copy_cannot_be_restored() {

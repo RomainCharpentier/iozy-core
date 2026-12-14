@@ -1,4 +1,4 @@
-import { get, del, patch, buildQuery } from './client'
+import { get, del, patch, post, buildQuery } from './client'
 import type { OwnershipResponse } from '@/common/types/api'
 
 export function listOwnerships(entityId: string): Promise<OwnershipResponse[]> {
@@ -30,4 +30,10 @@ export function updateOwnershipPlatform(id: string, platform: string): Promise<O
  */
 export function deleteOwnership(id: string): Promise<void> {
   return del<void>(`/ownerships/${id}`)
+}
+
+/** The undo of a removal: the copy comes back with its date, condition, note and console. */
+export function reinstateOwnership(copie: OwnershipResponse): Promise<OwnershipResponse> {
+  const { entityId, variantId, condition, acquiredAt, note, platform } = copie
+  return post<OwnershipResponse>('/ownerships', { entityId, variantId, condition, acquiredAt, note, platform })
 }

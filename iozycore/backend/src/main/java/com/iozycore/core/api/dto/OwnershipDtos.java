@@ -17,6 +17,11 @@ public final class OwnershipDtos {
     public record UpdatePlatformRequest(String platform) {
     }
 
+    /** A removed copy, as the client last read it. No price: a price is never typed. */
+    public record ReinstateRequest(UUID entityId, UUID variantId, OwnershipCondition condition,
+                                   LocalDate acquiredAt, String note, String platform) {
+    }
+
     public record OwnershipResponse(UUID id, UUID entityId, UUID variantId, OwnershipCondition condition,
                                      OwnershipStatus status, LocalDate acquiredAt, String note,
                                      BigDecimal purchasePrice, String platform) {

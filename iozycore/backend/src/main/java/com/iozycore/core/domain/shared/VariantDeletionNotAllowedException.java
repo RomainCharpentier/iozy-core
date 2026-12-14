@@ -23,4 +23,15 @@ public class VariantDeletionNotAllowedException extends RuntimeException {
                 EntityDeletionNotAllowedException.count(ownershipCount, "exemplaire", "exemplaires"),
                 EntityDeletionNotAllowedException.count(experienceCount, "expérience", "expériences")) + ".");
     }
+
+    private VariantDeletionNotAllowedException(String message) {
+        super(message);
+    }
+
+    /** Another account owns, lived or wants this shared volume (F-03). */
+    public static VariantDeletionNotAllowedException heldByOtherAccounts(long accounts) {
+        return new VariantDeletionNotAllowedException("Impossible de supprimer ce tome : "
+                + (accounts > 1 ? accounts + " autres comptes l'ont dans leur collection ou leurs envies."
+                        : "un autre compte l'a dans sa collection ou ses envies."));
+    }
 }

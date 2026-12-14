@@ -5,6 +5,7 @@ import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.experience.ExperienceRepository;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import com.iozycore.core.domain.shared.EntityDeletionNotAllowedException;
 import com.iozycore.core.domain.shared.VariantDeletionNotAllowedException;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +48,8 @@ public class VariantDeletionService {
     /** What each universe does after the deletion of a volume - the cleanup of orphan editions, on the manga side (Batch 133). */
     private final List<VariantDeletionHook> hooks;
     private final EntityDeletionService entityDeletionService;
+    private final VariantHolders holders;
+    private final WishlistEntryRepository wishlistEntryRepository;
 
     /**
      * One transaction for the whole cascade: if any step fails, the volume
@@ -65,6 +68,13 @@ public class VariantDeletionService {
                 .count();
         if (ownershipCount > 0 || experienceCount > 0) {
             throw new VariantDeletionNotAllowedException(variantId, ownershipCount, experienceCount);
+        }
+        // F-03: the wishes of the other accounts would go with the volume (ON DELETE CASCADE),
+        // without a word. The current account's own wish is its own business.
+        long otherAccounts = holders.accountsHolding(variantId)
+                - (wishlistEntryRepository.findByVariantId(variantId).isPresent() ? 1 : 0);
+        if (otherAccounts > 0) {
+            throw VariantDeletionNotAllowedException.heldByOtherAccounts(otherAccounts);
         }
 
         Variant tomeSupprime = entity.variants().stream()

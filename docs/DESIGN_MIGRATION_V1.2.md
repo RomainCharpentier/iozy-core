@@ -3527,3 +3527,16 @@ lot 225 :
 - Pas encore : le prix maximum dans la recherche, la liste de chasse, les adresses réglables par l'administrateur.
 - Lot 328 relu : le reste de N-10 (journal, corbeille de 30 jours, annulation d'un import) passe après. Chaque geste
   en un appui a déjà son « Annuler », et l'import photo écrit après deux écrans de relecture.
+
+### Lot 330 — Un tome commun reste tant qu'un autre compte y tient (F-03)
+
+- Supprimer un tome du catalogue ne regardait que le compte connecté. Les envies des autres comptes partaient avec
+  lui, sans un mot (`ON DELETE CASCADE`). Leurs exemplaires et leurs expériences, eux, faisaient échouer la
+  suppression sur une erreur de base générique.
+- La suppression compte maintenant tous les comptes qui ont le tome (exemplaire, expérience ou envie) et refuse avec
+  « Impossible de supprimer ce tome : un autre compte l'a dans sa collection ou ses envies. » La propre envie du
+  compte connecté ne retient pas le tome. La règle ne joue qu'avec un autre compte : à un seul compte, rien ne change.
+- Test à deux comptes sur une vraie base (`VariantDeletionIsolationTest`) : il tombe quand la garde est retirée.
+- Pas encore : la trace des corrections d'une fiche commune (avec le journal de N-10).
+- A-22 : l'accueil suit déjà la règle depuis la « scène » (lot 258). Sur Collection, le volet de la maquette
+  remplacerait le vol de la jaquette vers la fiche : question posée au propriétaire.

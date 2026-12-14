@@ -23,6 +23,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import com.iozycore.core.domain.wishlist.WishlistEntry;
+import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,7 +47,10 @@ class VariantDeletionServiceTest {
     private final EntityDeletionService entityDeletionService =
             new EntityDeletionService(entityRepository, id -> new EntityReferenceCounter.EntityReferences(
                     ownershipRepository.findByEntityId(id).size(), experienceRepository.findByEntityId(id).size(), 0, 0, 0), List.of(new MangaEditionDeletionGuard(mangaEditionRepository)));
-    private final VariantDeletionService service = new VariantDeletionService(entityRepository, ownershipRepository, experienceRepository, List.of(new MangaOrphanEditionCleanup(mangaEditionRepository, marketPriceObservationRepository)), entityDeletionService);
+    /** How many accounts the "SQL" sees on the volume, all accounts together. */
+    private long holders = 0;
+    private final InMemoryWishlistEntryRepository wishes = new InMemoryWishlistEntryRepository();
+    private final VariantDeletionService service = new VariantDeletionService(entityRepository, ownershipRepository, experienceRepository, List.of(new MangaOrphanEditionCleanup(mangaEditionRepository, marketPriceObservationRepository)), entityDeletionService, variantId -> holders, wishes);
 
     @Test
     void a_variant_with_no_ownership_and_no_experience_is_deleted() {
@@ -75,6 +80,25 @@ class VariantDeletionServiceTest {
 
         // Never a partial deletion: the guard blocks BEFORE any call to entity.removeVariant.
         assertThat(entityRepository.findById(entity.id()).orElseThrow().variants()).hasSize(1);
+    }
+
+    @Test
+    void a_volume_another_account_holds_stays_in_the_catalogue_but_my_own_wish_does_not_hold_it() {
+        Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Death Note");
+        Variant held = entity.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        Variant wished = entity.addVariant("Tome 2", Map.of("volumeNumber", 2));
+        entity.addVariant("Tome 3", Map.of("volumeNumber", 3));
+        entityRepository.save(entity);
+
+        holders = 2;
+        assertThatThrownBy(() -> service.delete(entity.id(), held.id()))
+                .isInstanceOf(VariantDeletionNotAllowedException.class)
+                .hasMessage("Impossible de supprimer ce tome : 2 autres comptes l'ont dans leur collection ou leurs envies.");
+
+        holders = 1;
+        wishes.save(WishlistEntry.addVariant(entity.id(), wished.id(), LocalDate.now()));
+        service.delete(entity.id(), wished.id());
+        assertThat(entityRepository.findById(entity.id()).orElseThrow().variants()).hasSize(2);
     }
 
     @Test

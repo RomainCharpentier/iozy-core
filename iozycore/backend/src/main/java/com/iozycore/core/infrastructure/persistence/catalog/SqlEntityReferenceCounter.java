@@ -1,6 +1,7 @@
 package com.iozycore.core.infrastructure.persistence.catalog;
 
 import com.iozycore.core.application.EntityReferenceCounter;
+import com.iozycore.core.application.VariantHolders;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
@@ -18,7 +19,7 @@ import java.util.UUID;
  * count also sees what the current transaction has just written.
  */
 @Repository
-public class SqlEntityReferenceCounter implements EntityReferenceCounter {
+public class SqlEntityReferenceCounter implements EntityReferenceCounter, VariantHolders {
 
     private static final String COUNT = """
             SELECT
@@ -31,6 +32,13 @@ public class SqlEntityReferenceCounter implements EntityReferenceCounter {
               (SELECT count(*) FROM relationship WHERE source_entity_id = :id OR target_entity_id = :id)
             """;
 
+    private static final String HOLDERS = """
+            SELECT count(DISTINCT owner_id) FROM (
+              SELECT owner_id FROM ownership WHERE variant_id = :id
+              UNION ALL SELECT owner_id FROM experience WHERE variant_id = :id
+              UNION ALL SELECT owner_id FROM wishlist_entry WHERE variant_id = :id) holders
+            """;
+
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -40,6 +48,11 @@ public class SqlEntityReferenceCounter implements EntityReferenceCounter {
                 .setParameter("id", entityId)
                 .getSingleResult();
         return new EntityReferences(asLong(row[0]), asLong(row[1]), asLong(row[2]), asLong(row[3]), asLong(row[4]));
+    }
+
+    @Override
+    public long accountsHolding(UUID variantId) {
+        return asLong(entityManager.createNativeQuery(HOLDERS).setParameter("id", variantId).getSingleResult());
     }
 
     private static long asLong(Object value) {

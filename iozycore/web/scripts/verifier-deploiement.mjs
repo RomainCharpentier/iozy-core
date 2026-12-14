@@ -252,6 +252,24 @@ try {
   problemes.push(`hashed script not checked — ${cause.message}`)
 }
 
+// --- 6 quinquies. The glass keeps its blur in the served stylesheet
+//
+//     The minifier keeps only the last line of a prefixed pair: with the
+//     -webkit- line last, Chrome and Firefox got glass with no blur at all.
+try {
+  const coquille = await (await demander(`${app}/`)).text()
+  const feuille = coquille.match(/\/assets\/[^"']+\.css/)?.[0]
+  verifier(Boolean(feuille), 'the shell names a hashed stylesheet', 'no /assets/*.css in the shell')
+  if (feuille) {
+    const css = await (await fetch(`${base}${app}${feuille}`)).text()
+    const verre = css.match(/\.iozy-verre\{[^}]*\}/)?.[0] ?? ''
+    verifier(/(^|[{;])backdrop-filter:blur/.test(verre), 'the glass blurs in every browser',
+      `.iozy-verre: ${verre || 'absent'}`)
+  }
+} catch (cause) {
+  problemes.push(`glass stylesheet not checked — ${cause.message}`)
+}
+
 // --- 7. The anti-CSRF cookie, when there is TLS
 //
 //     Checked only over HTTPS: locally, `Secure` would prevent the cookie

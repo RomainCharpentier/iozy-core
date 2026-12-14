@@ -33,7 +33,7 @@ test('Ctrl K finds an owned work and Enter opens it', async ({ page }) => {
   await page.getByRole('combobox').fill(`lanterne ${suffixe}`)
   const options = palette.getByRole('option')
   await expect(options.first()).toHaveText(new RegExp(titre))
-  await expect(options.last()).toHaveText(`Chercher « lanterne ${suffixe} » dans le catalogue`)
+  await expect(options.last()).toHaveText(`Chercher « lanterne ${suffixe} » hors du catalogue`)
 
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()

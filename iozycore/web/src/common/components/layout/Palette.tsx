@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Camera, ClipboardList, Library, ScanLine, Search } from 'lucide-react'
 import { listWorks } from '@/common/api/works'
+import { searchEntities } from '@/common/api/entities'
+import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
+import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { Jaquette } from '@/common/components/Jaquette'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
@@ -29,22 +32,32 @@ const maintenant = () => Date.now()
 /** Works found "chez toi" shown at most, before the catalogue line. */
 const CHEZ_TOI_MAX = 6
 const REPRIS_MAX = 3
+/** Works of the installation's catalogue shown at most. */
+const CATALOGUE_MAX = 5
 
 /**
  * N-13, the palette, first slice: opened over the screen one is on (Ctrl K,
  * or the field of the top bar). Empty, it offers the gestures and the works
- * moved last; typed, it finds what I have first ("Chez toi"), then hands the
- * text to the catalogue search. Arrows choose, Enter opens, Escape closes.
+ * moved last; typed, it finds what I have first ("Chez toi"), then what the
+ * installation knows that I do not have, then hands the text to the search of
+ * the providers. Arrows choose, Enter opens, Escape closes. The chosen line is
+ * kept by its id: results arriving later never move the choice.
  */
 export function Palette({ onFermer }: { onFermer: () => void }) {
   const navigate = useNavigate()
   const boite = useModalA11y<HTMLDivElement>(true, onFermer)
   const [texte, setTexte] = useState('')
-  const [active, setActive] = useState(0)
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const recherche = useDebouncedValue(texte.trim(), 250)
   const idListe = useId()
 
   const oeuvres = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks })
   const types = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
+  const catalogue = useQuery({
+    queryKey: queryKeys.entities.search({ q: recherche }),
+    queryFn: () => searchEntities({ q: recherche }),
+    enabled: recherche.length > 0,
+  })
 
   const groupes = useMemo<Groupe[]>(() => {
     const libelleType = new Map((types.data ?? []).map((t) => [t.id, t.label]))
@@ -55,6 +68,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
       visuel: <Jaquette src={o.coverImageUrl} repli={null} className="h-11 w-8 rounded object-cover" />,
       aller: `/entity/${o.entityId}`,
     })
+    const chezMoi = new Set((oeuvres.data ?? []).map((o) => o.entityId))
     const q = texte.trim()
     if (!q) {
       return [
@@ -73,21 +87,35 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
     return [
       { titre: 'Chez toi', lignes: searchPocketCopy(oeuvres.data ?? [], q).slice(0, CHEZ_TOI_MAX).map(ligneOeuvre) },
       {
+        titre: 'Dans le catalogue de l’installation',
+        // The rule of the catalogue page: a work with nothing catalogued is not offered.
+        lignes: (recherche === q ? (catalogue.data ?? []) : [])
+          .filter((e) => !chezMoi.has(e.id) && e.variants.length > 0)
+          .slice(0, CATALOGUE_MAX)
+          .map((e) => ({
+            id: `catalogue-${e.id}`,
+            titre: e.title,
+            sousTitre: ['Pas chez toi', libelleType.get(e.entityTypeId)].filter(Boolean).join(' · '),
+            visuel: <Jaquette src={coverImageUrlFrom(e.attributes)} repli={null} className="h-11 w-8 rounded object-cover" />,
+            aller: `/entity/${e.id}`,
+          })),
+      },
+      {
         titre: 'Ailleurs',
         lignes: [
           {
             id: 'chercher',
-            titre: `Chercher « ${q} » dans le catalogue`,
+            titre: `Chercher « ${q} » hors du catalogue`,
             visuel: <Search size={20} />,
             aller: `/add?q=${encodeURIComponent(q)}`,
           },
         ],
       },
     ].filter((g) => g.lignes.length > 0)
-  }, [texte, oeuvres.data, types.data])
+  }, [texte, recherche, oeuvres.data, types.data, catalogue.data])
 
   const lignes = groupes.flatMap((g) => g.lignes)
-  const indexActif = Math.min(active, lignes.length - 1)
+  const indexActif = Math.max(0, lignes.findIndex((l) => l.id === activeId))
   const idOption = (ligne: Ligne) => `${idListe}-${ligne.id}`
 
   function ouvrir(ligne: Ligne | undefined) {
@@ -100,7 +128,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       const pas = event.key === 'ArrowDown' ? 1 : -1
-      setActive((indexActif + pas + lignes.length) % lignes.length)
+      setActiveId(lignes[(indexActif + pas + lignes.length) % lignes.length]?.id ?? null)
     } else if (event.key === 'Enter') {
       event.preventDefault()
       ouvrir(lignes[indexActif])
@@ -131,7 +159,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
             value={texte}
             onChange={(event) => {
               setTexte(event.target.value)
-              setActive(0)
+              setActiveId(null)
             }}
             onKeyDown={surTouche}
             className="h-16 min-w-0 flex-1 bg-transparent text-section text-textPrimary outline-none placeholder:text-textDim"
@@ -152,7 +180,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
                     id={idOption(ligne)}
                     role="option"
                     aria-selected={choisie}
-                    onMouseEnter={() => setActive(lignes.indexOf(ligne))}
+                    onMouseEnter={() => setActiveId(ligne.id)}
                     onClick={() => ouvrir(ligne)}
                     className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5 ${choisie ? 'bg-textPrimary/10' : ''}`}
                   >

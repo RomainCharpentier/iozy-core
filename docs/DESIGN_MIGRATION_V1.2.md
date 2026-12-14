@@ -3586,3 +3586,13 @@ lot 225 :
   par la palette.
 - Pas encore : l'aperçu à droite, Ctrl + Entrée pour ajouter, « frieren 14 », les résultats du catalogue dans la
   palette, la palette sur téléphone.
+
+### Lot 335 — La palette montre le catalogue de l'installation (N-13, deuxième tranche)
+
+- Entre « Chez toi » et « Ailleurs », une section « Dans le catalogue de l'installation » : ce que l'installation
+  connaît et que je n'ai pas (« Pas chez toi · Jeu vidéo »), cinq au plus. Même règle que la page Catalogue : une
+  œuvre sans rien de catalogué n'est pas proposée. La dernière ligne devient « Chercher « … » hors du catalogue ».
+- La ligne choisie est retenue par son identifiant : quand le catalogue répond après coup, le choix ne bouge pas.
+- Tests unitaires (dont l'exclusion de ce que j'ai déjà, qui tombe quand on la retire) ; parcours `palette`, `barre`,
+  `amis`.
+- Pas encore : l'aperçu, Ctrl + Entrée, « frieren 14 », le téléphone.

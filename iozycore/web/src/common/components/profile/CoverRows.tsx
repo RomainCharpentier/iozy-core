@@ -10,13 +10,6 @@ const MOST = 60
 /** Past this many, a whole category shows smaller covers: hundreds of stamps must stay a page. */
 const HUNDREDS = 40
 
-/** The height of a cover, and of the rows that hold them. */
-const SIZES = {
-  small: { cover: 'h-20', list: 'max-h-20' },
-  single: { cover: 'h-32', list: 'max-h-32' },
-  double: { cover: 'h-28', list: 'max-h-[234px]' },
-}
-
 /**
  * As many covers as whole rows hold; `whole`, all of them, larger, with what
  * is owned of each. The same elements in both, so no image loads again.
@@ -26,13 +19,13 @@ const SIZES = {
 export function CoverRows({
   works,
   linked,
-  size = 'single',
+  rows = 1,
   whole = false,
   flight,
 }: {
   works: (SharedFavoriteDto | SharedCollectionItemDto)[]
   linked: boolean
-  size?: keyof typeof SIZES
+  rows?: 1 | 2
   whole?: boolean
   /** Names the covers of this list, when they glide (see changerAvecVols). */
   flight?: string
@@ -55,11 +48,12 @@ export function CoverRows({
     return () => observer.disconnect()
   }, [works, whole])
 
+  const clipped = `gap-2.5 overflow-hidden ${rows === 2 ? 'max-h-[234px]' : 'max-h-32'}`
   return (
-    <ul ref={ref} className={`relative flex flex-wrap ${whole ? 'gap-x-4 gap-y-7 sm:gap-x-5' : `gap-2.5 overflow-hidden ${SIZES[size].list}`}`}>
+    <ul ref={ref} className={`relative flex flex-wrap ${whole ? 'gap-x-4 gap-y-7 sm:gap-x-5' : clipped}`}>
       {(whole ? works : works.slice(0, MOST)).map((work) => (
         // Whole, as wide as its cover: the words under it never push it.
-        <li key={work.entityId} className={whole ? 'flex w-min flex-col gap-2' : SIZES[size].cover}>
+        <li key={work.entityId} className={whole ? 'flex w-min flex-col gap-2' : rows === 2 ? 'h-28' : 'h-32'}>
           <ProfileCover
             work={work}
             linked={linked}

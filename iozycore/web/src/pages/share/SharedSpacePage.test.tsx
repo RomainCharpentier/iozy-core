@@ -140,6 +140,29 @@ describe('SharedSpacePage', () => {
     expect(screen.queryByText(serie.title, { selector: 'p' })).not.toBeInTheDocument()
   })
 
+  it('opens a small category from the index of the others, and the menu says where it is', async () => {
+    const serie = profil.collection[0].items[0]
+    const collection = Array.from({ length: 8 }, (_, i) => ({
+      label: `Catégorie ${i}`,
+      code: `C${i}`,
+      colorKey: null,
+      items: Array.from({ length: 8 - i }, (_, k) => ({ ...serie, entityId: `${i}-${k}`, title: `Pièce ${i}-${k}` })),
+    }))
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, collection })
+    ouvrir()
+
+    const others = await screen.findByRole('region', { name: 'Autres catégories' })
+    expect(within(others).getAllByRole('listitem')).toHaveLength(3)
+    await userEvent.click(within(others).getByRole('button', { name: 'Catégorie 7 1' }))
+
+    expect(screen.getByText('Pièce 7-0', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Autres catégories' })).not.toBeInTheDocument()
+    const menu = screen.getByRole('group', { name: 'Parties du profil' })
+    expect(within(menu).getByRole('button', { pressed: true })).toHaveTextContent('Autres catégories')
+    // The clicked line is gone: the keyboard goes on from the panel it opened.
+    expect(screen.getByRole('button', { name: 'Catégorie 7 1', expanded: true })).toHaveFocus()
+  })
+
   it('opens and closes a part from its own title', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()

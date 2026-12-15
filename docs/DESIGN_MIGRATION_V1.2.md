@@ -3729,3 +3729,12 @@ lot 225 :
 - Au-delà de 40 pièces, une catégorie ouverte montre des jaquettes plus petites.
 - Une nouvelle catégorie part avec la couleur la moins portée ; avant, elle était neutre tant qu'on n'en choisissait pas.
   La palette a huit teintes : au-delà, elles se répètent.
+
+### Lot 347 — Le profil : cinq catégories, puis les autres
+
+- Remarque du propriétaire le 2026-12-15 sur le lot 346 : encore illisible. Chaque catégorie paraissait deux fois, en
+  pastille puis en petit panneau, toutes du même poids. Les pastilles et les petits panneaux sont retirés.
+- Les cinq catégories les plus fournies gardent leur case et leur panneau. Les autres vont dans un seul panneau,
+  « Autres catégories » : une jaquette, un nom, un nombre ; une ligne ouvre sa catégorie. S'il n'en restait qu'une, elle
+  garde son panneau. À 25 catégories : 9 cases et 8 panneaux au lieu de 28 et 27.
+- Le menu ne bouge plus quand une petite catégorie raccourcit la page, et le clavier suit ce qu'une ligne ouvre.

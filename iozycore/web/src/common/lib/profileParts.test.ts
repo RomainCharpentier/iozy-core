@@ -1,60 +1,42 @@
 import { describe, expect, it } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
-import { isProfilePath, menuEntries, partAt, rankingEntries, slugsOf } from './profileParts'
+import { partsOf, worksCount } from './profileParts'
 
 const akira = { entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }
 const espace: SharedSpaceDto = {
   favorites: [],
   avatarVersion: null,
-  collection: [{ label: 'Jeu de société', items: [akira] }],
+  collection: [
+    { label: 'Manga', code: 'MANGA', colorKey: null, items: [akira] },
+    { label: 'Vinyles', code: 'VINYLES', colorKey: 'violet', items: [akira, akira] },
+  ],
   wishlist: [],
   memberSince: null,
   copies: 1,
   now: [],
   recent: [],
-  tierLists: [
-    { name: 'Manga', rows: [{ rank: 'S', works: [akira] }] },
-    { name: 'manga !', rows: [{ rank: 'A', works: [akira] }] },
-  ],
+  tierLists: [{ name: 'Manga', rows: [{ rank: 'S', works: [akira] }] }],
   friends: [],
 }
 
-describe('the addresses of the parts', () => {
-  it('are plain words, and never the same twice', () => {
-    expect(slugsOf(['Jeu de société', 'Coups de cœur 2025', 'Manga', 'manga !', '???', '漫画'])).toEqual([
-      'jeu-de-societe',
-      'coups-de-coeur-2025',
-      'manga',
-      'manga-2',
-      'sans-nom',
-      '漫画',
+describe('the parts of a profile', () => {
+  it('are only those that hold something', () => {
+    expect(partsOf(espace).map((p) => [p.label, p.count])).toEqual([
+      ['Manga', 1],
+      ['Vinyles', 2],
+      ['Classements', 1],
     ])
+    expect(worksCount(espace)).toBe(3)
   })
 
-  it('each open what their entry names', () => {
-    const second = rankingEntries(espace, '/u/lea')[1]
-    expect(second.to).toBe('/u/lea/classements/manga-2')
-    expect(partAt(espace, 'classements', 'manga-2')).toMatchObject({ index: 1, list: { name: 'manga !' } })
-    expect(partAt(espace, 'classements', undefined)).toMatchObject({ index: 0 })
-    expect(partAt(espace, 'collection', 'jeu-de-societe')).toMatchObject({ label: 'Jeu de société' })
+  it('have the color of their category, the one chosen by its owner first', () => {
+    const [manga, vinyles] = partsOf(espace)
+    expect(manga.color).toBe('var(--color-universeManga)')
+    expect(vinyles.color).toBe('var(--color-universeViolet)')
   })
 
-  it('open nothing when they name nothing', () => {
-    expect(partAt(espace, 'collection', 'manga')).toBeNull()
-    expect(partAt(espace, 'collection', undefined)).toBeNull()
-    expect(partAt(espace, 'classements', 'seinen')).toBeNull()
-    expect(partAt(espace, 'envies', undefined)).toBeNull()
-    expect(partAt(espace, 'prix', undefined)).toBeNull()
-  })
-
-  it('appear in the menu only when they hold something', () => {
-    expect(menuEntries(espace, '/profile').map((e) => e.label)).toEqual(['Jeu de société', 'Classements'])
-  })
-})
-
-describe('isProfilePath', () => {
-  it('covers Profil and its parts, not the import tool', () => {
-    expect(['/profile', '/profile/', '/profile/collection/manga', '/profile/envies'].every(isProfilePath)).toBe(true)
-    expect(['/profile/import', '/profiles', '/'].some(isProfilePath)).toBe(false)
+  it('never share a key, even with the same name', () => {
+    const twice = partsOf({ ...espace, collection: [espace.collection[0], espace.collection[0]] })
+    expect(new Set(twice.map((p) => p.key)).size).toBe(twice.length)
   })
 })

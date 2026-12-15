@@ -21,7 +21,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
   ['/to-buy/*', 'Mes manques'],
   ['/purchase-analysis/*', 'Analyse d’achat'],
   ['/public/share/*', 'Espace partagé'],
-  ['/u/:pseudo/*', 'Profil'],
+  ['/u/:pseudo', 'Profil'],
   ['/profile/*', 'Profil'],
   ['/settings', 'Réglages'],
   ['/import-bgg', 'Import BoardGameGeek'],
@@ -40,7 +40,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
  * in for the page, which happens WITHOUT the address changing.
  */
 export function pageTitle(pathname: string, connecte: boolean): string {
-  const publique = matchPath('/public/share/*', pathname) !== null || matchPath('/u/:pseudo/*', pathname) !== null
+  const publique = matchPath('/public/share/*', pathname) !== null || matchPath('/u/:pseudo', pathname) !== null
   if (!connecte && !publique) return `${BASE} · Connexion`
   const page = PAGES.find(([pattern]) => matchPath(pattern, pathname) !== null)
   return `${BASE} · ${page ? page[1] : 'Page introuvable'}`

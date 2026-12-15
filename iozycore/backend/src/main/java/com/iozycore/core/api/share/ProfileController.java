@@ -66,7 +66,7 @@ public class ProfileController {
         return publicProfile.favoriteIds();
     }
 
-    @Operation(summary = "Put a work in the favorites. 404 when the work does not exist")
+    @Operation(summary = "Put a work in the favorites. 404 when the work does not exist, 409 when there are already 10")
     @PutMapping("/favorites/{entityId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addFavorite(@PathVariable UUID entityId) {

@@ -6,6 +6,9 @@ import java.util.UUID;
 /** The works an account put in its favorites, shown first on its profile (its public page). */
 public interface FavoriteWorks {
 
+    /** One row of the profile (owner, 2026-12-15): more would no longer be a choice. */
+    int MAX = 10;
+
     /** The favorite works of an owner, the oldest first. */
     List<UUID> of(UUID ownerId);
 

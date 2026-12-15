@@ -247,7 +247,7 @@ export default function App() {
           }
         />
         <Route
-          path="/u/:pseudo/:partie?/:nom?"
+          path="/u/:pseudo"
           element={
             <CoversThroughServer.Provider value={false}>
               <SharedSpacePage />
@@ -282,7 +282,7 @@ export default function App() {
                   <Route path="/purchase-analysis/history/:id" element={<AnalysisHistoryDetailPage />} />
                   {/* "Partager" left on 2026-12-11: the public page is set on Profil. */}
                   <Route path="/share" element={<Navigate to="/profile" replace />} />
-                  <Route path="/profile/:partie?/:nom?" element={<ProfilePage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/import-bgg" element={<ImportBggPage />} />
                   <Route path="/administration" element={<AdministrationPage />} />
                   <Route path="/administration/comptes" element={<ComptesPage />} />

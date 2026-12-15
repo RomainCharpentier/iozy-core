@@ -3702,3 +3702,17 @@ lot 225 :
 - Parcours `partage` : une catégorie à son adresse, rechargée sans compte. Les 35 parcours passent.
 - Retouche du même jour : les favoris étaient trop grands (demande du propriétaire). Une seule rangée, 200 px de haut au
   plus au bureau et 160 px au téléphone ; la page du bureau passe de 2,6 à 2 écrans.
+
+### Lot 345 — Le profil : une seule page, en couleur, dix favoris
+
+- Demandé par le propriétaire le 2026-12-15, après le lot 344 : plus de couleur, plus de sous-adresses, un nombre
+  maximum de favoris et un moyen de les choisir ailleurs que sur les fiches.
+- Les sous-adresses du lot 344 sont retirées. Un chiffre ouvre sa partie sur place : le panneau grandit, les jaquettes
+  glissent à leur nouvelle taille, « Tout » ramène la page (`changerAvecVols`, View Transitions). Sans l'API ou avec le
+  mouvement réduit, le changement est direct. La partie ouverte reste dans l'entrée d'historique : le retour d'une
+  fiche la retrouve.
+- Couleur : chaque case et chaque panneau prend la couleur de sa catégorie, la même que sur Collection
+  (`SharedUniverse` envoie `code` et `colorKey`). 565 textes mesurés par thème, huit teintes : pire cas 4,5:1.
+- Dix favoris au plus, refusés au-delà par le serveur (409) et par l'import. Le crayon à côté de « Favoris » ouvre toutes
+  les jaquettes, avec un filtre : un appui met ou retire, enregistré aussitôt.
+- Parcours `partage` étendu ; les 35 passent. Pas fait : changer l'ordre des favoris.

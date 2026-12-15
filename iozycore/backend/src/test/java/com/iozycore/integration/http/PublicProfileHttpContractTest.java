@@ -139,7 +139,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist", "favorites", "avatarVersion",
                 "memberSince", "copies", "now", "recent", "tierLists", "friends");
         JsonNode universe = page.get("collection").get(0);
-        assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "items");
+        assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "code", "colorKey", "items");
         assertThat(fieldNames(universe.get("items").get(0))).containsExactlyInAnyOrder(
                 "entityId", "title", "coverImageUrl", "editions", "ownedVolumeCount", "totalVolumes");
         assertThat(fieldNames(page.get("wishlist").get(0))).containsExactlyInAnyOrder(
@@ -274,6 +274,24 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(favorites.get(0).get("title").asText()).isEqualTo(monster.title());
         assertThat(fieldNames(favorites.get(0))).containsExactlyInAnyOrder("entityId", "title", "coverImageUrl");
         mockMvc.perform(put("/api/share/profile/favorites/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void the_favorites_stop_at_ten_until_one_leaves() throws Exception {
+        List<Entity> works = new java.util.ArrayList<>();
+        for (int i = 0; i < 11; i++) works.add(work("Favori " + i));
+        entityManager.flush();
+        for (Entity work : works.subList(0, 10)) {
+            mockMvc.perform(put("/api/share/profile/favorites/{id}", work.id())).andExpect(status().isNoContent());
+        }
+
+        mockMvc.perform(put("/api/share/profile/favorites/{id}", works.get(10).id())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("tu as déjà 10 favoris, c'est le maximum."));
+        // One already chosen is not one more.
+        mockMvc.perform(put("/api/share/profile/favorites/{id}", works.get(0).id())).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/share/profile/favorites/{id}", works.get(0).id())).andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/share/profile/favorites/{id}", works.get(10).id())).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/share/profile/favorites")).andExpect(jsonPath("$.length()").value(10));
     }
 
     @Test

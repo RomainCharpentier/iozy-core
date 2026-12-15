@@ -173,7 +173,7 @@ public class SharedSpaceQuery {
             // Universe with nothing owned: absent, never an empty section
             // (same rule as My collection on the owner side).
             if (!items.isEmpty()) {
-                universes.add(new SharedUniverse(type.label(), items));
+                universes.add(new SharedUniverse(type.label(), type.code(), type.colorKey(), items));
             }
         }
         return universes;

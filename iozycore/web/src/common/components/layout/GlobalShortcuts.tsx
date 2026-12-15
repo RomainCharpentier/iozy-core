@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Settings, Wrench } from 'lucide-react'
-import { isProfilePath } from '@/common/lib/profileParts'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { myAvatarAddress } from '@/common/api/share'
 import { BoutonSortie } from '@/common/components/BoutonSortie'
@@ -159,7 +158,7 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
         to="/profile"
         title={intitule}
         aria-label={intitule}
-        aria-current={isProfilePath(pathname) ? 'page' : undefined}
+        aria-current={pathname === '/profile' ? 'page' : undefined}
         className={`iozy-verre iozy-avatar iozy-teinte overflow-hidden ${compact ? '!h-11 !w-11 !text-sm' : ''}`}
       >
         <AvatarCompte pseudo={compte?.pseudo ?? ''} src={myAvatarAddress(compte?.avatarVersion)} />

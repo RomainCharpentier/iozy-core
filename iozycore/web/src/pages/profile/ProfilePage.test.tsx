@@ -2,10 +2,12 @@
  * <b>Profil is the public page as anyone sees it (2026-12-12).</b>
  *
  * <p>The favorites first, then the collection and the wishes: what a visitor
- * of /u/pseudo sees, and nothing for its owner alone.
+ * of /u/pseudo sees. For its owner alone: the first gesture of an empty
+ * profile, and the choice of the favorites (2026-12-15).
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
@@ -18,12 +20,15 @@ const partage = vi.hoisted(() => ({
   getProfileVisibility: vi.fn(),
   setAvatar: vi.fn(),
   removeAvatar: vi.fn(),
+  listFavorites: vi.fn(),
+  addFavorite: vi.fn(),
+  removeFavorite: vi.fn(),
 }))
 vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), ...partage }))
 
 const espace: SharedSpaceDto = {
   favorites: [{ entityId: 'mononoke', title: 'Mononoke', coverImageUrl: null }],
-  collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
+  collection: [{ label: 'Manga', code: 'MANGA', colorKey: null, items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
   wishlist: [],
   memberSince: null,
   copies: 2,
@@ -40,11 +45,12 @@ function afficher(data: SharedSpaceDto = espace, open = true) {
   })
   partage.getMySpace.mockResolvedValue(data)
   partage.getProfileVisibility.mockResolvedValue({ open })
+  partage.listFavorites.mockResolvedValue(data.favorites.map((f) => f.entityId))
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/profile']}>
         <Routes>
-          <Route path="/profile/:partie?/:nom?" element={<ProfilePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -60,11 +66,11 @@ describe('the profile', () => {
     expect(await screen.findByRole('heading', { name: /^Favoris/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'romain' })).toBeInTheDocument()
     expect(screen.getAllByText('Mononoke').length).toBeGreaterThan(0)
-    expect(screen.getByRole('link', { name: 'Manga 1' })).toHaveAttribute('href', '/profile/collection/manga')
+    expect(screen.getByRole('region', { name: 'Manga' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
   })
 
-  it('shows nothing for its owner alone: no photo control, no visibility, no way to the settings', async () => {
+  it('keeps the settings elsewhere: no photo control, no visibility, no way to them', async () => {
     afficher(espace, false)
 
     await screen.findByRole('heading', { name: /^Favoris/ })
@@ -88,5 +94,49 @@ describe('the profile', () => {
 
     const liens = await screen.findAllByRole('link', { name: 'Akira : ouvrir la fiche' })
     for (const lien of liens) expect(lien).toHaveAttribute('href', '/entity/akira')
+  })
+  describe('the choice of the favorites', () => {
+    const works = Array.from({ length: 11 }, (_, i) => ({ entityId: `o${i}`, title: `Œuvre ${i}`, coverImageUrl: null, editions: [], ownedVolumeCount: 0, totalVolumes: null }))
+    const of = (n: number): SharedSpaceDto => ({
+      ...espace,
+      favorites: works.slice(0, n).map(({ entityId, title, coverImageUrl }) => ({ entityId, title, coverImageUrl })),
+      collection: [{ label: 'Manga', code: 'MANGA', colorKey: null, items: works }],
+    })
+
+    it('puts a work in and takes one out with a tap on its cover', async () => {
+      partage.addFavorite.mockResolvedValue(undefined)
+      partage.removeFavorite.mockResolvedValue(undefined)
+      afficher(of(2))
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Choisir mes favoris' }))
+      const dialog = screen.getByRole('dialog', { name: 'Favoris' })
+      expect(within(dialog).getByRole('status')).toHaveTextContent('2 / 10')
+
+      await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Œuvre 5' })).toBeEnabled())
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Œuvre 5' }))
+      await waitFor(() => expect(partage.addFavorite).toHaveBeenCalledWith('o5'))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Œuvre 0' }))
+      await waitFor(() => expect(partage.removeFavorite).toHaveBeenCalledWith('o0'))
+    })
+
+    it('stops at ten, and still lets one leave', async () => {
+      afficher(of(10))
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Choisir mes favoris' }))
+      const dialog = screen.getByRole('dialog', { name: 'Favoris' })
+      await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Œuvre 3' })).toBeEnabled())
+      expect(within(dialog).getByRole('status')).toHaveTextContent('10 / 10')
+      expect(within(dialog).getByRole('button', { name: 'Œuvre 10' })).toBeDisabled()
+    })
+
+    it('finds a work by its name, accents or not', async () => {
+      afficher({ ...of(1), wishlist: [{ entityId: 'p', title: 'Pokémon', coverImageUrl: null, addedAt: '2026-11-01' }] })
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Choisir mes favoris' }))
+      const dialog = screen.getByRole('dialog', { name: 'Favoris' })
+      await userEvent.type(within(dialog).getByRole('searchbox'), 'pokemon')
+      expect(within(dialog).getAllByRole('listitem')).toHaveLength(1)
+      expect(within(dialog).getByRole('button', { name: 'Pokémon' })).toBeInTheDocument()
+    })
   })
 })

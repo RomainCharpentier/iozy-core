@@ -883,6 +883,68 @@ html:active-view-transition * {
   height: 100%;
   object-fit: cover;
 }
+/* The profile moves in place (see changerAvecVols): what is named glides, what
+   leaves goes first, what comes rises a little after. A click during the move
+   still reaches the page. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+::view-transition-old(*):only-child {
+  animation: vol-sortie 160ms ease-out both;
+}
+::view-transition-new(*):only-child {
+  animation: vol-entree 340ms 120ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+/* The fill of the chosen figure passes under the figures, whichever way it goes. */
+::view-transition-group(root) {
+  z-index: -2;
+}
+::view-transition-group(profil-choix) {
+  z-index: -1;
+}
+@keyframes vol-sortie {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vol-entree {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+/* The parts of the profile, in the hue of their category (--u), all as light
+   as one another: mixed with the cream, the indigo and the green went grey. */
+.panneau-partie,
+.pastille-partie {
+  background: oklch(from var(--u) 0.905 0.036 h);
+}
+[data-theme='dark'] :is(.panneau-partie, .pastille-partie) {
+  background: oklch(from var(--u) 0.28 0.042 h);
+}
+.pastille-partie {
+  color: var(--color-textPrimary);
+  transition: background-color 200ms;
+}
+.pastille-partie:hover {
+  background: oklch(from var(--u) 0.86 0.055 h);
+}
+[data-theme='dark'] .pastille-partie:hover {
+  background: oklch(from var(--u) 0.35 0.055 h);
+}
+.pastille-partie__nombre {
+  color: color-mix(in srgb, var(--u) 82%, var(--color-textPrimary));
+}
+.pastille-partie[aria-pressed='true'],
+.pastille-partie[aria-pressed='true'] .pastille-partie__nombre {
+  color: var(--color-background);
+}
+
 @media (min-width: 768px) {
   .salle {
     /* No wider than the page gutter (1.5rem from md): the shelf bleeds into it,

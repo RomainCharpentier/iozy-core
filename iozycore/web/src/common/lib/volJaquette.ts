@@ -58,3 +58,43 @@ export function naviguerAvecVol(
   }
   transition.finished.then(nettoyer, nettoyer)
 }
+
+function effacerLesVols(conteneur: HTMLElement): void {
+  for (const el of conteneur.querySelectorAll<HTMLElement>('[data-vol]')) el.style.removeProperty('view-transition-name')
+}
+
+/** Names what is on screen among the elements marked `data-vol`, so each one moves on its own. */
+function nommerLesVols(conteneur: HTMLElement): void {
+  for (const el of conteneur.querySelectorAll<HTMLElement>('[data-vol]')) {
+    const { top, bottom, height } = el.getBoundingClientRect()
+    const visible = height > 0 && bottom > 0 && top < window.innerHeight && el.checkVisibility({ visibilityProperty: true })
+    if (visible) el.style.setProperty('view-transition-name', el.dataset.vol!)
+  }
+}
+
+let dernier: ViewTransition | null = null
+
+/**
+ * Changes a page in place while everything marked `data-vol` glides from where
+ * it was to where it goes; the rest crossfades. The names live only for the
+ * time of the move, so the theme switch and the flight to a work ignore them.
+ */
+export function changerAvecVols(conteneur: HTMLElement | null, changer: () => void): void {
+  if (!conteneur || typeof document.startViewTransition !== 'function' || mouvementReduit()) {
+    changer()
+    return
+  }
+  effacerLesVols(conteneur)
+  nommerLesVols(conteneur)
+  const transition = document.startViewTransition(() => {
+    effacerLesVols(conteneur)
+    flushSync(changer)
+    nommerLesVols(conteneur)
+  })
+  dernier = transition
+  // A second choice cuts the first short: the names are then its own.
+  const nettoyer = () => {
+    if (dernier === transition) effacerLesVols(conteneur)
+  }
+  transition.finished.then(nettoyer, nettoyer)
+}

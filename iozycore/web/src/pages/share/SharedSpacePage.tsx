@@ -78,7 +78,6 @@ function Contenu() {
           pseudo={pseudo}
           data={data}
           avatar={publicAvatarAddress(pseudo, data.avatarVersion)}
-          base={`/u/${encodeURIComponent(pseudo)}`}
           lienFiche={!!compte}
           actions={
             compte && !compte.invite && compte.pseudo.toLowerCase() !== pseudo.toLowerCase() ? <BoutonAmi pseudo={pseudo} /> : undefined

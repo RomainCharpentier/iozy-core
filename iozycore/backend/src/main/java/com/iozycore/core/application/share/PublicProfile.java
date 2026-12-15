@@ -88,10 +88,19 @@ public class PublicProfile {
         return favorites.of(utilisateurCourant.proprietaire());
     }
 
-    /** @throws NotFoundException no such work in the catalog */
+    /**
+     * @throws NotFoundException     no such work in the catalog
+     * @throws IllegalStateException the favorites are full
+     */
     public void addFavorite(UUID entityId) {
         entities.findById(entityId).orElseThrow(() -> new NotFoundException("Cette œuvre n'existe plus."));
-        favorites.add(utilisateurCourant.proprietaire(), entityId);
+        UUID owner = utilisateurCourant.proprietaire();
+        List<UUID> chosen = favorites.of(owner);
+        if (chosen.contains(entityId)) return;
+        if (chosen.size() >= FavoriteWorks.MAX) {
+            throw new IllegalStateException("tu as déjà " + FavoriteWorks.MAX + " favoris, c'est le maximum.");
+        }
+        favorites.add(owner, entityId);
     }
 
     public void removeFavorite(UUID entityId) {

@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { Plus, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/common/hooks/useAuth'
 import { getMySpace, myAvatarAddress } from '@/common/api/share'
@@ -8,15 +9,17 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { EspacePartage } from '@/common/components/EspacePartage'
 import { Squelette } from '@/common/components/Squelette'
+import { ChoixFavoris } from './ChoixFavoris'
 
 /**
- * Profil is the public page as anyone sees it (owner, 2026-12-12): nothing on
- * it is for its owner alone, except the first gesture of an empty profile,
- * which no visitor can open. The photo and the visibility live in Réglages,
- * the figures and the rankings in the tools of Ma collection.
+ * Profil is the public page as anyone sees it (owner, 2026-12-12). Two things
+ * on it are for its owner alone: the first gesture of an empty profile, and
+ * the choice of the favorites (2026-12-15). The photo and the visibility live
+ * in Réglages, the figures and the rankings in the tools of Ma collection.
  */
 export function ProfilePage() {
   const { compte } = useAuth()
+  const [choosing, setChoosing] = useState(false)
   const espace = useQuery({ queryKey: queryKeys.mySpace, queryFn: getMySpace, enabled: !!compte })
   usePleinCadre(jaquetteDeFond(espace.data))
 
@@ -30,14 +33,21 @@ export function ProfilePage() {
           pseudo={compte.pseudo}
           data={espace.data}
           avatar={myAvatarAddress(avatarVersion)}
-          base="/profile"
           lienFiche
+          onChooseFavorites={() => setChoosing(true)}
           actions={
-            showsNothing(espace.data) && (
+            showsNothing(espace.data) ? (
               <Link to="/add" className="btn-primaire">
                 <Plus size={18} aria-hidden="true" />
                 Ajouter une œuvre
               </Link>
+            ) : (
+              espace.data.favorites.length === 0 && (
+                <button type="button" onClick={() => setChoosing(true)} className="btn-secondaire">
+                  <Star size={16} aria-hidden="true" />
+                  Choisir mes favoris
+                </button>
+              )
             )
           }
         />
@@ -54,6 +64,7 @@ export function ProfilePage() {
           <Squelette lignes={3} />
         </>
       )}
+      {choosing && espace.data && <ChoixFavoris space={espace.data} onClose={() => setChoosing(false)} />}
     </div>
   )
 }

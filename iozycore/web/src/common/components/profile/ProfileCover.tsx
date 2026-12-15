@@ -14,6 +14,7 @@ export function ProfileCover({
   imageClassName = 'h-full w-auto min-w-14',
   loading,
   onShape,
+  flight,
 }: {
   work: SharedFavoriteDto
   linked: boolean
@@ -21,6 +22,8 @@ export function ProfileCover({
   imageClassName?: string
   loading?: 'eager'
   onShape?: (ratio: number) => void
+  /** The same name before and after a change of the page: the cover glides (see changerAvecVols). */
+  flight?: string
 }) {
   const image = (
     <Jaquette
@@ -41,7 +44,7 @@ export function ProfileCover({
   if (!linked) {
     return (
       // `relative` holds the hidden name: without it, it leaves a scrolling row and widens the page.
-      <span title={work.title} className={`relative block ${className}`}>
+      <span title={work.title} data-vol={flight} className={`relative block ${className}`}>
         {image}
         <span className="sr-only">{work.title}</span>
       </span>
@@ -51,6 +54,7 @@ export function ProfileCover({
     <Link
       to={`/entity/${work.entityId}`}
       title={work.title}
+      data-vol={flight}
       aria-label={`${work.title} : ouvrir la fiche`}
       className={`block transition-opacity hover:opacity-85 ${className}`}
     >

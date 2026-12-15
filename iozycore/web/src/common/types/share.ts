@@ -19,6 +19,9 @@ export interface SharedCollectionItemDto {
 
 export interface SharedUniverseDto {
   label: string
+  /** With `colorKey`, what its color comes from (see lib/entityTypeVisuals). */
+  code: string
+  colorKey: string | null
   items: SharedCollectionItemDto[]
 }
 

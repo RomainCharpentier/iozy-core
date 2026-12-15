@@ -350,6 +350,7 @@ public class ImportService {
             cumul.section("favorites", "Favoris");
             UUID owner = utilisateurCourant.proprietaire();
             List<UUID> already = favoriteWorks.of(owner);
+            int room = FavoriteWorks.MAX - already.size();
             for (ExportDocument.FavoriteExport f : liste(doc.favorites())) {
                 String sujet = nonVide(f.entityTitle(), "?");
                 UUID entityId = oeuvreId(f.entityId());
@@ -359,6 +360,10 @@ public class ImportService {
                 }
                 if (already.contains(entityId)) {
                     cumul.rattache("favorites", sujet, "déjà en favori");
+                    continue;
+                }
+                if (room-- <= 0) {
+                    cumul.ignore("favorites", sujet, FavoriteWorks.MAX + " favoris au maximum");
                     continue;
                 }
                 if (ecrire) {

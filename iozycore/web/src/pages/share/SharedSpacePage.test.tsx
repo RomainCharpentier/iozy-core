@@ -5,7 +5,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, type MemoryRouterProps } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SharedSpacePage } from './SharedSpacePage'
 import { getPublicProfile } from '@/common/api/share'
@@ -18,13 +18,15 @@ const amis = vi.hoisted(() => ({ getFriends: vi.fn(), addFriend: vi.fn(), remove
 vi.mock('@/common/api/friends', () => amis)
 vi.mock('@/common/hooks/useAuth', () => auth)
 
-function ouvrir(adresse = '/u/camille') {
+type InitialEntry = NonNullable<MemoryRouterProps['initialEntries']>[number]
+
+function ouvrir(adresse: InitialEntry = '/u/camille') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[adresse]}>
         <Routes>
-          <Route path="/u/:pseudo/:partie?/:nom?" element={<SharedSpacePage />} />
+          <Route path="/u/:pseudo" element={<SharedSpacePage />} />
           <Route path="/public/share/:token" element={<SharedSpacePage />} />
         </Routes>
       </MemoryRouter>
@@ -35,7 +37,7 @@ function ouvrir(adresse = '/u/camille') {
 const profil: SharedSpaceDto = {
   favorites: [{ entityId: 'nausicaa', title: 'Nausicaä', coverImageUrl: null }],
   avatarVersion: 1765400000000,
-  collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 4, totalVolumes: 6 }] }],
+  collection: [{ label: 'Manga', code: 'MANGA', colorKey: null, items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 4, totalVolumes: 6 }] }],
   wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: null, addedAt: '2026-11-01' }],
   memberSince: '2025-07',
   copies: 4,
@@ -102,49 +104,74 @@ describe('SharedSpacePage', () => {
     expect(getPublicProfile).toHaveBeenCalledWith('camille')
   })
 
-  it('opens each part from its figure, at its own address', async () => {
+  it('opens each part in place from its figure, and "Tout" brings the page back', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    const menu = await screen.findByRole('navigation', { name: 'Parties du profil' })
-    expect(within(menu).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['1 Manga', '/u/camille/collection/manga'],
-      ['1 Classements', '/u/camille/classements'],
-      ['1 Envies', '/u/camille/envies'],
-    ])
+    const menu = await screen.findByRole('group', { name: 'Parties du profil' })
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 Tout', '1 Manga', '1 Envies', '1 Classements'])
+    expect(within(menu).getByRole('button', { name: '1 Tout' })).toHaveAttribute('aria-pressed', 'true')
 
-    await userEvent.click(within(menu).getByRole('link', { name: '1 Manga' }))
+    await userEvent.click(within(menu).getByRole('button', { name: '1 Manga' }))
     // The progress in words, never "4/6".
     expect(screen.getByText('4 tomes sur 6')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '1 Manga' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('button', { name: '1 Manga' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByRole('region', { name: 'Favoris' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Envies' })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Profil' }))
+    await userEvent.click(within(menu).getByRole('button', { name: '1 Tout' }))
     expect(screen.getByRole('region', { name: 'Favoris' })).toBeInTheDocument()
+    expect(screen.queryByText('4 tomes sur 6')).not.toBeInTheDocument()
   })
 
-  it('shows a ranking small, and whole at its address', async () => {
+  it('opens and closes a part from its own title', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Classement Seinen' }))
-    const rangS = screen.getByRole('listitem', { name: 'Rang S' })
-    expect(within(rangS).getByText('Akira', { selector: '.sr-only' })).toBeInTheDocument()
-  })
-
-  it('opens the part of a link received', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue(profil)
-    ouvrir('/u/camille/envies')
-
-    expect(await screen.findByRole('region', { name: 'Envies' })).toBeInTheDocument()
+    const envies = await screen.findByRole('region', { name: 'Envies' })
+    await userEvent.click(within(envies).getByRole('button', { name: 'Envies 1' }))
     expect(screen.getByText('Pluto', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Manga' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Envies 1', expanded: true }))
+    expect(screen.getByRole('region', { name: 'Manga' })).toBeInTheDocument()
   })
 
-  it('shows the profile at an address that names nothing', async () => {
+  it('shows the rankings small, and the chosen one whole', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({
+      ...profil,
+      tierLists: [...profil.tierLists, { name: 'Jeux', rows: [{ rank: 'A', works: [{ entityId: 'elden', title: 'Elden Ring', coverImageUrl: null }] }] }],
+    })
+    ouvrir()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Classement Jeux' }))
+    expect(within(screen.getByRole('listitem', { name: 'Rang A' })).getByText('Elden Ring', { selector: '.sr-only' })).toBeInTheDocument()
+
+    await userEvent.click(within(screen.getByRole('group', { name: 'Classements' })).getByRole('button', { name: 'Seinen' }))
+    expect(screen.getByRole('listitem', { name: 'Rang S' })).toBeInTheDocument()
+    expect(screen.queryByRole('listitem', { name: 'Rang A' })).not.toBeInTheDocument()
+  })
+
+  it('finds the open part again when one comes back from a work', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
-    ouvrir('/u/camille/collection/jeu-video')
+    ouvrir({ pathname: '/u/camille', state: { profil: { key: 'envies', ranking: 0 } } })
+
+    expect(await screen.findByText('Pluto', { selector: 'p' })).toBeInTheDocument()
+  })
+
+  it('shows everything when the part kept open is gone', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, wishlist: [] })
+    ouvrir({ pathname: '/u/camille', state: { profil: { key: 'envies', ranking: 0 } } })
 
     expect(await screen.findByRole('region', { name: 'Favoris' })).toBeInTheDocument()
+  })
+
+  it('never offers a visitor to choose the favorites', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    await screen.findByRole('region', { name: 'Favoris' })
+    expect(screen.queryByRole('button', { name: 'Choisir mes favoris' })).not.toBeInTheDocument()
   })
 
   it('opens the page of a work from its cover, for someone signed in', async () => {
@@ -173,9 +200,9 @@ describe('SharedSpacePage', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())).toEqual([
       'Favoris',
       'Manga 1',
+      'Envies 1',
       'Classements 1',
       'En ce moment',
-      'Envies',
       'Amis',
     ])
   })
@@ -188,23 +215,12 @@ describe('SharedSpacePage', () => {
     expect(screen.queryByRole('region', { name: 'Derniers ajouts' })).not.toBeInTheDocument()
   })
 
-  it('shows ten favorites, and the title opens the others', async () => {
-    const favorites = Array.from({ length: 11 }, (_, i) => ({ entityId: `f${i}`, title: `Favori ${i + 1}`, coverImageUrl: null }))
-    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites })
-    ouvrir()
-
-    const favoris = await screen.findByRole('region', { name: 'Favoris' })
-    expect(within(favoris).getAllByRole('listitem')).toHaveLength(10)
-    await userEvent.click(within(favoris).getByRole('link', { name: 'Favoris' }))
-    expect(screen.getByText('Favori 11', { selector: 'p' })).toBeInTheDocument()
-  })
-
   it('makes a page of a few works, without a menu that would repeat them', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites: [], wishlist: [], tierLists: [], now: [], friends: [] })
     ouvrir()
 
     expect(await screen.findByRole('list', { name: 'Manga' })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Parties du profil' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Parties du profil' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
   })
 

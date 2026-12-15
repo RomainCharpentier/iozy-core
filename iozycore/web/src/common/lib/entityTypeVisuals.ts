@@ -115,6 +115,9 @@ const BY_CODE: Record<string, EntityTypeVisual> = {
   BOOK: { ...COLOR_TOKENS.ambre, icon: Book, aspectClassName: 'aspect-[2/3]' },
 }
 
+/** What the visual of a type depends on. */
+type TypeIdentity = Pick<EntityTypeDto, 'code'> & Partial<Pick<EntityTypeDto, 'colorKey' | 'iconKey' | 'aspectKey'>>
+
 /**
  * Visual of a type. The identity CHOSEN by the user (colorKey/iconKey,
  * see EntityType on the backend side) wins over everything else - including
@@ -124,7 +127,7 @@ const BY_CODE: Record<string, EntityTypeVisual> = {
  * Accepts a simple code (callers that only have that at hand) or the whole
  * type, the only carrier of the chosen keys.
  */
-export function getEntityTypeVisual(type: EntityTypeDto | string | undefined): EntityTypeVisual {
+export function getEntityTypeVisual(type: TypeIdentity | string | undefined): EntityTypeVisual {
   const code = typeof type === 'string' ? type : type?.code
   const base = (code && BY_CODE[code]) || FALLBACK
   if (typeof type === 'string' || !type) {

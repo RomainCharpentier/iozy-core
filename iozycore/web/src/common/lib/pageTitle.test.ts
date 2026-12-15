@@ -25,8 +25,6 @@ describe('pageTitle', () => {
 
   it('leaves the public shared space out of the sign-in rule', () => {
     expect(pageTitle('/public/share/abc', false)).toBe('IozyCore · Espace partagé')
-    expect(pageTitle('/u/lea', false)).toBe('IozyCore · Profil')
-    expect(pageTitle('/u/lea/collection/manga', false)).toBe('IozyCore · Profil')
   })
 
   it('says so on an unknown address', () => {

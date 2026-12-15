@@ -1,107 +1,112 @@
 import type { ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
-import { TierBadge } from '@/common/components/TierBadge'
 import { publicAvatarAddress } from '@/common/api/share'
-import { rankingEntries, universeEntries, worksCount } from '@/common/lib/profileParts'
+import { ALL, FAVORITES_MAX, RANKINGS, WISHES, worksCount, type ProfilePart } from '@/common/lib/profileParts'
 import type { SharedSpaceDto } from '@/common/types/share'
 import { CoverRows } from './CoverRows'
 import { FavoritesShelf } from './FavoritesShelf'
 import { ProfileCover } from './ProfileCover'
+import { ProfilePanel } from './ProfilePanel'
+import { ProfileRankings } from './ProfileRankings'
 
-const FAVORITES_SHOWN = 10
 /** Up to this many works of one category, they are the page: large, in its middle. */
 const FEW = 10
 
-/** The profile at a glance: a taste of each part, whose title opens it whole. */
-export function ProfileOverview({ data, base, linked }: { data: SharedSpaceDto; base: string; linked: boolean }) {
+/** What the menu opened: everything at a glance, or one part alone, whole. */
+export interface Opened {
+  key: string
+  /** Which ranking, when the rankings are open. */
+  ranking: number
+}
+
+export function ProfileOverview({
+  data,
+  parts,
+  open,
+  onOpen,
+  linked,
+  onChooseFavorites,
+}: {
+  data: SharedSpaceDto
+  parts: ProfilePart[]
+  open: Opened
+  onOpen: (key: string, ranking?: number) => void
+  linked: boolean
+  onChooseFavorites?: () => void
+}) {
   const works = worksCount(data)
+  const all = open.key === ALL
   const few = data.favorites.length === 0 && data.collection.length === 1 && works <= FEW
-  const universes = universeEntries(data, base)
-  const rankings = rankingEntries(data, base)
   const rows = [
     { title: 'En ce moment', works: data.now },
     // The newest of a collection they cover whole would only repeat it.
     { title: 'Derniers ajouts', works: works > data.recent.length ? data.recent : [] },
-    { title: 'Envies', works: data.wishlist, to: `${base}/envies` },
   ].filter((r) => r.works.length > 0)
 
   return (
     <>
-      {data.favorites.length > 0 && (
-        <Section title="Favoris" to={data.favorites.length > FAVORITES_SHOWN ? `${base}/favoris` : undefined}>
-          <FavoritesShelf works={data.favorites.slice(0, FAVORITES_SHOWN)} linked={linked} />
+      {all && data.favorites.length > 0 && (
+        <Section title="Favoris" action={onChooseFavorites && <ChooseButton onClick={onChooseFavorites} />}>
+          <FavoritesShelf works={data.favorites.slice(0, FAVORITES_MAX)} linked={linked} />
         </Section>
       )}
 
-      {few ? (
+      {few && all && (
         <ul aria-label={data.collection[0].label} className="flex flex-wrap justify-center gap-4">
           {data.collection[0].items.map((work) => (
-            <li key={work.entityId} className="h-44 sm:h-72">
+            <li key={work.entityId} className="h-44 sm:h-60">
               <ProfileCover work={work} linked={linked} className="h-full" imageClassName="h-full w-auto min-w-14 shadow-2xl" />
             </li>
           ))}
         </ul>
-      ) : (
-        data.collection.length > 0 && (
-          <div className={`grid gap-x-14 gap-y-9 ${columns(data.collection.length)}`}>
-            {data.collection.map((universe, i) => (
-              <Section key={universes[i].key} title={universe.label} count={universe.items.length} to={universes[i].to}>
-                <CoverRows works={universe.items} linked={linked} rows={2} />
-              </Section>
-            ))}
-          </div>
-        )
       )}
 
-      {rankings.length > 0 && (
-        <Section title="Classements" count={rankings.length} to={`${base}/classements`}>
-          <ul className="defilement-discret -mr-4 flex gap-6 overflow-x-auto pr-4 sm:mr-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-x-8 sm:overflow-visible sm:pr-0">
-            {data.tierLists.map((list, i) => (
-              <li key={rankings[i].key} className="w-52 min-w-0 shrink-0 sm:w-auto">
-                {/* Small here, whole behind: the ranking opens, not its covers. */}
-                <Link
-                  to={rankings[i].to}
-                  aria-label={`Classement ${list.name}`}
-                  className="block h-full border-t border-lineStrong pt-3 transition-opacity hover:opacity-85"
-                >
-                  <TexteCoupe as="span" texte={list.name} className="mb-3 block truncate text-base font-semibold text-textPrimary" />
-                  <span className="flex flex-col gap-1">
-                    {list.rows.slice(0, 3).map((row) => (
-                      <span key={row.rank} className="flex h-11 items-center gap-1 overflow-hidden">
-                        <TierBadge rank={row.rank} size="compact" className="!h-11 !w-7 !rounded" />
-                        {row.works.slice(0, 8).map((work) => (
-                          <ProfileCover
-                            key={work.entityId}
-                            work={work}
-                            linked={false}
-                            className="h-11 shrink-0"
-                            imageClassName="h-full w-auto min-w-7"
-                          />
-                        ))}
-                      </span>
-                    ))}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+      {/* They share the rows and fill them: never a hole, whatever their number. */}
+      <div className="isolate flex flex-wrap gap-4 empty:hidden">
+        {parts.map((part, i) => {
+          const whole = part.key === open.key
+          if (!whole && (!all || (few && i === 0))) return null
+          const toggle = () => onOpen(whole ? ALL : part.key)
+          if (part.key === RANKINGS) {
+            return (
+              <ProfilePanel key={part.key} part={part} open={whole} onToggle={toggle} wide>
+                <ProfileRankings
+                  lists={data.tierLists}
+                  open={whole ? open.ranking : null}
+                  linked={linked}
+                  onOpen={(ranking) => onOpen(RANKINGS, ranking)}
+                />
+              </ProfilePanel>
+            )
+          }
+          return (
+            <ProfilePanel key={part.key} part={part} open={whole} onToggle={toggle}>
+              <CoverRows
+                works={part.key === WISHES ? data.wishlist : data.collection[i].items}
+                linked={linked}
+                rows={2}
+                whole={whole}
+                flight={part.key}
+              />
+            </ProfilePanel>
+          )
+        })}
+      </div>
 
-      {rows.length > 0 && (
-        <div className={`grid gap-x-14 gap-y-9 ${columns(rows.length)}`}>
+      {all && rows.length > 0 && (
+        <div className={`grid gap-x-14 gap-y-8 ${rows.length > 1 ? '@3xl:grid-cols-2' : ''}`}>
           {rows.map((row) => (
-            <Section key={row.title} title={row.title} to={row.to}>
+            <Section key={row.title} title={row.title}>
               <CoverRows works={row.works} linked={linked} />
             </Section>
           ))}
         </div>
       )}
 
-      {data.friends.length > 0 && (
+      {all && data.friends.length > 0 && (
         <Section title="Amis">
           <ul className="flex flex-wrap gap-5">
             {data.friends.map((friend) => (
@@ -128,33 +133,27 @@ export function ProfileOverview({ data, base, linked }: { data: SharedSpaceDto; 
   )
 }
 
-function columns(n: number): string {
-  return n === 1 ? '' : n === 2 ? '@3xl:grid-cols-2' : '@4xl:grid-cols-3'
+function ChooseButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Choisir mes favoris"
+      title="Choisir mes favoris"
+      className="flex h-11 w-11 items-center justify-center rounded-full text-textPrimary transition-colors hover:bg-softBtn"
+    >
+      <Pencil size={16} aria-hidden="true" />
+    </button>
+  )
 }
 
-/** A title that opens its part, when it has one. */
-function Section({ title, count, to, children }: { title: string; count?: number; to?: string; children: ReactNode }) {
-  const name = (
-    <span>
-      {title} {count !== undefined && <span className="ml-0.5 font-body text-sm font-normal text-textDim">{count}</span>}
-    </span>
-  )
+function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-2">
-      <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
-        {to ? (
-          <Link to={to} className="group flex min-h-11 items-center justify-between gap-3">
-            {name}
-            <ChevronRight
-              size={18}
-              aria-hidden="true"
-              className="shrink-0 text-textDim transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-            />
-          </Link>
-        ) : (
-          <span className="flex min-h-11 items-center">{name}</span>
-        )}
-      </h2>
+      <div className="flex min-h-11 items-center gap-1">
+        <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">{title}</h2>
+        {action}
+      </div>
       {children}
     </section>
   )

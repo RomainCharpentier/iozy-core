@@ -57,7 +57,8 @@ public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistIt
     public record SharedTierRow(String rank, List<SharedFavorite> works) {
     }
 
-    public record SharedUniverse(String label, List<SharedCollectionItem> items) {
+    /** {@code code} and {@code colorKey} (null: the default of the code) name its color: only the client knows the shades. */
+    public record SharedUniverse(String label, String code, String colorKey, List<SharedCollectionItem> items) {
     }
 
     /**

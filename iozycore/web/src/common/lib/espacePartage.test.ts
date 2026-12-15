@@ -5,7 +5,7 @@ import { jaquetteDeFond, lignesCollection, moisDe } from './espacePartage'
 const espace: SharedSpaceDto = {
   favorites: [],
   avatarVersion: null,
-  collection: [{ label: 'Manga', items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: 'akira.jpg', editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
+  collection: [{ label: 'Manga', code: 'MANGA', colorKey: null, items: [{ entityId: 'akira', title: 'Akira', coverImageUrl: 'akira.jpg', editions: [], ownedVolumeCount: 2, totalVolumes: 6 }] }],
   wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: 'pluto.jpg', addedAt: '2026-11-01' }],
   memberSince: null,
   copies: 2,

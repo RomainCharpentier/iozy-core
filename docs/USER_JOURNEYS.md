@@ -1286,9 +1286,9 @@ n'appelant que l'endpoint public.
 
 ### 54. Consulter son profil
 
-> **Depuis le lot 344 (2026-12-15)**, la photo et le pseudo sont au centre et les chiffres servent de menu. Chaque
-> partie a son adresse : `/profile/collection/<catégorie>`, `/profile/classements/<liste>`, `/profile/envies`, et les
-> mêmes sous `/u/<pseudo>`.
+> **Depuis les lots 344 et 345 (2026-12-15)**, la photo et le pseudo sont au centre et les chiffres servent de menu.
+> Chaque chiffre ouvre sa partie sur la même page, sans changer d'adresse ; « Tout » ramène l'ensemble. Le
+> propriétaire choisit ses favoris (dix au plus) avec le crayon du profil ou l'étoile d'une fiche.
 
 > **Depuis le lot 295 (2026-12-11)**, Profil est la page publique vue par son
 > propriétaire : la photo (envoyée depuis Profil), le pseudo fixé à

@@ -3664,3 +3664,12 @@ lot 225 :
 - L'écran Tier Lists disparaît, `/tier-lists` redirige vers `/collection?vue=classement`. Le menu « … » de Collection
   n'avait plus qu'une entrée : c'est un bouton direct vers les catégories, pour l'administrateur.
 - Pas fait : classer une œuvre qu'on n'a pas (le serveur ne classe que ce qu'on possède).
+
+### Lot 342 — La vue Liste suit les filtres (A-26, quatrième tranche)
+
+- « Lignes » s'appelle « Liste ». Elle ignorait Tout, À compléter, Suivies, Envies et les tags : elle montre
+  maintenant les mêmes œuvres que les étagères, y compris une œuvre seulement suivie (sans compte).
+- Les œuvres pas commencées passent en dernier. L'index des catégories, qui défile vers les salles, ne s'affiche
+  plus dans cette vue, où il ne menait nulle part.
+- Reste d'A-26 : les colonnes de la maquette (où j'en suis, détail, rang, entré le) et leur tri, le filtre en tapant,
+  « Compact » que la maquette n'a pas.

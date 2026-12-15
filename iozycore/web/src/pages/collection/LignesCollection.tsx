@@ -6,11 +6,17 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Jaquette } from '@/common/components/Jaquette'
 import { Squelette } from '@/common/components/Squelette'
 import { queryKeys } from '@/common/lib/queryKeys'
-import type { WorkProgressDto } from '@/common/types/api'
+import { coverImageUrlFrom } from '@/common/lib/coverImage'
+import type { EntityResponse, WorkProgressDto } from '@/common/types/api'
 
-/** What is closest to complete comes first; what is complete goes last. */
-function ordre(a: WorkProgressDto, b: WorkProgressDto): number {
-  const rang = (o: WorkProgressDto) => (o.missingCount > 0 ? 0 : o.totalCount === null ? 1 : 2)
+type Ligne = Pick<
+  WorkProgressDto,
+  'entityId' | 'entityTypeId' | 'title' | 'coverImageUrl' | 'ownedCount' | 'totalCount' | 'missingCount'
+>
+
+/** What is closest to complete comes first, then what is complete; what is not started goes last. */
+function ordre(a: Ligne, b: Ligne): number {
+  const rang = (o: Ligne) => (o.ownedCount === 0 ? 3 : o.missingCount > 0 ? 0 : o.totalCount === null ? 1 : 2)
   return rang(a) - rang(b) || a.missingCount - b.missingCount || a.title.localeCompare(b.title, 'fr')
 }
 
@@ -19,15 +25,32 @@ function ordre(a: WorkProgressDto, b: WorkProgressDto): number {
  * owned, the count beside it. Everything followed fits on one screen. The bar
  * only says how many, never which ones: the entity page shows each element.
  * An unknown total draws no bar, since a proportion would be a guess.
+ * `oeuvres`: the works the filters of the page keep. One only followed is in no
+ * progress list: its line has no count.
  */
-export function LignesCollection() {
-  const oeuvres = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks })
+export function LignesCollection({ oeuvres }: { oeuvres: EntityResponse[] }) {
+  const progression = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks })
   const types = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
-  if (oeuvres.isPending) return <Squelette lignes={8} />
-  if (oeuvres.isError) return <ErrorBanner message={oeuvres.error.message} />
+  if (progression.isPending) return <Squelette lignes={8} />
+  if (progression.isError) return <ErrorBanner message={progression.error.message} />
   const nomDuType = new Map((types.data ?? []).map((t) => [t.id, t.label]))
-  const lignes = oeuvres.data.filter((o) => o.ownedCount > 0).sort(ordre)
-  const aTrouver = lignes.reduce((somme, o) => somme + o.missingCount, 0)
+  const parOeuvre = new Map(progression.data.map((o) => [o.entityId, o]))
+  const lignes = oeuvres
+    .map(
+      (e): Ligne =>
+        parOeuvre.get(e.id) ?? {
+          entityId: e.id,
+          entityTypeId: e.entityTypeId,
+          title: e.title,
+          coverImageUrl: coverImageUrlFrom(e.attributes),
+          ownedCount: 0,
+          totalCount: null,
+          missingCount: 0,
+        },
+    )
+    .sort(ordre)
+  // Only what is started is "à trouver": a wish is not a hole.
+  const aTrouver = lignes.reduce((somme, o) => somme + (o.ownedCount > 0 ? o.missingCount : 0), 0)
 
   return (
     <section aria-label="Ma collection, ligne par ligne">
@@ -62,8 +85,12 @@ export function LignesCollection() {
                   )}
                 </span>
                 <span className="min-w-[72px] text-right font-display text-corps font-semibold whitespace-nowrap text-textPrimary">
-                  {oeuvre.ownedCount}
-                  <span className="font-medium text-textDim">{total !== null ? `/${total}` : ' · total inconnu'}</span>
+                  {(total !== null || oeuvre.ownedCount > 0) && (
+                    <>
+                      {oeuvre.ownedCount}
+                      <span className="font-medium text-textDim">{total !== null ? `/${total}` : ' · total inconnu'}</span>
+                    </>
+                  )}
                 </span>
               </Link>
             </li>

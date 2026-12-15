@@ -30,6 +30,9 @@ vi.mock('@/common/api/insights', () => apiInsights)
 const donnees = vi.hoisted(() => ({ useDonneesCollection: vi.fn() }))
 vi.mock('./useDonneesCollection', () => donnees)
 
+const apiWorks = vi.hoisted(() => ({ listWorks: vi.fn() }))
+vi.mock('@/common/api/works', () => apiWorks)
+
 const LU = tag('Lu')
 const MANGA = typeDeCollection('MANGA', 'Manga')
 
@@ -174,6 +177,38 @@ describe('the rooms', () => {
 
     expect(screen.queryByText('Trier')).not.toBeInTheDocument()
     expect(screen.queryByText('Regrouper')).not.toBeInTheDocument()
+  })
+})
+
+describe('the list view', () => {
+  it('keeps the works the filter keeps, one only followed included', async () => {
+    const progression = (entityId: string, title: string) => ({
+      entityId,
+      entityTypeId: MANGA.id,
+      title,
+      coverImageUrl: null,
+      ownedCount: 1,
+      totalCount: 4,
+      missingCount: 3,
+    })
+    // Monster is followed, neither owned nor wished: the server lists no progress for it.
+    const monster = oeuvre({ titre: 'Monster', typeId: MANGA.id, tomes: [tome(1)] })
+    const avant = donnees.useDonneesCollection()
+    donnees.useDonneesCollection.mockReturnValue({
+      ...avant,
+      entities: [BERSERK, VAGABOND, monster],
+      oeuvresSuivies: new Set([BERSERK.id, monster.id]),
+    })
+    apiWorks.listWorks.mockResolvedValue([progression(BERSERK.id, 'Berserk'), progression(VAGABOND.id, 'Vagabond')])
+    render(<ShelfPage />, { wrapper: enrobage })
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+    expect(await screen.findByRole('link', { name: /Vagabond/ })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: /Suivies/ }))
+    expect(screen.queryByRole('link', { name: /Vagabond/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Berserk/ })).toHaveTextContent('1/4')
+    expect(screen.getByRole('link', { name: /Monster/ })).not.toHaveTextContent('0')
   })
 })
 

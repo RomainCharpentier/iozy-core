@@ -139,6 +139,7 @@ export function ShelfPage() {
     [allEntities, etats],
   )
   const unSeulType = titresParType.size <= 1
+  const enListe = preferences.affichage === 'lignes'
 
   const salles = useMemo(
     () =>
@@ -252,7 +253,8 @@ export function ShelfPage() {
         {classement && <CategoriesClassement />}
         {classement && <ListesClassement className="hidden lg:flex" />}
         {!classement && chiffres && <ChiffresCollection />}
-        {!classement && !chiffres && !unSeulType && salles.length > 1 && (
+        {/* The index scrolls to the rooms: the list view has none. */}
+        {!classement && !chiffres && !enListe && !unSeulType && salles.length > 1 && (
           <div className="hidden lg:block">
             <BarreCategories colonne salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
           </div>
@@ -366,15 +368,15 @@ export function ShelfPage() {
       {classement && <ListesClassement className="mt-8 flex lg:hidden" />}
 
       {/* On a phone the poster has no room for the index: the rooms keep their sticky bar. */}
-      {!classement && !unSeulType && salles.length > 1 && (
+      {!classement && !enListe && !unSeulType && salles.length > 1 && (
         <div className="lg:hidden">
           <BarreCategories salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
         </div>
       )}
 
       <div ref={zone} data-affichage={preferences.affichage} className="mt-3 flex flex-col">
-        {!classement && preferences.affichage === 'lignes' && <LignesCollection />}
-        {!classement && preferences.affichage !== 'lignes' && salles.map(({ entityType, objets, nombre }) => (
+        {!classement && enListe && <LignesCollection oeuvres={triees} />}
+        {!classement && !enListe && salles.map(({ entityType, objets, nombre }) => (
           <SalleCollection
             key={entityType.id}
             entityType={entityType}

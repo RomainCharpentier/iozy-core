@@ -33,6 +33,9 @@ vi.mock('./useDonneesCollection', () => donnees)
 const apiWorks = vi.hoisted(() => ({ listWorks: vi.fn() }))
 vi.mock('@/common/api/works', () => apiWorks)
 
+const apiTierLists = vi.hoisted(() => ({ getGeneralBoard: vi.fn() }))
+vi.mock('@/common/api/tierLists', () => apiTierLists)
+
 const LU = tag('Lu')
 const MANGA = typeDeCollection('MANGA', 'Manga')
 
@@ -52,6 +55,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   apiTags.listTags.mockResolvedValue([LU])
+  apiTierLists.getGeneralBoard.mockResolvedValue({ ranked: {}, unranked: [] })
   const possessions = [
     possession({ entityId: BERSERK.id, variantId: 'tome-1' }),
     possession({ entityId: VAGABOND.id, variantId: 'tome-1' }),
@@ -180,17 +184,23 @@ describe('the rooms', () => {
   })
 })
 
+/** One line of GET /works. */
+const progression = (entityId: string, title: string, ownedCount = 1, totalCount: number | null = 4) => ({
+  entityId,
+  entityTypeId: MANGA.id,
+  title,
+  coverImageUrl: null,
+  collectorStatus: 'ONGOING',
+  ownedCount,
+  totalCount,
+  missingCount: totalCount === null ? 0 : totalCount - ownedCount,
+})
+
+/** The titles of the table, from top to bottom. */
+const titres = () => screen.getAllByRole('link', { name: /Berserk|Vagabond|Monster/ }).map((lien) => lien.textContent)
+
 describe('the list view', () => {
   it('keeps the works the filter keeps, one only followed included', async () => {
-    const progression = (entityId: string, title: string) => ({
-      entityId,
-      entityTypeId: MANGA.id,
-      title,
-      coverImageUrl: null,
-      ownedCount: 1,
-      totalCount: 4,
-      missingCount: 3,
-    })
     // Monster is followed, neither owned nor wished: the server lists no progress for it.
     const monster = oeuvre({ titre: 'Monster', typeId: MANGA.id, tomes: [tome(1)] })
     const avant = donnees.useDonneesCollection()
@@ -207,8 +217,83 @@ describe('the list view', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /Suivies/ }))
     expect(screen.queryByRole('link', { name: /Vagabond/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Berserk/ })).toHaveTextContent('1/4')
-    expect(screen.getByRole('link', { name: /Monster/ })).not.toHaveTextContent('0')
+    expect(screen.getByRole('row', { name: /Berserk/ })).toHaveTextContent('1/4')
+    expect(screen.getByRole('row', { name: /Monster/ })).toHaveTextContent('suivie')
+    expect(screen.getByRole('row', { name: /Monster/ })).not.toHaveTextContent('0')
+  })
+
+  it('sorts by the column chosen, then reversed, what has no rank always last', async () => {
+    const monster = oeuvre({ titre: 'Monster', typeId: MANGA.id, tomes: [tome(1)] })
+    const avant = donnees.useDonneesCollection()
+    donnees.useDonneesCollection.mockReturnValue({
+      ...avant,
+      entities: [BERSERK, VAGABOND, monster],
+      ownerships: [...avant.ownerships, possession({ entityId: monster.id, variantId: 'tome-1' })],
+    })
+    apiWorks.listWorks.mockResolvedValue([])
+    apiTierLists.getGeneralBoard.mockResolvedValue({
+      ranked: { S: [{ entityId: VAGABOND.id }], C: [{ entityId: monster.id }] },
+      unranked: [{ entityId: BERSERK.id }],
+    })
+    render(<ShelfPage />, { wrapper: enrobage })
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+    await screen.findByRole('table')
+    expect(titres()).toEqual(['Berserk', 'Monster', 'Vagabond'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rang' }))
+    expect(titres()).toEqual(['Vagabond', 'Monster', 'Berserk'])
+    await userEvent.click(screen.getByRole('button', { name: 'Rang' }))
+    expect(titres()).toEqual(['Monster', 'Vagabond', 'Berserk'])
+    expect(screen.getByRole('columnheader', { name: 'Rang' })).toHaveAttribute('aria-sort', 'descending')
+  })
+
+  it('says the day the first copy came in, not the last one', async () => {
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      ownerships: [
+        { ...possession({ entityId: BERSERK.id, variantId: 'tome-1' }), acquiredAt: '2026-05-02' },
+        { ...possession({ entityId: BERSERK.id, variantId: 'tome-2' }), acquiredAt: '2024-08-18' },
+      ],
+    })
+    apiWorks.listWorks.mockResolvedValue([progression(BERSERK.id, 'Berserk')])
+    render(<ShelfPage />, { wrapper: enrobage })
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+
+    expect(await screen.findByRole('row', { name: /Berserk/ })).toHaveTextContent(/18 août 2024/)
+  })
+})
+
+describe('the filter typed', () => {
+  it('keeps what holds the words, by its author or its publisher too, and clears', async () => {
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      entities: [{ ...BERSERK, attributes: { mangaka: 'Kentarō Miura', publisher: 'Glénat' } }, VAGABOND],
+    })
+    render(<ShelfPage />, { wrapper: enrobage })
+    const champ = screen.getByRole('textbox', { name: 'Filtrer ma collection' })
+
+    await userEvent.type(champ, 'miura glenat')
+    expect(screen.getByRole('button', { name: /^Berserk/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Vagabond/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Tout voir/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\?q=miura%20glenat$/),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer le filtre' }))
+    expect(champ).toHaveValue('')
+    expect(screen.getByRole('button', { name: /^Vagabond/ })).toBeInTheDocument()
+  })
+
+  it('finds nothing: offers to look for the same text elsewhere', async () => {
+    render(<ShelfPage />, { wrapper: enrobage })
+    await userEvent.type(screen.getByRole('textbox', { name: 'Filtrer ma collection' }), 'one & two')
+
+    expect(screen.getByText('Rien pour « one & two ».')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Chercher « one & two » ailleurs' })).toHaveAttribute(
+      'href',
+      '/add?q=one%20%26%20two',
+    )
   })
 })
 

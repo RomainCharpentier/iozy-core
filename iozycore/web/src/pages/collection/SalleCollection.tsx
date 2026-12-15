@@ -59,6 +59,7 @@ export function SalleCollection({
   affichage,
   nommee,
   lienRayon,
+  texte = '',
   onOuvrir,
 }: {
   entityType: EntityTypeDto
@@ -68,6 +69,8 @@ export function SalleCollection({
   nommee: boolean
   /** How many works its shelf page holds. Absent: this IS the shelf page. */
   lienRayon?: number
+  /** What is typed in the filter: the shelf page opens on the same works. */
+  texte?: string
   onOuvrir: (entityId: string, jaquette: HTMLElement | null) => void
 }) {
   const visual = getEntityTypeVisual(entityType)
@@ -108,7 +111,7 @@ export function SalleCollection({
         {nommee && <h2 className="salle-titre font-display font-semibold text-textPrimary">{entityType.label}</h2>}
         {lienRayon !== undefined && (
           <Link
-            to={`/collection/${entityType.id}`}
+            to={`/collection/${entityType.id}${texte && `?q=${encodeURIComponent(texte)}`}`}
             className="ml-auto flex min-h-11 items-center gap-1 text-sm font-semibold whitespace-nowrap text-textDim hover:text-textPrimary"
           >
             Tout voir

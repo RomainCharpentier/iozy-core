@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { CalendarCheck, Heart, Layers, SlidersHorizontal } from 'lucide-react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
@@ -12,6 +12,8 @@ import {
   type FiltreCollection,
 } from '@/common/lib/preferencesCollection'
 import { BarreVues } from '@/pages/collection/BarreVues'
+import { ChampFiltre, RienPourCeTexte } from '@/pages/collection/ChampFiltre'
+import { LignesCollection } from '@/pages/collection/LignesCollection'
 import { BasculeAffichage } from '@/pages/collection/BasculeAffichage'
 import { CollectionFilters } from '@/pages/collection/CollectionFilters'
 import { deplacer, sortirLesDos } from '@/pages/collection/mouvement'
@@ -44,7 +46,7 @@ export function CategoryPage() {
   const zone = useRef<HTMLDivElement>(null)
 
   const entityType = donnees.entityTypes.find((t) => t.id === entityTypeId)
-  const { etats, manquants, objetDe } = useObjetsCollection(donnees, preferences.filtre)
+  const { etats, manquants, objetDe, contient } = useObjetsCollection(donnees, preferences.filtre)
   const { entities: allEntities, progression } = donnees
 
   const duType = useMemo(() => allEntities.filter((e) => e.entityTypeId === entityTypeId), [allEntities, entityTypeId])
@@ -54,10 +56,10 @@ export function CategoryPage() {
       duType.filter((e) => {
         const etat = etats.get(e.id)
         if (!etat || !correspondAuFiltre(etat, filtre, (manquants.get(e.id) ?? 0) > 0)) return false
-        if (!filtres.porteLeTag(e)) return false
+        if (!filtres.porteLeTag(e) || !contient(e, filtres.texte)) return false
         return !etat.possede || matchesCompletionFilter(e, filtres.status, progression)
       }),
-    [duType, etats, manquants, filtres, progression],
+    [duType, etats, manquants, filtres, progression, contient],
   )
 
   const comptes = useMemo(
@@ -71,13 +73,14 @@ export function CategoryPage() {
   )
 
   // Everything, by title; "À compléter" starts with the shortest list.
-  const objets = useMemo(() => {
+  const retenues = useMemo(() => {
     const parTitre = [...retenuesPour(preferences.filtre)].sort((a, b) => a.title.localeCompare(b.title, 'fr'))
     if (preferences.filtre === 'completer') {
       parTitre.sort((a, b) => (manquants.get(a.id) ?? 0) - (manquants.get(b.id) ?? 0))
     }
-    return parTitre.map(objetDe)
-  }, [retenuesPour, preferences.filtre, manquants, objetDe])
+    return parTitre
+  }, [retenuesPour, preferences.filtre, manquants])
+  const objets = useMemo(() => retenues.map(objetDe), [retenues, objetDe])
 
   const possedees = useMemo(() => duType.filter((e) => etats.get(e.id)?.possede), [duType, etats])
 
@@ -85,9 +88,10 @@ export function CategoryPage() {
   // empty category that is not empty - the rule lives in useDonneesCollection.
   const isLoading = donnees.chargement
 
+  const { search } = useLocation()
   const retour = useMemo(
-    () => ({ to: `/collection/${entityTypeId}`, libelle: entityType?.label ?? 'Ma collection' }),
-    [entityTypeId, entityType?.label],
+    () => ({ to: `/collection/${entityTypeId}${search}`, libelle: entityType?.label ?? 'Ma collection' }),
+    [entityTypeId, entityType?.label, search],
   )
   const ouvrir = useOuvrirOeuvre({ entities: allEntities, retour, zone, pret: !isLoading && objets.length > 0 })
 
@@ -139,6 +143,10 @@ export function CategoryPage() {
         </div>
       </div>
 
+      {!isLoading && duType.some((e) => etats.has(e.id)) && (
+        <ChampFiltre texte={filtres.texte} onTexte={filtres.definirTexte} />
+      )}
+
       {entityType && !isLoading && (
         <div className="flex flex-wrap items-start gap-2 empty:hidden">
           {entityType.code === 'MANGA' && (
@@ -155,7 +163,8 @@ export function CategoryPage() {
       ))}
       {isLoading && <SqueletteGrille />}
 
-      {!isLoading && donnees.listeChargee && objets.length === 0 && (
+      {!isLoading && donnees.listeChargee && objets.length === 0 && filtres.texte !== '' && <RienPourCeTexte texte={filtres.texte} />}
+      {!isLoading && donnees.listeChargee && objets.length === 0 && filtres.texte === '' && (
         <EtatVide
           icone={preferences.filtre === 'envies' ? Heart : preferences.filtre === 'suivies' ? CalendarCheck : Layers}
           titre={
@@ -176,7 +185,15 @@ export function CategoryPage() {
       )}
 
       <div ref={zone} data-affichage={preferences.affichage} className="flex flex-col">
-        {entityType && objets.length > 0 && (
+        {entityType && objets.length > 0 && preferences.affichage === 'lignes' && (
+          <LignesCollection
+            oeuvres={retenues}
+            donnees={{ ...donnees, entityTypes: [entityType] }}
+            objetDe={objetDe}
+            onOuvrir={ouvrir}
+          />
+        )}
+        {entityType && objets.length > 0 && preferences.affichage !== 'lignes' && (
           <SalleCollection
             entityType={entityType}
             objets={objets}

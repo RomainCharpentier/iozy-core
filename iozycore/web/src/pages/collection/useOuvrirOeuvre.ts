@@ -35,6 +35,8 @@ export function useOuvrirOeuvre({
   // The objects settle on their shelves on arrival. The first load is a POP too,
   // hence the memory of this visit.
   const installe = useRef(false)
+  // Without what is typed: it is the same screen.
+  const ecran = retour.to.split('?')[0]
   useEffect(() => {
     if (!pret || installe.current) return
     installe.current = true
@@ -52,9 +54,9 @@ export function useOuvrirOeuvre({
       }
       defiler()
       window.setTimeout(() => element?.classList.remove('salles-en-mouvement'), 900)
-    } else if (typeDeNavigation !== 'POP' || !dejaVus.has(retour.to)) installerLesObjets(zone.current)
-    dejaVus.add(retour.to)
-  }, [pret, positionDeRetour, typeDeNavigation, retour.to, zone])
+    } else if (typeDeNavigation !== 'POP' || !dejaVus.has(ecran)) installerLesObjets(zone.current)
+    dejaVus.add(ecran)
+  }, [pret, positionDeRetour, typeDeNavigation, ecran, zone])
 
   /** The page already holds the work: the detail page can draw its cover at once, so that the
    *  flight has somewhere to land. It still asks the server, and corrects itself if needed. */

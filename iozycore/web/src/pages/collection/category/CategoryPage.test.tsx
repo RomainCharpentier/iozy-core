@@ -5,6 +5,7 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,6 +15,10 @@ import { oeuvre, possession, typeDeCollection } from '@/test/fixtures'
 vi.mock('@/common/api/tags', () => ({ listTags: vi.fn().mockResolvedValue([]) }))
 const donnees = vi.hoisted(() => ({ useDonneesCollection: vi.fn() }))
 vi.mock('@/pages/collection/useDonneesCollection', () => donnees)
+vi.mock('@/common/api/works', () => ({ listWorks: vi.fn().mockResolvedValue([]) }))
+vi.mock('@/common/api/tierLists', () => ({
+  getGeneralBoard: vi.fn().mockResolvedValue({ ranked: {}, unranked: [] }),
+}))
 
 const JEU = typeDeCollection('VIDEO_GAME', 'Jeu vidéo')
 const JEUX = Array.from({ length: 14 }, (_, i) => oeuvre({ titre: `Jeu ${String(i).padStart(2, '0')}`, typeId: JEU.id }))
@@ -60,5 +65,13 @@ describe('the shelf page of a category', () => {
     render(<CategoryPage />, { wrapper: enrobage })
 
     expect(screen.getByRole('radio', { name: 'Compact' })).toBeInTheDocument()
+  })
+
+  it('"Liste" draws the table, not the shelves again', async () => {
+    render(<CategoryPage />, { wrapper: enrobage })
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Console à préciser' })).not.toBeInTheDocument()
   })
 })

@@ -3673,3 +3673,14 @@ lot 225 :
   plus dans cette vue, où il ne menait nulle part.
 - Reste d'A-26 : les colonnes de la maquette (où j'en suis, détail, rang, entré le) et leur tri, le filtre en tapant,
   « Compact » que la maquette n'a pas.
+
+### Lot 343 — La Liste devient un tableau, et la collection se filtre en tapant (A-26, cinquième tranche)
+
+- La Liste a les colonnes de la maquette : chez toi, état, détail, rang, entré le. Chaque en-tête trie, un second appui
+  inverse, et une ligne sans valeur reste en bas. Le tri est retenu avec le filtre et l'affichage.
+- Écarts à la maquette : « Où j'en suis » devient « État » (À compléter, Complet, En pause, Telle quelle), la catégorie
+  et l'auteur passent sous le titre, faute de place à 1 280 px. Sur téléphone : titre, chez toi, rang.
+- Un champ filtre Collection et la page d'une catégorie : titre, auteur, éditeur, édition, console, catégorie. Le texte
+  est dans l'adresse (`?q=`), donc retrouvé au retour d'une fiche. Sans résultat, on cherche le même texte ailleurs.
+- Corrigés : « Liste » ne changeait rien sur la page d'une catégorie ; la jaquette vole aussi depuis la Liste.
+- Reste d'A-26 : les éditeurs dans les chiffres, la lecture d'une très grande collection, le sort de « Compact ».

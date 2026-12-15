@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef } from 'react'
 import { BarChart3, CalendarCheck, Heart, Layers, Library, SlidersHorizontal, X } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { BarreCategories } from './BarreCategories'
 import { CollectionFilters } from './CollectionFilters'
 import { BarreVues } from './BarreVues'
+import { ChampFiltre, RienPourCeTexte } from './ChampFiltre'
 import { ChiffresCollection } from './ChiffresCollection'
 import { AplatClassement, CategoriesClassement, ListesClassement } from './AfficheClassement'
 import { ClassementCollection } from './ClassementCollection'
@@ -85,11 +86,12 @@ export function ShelfPage() {
       else apres.set('chiffres', '1')
       return apres
     })
+  const { search } = useLocation()
   const zone = useRef<HTMLDivElement>(null)
 
   const donnees = useDonneesCollection()
   const { entities: allEntities, entityTypes, ownerships, wishlist } = donnees
-  const { etats, manquants, objetDe } = useObjetsCollection(donnees, preferences.filtre)
+  const { etats, manquants, objetDe, contient } = useObjetsCollection(donnees, preferences.filtre)
   const venues = useMemo(() => indexerVenues(ownerships, wishlist.entries), [ownerships, wishlist.entries])
   // The collection wears the cover of the work that moved last (lot 210).
   usePleinCadre(useMemo(() => couvertureDuMoment(allEntities, venues), [allEntities, venues]))
@@ -101,9 +103,9 @@ export function ShelfPage() {
       allEntities.filter((e) => {
         const etat = etats.get(e.id)
         if (!etat || !correspondAuFiltre(etat, filtre, (manquants.get(e.id) ?? 0) > 0)) return false
-        return filtres.porteLeTag(e)
+        return filtres.porteLeTag(e) && contient(e, filtres.texte)
       }),
-    [allEntities, etats, manquants, filtres],
+    [allEntities, etats, manquants, filtres, contient],
   )
 
   const comptes = useMemo(
@@ -178,7 +180,8 @@ export function ShelfPage() {
 
   const ouvrir = useOuvrirOeuvre({
     entities: allEntities,
-    retour: RETOUR_COLLECTION,
+    // The filter typed is in the address: going back finds it again.
+    retour: { ...RETOUR_COLLECTION, to: `${RETOUR_COLLECTION.to}${search}` },
     zone,
     pret: !isLoading && salles.length > 0,
   })
@@ -329,6 +332,8 @@ export function ShelfPage() {
         <ErrorBanner key={message} message={message} />
       ))}
 
+      {!classement && titresParType.size > 0 && <ChampFiltre texte={filtres.texte} onTexte={filtres.definirTexte} />}
+
       {!classement && isLoading && (
         <div className="mt-6 flex flex-col gap-2">
           <SqueletteRail />
@@ -338,6 +343,7 @@ export function ShelfPage() {
 
       {!classement && !isLoading && donnees.listeChargee && affiches === 0 && (
         <div className="mt-6">
+          {filtres.texte !== '' ? <RienPourCeTexte texte={filtres.texte} /> : (
           <EtatVide
             icone={
               filtres.nombreActifs > 0
@@ -361,6 +367,7 @@ export function ShelfPage() {
               ) : undefined
             }
           />
+          )}
         </div>
       )}
 
@@ -375,7 +382,9 @@ export function ShelfPage() {
       )}
 
       <div ref={zone} data-affichage={preferences.affichage} className="mt-3 flex flex-col">
-        {!classement && enListe && <LignesCollection oeuvres={triees} />}
+        {!classement && enListe && !isLoading && affiches > 0 && (
+          <LignesCollection oeuvres={triees} donnees={donnees} objetDe={objetDe} onOuvrir={ouvrir} />
+        )}
         {!classement && !enListe && salles.map(({ entityType, objets, nombre }) => (
           <SalleCollection
             key={entityType.id}
@@ -384,6 +393,7 @@ export function ShelfPage() {
             affichage={preferences.affichage}
             nommee={!unSeulType}
             lienRayon={nombre}
+            texte={filtres.texte}
             onOuvrir={ouvrir}
           />
         ))}

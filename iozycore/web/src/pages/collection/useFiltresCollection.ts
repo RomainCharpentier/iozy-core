@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { listTags } from '@/common/api/tags'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { CompletionFilter } from './CollectionFilters'
@@ -41,6 +42,23 @@ export function useFiltresCollection() {
   const [status, setStatus] = useState<CompletionFilter>('ALL')
   const [tagId, setTagId] = useState<string | null>(null)
 
+  // What is typed in the field (A-26.3), in the address: see ChampFiltre.
+  const [parametres, setParametres] = useSearchParams()
+  const texte = parametres.get('q')?.trim() ?? ''
+  const definirTexte = useCallback(
+    (suivant: string) =>
+      setParametres(
+        (avant) => {
+          const apres = new URLSearchParams(avant)
+          if (suivant.trim()) apres.set('q', suivant)
+          else apres.delete('q')
+          return apres
+        },
+        { replace: true },
+      ),
+    [setParametres],
+  )
+
   const tagsQuery = useQuery({ queryKey: queryKeys.tags.all, queryFn: listTags })
   const tags = tagsQuery.data ?? AUCUN_TAG
 
@@ -71,8 +89,10 @@ export function useFiltresCollection() {
       definirTag: setTagId,
       nombreActifs,
       porteLeTag,
+      texte,
+      definirTexte,
       reinitialiser,
     }),
-    [ouverts, status, tags, tagId, nombreActifs, porteLeTag, reinitialiser],
+    [ouverts, status, tags, tagId, nombreActifs, porteLeTag, texte, definirTexte, reinitialiser],
   )
 }

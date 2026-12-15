@@ -53,14 +53,18 @@ function normalize(text: string): string {
     .trim()
 }
 
+/** The text holds every word typed, in any order. Nothing typed: true. */
+export function holdsWords(text: string, query: string): boolean {
+  const normalized = normalize(text)
+  return normalize(query)
+    .split(' ')
+    .every((word) => normalized.includes(word))
+}
+
 /** The works whose title holds every word typed, in any order. */
 export function searchPocketCopy<T extends { title: string }>(works: T[], query: string): T[] {
-  const words = normalize(query).split(' ').filter(Boolean)
-  if (words.length === 0) return []
-  return works.filter((w) => {
-    const title = normalize(w.title)
-    return words.every((word) => title.includes(word))
-  })
+  if (normalize(query) === '') return []
+  return works.filter((w) => holdsWords(w.title, query))
 }
 
 /** 1, 2, 3, 4, 5, 7, 8 -> "1 à 5, 7, 8": ranges of three or more, pairs stay listed. */

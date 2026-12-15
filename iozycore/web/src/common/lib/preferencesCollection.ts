@@ -18,11 +18,13 @@ export type AffichageCollection = 'etageres' | 'compact' | 'lignes'
 interface PreferencesCollection {
   filtre: FiltreCollection
   affichage: AffichageCollection
+  /** The column that sorts the list, "-" in front when reversed. The list knows its columns. */
+  tri: string
 }
 
 const CLE = 'iozycore.preferencesCollection'
 
-const DEFAUT: PreferencesCollection = { filtre: 'tout', affichage: 'etageres' }
+const DEFAUT: PreferencesCollection = { filtre: 'tout', affichage: 'etageres', tri: 'titre' }
 
 const FILTRES: FiltreCollection[] = ['tout', 'completer', 'suivies', 'envies']
 const AFFICHAGES: AffichageCollection[] = ['etageres', 'compact', 'lignes']
@@ -38,6 +40,7 @@ function lire(): PreferencesCollection {
       affichage: AFFICHAGES.includes(brut.affichage as AffichageCollection)
         ? (brut.affichage as AffichageCollection)
         : DEFAUT.affichage,
+      tri: typeof brut.tri === 'string' ? brut.tri : DEFAUT.tri,
     }
   } catch {
     return DEFAUT

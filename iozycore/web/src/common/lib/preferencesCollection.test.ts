@@ -73,7 +73,7 @@ describe('the writing', () => {
     definirPreferencesCollection({ filtre: 'envies' })
     definirPreferencesCollection({ affichage: 'compact' })
 
-    expect(lireBrut()).toEqual({ filtre: 'envies', affichage: 'compact' })
+    expect(lireBrut()).toMatchObject({ filtre: 'envies', affichage: 'compact' })
   })
 
   it('updates the screens that are already open, without a reload', () => {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { formatReleaseDate, RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import { creatorFrom } from '@/common/lib/creatorInfo'
+import { joueurs } from '@/common/lib/players'
 
 export interface Fait {
   libelle: string
@@ -15,13 +16,6 @@ function texte(valeur: unknown): string | null {
 
 function nombre(valeur: unknown): number | null {
   return typeof valeur === 'number' && valeur > 0 ? valeur : null
-}
-
-function joueurs(attributes: Record<string, unknown>): string | null {
-  const min = nombre(attributes.minPlayers)
-  const max = nombre(attributes.maxPlayers)
-  if (min && max) return min === max ? `${min}` : `${min} à ${max}`
-  return min ? `${min} et plus` : max ? `Jusqu'à ${max}` : null
 }
 
 /**

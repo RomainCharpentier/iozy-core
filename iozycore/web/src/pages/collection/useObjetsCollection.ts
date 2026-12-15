@@ -1,5 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { consolesDeLOeuvre, nomDeConsole } from '@/common/lib/consoles'
+import { creatorFrom } from '@/common/lib/creatorInfo'
+import { holdsWords } from '@/common/lib/pocketCopy'
 import type { FiltreCollection } from '@/common/lib/preferencesCollection'
 import type { EntityResponse } from '@/common/types/api'
 import type { ObjetSalle } from './SalleCollection'
@@ -19,7 +21,7 @@ function consolesPour(entity: EntityResponse, desExemplaires: Set<string> | unde
  * shelf page of its category: both read this, so they cannot start to differ.
  */
 export function useObjetsCollection(donnees: ReturnType<typeof useDonneesCollection>, filtre: FiltreCollection) {
-  const { entities, ownerships, progression, owned, oeuvresVoulues, oeuvresSuivies, tomesVoulus } = donnees
+  const { entities, entityTypes, ownerships, progression, owned, oeuvresVoulues, oeuvresSuivies, tomesVoulus } = donnees
 
   // The state of each work, computed once: the counters of the bar and the
   // displayed list all read it, instead of deriving it again each.
@@ -73,5 +75,29 @@ export function useObjetsCollection(donnees: ReturnType<typeof useDonneesCollect
     [etats, progression, tomesVoulus, oeuvresVoulues, filtre, consolesDesExemplaires],
   )
 
-  return { etats, manquants, objetDe }
+  /** What typing in the field finds: what one reads on the shelves and in the list, not the title alone. */
+  const contient = useCallback(
+    (entity: EntityResponse, texte: string) => {
+      if (texte === '') return true
+      const { attributes } = entity
+      return holdsWords(
+        [
+          entity.title,
+          attributes.titleEnglish,
+          attributes.titleRomaji,
+          creatorFrom(attributes),
+          attributes.publisher,
+          editionRepresentative(entity, progression)?.editionName,
+          ...consolesPour(entity, consolesDesExemplaires.get(entity.id)),
+          entityTypes.find((t) => t.id === entity.entityTypeId)?.label,
+        ]
+          .filter((morceau) => typeof morceau === 'string')
+          .join(' '),
+        texte,
+      )
+    },
+    [progression, consolesDesExemplaires, entityTypes],
+  )
+
+  return { etats, manquants, objetDe, contient }
 }

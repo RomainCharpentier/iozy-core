@@ -6,18 +6,21 @@ const SIZE_CLASSES = {
   compact: 'h-[26px] w-[26px] rounded-lg text-xs',
   default: 'h-10 w-10 rounded-xl text-base sm:h-11 sm:w-11',
   picker: 'h-[52px] w-[52px] rounded-2xl text-xl',
+  barre: 'h-11 w-11 rounded-full text-base',
+  rangee: 'h-full w-full text-3xl lg:text-5xl',
 } as const
 
 /** Rank pill - see DS v1.1 §9 "Tier components": the LETTER carries
- * the info, the color only reinforces it. 3 sizes (compact = detail page/
- * hub preview, default = board, picker = rank picker). */
+ * the info, the color only reinforces it. Sizes: compact = a list,
+ * default = detail page, picker = rank picker, barre = rank bar, rangee = the
+ * label of a board row. */
 export function TierBadge({
   rank,
   size = 'default',
   className = '',
 }: {
   rank: Rank
-  size?: 'compact' | 'default' | 'picker'
+  size?: keyof typeof SIZE_CLASSES
   className?: string
 }) {
   const { theme } = useTheme()

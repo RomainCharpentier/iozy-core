@@ -14,7 +14,7 @@ import {
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { TierBoard } from '@/common/components/classement/TierBoard'
-import { TierPicker } from '@/common/components/TierPicker'
+import { BarreRangs } from '@/common/components/classement/BarreRangs'
 import { AddTierListItemsPanel } from '@/pages/tier-lists/AddTierListItemsPanel'
 import { useQuickRank } from '@/common/hooks/useQuickRank'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
@@ -123,7 +123,7 @@ export function CustomTierBoardPage() {
     mutationFn: () => deleteTierList(id!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.custom(detailQuery.data!.list.entityTypeId) })
-      navigate('/tier-lists')
+      navigate('/collection?vue=classement')
     },
   })
 
@@ -139,10 +139,10 @@ export function CustomTierBoardPage() {
     <div className="flex flex-col gap-4">
       {/* The destination comes from WHOEVER OPENED this screen, when they
           name it (see lib/retour): a board opened from Découvrir used to
-          go back to it through Tier Lists, and the Previous button of the
+          go back to it through the lists, and the Previous button of the
           browser then said something different from the one of the page (UX-8).
           The default stays the natural parent - received link, F5. */}
-      <LienRetour parDefaut={{ to: '/tier-lists', libelle: 'Tier Lists' }} />
+      <LienRetour parDefaut={{ to: '/collection?vue=classement', libelle: 'Classement' }} />
 
       {/* Both rows wrap: on a phone the three actions did not fit next to
           the title and pushed the page to 492 px (measured at 390 px), the
@@ -302,8 +302,10 @@ export function CustomTierBoardPage() {
           ranked={rankedByRank}
           unranked={unranked}
           activeRanks={list.activeRanks}
+          selectedId={selectedEntry?.entityId}
           onSelectEntry={(entry) => {
             clearItemErrors()
+            quickRank.stop()
             setActiveEntry(entry)
           }}
           onDropEntry={(entry, rank) => rankMutation.mutate({ entityId: entry.entityId, rank })}
@@ -311,17 +313,16 @@ export function CustomTierBoardPage() {
       )}
 
       {selectedEntry && (
-        <TierPicker
-          open
+        <BarreRangs
+          titre={selectedEntry.title}
           onClose={() => {
             clearItemErrors()
             quickRank.stop()
             setActiveEntry(null)
           }}
-          title={selectedEntry.title}
-          coverImageUrl={selectedEntry.coverImageUrl}
           activeRanks={list.activeRanks}
           currentRank={selectedEntry.rank}
+          enCours={rankMutation.isPending || removeItemMutation.isPending}
           onSelect={(rank) => rankMutation.mutate({ entityId: selectedEntry.entityId, rank })}
           progress={quickRank.progress}
           onSkip={

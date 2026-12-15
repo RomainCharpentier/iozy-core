@@ -54,9 +54,9 @@ function renderPage() {
   )
 }
 
-async function openPicker() {
+async function openBar() {
   await userEvent.click(await screen.findByRole('button', { name: 'Berserk, non classée' }))
-  return screen.getByRole('dialog')
+  return screen.getByRole('region', { name: 'Rang de Berserk' })
 }
 
 describe('the custom Tier List board', () => {
@@ -65,37 +65,37 @@ describe('the custom Tier List board', () => {
     tierLists.getTierListDetail.mockResolvedValue(DETAIL)
   })
 
-  it('shows a failed rank inside the picker', async () => {
+  it('shows a failed rank inside the rank bar', async () => {
     tierLists.setTierListItemRank.mockRejectedValue(new Error('Classement refusé'))
     renderPage()
 
-    const dialog = await openPicker()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'S' }))
+    const barre = await openBar()
+    await userEvent.click(within(barre).getByRole('button', { name: 'S' }))
 
-    expect(await within(dialog).findByText('Classement refusé')).toBeInTheDocument()
+    expect(await within(barre).findByText('Classement refusé')).toBeInTheDocument()
   })
 
-  it('shows a failed removal inside the picker', async () => {
+  it('shows a failed removal inside the rank bar', async () => {
     tierLists.removeTierListItem.mockRejectedValue(new Error('Retrait refusé'))
     renderPage()
 
-    const dialog = await openPicker()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Retirer de cette Tier List' }))
+    const barre = await openBar()
+    await userEvent.click(within(barre).getByRole('button', { name: 'Retirer de cette Tier List' }))
 
-    expect(await within(dialog).findByText('Retrait refusé')).toBeInTheDocument()
+    expect(await within(barre).findByText('Retrait refusé')).toBeInTheDocument()
   })
 
-  it('forgets the error of a closed picker', async () => {
+  it('forgets the error of a closed rank bar', async () => {
     tierLists.setTierListItemRank.mockRejectedValue(new Error('Classement refusé'))
     renderPage()
 
-    const dialog = await openPicker()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'S' }))
-    await within(dialog).findByText('Classement refusé')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }))
+    const barre = await openBar()
+    await userEvent.click(within(barre).getByRole('button', { name: 'S' }))
+    await within(barre).findByText('Classement refusé')
+    await userEvent.click(within(barre).getByRole('button', { name: 'Fermer' }))
 
     expect(screen.queryByText('Classement refusé')).not.toBeInTheDocument()
-    await openPicker()
+    await openBar()
     expect(screen.queryByText('Classement refusé')).not.toBeInTheDocument()
   })
 
@@ -108,14 +108,14 @@ describe('the custom Tier List board', () => {
     renderPage()
 
     await userEvent.click(await screen.findByRole('button', { name: /Classer rapidement/ }))
-    const dialog = screen.getByRole('dialog')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'S' }))
-    await within(dialog).findByText('Classement refusé')
-    await userEvent.click(within(dialog).getByRole('button', { name: /Passer cette œuvre/ }))
+    const barre = screen.getByRole('region', { name: 'Rang de Berserk' })
+    await userEvent.click(within(barre).getByRole('button', { name: 'S' }))
+    await within(barre).findByText('Classement refusé')
+    await userEvent.click(within(barre).getByRole('button', { name: /Passer cette œuvre/ }))
 
-    expect(screen.getByRole('dialog')).toHaveTextContent('Vagabond')
+    const suivante = screen.getByRole('region', { name: 'Rang de Vagabond' })
     expect(screen.queryByText('Classement refusé')).not.toBeInTheDocument()
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Passer cette œuvre/ }))
+    await userEvent.click(within(suivante).getByRole('button', { name: /Passer cette œuvre/ }))
     expect(screen.queryByText('Classement refusé')).not.toBeInTheDocument()
   })
 

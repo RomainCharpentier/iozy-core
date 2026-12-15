@@ -24,10 +24,10 @@ import { OfflinePocket } from '@/pages/offline/OfflinePocket'
  * <p>`replace`: going back must return to where the user came from, not to a
  * URL that would redirect at once (same rule as the preview, Batch 36).
  */
-/** The general ranking became the Classement view of Collection (A-26); a quick ranking asked for still starts. */
+/** The general ranking became the Classement view of Collection (A-26). */
 function RedirectionClassement() {
   const { entityTypeId } = useParams<{ entityTypeId: string }>()
-  return <Navigate to={`/collection?vue=classement&categorie=${entityTypeId}`} replace state={useLocation().state} />
+  return <Navigate to={`/collection?vue=classement&categorie=${entityTypeId}`} replace />
 }
 
 function RedirectionEnvies() {
@@ -57,7 +57,6 @@ const ShelfPage = page(() => import('@/pages/collection/ShelfPage'), 'ShelfPage'
 const SearchPage = page(() => import('@/pages/add/SearchPage'), 'SearchPage')
 const EntityDetailPage = page(() => import('@/pages/entity/EntityDetailPage'), 'EntityDetailPage')
 const ApercuOeuvrePage = page(() => import('@/pages/entity/apercu/ApercuOeuvrePage'), 'ApercuOeuvrePage')
-const TierListsScreen = page(() => import('@/pages/tier-lists/TierListsScreen'), 'TierListsScreen')
 const CustomTierBoardPage = page(() => import('@/pages/tier-lists/board/CustomTierBoardPage'), 'CustomTierBoardPage')
 const CategoryPage = page(() => import('@/pages/collection/category/CategoryPage'), 'CategoryPage')
 const PurchaseAnalysisPage = page(() => import('@/pages/purchase-analysis/PurchaseAnalysisPage'), 'PurchaseAnalysisPage')
@@ -271,7 +270,7 @@ export default function App() {
                   {/* The preview of a work that is not owned: the same page,
                       read from the provider, without writing anything to the database. */}
                   <Route path="/apercu" element={<ApercuOeuvrePage />} />
-                  <Route path="/tier-lists" element={<TierListsScreen />} />
+                  <Route path="/tier-lists" element={<Navigate to="/collection?vue=classement" replace />} />
                   <Route path="/tier-lists/general/:entityTypeId" element={<RedirectionClassement />} />
                   <Route path="/tier-lists/:id" element={<CustomTierBoardPage />} />
                   <Route path="/collection/:entityTypeId" element={<CategoryPage />} />

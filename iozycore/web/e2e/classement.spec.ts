@@ -14,9 +14,8 @@ test('the Classement view of Collection ranks an owned work with two clicks', as
   await page.goto('/collection')
   await page.getByRole('radio', { name: 'Classement' }).click()
   await expect(page).toHaveURL(/vue=classement/)
-  await page.getByRole('button', { name: 'Manga', exact: true }).click()
   await page.getByRole('button', { name: `${titre}, non classée` }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'S', exact: true }).click()
+  await page.getByRole('region', { name: `Rang de ${titre}` }).getByRole('button', { name: 'S', exact: true }).click()
   await expect(page.getByRole('button', { name: `${titre}, rang S` })).toBeVisible()
 
   await page.goto(`/tier-lists/general/${TYPE_MANGA}`)

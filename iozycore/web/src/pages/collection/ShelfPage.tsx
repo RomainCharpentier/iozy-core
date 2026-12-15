@@ -1,11 +1,12 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { BarChart3, CalendarCheck, Heart, Layers, Library, ListOrdered, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useCallback, useMemo, useRef } from 'react'
+import { BarChart3, CalendarCheck, Heart, Layers, Library, SlidersHorizontal, X } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { BarreCategories } from './BarreCategories'
 import { CollectionFilters } from './CollectionFilters'
 import { BarreVues } from './BarreVues'
 import { ChiffresCollection } from './ChiffresCollection'
+import { AplatClassement, CategoriesClassement, ListesClassement } from './AfficheClassement'
 import { ClassementCollection } from './ClassementCollection'
 import { BasculeAffichage } from './BasculeAffichage'
 import { deplacer, sortirLesDos } from './mouvement'
@@ -26,7 +27,6 @@ import {
   type FiltreCollection,
 } from '@/common/lib/preferencesCollection'
 
-import { useModalA11y } from '@/common/hooks/useModalA11y'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useNow } from '@/common/hooks/useNow'
 import { AplatChiffre, PageAffiche } from '@/common/components/PageAffiche'
@@ -71,11 +71,9 @@ function messageVide(filtre: FiltreCollection, filtresActifs: boolean): string {
  * no category bar; no series, no "À compléter".
  */
 export function ShelfPage() {
-  const navigate = useNavigate()
   const { compte } = useAuth()
   const filtres = useFiltresCollection()
   const preferences = usePreferencesCollection()
-  const [hubMenuOpen, setHubMenuOpen] = useState(false)
   // The figures unfold under the figure (A-26); in the address, so that Back folds them.
   const [parametres, setParametres] = useSearchParams()
   const chiffres = parametres.has('chiffres')
@@ -87,9 +85,6 @@ export function ShelfPage() {
       else apres.set('chiffres', '1')
       return apres
     })
-  // Escape + focus trap + focus returned to the trigger - see
-  // useModalA11y (Batch 9).
-  const hubMenuRef = useModalA11y<HTMLDivElement>(hubMenuOpen, () => setHubMenuOpen(false))
   const zone = useRef<HTMLDivElement>(null)
 
   const donnees = useDonneesCollection()
@@ -209,6 +204,7 @@ export function ShelfPage() {
         <>
         {/* The figure of the page (lot 226): how many things the collection holds, in its
             one flat block; what the current view counts follows, under it. */}
+        {classement ? <AplatClassement /> : (
         <AplatChiffre
           titre="Ma collection"
           action={
@@ -251,22 +247,28 @@ export function ShelfPage() {
             )}
           </p>
         </AplatChiffre>
+        )}
 
-        {chiffres && <ChiffresCollection />}
-        {!chiffres && !unSeulType && salles.length > 1 && (
+        {classement && <CategoriesClassement />}
+        {classement && <ListesClassement className="hidden lg:flex" />}
+        {!classement && chiffres && <ChiffresCollection />}
+        {!classement && !chiffres && !unSeulType && salles.length > 1 && (
           <div className="hidden lg:block">
             <BarreCategories colonne salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
           </div>
         )}
 
         <div className="@container flex flex-wrap items-center gap-2">
-          <BarreVues
-            filtre={filtre}
-            onFiltre={choisirFiltre}
-            comptes={!isLoading ? comptes : null}
-            avecCompleter={avecCompleter}
-            pleineLargeur
-          />
+          {/* What is owned is ranked: the filters of the shelves say nothing there. */}
+          {!classement && (
+            <BarreVues
+              filtre={filtre}
+              onFiltre={choisirFiltre}
+              comptes={!isLoading ? comptes : null}
+              avecCompleter={avecCompleter}
+              pleineLargeur
+            />
+          )}
           <BasculeAffichage
             affichage={preferences.affichage}
             onChoisir={choisirAffichage}
@@ -280,7 +282,7 @@ export function ShelfPage() {
             }
           />
           {/* Without any tag there is nothing to filter on: no button at all. */}
-          {filtres.tags.length > 0 && (
+          {!classement && filtres.tags.length > 0 && (
             <button
               type="button"
               onClick={filtres.ouvrir}
@@ -303,18 +305,19 @@ export function ShelfPage() {
               )}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setHubMenuOpen(true)}
-            title="Plus d'outils"
-            // aria-label in addition to title: a button that only has an icon otherwise
-            // takes its accessible name from the title alone, never announced on touch.
-            aria-label="Plus d'outils"
-            aria-expanded={hubMenuOpen}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-textPrimary shadow-token-sm transition-colors hover:bg-rowHover"
-          >
-            <MoreHorizontal size={16} />
-          </button>
+          {/* Here and not only under Administration: a category is one room of this
+              screen, so this is where one sees that one is missing. */}
+          {!classement && compte?.admin === true && (
+            <Link
+              to="/types"
+              state={{ retour: RETOUR_COLLECTION }}
+              aria-label="Catégories de collection"
+              title="Catégories de collection"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-textPrimary shadow-token-sm transition-colors hover:bg-rowHover"
+            >
+              <Layers size={16} />
+            </Link>
+          )}
         </div>
         </>
       }
@@ -324,14 +327,14 @@ export function ShelfPage() {
         <ErrorBanner key={message} message={message} />
       ))}
 
-      {isLoading && (
+      {!classement && isLoading && (
         <div className="mt-6 flex flex-col gap-2">
           <SqueletteRail />
           <SqueletteRail tuiles={3} />
         </div>
       )}
 
-      {!isLoading && donnees.listeChargee && affiches === 0 && (
+      {!classement && !isLoading && donnees.listeChargee && affiches === 0 && (
         <div className="mt-6">
           <EtatVide
             icone={
@@ -359,18 +362,19 @@ export function ShelfPage() {
         </div>
       )}
 
-      {/* On a phone the poster has no room for the index: the rooms keep their sticky bar. */}
-      {classement && <ClassementCollection categories={salles.map((salle) => salle.entityType)} />}
+      {classement && <ClassementCollection />}
+      {classement && <ListesClassement className="mt-8 flex lg:hidden" />}
 
+      {/* On a phone the poster has no room for the index: the rooms keep their sticky bar. */}
       {!classement && !unSeulType && salles.length > 1 && (
         <div className="lg:hidden">
           <BarreCategories salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
         </div>
       )}
 
-      <div ref={zone} data-affichage={preferences.affichage} className={`mt-3 flex flex-col ${classement ? 'hidden' : ''}`}>
-        {preferences.affichage === 'lignes' && <LignesCollection />}
-        {preferences.affichage !== 'lignes' && salles.map(({ entityType, objets, nombre }) => (
+      <div ref={zone} data-affichage={preferences.affichage} className="mt-3 flex flex-col">
+        {!classement && preferences.affichage === 'lignes' && <LignesCollection />}
+        {!classement && preferences.affichage !== 'lignes' && salles.map(({ entityType, objets, nombre }) => (
           <SalleCollection
             key={entityType.id}
             entityType={entityType}
@@ -395,70 +399,6 @@ export function ShelfPage() {
         onReset={filtres.reinitialiser}
       />
 
-      {hubMenuOpen && (
-        <>
-          <div className="voile-entree fixed inset-0 z-40 bg-black/40 md:bg-transparent" onClick={() => setHubMenuOpen(false)} />
-          <div
-            ref={hubMenuRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="hub-menu-title"
-            className="feuille-entree fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-token-elevated md:inset-x-auto md:top-32 md:left-[max(12px,calc((100%-min(100%-48px,1600px))/2))] md:bottom-auto md:w-[280px] md:rounded-2xl md:border md:border-surface2 md:p-2"
-          >
-            <div className="flex items-center justify-between gap-2 px-2 py-2">
-              <span id="hub-menu-title" className="font-display text-sm font-semibold text-textPrimary">
-                Outils de ma collection
-              </span>
-              <button
-                type="button"
-                onClick={() => setHubMenuOpen(false)}
-                aria-label="Fermer"
-                className="flex h-11 w-11 items-center justify-center rounded-full text-textDim hover:bg-rowHover"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setHubMenuOpen(false)
-                navigate('/tier-lists', { state: { retour: RETOUR_COLLECTION } })
-              }}
-              className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
-            >
-              <ListOrdered size={17} />
-              Tier Lists
-            </button>
-            {/* Categories are set by an administrator only (shared catalog). */}
-            {compte?.admin === true && (
-              <>
-              {/* "Catégories de collection" here rather than only under
-                  Administration: a category STRUCTURES this
-                  screen (one rail per type), so this is where one realizes
-                  that one is missing - reported by the user, "pas logique de
-                  passer par le profil". The screen stays reachable from
-                  Administration: this is not a move but a second
-                  path, shorter, placed where the need is born. */}
-              <button
-                type="button"
-                onClick={() => {
-                  setHubMenuOpen(false)
-                  // The origin travels with the navigation: without it, the back link
-                  // of this screen would offer Administration, its natural
-                  // parent - a detour, for someone who comes from here.
-                  navigate('/types', { state: { retour: RETOUR_COLLECTION } })
-                }}
-                className="flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-textPrimary transition-colors hover:bg-rowHover"
-              >
-                <Layers size={17} />
-                Catégories de collection
-                <span className="ml-auto text-xs font-normal text-textDim">{entityTypes.length}</span>
-              </button>
-              </>
-            )}
-          </div>
-        </>
-      )}
     </>
   )
 }

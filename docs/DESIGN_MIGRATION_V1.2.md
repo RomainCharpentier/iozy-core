@@ -3651,3 +3651,16 @@ lot 225 :
 - Pas encore fait (maquette) : l'aplat « titres à classer », la barre des rangs en bas d'écran, « Liste » à la place
   de « Lignes », la redirection de `/tier-lists`.
 - Parcours `classement` : une jaquette, le rang S, l'ancienne adresse. Les 35 parcours passent.
+
+### Lot 341 — Le classement se fait sur place (A-26, troisième tranche)
+
+- L'aplat de Collection devient celui du classement : combien de titres restent à classer dans la catégorie, ou
+  « Tout est classé. ». Dessous, les catégories avec leur compte, puis « Mes listes » et son « + ».
+- Choisir une jaquette ouvre une barre de rangs en bas d'écran (`BarreRangs`), sans voile : le tableau reste visible.
+  Elle sert aussi aux listes personnelles. `TierPicker` ne sert plus qu'à la fiche.
+- Le tableau suit la maquette : « À classer » en tête, une bande de couleur par rang, de grandes jaquettes.
+- Corrigés : un filtre des étagères (« Envies ») retirait des catégories au classement (lot 340) ; Ctrl + une lettre
+  classait l'œuvre ; un double appui en classement rapide sautait une œuvre.
+- L'écran Tier Lists disparaît, `/tier-lists` redirige vers `/collection?vue=classement`. Le menu « … » de Collection
+  n'avait plus qu'une entrée : c'est un bouton direct vers les catégories, pour l'administrateur.
+- Pas fait : classer une œuvre qu'on n'a pas (le serveur ne classe que ce qu'on possède).

@@ -3,7 +3,7 @@ import type { AffichageCollection } from '@/common/lib/preferencesCollection'
 const AFFICHAGES: { cle: AffichageCollection; libelle: string }[] = [
   { cle: 'etageres', libelle: 'Étagères' },
   { cle: 'compact', libelle: 'Compact' },
-  { cle: 'lignes', libelle: 'Lignes' },
+  { cle: 'lignes', libelle: 'Liste' },
 ]
 
 /** Shelves with spines, or small covers: a habit, the same in a room and on a shelf page. */
@@ -21,7 +21,7 @@ export function BasculeAffichage({
   onClassement?: () => void
 }) {
   return (
-    <div role="radiogroup" aria-label="Affichage" className="flex items-center gap-1 rounded-full bg-softBtn p-1">
+    <div role="radiogroup" aria-label="Affichage" className="flex items-center rounded-full bg-softBtn p-1 sm:gap-1">
       {AFFICHAGES.map(({ cle, libelle }) => {
         const actif = !classement && cle === affichage
         return (
@@ -31,7 +31,7 @@ export function BasculeAffichage({
             role="radio"
             aria-checked={actif}
             onClick={() => onChoisir(cle)}
-            className={`min-h-11 rounded-full px-2.5 text-secondaire sm:px-3.5 whitespace-nowrap transition-colors ${
+            className={`min-h-11 rounded-full px-2 text-secondaire sm:px-3 whitespace-nowrap transition-colors ${
               actif ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
             }`}
           >
@@ -45,7 +45,7 @@ export function BasculeAffichage({
         role="radio"
         aria-checked={classement}
         onClick={onClassement}
-        className={`min-h-11 rounded-full px-2.5 text-secondaire sm:px-3.5 whitespace-nowrap transition-colors ${
+        className={`min-h-11 rounded-full px-2 text-secondaire sm:px-3 whitespace-nowrap transition-colors ${
           classement ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
         }`}
       >

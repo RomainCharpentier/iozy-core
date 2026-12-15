@@ -18,7 +18,7 @@ test('create a Tier List, add a work to it, and give it a rank', async ({ page }
 
   // --- 1. Create the list
   await page.goto('/tier-lists')
-  await page.getByRole('button', { name: 'Nouvelle Tier List' }).click()
+  await page.getByRole('button', { name: 'Nouvelle liste' }).click()
   await page.getByLabel('Nom').fill(nomDeLaListe)
   await page.getByRole('button', { name: 'Manga', exact: true }).click()
   await page.getByRole('button', { name: 'Créer la Tier List' }).click()
@@ -50,5 +50,5 @@ test('create a Tier List, add a work to it, and give it a rank', async ({ page }
   await expect(page.getByRole('button', { name: `${titre}, non classée` })).toHaveCount(0)
 
   // --- 4. The back button names where we come from (UX-8)
-  await expect(page.getByRole('button', { name: 'Tier Lists' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Classement' })).toBeVisible()
 })

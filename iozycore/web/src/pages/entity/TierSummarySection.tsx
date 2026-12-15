@@ -51,8 +51,8 @@ export function TierSummarySection({
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h3 className="font-display text-corps font-semibold text-textPrimary">Mes classements</h3>
-        <Link to="/tier-lists" className="flex min-h-11 items-center text-secondaire font-medium text-accentText">
-          Toutes mes Tier Lists
+        <Link to="/collection?vue=classement" className="flex min-h-11 items-center text-secondaire font-medium text-accentText">
+          Tout le classement
         </Link>
       </div>
 

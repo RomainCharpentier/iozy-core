@@ -10,20 +10,13 @@ import { ErrorBanner } from './ErrorBanner'
 
 /**
  * Desktop popover / mobile bottom sheet - same responsive pattern already
- * established (CollectionFilters). Reused by the
- * board (click on a tile) AND by "Classer cette œuvre" from the detail page
- * - a single component for both entries (see §50 "Classer rapidement":
- * same picker, just chained item by item on the caller side).
+ * established (CollectionFilters). "Classer cette œuvre" from the detail page;
+ * the boards have their own bar (see BarreRangs).
  * <p>
  * Keyboard (see DS v1.1 §48): once open, the letters S-F
  * directly choose the matching rank IF active for this list,
  * Escape closes without change - in addition to the standard
  * Tab/Enter navigation on the buttons themselves.
- * <p>
- * In "Classer rapidement" mode (see useQuickRank), the same component also carries
- * a progress counter and a "Passer" button - never a
- * second picker in parallel: this is the promise of §50 ("same picker,
- * just chained item by item").
  */
 export function TierPicker({
   open,
@@ -33,9 +26,6 @@ export function TierPicker({
   activeRanks,
   currentRank,
   onSelect,
-  progress = null,
-  onSkip,
-  onRemoveFromList,
   error = null,
 }: {
   open: boolean
@@ -45,19 +35,6 @@ export function TierPicker({
   activeRanks: Rank[]
   currentRank: Rank | null
   onSelect: (rank: Rank | null) => void
-  /** "Classer rapidement" mode only: position in the queue (1-indexed). */
-  progress?: { current: number; total: number } | null
-  /** "Classer rapidement" mode only: leave this work unranked and
-   * move on to the next - distinct from Close, which abandons the whole queue. */
-  onSkip?: () => void
-  /** CUSTOM Tier List only: remove the work from the list, not to be
-   * confused with "Retirer le classement" below, which leaves it in the
-   * list, simply unranked. Without this action, a work added by
-   * mistake from AddTierListItemsPanel had no exit left, other than
-   * deleting the whole list. Absent on the general ranking, where
-   * membership is implicit (every owned work is a candidate, see
-   * TierListService): there is nothing to remove it from. */
-  onRemoveFromList?: () => void
   /** Message of the last failed choice. The picker stays open on a failure,
    * so the error must show inside it, not behind it. */
   error?: string | null
@@ -72,6 +49,8 @@ export function TierPicker({
   useEffect(() => {
     if (!open) return
     function onKeyDown(e: KeyboardEvent) {
+      // Ctrl C copies, it does not rank C.
+      if (e.ctrlKey || e.metaKey || e.altKey) return
       const letter = e.key.toUpperCase()
       if (RANKS.includes(letter as Rank) && activeRanks.includes(letter as Rank)) {
         onSelect(letter as Rank)
@@ -107,11 +86,6 @@ export function TierPicker({
               texte={title}
               className="truncate font-display text-sm font-semibold text-textPrimary"
             />
-            {progress && (
-              <span className="text-xs text-textDim">
-                Classement rapide · {progress.current} / {progress.total}
-              </span>
-            )}
           </span>
           <button
             type="button"
@@ -149,26 +123,6 @@ export function TierPicker({
             className="border-t border-surface2 py-3 text-center text-sm font-semibold text-textDim hover:text-textPrimary"
           >
             Retirer le classement
-          </button>
-        )}
-        {/* "Passer" only exists in quick ranking: outside this mode, choosing
-            nothing is already done by closing the picker. */}
-        {onSkip && (
-          <button
-            type="button"
-            onClick={onSkip}
-            className="border-t border-surface2 py-3 text-center text-sm font-semibold text-textDim hover:text-textPrimary"
-          >
-            Passer cette œuvre
-          </button>
-        )}
-        {onRemoveFromList && (
-          <button
-            type="button"
-            onClick={onRemoveFromList}
-            className="border-t border-surface2 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-sm font-semibold text-dangerText hover:bg-dangerTint"
-          >
-            Retirer de cette Tier List
           </button>
         )}
       </div>

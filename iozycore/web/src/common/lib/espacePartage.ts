@@ -20,24 +20,9 @@ export function lignesCollection(item: SharedCollectionItemDto): string[] {
   return [progression, item.editions.join(' · ')].filter((ligne): ligne is string => !!ligne)
 }
 
-/**
- * The works closest to complete, in every category: only with a known total
- * and at least one volume, the most complete first.
- */
-export function plusAvancees(data: SharedSpaceDto, combien: number) {
-  return data.collection
-    .flatMap((u) => u.items)
-    .filter((item) => item.totalVolumes !== null && item.totalVolumes > 0 && item.ownedVolumeCount > 0)
-    .map((item) => ({ item, part: Math.min(1, item.ownedVolumeCount / item.totalVolumes!) }))
-    .sort((a, b) => b.part - a.part)
-    .slice(0, combien)
-}
-
-/** The series held whole: a known total, every volume owned. */
-export function seriesCompletes(data: SharedSpaceDto): number {
-  return data.collection
-    .flatMap((u) => u.items)
-    .filter((item) => item.totalVolumes !== null && item.totalVolumes > 0 && item.ownedVolumeCount >= item.totalVolumes).length
+/** Nothing to show: the server answers 404 to a visitor, so only the owner meets this page. */
+export function showsNothing(data: SharedSpaceDto): boolean {
+  return data.collection.length === 0 && data.wishlist.length === 0 && data.favorites.length === 0
 }
 
 const MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })

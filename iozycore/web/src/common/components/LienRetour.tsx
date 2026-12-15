@@ -29,6 +29,10 @@ import { retourDepuis, type Retour } from '@/common/lib/retour'
  * The first interactive element of the page, and the most likely to be aimed at
  * with a thumb at the top of the screen. The manual copies of this link did without it
  * (their text is 20 px): this is also what this extraction fixes.
+ *
+ * <h2>In full ink</h2>
+ * It sits on the blurred cover of the page: the dim tone fell to 2.6:1 over a
+ * white cover in dark (measured 2026-12-15).
  */
 export function LienRetour({ parDefaut }: { parDefaut: Retour }) {
   const navigate = useNavigate()
@@ -38,7 +42,7 @@ export function LienRetour({ parDefaut }: { parDefaut: Retour }) {
     <button
       type="button"
       onClick={() => navigate(retour.to)}
-      className="flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-textDim hover:text-textPrimary"
+      className="flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-textPrimary transition-opacity hover:opacity-75"
     >
       <ArrowLeft size={15} />
       {retour.libelle}

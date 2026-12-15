@@ -24,7 +24,7 @@ function ouvrir(adresse = '/u/camille') {
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[adresse]}>
         <Routes>
-          <Route path="/u/:pseudo" element={<SharedSpacePage />} />
+          <Route path="/u/:pseudo/:partie?/:nom?" element={<SharedSpacePage />} />
           <Route path="/public/share/:token" element={<SharedSpacePage />} />
         </Routes>
       </MemoryRouter>
@@ -92,17 +92,59 @@ describe('friends', () => {
 })
 
 describe('SharedSpacePage', () => {
-  it('says what is in progress, what arrived last, the ranks, and since when the account exists', async () => {
+  it('says who it is, since when, and how much', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    expect(await screen.findByText(/Membre depuis juillet 2025/)).toBeInTheDocument()
-    const enCours = screen.getByRole('region', { name: 'En ce moment' })
-    expect(within(enCours).getByText('Elden Ring', { selector: 'p' })).toBeInTheDocument()
-    expect(within(enCours).getByText('Depuis juillet 2025')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Derniers ajouts' })).getByText('3 déc. 2026')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Seinen' })).getByText('Akira', { selector: '.sr-only' })).toBeInTheDocument()
-    expect(screen.getByText('Exemplaires')).toBeInTheDocument()
+    expect(await screen.findByText('1 œuvre, 4 exemplaires, depuis juillet 2025')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'camille' })).toBeInTheDocument()
+    expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/public/profiles/camille/avatar?v=1765400000000')
+    expect(getPublicProfile).toHaveBeenCalledWith('camille')
+  })
+
+  it('opens each part from its figure, at its own address', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    const menu = await screen.findByRole('navigation', { name: 'Parties du profil' })
+    expect(within(menu).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['1 Manga', '/u/camille/collection/manga'],
+      ['1 Classements', '/u/camille/classements'],
+      ['1 Envies', '/u/camille/envies'],
+    ])
+
+    await userEvent.click(within(menu).getByRole('link', { name: '1 Manga' }))
+    // The progress in words, never "4/6".
+    expect(screen.getByText('4 tomes sur 6')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '1 Manga' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('region', { name: 'Favoris' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Profil' }))
+    expect(screen.getByRole('region', { name: 'Favoris' })).toBeInTheDocument()
+  })
+
+  it('shows a ranking small, and whole at its address', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Classement Seinen' }))
+    const rangS = screen.getByRole('listitem', { name: 'Rang S' })
+    expect(within(rangS).getByText('Akira', { selector: '.sr-only' })).toBeInTheDocument()
+  })
+
+  it('opens the part of a link received', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir('/u/camille/envies')
+
+    expect(await screen.findByRole('region', { name: 'Envies' })).toBeInTheDocument()
+    expect(screen.getByText('Pluto', { selector: 'p' })).toBeInTheDocument()
+  })
+
+  it('shows the profile at an address that names nothing', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir('/u/camille/collection/jeu-video')
+
+    expect(await screen.findByRole('region', { name: 'Favoris' })).toBeInTheDocument()
   })
 
   it('opens the page of a work from its cover, for someone signed in', async () => {
@@ -119,42 +161,51 @@ describe('SharedSpacePage', () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    expect(await screen.findByText('4 tomes sur 6')).toBeInTheDocument()
+    await screen.findByRole('region', { name: 'Favoris' })
     expect(screen.queryByRole('link', { name: /ouvrir la fiche/ })).not.toBeInTheDocument()
   })
 
-  it('reads like a journal: the favorite on the front page, the figures, then each category and the wishes', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+  it('gives a taste of each part, in order', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, recent: [] })
     ouvrir()
 
-    // The progress in words, never "4/6".
-    expect(await screen.findByText('4 tomes sur 6')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'camille' })).toBeInTheDocument()
-    expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/public/profiles/camille/avatar?v=1765400000000')
-    expect(getPublicProfile).toHaveBeenCalledWith('camille')
-    // No tab to find: the wishes are on the page with the rest.
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    await screen.findByRole('region', { name: 'Favoris' })
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())).toEqual([
       'Favoris',
-      'Les plus avancées',
+      'Manga 1',
+      'Classements 1',
       'En ce moment',
-      'Derniers ajouts',
-      'Manga',
-      'Tier Lists',
       'Envies',
       'Amis',
     ])
-    expect(screen.getByText('Nausicaä', { selector: 'p' })).toBeInTheDocument()
-    expect(screen.getByText('67 %')).toBeInTheDocument()
-    expect(screen.getAllByText('Pluto').length).toBeGreaterThan(0)
   })
 
-  it('without a favorite, leaves no empty front page: the figures come first', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites: [] })
+  it('does not repeat as the newest a collection they cover whole', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    expect(await screen.findByText('67 %')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Favoris' })).not.toBeInTheDocument()
-    expect(screen.queryByText(/favori/i)).not.toBeInTheDocument()
+    await screen.findByRole('region', { name: 'Favoris' })
+    expect(screen.queryByRole('region', { name: 'Derniers ajouts' })).not.toBeInTheDocument()
+  })
+
+  it('shows ten favorites, and the title opens the others', async () => {
+    const favorites = Array.from({ length: 11 }, (_, i) => ({ entityId: `f${i}`, title: `Favori ${i + 1}`, coverImageUrl: null }))
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites })
+    ouvrir()
+
+    const favoris = await screen.findByRole('region', { name: 'Favoris' })
+    expect(within(favoris).getAllByRole('listitem')).toHaveLength(10)
+    await userEvent.click(within(favoris).getByRole('link', { name: 'Favoris' }))
+    expect(screen.getByText('Favori 11', { selector: 'p' })).toBeInTheDocument()
+  })
+
+  it('makes a page of a few works, without a menu that would repeat them', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites: [], wishlist: [], tierLists: [], now: [], friends: [] })
+    ouvrir()
+
+    expect(await screen.findByRole('list', { name: 'Manga' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Parties du profil' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
   })
 
   it('stays neutral on a closed or unknown page', async () => {

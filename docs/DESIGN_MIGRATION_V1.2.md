@@ -3684,3 +3684,19 @@ lot 225 :
   est dans l'adresse (`?q=`), donc retrouvé au retour d'une fiche. Sans résultat, on cherche le même texte ailleurs.
 - Corrigés : « Liste » ne changeait rien sur la page d'une catégorie ; la jaquette vole aussi depuis la Liste.
 - Reste d'A-26 : les éditeurs dans les chiffres, la lecture d'une très grande collection, le sort de « Compact ».
+
+### Lot 344 — Le profil : qui, puis où aller
+
+- Choisi par le propriétaire le 2026-12-15, après cinq tours de maquettes (la page « journal » du lot 295 était trop
+  longue : 4,9 écrans au bureau, 9,1 au téléphone ; 2,6 et 3,3 maintenant). Refusés en route : l'éventail, les contours
+  pointillés d'un profil vide, l'aura. Leçon : un décor qu'il faut expliquer n'a pas sa place.
+- Photo et nom au centre ; les chiffres sont le menu. Dessous : favoris en grand (dix au plus, le titre ouvre les
+  autres), deux rangées par catégorie, classements en petit, en ce moment, derniers ajouts, envies, amis.
+- Une adresse par partie, sous `/u/<pseudo>` et `/profile` : `collection/<catégorie>`, `classements/<liste>`, `envies`,
+  `favoris`. Une adresse qui ne nomme rien montre l'aperçu.
+- Jusqu'à dix œuvres d'une seule catégorie, sans favori : elles sont la page. Vide : « Ajouter une œuvre », seule chose
+  du profil réservée à son propriétaire (un visiteur reçoit un 404).
+- Partis : « Les plus avancées », le compte des séries complètes, les dates sous « En ce moment » et « Derniers ajouts ».
+- Partout en clair, les zones noires du fond flou prennent la teinte de la jaquette au lieu du gris. `LienRetour` passe
+  à l'encre pleine : le gris tombait à 2,6:1 sur une jaquette blanche en sombre. Pire cas mesuré sur 31 jaquettes : 4,6:1.
+- Parcours `partage` : une catégorie à son adresse, rechargée sans compte. Les 35 parcours passent.

@@ -19,6 +19,8 @@ type Props = {
   loading?: 'lazy' | 'eager'
   /** The style of the image itself: a spine shows one slice of the cover (object-position). */
   style?: CSSProperties
+  /** Told the width over the height once the image is there: for a layout that keeps each cover in its own shape. */
+  onShape?: (ratio: number) => void
 }
 
 /**
@@ -41,7 +43,7 @@ type Props = {
  * twenty-first time - which is exactly what happened. Here the rule lives in a
  * single place.
  */
-export function Jaquette({ src, className, repli, loading = 'lazy', style }: Props) {
+export function Jaquette({ src, className, repli, loading = 'lazy', style, onShape }: Props) {
   // We remember the faulty URLs, not a simple boolean: otherwise, fixing the
   // cover of a series ("Modifier la couverture") would leave the fallback
   // displayed for the NEW URL, which has never failed.
@@ -79,7 +81,11 @@ export function Jaquette({ src, className, repli, loading = 'lazy', style }: Pro
       alt=""
       loading={loading}
       style={style}
-      onLoad={() => setUrlChargee(adresse)}
+      onLoad={(e) => {
+        setUrlChargee(adresse)
+        const { naturalWidth, naturalHeight } = e.currentTarget
+        if (naturalHeight > 0) onShape?.(naturalWidth / naturalHeight)
+      }}
       onError={() => setEchecs((avant) => [...avant, adresse])}
       className={`${className ?? ''} transition-opacity duration-300 ${arrivee ? '' : 'opacity-0'}`}
     />

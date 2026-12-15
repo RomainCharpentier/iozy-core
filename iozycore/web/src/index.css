@@ -924,14 +924,29 @@ html:active-view-transition * {
   animation: banniere-entree 0.9s ease-out;
 }
 
-.fond-plein-cadre__aurore {
-  display: none;
-}
-
 .fond-plein-cadre__voile {
   position: absolute;
   inset: 0;
   background: color-mix(in srgb, var(--color-background) 62%, transparent);
+}
+
+.fond-plein-cadre__aurore {
+  display: none;
+}
+
+/* In light, a black cover blurred is a grey cloud: its dark areas take the tone
+   of the cover instead, under the same veil. `lighten` only ever brightens, so
+   the text over it keeps its contrast. */
+:root:not([data-theme='dark']) .fond-plein-cadre:has(.fond-plein-cadre__image) {
+  background: var(--color-background);
+
+  & .fond-plein-cadre__aurore {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-background) 62%, var(--color-accent));
+    mix-blend-mode: lighten;
+  }
 }
 
 @keyframes banniere-entree {

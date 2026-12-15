@@ -6,7 +6,7 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
 import { ProfilePage } from './ProfilePage'
@@ -42,8 +42,10 @@ function afficher(data: SharedSpaceDto = espace, open = true) {
   partage.getProfileVisibility.mockResolvedValue({ open })
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
-        <ProfilePage />
+      <MemoryRouter initialEntries={['/profile']}>
+        <Routes>
+          <Route path="/profile/:partie?/:nom?" element={<ProfilePage />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -58,7 +60,7 @@ describe('the profile', () => {
     expect(await screen.findByRole('heading', { name: /^Favoris/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'romain' })).toBeInTheDocument()
     expect(screen.getAllByText('Mononoke').length).toBeGreaterThan(0)
-    expect(screen.getByText('2 tomes sur 6')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Manga 1' })).toHaveAttribute('href', '/profile/collection/manga')
     expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
   })
 
@@ -70,6 +72,15 @@ describe('the profile', () => {
     expect(screen.queryByText(/personne d’autre/)).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Réglages' })).not.toBeInTheDocument()
     expect(screen.queryByText(/l’étoile de sa fiche/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ajouter une œuvre' })).not.toBeInTheDocument()
+  })
+
+  it('offers the first gesture when it is empty', async () => {
+    afficher({ ...espace, favorites: [], collection: [], copies: 0, memberSince: '2026-12' })
+
+    expect(await screen.findByRole('link', { name: 'Ajouter une œuvre' })).toHaveAttribute('href', '/add')
+    expect(screen.getByText('depuis décembre 2026')).toBeInTheDocument()
+    expect(screen.queryByText(/0 /)).not.toBeInTheDocument()
   })
 
   it('opens the page of a work from its cover', async () => {

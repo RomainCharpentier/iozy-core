@@ -47,8 +47,8 @@ export function BoutonAmi({ pseudo }: { pseudo: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 sm:items-end">
-      <div className="flex flex-wrap gap-2">{gestes}</div>
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">{gestes}</div>
       {erreur && (
         <p role="alert" className="text-sm text-dangerText">
           {erreur instanceof Error && erreur.message ? erreur.message : 'Ton compte n’a pas répondu.'}

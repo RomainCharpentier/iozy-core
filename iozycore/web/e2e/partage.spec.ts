@@ -51,6 +51,13 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(pageVisiteur.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0)
   // Without an account there is no page of the work to open: the covers stay still.
   await expect(pageVisiteur.getByRole('link', { name: /ouvrir la fiche/ })).toHaveCount(0)
+  // A category is whole at its own address, which survives a reload: it can be shared.
+  await pageVisiteur.getByRole('region', { name: univers }).getByRole('link', { name: univers }).click()
+  await expect(pageVisiteur).toHaveURL(new RegExp(`/u/${COMPTE.pseudo}/collection/vinyle-[0-9]+$`))
+  await pageVisiteur.reload()
+  await expect(pageVisiteur.getByRole('region', { name: univers }).getByText(oeuvre).first()).toBeVisible()
+  await pageVisiteur.getByRole('button', { name: 'Profil' }).click()
+  await expect(pageVisiteur.getByRole('heading', { name: 'Favoris' })).toBeVisible()
 
   // --- Signed in, a cover of the profile opens the page of the work
   await page.goto('/profile')

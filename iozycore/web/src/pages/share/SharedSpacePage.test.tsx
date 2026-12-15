@@ -124,6 +124,22 @@ describe('SharedSpacePage', () => {
     expect(screen.queryByText('4 tomes sur 6')).not.toBeInTheDocument()
   })
 
+  it('keeps each category with its own works, the fullest first', async () => {
+    const serie = profil.collection[0].items[0]
+    const timbres = ['Marianne', 'Cérès'].map((title) => ({ ...serie, entityId: title, title }))
+    vi.mocked(getPublicProfile).mockResolvedValue({
+      ...profil,
+      collection: [...profil.collection, { label: 'Timbres', code: 'TIMBRES', colorKey: 'violet', items: timbres }],
+    })
+    ouvrir()
+
+    const menu = await screen.findByRole('group', { name: 'Parties du profil' })
+    expect(within(menu).getAllByRole('button').slice(0, 3).map((b) => b.textContent)).toEqual(['3 Tout', '2 Timbres', '1 Manga'])
+    await userEvent.click(within(menu).getByRole('button', { name: '2 Timbres' }))
+    expect(screen.getByText('Cérès', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.queryByText(serie.title, { selector: 'p' })).not.toBeInTheDocument()
+  })
+
   it('opens and closes a part from its own title', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()

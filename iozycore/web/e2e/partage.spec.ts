@@ -75,6 +75,7 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
 
   // --- Signed in, a cover of the profile opens the page of the work
   await page.getByRole('group', { name: 'Parties du profil' }).getByRole('button', { name: univers }).click()
+  await expect(page.getByRole('heading', { name: 'Favoris' })).toHaveCount(0)
   await page.getByRole('link', { name: `${oeuvre} : ouvrir la fiche` }).click()
   await expect(page).toHaveURL(/\/entity\/[0-9a-f-]+$/)
   await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()

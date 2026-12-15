@@ -89,6 +89,13 @@ export type UniverseAspectKey = (typeof UNIVERSE_ASPECTS)[number]['key']
 
 const ASPECTS: Record<string, string> = Object.fromEntries(UNIVERSE_ASPECTS.map((a) => [a.key, a.className]))
 
+/** The shade the fewest types wear, so a new one stands out from the others. */
+export function leastUsedColor(types: TypeIdentity[]): UniverseColorKey {
+  const worn = types.map((type) => getEntityTypeVisual(type).color)
+  const uses = (key: string) => worn.filter((color) => color === COLOR_TOKENS[key].color).length
+  return UNIVERSE_PALETTE.reduce((best, { key }) => (uses(key) < uses(best) ? key : best), UNIVERSE_PALETTE[0].key as UniverseColorKey)
+}
+
 /** CSS variable of a palette shade - to draw the choice dots in the type
  * form, without going through a fake EntityType. */
 export function colorVarFor(key: string): string {

@@ -20,17 +20,17 @@ const espace: SharedSpaceDto = {
 }
 
 describe('the parts of a profile', () => {
-  it('are only those that hold something', () => {
+  it('are only those that hold something, the fullest category first', () => {
     expect(partsOf(espace).map((p) => [p.label, p.count])).toEqual([
-      ['Manga', 1],
       ['Vinyles', 2],
+      ['Manga', 1],
       ['Classements', 1],
     ])
     expect(worksCount(espace)).toBe(3)
   })
 
   it('have the color of their category, the one chosen by its owner first', () => {
-    const [manga, vinyles] = partsOf(espace)
+    const [vinyles, manga] = partsOf(espace)
     expect(manga.color).toBe('var(--color-universeManga)')
     expect(vinyles.color).toBe('var(--color-universeViolet)')
   })

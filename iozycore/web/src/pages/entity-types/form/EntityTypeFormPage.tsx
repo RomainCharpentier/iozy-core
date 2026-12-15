@@ -5,7 +5,7 @@ import { X } from 'lucide-react'
 import { listEntityTypes, createEntityType, updateEntityType } from '@/common/api/entityTypes'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { EntityTypeDto } from '@/common/types/api'
-import { UNIVERSE_ASPECTS, UNIVERSE_ICONS, UNIVERSE_PALETTE, colorVarFor } from '@/common/lib/entityTypeVisuals'
+import { UNIVERSE_ASPECTS, UNIVERSE_ICONS, UNIVERSE_PALETTE, colorVarFor, leastUsedColor } from '@/common/lib/entityTypeVisuals'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
@@ -66,10 +66,22 @@ export function EntityTypeFormPage({ mode }: EntityTypeFormPageProps) {
 
   // The form mounts once the type is known, and anew for another type: its
   // fields start from the type itself, with no effect copying it into them.
-  return <EntityTypeForm key={id ?? 'new'} mode={mode} id={id} existing={existing} />
+  const suggested = mode === 'create' && entityTypesQuery.data ? leastUsedColor(entityTypesQuery.data) : null
+  return <EntityTypeForm key={id ?? 'new'} mode={mode} id={id} existing={existing} suggestedColor={suggested} />
 }
 
-function EntityTypeForm({ mode, id, existing }: { mode: 'create' | 'edit'; id: string | undefined; existing: EntityTypeDto | undefined }) {
+function EntityTypeForm({
+  mode,
+  id,
+  existing,
+  suggestedColor,
+}: {
+  mode: 'create' | 'edit'
+  id: string | undefined
+  existing: EntityTypeDto | undefined
+  /** The color of a new type until another one is chosen. */
+  suggestedColor: string | null
+}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -78,7 +90,8 @@ function EntityTypeForm({ mode, id, existing }: { mode: 'create' | 'edit'; id: s
   // Visual identity: palette KEYS, not a free color - each
   // shade of UNIVERSE_PALETTE is calibrated to stay readable as TEXT in
   // both themes, which a free picker cannot guarantee.
-  const [colorKey, setColorKey] = useState<string | null>(existing?.colorKey ?? null)
+  const [chosenColor, setColorKey] = useState<string | null | undefined>(existing ? (existing.colorKey ?? null) : undefined)
+  const colorKey = chosenColor === undefined ? suggestedColor : chosenColor
   const [iconKey, setIconKey] = useState<string | null>(existing?.iconKey ?? null)
   const [aspectKey, setAspectKey] = useState<string | null>(existing?.aspectKey ?? null)
   // The code follows the label as long as the user has not touched it: the help

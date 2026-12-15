@@ -3716,3 +3716,16 @@ lot 225 :
 - Dix favoris au plus, refusés au-delà par le serveur (409) et par l'import. Le crayon à côté de « Favoris » ouvre toutes
   les jaquettes, avec un filtre : un appui met ou retire, enregistré aussitôt.
 - Parcours `partage` étendu ; les 35 passent. Pas fait : changer l'ordre des favoris.
+
+### Lot 346 — Le profil tient avec beaucoup de catégories
+
+- Remarque du propriétaire le 2026-12-15 : le profil ne tiendrait pas avec les timbres, les cartes Pokémon, etc.
+  Vérifié à 15 et 25 catégories : au bureau le menu coupait tout après la onzième case (Envies et Classements
+  compris), et la page faisait 4,7 écrans (10,7 au téléphone). Maintenant 2,7 et 5,2.
+- Menu : au-delà de huit cases, des pastilles sur autant de lignes qu'il faut ; au téléphone, deux lignes qui glissent,
+  la partie ouverte toujours en vue.
+- Aperçu : les catégories vont de la plus fournie à la moins fournie (le serveur ne garantissait aucun ordre). Au-delà
+  de six panneaux, les trois premiers restent grands, les autres sont petits : six par ligne au bureau, deux au téléphone.
+- Au-delà de 40 pièces, une catégorie ouverte montre des jaquettes plus petites.
+- Une nouvelle catégorie part avec la couleur la moins portée ; avant, elle était neutre tant qu'on n'en choisissait pas.
+  La palette a huit teintes : au-delà, elles se répètent.

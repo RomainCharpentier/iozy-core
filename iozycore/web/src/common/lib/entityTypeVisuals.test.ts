@@ -21,6 +21,7 @@ import {
   UNIVERSE_PALETTE,
   colorVarFor,
   getEntityTypeVisual,
+  leastUsedColor,
 } from './entityTypeVisuals'
 import { typeDeCollection } from '@/test/fixtures'
 
@@ -108,5 +109,18 @@ describe('the shape of the elements on the entity page (lot 213)', () => {
   it('is none for a custom type left as created: the whole cover is shown', () => {
     expect(declaredAspectClassName(typeDeCollection('VINYL'))).toBeNull()
     expect(declaredAspectClassName(undefined)).toBeNull()
+  })
+})
+
+describe('the color of a new type', () => {
+  it('is one that no type wears yet, the shipped ones included', () => {
+    const shipped = ['MANGA', 'VIDEO_GAME', 'BOARD_GAME'].map((code) => ({ code }))
+    expect(leastUsedColor(shipped)).toBe('ambre')
+    expect(leastUsedColor([...shipped, { code: 'STAMPS', colorKey: 'ambre' }])).toBe('violet')
+  })
+
+  it('starts again once all are worn', () => {
+    const all = UNIVERSE_PALETTE.map(({ key }) => ({ code: key, colorKey: key }))
+    expect(leastUsedColor([...all, { code: 'MANGA' }])).toBe('indigo')
   })
 })

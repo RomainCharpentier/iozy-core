@@ -3700,3 +3700,5 @@ lot 225 :
 - Partout en clair, les zones noires du fond flou prennent la teinte de la jaquette au lieu du gris. `LienRetour` passe
   à l'encre pleine : le gris tombait à 2,6:1 sur une jaquette blanche en sombre. Pire cas mesuré sur 31 jaquettes : 4,6:1.
 - Parcours `partage` : une catégorie à son adresse, rechargée sans compte. Les 35 parcours passent.
+- Retouche du même jour : les favoris étaient trop grands (demande du propriétaire). Une seule rangée, 200 px de haut au
+  plus au bureau et 160 px au téléphone ; la page du bureau passe de 2,6 à 2 écrans.

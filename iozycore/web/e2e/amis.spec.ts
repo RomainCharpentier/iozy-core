@@ -83,14 +83,15 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await tuile.click()
   await expect(page.getByRole('heading', { name: work, level: 1 })).toBeVisible()
   const workPath = new URL(page.url()).pathname
-  const comments = page.getByRole('region', { name: 'Chez tes amis' })
+  const comments = page.getByRole('region', { name: 'Notes et commentaires' })
   await lui.page.goto(workPath)
   await lui.page.getByRole('button', { name: 'Notes, tags et outils' }).click()
   await lui.page.getByRole('button', { name: 'Noter une lecture' }).click()
   await lui.page.getByRole('button', { name: 'Ajouter une expérience' }).click()
   await lui.page.getByPlaceholder('Commentaire (optionnel)').fill('Une merveille')
   await lui.page.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(lui.page.getByText('Une merveille')).toBeVisible()
+  const hisNotes = lui.page.getByRole('region', { name: 'Notes et commentaires' })
+  await expect(hisNotes.getByText('Une merveille')).toBeVisible()
   const commentsAreRead = page.waitForResponse((r) => r.url().includes('/api/friends/comments') && r.ok())
   await page.reload()
   await commentsAreRead
@@ -99,7 +100,7 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await lui.page.getByRole('button', { name: 'Modifier la note et le commentaire' }).click()
   await lui.page.getByRole('checkbox', { name: 'Montrer le commentaire à mes amis' }).check()
   await lui.page.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(lui.page.getByRole('img', { name: 'Visible par mes amis' })).toBeVisible()
+  await expect(hisNotes.getByRole('img', { name: 'Visible par mes amis' })).toBeVisible()
   await page.reload()
   await expect(comments.getByText('Une merveille')).toBeVisible()
 

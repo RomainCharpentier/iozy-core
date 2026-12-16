@@ -3826,3 +3826,11 @@ lot 225 :
 - Réglage séparé du mur : ouvrir un commentaire n'ouvre pas son activité, et l'inverse. Un commentaire effacé se
   referme ; un export restauré aussi.
 - Le parcours `amis` suit un commentaire fermé, puis ouvert, jusqu'à la fiche de l'autre compte.
+
+### Lot 360 — Ses propres notes, sur la fiche
+
+- Une note ou un commentaire ne se relisait que dans le volet « Notes, tags et outils ». La fiche les montre maintenant,
+  les plus récents d'abord, avant ceux des amis : une seule section, « Notes et commentaires », absente tant qu'il n'y a
+  rien à dire. Une lecture sans note ni commentaire n'y est pas.
+- Les siens disent aussi le type et la date, et portent le signe « Visible par mes amis » quand ils sont ouverts. Ils se
+  modifient toujours dans le volet.

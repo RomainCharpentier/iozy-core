@@ -67,7 +67,7 @@ import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
 import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import { FaitsFiche } from './FaitsFiche'
 import { BasFiche } from './BasFiche'
-import { CommentairesAmis } from './CommentairesAmis'
+import { NotesFiche } from './NotesFiche'
 import { animerEntreeFiche } from './entreeFiche'
 import { plageDeTomes } from './etages'
 import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
@@ -1009,7 +1009,7 @@ export function EntityDetailPage() {
           </div>
 
           {/* On the page, not in the panel: nobody would look for them there. */}
-          {!estInvite && <CommentairesAmis entityId={entityId} variants={entity.variants} />}
+          {!estInvite && <NotesFiche entityId={entityId} experiences={experiences} variants={entity.variants} />}
       </div>
 
       {groupeActif && tomeOuvert !== null && (

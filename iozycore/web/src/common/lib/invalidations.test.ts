@@ -53,6 +53,7 @@ describe('after an ownership', () => {
       'purchaseAnalysis/nearCompleteSuggestions',
       'works',
       'purchases',
+      'share/friends/activity',
     ])
     expect(queryKeys.insights.value.slice(0, 1)).toEqual(['insights'])
     expect(queryKeys.insights.stats.slice(0, 1)).toEqual(['insights'])

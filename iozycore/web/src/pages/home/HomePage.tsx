@@ -16,6 +16,7 @@ import type { EntityTypeDto } from '@/common/types/api'
 import type { ChezToi, Objet, Scene } from './scene'
 import { useAccueil } from './useAccueil'
 import { DemandesAmis } from './DemandesAmis'
+import { MurActivite } from './MurActivite'
 import { useAuth } from '@/common/hooks/useAuth'
 
 /**
@@ -28,8 +29,9 @@ import { useAuth } from '@/common/hooks/useAuth'
 export function HomePage() {
   const a = useAccueil()
   const { compte } = useAuth()
-  // A visit account writes nothing: no friend to answer.
-  const demandes = <DemandesAmis actif={!!compte && !compte.invite} />
+  // A visit account writes nothing: no friend to answer, no activity.
+  const membre = !!compte && !compte.invite
+  const demandes = <DemandesAmis actif={membre} />
   const [choisie, setChoisie] = useState(0)
   const { scenes } = a.accueil
   const scene = scenes[Math.min(choisie, Math.max(scenes.length - 1, 0))] as Scene | undefined
@@ -59,6 +61,7 @@ export function HomePage() {
       <div className="flex flex-col gap-10">
         {demandes}
         <AccueilVide />
+        <MurActivite actif={membre} />
       </div>
     )
   }
@@ -115,6 +118,8 @@ export function HomePage() {
           ))}
         </div>
       )}
+
+      <MurActivite actif={membre} />
 
       {a.accueil.collection.length > 0 && (
         <section aria-label="Ta collection" className="min-w-0">
@@ -189,6 +194,7 @@ function ScenePrincipale({
     onSuccess: () => {
       toast(`${scene.titre} : noté pour aujourd’hui`)
       void queryClient.invalidateQueries({ queryKey: ['experiences'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.friendsActivity })
     },
     onError: (error) => toast(`Impossible de le noter : ${error.message}`),
   })

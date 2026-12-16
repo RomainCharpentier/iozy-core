@@ -39,6 +39,8 @@ export function invaliderApresPossession(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
   // What to buy and what was spent this month (batch 216).
   queryClient.invalidateQueries({ queryKey: queryKeys.purchases.all })
+  // The wall of the home page says what was added.
+  queryClient.invalidateQueries({ queryKey: queryKeys.friendsActivity })
 }
 
 /**

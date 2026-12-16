@@ -56,3 +56,12 @@ export function getProfileVisibility(): Promise<{ open: boolean }> {
 export function setProfileVisibility(open: boolean): Promise<{ open: boolean }> {
   return put<{ open: boolean }>('/share/profile', { open })
 }
+
+/** Whether friends see what the account adds, rates and finishes: off until it says so. */
+export function getActivitySharing(): Promise<{ shared: boolean }> {
+  return get<{ shared: boolean }>('/share/profile/activity')
+}
+
+export function setActivitySharing(shared: boolean): Promise<{ shared: boolean }> {
+  return put<{ shared: boolean }>('/share/profile/activity', { shared })
+}

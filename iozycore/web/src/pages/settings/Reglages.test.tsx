@@ -27,7 +27,7 @@ const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
 const api = vi.hoisted(() => ({ modifierCompte: vi.fn() }))
 vi.mock('@/common/api/auth', () => api)
-const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
+const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), getActivitySharing: vi.fn(), setActivitySharing: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
 vi.mock('@/common/api/share', () => partage)
 
 const COMPTE: Compte = {
@@ -67,6 +67,8 @@ beforeEach(() => {
   api.modifierCompte.mockImplementation(async (m) => ({ ...COMPTE, ...m }))
   partage.getProfileVisibility.mockResolvedValue({ open: true })
   partage.setProfileVisibility.mockImplementation(async (open: boolean) => ({ open }))
+  partage.getActivitySharing.mockResolvedValue({ shared: false })
+  partage.setActivitySharing.mockImplementation(async (shared: boolean) => ({ shared }))
 })
 
 afterEach(() => {
@@ -96,6 +98,18 @@ describe('the public page', () => {
     expect(partage.setProfileVisibility).toHaveBeenCalledWith(false)
     await waitFor(() => expect(screen.queryByRole('link', { name: /\/u\/romain$/ })).not.toBeInTheDocument())
     expect(screen.getByRole('radio', { name: 'Privé' })).toBeChecked()
+  })
+})
+
+describe('what friends see', () => {
+  it('is nothing until it is opened, in one choice', async () => {
+    afficher()
+
+    expect(await screen.findByRole('radio', { name: 'Juste moi' })).toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'Mes amis' }))
+
+    expect(partage.setActivitySharing.mock.calls[0][0]).toBe(true)
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Mes amis' })).toBeChecked())
   })
 })
 

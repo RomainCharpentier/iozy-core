@@ -89,8 +89,7 @@ public class Friends {
                 .sorted(Comparator.comparing((AppUser account) -> !AppUser.normaliserPseudo(account.pseudo()).startsWith(wanted))
                         .thenComparing(AppUser::pseudo, String.CASE_INSENSITIVE_ORDER))
                 .limit(SEARCH_LIMIT)
-                .map(account -> new Friend(account.pseudo(),
-                        avatars.updatedAt(account.id()).map(Instant::toEpochMilli).orElse(null)))
+                .map(this::seen)
                 .toList();
     }
 
@@ -105,10 +104,14 @@ public class Friends {
                 .filter(keep)
                 .map(link -> accounts.findById(link.other(account)))
                 .flatMap(Optional::stream)
-                .map(other -> new Friend(other.pseudo(),
-                        avatars.updatedAt(other.id()).map(Instant::toEpochMilli).orElse(null)))
+                .map(this::seen)
                 .sorted(Comparator.comparing(Friend::pseudo, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    /** The account as another one sees it. */
+    Friend seen(AppUser account) {
+        return new Friend(account.pseudo(), avatars.updatedAt(account.id()).map(Instant::toEpochMilli).orElse(null));
     }
 
     private AppUser account(String pseudo) {

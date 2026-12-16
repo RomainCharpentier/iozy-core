@@ -1,5 +1,6 @@
 package com.iozycore.core.api.share;
 
+import com.iozycore.core.application.share.FriendsActivity;
 import com.iozycore.core.application.share.PublicProfile;
 import com.iozycore.core.application.share.SharedSpace;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,8 +35,12 @@ import java.util.UUID;
 public class ProfileController {
 
     private final PublicProfile publicProfile;
+    private final FriendsActivity activity;
 
     public record ProfileVisibilityDto(boolean open) {
+    }
+
+    public record ActivitySharingDto(boolean shared) {
     }
 
     public record AvatarDto(long avatarVersion) {
@@ -52,6 +57,19 @@ public class ProfileController {
     public ProfileVisibilityDto change(@RequestBody ProfileVisibilityDto request) {
         publicProfile.setPublic(request.open());
         return new ProfileVisibilityDto(publicProfile.isPublic());
+    }
+
+    @Operation(summary = "Whether friends see what the account adds, rates and finishes - false unless its owner said so")
+    @GetMapping("/activity")
+    public ActivitySharingDto activitySharing() {
+        return new ActivitySharingDto(activity.isShared());
+    }
+
+    @Operation(summary = "Let friends see what the account adds, rates and finishes, or stop")
+    @PutMapping("/activity")
+    public ActivitySharingDto changeActivitySharing(@RequestBody ActivitySharingDto request) {
+        activity.setShared(request.shared());
+        return activitySharing();
     }
 
     @Operation(summary = "The public page of the signed-in account as a visitor sees it, even closed or empty")

@@ -3804,3 +3804,14 @@ lot 225 :
 - Le formulaire d'expérience envoyait toujours une note : 7 quand personne n'avait touché le curseur, même pour « En
   cours ». La note se coche maintenant, comme à la modification. Les 7 déjà enregistrés restent : rien ne les distingue
   d'un vrai 7.
+
+### Lot 358 — Le mur : chez toi et tes amis
+
+- Sur l'Accueil, une mosaïque de jaquettes dit ce que le compte et ses amis ont ajouté (＋), noté (★) ou terminé (✓). La
+  pastille dit qui ; une œuvre terminée est en grand quand ses voisines remplissent les deux rangées.
+- Chacun ouvre son activité dans Réglages, « Ajouts et notes » : `shared_activity` (V57) ne garde que les comptes qui
+  l'ont ouverte, donc personne au départ. Seul un ami accepté la lit. Jamais de prix, de commentaire ni d'heure.
+- Une ligne par œuvre et par personne, la plus récente ; quatre par personne et par jour, pour qu'un import ne prenne
+  pas tout le mur. Une note donnée à un tome n'est pas celle de la série : elle n'y est pas.
+- Vu avec une copie des vraies données et trois amis jetables, supprimés ensuite ; le parcours `amis` ouvre l'activité
+  et la voit arriver chez l'autre.

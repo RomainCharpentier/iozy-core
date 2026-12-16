@@ -1,6 +1,7 @@
 package com.iozycore.core.api.share;
 
 import com.iozycore.core.application.share.Friends;
+import com.iozycore.core.application.share.FriendsActivity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import java.util.List;
 public class FriendsController {
 
     private final Friends friends;
+    private final FriendsActivity activity;
 
     @Operation(summary = "The friends, the requests received and the requests sent")
     @GetMapping
@@ -35,6 +37,12 @@ public class FriendsController {
     @GetMapping("/search")
     public List<Friends.Friend> search(@RequestParam("q") String text) {
         return friends.search(text);
+    }
+
+    @Operation(summary = "What the account and the friends who share it added, rated or finished, the newest first")
+    @GetMapping("/activity")
+    public List<FriendsActivity.Tile> activity() {
+        return activity.wall();
     }
 
     @Operation(summary = "Ask an account to be friends, or accept when it already asked. "

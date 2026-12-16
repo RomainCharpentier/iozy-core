@@ -59,7 +59,27 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await lui.page.goto(`/u/${COMPTE.pseudo}`)
   await expect(lui.page.getByRole('button', { name: 'Retirer de mes amis' })).toBeVisible()
 
+  // --- What he adds shows on the wall of the suite's account once he opens his activity, not before
+  const sesEntetes = { 'X-XSRF-TOKEN': await jetonCsrf(lui.page) }
+  const work = `Mur ${suffixe}`
+  expect((await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: work, condition: 'NEW' } })).ok()).toBe(true)
+  const tuile = page.getByRole('link', { name: new RegExp(`^${work}, ajouté par ${pseudo}`) })
+  const wallIsRead = () => page.waitForResponse((r) => r.url().endsWith('/api/friends/activity') && r.ok())
+  let read = wallIsRead()
+  await page.goto('/')
+  await read
+  await expect(page.getByRole('link', { name: 'Mon activité : juste moi' })).toBeVisible()
+  await expect(tuile).toHaveCount(0)
+  await lui.page.goto('/settings')
+  await lui.page.getByRole('radiogroup', { name: 'Ajouts et notes' }).getByText('Mes amis').click()
+  await expect(lui.page.getByRole('radio', { name: 'Mes amis' })).toBeChecked()
+  read = wallIsRead()
+  await page.reload()
+  await read
+  await expect(tuile).toBeVisible()
+
   // --- He removes the link: gone on both sides
+  await lui.page.goto(`/u/${COMPTE.pseudo}`)
   await lui.page.getByRole('button', { name: 'Retirer de mes amis' }).click()
   await expect(lui.page.getByRole('button', { name: 'Ajouter en ami' })).toBeVisible()
   await page.goto('/profile')

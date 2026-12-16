@@ -1,0 +1,195 @@
+package com.iozycore.integration.http;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.iozycore.core.application.auth.AppUserDetailsService;
+import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.share.Friendships;
+import com.iozycore.core.domain.user.AppUser;
+import com.iozycore.core.domain.user.AppUserRepository;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * <b>The wall: what my friends and I added, rated or finished.</b>
+ *
+ * <p>It reads the private tables of other accounts in native SQL: no filter
+ * protects it but its own. So the first rule tested is who is NOT on it.
+ */
+class FriendsActivityHttpContractTest extends HttpContractTestBase {
+
+    private static final UUID ME = IDENTITE_DE_TEST.id();
+
+    @Autowired private AppUserRepository accounts;
+    @Autowired private EntityManager entityManager;
+    @Autowired private EntityRepository entities;
+    @Autowired private Friendships friendships;
+    @Autowired private JdbcTemplate jdbc;
+
+    private AppUserDetailsService.Principal account(String prefix) {
+        String pseudo = prefix + UUID.randomUUID().toString().substring(0, 6);
+        AppUser saved = accounts.save(AppUser.nouveau(pseudo + "@example.com", "hash", pseudo));
+        entityManager.flush();
+        return new AppUserDetailsService.Principal(saved.id(), saved.email(), "{noop}x", saved.pseudo(), false);
+    }
+
+    private AppUserDetailsService.Principal friend(String prefix) {
+        AppUserDetailsService.Principal friend = account(prefix);
+        friendships.request(friend.id(), ME);
+        friendships.accept(friend.id(), ME);
+        return friend;
+    }
+
+    private UUID work(String title) {
+        UUID id = entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), title)).id();
+        entityManager.flush();
+        return id;
+    }
+
+    private UUID volume(UUID work) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO variant (id, entity_id, label, attributes) VALUES (?, ?, 'Tome 3', '{\"volumeNumber\": 3}'::jsonb)", id, work);
+        return id;
+    }
+
+    private void owns(UUID owner, UUID work, int daysAgo) {
+        jdbc.update("INSERT INTO ownership (id, entity_id, owner_id, condition, status, acquired_at, created_at, purchase_price) "
+                        + "VALUES (?, ?, ?, 'NEW', 'OWNED', '2001-01-01', now() - make_interval(days => ?), 42)",
+                UUID.randomUUID(), work, owner, daysAgo);
+    }
+
+    private void lived(UUID owner, UUID work, UUID variant, String type, Integer rating, int daysAgo) {
+        jdbc.update("INSERT INTO experience (id, entity_id, variant_id, owner_id, experience_type, occurred_at, rating, comment) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, 'just for me')",
+                UUID.randomUUID(), work, variant, owner, type, LocalDate.now().minusDays(daysAgo), rating);
+    }
+
+    private void shares(AppUserDetailsService.Principal who, boolean shared) throws Exception {
+        mockMvc.perform(put("/api/share/profile/activity").with(user(who))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"shared\":" + shared + "}"))
+                .andExpect(status().isOk());
+    }
+
+    private String wall() throws Exception {
+        return mockMvc.perform(get("/api/friends/activity")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    /** "title kind rating", in the order of the wall. */
+    private List<String> lines() throws Exception {
+        List<String> lines = new ArrayList<>();
+        for (JsonNode item : objectMapper.readTree(wall())) {
+            lines.add(item.get("title").asText() + " " + item.get("kind").asText()
+                    + (item.get("rating").isNull() ? "" : " " + item.get("rating").asInt()));
+        }
+        return lines;
+    }
+
+    @Test
+    void a_friend_is_on_the_wall_only_while_sharing_and_a_stranger_never() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        AppUserDetailsService.Principal stranger = account("max");
+        AppUserDetailsService.Principal waiting = account("noe");
+        friendships.request(waiting.id(), ME);
+        owns(ME, work("Mine"), 1);
+        owns(lea.id(), work("Hers"), 0);
+        owns(stranger.id(), work("Stranger"), 0);
+        owns(waiting.id(), work("Waiting"), 0);
+        shares(stranger, true);
+        shares(waiting, true);
+
+        // Off by default, for everyone: being friends is not enough.
+        assertThat(lines()).containsExactly("Mine ADDED");
+
+        shares(lea, true);
+        JsonNode wall = objectMapper.readTree(wall());
+        assertThat(lines()).containsExactly("Hers ADDED", "Mine ADDED");
+        assertThat(wall.get(0).get("who").get("pseudo").asText()).isEqualTo(lea.pseudo());
+        assertThat(wall.get(0).get("mine").asBoolean()).isFalse();
+        assertThat(wall.get(1).get("mine").asBoolean()).isTrue();
+
+        shares(lea, false);
+        assertThat(lines()).containsExactly("Mine ADDED");
+
+        shares(lea, true);
+        friendships.remove(ME, lea.id());
+        assertThat(lines()).containsExactly("Mine ADDED");
+    }
+
+    @Test
+    void the_switch_is_off_until_its_owner_turns_it_on() throws Exception {
+        assertThat(sharing()).isFalse();
+        shares(IDENTITE_DE_TEST, true);
+        shares(IDENTITE_DE_TEST, true);
+        assertThat(sharing()).isTrue();
+        shares(IDENTITE_DE_TEST, false);
+        assertThat(sharing()).isFalse();
+    }
+
+    private boolean sharing() throws Exception {
+        return objectMapper.readTree(mockMvc.perform(get("/api/share/profile/activity")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("shared").asBoolean();
+    }
+
+    @Test
+    void neither_a_price_nor_a_comment_leaves_the_account() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(lea, true);
+        UUID work = work("Pluto");
+        owns(lea.id(), work, 0);
+        lived(lea.id(), work, null, "READ", 9, 0);
+
+        assertThat(lines()).containsExactly("Pluto FINISHED 9");
+        assertThat(objectMapper.readTree(wall()).get(0).fieldNames()).toIterable().containsExactlyInAnyOrder(
+                "who", "mine", "entityId", "title", "coverImageUrl", "kind", "rating", "day");
+        assertThat(wall()).doesNotContain("just for me");
+    }
+
+    @Test
+    void one_line_per_work_the_latest_news_and_the_strongest_of_a_day() throws Exception {
+        UUID monster = work("Monster");
+        owns(ME, monster, 0);
+        owns(ME, monster, 0);
+        lived(ME, monster, null, "READ", 10, 3);
+        UUID hades = work("Hades");
+        owns(ME, hades, 1);
+        lived(ME, hades, null, "FINISHED", null, 1);
+        UUID azul = work("Azul");
+        lived(ME, azul, null, "PLAYED", 7, 2);
+        // Says nothing to anyone: just started, whatever the slider said.
+        lived(ME, work("Started"), null, "IN_PROGRESS", 7, 0);
+        lived(ME, work("Dropped"), null, "ABANDONED", null, 0);
+        // One volume is not the series.
+        UUID onePiece = work("One Piece");
+        lived(ME, onePiece, volume(onePiece), "READ", 4, 0);
+        // A date typed wrong would stay at the top for years.
+        lived(ME, work("Tomorrow"), null, "READ", 9, -400);
+
+        assertThat(lines()).containsExactly("Monster ADDED", "Hades FINISHED", "Azul RATED 7");
+    }
+
+    @Test
+    void a_big_import_takes_four_places_and_leaves_the_rest_to_the_others() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(lea, true);
+        for (int i = 0; i < 30; i++) owns(lea.id(), work("Import " + i), 0);
+        owns(ME, work("Mine"), 5);
+
+        assertThat(lines()).hasSize(5).last().isEqualTo("Mine ADDED");
+    }
+}

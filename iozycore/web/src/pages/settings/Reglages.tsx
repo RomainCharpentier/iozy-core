@@ -9,7 +9,7 @@ import { setAccent, useAccent } from '@/common/lib/accent'
 import { useEtatEnregistrement } from '@/common/lib/preferencesCompte'
 import { useTheme, type PreferenceTheme } from '@/common/lib/theme'
 import { useTitleComposition } from '@/common/lib/titleLanguage'
-import { getProfileVisibility, setProfileVisibility } from '@/common/api/share'
+import { getActivitySharing, getProfileVisibility, setActivitySharing, setProfileVisibility } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { BoutonCopier } from './BoutonCopier'
 import { PhotoProfil } from './PhotoProfil'
@@ -52,6 +52,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
         </h2>
         <LigneCompte compte={compte} />
         <LignePagePublique pseudo={compte.pseudo} avatarVersion={compte.avatarVersion ?? null} />
+        <LigneActivite />
         <LigneCouleur />
         <LigneApparence />
         <LigneTitres ouvrir={ouvrirTitres} />
@@ -127,6 +128,38 @@ function LignePagePublique({ pseudo, avatarVersion }: { pseudo: string; avatarVe
           </a>
           <BoutonCopier texte={adresse} libelle="Copier l’adresse" />
         </div>
+      )}
+      {erreur && (
+        <p role="alert" className="text-sm text-dangerText">
+          {messageDe(erreur)}
+        </p>
+      )}
+    </Ligne>
+  )
+}
+
+/** What friends see on the wall of their home page: nothing until this says so (owner, 2026-12-16). */
+function LigneActivite() {
+  const queryClient = useQueryClient()
+  const partage = useQuery({ queryKey: queryKeys.activitySharing, queryFn: getActivitySharing })
+  const changer = useMutation({
+    mutationFn: setActivitySharing,
+    onSuccess: (etat) => queryClient.setQueryData(queryKeys.activitySharing, etat),
+  })
+  const erreur = partage.error ?? changer.error
+  return (
+    <Ligne titre="Ajouts et notes" idTitre="ligne-activite">
+      {partage.data && (
+        <Pastilles<'amis' | 'moi'>
+          nom="activite"
+          idTitre="ligne-activite"
+          valeur={partage.data.shared ? 'amis' : 'moi'}
+          options={[
+            { valeur: 'moi', libelle: 'Juste moi' },
+            { valeur: 'amis', libelle: 'Mes amis' },
+          ]}
+          onChoix={(choix) => changer.mutate(choix === 'amis')}
+        />
       )}
       {erreur && (
         <p role="alert" className="text-sm text-dangerText">

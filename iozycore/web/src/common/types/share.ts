@@ -65,6 +65,20 @@ export interface MyFriendsDto {
   sent: FriendDto[]
 }
 
+/** One tile of the wall: the latest thing one account did with one work. Never a price nor a comment. */
+export interface ActivityTileDto {
+  who: FriendDto
+  /** The signed-in account itself. */
+  mine: boolean
+  entityId: string
+  title: string
+  coverImageUrl: string | null
+  kind: 'ADDED' | 'RATED' | 'FINISHED'
+  rating: number | null
+  /** "2026-12-16". */
+  day: string
+}
+
 export interface SharedSpaceDto {
   favorites: SharedFavoriteDto[]
   collection: SharedUniverseDto[]

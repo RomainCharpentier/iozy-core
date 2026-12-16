@@ -59,6 +59,9 @@ export const queryKeys = {
   profileVisibility: ['share', 'profile-visibility'] as const,
   mySpace: ['share', 'my-space'] as const,
   friends: ['share', 'friends'] as const,
+  /** Under `friends` on purpose: a friend accepted or removed changes the wall. */
+  friendsActivity: ['share', 'friends', 'activity'] as const,
+  activitySharing: ['share', 'activity-sharing'] as const,
   members: (text: string) => ['share', 'members', text] as const,
   favorites: ['share', 'favorites'] as const,
   insights: {

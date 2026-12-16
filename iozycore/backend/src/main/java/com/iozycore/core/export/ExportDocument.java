@@ -42,6 +42,7 @@ public record ExportDocument(
         // Added with the profile (2026-12-12): the favorites are chosen by hand, and a page
         // the owner closed must not open again on a restore. Null in older exports.
         // Friends are left out: a friendship belongs to two accounts and cannot be restored elsewhere.
+        // The shared activity too: a restored account starts closed.
         List<FavoriteExport> favorites,
         Boolean publicPage
 ) {

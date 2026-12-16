@@ -3910,3 +3910,13 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Seul ce qui change est écrit, et marqué « saisi à la main » : une source n'y revient pas. Une date connue au mois près
   ne s'affiche pas dans le champ « jour », mais n'est pas perdue.
 - La recherche par jaquettes est partagée avec « Œuvres en double » (`WorkPicker`).
+
+### Lot 368 — Audit de design, première tranche : Accueil et Collection
+
+- Audit sur captures bureau avec de vraies jaquettes. On garde la direction actuelle et on corrige les écarts.
+- Accueil : la bande « Nouveau » disparaît, elle répétait mot pour mot le début de « Ta collection ». « À prendre » et
+  « Des idées » se partagent la largeur ; quand aucune idée ne vient, une ligne dit pourquoi au lieu d'un tiers de page vide.
+- Accueil : les titres et les raisons de « À prendre » tiennent sur deux lignes, le numéro du tome n'est plus coupé.
+- Collection : le bouton des catégories (administrateur), tombé seul à la ligne, rejoint les chiffres dans l'affiche.
+- Gardé : « Ensuite » montre aussi l'œuvre affichée, car la liste sert de sélecteur.
+- Suite de l'audit : fiche, À acheter, profil.

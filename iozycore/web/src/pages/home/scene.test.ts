@@ -84,13 +84,13 @@ describe('composerAccueil', () => {
     expect(a.scenes.map((s) => [s.genre, s.titre])).toEqual([['DERNIER', 'Pluto']])
   })
 
-  it('shows a recent arrival, with its next volume, and lists it as new', () => {
+  it('shows a recent arrival, with its next volume, and puts it first in the collection', () => {
     const a = accueil({
       oeuvres: [oeuvre('One Piece', MANGA.id, { ownedCount: 3, lastMovedAt: '2026-12-05T10:00:00Z' })],
       aAcheter: [suite('One Piece', 4)],
     })
     expect(a.scenes[0]).toMatchObject({ genre: 'ARRIVEE', etiquette: 'Arrivé le 5 décembre', phrase: 'Tu en as 3. Pas encore lu. Le prochain : tome 4.' })
-    expect(a.nouveau.map((o) => o.titre)).toEqual(['One Piece'])
+    expect(a.collection.map((o) => o.titre)).toEqual(['One Piece'])
   })
 
   it('falls back on a series to continue when nothing else asks', () => {

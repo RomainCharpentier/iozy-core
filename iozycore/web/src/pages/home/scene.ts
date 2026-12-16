@@ -7,7 +7,7 @@ import type { EntityTypeDto, ExperienceResponse, PocketWorkDto, ToBuyLineDto, Wo
 /**
  * The home page, "la scène" (lot 258, maquette v9 of the board): one thing at
  * a time, in full frame, with the one gesture that goes with it; under it
- * what is new, what to take next, ideas, and the collection.
+ * what to take next, ideas, and the collection, the last arrived first.
  *
  * <h2>One interface for every collection</h2>
  * Nothing here knows a manga from a board game. A scene comes from what the
@@ -68,7 +68,6 @@ export interface Objet {
 
 export interface Accueil {
   scenes: Scene[]
-  nouveau: Objet[]
   aPrendre: Objet[]
   idees: Objet[]
   collection: Objet[]
@@ -299,10 +298,10 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
     const o = parMouvement[0]
     ajouter(scene(o, 'DERNIER', 'Chez toi', combien(o), 'Le dernier arrivé', action(o, typeFait(typeDe.get(o.entityTypeId)))))
   }
-  const objet = (o: WorkProgressDto, sousTitre: string): Objet => ({
+  const objet = (o: WorkProgressDto): Objet => ({
     cle: o.entityId,
     titre: o.title,
-    sousTitre,
+    sousTitre: '',
     couverture: o.coverImageUrl,
     entityTypeId: o.entityTypeId,
     lien: `/entity/${o.entityId}`,
@@ -337,10 +336,9 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
 
   return {
     scenes,
-    nouveau: arrivees.slice(0, MAX_BANDE).map((o) => objet(o, `Arrivé ${quandArrive(o.lastMovedAt!, now)}`)),
     aPrendre,
     idees: ideesNeuves,
-    collection: parMouvement.slice(0, MAX_COLLECTION).map((o) => objet(o, '')),
+    collection: parMouvement.slice(0, MAX_COLLECTION).map(objet),
     possedees: possedees.length,
   }
 }

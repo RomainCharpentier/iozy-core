@@ -212,6 +212,20 @@ export function ShelfPage() {
         <AplatChiffre
           titre="Ma collection"
           action={
+            <div className="flex">
+            {/* Here and not only under Administration: a category is one room of this
+                screen, so this is where one sees that one is missing. */}
+            {compte?.admin === true && (
+              <Link
+                to="/types"
+                state={{ retour: RETOUR_COLLECTION }}
+                aria-label="Catégories de collection"
+                title="Catégories de collection"
+                className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/10"
+              >
+                <Layers size={20} />
+              </Link>
+            )}
             <button
               type="button"
               onClick={basculerChiffres}
@@ -221,6 +235,7 @@ export function ShelfPage() {
             >
               {chiffres ? <X size={20} /> : <BarChart3 size={20} />}
             </button>
+            </div>
           }
           chiffre={isLoading ? '…' : objetsPossedes}
           legende={
@@ -309,19 +324,6 @@ export function ShelfPage() {
                 </span>
               )}
             </button>
-          )}
-          {/* Here and not only under Administration: a category is one room of this
-              screen, so this is where one sees that one is missing. */}
-          {!classement && compte?.admin === true && (
-            <Link
-              to="/types"
-              state={{ retour: RETOUR_COLLECTION }}
-              aria-label="Catégories de collection"
-              title="Catégories de collection"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-textPrimary shadow-token-sm transition-colors hover:bg-rowHover"
-            >
-              <Layers size={16} />
-            </Link>
           )}
         </div>
         </>

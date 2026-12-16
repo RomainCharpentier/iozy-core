@@ -54,8 +54,7 @@ test('a new home is empty, then shows a series that arrived until it is complete
     await expect(scene.getByText('Arrivé aujourd’hui')).toBeVisible()
     await expect(scene.getByRole('list', { name: 'Chez toi : 3 sur 4' })).toBeVisible()
     await expect(scene.getByRole('listitem', { name: 'Le prochain : 4' })).toBeVisible()
-    // It is new, and it is in the collection.
-    await expect(accueil.getByRole('region', { name: 'Nouveau' }).getByRole('link', { name: new RegExp(titre) })).toBeVisible()
+    await expect(accueil.getByRole('region', { name: 'Ta collection' }).getByRole('link', { name: new RegExp(titre) })).toBeVisible()
 
     // --- Its one gesture: the next volume
     await scene.getByRole('button', { name: 'J’ai le tome 4' }).click()

@@ -22,8 +22,8 @@ import { useAuth } from '@/common/hooks/useAuth'
 /**
  * The home page, "la scène" (lot 258): one thing at a time in full frame,
  * its cover lending its colours to the page, the one gesture that goes with
- * it; the queue of the next scenes beside it; under it what is new, what to
- * take next, ideas and the collection. Choosing a scene in the queue (or with
+ * it; the queue of the next scenes beside it; under it what to take next,
+ * ideas and the collection, the last arrived first. Choosing a scene in the queue (or with
  * the arrows) shows it; only its button writes.
  */
 export function HomePage() {
@@ -67,11 +67,11 @@ export function HomePage() {
   }
 
   const bandes = [
-    { titre: 'Nouveau', objets: a.accueil.nouveau, lien: null },
     { titre: 'À prendre', objets: a.accueil.aPrendre, lien: { vers: '/to-buy', texte: 'Mes manques' } },
     { titre: 'Des idées', objets: a.accueil.idees, lien: null },
-    // The ideas take about a minute the first time of the day: their band keeps its place and says why it waits.
-  ].filter((b) => b.objets.length > 0 || (b.titre === 'Des idées' && (a.ideesEnCours || a.ideesAbsentes)))
+    // The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
+    // When none come, one line says why under the bands, not an empty half of the page.
+  ].filter((b) => b.objets.length > 0 || (b.titre === 'Des idées' && a.ideesEnCours))
 
   return (
     <section aria-label="Ton accueil" className="flex flex-col gap-10">
@@ -91,7 +91,7 @@ export function HomePage() {
       <MurActivite actif={membre} />
 
       {bandes.length > 0 && (
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className={`grid gap-8 ${bandes.length > 1 ? 'lg:grid-cols-2' : ''}`}>
           {bandes.map((b) => (
             <section key={b.titre} aria-label={b.titre} className="min-w-0">
               <div className="mb-3 flex min-h-11 items-center gap-3">
@@ -105,20 +105,24 @@ export function HomePage() {
               {b.objets.length > 0 ? (
                 <Rangee objets={b.objets} aspectDe={aspect} />
               ) : (
-                <p className="flex flex-wrap items-center gap-2 text-sm text-textDim" aria-live="polite">
-                  {a.ideesEnCours
-                    ? 'Recherche d’idées…'
-                    : a.ideesAbsentes}
-                  {a.ideesEnEchec && (
-                    <button type="button" onClick={a.reessayerIdees} className="btn-discret">
-                      Réessayer
-                    </button>
-                  )}
+                <p className="text-sm text-textDim" aria-live="polite">
+                  Recherche d’idées…
                 </p>
               )}
             </section>
           ))}
         </div>
+      )}
+
+      {a.ideesAbsentes && a.accueil.idees.length === 0 && (
+        <p className="-mt-6 flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
+          Idées · {a.ideesAbsentes}
+          {a.ideesEnEchec && (
+            <button type="button" onClick={a.reessayerIdees} className="btn-discret">
+              Réessayer
+            </button>
+          )}
+        </p>
       )}
 
       {a.accueil.collection.length > 0 && (
@@ -320,12 +324,12 @@ function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
 function Rangee({ objets, aspectDe }: { objets: Objet[]; aspectDe: (id: string | null) => string }) {
   return (
     <ul className="flex gap-3 overflow-hidden">
-      {objets.slice(0, 4).map((o) => (
+      {objets.map((o) => (
         <li key={o.cle} className="w-24 shrink-0">
           <Link to={o.lien} className="block">
             <Couverture objet={o} aspect={aspectDe(o.entityTypeId)} className="h-28" />
-            <span className="mt-1.5 block truncate text-xs font-semibold">{o.titre}</span>
-            {o.sousTitre && <span className="block truncate text-xs text-textDim">{o.sousTitre}</span>}
+            <span className="mt-1.5 line-clamp-2 text-xs font-semibold">{o.titre}</span>
+            {o.sousTitre && <span className="line-clamp-2 text-xs text-textDim">{o.sousTitre}</span>}
           </Link>
         </li>
       ))}

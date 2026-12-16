@@ -103,11 +103,19 @@ public class EntityService {
         entityRepository.save(entity);
     }
 
-    /** The domain refuses an empty title (400). Editions and volumes follow through the id, never the title. */
+    /**
+     * The domain refuses an empty title (400), and a title another work of the category already has is a
+     * conflict (409). Editions and volumes follow through the id, never the title.
+     */
     @Transactional
     public Entity rename(UUID entityId, String title) {
         Entity entity = get(entityId);
-        entity.rename(title);
+        String trimmed = title == null ? "" : title.trim();
+        if (!trimmed.equalsIgnoreCase(entity.title())
+                && entityRepository.findByTypeAndTitle(entity.entityTypeId(), trimmed).isPresent()) {
+            throw new IllegalStateException("Une œuvre de cette catégorie porte déjà ce titre.");
+        }
+        entity.rename(trimmed);
         return entityRepository.save(entity);
     }
 

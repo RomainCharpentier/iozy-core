@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -303,6 +304,46 @@ class EntityHttpContractTest extends HttpContractTestBase {
     void returns_404_when_renaming_an_absent_entity() throws Exception {
         mockMvc.perform(patch("/api/entities/{id}/rename", ABSENT).contentType("application/json")
                         .content(json(Map.of("title", "x")))).andExpect(status().isNotFound());
+    }
+
+    /** Two works of one category under one title: the search by title no longer knows which one to take. */
+    @Test
+    void refuses_to_give_a_work_the_title_of_another_one_with_409() throws Exception {
+        Entity first = uneSerieAvecPossession();
+        Entity second = uneSerieAvecPossession();
+
+        mockMvc.perform(patch("/api/entities/{id}/rename", second.id()).contentType("application/json")
+                        .content(json(Map.of("title", " " + first.title().toUpperCase() + " "))))
+                .andExpect(status().isConflict());
+
+        assertThat(entityRepository.findById(second.id()).orElseThrow().title()).isEqualTo(second.title());
+    }
+
+    @Test
+    void lets_a_work_change_the_case_of_its_own_title() throws Exception {
+        Entity work = uneSerieAvecPossession();
+        String upper = work.title().toUpperCase();
+
+        mockMvc.perform(patch("/api/entities/{id}/rename", work.id()).contentType("application/json")
+                        .content(json(Map.of("title", " " + upper + " "))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value(upper));
+    }
+
+    /** Duplicates made before the rule: adding still reaches one of them, and each can still fix its own title. */
+    @Test
+    void keeps_working_on_works_that_already_share_a_title() throws Exception {
+        String title = "Doublon " + UUID.randomUUID();
+        Entity first = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), title));
+        Entity second = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), title));
+
+        assertThat(catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), title, Map.of()).entity().id())
+                .isIn(first.id(), second.id());
+        for (Entity work : List.of(first, second)) {
+            mockMvc.perform(patch("/api/entities/{id}/rename", work.id()).contentType("application/json")
+                            .content(json(Map.of("title", title.toUpperCase()))))
+                    .andExpect(status().isOk());
+        }
     }
 
     // ======================================================= Variants

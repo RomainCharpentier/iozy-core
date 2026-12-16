@@ -3743,3 +3743,10 @@ lot 225 :
 
 - Si « Accepter » échouait puis que « Refuser » réussissait (ou l'inverse), l'erreur restait affichée, sur l'accueil
   comme sur la page d'un compte. Un geste efface maintenant l'erreur laissée par l'autre (`useAmis`).
+
+### Lot 349 — Renommer ne crée plus de doublon
+
+- Renommer une œuvre avec le titre d'une autre de la même catégorie est refusé (409) ; la fiche montre l'erreur.
+  Changer la casse de son propre titre reste permis, et les espaces autour sont retirés.
+- Avant, deux œuvres au même titre faisaient échouer tout ajout sous ce titre. L'ajout rejoint maintenant l'une d'elles.
+- Pas fait (A-18) : « Pokemon » et « Pokémon » restent deux œuvres, et deux fiches ne se fusionnent pas encore.

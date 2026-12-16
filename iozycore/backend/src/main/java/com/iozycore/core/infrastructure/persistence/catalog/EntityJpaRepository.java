@@ -9,7 +9,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface EntityJpaRepository extends JpaRepository<EntityJpaEntity, UUID> {
-    Optional<EntityJpaEntity> findByEntityTypeIdAndTitleIgnoreCase(UUID entityTypeId, String title);
+    /** The first one, always the same: a catalog can hold duplicates made before renaming refused them. */
+    Optional<EntityJpaEntity> findFirstByEntityTypeIdAndTitleIgnoreCaseOrderById(UUID entityTypeId, String title);
     List<EntityJpaEntity> findByEntityTypeId(UUID entityTypeId);
     boolean existsByEntityTypeId(UUID entityTypeId);
 

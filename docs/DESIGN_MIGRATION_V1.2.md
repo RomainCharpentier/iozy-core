@@ -3750,3 +3750,10 @@ lot 225 :
   Changer la casse de son propre titre reste permis, et les espaces autour sont retirés.
 - Avant, deux œuvres au même titre faisaient échouer tout ajout sous ce titre. L'ajout rejoint maintenant l'une d'elles.
 - Pas fait (A-18) : « Pokemon » et « Pokémon » restent deux œuvres, et deux fiches ne se fusionnent pas encore.
+
+### Lot 350 — La fiche et la photo de profil montrent la dernière erreur
+
+- Sur la fiche, un ajout raté cachait l'échec d'un retrait fait après, et restait affiché une fois le retrait réussi.
+  Sur la photo de profil, l'envoi refusé restait affiché après « Retirer la photo ».
+- `useErreurDuGeste` garde la dernière erreur de plusieurs gestes et l'efface au geste suivant. Un geste lent qui échoue
+  après la réussite d'un autre reste annoncé.

@@ -20,6 +20,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { useErreurDuGeste } from '@/common/hooks/useErreurDuGeste'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { useOeuvresSuivies } from '@/common/hooks/useOeuvresSuivies'
 import { useFavoris } from '@/common/hooks/useFavoris'
@@ -158,6 +159,7 @@ export function EntityDetailPage() {
   const { estInvite, compte } = useAuth()
   const favoris = useFavoris({ enabled: !estInvite })
   const toast = useToast()
+  const { erreur: erreurDuGeste, suivi: suiviDuGeste } = useErreurDuGeste()
   const [filtre, setFiltre] = useState<FiltreTomes>('tous')
   const [question, setQuestion] = useState<QuestionAssistant | null>(null)
   const [ajoutTomeOuvert, setAjoutTomeOuvert] = useState(false)
@@ -229,6 +231,7 @@ export function EntityDetailPage() {
    * everywhere else: nothing new is invented here.
    */
   const ajoutTome = useMutation({
+    ...suiviDuGeste,
     mutationFn: async (tome: {
       entityTypeId: string
       titre: string
@@ -308,6 +311,7 @@ export function EntityDetailPage() {
    * console; its price is the new price the server knows, as for any add.
    */
   const retraitTome = useMutation({
+    ...suiviDuGeste,
     mutationFn: async (retrait: {
       retires: OwnershipResponse[]
       /** What was removed, for the message ("Marins retiré"); a volume of the shelf otherwise. */
@@ -339,6 +343,7 @@ export function EntityDetailPage() {
   }
 
   const ajoutOeuvre = useMutation({
+    ...suiviDuGeste,
     mutationFn: (console?: string) =>
       quickAdd({ entityTypeId: entity!.entityTypeId, title: entity!.title, condition: 'NEW', platform: console }),
     onSuccess: () => {
@@ -349,6 +354,7 @@ export function EntityDetailPage() {
 
   /** "Je l'ai" on an element lot 211's route can own (possedableEnUnClic). */
   const possederElement = useMutation({
+    ...suiviDuGeste,
     mutationFn: (element: WorkElementDto) => ownWorkElement(entityId, element.key),
     onSuccess: (_work, element) => {
       invaliderApresPossession(queryClient)
@@ -964,14 +970,7 @@ export function EntityDetailPage() {
             <div className="iozy-verre iozy-verre--fort h-64 animate-pulse rounded-[28px]" aria-hidden="true" />
           )}
           {id && <ResumeOeuvre entityId={id} />}
-          {(ajoutTome.isError || ajoutOeuvre.isError || possederElement.isError || retraitTome.isError) && (
-            <ErrorBanner
-              message={
-                (ajoutTome.error ?? ajoutOeuvre.error ?? possederElement.error ?? retraitTome.error)?.message ??
-                'Le geste n’a pas abouti.'
-              }
-            />
-          )}
+          {erreurDuGeste && <ErrorBanner message={erreurDuGeste.message || 'Le geste n’a pas abouti.'} />}
           {statutMutation.isError && <ErrorBanner message={statutMutation.error.message} />}
 
           {proposition.section}

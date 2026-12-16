@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { removeAvatar, setAvatar } from '@/common/api/share'
 import type { Compte } from '@/common/api/auth'
+import { useErreurDuGeste } from '@/common/hooks/useErreurDuGeste'
 import { queryKeys } from '@/common/lib/queryKeys'
 
 /** A phone photo weighs several MB: it leaves already small. The server crops it to a square. */
@@ -34,12 +35,13 @@ export function PhotoProfil({ aUnePhoto }: { aUnePhoto: boolean }) {
     queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
   }
 
+  const { erreur, suivi } = useErreurDuGeste()
   const envoyer = useMutation({
+    ...suivi,
     mutationFn: async (fichier: File) => setAvatar(await reduirePhoto(fichier)),
     onSuccess: ({ avatarVersion }) => appliquer(avatarVersion),
   })
-  const retirer = useMutation({ mutationFn: removeAvatar, onSuccess: () => appliquer(null) })
-  const erreur = envoyer.error ?? retirer.error
+  const retirer = useMutation({ ...suivi, mutationFn: removeAvatar, onSuccess: () => appliquer(null) })
   const occupe = envoyer.isPending || retirer.isPending
 
   return (

@@ -64,7 +64,8 @@ export function CalendrierSorties({
                 <Jour numero={date ? numeroDuJour(date, precision) : '—'} sous={date && precision === 'DAY' ? MOIS_COURT.format(enUtc(date)) : ''} />
                 <span className="iozy-manque iozy-teinte block h-16 w-11 overflow-hidden rounded-md p-0.5">
                   <Jaquette
-                    src={element?.coverImageUrl ?? ligne.coverImageUrl}
+                    src={element?.coverImageUrl}
+                    secours={ligne.coverImageUrl}
                     className="h-full w-full rounded-[3px] object-cover"
                     repli={<span className="block h-full w-full bg-surface2" />}
                   />

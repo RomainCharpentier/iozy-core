@@ -26,24 +26,28 @@ function nombre(valeur: unknown): number | null {
 export function faitsDeLOeuvre(code: string | undefined, attributes: Record<string, unknown>): Fait[] {
   const sortie = texte(attributes[RELEASE_DATE_ATTRIBUTE_KEY])
   const duree = nombre(attributes.averageDurationMinutes)
+  const editeur = texte(attributes.publisher)
+  const studio = texte(attributes.studio)
+  // A studio that publishes its own game is one name, said once.
+  const unSeulNom = editeur !== null && editeur.toLowerCase() === studio?.toLowerCase()
   const candidats: [string, ReactNode][] =
     code === 'BOARD_GAME'
       ? [
           ['Joueurs', joueurs(attributes)],
           ['Durée', duree ? `${duree} min` : null],
-          ['Éditeur', texte(attributes.publisher)],
+          ['Éditeur', editeur],
           ['Auteur', texte(attributes.designers)],
           ['Année', texte(attributes.yearPublished)],
         ]
       : code === 'VIDEO_GAME'
         ? [
-            ['Éditeur', texte(attributes.publisher)],
-            ['Studio', texte(attributes.studio)],
+            [unSeulNom ? 'Éditeur et studio' : 'Éditeur', editeur],
+            ['Studio', unSeulNom ? null : studio],
             ['Sortie', sortie ? formatReleaseDate(sortie) : null],
           ]
         : [
             ['Auteur', creatorFrom(attributes)],
-            ['Éditeur', texte(attributes.publisher)],
+            ['Éditeur', editeur],
             ['Sortie', sortie ? formatReleaseDate(sortie) : null],
           ]
   return candidats.filter(([, valeur]) => Boolean(valeur)).map(([libelle, valeur]) => ({ libelle, valeur }))

@@ -45,7 +45,8 @@ export function ContenuTome({
     <div className="flex flex-col gap-5">
       <div className="flex gap-4">
         <Jaquette
-          src={jaquette ?? jaquetteRepli}
+          src={jaquette}
+          secours={jaquetteRepli}
           repli={null}
           className="aspect-[2/3] w-28 shrink-0 rounded-lg object-cover shadow-token-sm ring-1 ring-line"
         />

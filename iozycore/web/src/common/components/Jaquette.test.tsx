@@ -46,4 +46,15 @@ describe('Jaquette', () => {
     fireEvent.error(image(container)!)
     expect(screen.getByText('Repli')).toBeInTheDocument()
   })
+
+  it('shows the cover of the work when the one of the volume does not load, then the fallback', () => {
+    const { container } = render(
+      <Jaquette src="https://cdn.example/t10.jpg" secours="https://cdn.example/work.jpg" repli={<span>Repli</span>} />,
+    )
+    expect(image(container)).toHaveAttribute('src', 'https://cdn.example/t10.jpg')
+    fireEvent.error(image(container)!)
+    expect(image(container)).toHaveAttribute('src', 'https://cdn.example/work.jpg')
+    fireEvent.error(image(container)!)
+    expect(screen.getByText('Repli')).toBeInTheDocument()
+  })
 })

@@ -78,6 +78,7 @@ export function LigneAAcheter({
       >
         <Jaquette
           src={couverture}
+          secours={ligne.coverImageUrl}
           className={`${forme} object-cover`}
           repli={
             <span aria-hidden="true" className={`${forme} flex items-center justify-center bg-surface2 font-display text-lg font-bold text-textDim`}>

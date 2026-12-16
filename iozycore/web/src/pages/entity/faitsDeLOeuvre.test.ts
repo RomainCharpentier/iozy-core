@@ -32,4 +32,10 @@ describe('the facts of a work', () => {
       ['Studio', 'EPD'],
     ])
   })
+
+  it('says once the name of a studio that publishes its own game', () => {
+    expect(libelles('VIDEO_GAME', { publisher: 'Supergiant Games', studio: 'Supergiant games' })).toEqual([
+      ['Éditeur et studio', 'Supergiant Games'],
+    ])
+  })
 })

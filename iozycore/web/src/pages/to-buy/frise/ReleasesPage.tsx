@@ -233,7 +233,8 @@ export function ReleasesPage() {
                       <Link to={`/entity/${ligne.entityId}`} state={{ retour: RETOUR }} className="group block" aria-label={`${nomCourtLigne(ligne)}, sorti, pas encore chez toi`}>
                         <span className="iozy-manque iozy-teinte block aspect-[2/3] overflow-hidden rounded-lg p-1">
                           <Jaquette
-                            src={ligne.elements[0]?.coverImageUrl ?? ligne.coverImageUrl}
+                            src={ligne.elements[0]?.coverImageUrl}
+                            secours={ligne.coverImageUrl}
                             className="h-full w-full rounded-[5px] object-cover transition duration-500 group-hover:scale-105"
                             repli={<span className="block h-full w-full bg-surface2" />}
                           />

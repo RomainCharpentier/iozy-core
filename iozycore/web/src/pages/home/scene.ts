@@ -62,6 +62,8 @@ export interface Objet {
   titre: string
   sousTitre: string
   couverture: string | null
+  /** The cover of the work, when the one of the volume does not load. */
+  secours?: string | null
   entityTypeId: string | null
   lien: string
 }
@@ -315,6 +317,7 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
       titre: titreLigne({ ...ligne, elements: ligne.elements.slice(0, 1) }),
       sousTitre: groupe === 'envies' ? 'Ton envie' : raisonDeLaLigne(ligne, groupe, isoLocal(now)),
       couverture: ligne.elements[0]?.coverImageUrl ?? ligne.coverImageUrl,
+      secours: ligne.coverImageUrl,
       entityTypeId: ligne.entityTypeId,
       lien: `/entity/${ligne.entityId}`,
     }

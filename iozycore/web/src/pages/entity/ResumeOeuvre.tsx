@@ -50,7 +50,7 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
       ) : histoire.isError ? (
         <p className="text-corps text-dangerText">Le résumé n’a pas pu être chargé : {histoire.error.message}</p>
       ) : !histoire.data.summary ? (
-        <p className="text-corps text-textDim">{histoire.data.note ?? 'Pas de résumé pour cette œuvre.'}</p>
+        <p className="text-corps text-textDim">{histoire.data.note ? `Résumé · ${histoire.data.note}` : 'Pas de résumé pour cette œuvre.'}</p>
       ) : (
         <>
           <div>

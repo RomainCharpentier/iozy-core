@@ -35,7 +35,7 @@ export function ConsoleExemplaire({ exemplaire, consoles }: { exemplaire: Owners
         onKeyDown={(evenement) => {
           if (evenement.key === 'Enter') valider()
         }}
-        className="min-h-11 w-full rounded-xl border border-fieldBorder bg-surface px-3 text-sm text-textPrimary"
+        className="min-h-11 w-full max-w-sm rounded-xl border border-fieldBorder bg-surface px-3 text-sm text-textPrimary"
       />
       <datalist id={liste}>
         {consoles.map((console) => (

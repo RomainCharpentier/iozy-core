@@ -160,11 +160,12 @@ function aspectDe(types: EntityTypeDto[]) {
   return (id: string | null) => (id ? parId.get(id) : null) ?? 'aspect-[2/3]'
 }
 
-function Couverture({ objet, aspect, className }: { objet: { titre: string; couverture: string | null }; aspect: string; className: string }) {
+function Couverture({ objet, aspect, className }: { objet: { titre: string; couverture: string | null; secours?: string | null }; aspect: string; className: string }) {
   return (
     <div className={`${aspect} ${className} overflow-hidden rounded bg-surface`}>
       <Jaquette
         src={objet.couverture}
+        secours={objet.secours}
         className="h-full w-full object-cover"
         repli={<span className="flex h-full items-end p-2 text-xs font-semibold text-textDim">{objet.titre}</span>}
       />

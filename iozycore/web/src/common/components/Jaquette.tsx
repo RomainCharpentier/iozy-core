@@ -4,6 +4,8 @@ import { sansCoinCorne, useCoverAddress } from '@/common/lib/coverAddress'
 type Props = {
   /** The URL of the cover. Absent or empty: `repli` is rendered directly. */
   src: string | null | undefined
+  /** Another cover, when the first is absent or does not load: the one of the work behind a volume. */
+  secours?: string | null
   /** The classes of the image itself. */
   className?: string
   /**
@@ -43,7 +45,7 @@ type Props = {
  * twenty-first time - which is exactly what happened. Here the rule lives in a
  * single place.
  */
-export function Jaquette({ src, className, repli, loading = 'lazy', style, onShape }: Props) {
+export function Jaquette({ src, secours, className, repli, loading = 'lazy', style, onShape }: Props) {
   // We remember the faulty URLs, not a simple boolean: otherwise, fixing the
   // cover of a series ("Modifier la couverture") would leave the fallback
   // displayed for the NEW URL, which has never failed.
@@ -59,8 +61,10 @@ export function Jaquette({ src, className, repli, loading = 'lazy', style, onSha
   // a plan B: when the server holds the BnF back, a direct load is the very burst
   // that gets the address blocked.
   const versAdresse = useCoverAddress()
-  const propre = src ? sansCoinCorne(src) : src
-  const adresse = propre && !echecs.includes(versAdresse(propre)) ? versAdresse(propre) : undefined
+  const adresse = [src, secours]
+    .filter((url) => !!url)
+    .map((url) => versAdresse(sansCoinCorne(url!)))
+    .find((url) => !echecs.includes(url))
 
   useEffect(() => {
     const img = ref.current

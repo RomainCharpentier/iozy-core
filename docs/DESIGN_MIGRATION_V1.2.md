@@ -3920,3 +3920,15 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Collection : le bouton des catégories (administrateur), tombé seul à la ligne, rejoint les chiffres dans l'affiche.
 - Gardé : « Ensuite » montre aussi l'œuvre affichée, car la liste sert de sélecteur.
 - Suite de l'audit : fiche, À acheter, profil.
+
+### Lot 369 — Audit de design, deuxième tranche : fiche, Mes manques, profil
+
+- Jaquettes : quand celle d'un tome ne se charge pas (la BnF refuse par moments), celle de l'œuvre prend sa place :
+  Accueil, Mes manques, calendrier des sorties, panneau du tome. Avant, l'œuvre ne servait que si l'adresse manquait, et
+  l'écran montrait une lettre ou un cadre vide (`Jaquette`, propriété `secours`).
+- Fiche d'un jeu : un studio qui s'édite lui-même se dit une fois (« Éditeur et studio ») ; le champ « Console » ne
+  traverse plus la page.
+- Fiche : quand l'IA se tait, la ligne dit qu'il s'agit du résumé.
+- Gardé : sur la fiche, un tome possédé sans jaquette reste un cadre numéroté. Répéter la même image sur cinq tomes
+  ferait croire que ce sont les leurs.
+- Profil : rien à corriger.

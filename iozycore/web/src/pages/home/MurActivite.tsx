@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, Lock, Plus, Star, Users } from 'lucide-react'
+import { Check, Lock, MessageSquare, Plus, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getFriendsActivity } from '@/common/api/friends'
 import { getActivitySharing, myAvatarAddress, publicAvatarAddress } from '@/common/api/share'
@@ -15,8 +15,8 @@ const VERB = { ADDED: 'ajouté', RATED: 'noté', FINISHED: 'terminé' }
 
 /**
  * The wall (owner, 2026-12-16): what the account and its friends added, rated
- * or finished, as covers. A finished work takes four places when they fit; the
- * face says who. A friend is here only after opening their activity (Réglages).
+ * or finished, as covers. A comment its author opened, or a finished work, takes
+ * four places when they fit; the face says who. A friend is here only after opening their activity (Réglages).
  */
 export function MurActivite({ actif }: { actif: boolean }) {
   // Changed from any screen, and by others: read again at each visit.
@@ -63,8 +63,9 @@ export function MurActivite({ actif }: { actif: boolean }) {
 function Tile({ tile, big, color }: { tile: ActivityTileDto; big: boolean; color: string | undefined }) {
   const { pseudo, avatarVersion } = tile.who
   const label = [
-    `${tile.title}, ${VERB[tile.kind]} par ${tile.mine ? 'toi' : pseudo}`,
+    `${tile.title}, ${tile.kind === 'RATED' && tile.rating === null ? 'commenté' : VERB[tile.kind]} par ${tile.mine ? 'toi' : pseudo}`,
     tile.rating !== null && `${tile.rating} sur 10`,
+    tile.comment && `« ${tile.comment} »`,
     DAY.format(new Date(tile.day)),
   ]
     .filter(Boolean)
@@ -86,7 +87,12 @@ function Tile({ tile, big, color }: { tile: ActivityTileDto; big: boolean; color
         >
           <AvatarCompte pseudo={pseudo} src={tile.mine ? myAvatarAddress(avatarVersion) : publicAvatarAddress(pseudo, avatarVersion)} />
         </span>
-        <span className="absolute right-1.5 bottom-1.5 flex gap-1">
+        {tile.comment && !big && (
+          <span className={`${badge} absolute top-1.5 right-1.5 bg-surface text-textPrimary`}>
+            <MessageSquare className={icon} fill="currentColor" aria-hidden="true" />
+          </span>
+        )}
+        <span className="absolute inset-x-1.5 bottom-1.5 flex flex-wrap justify-end gap-1">
           {tile.rating !== null && (
             <span className={`${badge} gap-1 bg-surface font-display font-bold text-warning`}>
               <Star className={icon} fill="currentColor" aria-hidden="true" />
@@ -101,6 +107,11 @@ function Tile({ tile, big, color }: { tile: ActivityTileDto; big: boolean; color
           {tile.kind === 'ADDED' && (
             <span className={`${badge} bg-surface text-textPrimary`}>
               <Plus className={icon} strokeWidth={3} aria-hidden="true" />
+            </span>
+          )}
+          {tile.comment && big && (
+            <span className="w-full rounded-md bg-surface px-2 py-1.5 text-xs text-textPrimary shadow-md lg:px-3 lg:py-2 lg:text-sm">
+              <span className="line-clamp-3">{tile.comment}</span>
             </span>
           )}
         </span>

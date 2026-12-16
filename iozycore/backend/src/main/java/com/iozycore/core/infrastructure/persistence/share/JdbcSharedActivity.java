@@ -27,26 +27,29 @@ public class JdbcSharedActivity implements SharedActivity {
      * One line per account and work: the latest news, and on the same day the
      * strongest (finished, then rated, then added). Only what is said of the
      * whole work counts: a volume read is not a series finished, nor its rating
-     * the one of the series. A work in progress has no rating to announce yet. The day after today
+     * the one of the series. Of two on the same day, the one with an open comment
+     * is kept. A work in progress has no rating to announce yet. The day after today
      * is let through, for a browser ahead of the server's clock; a date typed
      * further is not news and would stay first for years.
      */
     private static final String LATEST = """
             WITH news AS (
-                SELECT owner_id, entity_id, created_at AS at, 'ADDED' AS kind, 0 AS weight, NULL::smallint AS rating
+                SELECT owner_id, entity_id, created_at AS at, 'ADDED' AS kind, 0 AS weight, NULL::smallint AS rating,
+                       NULL::text AS comment
                 FROM ownership
                 WHERE owner_id IN (:owners) AND status = 'OWNED'
                 UNION ALL
                 SELECT owner_id, entity_id, occurred_at,
-                       CASE WHEN done THEN 'FINISHED' ELSE 'RATED' END, CASE WHEN done THEN 2 ELSE 1 END, rating
+                       CASE WHEN done THEN 'FINISHED' ELSE 'RATED' END, CASE WHEN done THEN 2 ELSE 1 END, rating,
+                       CASE WHEN shared THEN comment END
                 FROM (SELECT *, experience_type IN ('FINISHED', 'READ', 'WATCHED', 'LISTENED') AS done
                       FROM experience
                       WHERE owner_id IN (:owners) AND variant_id IS NULL AND experience_type <> 'IN_PROGRESS'
                         AND occurred_at <= CURRENT_DATE + 1) AS lived
-                WHERE done OR rating IS NOT NULL
+                WHERE done OR rating IS NOT NULL OR shared
             ), latest AS (
                 SELECT DISTINCT ON (owner_id, entity_id) * FROM news
-                ORDER BY owner_id, entity_id, at::date DESC, weight DESC, rating DESC NULLS LAST
+                ORDER BY owner_id, entity_id, at::date DESC, weight DESC, (comment IS NULL), rating DESC NULLS LAST
             ), placed AS (
                 SELECT *, row_number() OVER (PARTITION BY owner_id, at::date
                                              ORDER BY weight DESC, at DESC, entity_id) AS place
@@ -80,7 +83,8 @@ public class JdbcSharedActivity implements SharedActivity {
         return jdbc.query(LATEST, Map.of("owners", ownerIds, "perDay", PER_ACCOUNT_AND_DAY, "limit", limit),
                 (row, i) -> new News(row.getObject("owner_id", UUID.class), row.getObject("entity_id", UUID.class),
                         row.getString("title"), row.getString("cover"), Kind.valueOf(row.getString("kind")),
-                        row.getObject("rating", Integer.class), row.getObject("day", LocalDate.class)));
+                        row.getObject("rating", Integer.class), row.getString("comment"),
+                        row.getObject("day", LocalDate.class)));
     }
 
     @Override

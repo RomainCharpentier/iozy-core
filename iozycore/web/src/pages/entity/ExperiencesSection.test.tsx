@@ -1,4 +1,4 @@
-/** A rating is given, never taken from a slider nobody touched; a comment opens to friends only when asked. */
+/** A rating is given, never made up; a comment opens to friends only when asked. */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -21,7 +21,7 @@ beforeEach(() => {
 function show(experiences: ExperienceResponse[] = []) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ExperiencesSection entityId="e1" experiences={experiences} allowedExperienceTypes={['IN_PROGRESS', 'READ']} />
+      <ExperiencesSection entityId="e1" experiences={experiences} allowedExperienceTypes={['ABANDONED', 'IN_PROGRESS', 'READ']} />
     </QueryClientProvider>,
   )
 }
@@ -30,16 +30,31 @@ it('records an experience without a rating unless one is given', async () => {
   show()
   await userEvent.click(screen.getByRole('button', { name: 'Ajouter une expérience' }))
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-  expect(api.recordExperience.mock.calls[0][0]).toMatchObject({ entityId: 'e1', experienceType: 'IN_PROGRESS', rating: undefined })
+  expect(api.recordExperience.mock.calls[0][0]).toMatchObject({ entityId: 'e1', experienceType: 'READ', rating: undefined })
 })
 
 it('records the rating once it is given', async () => {
   show()
   await userEvent.click(screen.getByRole('button', { name: 'Ajouter une expérience' }))
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Donner une note' }))
-  expect(screen.getByRole('slider')).toHaveValue('7')
+  await userEvent.click(screen.getByRole('button', { name: '9' }))
+  // Chosen again, it goes away; another one replaces it.
+  await userEvent.click(screen.getByRole('button', { name: '9' }))
+  expect(screen.queryByRole('button', { pressed: true, name: '9' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: '8' }))
+  await userEvent.click(screen.getByRole('button', { name: '7' }))
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   expect(api.recordExperience.mock.calls[0][0]).toMatchObject({ rating: 7 })
+})
+
+it('keeps what was typed when the form is closed by mistake', async () => {
+  show()
+  const toggle = screen.getByRole('button', { name: 'Ajouter une expérience' })
+  await userEvent.click(toggle)
+  await userEvent.type(screen.getByPlaceholderText('Commentaire (optionnel)'), 'Relu')
+  await userEvent.click(toggle)
+  expect(screen.queryByPlaceholderText('Commentaire (optionnel)')).toBeNull()
+  await userEvent.click(toggle)
+  expect(screen.getByPlaceholderText('Commentaire (optionnel)')).toHaveValue('Relu')
 })
 
 it('opens a comment to friends only when asked, and only once there is a comment', async () => {
@@ -52,7 +67,7 @@ it('opens a comment to friends only when asked, and only once there is a comment
   expect(open).not.toBeChecked()
   await userEvent.click(open)
   // The rating goes with the comment, and the label says so.
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Donner une note' }))
+  await userEvent.click(screen.getByRole('button', { name: '7' }))
   expect(screen.getByRole('checkbox', { name: 'Montrer la note et le commentaire à mes amis' })).toBeChecked()
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   expect(api.recordExperience.mock.calls[0][0]).toMatchObject({ comment: 'Relu', rating: 7, shared: true })

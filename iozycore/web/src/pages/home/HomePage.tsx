@@ -88,6 +88,8 @@ export function HomePage() {
         />
       )}
 
+      <MurActivite actif={membre} />
+
       {bandes.length > 0 && (
         <div className="grid gap-8 lg:grid-cols-3">
           {bandes.map((b) => (
@@ -118,8 +120,6 @@ export function HomePage() {
           ))}
         </div>
       )}
-
-      <MurActivite actif={membre} />
 
       {a.accueil.collection.length > 0 && (
         <section aria-label="Ta collection" className="min-w-0">

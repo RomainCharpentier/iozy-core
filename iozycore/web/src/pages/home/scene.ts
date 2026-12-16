@@ -1,3 +1,4 @@
+import { doneFirst } from '@/common/lib/experiences'
 import { grouperLignes, raisonDeLaLigne } from '@/common/lib/groupesAAcheter'
 import { titreLigne } from '@/common/lib/libellesAchat'
 import { isoLocal } from '@/common/lib/releaseDate'
@@ -131,7 +132,7 @@ function duree(jours: number): string {
 
 /** The experience type that says "done" for a type: READ, FINISHED, PLAYED… */
 function typeFait(type: EntityTypeDto | undefined): string | null {
-  return type?.allowedExperienceTypes.find((t) => !PAS_FAIT.has(t)) ?? null
+  return doneFirst(type?.allowedExperienceTypes ?? []).find((t) => !PAS_FAIT.has(t)) ?? null
 }
 
 function participe(experienceType: string): string {

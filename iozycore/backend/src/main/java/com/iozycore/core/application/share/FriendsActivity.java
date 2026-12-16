@@ -29,7 +29,7 @@ public class FriendsActivity {
 
     /** One tile. {@code mine}: the signed-in account itself. {@code rating} null: none. */
     public record Tile(Friend who, boolean mine, UUID entityId, String title, String coverImageUrl, Kind kind,
-                       Integer rating, LocalDate day) {
+                       Integer rating, String comment, LocalDate day) {
     }
 
     /** A comment a friend opened. {@code variantId} null: about the whole work. */
@@ -52,7 +52,8 @@ public class FriendsActivity {
         if (people.isEmpty()) return List.of();
         return activity.latest(people.keySet(), TILES).stream()
                 .map((News news) -> new Tile(people.get(news.ownerId()), news.ownerId().equals(me), news.entityId(),
-                        news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.day()))
+                        news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.comment(),
+                        news.day()))
                 .toList();
     }
 

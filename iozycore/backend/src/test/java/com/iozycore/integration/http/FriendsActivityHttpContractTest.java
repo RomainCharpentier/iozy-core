@@ -149,7 +149,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void neither_a_price_nor_a_comment_leaves_the_account() throws Exception {
+    void neither_a_price_nor_a_private_comment_leaves_the_account() throws Exception {
         AppUserDetailsService.Principal lea = friend("lea");
         shares(lea, true);
         UUID work = work("Pluto");
@@ -158,7 +158,8 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
 
         assertThat(lines()).containsExactly("Pluto FINISHED 9");
         assertThat(objectMapper.readTree(wall()).get(0).fieldNames()).toIterable().containsExactlyInAnyOrder(
-                "who", "mine", "entityId", "title", "coverImageUrl", "kind", "rating", "day");
+                "who", "mine", "entityId", "title", "coverImageUrl", "kind", "rating", "comment", "day");
+        assertThat(objectMapper.readTree(wall()).get(0).get("comment").isNull()).isTrue();
         assertThat(wall()).doesNotContain("just for me");
     }
 
@@ -258,5 +259,34 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         // The comment is erased: what opened it goes with it.
         assertThat(rewrite(id, "{\"rating\":3,\"comment\":\" \",\"shared\":true}").get("shared").asBoolean()).isFalse();
         assertThat(commentsSeenBy(lea, work)).isEmpty();
+    }
+
+    @Test
+    void the_wall_carries_the_comments_their_author_opened_and_no_other() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(IDENTITE_DE_TEST, true);
+        record(work("Pluto"), "\"rating\":9,\"comment\":\"A masterpiece\",\"shared\":true");
+        record(work("Monster"), "\"rating\":2,\"comment\":\"Kept for me\"");
+        entityManager.flush();
+
+        String seen = mockMvc.perform(get("/api/friends/activity").with(user(lea)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(seen).contains("Pluto", "A masterpiece", "Monster").doesNotContain("Kept for me");
+        // Nor on mine: a private comment there would look like an open one.
+        assertThat(wall()).contains("A masterpiece").doesNotContain("Kept for me");
+    }
+
+    @Test
+    void an_open_comment_reaches_the_wall_without_a_rating_and_before_one_of_the_same_day() throws Exception {
+        UUID pluto = work("Pluto");
+        record(pluto, "\"rating\":9");
+        record(pluto, "\"comment\":\"A masterpiece\",\"shared\":true");
+        entityManager.flush();
+        // A board game is only played, never finished.
+        jdbc.update("INSERT INTO experience (id, entity_id, owner_id, experience_type, occurred_at, comment, shared) "
+                + "VALUES (?, ?, ?, 'PLAYED', ?, 'Nobody wants my clay', TRUE)", UUID.randomUUID(), work("Catan"), ME, LocalDate.now());
+
+        assertThat(wall()).contains("A masterpiece", "Nobody wants my clay");
+        assertThat(lines()).containsExactlyInAnyOrder("Catan RATED", "Pluto FINISHED");
     }
 }

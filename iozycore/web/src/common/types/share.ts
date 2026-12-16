@@ -84,6 +84,8 @@ export interface ActivityTileDto {
   coverImageUrl: string | null
   kind: 'ADDED' | 'RATED' | 'FINISHED'
   rating: number | null
+  /** Only one its author opened to friends. */
+  comment: string | null
   /** "2026-12-16". */
   day: string
 }

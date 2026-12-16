@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { MoreHorizontal, Star, Users } from 'lucide-react'
+import { RatingPicker } from './RatingPicker'
 import { ShareWithFriends } from './ShareWithFriends'
 import { deleteExperience, recordExperience, updateExperience } from '@/common/api/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -46,8 +47,7 @@ export function ExperienceRow({
   const toast = useToast()
   const [menuOpen, setMenuOpen] = useState(false)
   const [editing, setEditing] = useState(false)
-  const [rating, setRating] = useState(experience.rating ?? 7)
-  const [noteEnabled, setNoteEnabled] = useState(experience.rating !== null)
+  const [rating, setRating] = useState(experience.rating)
   const [comment, setComment] = useState(experience.comment ?? '')
   const [shared, setShared] = useState(experience.shared)
 
@@ -62,7 +62,7 @@ export function ExperienceRow({
   const updateMutation = useMutation({
     mutationFn: () =>
       updateExperience(experience.id, {
-        rating: noteEnabled ? rating : null,
+        rating,
         comment: comment.trim() || null,
         shared: shared && comment.trim() !== '',
       }),
@@ -143,8 +143,7 @@ export function ExperienceRow({
           <button
             type="button"
             onClick={() => {
-              setRating(experience.rating ?? 7)
-              setNoteEnabled(experience.rating !== null)
+              setRating(experience.rating)
               setComment(experience.comment ?? '')
               setShared(experience.shared)
               setEditing(true)
@@ -172,31 +171,7 @@ export function ExperienceRow({
           }}
           className="mt-2 flex flex-col gap-3 border-t border-surface2 pt-3"
         >
-          <label className="flex items-center gap-2 text-sm text-textDim">
-            <input
-              type="checkbox"
-              checked={noteEnabled}
-              onChange={(e) => setNoteEnabled(e.target.checked)}
-              className="accent-accent"
-            />
-            {/* Without this checkbox, a rated experience could not become
-                unrated again: the slider has no "no rating" position. */}
-            Donner une note
-          </label>
-          {noteEnabled && (
-            <label className="flex flex-col gap-1 text-sm text-textDim">
-              Note : {rating}/10
-              <input
-                type="range"
-                min={0}
-                max={10}
-                step={1}
-                value={rating}
-                onChange={(e) => setRating(Number(e.target.value))}
-                className="accent-accent"
-              />
-            </label>
-          )}
+          <RatingPicker value={rating} onChange={setRating} />
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
@@ -204,7 +179,7 @@ export function ExperienceRow({
             rows={2}
             className="champ"
           />
-          <ShareWithFriends comment={comment} rated={noteEnabled} shared={shared} onChange={setShared} />
+          <ShareWithFriends comment={comment} rated={rating !== null} shared={shared} onChange={setShared} />
           <div className="flex items-center gap-2">
             <button
               type="submit"

@@ -15,12 +15,13 @@ public interface SharedActivity {
 
     /**
      * One work of one account, with the latest thing that happened to it.
-     * Never a price, a comment, or the hour: the day is enough.
+     * Never a price or the hour: the day is enough.
      *
-     * @param rating null when the news carries none
+     * @param rating  null when the news carries none
+     * @param comment null unless its author opened it to friends
      */
     record News(UUID ownerId, UUID entityId, String title, String coverImageUrl, Kind kind, Integer rating,
-                LocalDate day) {
+                String comment, LocalDate day) {
     }
 
     /**

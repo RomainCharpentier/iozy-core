@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { libelleExperienceType, libelleSectionExperiences } from './experiences'
+import { doneFirst, libelleExperienceType, libelleSectionExperiences } from './experiences'
 
 describe('libelleExperienceType', () => {
   it('translates the codes shipped by the catalog', () => {
@@ -12,6 +12,12 @@ describe('libelleExperienceType', () => {
 
   it('returns an unknown code as it is rather than guessing', () => {
     expect(libelleExperienceType('COLLECTED')).toBe('COLLECTED')
+  })
+})
+
+describe('doneFirst', () => {
+  it('puts what is done first and giving up last, whatever the order received', () => {
+    expect(doneFirst(['ABANDONED', 'IN_PROGRESS', 'COLLECTED', 'PLAYED', 'FINISHED'])).toEqual(['FINISHED', 'PLAYED', 'COLLECTED', 'IN_PROGRESS', 'ABANDONED'])
   })
 })
 

@@ -3834,3 +3834,13 @@ lot 225 :
   rien à dire. Une lecture sans note ni commentaire n'y est pas.
 - Les siens disent aussi le type et la date, et portent le signe « Visible par mes amis » quand ils sont ouverts. Ils se
   modifient toujours dans le volet.
+
+### Lot 361 — Le mur et les notes au premier plan
+
+- **Accueil** : le mur passe juste sous la une. Une jaquette porte le commentaire que son auteur a ouvert à ses amis ; il
+  prend une grande tuile, quatre grandes au plus, et une bulle dit qu'il y en a un sur une petite. Un commentaire privé
+  n'y est jamais, même sur son propre mur : il passerait pour ouvert.
+- **Fiche** : les boutons et « Notes et commentaires » passent avant le résumé, qui les repoussait hors de l'écran.
+  « Noter » ouvre le formulaire sur la page, au lieu de trois clics dans le volet.
+- La note se choisit de 0 à 10 d'un clic, sans curseur ni case ; la rechoisir l'enlève. « Lu » ou « Terminé » est proposé
+  d'abord : l'ordre du serveur varie, et « Abandonné » pouvait se trouver présélectionné.

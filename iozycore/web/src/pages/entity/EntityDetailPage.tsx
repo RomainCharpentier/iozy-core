@@ -47,13 +47,14 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { AddVolumeSection } from './AddVolumeSection'
 import { TierSummarySection } from './TierSummarySection'
 import { TagsSection } from './TagsSection'
+import { ExperienceForm } from './ExperienceForm'
 import { ExperiencesSection } from './ExperiencesSection'
 import { RelationshipsSection } from './RelationshipsSection'
 import { DeleteEntitySection } from './DeleteEntitySection'
 import { Carte } from '@/common/components/Carte'
 import { retourDepuis } from '@/common/lib/retour'
 import { useToast } from '@/common/lib/toast'
-import { ArrowLeft, Euro, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
+import { ArrowLeft, Euro, MessageSquare, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
 import {
   invalidateAfterCollectorStatus,
   invalidateAfterFollowedEdition,
@@ -170,6 +171,8 @@ export function EntityDetailPage() {
   const [coverUrlInput, setCoverUrlInput] = useState('')
   const [voletOuvert, setVoletOuvert] = useState(false)
   const refBoutonVolet = useRef<HTMLButtonElement>(null)
+  // The work being rated, not a yes or no: the page stays when one goes to another work.
+  const [noterPour, setNoterPour] = useState<string | null>(null)
   const fermerVolet = useCallback(() => setVoletOuvert(false), [])
   // The page of one volume (owner, 2026-12-10): a popup beside the volume, with
   // its own address, so the back button closes it and a link opens it.
@@ -971,13 +974,23 @@ export function EntityDetailPage() {
           ) : (
             <div className="iozy-verre iozy-verre--fort h-64 animate-pulse rounded-[28px]" aria-hidden="true" />
           )}
-          {id && <ResumeOeuvre entityId={id} />}
           {erreurDuGeste && <ErrorBanner message={erreurDuGeste.message || 'Le geste n’a pas abouti.'} />}
           {statutMutation.isError && <ErrorBanner message={statutMutation.error.message} />}
 
           {proposition.section}
 
           <div className="flex flex-wrap items-center gap-2">
+            {!estInvite && !!entityType?.allowedExperienceTypes.length && (
+              <button
+                type="button"
+                aria-expanded={noterPour === entityId}
+                onClick={() => setNoterPour((ouvert) => (ouvert === entityId ? null : entityId))}
+                className="btn-primaire"
+              >
+                <MessageSquare size={16} aria-hidden="true" />
+                Noter
+              </button>
+            )}
             <button
               ref={refBoutonVolet}
               type="button"
@@ -1008,8 +1021,21 @@ export function EntityDetailPage() {
             )}
           </div>
 
+          {!estInvite && (
+            <ExperienceForm
+              key={entityId}
+              open={noterPour === entityId}
+              entityId={entityId}
+              allowedExperienceTypes={entityType?.allowedExperienceTypes ?? []}
+              variants={entity.variants}
+              onSaved={() => setNoterPour(null)}
+            />
+          )}
+
           {/* On the page, not in the panel: nobody would look for them there. */}
           {!estInvite && <NotesFiche entityId={entityId} experiences={experiences} variants={entity.variants} />}
+
+          {id && <ResumeOeuvre entityId={id} />}
       </div>
 
       {groupeActif && tomeOuvert !== null && (

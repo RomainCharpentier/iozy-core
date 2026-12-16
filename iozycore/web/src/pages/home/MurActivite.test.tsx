@@ -21,6 +21,7 @@ function tile(over: Partial<ActivityTileDto> = {}): ActivityTileDto {
     coverImageUrl: null,
     kind: 'ADDED',
     rating: null,
+    comment: null,
     day: '2026-12-14',
     ...over,
   }
@@ -54,6 +55,16 @@ describe('the wall', () => {
     expect(screen.getByRole('link', { name: 'Pluto, terminé par lea, 9 sur 10, 14 décembre' })).toHaveAttribute('href', '/entity/e2')
     expect(screen.getByRole('link', { name: 'Berserk, ajouté par toi, 1 décembre' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Mon activité : juste moi' })).toHaveAttribute('href', '/settings')
+  })
+
+  it('shows the comment a friend opened', async () => {
+    amis.getFriendsActivity.mockResolvedValue([
+      tile({ entityId: 'big', title: 'Pluto', kind: 'RATED', rating: 9, comment: 'Dingue' }),
+      ...Array.from({ length: 12 }, (_, i) => tile({ entityId: `${i}` })),
+    ])
+    afficher()
+    expect(await screen.findByText('Dingue')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pluto, noté par lea, 9 sur 10, « Dingue », 14 décembre' })).toBeInTheDocument()
   })
 
   it('is mine alone without a friend, with nothing to open', async () => {
@@ -106,6 +117,21 @@ describe('the rows', () => {
     expect(laid('Faaaa')).toBe('sssss')
     expect(laid('FF')).toBe('ss')
     expect(laid('FaaaFaaaFaaa')).toBe('BsssBsssss')
+  })
+
+  it('give the room to comments before finished works, and to four at most', () => {
+    const tiles = wall('FFFFF' + 'a'.repeat(15))
+    tiles[10] = tile({ entityId: 'said', comment: 'Dingue' })
+    const bigs = layWall(tiles).filter(({ big }) => big).map(({ tile: t }) => t.entityId)
+    expect(bigs).toContain('said')
+    expect(bigs.length).toBeLessThanOrEqual(4)
+  })
+
+  it('never push a comment out for a big tile', () => {
+    for (const letters of ['FFFF' + 'a'.repeat(19), 'FFF' + 'a'.repeat(17)]) {
+      const said = tile({ entityId: 'said', comment: 'Dingue' })
+      expect(layWall([...wall(letters), said, ...wall('aaa')].slice(0, 24)).map(({ tile: t }) => t)).toContain(said)
+    }
   })
 
   it('have no hole on either screen, wherever the finished works fall', () => {

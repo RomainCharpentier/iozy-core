@@ -85,9 +85,7 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   const workPath = new URL(page.url()).pathname
   const comments = page.getByRole('region', { name: 'Notes et commentaires' })
   await lui.page.goto(workPath)
-  await lui.page.getByRole('button', { name: 'Notes, tags et outils' }).click()
-  await lui.page.getByRole('button', { name: 'Noter une lecture' }).click()
-  await lui.page.getByRole('button', { name: 'Ajouter une expérience' }).click()
+  await lui.page.getByRole('button', { name: 'Noter', exact: true }).click()
   await lui.page.getByPlaceholder('Commentaire (optionnel)').fill('Une merveille')
   await lui.page.getByRole('button', { name: 'Enregistrer' }).click()
   const hisNotes = lui.page.getByRole('region', { name: 'Notes et commentaires' })
@@ -96,6 +94,8 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await page.reload()
   await commentsAreRead
   await expect(comments).toHaveCount(0)
+  await lui.page.getByRole('button', { name: 'Notes, tags et outils' }).click()
+  await lui.page.getByRole('button', { name: /^Noter une lecture/ }).click()
   await lui.page.getByRole('button', { name: /^Actions sur l'expérience/ }).click()
   await lui.page.getByRole('button', { name: 'Modifier la note et le commentaire' }).click()
   await lui.page.getByRole('checkbox', { name: 'Montrer le commentaire à mes amis' }).check()

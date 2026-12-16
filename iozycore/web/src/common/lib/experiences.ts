@@ -23,6 +23,14 @@ const LIBELLES: Record<string, string> = {
   LISTENED: 'Écouté',
 }
 
+/** What is done comes first, given up last: the server gives a set, in no order. A code of one's own stays between. */
+const ORDER = ['READ', 'WATCHED', 'LISTENED', 'FINISHED', 'PLAYED', '', 'IN_PROGRESS', 'ABANDONED']
+
+export function doneFirst(codes: string[]): string[] {
+  const place = (code: string) => (ORDER.includes(code.toUpperCase()) ? ORDER.indexOf(code.toUpperCase()) : ORDER.indexOf(''))
+  return [...codes].sort((a, b) => place(a) - place(b))
+}
+
 /** "Lu", "Joué", "Terminé" - or the code itself if it is not known. */
 export function libelleExperienceType(code: string): string {
   return LIBELLES[code.toUpperCase()] ?? code

@@ -64,6 +64,10 @@ jobs:
       # Testcontainers needs the Docker daemon, present natively on the
       # GitHub runners (no Docker-in-Docker mount like locally).
       - name: mvn test
+        # Docker Hub limits the pulls of the shared runners (429, then 401 on 2026-12-16):
+        # Testcontainers takes its images from the Google mirror of Docker Hub.
+        env:
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
         run: mvn -B test
 
   # ─────────────────────────────────────────────────── Gate 2: the web

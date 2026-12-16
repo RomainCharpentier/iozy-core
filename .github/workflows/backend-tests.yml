@@ -40,4 +40,8 @@ jobs:
           cache: maven
 
       - name: mvn test (unit + Testcontainers integration)
+        # Docker Hub limits the pulls of the shared runners (429, then 401 on 2026-12-16):
+        # Testcontainers takes its images from the Google mirror of Docker Hub.
+        env:
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
         run: mvn -B ${{ github.event.inputs.maven_args || 'test' }}

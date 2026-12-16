@@ -1,0 +1,64 @@
+---
+name: factory
+description: Réalise le backlog Notion d'IozyCore sans conversation, propose des idées, puis écrit un rapport. À lancer à la main avant de s'absenter, par exemple /factory 45m.
+argument-hint: "[durée, ex. 45m]"
+disable-model-invocation: true
+shell: bash
+allowed-tools: Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git push origin main) Bash(date *) Bash(npm *) Bash(docker compose *) mcp__Notion__notion-search mcp__Notion__notion-fetch mcp__Notion__notion-query-data-sources mcp__Notion__notion-update-page mcp__Notion__notion-create-pages mcp__Notion__notion-get-file-download-urls
+---
+
+# Factory
+
+Budget de temps : $ARGUMENTS (par défaut `45m`).
+
+Personne ne répond pendant ce temps : décide seul, note chaque décision dans le rapport, ne pose aucune question. Travaille directement sur `main` (règle du propriétaire : ni branche, ni worktree, ni PR, jamais de push forcé).
+
+## 1. Avant de commencer
+
+1. Heure de départ en secondes : !`date +%s`. Garde cette valeur ; relance `date +%s` avant chaque lot.
+2. État du dossier au lancement (vide = propre) : !`git status --porcelain`. Refuse de démarrer, en le disant et sans rien toucher, si cette sortie n'est pas vide ou si `.factory.lock` existe.
+3. Crée `.factory.lock`. Supprime-le à la fin quoi qu'il arrive.
+4. Lis `CLAUDE.md` (racine et dossier touché). Il prime sur ce skill.
+5. Retrouve la base Notion par `notion-search` sur « Backlog Iozy » (jamais d'identifiant dans un fichier suivi), puis `notion-fetch`. Si les outils Notion manquent ou échouent, lis `BACKLOG.local.md` à la place (une ligne = une tâche) et dis-le dans le rapport.
+
+## 2. Les lots
+
+Pour chaque ligne au statut « À faire » du Projet IozyCore (`notion-query-data-sources`), une par une :
+
+1. Passe le statut à « En cours » (`notion-update-page`).
+2. S'il y a des images, télécharge-les (`notion-get-file-download-urls`) hors du dépôt, regarde-les comme maquette, supprime-les ensuite. Aucune image n'entre dans le dépôt.
+3. Écris d'abord le test qui prouve la tâche, vois-le échouer, puis implémente.
+4. Lance les vérifications du tableau « Vérifier un changement » du `CLAUDE.md`, plus `npm run check:commit` dans `iozycore/web/` si `web/` a changé. Lis le code de sortie de chaque commande. Contrôle rouge : corrige et relance, deux tentatives au plus ; au-delà, abandonne le lot (statut « À revoir », avec la sortie en cause dans Résultat).
+5. Fais relire le diff par un sous-agent qui n'a pas écrit le code : défauts de correction ou exigence non tenue seulement, pas le style.
+6. Commite avec le skill `commit` (un lot = un commit).
+7. Pousse (`git push`) seulement si les contrôles sont verts et la relecture propre. Sinon le commit reste local : statut « À revoir », raison dans Résultat. Un push refusé par le mode automatique ne se contourne pas : même traitement.
+8. Succès : statut « Fait », hash du commit dans Résultat.
+
+Refuse la ligne (statut « À revoir », raison dans Résultat) si elle demande de modifier une migration Flyway déjà livrée, de renommer une route ou une clé publique, ou d'écrire une adresse, un identifiant ou une clé dans un fichier suivi.
+
+## 3. Les idées
+
+S'il reste du temps après les lots :
+
+1. Relis d'abord les lignes « Refusé » : ne repropose jamais une idée déjà refusée ou déjà présente.
+2. Cherche au plus cinq idées, dans l'ordre du `CLAUDE.md` : livré mais cassé, livré mais muet ou inatteignable, fragile, puis fonctionnalité utile. Respecte les règles écrites (par exemple pas de texte explicatif).
+3. Chaque idée a une preuve : fichier et ligne, ou commande et sortie. Un sous-agent indépendant écarte celles qui ne tiennent pas.
+4. Crée les survivantes avec `notion-create-pages` : Projet IozyCore, Statut « Idée », Preuve remplie.
+5. Un bug prouvé par un test rouge peut être corrigé tout de suite, sans accord, comme un lot.
+
+## 4. Le budget
+
+- À 75 % du temps : plus de nouveau lot.
+- À 100 % : tout est poussé ou gardé en local. Si un lot est en cours, abandonne-le : `git restore --staged --worktree .` et `git clean -fd`, statut « À revoir » avec la raison. Le dossier doit être propre à la fin.
+
+## 5. Le rapport
+
+Écris `FACTORY-<AAAA-MM-JJ>.local.md` à la racine (ignoré par git), court :
+
+- lots poussés et ce que ça change pour le propriétaire ;
+- lots gardés en local, et pourquoi ;
+- idées proposées ;
+- actions refusées par le mode automatique ;
+- ce qui n'a pas été vérifié.
+
+Supprime `.factory.lock`, puis termine par le même résumé en quelques lignes dans ta réponse.

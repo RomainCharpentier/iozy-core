@@ -44,3 +44,5 @@ iozycore/backend/backups/
 # when the cache is missing.
 docs/produit/maquettes/couvertures/*.jpg
 docs/produit/maquettes/captures/
+# Lock of a running /factory session
+.factory.lock

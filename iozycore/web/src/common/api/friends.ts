@@ -6,9 +6,9 @@ export function getFriends(): Promise<MyFriendsDto> {
   return get<MyFriendsDto>('/friends')
 }
 
-/** What the account and the friends who share it added, rated or finished, the newest first. */
-export function getFriendsActivity(): Promise<ActivityTileDto[]> {
-  return get<ActivityTileDto[]>('/friends/activity')
+/** What the friends who share it added, rated or finished, the newest first: a few, or all of it. */
+export function getFriendsActivity(all = false): Promise<ActivityTileDto[]> {
+  return get<ActivityTileDto[]>(all ? '/friends/activity?all=true' : '/friends/activity')
 }
 
 /** The comments friends opened on a work, the newest first. */

@@ -37,7 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Accueil',
     labelCourt: 'Accueil',
     icon: House,
-    activeWhen: (p) => p === '/',
+    activeWhen: (p) => p === '/' || p === '/friends',
   },
   {
     cle: 'collection',

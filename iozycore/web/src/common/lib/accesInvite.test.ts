@@ -28,6 +28,7 @@ describe('what a visit cannot reach', () => {
     expect(estReserveeAuxComptes('/administration/comptes')).toBe(true)
     expect(estReserveeAuxComptes('/types/new')).toBe(true)
     expect(estReserveeAuxComptes('/profile')).toBe(true)
+    expect(estReserveeAuxComptes('/friends')).toBe(true)
     expect(estReserveeAuxComptes('/settings')).toBe(true)
   })
 

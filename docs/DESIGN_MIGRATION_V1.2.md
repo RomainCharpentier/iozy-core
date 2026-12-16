@@ -3959,3 +3959,14 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
   collection le 6 décembre ». L'année s'ajoute quand ce n'est pas celle en cours.
 - Sur « Ta collection », pas de pseudo : tout est à soi. L'infobulle du navigateur ne dit plus que le titre de l'œuvre.
 - Un téléphone n'a pas de survol : il garde le visage et les pastilles.
+
+### Lot 373 — Accueil : la colonne des amis et des parties qui se plient
+
+- Choix du propriétaire sur trois dessins : le A. L'Accueil faisait vide, et les idées étaient trop cachées.
+- Les idées passent sous l'affiche, puis « À prendre » et « Ta collection ». Les rangées remplissent la largeur ; sur
+  téléphone, elles défilent. La file des suivants devient des vignettes sous le titre.
+- « Chez tes amis » a sa colonne à droite : pseudo, action, date, note et commentaire se lisent sans survol. « Tout voir »
+  ouvre `/friends`, avec les 200 dernières nouvelles.
+- Chaque partie se plie par son titre. La colonne pliée devient une bande avec les visages. Retenu par appareil.
+- « Juste moi » quitte l'Accueil ; le réglage reste dans Réglages, « Ajouts et notes ».
+- Le mur en mosaïque (`mur.ts`) est supprimé. `/api/friends/activity` ne rend plus que les amis, `?all=true` rend tout.

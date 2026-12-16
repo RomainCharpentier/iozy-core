@@ -64,12 +64,11 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   const work = `Mur ${suffixe}`
   const added = await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: work, condition: 'NEW' } })
   expect(added.ok()).toBe(true)
-  const tuile = page.getByRole('link', { name: new RegExp(`^${work}, ajouté à la collection par ${pseudo}`) })
+  const tuile = page.getByRole('link', { name: new RegExp(`^${pseudo} a ajouté .*${work}`) })
   const wallIsRead = () => page.waitForResponse((r) => r.url().endsWith('/api/friends/activity') && r.ok())
   let read = wallIsRead()
   await page.goto('/')
   await read
-  await expect(page.getByRole('link', { name: 'Mon activité : juste moi' })).toBeVisible()
   await expect(tuile).toHaveCount(0)
   await lui.page.goto('/settings')
   await lui.page.getByRole('radiogroup', { name: 'Ajouts et notes' }).getByText('Mes amis').click()

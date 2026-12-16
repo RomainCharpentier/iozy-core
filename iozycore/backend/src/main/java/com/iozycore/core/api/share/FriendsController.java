@@ -40,10 +40,11 @@ public class FriendsController {
         return friends.search(text);
     }
 
-    @Operation(summary = "What the account and the friends who share it added, rated or finished, the newest first")
+    @Operation(summary = "What the friends who share it added, rated or finished, the newest first. "
+            + "A few for the home page, or all of it")
     @GetMapping("/activity")
-    public List<FriendsActivity.Tile> activity() {
-        return activity.wall();
+    public List<FriendsActivity.Tile> activity(@RequestParam(defaultValue = "false") boolean all) {
+        return activity.news(all);
     }
 
     @Operation(summary = "The comments friends opened on a work, the newest first")

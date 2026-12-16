@@ -25,10 +25,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * <b>The wall: what my friends and I added, rated or finished.</b>
+ * <b>The wall: what my friends added, rated or finished.</b>
  *
  * <p>It reads the private tables of other accounts in native SQL: no filter
  * protects it but its own. So the first rule tested is who is NOT on it.
@@ -88,14 +89,22 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
     }
 
     private String wall() throws Exception {
-        return mockMvc.perform(get("/api/friends/activity")).andExpect(status().isOk())
+        return wallOf(IDENTITE_DE_TEST);
+    }
+
+    private String wallOf(AppUserDetailsService.Principal reader) throws Exception {
+        return mockMvc.perform(get("/api/friends/activity").with(user(reader))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
     }
 
     /** "title kind rating", in the order of the wall. */
     private List<String> lines() throws Exception {
+        return linesOf(IDENTITE_DE_TEST);
+    }
+
+    private List<String> linesOf(AppUserDetailsService.Principal reader) throws Exception {
         List<String> lines = new ArrayList<>();
-        for (JsonNode item : objectMapper.readTree(wall())) {
+        for (JsonNode item : objectMapper.readTree(wallOf(reader))) {
             lines.add(item.get("title").asText() + " " + item.get("kind").asText()
                     + (item.get("rating").isNull() ? "" : " " + item.get("rating").asInt()));
         }
@@ -116,21 +125,19 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         shares(waiting, true);
 
         // Off by default, for everyone: being friends is not enough.
-        assertThat(lines()).containsExactly("Mine ADDED");
+        assertThat(lines()).isEmpty();
 
         shares(lea, true);
         JsonNode wall = objectMapper.readTree(wall());
-        assertThat(lines()).containsExactly("Hers ADDED", "Mine ADDED");
+        assertThat(lines()).containsExactly("Hers ADDED");
         assertThat(wall.get(0).get("who").get("pseudo").asText()).isEqualTo(lea.pseudo());
-        assertThat(wall.get(0).get("mine").asBoolean()).isFalse();
-        assertThat(wall.get(1).get("mine").asBoolean()).isTrue();
 
         shares(lea, false);
-        assertThat(lines()).containsExactly("Mine ADDED");
+        assertThat(lines()).isEmpty();
 
         shares(lea, true);
         friendships.remove(ME, lea.id());
-        assertThat(lines()).containsExactly("Mine ADDED");
+        assertThat(lines()).isEmpty();
     }
 
     @Test
@@ -158,42 +165,48 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
 
         assertThat(lines()).containsExactly("Pluto FINISHED 9");
         assertThat(objectMapper.readTree(wall()).get(0).fieldNames()).toIterable().containsExactlyInAnyOrder(
-                "who", "mine", "entityId", "title", "coverImageUrl", "kind", "rating", "comment", "day");
+                "who", "entityId", "title", "coverImageUrl", "kind", "rating", "comment", "day");
         assertThat(objectMapper.readTree(wall()).get(0).get("comment").isNull()).isTrue();
         assertThat(wall()).doesNotContain("just for me");
     }
 
     @Test
     void one_line_per_work_the_latest_news_and_the_strongest_of_a_day() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(lea, true);
         UUID monster = work("Monster");
-        owns(ME, monster, 0);
-        owns(ME, monster, 0);
-        lived(ME, monster, null, "READ", 10, 3);
+        owns(lea.id(), monster, 0);
+        owns(lea.id(), monster, 0);
+        lived(lea.id(), monster, null, "READ", 10, 3);
         UUID hades = work("Hades");
-        owns(ME, hades, 1);
-        lived(ME, hades, null, "FINISHED", null, 1);
+        owns(lea.id(), hades, 1);
+        lived(lea.id(), hades, null, "FINISHED", null, 1);
         UUID azul = work("Azul");
-        lived(ME, azul, null, "PLAYED", 7, 2);
+        lived(lea.id(), azul, null, "PLAYED", 7, 2);
         // Says nothing to anyone: just started, whatever the slider said.
-        lived(ME, work("Started"), null, "IN_PROGRESS", 7, 0);
-        lived(ME, work("Dropped"), null, "ABANDONED", null, 0);
+        lived(lea.id(), work("Started"), null, "IN_PROGRESS", 7, 0);
+        lived(lea.id(), work("Dropped"), null, "ABANDONED", null, 0);
         // One volume is not the series.
         UUID onePiece = work("One Piece");
-        lived(ME, onePiece, volume(onePiece), "READ", 4, 0);
+        lived(lea.id(), onePiece, volume(onePiece), "READ", 4, 0);
         // A date typed wrong would stay at the top for years.
-        lived(ME, work("Tomorrow"), null, "READ", 9, -400);
+        lived(lea.id(), work("Tomorrow"), null, "READ", 9, -400);
 
         assertThat(lines()).containsExactly("Monster ADDED", "Hades FINISHED", "Azul RATED 7");
     }
 
     @Test
-    void a_big_import_takes_four_places_and_leaves_the_rest_to_the_others() throws Exception {
+    void a_big_import_leaves_places_to_the_others_and_the_full_list_shows_it_all() throws Exception {
         AppUserDetailsService.Principal lea = friend("lea");
+        AppUserDetailsService.Principal sam = friend("sam");
         shares(lea, true);
+        shares(sam, true);
         for (int i = 0; i < 30; i++) owns(lea.id(), work("Import " + i), 0);
-        owns(ME, work("Mine"), 5);
+        owns(sam.id(), work("His"), 5);
 
-        assertThat(lines()).hasSize(5).last().isEqualTo("Mine ADDED");
+        assertThat(lines()).hasSize(5).last().isEqualTo("His ADDED");
+        mockMvc.perform(get("/api/friends/activity").param("all", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(31));
     }
 
     private String record(UUID work, String rest) throws Exception {
@@ -212,16 +225,6 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         entityManager.flush();
         return objectMapper.readTree(mockMvc.perform(get("/api/friends/comments").param("entityId", work.toString())
                         .with(user(reader))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-    }
-
-    @Test
-    void busy_friends_take_no_place_from_mine() throws Exception {
-        AppUserDetailsService.Principal lea = friend("lea");
-        shares(lea, true);
-        for (int day = 0; day < 30; day++) owns(lea.id(), work("Hers " + day), day);
-        owns(ME, work("Mine, long ago"), 200);
-
-        assertThat(lines()).hasSize(17).endsWith("Mine, long ago ADDED");
     }
 
     @Test
@@ -279,15 +282,13 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         record(work("Monster"), "\"rating\":2,\"comment\":\"Kept for me\"");
         entityManager.flush();
 
-        String seen = mockMvc.perform(get("/api/friends/activity").with(user(lea)))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(seen).contains("Pluto", "A masterpiece", "Monster").doesNotContain("Kept for me");
-        // Nor on mine: a private comment there would look like an open one.
-        assertThat(wall()).contains("A masterpiece").doesNotContain("Kept for me");
+        assertThat(wallOf(lea)).contains("Pluto", "A masterpiece", "Monster").doesNotContain("Kept for me");
     }
 
     @Test
     void an_open_comment_reaches_the_wall_without_a_rating_and_before_one_of_the_same_day() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(IDENTITE_DE_TEST, true);
         UUID pluto = work("Pluto");
         record(pluto, "\"rating\":9");
         record(pluto, "\"comment\":\"A masterpiece\",\"shared\":true");
@@ -296,7 +297,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         jdbc.update("INSERT INTO experience (id, entity_id, owner_id, experience_type, occurred_at, comment, shared) "
                 + "VALUES (?, ?, ?, 'PLAYED', ?, 'Nobody wants my clay', TRUE)", UUID.randomUUID(), work("Catan"), ME, LocalDate.now());
 
-        assertThat(wall()).contains("A masterpiece", "Nobody wants my clay");
-        assertThat(lines()).containsExactlyInAnyOrder("Catan RATED", "Pluto FINISHED");
+        assertThat(wallOf(lea)).contains("A masterpiece", "Nobody wants my clay");
+        assertThat(linesOf(lea)).containsExactlyInAnyOrder("Catan RATED", "Pluto FINISHED");
     }
 }

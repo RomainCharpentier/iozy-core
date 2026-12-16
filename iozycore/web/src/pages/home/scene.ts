@@ -92,7 +92,6 @@ export const ARRIVEE_JOURS = 30
 export const SOMMEIL_JOURS = 183
 const MAX_SCENES = 5
 const MAX_BANDE = 8
-const MAX_COLLECTION = 24
 /** The types of experience that are not "done": the rest say one lived the work. */
 const PAS_FAIT = new Set(['IN_PROGRESS', 'ABANDONED'])
 const PARTICIPE: Record<string, string> = { READ: 'lu', FINISHED: 'fini', PLAYED: 'joué', WATCHED: 'vu', LISTENED: 'écouté' }
@@ -303,7 +302,7 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
   const objet = (o: WorkProgressDto): Objet => ({
     cle: o.entityId,
     titre: o.title,
-    sousTitre: '',
+    sousTitre: o.lastMovedAt ? `Arrivé ${quandArrive(o.lastMovedAt, now)}` : '',
     couverture: o.coverImageUrl,
     entityTypeId: o.entityTypeId,
     lien: `/entity/${o.entityId}`,
@@ -341,7 +340,7 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
     scenes,
     aPrendre,
     idees: ideesNeuves,
-    collection: parMouvement.slice(0, MAX_COLLECTION).map(objet),
+    collection: parMouvement.slice(0, MAX_BANDE).map(objet),
     possedees: possedees.length,
   }
 }

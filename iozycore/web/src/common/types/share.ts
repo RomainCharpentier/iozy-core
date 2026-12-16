@@ -74,11 +74,9 @@ export interface FriendCommentDto {
   comment: string
 }
 
-/** One tile of the wall: the latest thing one account did with one work. Never a price nor a comment. */
+/** The latest thing a friend did with one work. Never a price. */
 export interface ActivityTileDto {
   who: FriendDto
-  /** The signed-in account itself. */
-  mine: boolean
   entityId: string
   title: string
   coverImageUrl: string | null

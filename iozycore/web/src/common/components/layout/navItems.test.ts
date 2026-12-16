@@ -12,6 +12,7 @@ import { NAV_ITEMS, destinationsPour } from './navItems'
 /** The real routes, with the destination that must light up on each. */
 const ROUTES: [chemin: string, destination: string][] = [
   ['/', 'accueil'],
+  ['/friends', 'accueil'],
   ['/collection', 'collection'],
   ['/entity/berserk', 'collection'],
   ['/collection/type-manga', 'collection'],

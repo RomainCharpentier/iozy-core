@@ -12,25 +12,23 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 /**
- * The wall of the home page (owner, 2026-12-16): what the account and its
- * friends added, rated or finished. Unlike the public page it shows ratings,
+ * The news of the home page (owner, 2026-12-16): what the friends of the
+ * account added, rated or finished. Unlike the public page it shows ratings,
  * so it has its own switch, off by default, and only an accepted friend reads it.
  */
 @Service
 @RequiredArgsConstructor
 public class FriendsActivity {
 
-    /** One tile. {@code mine}: the signed-in account itself. {@code rating} null: none. */
-    public record Tile(Friend who, boolean mine, UUID entityId, String title, String coverImageUrl, Kind kind,
+    /** One tile. {@code rating} null: none. */
+    public record Tile(Friend who, UUID entityId, String title, String coverImageUrl, Kind kind,
                        Integer rating, String comment, LocalDate day) {
     }
 
@@ -38,8 +36,11 @@ public class FriendsActivity {
     public record FriendComment(Friend who, UUID variantId, Integer rating, String comment) {
     }
 
-    /** Two rows of eight, for the account and again for its friends: busy friends take no place from mine. */
-    private static final int TILES = 16;
+    private static final int TILES = 8;
+    /** A first import is hundreds of works in one day: it must not push everyone else off the home page. */
+    private static final int TILES_PER_FRIEND_AND_DAY = 4;
+    /** shortcut: the full list stops here, add pages when someone reaches its end. */
+    private static final int ALL = 200;
 
     private final SharedActivity activity;
     private final Friendships friendships;
@@ -47,17 +48,12 @@ public class FriendsActivity {
     private final AppUserRepository accounts;
     private final UtilisateurCourant utilisateurCourant;
 
-    public List<Tile> wall() {
-        UUID me = utilisateurCourant.proprietaire();
-        Map<UUID, Friend> people = friendsOf(me, activity::isShared);
-        accounts.findById(me).ifPresent(account -> people.put(me, friends.seen(account)));
-        // A visitor is nobody: no account, no friend.
-        return Stream.of(true, false)
-                .map(mine -> people.keySet().stream().filter(id -> id.equals(me) == mine).toList())
-                .filter(side -> !side.isEmpty())
-                .flatMap(side -> activity.latest(side, TILES).stream())
-                .sorted(Comparator.comparing(News::day).reversed())
-                .map((News news) -> new Tile(people.get(news.ownerId()), news.ownerId().equals(me), news.entityId(),
+    /** @param all every news up to {@link #ALL}, instead of the few of the home page */
+    public List<Tile> news(boolean all) {
+        Map<UUID, Friend> people = friendsOf(utilisateurCourant.proprietaire(), activity::isShared);
+        if (people.isEmpty()) return List.of();
+        return activity.latest(people.keySet(), all ? ALL : TILES_PER_FRIEND_AND_DAY, all ? ALL : TILES).stream()
+                .map((News news) -> new Tile(people.get(news.ownerId()), news.entityId(),
                         news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.comment(),
                         news.day()))
                 .toList();

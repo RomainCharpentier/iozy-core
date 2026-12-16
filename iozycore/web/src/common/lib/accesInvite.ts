@@ -49,6 +49,7 @@ const RESERVEES_AUX_COMPTES = [
   '/editions',
   // One's own account - which a visitor does not have.
   '/profile',
+  '/friends',
   '/settings',
   // And everything that is COMPUTED on a collection: progress, discoveries,
   // statistics, summary, rankings, wishes. A visit session names no owner

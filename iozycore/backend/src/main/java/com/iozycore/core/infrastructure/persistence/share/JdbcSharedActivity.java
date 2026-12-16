@@ -20,9 +20,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class JdbcSharedActivity implements SharedActivity {
 
-    /** A first import is hundreds of works in one day: it must not push everyone else off the wall. */
-    private static final int PER_ACCOUNT_AND_DAY = 4;
-
     /**
      * One line per account and work: the latest news, and on the same day the
      * strongest (finished, then rated, then added). Only what is said of the
@@ -79,8 +76,8 @@ public class JdbcSharedActivity implements SharedActivity {
     }
 
     @Override
-    public List<News> latest(Collection<UUID> ownerIds, int limit) {
-        return jdbc.query(LATEST, Map.of("owners", ownerIds, "perDay", PER_ACCOUNT_AND_DAY, "limit", limit),
+    public List<News> latest(Collection<UUID> ownerIds, int perDay, int limit) {
+        return jdbc.query(LATEST, Map.of("owners", ownerIds, "perDay", perDay, "limit", limit),
                 (row, i) -> new News(row.getObject("owner_id", UUID.class), row.getObject("entity_id", UUID.class),
                         row.getString("title"), row.getString("cover"), Kind.valueOf(row.getString("kind")),
                         row.getObject("rating", Integer.class), row.getString("comment"),

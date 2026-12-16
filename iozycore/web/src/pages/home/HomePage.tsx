@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { recordExperience } from '@/common/api/experiences'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Jaquette } from '@/common/components/Jaquette'
@@ -17,16 +16,15 @@ import type { ChezToi, Objet, Scene } from './scene'
 import { useAccueil } from './useAccueil'
 import { Bande } from './Bande'
 import { DemandesAmis } from './DemandesAmis'
-import { MurActivite } from './MurActivite'
+import { FilAmis } from './FilAmis'
 import { useAuth } from '@/common/hooks/useAuth'
 
 /**
- * The home page, "la scène" (lot 258): one thing at a time in full frame,
- * its cover lending its colours to the page, the one gesture that goes with
- * it; the queue of the next scenes beside it. Under it, three parts that never
- * mix: mine (to take next, my collection), then my friends, then the
- * ideas of the AI, last. Choosing a scene in the queue (or with
- * the arrows) shows it; only its button writes.
+ * The home page, "la scène" (lot 258): one thing at a time, its cover lending
+ * its colours to the page, the one gesture that goes with it, and the queue of
+ * the next scenes. Choosing one shows it; only its button writes. Under it, rows
+ * that fill the width: the ideas, what to take next, my collection. The friends
+ * have their own column and never mix with the rest (lot 373). Every part folds.
  */
 export function HomePage() {
   const a = useAccueil()
@@ -63,79 +61,69 @@ export function HomePage() {
       <div className="flex flex-col gap-10">
         {demandes}
         <AccueilVide />
-        <MurActivite actif={membre} />
-        <MurActivite actif={membre} amis />
+        <FilAmis actif={membre} />
       </div>
     )
   }
 
   return (
-    <section aria-label="Ton accueil" className="flex flex-col gap-10">
-      {demandes}
-      {scene && (
-        <ScenePrincipale
-          scene={scene}
-          aspect={aspect(scene.entityTypeId)}
-          rang={scenes.indexOf(scene)}
-          total={scenes.length}
-          choisir={setChoisie}
-          file={scenes}
-          aspectDe={aspect}
-        />
-      )}
+    <section aria-label="Ton accueil" className="flex flex-col gap-10 xl:flex-row xl:gap-12">
+      <div className="flex min-w-0 flex-1 flex-col gap-10">
+        {demandes}
+        {scene && (
+          <ScenePrincipale
+            scene={scene}
+            aspect={aspect(scene.entityTypeId)}
+            rang={scenes.indexOf(scene)}
+            choisir={setChoisie}
+            file={scenes}
+            aspectDe={aspect}
+          />
+        )}
 
-      {a.accueil.aPrendre.length > 0 && (
-        <Bande titre="À prendre" lien={{ vers: '/to-buy', texte: 'Mes manques' }}>
-          <Rangee objets={a.accueil.aPrendre} aspectDe={aspect} />
-        </Bande>
-      )}
+        {/* The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
+            When none come, one line says why, not an empty band. */}
+        {(a.accueil.idees.length > 0 || a.ideesEnCours) && (
+          <Bande titre="Des idées">
+            {a.accueil.idees.length > 0 ? (
+              <Rangee objets={a.accueil.idees} aspectDe={aspect} />
+            ) : (
+              <p className="text-sm text-textDim" aria-live="polite">
+                Recherche d’idées…
+              </p>
+            )}
+          </Bande>
+        )}
 
-      <MurActivite
-        actif={membre}
-        total={a.total}
-        repli={
-          a.accueil.collection.length > 0 && (
-            <ul className="flex gap-2 overflow-hidden">
-              {a.accueil.collection.map((o) => (
-                <li key={o.cle} className="shrink-0">
-                  <Link to={o.lien} aria-label={o.titre} className="block">
-                    <Couverture objet={o} aspect={aspect(o.entityTypeId)} className="h-28 lg:h-32" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      />
+        {a.accueil.aPrendre.length > 0 && (
+          <Bande titre="À prendre" lien={{ vers: '/to-buy', texte: 'Mes manques' }}>
+            <Rangee objets={a.accueil.aPrendre} aspectDe={aspect} />
+          </Bande>
+        )}
 
-      <MurActivite actif={membre} amis />
+        {a.accueil.collection.length > 0 && (
+          <Bande
+            titre="Ta collection"
+            detail={a.total != null && `${a.total} ${a.total > 1 ? 'objets' : 'objet'}`}
+            lien={{ vers: '/collection', texte: 'Tout voir' }}
+          >
+            <Rangee objets={a.accueil.collection} aspectDe={aspect} />
+          </Bande>
+        )}
 
-      {/* The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
-          When none come, one line says why, not an empty band. */}
-      {(a.accueil.idees.length > 0 || a.ideesEnCours) && (
-        <Bande titre="Des idées">
-          {a.accueil.idees.length > 0 ? (
-            <Rangee objets={a.accueil.idees} aspectDe={aspect} />
-          ) : (
-            <p className="text-sm text-textDim" aria-live="polite">
-              Recherche d’idées…
-            </p>
-          )}
-        </Bande>
-      )}
-
-      {a.ideesAbsentes && a.accueil.idees.length === 0 && (
-        <p className="flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
-          Idées · {a.ideesAbsentes}
-          {a.ideesEnEchec && (
-            <button type="button" onClick={a.reessayerIdees} className="btn-discret">
-              Réessayer
-            </button>
-          )}
-        </p>
-      )}
-
-      {a.incomplet && <p className="text-xs text-textDim">Tes lectures, tes parties ou tes tomes n’ont pas pu être chargés : l’accueil en dit moins.</p>}
+        {a.ideesAbsentes && a.accueil.idees.length === 0 && (
+          <p className="flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
+            Idées · {a.ideesAbsentes}
+            {a.ideesEnEchec && (
+              <button type="button" onClick={a.reessayerIdees} className="btn-discret">
+                Réessayer
+              </button>
+            )}
+          </p>
+        )}
+        {a.incomplet && <p className="text-xs text-textDim">Tes lectures, tes parties ou tes tomes n’ont pas pu être chargés : l’accueil en dit moins.</p>}
+      </div>
+      <FilAmis actif={membre} />
     </section>
   )
 }
@@ -163,7 +151,6 @@ function ScenePrincipale({
   scene,
   aspect,
   rang,
-  total,
   choisir,
   file,
   aspectDe,
@@ -171,7 +158,6 @@ function ScenePrincipale({
   scene: Scene
   aspect: string
   rang: number
-  total: number
   choisir: (i: number) => void
   file: Scene[]
   aspectDe: (id: string | null) => string
@@ -200,21 +186,21 @@ function ScenePrincipale({
   }
 
   return (
-    <section aria-label={`À la une : ${scene.titre}`} className="grid items-start gap-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_16rem] lg:gap-10">
+    <section aria-label={`À la une : ${scene.titre}`} className="grid items-start gap-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
       <Link to={`/entity/${scene.entityId}`} aria-label={`Ouvrir ${scene.titre}`} className="shrink-0">
         <Couverture
           objet={scene}
           aspect={aspect}
-          className={`${aspect === 'aspect-square' ? 'h-40 sm:h-72 lg:h-[25rem]' : 'h-48 sm:h-80 lg:h-[31rem]'} shadow-2xl`}
+          className={`${aspect === 'aspect-square' ? 'h-40 sm:h-72 lg:h-[19rem]' : 'h-48 sm:h-80 lg:h-[25rem]'} shadow-2xl`}
         />
       </Link>
 
       <div className="flex min-w-0 flex-col lg:pt-4">
         <p className="text-textDim surtitre">
           {scene.etiquette}
-          {total > 1 && ` · ${rang + 1} sur ${total}`}
+          {file.length > 1 && ` · ${rang + 1} sur ${file.length}`}
         </p>
-        <h1 className="mt-2 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] break-words lg:text-[5rem]">{scene.titre}</h1>
+        <h1 className="mt-2 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] break-words lg:text-6xl 2xl:text-[5rem]">{scene.titre}</h1>
         {scene.phrase && <p className="mt-3 max-w-[34ch] text-lg">{scene.phrase}</p>}
         <div className="mt-5 flex flex-wrap gap-2.5">
           {action && (
@@ -227,43 +213,27 @@ function ScenePrincipale({
           </Link>
         </div>
         {scene.chezToi && <ChezToiBloc chezToi={scene.chezToi} />}
-        {total > 1 && (
-          <div className="mt-5 flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={() => choisir((rang - 1 + total) % total)} aria-label="Précédente" className="btn-discret h-11 w-11 justify-center">
-              <ChevronLeft aria-hidden="true" size={18} />
-            </button>
-            <button type="button" onClick={() => choisir((rang + 1) % total)} aria-label="Suivante" className="btn-discret h-11 w-11 justify-center">
-              <ChevronRight aria-hidden="true" size={18} />
-            </button>
-          </div>
+        {file.length > 1 && (
+          <nav aria-label="Ensuite" className="mt-6">
+            <ul className="flex flex-wrap gap-2.5">
+              {file.map((s, i) => (
+                <li key={s.cle}>
+                  <button
+                    type="button"
+                    onClick={() => choisir(i)}
+                    aria-pressed={i === rang}
+                    aria-label={`${s.titre}, ${s.resume}`}
+                    title={`${s.titre}, ${s.resume}`}
+                    className={`block rounded ring-offset-2 ring-offset-background ${i === rang ? 'ring-3 ring-accent' : 'hover:ring-2 hover:ring-lineStrong'}`}
+                  >
+                    <Couverture objet={s} aspect={aspectDe(s.entityTypeId)} className="h-16 lg:h-20" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
         )}
       </div>
-
-      {total > 1 && (
-        <nav aria-label="Ensuite" className="hidden lg:block lg:pt-4">
-          <p className="mb-2 text-textDim surtitre">Ensuite</p>
-          <ul className="flex flex-col gap-1">
-            {file.map((s, i) => (
-              <li key={s.cle}>
-                <button
-                  type="button"
-                  onClick={() => choisir(i)}
-                  aria-pressed={i === rang}
-                  className={`-mx-2 grid w-[calc(100%+1rem)] grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 rounded-xl p-2 text-left ${i === rang ? 'bg-surface' : 'hover:bg-surface/60'}`}
-                >
-                  <span className="flex justify-center">
-                    <Couverture objet={s} aspect={aspectDe(s.entityTypeId)} className="h-16" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{s.titre}</span>
-                    <span className="block truncate text-sm text-textDim">{s.resume}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
     </section>
   )
 }
@@ -308,13 +278,24 @@ function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
   )
 }
 
+/** The width of a cover for a height of one, read from its shape ("aspect-[2/3]"). */
+function ratioOf(aspect: string): number {
+  const [, width, height] = /(\d+)\/(\d+)/.exec(aspect) ?? [null, 1, 1]
+  return Number(width) / Number(height)
+}
+
+/** Covers of one height that fill the row, each as wide as its shape asks. On a phone, the row scrolls. */
 function Rangee({ objets, aspectDe }: { objets: Objet[]; aspectDe: (id: string | null) => string }) {
   return (
-    <ul className="flex gap-3 overflow-hidden">
+    <ul className="defilement-discret flex gap-3 overflow-x-auto pb-1 lg:gap-3.5 lg:overflow-visible">
       {objets.map((o) => (
-        <li key={o.cle} className="w-24 shrink-0">
-          <Link to={o.lien} className="block">
-            <Couverture objet={o} aspect={aspectDe(o.entityTypeId)} className="h-28" />
+        <li
+          key={o.cle}
+          style={{ '--r': ratioOf(aspectDe(o.entityTypeId)) } as CSSProperties}
+          className="w-[calc(var(--r)*9rem)] shrink-0 lg:w-auto lg:max-w-[calc(var(--r)*15rem)] lg:min-w-0 lg:shrink lg:grow-(--r) lg:basis-0"
+        >
+          <Link to={o.lien} title={o.titre} className="block">
+            <Couverture objet={o} aspect={aspectDe(o.entityTypeId)} className="w-full" />
             <span className="mt-1.5 line-clamp-2 text-xs font-semibold">{o.titre}</span>
             {o.sousTitre && <span className="line-clamp-2 text-xs text-textDim">{o.sousTitre}</span>}
           </Link>

@@ -35,8 +35,8 @@ public interface SharedActivity {
 
     void setShared(UUID ownerId, boolean shared);
 
-    /** The latest news of these accounts, the newest first. The caller has checked who may see them. */
-    List<News> latest(Collection<UUID> ownerIds, int limit);
+    /** The latest news of these accounts, the newest first, so many at most for one account and day. The caller has checked who may see them. */
+    List<News> latest(Collection<UUID> ownerIds, int perDay, int limit);
 
     /** The comments these accounts opened on a work, the newest first. The caller has checked who may see them. */
     List<Comment> commentsOn(UUID entityId, Collection<UUID> ownerIds);

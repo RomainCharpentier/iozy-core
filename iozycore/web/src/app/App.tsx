@@ -53,6 +53,7 @@ function page<M extends Record<string, unknown>, K extends keyof M>(
 // Loaded on demand. Only HomePage stays in the initial bundle: it is the
 // home page, and loading it later would only add a wait
 // where there is nothing to save.
+const FriendsPage = page(() => import('@/pages/home/FriendsPage'), 'FriendsPage')
 const ShelfPage = page(() => import('@/pages/collection/ShelfPage'), 'ShelfPage')
 const SearchPage = page(() => import('@/pages/add/SearchPage'), 'SearchPage')
 const EntityDetailPage = page(() => import('@/pages/entity/EntityDetailPage'), 'EntityDetailPage')
@@ -269,6 +270,7 @@ export default function App() {
                 <PorteDeVisite>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/friends" element={<FriendsPage />} />
                   {/* My collection, every work (lot 212): the home page became "ta semaine". */}
                   <Route path="/collection" element={<ShelfPage />} />
                   <Route path="/add" element={<SearchPage />} />

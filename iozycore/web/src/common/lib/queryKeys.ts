@@ -61,6 +61,7 @@ export const queryKeys = {
   friends: ['share', 'friends'] as const,
   /** Under `friends` on purpose: a friend accepted or removed changes the wall. */
   friendsActivity: ['share', 'friends', 'activity'] as const,
+  allFriendsActivity: ['share', 'friends', 'activity', 'all'] as const,
   friendsComments: (entityId: string) => ['share', 'friends', 'comments', entityId] as const,
   activitySharing: ['share', 'activity-sharing'] as const,
   members: (text: string) => ['share', 'members', text] as const,

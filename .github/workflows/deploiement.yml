@@ -163,6 +163,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/setup-buildx-action@v3
+        with:
+          # The same mirror as the tests, for the builder and for the base images.
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       # Both images carry `latest` AND `vX.Y.Z`. `latest` is what the
       # NAS follows; the number is what lets you go back by hand

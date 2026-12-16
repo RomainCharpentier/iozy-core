@@ -27,6 +27,8 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
   const [experienceType, setExperienceType] = useState(allowedExperienceTypes[0] ?? '')
   const [variantId, setVariantId] = useState('')
   const [rating, setRating] = useState(7)
+  // Off until asked for: a slider left alone is not a rating of 7.
+  const [rated, setRated] = useState(false)
   const [comment, setComment] = useState('')
 
   const addMutation = useMutation({
@@ -36,6 +38,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
       setFormOpen(false)
       setComment('')
       setRating(7)
+      setRated(false)
       setVariantId('')
     },
   })
@@ -69,7 +72,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
               // YYYY-MM-DD format expected by the backend, in explicit UTC
               // (same choice as on the iOS side, not the local time zone).
               occurredAt: new Date().toISOString().slice(0, 10),
-              rating,
+              rating: rated ? rating : undefined,
               comment: comment.trim() || undefined,
             })
           }}
@@ -104,18 +107,24 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
             </label>
           )}
 
-          <label className="flex flex-col gap-1 text-sm text-textDim">
-            Note : {rating}/10
-            <input
-              type="range"
-              min={0}
-              max={10}
-              step={1}
-              value={rating}
-              onChange={(e) => setRating(Number(e.target.value))}
-              className="accent-accent"
-            />
+          <label className="flex min-h-11 items-center gap-2 text-sm text-textDim">
+            <input type="checkbox" checked={rated} onChange={(e) => setRated(e.target.checked)} className="accent-accent" />
+            Donner une note
           </label>
+          {rated && (
+            <label className="flex flex-col gap-1 text-sm text-textDim">
+              Note : {rating}/10
+              <input
+                type="range"
+                min={0}
+                max={10}
+                step={1}
+                value={rating}
+                onChange={(e) => setRating(Number(e.target.value))}
+                className="accent-accent"
+              />
+            </label>
+          )}
 
           <textarea
             value={comment}

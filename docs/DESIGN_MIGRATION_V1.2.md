@@ -3798,3 +3798,9 @@ lot 225 :
   laisse la place au titre. Tout part au changement de compte.
 - Vu avec une copie des vraies données, serveur arrêté et réseau coupé : 17 jaquettes sur 19 (la BnF n'a pas répondu
   pour deux), 4,4 Mo sur l'appareil. Les jaquettes demandent https.
+
+### Lot 357 — Une note se donne, elle ne se devine pas
+
+- Le formulaire d'expérience envoyait toujours une note : 7 quand personne n'avait touché le curseur, même pour « En
+  cours ». La note se coche maintenant, comme à la modification. Les 7 déjà enregistrés restent : rien ne les distingue
+  d'un vrai 7.

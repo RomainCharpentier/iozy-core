@@ -23,7 +23,7 @@ Personne ne répond pendant ce temps : décide seul, note chaque décision dans 
 
 ## 2. Les lots
 
-Pour chaque ligne au statut « À faire » du Projet IozyCore (`notion-query-data-sources`), une par une :
+Lis toutes les lignes du Projet IozyCore (`notion-query-data-sources`), et le corps de chaque page (`notion-fetch`) : le propriétaire y détaille parfois sa demande. Les lots sont, dans cet ordre, les lignes « À faire », puis les lignes « Idée » dont la Preuve est vide : ce sont ses demandes, car tes propres idées ont toujours une Preuve. Commence par les petites et claires. Une par une :
 
 1. Passe le statut à « En cours » (`notion-update-page`).
 2. S'il y a des images, télécharge-les (`notion-get-file-download-urls`) hors du dépôt, regarde-les comme maquette, supprime-les ensuite. Aucune image n'entre dans le dépôt.
@@ -34,16 +34,18 @@ Pour chaque ligne au statut « À faire » du Projet IozyCore (`notion-query-dat
 7. Pousse (`git push`) seulement si les contrôles sont verts et la relecture propre. Sinon le commit reste local : statut « À revoir », raison dans Résultat. Un push refusé par le mode automatique ne se contourne pas : même traitement.
 8. Succès : statut « Fait », hash du commit dans Résultat.
 
+Une demande trop grande pour le temps qui reste, ou dont le résultat dépend d'un choix du propriétaire (écran à dessiner, règle métier, droits, source de données), ne se construit pas à l'aveugle : statut « À revoir », et Résultat commence par « Décision nécessaire : » suivi d'au plus trois questions précises, chacune avec ta recommandation.
+
 Refuse la ligne (statut « À revoir », raison dans Résultat) si elle demande de modifier une migration Flyway déjà livrée, de renommer une route ou une clé publique, ou d'écrire une adresse, un identifiant ou une clé dans un fichier suivi.
 
 ## 3. Les idées
 
 S'il reste du temps après les lots :
 
-1. Relis d'abord les lignes « Refusé » : ne repropose jamais une idée déjà refusée ou déjà présente.
+1. Relis d'abord toutes les lignes, « Refusé » en tête : ne repropose jamais une idée déjà refusée ou déjà présente, quel que soit son statut.
 2. Cherche au plus cinq idées, dans l'ordre du `CLAUDE.md` : livré mais cassé, livré mais muet ou inatteignable, fragile, puis fonctionnalité utile. Respecte les règles écrites (par exemple pas de texte explicatif).
 3. Chaque idée a une preuve : fichier et ligne, ou commande et sortie. Un sous-agent indépendant écarte celles qui ne tiennent pas.
-4. Crée les survivantes avec `notion-create-pages` : Projet IozyCore, Statut « Idée », Preuve remplie.
+4. Crée les survivantes avec `notion-create-pages` : Projet IozyCore, Statut « Idée », Preuve toujours remplie (une Idée sans Preuve est lue comme une demande du propriétaire).
 5. Un bug prouvé par un test rouge peut être corrigé tout de suite, sans accord, comme un lot.
 
 ## 4. Le budget

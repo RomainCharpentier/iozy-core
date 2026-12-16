@@ -84,7 +84,7 @@ const DUPLICATES: AdminLink = {
 
 const TO_CHECK: AdminLink = {
   to: '/administration/a-verifier',
-  label: 'Œuvres à vérifier',
+  label: 'Corriger les œuvres',
   icon: CheckCheck,
 }
 

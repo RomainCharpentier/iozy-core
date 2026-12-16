@@ -2,23 +2,17 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CopyCheck, Merge, X } from 'lucide-react'
 import { listDuplicates, mergeWorks, weighWork, type WeighedWork } from '@/common/api/duplicates'
-import { searchEntities } from '@/common/api/entities'
 import { CLASSE_CARTE } from '@/common/components/Carte'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
-import { Jaquette } from '@/common/components/Jaquette'
 import { LienRetour } from '@/common/components/LienRetour'
 import { ReserveeAdministrateur } from '@/common/components/ReserveeAdministrateur'
 import { Squelette } from '@/common/components/Squelette'
 import { useAuth } from '@/common/hooks/useAuth'
-import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
-import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { gradientFor } from '@/common/theme/gradient'
-
-const SUGGESTIONS = 6
+import { WorkCover, WorkPicker } from './WorkPicker'
 
 /**
  * Two pages of one work become one. The server suggests the pairs that look
@@ -54,24 +48,10 @@ function Duplicates() {
 /** Two works picked by hand: a double whose titles have nothing in common. */
 function ChosenPair() {
   const [chosen, setChosen] = useState<WeighedWork[]>([])
-  const [query, setQuery] = useState('')
-  const wanted = useDebouncedValue(query.trim(), 250)
-  const params = { q: wanted, entityTypeId: chosen[0]?.entityTypeId }
-  const works = useQuery({
-    queryKey: queryKeys.entities.search(params),
-    queryFn: () => searchEntities(params),
-    enabled: wanted !== '',
-  })
   const pick = useMutation({
     mutationFn: weighWork,
-    onSuccess: (work) => {
-      setChosen((before) => [...before, work])
-      setQuery('')
-    },
+    onSuccess: (work) => setChosen((before) => [...before, work]),
   })
-
-  const found =
-    query.trim() === '' ? [] : (works.data ?? []).filter((work) => work.id !== chosen[0]?.id).slice(0, SUGGESTIONS)
 
   return (
     <section aria-labelledby="autre-paire" className="flex flex-col gap-3">
@@ -84,7 +64,7 @@ function ChosenPair() {
         <>
           {chosen.map((work) => (
             <div key={work.id} className={`${CLASSE_CARTE} flex items-center gap-3`}>
-              <Cover work={work} className="w-12" />
+              <WorkCover work={work} className="w-12" />
               <span className="min-w-0 flex-1 font-medium text-textPrimary">{work.title}</span>
               <button
                 type="button"
@@ -96,32 +76,15 @@ function ChosenPair() {
               </button>
             </div>
           ))}
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={chosen.length === 0 ? 'Première œuvre' : 'Deuxième œuvre'}
-            placeholder={chosen.length === 0 ? 'Première œuvre' : 'Deuxième œuvre'}
-            className="champ"
+          <WorkPicker
+            key={chosen.length}
+            label={chosen.length === 0 ? 'Première œuvre' : 'Deuxième œuvre'}
+            entityTypeId={chosen[0]?.entityTypeId}
+            without={chosen[0]?.id}
+            disabled={pick.isPending}
+            onPick={(work) => pick.mutate(work.id)}
           />
-          {(works.isError || pick.isError) && <ErrorBanner message={(works.error ?? pick.error)!.message} />}
-          {found.length > 0 && (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-              {found.map((work) => (
-                <li key={work.id}>
-                  <button
-                    type="button"
-                    disabled={pick.isPending}
-                    onClick={() => pick.mutate(work.id)}
-                    className="flex w-full flex-col gap-2 rounded-xl text-left text-sm font-medium text-textPrimary hover:text-accentText"
-                  >
-                    <Cover work={work} className="w-full" />
-                    <span className="line-clamp-2">{work.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {pick.isError && <ErrorBanner message={pick.error.message} />}
         </>
       )}
     </section>
@@ -170,7 +133,7 @@ function PairToMerge({ works, onLeave }: { works: [WeighedWork, WeighedWork]; on
                   aria-label={['Garder ' + work.title, identityOf(work), weightOf(work)].filter(Boolean).join(', ')}
                   className="sr-only"
                 />
-                <Cover work={work} className={`w-24 shrink-0 sm:w-28 ${stays ? '' : 'opacity-60'}`} />
+                <WorkCover work={work} className={`w-24 shrink-0 sm:w-28 ${stays ? '' : 'opacity-60'}`} />
                 <span className="flex min-w-0 flex-col items-start gap-1">
                   <span className="font-medium text-textPrimary">{work.title}</span>
                   {identityOf(work) && <span className="text-sm text-textDim">{identityOf(work)}</span>}
@@ -228,14 +191,6 @@ function PairToMerge({ works, onLeave }: { works: [WeighedWork, WeighedWork]; on
       )}
       {merge.isError && <ErrorBanner message={merge.error.message} />}
     </div>
-  )
-}
-
-function Cover({ work, className }: { work: Pick<WeighedWork, 'title' | 'attributes'>; className: string }) {
-  return (
-    <span className={`block aspect-[2/3] overflow-hidden rounded-lg ${className}`} style={{ background: gradientFor(work.title) }}>
-      <Jaquette src={coverImageUrlFrom(work.attributes)} className="h-full w-full object-cover" repli={null} />
-    </span>
   )
 }
 

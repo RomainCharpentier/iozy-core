@@ -3901,3 +3901,12 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Fusion (lot 365) : ce qui a été saisi sur une fiche encore à vérifier ne remplace plus la valeur de la fiche gardée.
 - Table `work_review` (V59) : une ligne = à vérifier. L'export ne la contient pas.
 - Non vérifié : une vraie réponse de Gemini (quota du jour épuisé pendant les essais).
+
+### Lot 367 — Corriger une œuvre depuis l'administration
+
+- « Œuvres à vérifier » devient « Corriger les œuvres » : chaque ligne à vérifier se valide ou se corrige sur place
+  (titre, date, image ; enregistrer vaut validation), et une recherche ouvre le même formulaire pour n'importe quelle
+  autre œuvre. Le reste (auteur, éditeur, tomes) se corrige toujours sur la fiche, en mode Éditer.
+- Seul ce qui change est écrit, et marqué « saisi à la main » : une source n'y revient pas. Une date connue au mois près
+  ne s'affiche pas dans le champ « jour », mais n'est pas perdue.
+- La recherche par jaquettes est partagée avec « Œuvres en double » (`WorkPicker`).

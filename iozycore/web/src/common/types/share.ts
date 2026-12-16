@@ -74,6 +74,17 @@ export interface FriendCommentDto {
   comment: string
 }
 
+/** A wish of a friend, and who gives it. The owner of the wish can never read this. */
+export interface GiftDto {
+  wishId: string
+  entityId: string
+  /** The volume; null: the whole work. */
+  label: string | null
+  /** Null while nobody gives it. */
+  giver: FriendDto | null
+  mine: boolean
+}
+
 /** The latest thing a friend did with one work. Never a price. */
 export interface ActivityTileDto {
   who: FriendDto

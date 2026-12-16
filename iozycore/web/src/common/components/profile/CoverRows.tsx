@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { lignesCollection } from '@/common/lib/espacePartage'
 import type { SharedCollectionItemDto, SharedFavoriteDto } from '@/common/types/share'
@@ -22,6 +22,7 @@ export function CoverRows({
   rows = 1,
   whole = false,
   flight,
+  caption,
 }: {
   works: (SharedFavoriteDto | SharedCollectionItemDto)[]
   linked: boolean
@@ -29,6 +30,8 @@ export function CoverRows({
   whole?: boolean
   /** Names the covers of this list, when they glide (see changerAvecVols). */
   flight?: string
+  /** More under a cover of the whole list: the gesture of a friend on a wish. */
+  caption?: (entityId: string) => ReactNode
 }) {
   const ref = useRef<HTMLUListElement>(null)
 
@@ -67,6 +70,7 @@ export function CoverRows({
                 lignesCollection(work).map((line) => (
                   <TexteCoupe key={line} as="p" texte={line} className="truncate text-mention text-textDim" />
                 ))}
+              {caption?.(work.entityId)}
             </div>
           )}
         </li>

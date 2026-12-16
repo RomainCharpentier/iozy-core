@@ -1218,6 +1218,10 @@ séries déjà possédées.
 > d'incontournables : la page publique à son pseudo (`/u/<pseudo>`, collection et
 > envies) s'ouvre ou se ferme dans Réglages. Un ancien lien dit « Ce lien n'existe
 > plus. » La suite décrit l'ancien partage.
+>
+> **Offrir (2026-12-16, lot 382).** Sur la page d'un ami, « Envies » porte « Je l'offre »
+> sous chaque envie, tome par tome. Les autres amis voient qui l'offre, jamais la
+> personne qui a fait la liste (`GET`, `PUT`, `DELETE /friends/{pseudo}/gifts`).
 
 *(unifié le 2026-08-21 ; remplace les parcours « Partager ma collection » et
 « Partager ma liste d'envies », qui étaient deux systèmes séparés)*

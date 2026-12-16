@@ -1,5 +1,5 @@
 import { del, get, put } from './client'
-import type { ActivityTileDto, FriendCommentDto, FriendDto, MyFriendsDto } from '@/common/types/share'
+import type { ActivityTileDto, FriendCommentDto, FriendDto, GiftDto, MyFriendsDto } from '@/common/types/share'
 
 /** The friends of the signed-in account, the requests it received and the ones it sent. */
 export function getFriends(): Promise<MyFriendsDto> {
@@ -14,6 +14,17 @@ export function getFriendsActivity(all = false): Promise<ActivityTileDto[]> {
 /** The comments friends opened on a work, the newest first. */
 export function listFriendsComments(entityId: string): Promise<FriendCommentDto[]> {
   return get<FriendCommentDto[]>(`/friends/comments?entityId=${entityId}`)
+}
+
+/** The wishes of a friend, each with the one who gives it. */
+export function listFriendGifts(pseudo: string): Promise<GiftDto[]> {
+  return get<GiftDto[]>(`/friends/${encodeURIComponent(pseudo)}/gifts`)
+}
+
+/** Give this wish, or stop giving it. */
+export function setGift(pseudo: string, wishId: string, given: boolean): Promise<void> {
+  const path = `/friends/${encodeURIComponent(pseudo)}/gifts/${wishId}`
+  return given ? put<void>(path) : del<void>(path)
 }
 
 /** The open pages whose pseudo contains the text, the closest first. */

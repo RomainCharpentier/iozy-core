@@ -56,7 +56,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | 0 | en cours |
 | F-04 | Remettre le socle à jour | 2 | 1 | 2 | 3 | 1 | M | moyen | — | moyenne | 1 | proposée |
 | F-01 | Cloisonner envies, classement, statistiques | 3 | 3 | 3 | 3 | 1 | S-M | moyen | — | forte | — | livrée |
-| F-03 | Protéger le catalogue commun | 3 | 2 | 3 | 3 | 1 | M | faible | F-01, table d'historique | forte | 2 | proposée |
+| F-03 | Protéger le catalogue commun | 3 | 2 | 3 | 3 | 1 | M | faible | F-01, table d'historique | forte | 2 | livrée (lot 330) |
 
 ## P1 - Essentielle
 
@@ -81,21 +81,21 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | A-13 | Export complet, import sûr | 2 | 1 | 2 | 3 | 1 | M | faible | — | forte | 5 | proposée |
 | F-05 | Page « Santé de l'installation » | 2 | 2 | 2 | 2 | 2 | M | faible | F-02 ; vit dans A-27 | forte | 5 | proposée |
 | F-07 | Garder les quotas partagés | 2 | 1 | 2 | 2 | 1 | M | faible | — | forte | 5 | proposée |
-| N-04 | Être prévenu des sorties (le compteur d'abord) | 3 | 3 | 2 | 3 | 1 | S puis L | moyen | A-21, puis table de tâches | forte | 1 puis ens. | proposée |
+| N-04 | Être prévenu des sorties (le compteur d'abord) | 3 | 3 | 2 | 3 | 1 | S puis L | moyen | A-21, puis table de tâches | forte | 1 puis ens. | proposée ; le compteur est refusé (2026-12-10), reste la notification |
 
 ## P2 - Forte valeur
 
 | Id | Proposition | Val | Fréq | Coh | Strat | Diff | Effort | Risque | Dépend de | Confiance | Phase | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | F-08 | Documents d'accord avec le code | 1 | 1 | 3 | 2 | 1 | S-M | faible | — | forte | 0 | proposée |
-| **A-23** | Cinq places au pouce | 2 | 3 | 2 | 2 | 1 | S | faible | N-13 | moyenne | 3 | proposée |
+| **A-23** | Cinq places au pouce | 2 | 3 | 2 | 2 | 1 | S | faible | N-13 | moyenne | 3 | livrée (lot 338) |
 | **A-26** | Collection : trois vues | 3 | 2 | 3 | 2 | 1 | L | moyen | A-22, A-28 | moyenne | 3 | proposée |
 | **A-25** | Une seule page pour l'analyse | 2 | 2 | 3 | 2 | 2 | M | faible | A-11, N-14 | forte | 3 | proposée |
 | N-12 | S'installer et arriver par un raccourci | 2 | 3 | 2 | 2 | 2 | S-M | moyen | — | forte | 4 | proposée |
 | N-08 | Code-barres des jeux, codes appris | 3 | 2 | 2 | 2 | 3 | M | faible | — | forte | 4 | proposée |
 | **N-15** | Premiers pas depuis le catalogue commun | 3 | 1 | 2 | 3 | 3 | S-M | moyen | A-22, F-03 | moyenne | 5 | livrée (lot 381) |
 | N-07 | Arriver avec sa collection (tableur) | 3 | 1 | 2 | 3 | 2 | L | moyen | F-07, table de tâches | moyenne | 5 | proposée |
-| A-12 | Liste de cadeaux avec réservation | 2 | 1 | 2 | 1 | 2 | S-M | faible | — | moyenne | 5 | proposée |
+| A-12 | Liste de cadeaux avec réservation | 2 | 1 | 2 | 1 | 2 | S-M | faible | — | moyenne | 5 | livrée (lot 382) |
 | **A-27** | Administration en trois vues | 2 | 1 | 3 | 2 | 1 | M | faible | F-02, F-05, A-18, F-03 | forte | 5 | proposée |
 | A-18 | Soigner les doublons du catalogue | 2 | 1 | 3 | 2 | 1 | M | moyen | — | forte | 5 | proposée |
 | A-14 | Simplifier la fiche | 3 | 3 | 3 | 2 | 1 | L | fort | A-20 (dessinée) | forte | 2 puis ens. | proposée |
@@ -109,7 +109,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 
 | Id | Proposition | Val | Fréq | Coh | Strat | Diff | Effort | Risque | Dépend de | Confiance | Phase | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| D-03 | Chercher d'occasion en un geste | 3 | 2 | 3 | 3 | 3 | S | faible | vit dans A-22 | forte | 2 | proposée |
+| D-03 | Chercher d'occasion en un geste | 3 | 2 | 3 | 3 | 3 | S | faible | vit dans A-22 | forte | 2 | livrée (lot 329) |
 | D-08 | L'atelier du catalogue | 2 | 2 | 3 | 2 | 2 | M | faible | F-03, A-18 | forte | ens. | proposée |
 | D-04 | Analyse d'annonce pour les jeux | 2 | 1 | 3 | 3 | 3 | L | moyen | N-08 ; D-02 (reportée) | moyenne | ens. | proposée |
 | D-06 | Entre proches de l'installation | 3 | 2 | 2 | 3 | 3 | L | fort | F-03, N-15 | moyenne | ens. | proposée |

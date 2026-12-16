@@ -2,6 +2,7 @@ package com.iozycore.core.api.share;
 
 import com.iozycore.core.application.share.Friends;
 import com.iozycore.core.application.share.FriendsActivity;
+import com.iozycore.core.application.share.Gifts;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class FriendsController {
 
     private final Friends friends;
     private final FriendsActivity activity;
+    private final Gifts gifts;
 
     @Operation(summary = "The friends, the requests received and the requests sent")
     @GetMapping
@@ -66,5 +68,26 @@ public class FriendsController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@PathVariable String pseudo) {
         friends.remove(pseudo);
+    }
+
+    @Operation(summary = "The wishes of a friend, each with the one who gives it. 404 when the account is not a friend "
+            + "or its page is closed: the owner of the wishes can never read who gives what")
+    @GetMapping("/{pseudo}/gifts")
+    public List<Gifts.Gift> gifts(@PathVariable String pseudo) {
+        return gifts.of(pseudo);
+    }
+
+    @Operation(summary = "Give this wish. 409 when someone else already does, 404 when it left the list")
+    @PutMapping("/{pseudo}/gifts/{wishId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void give(@PathVariable String pseudo, @PathVariable UUID wishId) {
+        gifts.take(pseudo, wishId);
+    }
+
+    @Operation(summary = "Stop giving this wish")
+    @DeleteMapping("/{pseudo}/gifts/{wishId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void stopGiving(@PathVariable String pseudo, @PathVariable UUID wishId) {
+        gifts.release(wishId);
     }
 }

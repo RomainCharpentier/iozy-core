@@ -45,6 +45,18 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await lui.page.goto(`/u/${COMPTE.pseudo}`)
   await expect(lui.page.getByRole('button', { name: 'Retirer de mes amis' })).toBeVisible()
 
+  // --- He gives a wish of the suite's account, which is not told
+  expect((await page.request.post('/api/wishlist', { headers: entetes, data: { entityTypeId, title: `Cadeau ${suffixe}` } })).ok()).toBe(true)
+  await lui.page.reload()
+  await lui.page.getByRole('button', { name: /^\d+ Envies$/ }).click()
+  const given = lui.page.getByRole('listitem').filter({ hasText: `Cadeau ${suffixe}` }).getByRole('button', { name: 'Je l’offre' })
+  await given.click()
+  await expect(given).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/profile')
+  await page.getByRole('button', { name: /^\d+ Envies$/ }).click()
+  await expect(page.getByText(`Cadeau ${suffixe}`).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Je l’offre' })).toHaveCount(0)
+
   // --- What he adds shows on the wall of the suite's account once he opens his activity, not before
   const sesEntetes = { 'X-XSRF-TOKEN': await jetonCsrf(lui.page) }
   const work = `Mur ${suffixe}`

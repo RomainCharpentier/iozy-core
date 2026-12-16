@@ -4063,3 +4063,17 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Le bandeau d'accueil vide est plus bas, pour que les jaquettes soient à l'écran dès l'arrivée.
 - Pas de bouton « Annuler » après un ajout en nombre : chaque objet se retire depuis sa fiche.
 - Pas fait : glisser d'un tome à l'autre ; les catégories en boutons au-dessus de la liste.
+
+
+### Lot 382 — Offrir une envie à un ami (A-12)
+
+- Sur la page d'un ami, « Envies » montre sous chaque jaquette « Je l'offre », ou le tome précis. Les autres amis voient
+  qui offre quoi ; un second appui rend l'envie libre.
+- La personne qui a fait la liste n'en voit rien, pas même un nombre : avec une seule envie, « 1 réservé » dirait tout.
+- Choisi : entre amis acceptés seulement. Le lien secret de l'ancienne maquette a disparu le 2026-12-11, et écrire sans
+  compte sur une page publique ouvrirait la porte à n'importe qui.
+- La réservation part avec l'envie (reçue, achetée, retirée), avec l'amitié et avec le compte (`V60`).
+- Vu sur la copie des données avec deux comptes jetables, clair et sombre, bureau et téléphone.
+- Statuts remis à jour dans la feuille de route : A-23 (lot 338), D-03 (329), F-03 (330). N-04 : le compteur de l'onglet
+  est refusé depuis le 2026-12-10 ; reste la notification.
+- Pas fait : la liste de ce que j'offre à tout le monde ; prévenir celui qui offre quand l'envie disparaît.

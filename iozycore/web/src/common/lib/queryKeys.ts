@@ -61,6 +61,7 @@ export const queryKeys = {
   friendsActivity: ['share', 'friends', 'activity'] as const,
   allFriendsActivity: ['share', 'friends', 'activity', 'all'] as const,
   friendsComments: (entityId: string) => ['share', 'friends', 'comments', entityId] as const,
+  friendGifts: (pseudo: string) => ['share', 'friends', 'gifts', pseudo] as const,
   activitySharing: ['share', 'activity-sharing'] as const,
   members: (text: string) => ['share', 'members', text] as const,
   favorites: ['share', 'favorites'] as const,

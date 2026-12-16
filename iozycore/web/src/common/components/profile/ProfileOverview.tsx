@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { publicAvatarAddress } from '@/common/api/share'
-import { ALL, allParts, FAVORITES_MAX, RANKINGS, worksCount, type ProfilePart } from '@/common/lib/profileParts'
+import { ALL, allParts, FAVORITES_MAX, RANKINGS, WISHES, worksCount, type ProfilePart } from '@/common/lib/profileParts'
 import type { SharedSpaceDto } from '@/common/types/share'
 import { CoverRows } from './CoverRows'
 import { CategoryIndex } from './CategoryIndex'
@@ -30,6 +30,7 @@ export function ProfileOverview({
   onOpen,
   linked,
   onChooseFavorites,
+  wishCaption,
 }: {
   data: SharedSpaceDto
   parts: ProfilePart[]
@@ -37,6 +38,7 @@ export function ProfileOverview({
   onOpen: (key: string, ranking?: number) => void
   linked: boolean
   onChooseFavorites?: () => void
+  wishCaption?: (entityId: string) => ReactNode
 }) {
   const works = worksCount(data)
   const all = open.key === ALL
@@ -98,6 +100,7 @@ export function ProfileOverview({
                 rows={2}
                 whole={whole}
                 flight={part.key}
+                caption={part.key === WISHES ? wishCaption : undefined}
               />
             </ProfilePanel>
           )

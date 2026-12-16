@@ -3,7 +3,7 @@
  * one, and an old secret link.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, type MemoryRouterProps } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +14,7 @@ import type { SharedSpaceDto } from '@/common/types/share'
 
 vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), getPublicProfile: vi.fn() }))
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
-const amis = vi.hoisted(() => ({ getFriends: vi.fn(), addFriend: vi.fn(), removeFriend: vi.fn() }))
+const amis = vi.hoisted(() => ({ getFriends: vi.fn(), addFriend: vi.fn(), removeFriend: vi.fn(), listFriendGifts: vi.fn(), setGift: vi.fn() }))
 vi.mock('@/common/api/friends', () => amis)
 vi.mock('@/common/hooks/useAuth', () => auth)
 
@@ -90,6 +90,53 @@ describe('friends', () => {
     await screen.findByRole('region', { name: 'Amis' })
     expect(screen.queryByRole('button', { name: 'Ajouter en ami' })).not.toBeInTheDocument()
     expect(amis.getFriends).not.toHaveBeenCalled()
+  })
+})
+
+describe('gifts', () => {
+  const gift = { wishId: 'w1', entityId: 'pluto', label: null, giver: null, mine: false }
+  async function openWishes() {
+    vi.mocked(getPublicProfile).mockResolvedValue(profil)
+    ouvrir()
+    await userEvent.click(await screen.findByRole('button', { name: '1 Envies' }))
+  }
+
+  it('lets a friend give a wish, then take it back', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'sam', invite: false } })
+    amis.getFriends.mockResolvedValue({ friends: [{ pseudo: 'Camille', avatarVersion: null }], received: [], sent: [] })
+    amis.listFriendGifts.mockResolvedValueOnce([gift]).mockResolvedValue([{ ...gift, giver: { pseudo: 'sam', avatarVersion: null }, mine: true }])
+    amis.setGift.mockResolvedValue(undefined)
+    await openWishes()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’offre', pressed: false }))
+    expect(amis.setGift).toHaveBeenLastCalledWith('camille', 'w1', true)
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’offre', pressed: true }))
+    expect(amis.setGift).toHaveBeenLastCalledWith('camille', 'w1', false)
+  })
+
+  it('says which volume another friend gives, without a button', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'sam', invite: false } })
+    amis.getFriends.mockResolvedValue({ friends: [{ pseudo: 'camille', avatarVersion: null }], received: [], sent: [] })
+    amis.listFriendGifts.mockResolvedValue([
+      { ...gift, label: 'Tome 2', giver: { pseudo: 'lea', avatarVersion: null } },
+      { ...gift, wishId: 'w2', label: 'Tome 10 — Ki-oon' },
+    ])
+    await openWishes()
+
+    expect(await screen.findByText('par lea')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'J’offre : Tome 10 — Ki-oon' })).toHaveTextContent('Tome 10Ki-oon')
+    expect(screen.getByText('Tome 2')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Tome 2/ })).not.toBeInTheDocument()
+  })
+
+  it('shows nothing of it to the owner of the page, nor to someone who is not a friend', async () => {
+    for (const pseudo of ['camille', 'sam']) {
+      auth.useAuth.mockReturnValue({ compte: { id: 'u1', pseudo, invite: false } })
+      await openWishes()
+      expect(screen.queryByRole('button', { name: /offre/ })).not.toBeInTheDocument()
+      cleanup()
+    }
+    expect(amis.listFriendGifts).not.toHaveBeenCalled()
   })
 })
 

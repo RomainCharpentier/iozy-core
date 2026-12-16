@@ -126,6 +126,8 @@ Aujourd'hui, un code d'invitation commun, réglé par le responsable de l'instal
 
 **Recommandation : la bonne foi.** C'est une liste entre proches. Maquettes : Page publique, états `prenom` et `reserve` ; Partager, état `cadeaux`.
 
+**Décidé le 2026-12-16 (lot 382)** : entre amis acceptés, avec un compte. Les amis voient qui offre quoi ; le propriétaire de la liste ne reçoit rien, et son propre lien ne le lui montre pas.
+
 ### Les réglages
 
 Ils ne bloquent rien. Une valeur est proposée ; dis-le si tu en veux une autre.

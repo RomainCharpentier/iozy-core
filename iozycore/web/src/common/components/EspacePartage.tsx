@@ -35,6 +35,7 @@ export function EspacePartage({
   lienFiche = false,
   actions,
   onChooseFavorites,
+  wishCaption,
 }: {
   pseudo: string
   data: SharedSpaceDto
@@ -46,6 +47,8 @@ export function EspacePartage({
   actions?: ReactNode
   /** Only for the owner. */
   onChooseFavorites?: () => void
+  /** Only for a friend: who gives this wish. */
+  wishCaption?: (entityId: string) => ReactNode
 }) {
   const page = useRef<HTMLDivElement>(null)
   const menu = useRef<HTMLDivElement>(null)
@@ -97,6 +100,7 @@ export function EspacePartage({
           onOpen={choose}
           linked={lienFiche}
           onChooseFavorites={onChooseFavorites}
+          wishCaption={wishCaption}
         />
       </div>
     </div>

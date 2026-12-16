@@ -82,6 +82,8 @@ Cette même commande lance aussi un build de l'app web sur
 `http://localhost:8081/` (voir Partie 3, Option B ; `/test/` est IozyTest) — si tu veux juste tester
 l'API seule, ignore ce port.
 
+Sous Windows, un double-clic sur `../lancer.bat` démarre la même pile et ouvre le navigateur (`lancer.bat build` reconstruit d'abord les images).
+
 **Vérifier que ça tourne :**
 ```bash
 curl http://localhost:8080/api/auth/etat

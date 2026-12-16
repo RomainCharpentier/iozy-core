@@ -9,6 +9,7 @@ import com.iozycore.core.listing.ListingPlatform;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
 import com.iozycore.manga.domain.deals.PurchaseAnalysis;
+import com.iozycore.manga.application.deals.ListingPurchaseService;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService.AnalyzeListingCommand;
 import com.iozycore.manga.application.deals.PurchaseAnalysisService.AnalyzeListingItemCommand;
@@ -44,6 +45,7 @@ import java.util.UUID;
 public class PurchaseAnalysisController {
 
     private final PurchaseAnalysisService service;
+    private final ListingPurchaseService purchase;
 
     public record ListingItemRequest(String seriesTitle, String editionName, Set<Integer> includedVolumes,
                                       String itemConditionOverride) {
@@ -121,6 +123,21 @@ public class PurchaseAnalysisController {
     public PurchaseAnalysis historyById(@PathVariable UUID id) {
         return service.findAnalysisById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Analyse introuvable : " + id));
+    }
+
+    /** A copy just bought, and what undoing it needs: delete the copy, give the wish back. */
+    public record BoughtCopyResponse(UUID ownershipId, UUID entityId, UUID variantId, boolean wishRemoved) {
+    }
+
+    @Operation(summary = "Je l'ai acheté: the volumes of the lot that are not owned yet enter the collection and "
+            + "share its whole cost - 409 when they are all owned")
+    @PostMapping("/history/{id}/buy")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<BoughtCopyResponse> buy(@PathVariable UUID id) {
+        return purchase.buy(id).stream()
+                .map(copy -> new BoughtCopyResponse(copy.ownershipId(), copy.entityId(), copy.variantId(),
+                        copy.wishRemoved()))
+                .toList();
     }
 
     @Operation(summary = "Delete an analysis from the history - idempotent. Deletes neither the recorded prices "

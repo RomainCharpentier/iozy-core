@@ -239,7 +239,8 @@ class ShelfImportServiceTest {
             appels.add(new Appel(title, attributes, volumeNumber, edition));
             boolean existait = series.containsKey(title);
             UUID id = series.computeIfAbsent(title, t -> UUID.randomUUID());
-            return new QuickAddService.QuickAddResult(id, existait, UUID.randomUUID(), false);
+            return new QuickAddService.QuickAddResult(id, existait, UUID.randomUUID(), false,
+                    UUID.randomUUID(), false);
         }
     }
 

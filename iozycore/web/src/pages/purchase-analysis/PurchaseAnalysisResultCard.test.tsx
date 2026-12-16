@@ -7,24 +7,34 @@
  * that completes the edition. These tests keep the three readings from coming back.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { PurchaseAnalysisResultCard } from './PurchaseAnalysisResultCard'
+import { ToastProvider } from '@/common/components/Toast'
 import type { ItemAnalysisDto, PurchaseAnalysisDto } from '@/common/types/purchaseAnalysis'
 
+const { api, deleteOwnership, addToWishlist } = vi.hoisted(() => ({
+  api: { buyListing: vi.fn() },
+  deleteOwnership: vi.fn((_id: string) => Promise.resolve()),
+  addToWishlist: vi.fn(() => Promise.resolve()),
+}))
 vi.mock('@/common/api/wishlist', () => ({
   listWishlist: vi.fn().mockResolvedValue([]),
-  addToWishlist: vi.fn(),
+  addToWishlist,
   removeFromWishlist: vi.fn(),
 }))
+vi.mock('@/common/api/purchaseAnalysis', () => api)
+vi.mock('@/common/api/ownerships', () => ({ deleteOwnership }))
 
 function enrobage({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{children}</MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter>{children}</MemoryRouter>
+      </ToastProvider>
     </QueryClientProvider>
   )
 }
@@ -207,6 +217,32 @@ describe('the purchase analysis result', () => {
     )
 
     expect(screen.getByText(/volumes avec ce lot et ta collection/).textContent).toContain('5/8')
+  })
+
+  it('buys the useful volumes once, and "Annuler" takes every copy back', async () => {
+    api.buyListing.mockResolvedValue([
+      { ownershipId: 'o7', entityId: 'pluto', variantId: 'v7', wishRemoved: true },
+      { ownershipId: 'o8', entityId: 'pluto', variantId: 'v8', wishRemoved: false },
+    ])
+    render(<PurchaseAnalysisResultCard analysis={analyse()} onReset={() => {}} />, { wrapper: enrobage })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Je l’ai acheté · 2 tomes' }))
+    expect(await screen.findByText(/^2 tomes dans ta collection pour 16,00\s€$/)).toBeInTheDocument()
+    expect(api.buyListing).toHaveBeenCalledWith('a-1')
+    expect(screen.getByRole('button', { name: 'Dans ta collection' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(await screen.findByRole('button', { name: 'Je l’ai acheté · 2 tomes' })).toBeEnabled()
+    expect(deleteOwnership.mock.calls.map(([id]) => id)).toEqual(['o7', 'o8'])
+    // Only the wish that the purchase closed comes back.
+    expect(addToWishlist).toHaveBeenCalledExactlyOnceWith({ entityId: 'pluto', variantId: 'v7' })
+  })
+
+  it('has nothing to buy when every volume of the lot is owned', () => {
+    const deja = { ...serie(0, []), duplicates: { duplicateVolumeNumbers: [7, 8], usefulVolumeCount: 0, pricePerUsefulVolume: null, maxWorthwhilePrice: null } }
+    render(<PurchaseAnalysisResultCard analysis={analyse({ itemBreakdown: [deja] })} onReset={() => {}} />, { wrapper: enrobage })
+
+    expect(screen.getByRole('button', { name: 'Je l’ai acheté' })).toBeDisabled()
   })
 
   it('shows a shipping amount typed by the user as typed, not as estimated', () => {

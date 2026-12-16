@@ -1,5 +1,6 @@
 import { get, post, patch, del } from './client'
 import { buildQuery } from './client'
+import type { AcquiredDto } from '@/common/types/api'
 import type {
   AnalyzeListingRequest,
   CollectorPreferencesDto,
@@ -29,6 +30,11 @@ export function getPreferences(): Promise<CollectorPreferencesDto> {
  * changed fields, never a partial body. */
 export function updatePreferences(body: CollectorPreferencesDto): Promise<CollectorPreferencesDto> {
   return patch<CollectorPreferencesDto>('/purchase-analysis/preferences', body)
+}
+
+/** "Je l'ai acheté": the volumes of the lot not owned yet enter the collection and share its cost. 409 when all are owned. */
+export function buyListing(id: string): Promise<AcquiredDto[]> {
+  return post<AcquiredDto[]>(`/purchase-analysis/history/${id}/buy`)
 }
 
 export function listAnalysisHistory(): Promise<PurchaseAnalysisSummaryDto[]> {

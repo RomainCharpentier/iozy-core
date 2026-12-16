@@ -47,7 +47,7 @@ La colonne « Niveau » dit d'où vient le besoin :
 | Vérifier en boutique si je l'ai déjà | Dit | À moitié | La réponse arrive après l'ajout au scan | A-07 |
 | Vérifier sans réseau | Dit | Oui | Lecture seule, par titre seulement | A-07 |
 | Juger un lot d'occasion | Dit | Oui (manga) | Douze champs. Rien hors manga | A-11, D-04 |
-| Enregistrer l'achat d'un lot | Latent | Non | Tout est à ressaisir | A-11 |
+| Enregistrer l'achat d'un lot | Latent | Oui (manga) | Un prix négocié n'est pas connu | A-11 |
 | Savoir à quel prix négocier | Dit | Oui (manga) | — | — |
 | Trouver ce qui me manque en occasion | Latent | Non | — | D-03 |
 | Tenir un budget | Dit | Cassé | Le prix n'est jamais saisi | N-03 |

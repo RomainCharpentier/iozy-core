@@ -3985,3 +3985,17 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - `GET /api/insights/yearly-recap` rend les œuvres arrivées et les préférées, une seule note par œuvre (la dernière de
   l'année). L'auteur le plus présent, que rien n'affichait, est retiré.
 - Corrigé : l'onglet de `/friends` disait « Page introuvable ».
+
+
+### Lot 376 — « Je l'ai acheté » sur une annonce analysée (A-11, A-25.4)
+
+- Un bouton sous le résultat, aussi depuis l'historique. Les tomes du lot qu'on n'a pas entrent dans la collection,
+  datés du jour ; l'état vient de l'annonce. Leurs envies se ferment.
+- Le coût total de l'annonce, frais compris, est partagé au centime près entre ces tomes. Il ne se tape pas : un prix
+  négocié n'est pas connu.
+- Les doublons sont recomptés au moment de l'achat et laissés de côté. Tout possédé : 409, rien n'est ajouté.
+- Une édition inconnue n'est pas devinée, sauf si la série n'en a qu'une. Une série nouvelle reçoit sa jaquette si une
+  source porte exactement son titre.
+- « Annuler » reprend tout, envies comprises. C'est le même code pour tous les « je l'ai » de l'app.
+- `POST /api/purchase-analysis/history/{id}/buy`.
+- Reste d'A-11 et A-25 : une seule adresse pour l'analyse, les doublons « à revendre ».

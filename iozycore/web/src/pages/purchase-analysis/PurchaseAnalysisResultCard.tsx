@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Copy, ExternalLink, Heart, History, Scale, TriangleAlert, Info, CircleX } from 'lucide-react'
+import { Check, Copy, ExternalLink, Heart, History, Scale, TriangleAlert, Info, CircleX } from 'lucide-react'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import type { WishlistTarget } from '@/common/api/wishlist'
 import { VerdictBadge } from './VerdictBadge'
 import { NOTE_SCORE_INDISPONIBLE, scoreAffichable } from './scoreAffichable'
 import { ListingAssessmentCard } from './ListingAssessmentCard'
 import { SeriesBreakdownItem } from './SeriesBreakdownItem'
+import { useBuyListing } from './useBuyListing'
 import { LISTING_PLATFORM_LABELS } from '@/common/types/purchaseAnalysis'
 import type { PurchaseAnalysisDto, WarningSeverity } from '@/common/types/purchaseAnalysis'
 import { CLASSE_CARTE } from '@/common/components/Carte'
@@ -104,6 +105,9 @@ export function PurchaseAnalysisResultCard({
   // Same hook as the detail page, the search and the scan: a single
   // add-to-wishlist behaviour in the whole app, visual feedback and undo included.
   const wishlist = useWishlist()
+
+  const purchase = useBuyListing(analysis)
+  const missing = analysis.itemBreakdown.reduce((total, item) => total + item.duplicates.usefulVolumeCount, 0)
 
   const offerText =
     negotiation.recommendedOffer !== null
@@ -283,10 +287,24 @@ export function PurchaseAnalysisResultCard({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          onClick={() => purchase.mutate()}
+          disabled={missing === 0 || purchase.isPending || purchase.isSuccess}
+          title={missing === 0 ? 'Tu as déjà tous les tomes de ce lot' : undefined}
+          className="btn-primaire"
+        >
+          {purchase.isSuccess && <Check size={15} aria-hidden="true" />}
+          {purchase.isSuccess
+            ? 'Dans ta collection'
+            : purchase.isPending
+              ? 'Ajout en cours…'
+              : `Je l’ai acheté${missing > 0 ? ` · ${missing} ${missing > 1 ? 'tomes' : 'tome'}` : ''}`}
+        </button>
+        <button
+          type="button"
           onClick={() => setShowOfferText((v) => !v)}
           disabled={!offerText}
           title={!offerText ? "Pas assez de données pour proposer un montant d'offre" : undefined}
-          className="btn-primaire"
+          className="btn-secondaire"
         >
           Faire une offre
         </button>

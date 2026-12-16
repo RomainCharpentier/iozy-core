@@ -74,7 +74,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | N-10 | Journal, annulation, corbeille | 3 | 2 | 3 | 3 | 2 | L | moyen | événements publiés | forte | 2 | proposée |
 | **A-20** | La fiche selon la nature de l'objet | 3 | 3 | 3 | 3 | 2 | L | fort | A-19, A-22 | forte | 2 | proposée |
 | **N-13** | La palette | 3 | 3 | 3 | 3 | 2 | M-L | moyen | recherche chez soi, A-18, N-12 | forte | 3 | proposée |
-| A-11 | Annonce : coller suffit, « je l'ai acheté » | 3 | 2 | 3 | 3 | 3 | M | moyen | A-25 | forte | 3 | proposée |
+| A-11 | Annonce : coller suffit, « je l'ai acheté » | 3 | 2 | 3 | 3 | 3 | M | moyen | A-25 | forte | 3 | en partie (« je l'ai acheté », lot 376) |
 | A-17 | Des erreurs qui se rattrapent | 2 | 2 | 2 | 2 | 1 | M | faible | — | forte | 3 | proposée |
 | A-07 | Le mode « En boutique » | 3 | 3 | 3 | 3 | 2 | L | moyen | clé d'unicité par ajout | forte | 4 | proposée |
 | A-02 | Gérer son compte | 3 | 1 | 2 | 2 | 1 | M | moyen | — | forte | 5 | proposée |

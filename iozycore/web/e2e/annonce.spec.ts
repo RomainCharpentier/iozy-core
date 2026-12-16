@@ -63,6 +63,13 @@ test('enter a listing, and see the already owned volumes correct the verdict', a
   await expect(page.getByText(/4 tomes utiles/)).toBeVisible()
   // "7,50 €": decimal comma and a narrow no-break space before the symbol (batch 148).
   await expect(page.getByText(/7,50\s€\/tome utile/)).toBeVisible()
+
+  // --- Bought: the four useful volumes enter, the two duplicates do not, and one press takes it all back
+  await page.getByRole('button', { name: 'Je l’ai acheté · 4 tomes' }).click()
+  await expect(page.getByText(/^4 tomes dans ta collection pour 30,00\s€$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Dans ta collection' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.getByRole('button', { name: 'Je l’ai acheté · 4 tomes' })).toBeEnabled()
 })
 
 test('a bundle with no duplicate does not talk about duplicates', async ({ page }) => {

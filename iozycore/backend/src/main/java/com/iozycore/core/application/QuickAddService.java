@@ -58,9 +58,11 @@ public class QuickAddService {
     /** Result of the quick add: tells whether a duplicate was avoided by reusing
      * an existing Entity, and likewise for the Variant (volume) if any -
      * variantId is null if no volume number was given (e.g. video game,
-     * board game, or manga added without giving a volume). */
+     * board game, or manga added without giving a volume). ownershipId and
+     * wishRemoved are what an undo needs. */
     public record QuickAddResult(UUID entityId, boolean matchedExistingEntity,
-                                  UUID variantId, boolean matchedExistingVariant) {
+                                  UUID variantId, boolean matchedExistingVariant,
+                                  UUID ownershipId, boolean wishRemoved) {
     }
 
     @Transactional
@@ -192,12 +194,13 @@ public class QuickAddService {
 
         entityRepository.save(entity);
         ownershipRepository.save(ownership);
-        retirerDesEnvies(entity.id(), variantId);
+        boolean wishRemoved = retirerDesEnvies(entity.id(), variantId);
 
         entity.pullDomainEvents().forEach(eventPublisher::publishEvent);
         ownership.pullDomainEvents().forEach(eventPublisher::publishEvent);
 
-        return new QuickAddResult(entity.id(), matchedExisting, variantId, matchedExistingVariant);
+        return new QuickAddResult(entity.id(), matchedExisting, variantId, matchedExistingVariant,
+                ownership.id(), wishRemoved);
     }
 
     /**
@@ -218,7 +221,7 @@ public class QuickAddService {
      * Idempotent and silent: no wish for this work is by far the
      * most frequent case, it is not an anomaly.
      */
-    private void retirerDesEnvies(UUID entityId, UUID variantId) {
+    private boolean retirerDesEnvies(UUID entityId, UUID variantId) {
         // The wish that closes is the one of the item that was just acquired:
         // the VOLUME if there is one, the work otherwise (type with no notion of volume).
         // Buying volume 3 must change nothing to the wish of volume 7 - that is
@@ -227,6 +230,7 @@ public class QuickAddService {
                 ? wishlistEntryRepository.findByVariantId(variantId)
                 : wishlistEntryRepository.findByEntityId(entityId);
         aReferner.ifPresent(entree -> wishlistEntryRepository.deleteById(entree.id()));
+        return aReferner.isPresent();
     }
 
 }

@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { acquireElement } from '@/common/api/purchases'
-import { deleteOwnership } from '@/common/api/ownerships'
-import { addToWishlist } from '@/common/api/wishlist'
+import { annulationAcquisition } from '@/common/hooks/useJeLAi'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { invaliderApresEnvie, invaliderApresPossession } from '@/common/lib/invalidations'
+import { invaliderApresPossession } from '@/common/lib/invalidations'
 import { titreLigne } from '@/common/lib/libellesAchat'
 import { useToast } from '@/common/lib/toast'
 import type { AcquiredDto, ToBuyLineDto } from '@/common/types/api'
@@ -22,20 +21,6 @@ import type { AcquiredDto, ToBuyLineDto } from '@/common/types/api'
 export function useJeLesAi() {
   const queryClient = useQueryClient()
   const toast = useToast()
-
-  const annuler = async (acquis: AcquiredDto[]) => {
-    try {
-      for (const a of acquis) {
-        await deleteOwnership(a.ownershipId)
-        if (a.wishRemoved) await addToWishlist(a.variantId ? { entityId: a.entityId, variantId: a.variantId } : { entityId: a.entityId })
-      }
-    } catch (error) {
-      toast(`Impossible d'annuler : ${(error as Error).message}`)
-    } finally {
-      invaliderApresPossession(queryClient)
-      invaliderApresEnvie(queryClient)
-    }
-  }
 
   return useMutation({
     mutationFn: async (lignes: ToBuyLineDto[]) => {
@@ -63,7 +48,7 @@ export function useJeLesAi() {
       // One message: a second one would hide the first.
       const refus = echec ? `Impossible d'ajouter ${nom(echec.ligne)} : ${echec.message}` : null
       if (acquis.length === 0) toast(refus ?? 'Rien n’a été ajouté')
-      else toast(refus ? `${message}. ${refus}` : message, { label: 'Annuler', onAction: () => void annuler(acquis) })
+      else toast(refus ? `${message}. ${refus}` : message, annulationAcquisition(acquis, queryClient, toast))
     },
     onError: (error) => toast(`Impossible de les ajouter : ${error.message}`),
     onSettled: () => invaliderApresPossession(queryClient),

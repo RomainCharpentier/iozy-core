@@ -85,7 +85,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
   const toast = useToast()
   const ajout = useMutation({
     mutationFn: (cible: { entityId: string; cle: string; nom: string }) => acquireElement(cible.entityId, cible.cle),
-    onSuccess: (acquis, cible) => toast(`${cible.nom} : dans ta collection`, annulationAcquisition(acquis, queryClient, toast)),
+    onSuccess: (acquis, cible) => toast(`${cible.nom} : dans ta collection`, annulationAcquisition([acquis], queryClient, toast)),
     onError: (error) => toast(`Impossible de l'ajouter : ${error.message}`),
     onSettled: () => invaliderApresPossession(queryClient),
   })

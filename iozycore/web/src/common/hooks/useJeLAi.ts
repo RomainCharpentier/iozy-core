@@ -24,21 +24,25 @@ export function sansPremierElement(lignes: ToBuyLineDto[], cible: ToBuyLineDto):
 }
 
 /**
- * The "Annuler" of a copy just acquired: the copy is deleted, and the wish it
- * closed comes back. Shared by every "je l'ai" that does not go through a line to buy.
+ * The "Annuler" of copies just acquired: every copy is deleted, and every wish
+ * it closed comes back. Shared by all the "je l'ai" of the app.
  */
-export function annulationAcquisition(acquis: AcquiredDto, queryClient: QueryClient, toast: ReturnType<typeof useToast>) {
+export function annulationAcquisition(
+  acquis: AcquiredDto[],
+  queryClient: QueryClient,
+  toast: ReturnType<typeof useToast>,
+  onUndone?: () => void,
+) {
   return {
     label: 'Annuler',
     onAction: () => {
       void (async () => {
         try {
-          await deleteOwnership(acquis.ownershipId)
-          if (acquis.wishRemoved) {
-            await addToWishlist(
-              acquis.variantId ? { entityId: acquis.entityId, variantId: acquis.variantId } : { entityId: acquis.entityId },
-            )
+          for (const a of acquis) {
+            await deleteOwnership(a.ownershipId)
+            if (a.wishRemoved) await addToWishlist(a.variantId ? { entityId: a.entityId, variantId: a.variantId } : { entityId: a.entityId })
           }
+          onUndone?.()
         } catch (error) {
           toast(`Impossible d'annuler : ${(error as Error).message}`)
         } finally {
@@ -81,7 +85,7 @@ export function useJeLAi() {
     onSuccess: (acquis, ligne) => {
       const element = ligne.elements[0]
       const nom = element.key === 'work' ? ligne.title : titreLigne({ ...ligne, elements: [element] })
-      toast(`${nom} : dans ta collection`, annulationAcquisition(acquis, queryClient, toast))
+      toast(`${nom} : dans ta collection`, annulationAcquisition([acquis], queryClient, toast))
     },
     onSettled: () => invaliderApresPossession(queryClient),
   })

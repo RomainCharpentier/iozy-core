@@ -1,7 +1,15 @@
 package com.iozycore.integration.http;
 
 import com.iozycore.core.application.CatalogEntityResolver;
+import com.iozycore.core.application.QuickAddService;
 import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.domain.catalog.EntityTypeRepository;
+import com.iozycore.core.domain.catalog.Variant;
+import com.iozycore.core.domain.ownership.Ownership;
+import com.iozycore.core.domain.ownership.OwnershipCondition;
+import com.iozycore.core.domain.ownership.OwnershipRepository;
 import com.iozycore.manga.domain.EditionTier;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
@@ -65,6 +73,18 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
 
     @Autowired
     private CatalogEntityResolver catalogEntityResolver;
+
+    @Autowired
+    private QuickAddService quickAddService;
+
+    @Autowired
+    private OwnershipRepository ownershipRepository;
+
+    @Autowired
+    private EntityRepository entityRepository;
+
+    @Autowired
+    private EntityTypeRepository entityTypeRepository;
 
     private static final String BASE = "/api/purchase-analysis";
 
@@ -306,6 +326,56 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         mockMvc.perform(get(BASE + "/history/{id}", id)).andExpect(status().isNotFound());
         // Idempotent, like the other deletions of user data.
         mockMvc.perform(delete(BASE + "/history/{id}", id)).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void buying_a_lot_adds_only_the_missing_volumes_and_shares_its_whole_cost() throws Exception {
+        MangaEdition edition = uneEdition(14);
+        EntityType manga = entityTypeRepository.findByCode("MANGA").orElseThrow();
+        UUID series = quickAddService.addNewEntityWithOwnership(manga.id(), edition.seriesTitle(),
+                OwnershipCondition.NEW, Map.of(), 1, "Standard").entityId();
+        String analysis = mockMvc.perform(post(BASE + "/analyze").contentType("application/json")
+                        .content(analyseDe(edition.seriesTitle(), "20", 1, 2, 3, 4)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = objectMapper.readTree(analysis).get("id").asText();
+
+        mockMvc.perform(post(BASE + "/history/{id}/buy", id))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].entityId").value(series.toString()))
+                .andExpect(jsonPath("$[0].ownershipId").isNotEmpty())
+                .andExpect(jsonPath("$[0].wishRemoved").value(false));
+
+        List<Ownership> copies = ownershipRepository.findByEntityId(series);
+        assertThat(copies).hasSize(4);
+        // 20 euros over three volumes: to the cent, and nothing lost.
+        assertThat(copies).filteredOn(copy -> copy.condition() == OwnershipCondition.USED)
+                .extracting(copy -> copy.purchasePrice().orElseThrow())
+                .containsExactlyInAnyOrder(new BigDecimal("6.67"), new BigDecimal("6.67"), new BigDecimal("6.66"));
+
+        // A second press adds nothing.
+        mockMvc.perform(post(BASE + "/history/{id}/buy", id))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("Tu as déjà tous les tomes de ce lot"));
+        assertThat(ownershipRepository.findByEntityId(series)).hasSize(4);
+        mockMvc.perform(post(BASE + "/history/{id}/buy", ABSENT)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void buying_a_series_unknown_to_the_catalog_creates_it_once_without_a_guessed_edition() throws Exception {
+        String title = "Série jamais vue " + UUID.randomUUID();
+        String body = analyseDe(title, "9", 1, 2).replace("\"Standard\"", "\"Édition inconnue\"");
+        String analysis = mockMvc.perform(post(BASE + "/analyze").contentType("application/json").content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+
+        mockMvc.perform(post(BASE + "/history/{id}/buy", objectMapper.readTree(analysis).get("id").asText()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.length()").value(2));
+
+        EntityType manga = entityTypeRepository.findByCode("MANGA").orElseThrow();
+        Entity series = entityRepository.findByTypeAndTitle(manga.id(), title).orElseThrow();
+        assertThat(series.variants()).extracting(Variant::label).containsExactlyInAnyOrder("Tome 1", "Tome 2");
+        assertThat(ownershipRepository.findByEntityId(series.id())).hasSize(2);
     }
 
     @Test

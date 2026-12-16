@@ -1,10 +1,4 @@
 import { get } from './client'
-import type { HomeWeekDto } from '@/common/types/home'
-
-/** The home page "ta semaine" of the account (lot 212). Every block may be empty. */
-export function fetchHomeWeek(): Promise<HomeWeekDto> {
-  return get<HomeWeekDto>('/home/week')
-}
 
 /** One recommended work: confirmed by a catalog source, with the reason the model gave. */
 export interface RecommendationDto {

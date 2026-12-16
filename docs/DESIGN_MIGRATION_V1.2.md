@@ -3970,3 +3970,8 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Chaque partie se plie par son titre. La colonne pliée devient une bande avec les visages. Retenu par appareil.
 - « Juste moi » quitte l'Accueil ; le réglage reste dans Réglages, « Ajouts et notes ».
 - Le mur en mosaïque (`mur.ts`) est supprimé. `/api/friends/activity` ne rend plus que les amis, `?all=true` rend tout.
+
+### Lot 374 — Retrait du calcul « ta semaine »
+
+- `GET /api/home/week` n'avait plus d'écran depuis que l'Accueil montre les amis, les idées et la collection. La route, son
+  calcul, ses tests et ses types web sont supprimés.

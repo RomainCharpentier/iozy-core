@@ -68,7 +68,7 @@ const RESERVEES_AUX_COMPTES = [
 
 /**
  * Reserved as such, not as a prefix: `/collection` is the whole personal
- * collection since the home page became "ta semaine" (lot 212), while the
+ * collection (lot 212), while the
  * category pages under it stay open to a visitor, as the catalog of a type.
  */
 const RESERVEES_TELLES_QUELLES = ['/collection']

@@ -164,7 +164,7 @@ public class WorkReadModel implements CollectorIntentions {
 
     /**
      * Some works of the catalog, owned or not, read in one batch like {@link #works()}
-     * (a work followed but neither owned nor wished, for the home page). An unknown id is skipped.
+     * (a work followed but neither owned nor wished, for the release calendar). An unknown id is skipped.
      */
     public List<WorkView> works(Set<UUID> ids) {
         if (ids == null || ids.isEmpty()) {

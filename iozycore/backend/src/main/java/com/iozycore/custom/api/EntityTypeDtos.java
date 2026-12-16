@@ -1,7 +1,9 @@
 package com.iozycore.custom.api;
 
+import com.iozycore.custom.EntityTypeCatalog;
 import com.iozycore.core.domain.catalog.EntityType;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,10 +18,11 @@ public final class EntityTypeDtos {
                                            String aspectKey) {
     }
 
-    /** The code can never be changed after creation (see EntityType.withUpdatedFields). */
+    /** The code can never be changed after creation (see EntityType.withUpdatedFields).
+     * disabledSources null: left as they are, for a client that does not know them. */
     public record UpdateEntityTypeRequest(String label, Set<String> allowedExperienceTypes,
                                            Set<String> customFieldKeys, String colorKey, String iconKey,
-                                           String aspectKey) {
+                                           String aspectKey, Set<String> disabledSources) {
     }
 
     /** hasMetadataProvider: at least one MetadataProvider (Jikan/BGG/IGDB) supports this type - lets
@@ -38,12 +41,13 @@ public final class EntityTypeDtos {
     public record EntityTypeResponse(UUID id, String code, String label, Set<String> allowedExperienceTypes,
                                       Set<String> customFieldKeys, boolean hasMetadataProvider,
                                       boolean hasDiscoverySource, boolean hasReleaseSource,
-                                      String colorKey, String iconKey, String aspectKey) {
+                                      String colorKey, String iconKey, String aspectKey,
+                                      List<EntityTypeCatalog.SourceSwitch> sources) {
         public static EntityTypeResponse from(EntityType t, boolean hasMetadataProvider, boolean hasDiscoverySource,
-                                              boolean hasReleaseSource) {
+                                              boolean hasReleaseSource, List<EntityTypeCatalog.SourceSwitch> sources) {
             return new EntityTypeResponse(t.id(), t.code(), t.label(), t.allowedExperienceTypes(),
                     t.customFieldKeys(), hasMetadataProvider, hasDiscoverySource, hasReleaseSource, t.colorKey(),
-                    t.iconKey(), t.aspectKey());
+                    t.iconKey(), t.aspectKey(), sources);
         }
     }
 }

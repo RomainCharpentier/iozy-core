@@ -43,6 +43,11 @@ public class MetadataDetailsService {
         return ask(entityType, attributes).details();
     }
 
+    /** False when every source of this type is switched off: there is no answer to wait for. */
+    public boolean canAsk(EntityType entityType) {
+        return providers.stream().anyMatch(provider -> provider.supports(entityType));
+    }
+
     /**
      * The details, and whether a source of this type did not answer. An empty
      * map alone cannot tell "the source has nothing more" from "the source is

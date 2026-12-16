@@ -1,5 +1,6 @@
 package com.iozycore.manga.metadata.bnf;
 
+import com.iozycore.manga.metadata.MangaSources;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
@@ -103,7 +104,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "MANGA".equals(entityType.code());
+        return MangaSources.BNF.feeds(entityType);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.iozycore.manga.metadata.jikan;
 
+import com.iozycore.manga.metadata.MangaSources;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -47,7 +48,7 @@ public class JikanMetadataProvider implements MetadataProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "MANGA".equals(entityType.code());
+        return MangaSources.JIKAN.feeds(entityType);
     }
 
     @Override

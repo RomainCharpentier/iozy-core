@@ -86,7 +86,8 @@ public class RelatedSeriesService {
         if (externalId == null || externalId.isBlank() || originalTitleCandidates.isEmpty()) {
             return List.of();
         }
-        String cacheKey = entityType.id() + "|" + externalId;
+        // The switched-off sources are in the key: their "nothing" must not outlive the switch.
+        String cacheKey = entityType.id() + "|" + externalId + "|" + entityType.disabledSources();
         List<String> relatedTitles = cache.get(cacheKey).orElseGet(() -> {
             List<String> fetched = providers.stream()
                     .filter(provider -> provider.supports(entityType))

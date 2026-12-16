@@ -538,4 +538,46 @@ class TomeSearchServiceTest {
                     .toList();
         }
     }
+
+    @Test
+    void with_every_volume_source_off_the_stored_volumes_stay_whatever_their_age() {
+        EntityType off = MANGA.withDisabledSources(java.util.Set.of("BNF", "GOOGLE_BOOKS", "OPEN_LIBRARY"));
+        FakeVolumeSearchCacheRepository durableStorage = new FakeVolumeSearchCacheRepository();
+        TomeSearchService service = new TomeSearchService(List.of(), durableStorage);
+        durableStorage.storeFetchedAt(MANGA.id(), "naruto", "kishimoto",
+                List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1")),
+                java.time.Instant.now().minus(java.time.Duration.ofDays(90)));
+
+        assertThat(service.refreshUnlessUnavailable(off, "Naruto", "Kishimoto", List.of(), null))
+                .isEqualTo(TomeSearchService.CalendarRefresh.SILENT);
+        assertThat(service.searchVolumes(off, "Naruto", "Kishimoto", true, List.of()).volumes()).hasSize(1);
+        // Never searched: no answer, which is not the same as no volume.
+        assertThat(service.searchVolumes(off, "Pluto", "Urasawa").providerUnavailable()).isTrue();
+    }
+
+    @Test
+    void with_one_volume_source_off_the_others_add_to_what_it_knew() {
+        EntityType withoutGoogle = MANGA.withDisabledSources(java.util.Set.of("GOOGLE_BOOKS"));
+        for (boolean nightly : new boolean[]{true, false}) {
+            FakeVolumeSearchCacheRepository durableStorage = new FakeVolumeSearchCacheRepository();
+            durableStorage.storeFetchedAt(MANGA.id(), "naruto", "kishimoto",
+                    List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1", null, null, "2027-03-05"),
+                            new VolumeCandidate("Kana", 2, null, "Naruto - Tome 2")),
+                    java.time.Instant.now().minus(java.time.Duration.ofDays(90)));
+            TomeSearchService service = new TomeSearchService(List.of(new FakeVolumeSearchProvider(
+                    List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1", null, null, "2027"),
+                            new VolumeCandidate("Kana", 3, null, "Naruto - Tome 3")))), durableStorage);
+
+            if (nightly) {
+                service.refreshUnlessUnavailable(withoutGoogle, "Naruto", "Kishimoto", List.of(), null);
+            } else {
+                service.searchVolumes(withoutGoogle, "Naruto", "Kishimoto", true, List.of());
+            }
+
+            assertThat(durableStorage.volumes(MANGA.id(), "naruto", "kishimoto").orElseThrow())
+                    .extracting(VolumeCandidate::volumeNumber, VolumeCandidate::releaseDate)
+                    .containsExactlyInAnyOrder(org.assertj.core.groups.Tuple.tuple(1, "2027-03-05"),
+                            org.assertj.core.groups.Tuple.tuple(2, null), org.assertj.core.groups.Tuple.tuple(3, null));
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package com.iozycore.manga.metadata.myanimelist;
 
+import com.iozycore.manga.metadata.MangaSources;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -67,7 +68,7 @@ public class MyAnimeListRelatedSeriesProvider implements RelatedSeriesProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "MANGA".equals(entityType.code()) && clientId != null && !clientId.isBlank();
+        return MangaSources.MYANIMELIST.feeds(entityType) && clientId != null && !clientId.isBlank();
     }
 
     @Override

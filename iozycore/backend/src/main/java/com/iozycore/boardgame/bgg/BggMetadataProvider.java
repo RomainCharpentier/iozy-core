@@ -63,7 +63,7 @@ public class BggMetadataProvider implements MetadataProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "BOARD_GAME".equals(entityType.code());
+        return BoardGameSources.BGG.feeds(entityType);
     }
 
     @Override

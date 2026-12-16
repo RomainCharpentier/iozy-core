@@ -1,5 +1,6 @@
 package com.iozycore.boardgame;
 
+import com.iozycore.boardgame.bgg.BoardGameSources;
 import com.iozycore.boardgame.expansion.BoardGameExpansion;
 import com.iozycore.boardgame.expansion.ExpansionCache;
 import com.iozycore.boardgame.expansion.ExpansionSource;
@@ -106,7 +107,7 @@ public class BoardGameExpansionBackfill {
 
     public synchronized Result run() {
         Optional<EntityType> type = entityTypeRepository.findByCode(BOARD_GAME);
-        if (type.isEmpty()) {
+        if (type.isEmpty() || !BoardGameSources.BGG.feeds(type.get())) {
             return new Result(0, 0, false);
         }
         Instant now = clock.instant();

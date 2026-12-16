@@ -316,4 +316,29 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
                 .andExpect(status().isOk());
         assertThat(entityRepository.findById(oeuvre.id())).isPresent();
     }
+
+    /** The other fields of the type must be sent back whole: the route takes the wanted state. */
+    private String patchManga(String more) throws Exception {
+        return mockMvc.perform(patch("/api/entity-types/" + MANGA).with(user(IDENTITE_ADMIN))
+                        .contentType("application/json")
+                        .content("{\"label\":\"Mangas\",\"allowedExperienceTypes\":[\"READ\"],\"customFieldKeys\":[]" + more + "}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
+    @Test
+    void a_source_switched_off_stays_off_until_it_is_switched_on_again() throws Exception {
+        EntityType before = entityTypeRepository.findById(UUID.fromString(MANGA)).orElseThrow();
+        try {
+            assertThat(patchManga(",\"disabledSources\":[\"JIKAN\"]"))
+                    .contains("{\"code\":\"JIKAN\",\"label\":\"Jikan\",\"enabled\":false}")
+                    .contains("{\"code\":\"BNF\",\"label\":\"BnF\",\"enabled\":true}");
+            // A client that does not know the switches does not turn it on again.
+            assertThat(patchManga("")).contains("\"label\":\"Jikan\",\"enabled\":false");
+            assertThat(entityTypeRepository.findById(UUID.fromString(MANGA)).orElseThrow().disabledSources())
+                    .containsExactly("JIKAN");
+            assertThat(patchManga(",\"disabledSources\":[]")).contains("\"label\":\"Jikan\",\"enabled\":true");
+        } finally {
+            entityTypeRepository.save(before);
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package com.iozycore.videogame;
 
+import com.iozycore.videogame.igdb.VideoGameSources;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -103,7 +104,7 @@ public class VideoGameFranchiseBackfill {
             return new Result(0, 0, false);
         }
         Optional<EntityType> type = entityTypeRepository.findByCode(VIDEO_GAME);
-        if (type.isEmpty()) {
+        if (type.isEmpty() || !VideoGameSources.IGDB.feeds(type.get())) {
             return new Result(0, 0, false);
         }
         Instant now = clock.instant();

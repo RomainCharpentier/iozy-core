@@ -31,7 +31,7 @@ public class EntityTypeController {
 
     private static EntityTypeResponse toResponse(DescribedType described) {
         return EntityTypeResponse.from(described.type(), described.hasMetadataProvider(),
-                described.hasDiscoverySource(), described.hasReleaseSource());
+                described.hasDiscoverySource(), described.hasReleaseSource(), described.sources());
     }
 
     private EntityTypeResponse reponse(EntityType type) {
@@ -69,7 +69,8 @@ public class EntityTypeController {
     @PatchMapping("/{id}")
     public EntityTypeResponse update(@PathVariable UUID id, @RequestBody UpdateEntityTypeRequest request) {
         EntityType updated = entityTypeService.update(id, request.label(), request.allowedExperienceTypes(),
-                request.customFieldKeys(), request.colorKey(), request.iconKey(), request.aspectKey());
+                request.customFieldKeys(), request.colorKey(), request.iconKey(), request.aspectKey(),
+                request.disabledSources());
         return reponse(updated);
     }
 

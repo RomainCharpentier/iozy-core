@@ -1,5 +1,6 @@
 package com.iozycore.videogame;
 
+import com.iozycore.videogame.igdb.VideoGameSources;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.shared.TexteRecherche;
@@ -48,7 +49,7 @@ public class VideoGameDiscovery implements DiscoverySource {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "VIDEO_GAME".equals(entityType.code());
+        return VideoGameSources.IGDB.feeds(entityType);
     }
 
     @Override

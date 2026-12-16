@@ -101,6 +101,8 @@ function EntityTypeForm({
   const [codeEditedByHand, setCodeEditedByHand] = useState(false)
   const [allowedExperienceTypes, setAllowedExperienceTypes] = useState<string[]>(existing?.allowedExperienceTypes ?? [])
   const [customFieldKeys, setCustomFieldKeys] = useState<string[]>(existing?.customFieldKeys ?? [])
+  const sources = existing?.sources ?? []
+  const [disabledSources, setDisabledSources] = useState(sources.filter((s) => !s.enabled).map((s) => s.code))
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -121,6 +123,7 @@ function EntityTypeForm({
             colorKey: colorKey ?? undefined,
             iconKey: iconKey ?? undefined,
             aspectKey: aspectKey ?? undefined,
+            disabledSources,
           }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.entityTypes.all })
@@ -200,6 +203,28 @@ function EntityTypeForm({
             </div>
           )}
         </div>
+
+        {sources.length > 0 && (
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="text-sm text-textDim">Sources</legend>
+            <div className="flex flex-wrap gap-x-6">
+              {sources.map((source) => (
+                <label key={source.code} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-textPrimary">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={!disabledSources.includes(source.code)}
+                    onChange={(e) =>
+                      setDisabledSources((off) => (e.target.checked ? off.filter((code) => code !== source.code) : [...off, source.code]))
+                    }
+                    className="h-5 w-5 accent-accent"
+                  />
+                  {source.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm text-textDim">Couleur</span>

@@ -97,13 +97,37 @@ public class TomeSearchService {
             return Optional.empty();
         }
         return volumeSearchCacheRepository.find(entityType.id(), normalizedTitle, normalizedAuthor)
-                .filter(TomeSearchService::isFresh)
+                .filter(stored -> isFresh(stored, entityType))
                 .map(StoredVolumeSearch::volumes);
     }
 
-    public static boolean isFresh(StoredVolumeSearch stored) {
+    /** With every volume source switched off, nothing will ever replace the row: it does not expire. */
+    public static boolean isFresh(StoredVolumeSearch stored, EntityType entityType) {
         return stored.chainVersion() == CHAIN_VERSION
-                && stored.fetchedAt().isAfter(Instant.now().minus(DURABLE_EXPIRY));
+                && (nobodyToAsk(entityType) || stored.fetchedAt().isAfter(Instant.now().minus(DURABLE_EXPIRY)));
+    }
+
+    private static boolean nobodyToAsk(EntityType entityType) {
+        return entityType.disabledSources().containsAll(MangaSources.VOLUME_CODES);
+    }
+
+    private static boolean aVolumeSourceIsOff(EntityType entityType) {
+        return entityType.disabledSources().stream().anyMatch(MangaSources.VOLUME_CODES::contains);
+    }
+
+    /**
+     * What a source knew before it was switched off stays: the other sources answer
+     * first, the stored row completes them (volumes, days of release), whatever its age.
+     */
+    private List<VolumeCandidate> keepingStored(EntityType entityType, String normalizedTitle, String normalizedAuthor,
+                                                List<VolumeCandidate> answered) {
+        if (!aVolumeSourceIsOff(entityType)) {
+            return answered;
+        }
+        return volumeSearchCacheRepository.find(entityType.id(), normalizedTitle, normalizedAuthor)
+                .filter(stored -> stored.chainVersion() == CHAIN_VERSION)
+                .map(stored -> finaliser(mergeVolumes(answered, stored.volumes())))
+                .orElse(answered);
     }
 
     /**
@@ -169,7 +193,7 @@ public class TomeSearchService {
         String normalizedAuthor = normalize(author == null ? "" : author);
         String cacheKey = entityType.id() + "|" + normalizedTitle + "|" + normalizedAuthor;
 
-        if (!forceRefresh) {
+        if (!forceRefresh || nobodyToAsk(entityType)) {
             // What comes out of a cache goes through the naming rules again (see
             // finaliser): they evolve (Batches 123-125), and a row written
             // before them otherwise came out as it was - "Ki-oon" and
@@ -200,6 +224,10 @@ public class TomeSearchService {
             }
         }
 
+        if (nobodyToAsk(entityType)) {
+            // Nothing stored and nobody to ask: not an answer, so not taken as "none".
+            return new VolumeSearchResult(List.of(), true);
+        }
         QueryOutcome outcome = queryProviders(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes);
         List<VolumeCandidate> result = finaliser(outcome.volumes());
         boolean providerUnavailable = outcome.providerUnavailable();
@@ -215,6 +243,9 @@ public class TomeSearchService {
         // whose metadata search had failed. In memory, one
         // day at most.
         boolean cacheDurable = !normalizedAuthor.isBlank();
+        if (cacheDurable) {
+            result = keepingStored(entityType, normalizedTitle, normalizedAuthor, result);
+        }
         if (!providerUnavailable) {
             volumeSearchCache.put(cacheKey, result);
             if (cacheDurable) {
@@ -230,7 +261,7 @@ public class TomeSearchService {
                 // exactly what made "3 and 1" come back after "4 and 2"
                 // at each restart (Batch 126).
                 volumeSearchCache.invalidate(cacheKey);
-                if (cacheDurable) {
+                if (cacheDurable && !aVolumeSourceIsOff(entityType)) {
                     volumeSearchCacheRepository.delete(entityType.id(), normalizedTitle, normalizedAuthor);
                 }
             }
@@ -319,9 +350,13 @@ public class TomeSearchService {
         String normalizedTitle = normalize(seriesTitle);
         String normalizedAuthor = normalize(author == null ? "" : author);
         String cacheKey = entityType.id() + "|" + normalizedTitle + "|" + normalizedAuthor;
+        if (nobodyToAsk(entityType)) {
+            return CalendarRefresh.SILENT;
+        }
         QueryOutcome outcome = queryProviders(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes);
         if (!outcome.providerUnavailable()) {
-            List<VolumeCandidate> result = finaliser(outcome.volumes());
+            List<VolumeCandidate> result = keepingStored(entityType, normalizedTitle, normalizedAuthor,
+                    finaliser(outcome.volumes()));
             if (!normalizedAuthor.isBlank()) {
                 volumeSearchCache.put(cacheKey, result);
             }
@@ -333,7 +368,7 @@ public class TomeSearchService {
         }
         Optional<StoredVolumeSearch> stored = volumeSearchCacheRepository
                 .find(entityType.id(), normalizedTitle, normalizedAuthor)
-                .filter(TomeSearchService::isFresh);
+                .filter(row -> isFresh(row, entityType));
         if (stored.isEmpty()) {
             return CalendarRefresh.ANSWERED_NOT_STORED;
         }
@@ -420,7 +455,7 @@ public class TomeSearchService {
         additional = dedupeVolumesPreferringImage(additional);
 
         List<VolumeCandidate> merged = mergeVolumes(existing, additional);
-        if (!providerUnavailable) {
+        if (!providerUnavailable && !nobodyToAsk(entityType)) {
             volumeSearchCache.put(cacheKey, merged);
             // Without an author, memory only - same rule as searchVolumes (Batch 126).
             if (!normalizedAuthor.isBlank()) {

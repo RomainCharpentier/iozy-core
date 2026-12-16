@@ -1,6 +1,8 @@
 package com.iozycore.core.domain.catalog;
 
+import java.util.Collections;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /**
@@ -21,8 +23,15 @@ public record EntityType(
         Set<String> customFieldKeys,
         String colorKey,
         String iconKey,
-        String aspectKey
+        String aspectKey,
+        Set<String> disabledSources
 ) {
+
+    /** Signature from before the switches of the sources: all of them are on. */
+    public EntityType(UUID id, String code, String label, Set<String> allowedExperienceTypes,
+                       Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey) {
+        this(id, code, label, allowedExperienceTypes, customFieldKeys, colorKey, iconKey, aspectKey, Set.of());
+    }
 
     /** Historic constructor (without visual identity) - kept so that
      * callers that do not care, tests included, stay unchanged.
@@ -60,6 +69,15 @@ public record EntityType(
         colorKey = normalizeKey(colorKey);
         iconKey = normalizeKey(iconKey);
         aspectKey = normalizeKey(aspectKey);
+        // Sorted: the caches use this set in their keys.
+        disabledSources = Collections.unmodifiableSortedSet(
+                new TreeSet<>(disabledSources == null ? Set.of() : disabledSources));
+    }
+
+    /** The same type, with these sources switched off (codes of MetadataSource) and all the others on. */
+    public EntityType withDisabledSources(Set<String> codes) {
+        return new EntityType(id, code, label, allowedExperienceTypes, customFieldKeys, colorKey, iconKey, aspectKey,
+                codes);
     }
 
     private static String normalizeKey(String key) {
@@ -112,7 +130,7 @@ public record EntityType(
                                          Set<String> newCustomFieldKeys, String newColorKey, String newIconKey,
                                          String newAspectKey) {
         return new EntityType(id, code, newLabel, newAllowedExperienceTypes, newCustomFieldKeys, newColorKey,
-                newIconKey, newAspectKey);
+                newIconKey, newAspectKey, disabledSources);
     }
 
     public boolean allows(String experienceType) {

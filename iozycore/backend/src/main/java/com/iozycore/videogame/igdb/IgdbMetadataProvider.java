@@ -57,7 +57,7 @@ public class IgdbMetadataProvider implements MetadataProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "VIDEO_GAME".equals(entityType.code());
+        return VideoGameSources.IGDB.feeds(entityType);
     }
 
     @Override

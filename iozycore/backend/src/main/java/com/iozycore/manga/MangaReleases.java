@@ -88,7 +88,7 @@ public class MangaReleases implements ReleaseSource {
         Map<String, StoredVolumeSearch> storedByKey = volumeSearchCacheRepository
                 .findAllByEntityTypeIdAndSeriesTitleIn(context.entityType().id(), normalizedTitles).stream()
                 // A row the detail page would refuse (too old, or an older chain) is not shown here either.
-                .filter(TomeSearchService::isFresh)
+                .filter(row -> TomeSearchService.isFresh(row, context.entityType()))
                 .collect(Collectors.toMap(StoredVolumeSearch::key, Function.identity(), (first, second) -> first));
         Map<UUID, String> followedEditionByEntity = followedEditionRepository
                 .findByEntityIdIn(series.stream().map(Entity::id).toList()).stream()

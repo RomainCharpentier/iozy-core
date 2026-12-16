@@ -112,7 +112,7 @@ public class ShelfDetailsBackfill {
         boolean stopped = false;
         for (ShelfDetailsSource source : sources) {
             Optional<EntityType> found = entityTypeRepository.findByCode(source.entityTypeCode());
-            if (found.isEmpty()) {
+            if (found.isEmpty() || !metadataDetailsService.canAsk(found.get())) {
                 continue;
             }
             EntityType type = found.get();

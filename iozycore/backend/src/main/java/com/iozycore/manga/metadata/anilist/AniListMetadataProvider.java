@@ -1,5 +1,6 @@
 package com.iozycore.manga.metadata.anilist;
 
+import com.iozycore.manga.metadata.MangaSources;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -70,7 +71,7 @@ public class AniListMetadataProvider implements MetadataProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "MANGA".equals(entityType.code());
+        return MangaSources.ANILIST.feeds(entityType);
     }
 
     @Override

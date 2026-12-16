@@ -1,5 +1,7 @@
 package com.iozycore.core.infrastructure.persistence.catalog;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -32,7 +34,13 @@ public class EntityTypeJpaEntity {
     @Column(columnDefinition = "jsonb")
     private SchemaJson schema;
 
-    public record SchemaJson(List<String> customFieldKeys, List<String> allowedExperienceTypes) {
+    /**
+     * {@code disabledSources}: absent when all the sources are on, so that a version
+     * from before the switches still reads the row.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SchemaJson(List<String> customFieldKeys, List<String> allowedExperienceTypes,
+                             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> disabledSources) {
     }
 
     /** Chosen visual identity (V15) - nullable: NULL = default visual

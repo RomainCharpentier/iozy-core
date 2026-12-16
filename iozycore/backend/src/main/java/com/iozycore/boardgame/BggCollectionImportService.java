@@ -1,5 +1,7 @@
 package com.iozycore.boardgame;
 
+import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.boardgame.bgg.BoardGameSources;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.boardgame.bgg.BggCollectionFetcher;
@@ -38,13 +40,15 @@ public class BggCollectionImportService {
     }
 
     public ImportResult importOwnedGames(String bggUsername) {
-        List<BggCollectionItem> items = collectionFetcher.fetchOwnedGames(bggUsername);
-
         // Resolved once (not per item) - the BGG import is inherently
         // tied to the "board game" type, wired on its well-known code.
-        UUID boardGameTypeId = entityTypeRepository.findByCode("BOARD_GAME")
-                .orElseThrow(() -> new IllegalStateException("Type BOARD_GAME introuvable"))
-                .id();
+        EntityType boardGames = entityTypeRepository.findByCode("BOARD_GAME")
+                .orElseThrow(() -> new IllegalStateException("Type BOARD_GAME introuvable"));
+        if (!BoardGameSources.BGG.feeds(boardGames)) {
+            throw new IllegalStateException("BoardGameGeek est coupé pour « " + boardGames.label() + " ».");
+        }
+        UUID boardGameTypeId = boardGames.id();
+        List<BggCollectionItem> items = collectionFetcher.fetchOwnedGames(bggUsername);
 
         int created = 0;
         int matchedExisting = 0;

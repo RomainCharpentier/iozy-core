@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
@@ -99,7 +99,16 @@ export function EntityTypesPage() {
                   className="flex min-h-11 flex-1 flex-col justify-center text-left"
                 >
                   <p className="text-sm font-medium text-textPrimary">{type.label}</p>
-                  <p className="text-xs text-textDim">{type.code}</p>
+                  <p className="text-xs text-textDim">
+                    {type.code}
+                    {type.sources.map((source) => (
+                      <Fragment key={source.code}>
+                        {' · '}
+                        {source.enabled ? source.label : <s>{source.label}</s>}
+                        {!source.enabled && <span className="sr-only"> (coupée)</span>}
+                      </Fragment>
+                    ))}
+                  </p>
                 </button>
                 {/* Opens the confirmation, no longer deletes directly: the
                     trash can is one finger away from the edit button that takes

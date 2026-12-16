@@ -54,7 +54,8 @@ class JpaEntityTypeRepositoryAdapter implements EntityTypeRepository {
     }
 
     private static EntityTypeJpaEntity toJpa(EntityType t) {
-        SchemaJson schema = new SchemaJson(List.copyOf(t.customFieldKeys()), List.copyOf(t.allowedExperienceTypes()));
+        SchemaJson schema = new SchemaJson(List.copyOf(t.customFieldKeys()), List.copyOf(t.allowedExperienceTypes()),
+                List.copyOf(t.disabledSources()));
         return new EntityTypeJpaEntity(t.id(), t.code(), t.label(), schema, t.colorKey(), t.iconKey(), t.aspectKey());
     }
 
@@ -65,6 +66,8 @@ class JpaEntityTypeRepositoryAdapter implements EntityTypeRepository {
         Set<String> customFieldKeys = schema == null || schema.customFieldKeys() == null
                 ? Set.of() : Set.copyOf(schema.customFieldKeys());
         return EntityType.reconstitute(e.getId(), e.getCode(), e.getLabel(), allowedExperienceTypes, customFieldKeys,
-                e.getColorKey(), e.getIconKey(), e.getAspectKey());
+                e.getColorKey(), e.getIconKey(), e.getAspectKey())
+                .withDisabledSources(schema == null || schema.disabledSources() == null
+                        ? Set.of() : Set.copyOf(schema.disabledSources()));
     }
 }

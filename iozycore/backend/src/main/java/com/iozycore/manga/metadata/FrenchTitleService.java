@@ -159,6 +159,9 @@ public class FrenchTitleService {
      * be reversed.
      */
     private boolean namesAnotherKnownWork(EntityType entityType, String candidateTitle, String query, String externalId) {
+        if (providers.stream().noneMatch(provider -> provider.supports(entityType) && provider.catalogsOriginalTitles())) {
+            return true; // no catalog left to check against (all switched off): same rule as an unreachable one
+        }
         List<MetadataCandidate> catalogued;
         try {
             catalogued = providers.stream()

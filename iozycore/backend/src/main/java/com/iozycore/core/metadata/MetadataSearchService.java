@@ -119,7 +119,7 @@ public class MetadataSearchService {
      * providers, the filter applies afterwards.
      */
     public List<MetadataCandidate> search(EntityType entityType, String query, boolean includeOwned) {
-        String cacheKey = entityType.id() + "|" + normalize(query);
+        String cacheKey = cacheKey(entityType, query);
         List<MetadataCandidate> rawResults = searchCache.get(cacheKey).orElseGet(() -> {
             List<MetadataCandidate> fetched = providers.stream()
                     .filter(provider -> provider.supports(entityType))
@@ -139,6 +139,11 @@ public class MetadataSearchService {
         return rawResults.stream()
                 .filter(candidate -> !alreadyOwnedTitles.contains(normalize(candidate.title())))
                 .collect(Collectors.toList());
+    }
+
+    /** The sources switched off are part of it: an answer of theirs must not outlive the switch. */
+    private static String cacheKey(EntityType entityType, String asked) {
+        return entityType.id() + "|" + entityType.disabledSources() + "|" + normalize(asked);
     }
 
     /**
@@ -207,7 +212,7 @@ public class MetadataSearchService {
      * calls for a simple retry.
      */
     public BarcodeLookup lookupDetailedByBarcode(EntityType entityType, String barcode) {
-        String cacheKey = entityType.id() + "|" + normalize(barcode);
+        String cacheKey = cacheKey(entityType, barcode);
         Optional<MetadataCandidate> cached = barcodeCache.get(cacheKey);
         if (cached.isPresent()) {
             return BarcodeLookup.found(cached.get());

@@ -1,5 +1,6 @@
 package com.iozycore.boardgame;
 
+import com.iozycore.boardgame.bgg.BoardGameSources;
 import com.iozycore.boardgame.bgg.BggCollectionItem;
 import com.iozycore.boardgame.bgg.BggHotListFetcher;
 import com.iozycore.boardgame.bgg.BggThingFetcher;
@@ -54,7 +55,7 @@ public class BoardGameDiscovery implements DiscoverySource {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "BOARD_GAME".equals(entityType.code());
+        return BoardGameSources.BGG.feeds(entityType);
     }
 
     @Override

@@ -73,7 +73,9 @@ public class MangaDiscovery implements DiscoverySource {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "MANGA".equals(entityType.code());
+        // With every source of the series switched off, there is nothing to suggest from.
+        return "MANGA".equals(entityType.code())
+                && metadataProviders.stream().anyMatch(provider -> provider.supports(entityType));
     }
 
     @Override
@@ -103,7 +105,7 @@ public class MangaDiscovery implements DiscoverySource {
             return Discovery.nothingToAsk(anyRated ? EmptyReason.NO_KNOWN_AUTHOR : EmptyReason.NO_RATED_WORK);
         }
 
-        String cle = favoriteMangaka + "|" + ownedTitles.hashCode();
+        String cle = favoriteMangaka + "|" + ownedTitles.hashCode() + "|" + mangaType.disabledSources();
         Optional<Discovery> retenue = memoire.get(cle);
         if (retenue.isPresent()) {
             return retenue.get();

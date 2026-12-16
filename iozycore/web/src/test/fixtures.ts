@@ -139,5 +139,6 @@ export function typeDeCollection(code: string, label = code): EntityTypeDto {
     colorKey: null,
     iconKey: null,
     aspectKey: null,
+    sources: [],
   }
 }

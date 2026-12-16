@@ -319,6 +319,14 @@ export interface EntityTypeDto {
   iconKey: string | null
   /** Cover format (see UNIVERSE_ASPECTS) - null = default format of the type. */
   aspectKey: string | null
+  /** The outside sources of this category, in the order they are asked. Empty for a type of one's own. */
+  sources: SourceSwitchDto[]
+}
+
+export interface SourceSwitchDto {
+  code: string
+  label: string
+  enabled: boolean
 }
 
 export interface CreateEntityTypeRequest {
@@ -341,6 +349,8 @@ export interface UpdateEntityTypeRequest {
   colorKey?: string
   iconKey?: string
   aspectKey?: string
+  /** The codes of the sources switched off. Absent = left as they are. */
+  disabledSources?: string[]
 }
 
 export interface BggImportResult {

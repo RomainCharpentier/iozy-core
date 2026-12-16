@@ -43,12 +43,16 @@ public class EntityTypeService {
         return entityTypeRepository.save(candidate);
     }
 
+    /** @param disabledSources the sources switched off, null to leave them as they are */
     public EntityType update(UUID id, String label, Set<String> allowedExperienceTypes,
-                              Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey) {
+                              Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey,
+                              Set<String> disabledSources) {
         EntityType existing = entityTypeRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("EntityType introuvable : " + id));
-        return entityTypeRepository.save(existing.withUpdatedFields(label, allowedExperienceTypes, customFieldKeys,
-                colorKey, iconKey, aspectKey));
+        EntityType updated = existing.withUpdatedFields(label, allowedExperienceTypes, customFieldKeys,
+                colorKey, iconKey, aspectKey);
+        return entityTypeRepository.save(
+                disabledSources == null ? updated : updated.withDisabledSources(disabledSources));
     }
 
     public EntityType create(String code, String label, Set<String> allowedExperienceTypes,

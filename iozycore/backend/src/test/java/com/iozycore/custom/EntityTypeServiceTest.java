@@ -55,7 +55,7 @@ class EntityTypeServiceTest {
 
         assertThatThrownBy(() -> service.update(unknown, "X", Set.of(), Set.of()))
                 .isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> service.update(unknown, "X", Set.of(), Set.of(), null, null, null))
+        assertThatThrownBy(() -> service.update(unknown, "X", Set.of(), Set.of(), null, null, null, null))
                 .isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.delete(unknown)).isInstanceOf(NotFoundException.class);
     }

@@ -1,5 +1,6 @@
 package com.iozycore.manga.metadata.googlebooks;
 
+import com.iozycore.manga.metadata.MangaSources;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -97,7 +98,7 @@ public class GoogleBooksFrenchTitleProvider implements FrenchTitleProvider {
 
     @Override
     public boolean supports(EntityType entityType) {
-        return "MANGA".equals(entityType.code());
+        return MangaSources.GOOGLE_BOOKS.feeds(entityType);
     }
 
     @Override

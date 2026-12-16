@@ -181,7 +181,7 @@ class MangaReleaseRefreshTest {
                 .get().satisfies(stored -> {
                     assertThat(stored.fetchedAt()).isEqualTo(storedAt);
                     assertThat(stored.volumes()).extracting(VolumeCandidate::title).containsExactly("Expirée 1");
-                    assertThat(TomeSearchService.isFresh(stored)).isFalse();
+                    assertThat(TomeSearchService.isFresh(stored, EntityTypeFixtures.MANGA)).isFalse();
                 });
     }
 

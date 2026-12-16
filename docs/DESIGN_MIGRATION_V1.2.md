@@ -3856,3 +3856,17 @@ nomme (« Tu as : Catan, Marins », « Tu as : PS5 »).
 « Renseigner les prix neufs » menait à une liste sans aucun prix. Chaque édition dit le sien, ou « Prix neuf inconnu », et
 celles qui restent à remplir passent en tête. Une lecture ratée des prix relevés se dit comme une panne, plus comme
 « Aucun prix relevé ».
+
+### Lot 364 — Couper une source par catégorie
+
+- La fiche d'une catégorie (Administration → Catégories) montre ses sources : AniList, Jikan, MyAnimeList, BnF, Google
+  Books et Open Library pour les mangas, IGDB, BoardGameGeek. Chacune se coupe et se remet ; la liste des catégories barre
+  celles qui sont coupées. Une source sans sa clé n'est pas proposée.
+- Une source coupée n'est plus interrogée : recherche, code-barres, tomes, titres français, découvertes, calendrier,
+  tâches de nuit, import BGG. Les jaquettes déjà trouvées s'affichent toujours, depuis leur adresse d'origine.
+- Ce qu'elle avait trouvé reste : les tomes et les dates de sortie en base sont complétés par les autres sources, jamais
+  remplacés. Toutes les sources des tomes coupées : la liste en base n'expire plus.
+- Toutes les sources d'une catégorie coupées : l'ajout devient libre, comme pour une catégorie personnelle.
+- Le réglage vit dans le JSON `schema` de la catégorie (`disabledSources`, absent tant que tout est allumé), sans
+  migration. Il n'est pas dans l'export. **Avant de revenir à une version d'avant ce lot, rallume tout** : elle ne sait
+  pas lire une catégorie qui a une source coupée.

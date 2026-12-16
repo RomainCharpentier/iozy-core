@@ -146,11 +146,15 @@ class FrenchTitleServiceTest {
                 new FakeFrenchTitleSearchProvider(List.of(candidate("Gloutons et Dragons", "gb-1")));
         FakeFrenchTitleProvider frenchTitleProvider =
                 new FakeFrenchTitleProvider(Optional.of(FrenchTitleMatch.authorOnly("Gloutons et Dragons")));
-        FrenchTitleService service = new FrenchTitleService(List.of(frenchCatalogue), List.of(frenchTitleProvider));
+        FrenchTitleService service = new FrenchTitleService(
+                List.of(new FakeMetadataProvider(List.of()), frenchCatalogue), List.of(frenchTitleProvider));
 
         Optional<String> result = service.findFrenchTitle(MANGA, "Delicious in Dungeon", "Ryoko Kui", List.of(), "88089");
 
         assertThat(result).contains("Gloutons et Dragons");
+        // With the catalogue switched off, nothing can check the guess any more.
+        assertThat(new FrenchTitleService(List.of(frenchCatalogue), List.of(frenchTitleProvider))
+                .findFrenchTitle(MANGA, "Delicious in Dungeon", "Ryoko Kui", List.of(), "88089")).isEmpty();
     }
 
     @Test

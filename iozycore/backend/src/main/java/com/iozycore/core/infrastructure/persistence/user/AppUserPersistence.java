@@ -2,8 +2,10 @@ package com.iozycore.core.infrastructure.persistence.user;
 
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +19,10 @@ interface AppUserJpaRepository extends JpaRepository<AppUserJpaEntity, UUID> {
 
     /** `IgnoreCase` and not an equality: the uniqueness in the database is set on `lower(pseudo)`. */
     Optional<AppUserJpaEntity> findByPseudoIgnoreCase(String pseudo);
+
+    /** Ordered, so that two transactions lock the rows in the same order. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<AppUserJpaEntity> findByAdminTrueOrderById();
 }
 
 @Repository
@@ -52,6 +58,13 @@ class JpaAppUserRepositoryAdapter implements AppUserRepository {
         return jpaRepository.findAll().stream()
                 .map(JpaAppUserRepositoryAdapter::toDomain)
                 .sorted(Comparator.comparing(AppUser::createdAt).thenComparing(AppUser::id))
+                .toList();
+    }
+
+    @Override
+    public List<AppUser> lockAdministrators() {
+        return jpaRepository.findByAdminTrueOrderById().stream()
+                .map(JpaAppUserRepositoryAdapter::toDomain)
                 .toList();
     }
 

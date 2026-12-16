@@ -49,6 +49,10 @@ public class AppUserDetailsService implements UserDetailsService {
     public record Principal(UUID id, String email, String motDePasseHache, String pseudo, boolean admin)
             implements UserDetails {
 
+        public Principal withAdmin(boolean isAdmin) {
+            return new Principal(id, email, motDePasseHache, pseudo, isAdmin);
+        }
+
         @Override
         public List<org.springframework.security.core.GrantedAuthority> getAuthorities() {
             return admin ? ADMINISTRATEUR : AUCUN_ROLE;

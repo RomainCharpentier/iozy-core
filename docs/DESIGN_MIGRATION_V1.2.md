@@ -3763,3 +3763,10 @@ lot 225 :
 - Favori, suivre, envies et les autres boutons à deux états : l'icône se resserre sous l'appui puis rebondit. Mesuré
   dans Chromium : 0,75 sous l'appui, 1,08 au plus haut, retour en 280 ms. Rien avec le mouvement réduit.
 - Les pages, les feuilles, les messages et les jaquettes étaient déjà animés. Reste : une tuile ajoutée ou retirée.
+
+### Lot 352 — Nommer un administrateur depuis la page Comptes
+
+- Un administrateur nomme ou retire un autre administrateur, avec une confirmation. Avant, il fallait du SQL.
+- Personne ne change son propre rôle, et le rôle de celui qui agit est revérifié sous verrou : deux administrateurs qui
+  se retirent en même temps ne peuvent pas réussir tous les deux. Il en reste donc toujours un.
+- Le rôle est relu à chaque requête : il suit tout de suite une session déjà ouverte, dans les deux sens.

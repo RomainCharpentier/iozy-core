@@ -2,6 +2,7 @@ package com.iozycore.core.api.config;
 
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.application.auth.Invite;
+import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
@@ -15,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -22,6 +24,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -37,6 +40,7 @@ import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The door of the application.
@@ -221,7 +225,7 @@ public class SecurityConfig {
     }
 
     /**
-     * A deleted account does not keep its session.
+     * A deleted account does not keep its session, and a changed role is followed at once.
      *
      * <h2>The hole this filter closes</h2>
      * The session keeps the principal written at sign-in - id,
@@ -245,6 +249,11 @@ public class SecurityConfig {
      * that designates nobody anymore is not authenticated. It answers 401
      * as if it did not exist - which the client translates into a door - and
      * it is invalidated, so it cannot be replayed.
+     *
+     * <h2>The role is read again too</h2>
+     * The session keeps the role of the sign-in. An administrator who lost it
+     * would keep every right until they sign out, so the request goes on with
+     * the role of the row.
      */
     static class SessionDUnCompteSupprime extends OncePerRequestFilter {
 
@@ -259,17 +268,27 @@ public class SecurityConfig {
                 throws ServletException, IOException {
             var authentification = SecurityContextHolder.getContext().getAuthentication();
             if (authentification != null
-                    && authentification.getPrincipal() instanceof AppUserDetailsService.Principal principal
-                    && comptes.findById(principal.id()).isEmpty()) {
-                HttpSession session = requete.getSession(false);
-                if (session != null) {
-                    session.invalidate();
+                    && authentification.getPrincipal() instanceof AppUserDetailsService.Principal principal) {
+                Optional<AppUser> compte = comptes.findById(principal.id());
+                if (compte.isEmpty()) {
+                    HttpSession session = requete.getSession(false);
+                    if (session != null) {
+                        session.invalidate();
+                    }
+                    SecurityContextHolder.clearContext();
+                    reponse.setStatus(HttpStatus.UNAUTHORIZED.value());
+                    reponse.setContentType("application/json;charset=UTF-8");
+                    reponse.getWriter().write("{\"error\":\"Ce compte n'existe plus.\"}");
+                    return;
                 }
-                SecurityContextHolder.clearContext();
-                reponse.setStatus(HttpStatus.UNAUTHORIZED.value());
-                reponse.setContentType("application/json;charset=UTF-8");
-                reponse.getWriter().write("{\"error\":\"Ce compte n'existe plus.\"}");
-                return;
+                if (compte.get().admin() != principal.admin()) {
+                    var current = principal.withAdmin(compte.get().admin());
+                    // A new context: the one of the session is shared by its other requests.
+                    SecurityContext contexte = SecurityContextHolder.createEmptyContext();
+                    contexte.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                            current, null, current.getAuthorities()));
+                    SecurityContextHolder.setContext(contexte);
+                }
             }
             chaine.doFilter(requete, reponse);
         }

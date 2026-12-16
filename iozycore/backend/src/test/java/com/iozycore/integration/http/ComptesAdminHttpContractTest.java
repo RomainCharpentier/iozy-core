@@ -1,5 +1,6 @@
 package com.iozycore.integration.http;
 
+import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import java.util.UUID;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -108,6 +110,56 @@ class ComptesAdminHttpContractTest extends HttpContractTestBase {
         // And it does not come back: a deletion that answers 204 without erasing
         // reads exactly like a successful deletion.
         mockMvc.perform(delete("/api/admin/comptes/" + invite.id()).with(user(IDENTITE_ADMIN)))
+                .andExpect(status().isNotFound());
+    }
+
+    /** What the browser of this account keeps: the role it had at sign-in. */
+    private static AppUserDetailsService.Principal session(AppUser compte, boolean admin) {
+        return new AppUserDetailsService.Principal(compte.id(), compte.email(), "{noop}x", compte.pseudo(), admin);
+    }
+
+    @Test
+    void a_named_administrator_administers_without_signing_in_again() throws Exception {
+        AppUser invite = unCompte();
+
+        mockMvc.perform(put("/api/admin/comptes/" + invite.id() + "/admin").with(user(IDENTITE_ADMIN)))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/admin/comptes").with(user(session(invite, false))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id=='" + invite.id() + "')].admin").value(true));
+    }
+
+    @Test
+    void a_removed_administrator_loses_the_role_in_the_session_already_open() throws Exception {
+        AppUser invite = unCompte();
+        mockMvc.perform(put("/api/admin/comptes/" + invite.id() + "/admin").with(user(IDENTITE_ADMIN)))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/admin/comptes/" + invite.id() + "/admin").with(user(IDENTITE_ADMIN)))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/admin/comptes").with(user(session(invite, true))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/admin/comptes/" + invite.id() + "/admin").with(user(session(invite, true))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void nobody_names_an_administrator_without_being_one() throws Exception {
+        mockMvc.perform(put("/api/admin/comptes/" + IDENTITE_DE_TEST.id() + "/admin"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void an_administrator_does_not_remove_their_own_role() throws Exception {
+        mockMvc.perform(delete("/api/admin/comptes/" + IDENTITE_ADMIN.id() + "/admin").with(user(IDENTITE_ADMIN)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void naming_an_unknown_account_answers_404() throws Exception {
+        mockMvc.perform(put("/api/admin/comptes/" + ABSENT + "/admin").with(user(IDENTITE_ADMIN)))
                 .andExpect(status().isNotFound());
     }
 }

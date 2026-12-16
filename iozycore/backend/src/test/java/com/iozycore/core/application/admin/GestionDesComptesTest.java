@@ -70,6 +70,11 @@ class GestionDesComptesTest {
         }
 
         @Override
+        public List<AppUser> lockAdministrators() {
+            return parId.values().stream().filter(AppUser::admin).toList();
+        }
+
+        @Override
         public void supprimer(UUID id) {
             parId.remove(id);
         }
@@ -144,6 +149,22 @@ class GestionDesComptesTest {
         // And nothing was touched: the refusal happens BEFORE the first deletion.
         assertThat(donnees.gestes).isEmpty();
         assertThat(comptes.findById(PATRON)).isPresent();
+    }
+
+    @Test
+    void an_administrator_removed_meanwhile_changes_nothing() {
+        // Two administrators who act on each other at the same moment: the second
+        // one lost the role while waiting for the lock, so one always remains.
+        poser(PATRON, "patron", true);
+        poser(INVITE, "invite", true);
+        gestion.setAdministrator(INVITE, false, PATRON);
+
+        assertThatThrownBy(() -> gestion.setAdministrator(PATRON, false, INVITE))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> gestion.supprimer(PATRON, INVITE))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(comptes.lockAdministrators()).extracting(AppUser::id).containsExactly(PATRON);
+        assertThat(donnees.gestes).isEmpty();
     }
 
     @Test

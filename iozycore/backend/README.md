@@ -462,20 +462,17 @@ explicite : un pseudo est public par destination.
 ### Administrer l'instance (depuis le 2026-08-29)
 
 Un compte peut porter `is_admin` (migration `V28`). Il donne accès
-à **deux** routes, `GET` et `DELETE /api/admin/comptes` : voir qui a un compte,
-et en supprimer un. **Rien d'autre** - un administrateur n'a aucun accès à la
+à `/api/admin/comptes` : voir qui a un compte, en supprimer un, nommer ou
+retirer un administrateur. **Rien d'autre** - un administrateur n'a aucun accès à la
 collection de quiconque, l'isolation par propriétaire est intacte, et ce qui
 sort de ces routes est fait de métadonnées et de **nombres**.
 
 Le premier compte l'est d'office (`AppUser.premier`), et la V28 marque le plus
 ancien sur une instance déjà en service : sans quoi l'écran existerait sans
-personne pour l'ouvrir. Nommer un second administrateur se fait en SQL,
-délibérément - c'est un geste rare, et lui donner un bouton demanderait de
-décider qui peut appuyer dessus.
-
-```sql
-UPDATE app_user SET is_admin = true WHERE lower(pseudo) = 'kenshin';
-```
+personne pour l'ouvrir. Un administrateur en nomme ou en retire un autre depuis
+la page Comptes (`PUT` et `DELETE /api/admin/comptes/{id}/admin`). Personne ne
+change son propre rôle : il reste donc toujours un administrateur. Le rôle est
+relu à chaque requête, une session déjà ouverte le suit tout de suite.
 
 La suppression efface les **onze tables** cloisonnées puis le compte
 (`JdbcDonneesParProprietaire`, le seul endroit du dépôt qui lise et écrive

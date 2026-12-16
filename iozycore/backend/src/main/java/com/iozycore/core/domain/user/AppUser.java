@@ -34,8 +34,8 @@ import java.util.regex.Pattern;
  *                     the application; the plain password only lives
  *                     for the time of one call to the encoder
  * @param admin        can administer the INSTANCE (see migration V28), not
- *                     the data of others. The first account is one; the
- *                     next ones only become one through SQL
+ *                     the data of others. The first account is one; an
+ *                     administrator names the next ones
  * @param pseudo       the only name under which a person appears. Unique
  *                     (see migration V27), required, and never
  *                     the e-mail address: it is used to log in, not to
@@ -135,6 +135,10 @@ public record AppUser(UUID id, String email, String passwordHash, String pseudo,
         // opener. See also V28, which does the same on instances
         // already in service.
         return new AppUser(DefaultOwner.ID, email, passwordHash, pseudo, true, Instant.now());
+    }
+
+    public AppUser withAdmin(boolean isAdmin) {
+        return new AppUser(id, email, passwordHash, pseudo, isAdmin, createdAt);
     }
 
     public static AppUser nouveau(String email, String passwordHash, String pseudo) {

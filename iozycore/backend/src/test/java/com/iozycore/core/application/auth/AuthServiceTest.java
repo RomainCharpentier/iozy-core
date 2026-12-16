@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,6 +60,11 @@ class AuthServiceTest {
         @Override
         public java.util.List<AppUser> lister() {
             return java.util.List.copyOf(parId.values());
+        }
+
+        @Override
+        public List<AppUser> lockAdministrators() {
+            return parId.values().stream().filter(AppUser::admin).toList();
         }
 
         @Override

@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,7 +23,7 @@ import java.util.UUID;
 /**
  * The accounts of the instance, for whoever answers for it.
  *
- * <h2>Two routes, and the guard is elsewhere</h2>
+ * <h2>The guard is elsewhere</h2>
  * All of {@code /api/admin/**} requires the {@code ADMIN} role - declared once
  * in {@code SecurityConfig}, never repeated here. An annotation per method
  * would be one more chance to forget it on the next one.
@@ -62,6 +63,22 @@ public class ComptesAdminController {
                                 compte.volume().experiences(), compte.volume().classements(),
                                 compte.volume().analyses(), compte.volume().total())))
                 .toList();
+    }
+
+    @Operation(summary = "Name an account administrator. Takes effect in its open sessions.")
+    @PutMapping("/{id}/admin")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void nameAdministrator(@PathVariable UUID id,
+                                  @AuthenticationPrincipal AppUserDetailsService.Principal demandeur) {
+        comptes.setAdministrator(id, true, demandeur.id());
+    }
+
+    @Operation(summary = "Take the administrator role back. An administrator cannot remove their own.")
+    @DeleteMapping("/{id}/admin")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeAdministrator(@PathVariable UUID id,
+                                    @AuthenticationPrincipal AppUserDetailsService.Principal demandeur) {
+        comptes.setAdministrator(id, false, demandeur.id());
     }
 
     @Operation(summary = "Delete an account and ALL its data. Final. "

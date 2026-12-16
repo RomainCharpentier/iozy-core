@@ -33,6 +33,12 @@ public interface AppUserRepository {
      */
     List<AppUser> lister();
 
+    /**
+     * The administrators, held until the end of the transaction: two of them who
+     * remove each other at the same moment must not both succeed.
+     */
+    List<AppUser> lockAdministrators();
+
     /** Removes the account itself. Its DATA is deleted elsewhere, and before
      *  (see {@code SuppressionDeCompte}): this port only knows the accounts table. */
     void supprimer(UUID id);

@@ -21,7 +21,7 @@ import type { ReactNode } from 'react'
 import { ComptesPage } from './ComptesPage'
 import type { CompteAdministre } from '@/common/api/admin'
 
-const apiAdmin = vi.hoisted(() => ({ listerComptes: vi.fn(), supprimerCompte: vi.fn() }))
+const apiAdmin = vi.hoisted(() => ({ listerComptes: vi.fn(), supprimerCompte: vi.fn(), setAdministrator: vi.fn() }))
 vi.mock('@/common/api/admin', () => apiAdmin)
 
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
@@ -86,6 +86,45 @@ describe('the list', () => {
 
     expect(screen.getByText('Administrateur')).toBeInTheDocument()
     expect(screen.getByText('(toi)')).toBeInTheDocument()
+  })
+})
+
+describe('the administrator role', () => {
+  it('is given after a confirmation, never on the first click', async () => {
+    apiAdmin.setAdministrator.mockResolvedValue(undefined)
+    await ecran()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nommer administrateur' }))
+    expect(screen.getByText(/Nommer « bob » administrateur/)).toBeInTheDocument()
+    expect(apiAdmin.setAdministrator).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
+    await waitFor(() => expect(apiAdmin.setAdministrator).toHaveBeenCalledWith(BOB.id, true))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Confirmer' })).not.toBeInTheDocument())
+  })
+
+  it('is taken back from another administrator, never from oneself', async () => {
+    apiAdmin.setAdministrator.mockResolvedValue(undefined)
+    await ecran([MOI, { ...BOB, admin: true }])
+
+    // One button only: the own row offers nothing.
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le rôle' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
+
+    await waitFor(() => expect(apiAdmin.setAdministrator).toHaveBeenCalledWith(BOB.id, false))
+  })
+
+  it('shows the refusal, and forgets it when another gesture is asked', async () => {
+    apiAdmin.setAdministrator.mockRejectedValue(new Error('Tu n’es plus administrateur.'))
+    await ecran()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nommer administrateur' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
+    expect(await screen.findByText('Tu n’es plus administrateur.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+    expect(screen.queryByText('Tu n’es plus administrateur.')).not.toBeInTheDocument()
   })
 })
 

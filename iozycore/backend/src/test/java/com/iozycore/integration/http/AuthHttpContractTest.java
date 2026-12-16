@@ -3,6 +3,8 @@ package com.iozycore.integration.http;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.core.application.admin.GestionDesComptes;
 import com.iozycore.integration.PostgresIntegrationTest;
+import com.iozycore.core.domain.user.AppUser;
+import com.iozycore.core.domain.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -40,6 +42,9 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private AppUserRepository comptes;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -259,7 +264,8 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
         // themselves (see GestionDesComptes), and the route itself has its own
         // tests. What is checked here is what happens to the
         // session, not the administration door.
-        gestionDesComptes.supprimer(UUID.fromString(id), UUID.randomUUID());
+        AppUser administrator = comptes.save(AppUser.nouveau("admin@example.com", "hash", "admin").withAdmin(true));
+        gestionDesComptes.supprimer(UUID.fromString(id), administrator.id());
 
         // The next request knows nobody anymore: 401, as without
         // a session - and the session is closed, not only refused.

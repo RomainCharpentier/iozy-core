@@ -139,7 +139,7 @@ class CalendarFeedIsolationTest extends PostgresIntegrationTest {
         subscriptions.subscribe();
 
         signIn(DefaultOwner.ID);
-        gestion.supprimer(bob.id(), DefaultOwner.ID);
+        gestion.supprimer(bob.id(), comptes.save(account("admin").withAdmin(true)).id());
 
         Long rows = jdbc.queryForObject("SELECT count(*) FROM calendar_subscription WHERE owner_id = ?", Long.class,
                 bob.id());

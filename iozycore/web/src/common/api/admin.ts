@@ -1,7 +1,7 @@
-import { del, get } from './client'
+import { del, get, put } from './client'
 
 /**
- * Administration of the INSTANCE: who has an account, and deleting one.
+ * Administration of the INSTANCE: who has an account, who administers, and deleting one.
  *
  * <p>Reserved for administrator accounts (`compte.admin`, see `api/auth`) -
  * but it is the <b>server</b> that enforces it: every `/api/admin/**` answers 403
@@ -44,6 +44,12 @@ export function listerComptes(): Promise<CompteAdministre[]> {
  */
 export function supprimerCompte(id: string): Promise<void> {
   return del<void>(`/admin/comptes/${id}`)
+}
+
+/** Names an administrator, or takes the role back. 409 on one's own account. */
+export function setAdministrator(id: string, admin: boolean): Promise<void> {
+  const path = `/admin/comptes/${id}/admin`
+  return admin ? put<void>(path) : del<void>(path)
 }
 
 /**

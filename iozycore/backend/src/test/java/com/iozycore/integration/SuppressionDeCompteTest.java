@@ -110,6 +110,10 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         return cree;
     }
 
+    private UUID anAdministrator() {
+        return comptes.save(compte("admin").withAdmin(true)).id();
+    }
+
     private long lignesDe(String table, UUID proprietaire) {
         Long compte = jdbc.queryForObject("SELECT count(*) FROM " + table + " WHERE owner_id = ?", Long.class,
                 proprietaire);
@@ -133,7 +137,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         assertThat(avant.envies()).isEqualTo(1);
 
         connecte(DefaultOwner.ID);
-        gestion.supprimer(bob.id(), DefaultOwner.ID);
+        gestion.supprimer(bob.id(), anAdministrator());
 
         // --- Too little: nothing must survive its owner
         assertThat(lignesDe("ownership", bob.id())).isZero();
@@ -165,7 +169,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, null, null, null));
 
         connecte(DefaultOwner.ID);
-        gestion.supprimer(bob.id(), DefaultOwner.ID);
+        gestion.supprimer(bob.id(), anAdministrator());
 
         assertThat(lignesDe("followed_work", bob.id())).isZero();
         assertThat(lignesDe("work_collector_status", bob.id())).isZero();
@@ -189,7 +193,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         possessions.save(Ownership.acquire(serie.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
 
         connecte(DefaultOwner.ID);
-        gestion.supprimer(bob.id(), DefaultOwner.ID);
+        gestion.supprimer(bob.id(), anAdministrator());
 
         assertThat(lignesDe("ownership", bob.id())).isZero();
         // The same work, the same table, a neighbour row: this is exactly where

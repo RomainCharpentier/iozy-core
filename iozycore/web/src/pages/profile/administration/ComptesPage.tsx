@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
-import { listerComptes, supprimerCompte, type CompteAdministre } from '@/common/api/admin'
+import { ShieldMinus, ShieldPlus, Trash2 } from 'lucide-react'
+import { listerComptes, setAdministrator, supprimerCompte, type CompteAdministre } from '@/common/api/admin'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useAuth } from '@/common/hooks/useAuth'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
@@ -34,17 +34,23 @@ import { Squelette } from '@/common/components/Squelette'
 export function ComptesPage() {
   const { compte: moi } = useAuth()
   const queryClient = useQueryClient()
-  const [aSupprimer, setASupprimer] = useState<string | null>(null)
+  const [asked, setAsked] = useState<{ id: string; gesture: Gesture } | null>(null)
 
   const comptesQuery = useQuery({ queryKey: queryKeys.admin.comptes, queryFn: listerComptes })
 
-  const suppression = useMutation({
-    mutationFn: supprimerCompte,
+  const action = useMutation({
+    mutationFn: ({ compte, gesture }: { compte: CompteAdministre; gesture: Gesture }) =>
+      gesture === 'delete' ? supprimerCompte(compte.id) : setAdministrator(compte.id, !compte.admin),
     onSuccess: () => {
-      setASupprimer(null)
+      setAsked(null)
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.comptes })
     },
   })
+
+  function ask(id: string, gesture: Gesture) {
+    action.reset()
+    setAsked({ id, gesture })
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -64,21 +70,21 @@ export function ComptesPage() {
             <LigneCompte
               compte={compte}
               cestMoi={compte.id === moi?.id}
-              enConfirmation={aSupprimer === compte.id}
-              onDemander={() => setASupprimer(compte.id)}
-              onAnnuler={() => setASupprimer(null)}
-              onConfirmer={() => suppression.mutate(compte.id)}
-              enCours={suppression.isPending}
+              asked={asked?.id === compte.id ? asked.gesture : null}
+              onDemander={(gesture) => ask(compte.id, gesture)}
+              onAnnuler={() => setAsked(null)}
+              onConfirmer={(gesture) => action.mutate({ compte, gesture })}
+              enCours={action.isPending}
             />
-            {aSupprimer === compte.id && suppression.isError && (
-              <ErrorBanner message={suppression.error.message} />
-            )}
+            {asked?.id === compte.id && action.isError && <ErrorBanner message={action.error.message} />}
           </li>
         ))}
       </ul>
     </div>
   )
 }
+
+type Gesture = 'delete' | 'role'
 
 /** What the account would destroy, in full words - "rien" when it is nothing. */
 function resumeDuVolume(compte: CompteAdministre): string {
@@ -99,7 +105,7 @@ function resumeDuVolume(compte: CompteAdministre): string {
 function LigneCompte({
   compte,
   cestMoi,
-  enConfirmation,
+  asked,
   onDemander,
   onAnnuler,
   onConfirmer,
@@ -107,10 +113,10 @@ function LigneCompte({
 }: {
   compte: CompteAdministre
   cestMoi: boolean
-  enConfirmation: boolean
-  onDemander: () => void
+  asked: Gesture | null
+  onDemander: (gesture: Gesture) => void
   onAnnuler: () => void
-  onConfirmer: () => void
+  onConfirmer: (gesture: Gesture) => void
   enCours: boolean
 }) {
   const creeLe = new Date(compte.creeLe).toLocaleDateString('fr-FR')
@@ -139,19 +145,41 @@ function LigneCompte({
         {/* No button on one's own row: the server refuses this gesture (409),
             and offering an action only to announce a refusal is a door
             painted on a wall. */}
-        {!cestMoi && !enConfirmation && (
-          <button
-            type="button"
-            onClick={onDemander}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-danger/35 px-3 text-secondaire font-medium text-dangerText hover:border-dangerText hover:bg-dangerText hover:text-dangerInk"
-          >
-            <Trash2 size={14} />
-            Supprimer
-          </button>
+        {!cestMoi && !asked && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => onDemander('role')} className="btn-discret">
+              {compte.admin ? <ShieldMinus size={14} /> : <ShieldPlus size={14} />}
+              {compte.admin ? 'Retirer le rôle' : 'Nommer administrateur'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onDemander('delete')}
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-danger/35 px-3 text-secondaire font-medium text-dangerText hover:border-dangerText hover:bg-dangerText hover:text-dangerInk"
+            >
+              <Trash2 size={14} />
+              Supprimer
+            </button>
+          </div>
         )}
       </div>
 
-      {enConfirmation && (
+      {asked === 'role' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm text-textPrimary">
+            {compte.admin
+              ? `Retirer le rôle d’administrateur à « ${compte.pseudo} » ?`
+              : `Nommer « ${compte.pseudo} » administrateur ? Ce compte pourra supprimer les autres, le tien compris.`}
+          </p>
+          <button type="button" onClick={() => onConfirmer('role')} disabled={enCours} className="btn-primaire">
+            Confirmer
+          </button>
+          <button type="button" onClick={onAnnuler} className="btn-discret">
+            Annuler
+          </button>
+        </div>
+      )}
+
+      {asked === 'delete' && (
         <div className="flex flex-col gap-2.5">
           <p className="text-sm text-dangerText">
             Supprimer définitivement le compte « {compte.pseudo} » et tout ce qu'il contient
@@ -161,7 +189,7 @@ function LigneCompte({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={onConfirmer}
+              onClick={() => onConfirmer('delete')}
               disabled={enCours}
               className="rounded-xl bg-danger px-3.5 py-2.5 text-secondaire font-semibold text-dangerInk disabled:opacity-50"
             >

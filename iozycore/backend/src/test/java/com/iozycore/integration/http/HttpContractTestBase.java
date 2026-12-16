@@ -13,6 +13,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
 /**
  * Base of the <b>HTTP contract</b> tests: the real web stack, not a Java
  * method called directly.
@@ -79,15 +83,16 @@ public abstract class HttpContractTestBase extends PostgresIntegrationTest {
                     false);
 
     /**
-     * The same account, administrator. Reserved for the tests of {@code /api/admin/**}:
+     * Another account, administrator. Reserved for the tests of {@code /api/admin/**}:
      * the default identity above is NOT one, otherwise the whole HTTP suite
      * would silently go through a door that is only open to one account
      * out of many - and the refusal given to the others would no longer be tested
-     * anywhere.
+     * anywhere. Two accounts and not one: the role is read from the row at each
+     * request, so one row cannot be both.
      */
     protected static final AppUserDetailsService.Principal IDENTITE_ADMIN =
-            new AppUserDetailsService.Principal(DefaultOwner.ID, "test@iozycore.local", "{noop}sans-objet", "Test",
-                    true);
+            new AppUserDetailsService.Principal(UUID.fromString("00000000-0000-0000-0000-0000000000ad"),
+                    "admin@iozycore.local", "{noop}sans-objet", "Admin", true);
 
     @Autowired
     protected MockMvc mockMvc;
@@ -111,9 +116,11 @@ public abstract class HttpContractTestBase extends PostgresIntegrationTest {
      */
     @BeforeEach
     void leCompteDeTestExiste() {
-        if (comptes.findById(DefaultOwner.ID).isEmpty()) {
-            comptes.save(AppUser.premier(IDENTITE_DE_TEST.email(), IDENTITE_DE_TEST.motDePasseHache(),
-                    IDENTITE_DE_TEST.pseudo()));
+        for (AppUserDetailsService.Principal identite : List.of(IDENTITE_DE_TEST, IDENTITE_ADMIN)) {
+            if (comptes.findById(identite.id()).isEmpty()) {
+                comptes.save(new AppUser(identite.id(), identite.email(), identite.motDePasseHache(),
+                        identite.pseudo(), identite.admin(), Instant.now()));
+            }
         }
     }
 

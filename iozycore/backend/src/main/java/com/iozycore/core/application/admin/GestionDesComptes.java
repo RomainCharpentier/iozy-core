@@ -1,5 +1,6 @@
 package com.iozycore.core.application.admin;
 
+import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Administer the INSTANCE: who has an account, and delete one.
+ * Administer the INSTANCE: who has an account, who administers, and delete one.
  *
  * <h2>What this service does not do</h2>
  * It gives access to <b>no</b> data of another account. What it returns
@@ -66,6 +67,7 @@ public class GestionDesComptes {
         if (id.equals(demandeur)) {
             throw new SuppressionRefusee("Un administrateur ne peut pas supprimer son propre compte.");
         }
+        requireAdministrator(demandeur);
         AppUser compte = comptes.findById(id)
                 .orElseThrow(() -> new CompteIntrouvable("Ce compte n'existe pas ou plus."));
 
@@ -74,6 +76,28 @@ public class GestionDesComptes {
         // nobody carries anymore - invisible, and impossible to find.
         donnees.effacerToutCeQuiAppartientA(compte.id());
         comptes.supprimer(compte.id());
+    }
+
+    /**
+     * Names an administrator, or takes the role back. Nobody changes their own
+     * role: the one who acts stays, so an administrator always remains.
+     */
+    @Transactional
+    public void setAdministrator(UUID id, boolean admin, UUID demandeur) {
+        if (id.equals(demandeur)) {
+            throw new IllegalStateException("Un administrateur ne change pas son propre rôle.");
+        }
+        requireAdministrator(demandeur);
+        AppUser compte = comptes.findById(id)
+                .orElseThrow(() -> new NotFoundException("Ce compte n'existe pas ou plus."));
+        comptes.save(compte.withAdmin(admin));
+    }
+
+    /** Asked again under the lock: another administrator may have just removed this one. */
+    private void requireAdministrator(UUID demandeur) {
+        if (comptes.lockAdministrators().stream().noneMatch(compte -> compte.id().equals(demandeur))) {
+            throw new IllegalStateException("Tu n'es plus administrateur.");
+        }
     }
 
     /** The targeted account does not exist (404). */

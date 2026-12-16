@@ -578,6 +578,21 @@ button, a, input, textarea, select {
   }
 }
 
+/* A two-state button (favorite, follow, wish) answers the finger: its icon
+   shrinks under the press and springs back. A transition and not a keyframe,
+   so nothing plays when the screen opens with the button already on. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-pressed] > svg {
+      transition: scale 280ms cubic-bezier(0.3, 2.2, 0.6, 1);
+    }
+    button[aria-pressed]:active > svg {
+      scale: 0.75;
+      transition-duration: 90ms;
+    }
+  }
+}
+
 /* A bottom sheet rises from under the thumb; the same sheet, centered on a
    wide screen, settles instead of rising - 24 px of travel there would read
    as a jump. The `md` threshold is the one where the sheets change shape

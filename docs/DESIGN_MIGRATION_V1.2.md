@@ -3757,3 +3757,9 @@ lot 225 :
   Sur la photo de profil, l'envoi refusé restait affiché après « Retirer la photo ».
 - `useErreurDuGeste` garde la dernière erreur de plusieurs gestes et l'efface au geste suivant. Un geste lent qui échoue
   après la réussite d'un autre reste annoncé.
+
+### Lot 351 — Les boutons à deux états répondent au doigt
+
+- Favori, suivre, envies et les autres boutons à deux états : l'icône se resserre sous l'appui puis rebondit. Mesuré
+  dans Chromium : 0,75 sous l'appui, 1,08 au plus haut, retour en 280 ms. Rien avec le mouvement réduit.
+- Les pages, les feuilles, les messages et les jaquettes étaient déjà animés. Reste : une tuile ajoutée ou retirée.

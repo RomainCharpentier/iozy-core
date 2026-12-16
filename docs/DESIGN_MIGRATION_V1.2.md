@@ -3784,3 +3784,8 @@ lot 225 :
 - Sur la fiche, la tuile qu'on vient d'ajouter ou de retirer arrive en fondu (260 ms) ; les autres ne bougent pas, et
   rien ne joue à l'ouverture. Le cœur d'envie des listes répond à l'appui comme les boutons du lot 351.
 - Rien avec le mouvement réduit.
+
+### Lot 355 — L'app s'ouvre sans réseau dès la première visite
+
+- Après une seule visite, le service worker gardait la page mais pas son script : rouverte sans réseau, l'app était
+  blanche. Il garde maintenant, dès son installation, les fichiers que la page charge.

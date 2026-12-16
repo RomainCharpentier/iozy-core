@@ -55,6 +55,13 @@ function strategiePour(url, methode = 'GET') {
 
 self.strategiePour = strategiePour
 
+/** The hashed files a document loads: without them, the document alone is a blank page. */
+function fichiersDuDocument(html) {
+  return [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(([, adresse]) => adresse).filter((adresse) => adresse.startsWith(BASE + 'assets/'))
+}
+
+self.fichiersDuDocument = fichiersDuDocument
+
 async function cacheDabord(requete) {
   const cache = await caches.open(VERSION)
   const enCache = await cache.match(requete)
@@ -84,12 +91,16 @@ async function reseauDabord(requete) {
 }
 
 self.addEventListener('install', (evenement) => {
-  // The minimal shell, so that a first offline visit has at least one
-  // document to render. The rest is cached as it is used.
+  // The minimal shell, so that the app opens offline after one visit: the page
+  // of that visit loaded its files before this worker. The rest is cached as it is used.
   evenement.waitUntil(
     caches
       .open(VERSION)
-      .then((cache) => cache.addAll([BASE, BASE + 'manifest.webmanifest']))
+      .then(async (cache) => {
+        await cache.addAll([BASE, BASE + 'manifest.webmanifest'])
+        const accueil = await cache.match(BASE)
+        await cache.addAll(fichiersDuDocument(await accueil.text()))
+      })
       .then(() => self.skipWaiting()),
   )
 })

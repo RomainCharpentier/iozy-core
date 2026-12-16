@@ -35,6 +35,16 @@ describe('the service worker', () => {
     expect(strategie('/api')).toBe('ignorer')
   })
 
+  it('keeps at install the script and the style the document needs, or a first offline visit is a blank page', () => {
+    const { fichiersDuDocument } = self as unknown as { fichiersDuDocument: (html: string) => string[] }
+    expect(
+      fichiersDuDocument(
+        '<link rel="icon" href="/favicon-32.png"><script type="module" crossorigin src="/assets/index-a1.js"></script>' +
+          '<link rel="stylesheet" crossorigin href="/assets/index-b2.css"><a href="https://exemple.test/assets/x.js">',
+      ),
+    ).toEqual(['/assets/index-a1.js', '/assets/index-b2.css'])
+  })
+
   it('is not fooled by a route that starts the same way', () => {
     // `/apercu` is not `/api`: the sorting is done on a whole segment.
     expect(strategie('/apercu')).toBe('reseau-dabord')

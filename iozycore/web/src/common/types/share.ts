@@ -65,6 +65,15 @@ export interface MyFriendsDto {
   sent: FriendDto[]
 }
 
+/** A comment a friend opened on a work. */
+export interface FriendCommentDto {
+  who: FriendDto
+  /** The volume it is about; null: the whole work. */
+  variantId: string | null
+  rating: number | null
+  comment: string
+}
+
 /** One tile of the wall: the latest thing one account did with one work. Never a price nor a comment. */
 export interface ActivityTileDto {
   who: FriendDto

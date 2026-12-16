@@ -15,17 +15,17 @@ export function recordExperience(body: RecordExperienceRequest): Promise<Experie
 }
 
 /**
- * Corrects an experience already recorded. Only the rating and the comment
- * can be changed: the type, the date and the volume concerned are immutable in the
+ * Corrects an experience already recorded. Only the rating, the comment and who
+ * reads them can be changed: the type, the date and the volume concerned are immutable in the
  * domain - having picked the wrong type or volume means having recorded ANOTHER
  * experience, which you delete.
  *
- * Both fields are replaced as they are, `null` included: this is what
+ * The fields are replaced as they are, `null` included: this is what
  * allows clearing a rating or a comment.
  */
 export function updateExperience(
   id: string,
-  body: { rating: number | null; comment: string | null },
+  body: { rating: number | null; comment: string | null; shared: boolean },
 ): Promise<ExperienceResponse> {
   return patch<ExperienceResponse>(`/experiences/${id}`, body)
 }

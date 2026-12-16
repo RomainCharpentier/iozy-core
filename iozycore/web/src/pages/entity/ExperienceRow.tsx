@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { MoreHorizontal, Star } from 'lucide-react'
+import { MoreHorizontal, Star, Users } from 'lucide-react'
+import { ShareWithFriends } from './ShareWithFriends'
 import { deleteExperience, recordExperience, updateExperience } from '@/common/api/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
@@ -48,6 +49,7 @@ export function ExperienceRow({
   const [rating, setRating] = useState(experience.rating ?? 7)
   const [noteEnabled, setNoteEnabled] = useState(experience.rating !== null)
   const [comment, setComment] = useState(experience.comment ?? '')
+  const [shared, setShared] = useState(experience.shared)
 
   function invalidate() {
     queryClient.invalidateQueries({ queryKey: queryKeys.experiences(entityId) })
@@ -62,6 +64,7 @@ export function ExperienceRow({
       updateExperience(experience.id, {
         rating: noteEnabled ? rating : null,
         comment: comment.trim() || null,
+        shared: shared && comment.trim() !== '',
       }),
     onSuccess: () => {
       invalidate()
@@ -78,7 +81,7 @@ export function ExperienceRow({
       toast('Expérience supprimée', {
         label: 'Annuler',
         // Real restore: everything that defines an experience is
-        // saved again identically (type, date, volume, rating, comment).
+        // saved again identically (type, date, volume, rating, comment, who reads it).
         // Only its technical id changes, and nothing references it.
         onAction: async () => {
           await recordExperience({
@@ -88,6 +91,7 @@ export function ExperienceRow({
             occurredAt: experience.occurredAt,
             rating: experience.rating ?? undefined,
             comment: experience.comment ?? undefined,
+            shared: experience.shared,
           })
           invalidate()
         },
@@ -127,7 +131,12 @@ export function ExperienceRow({
           <MoreHorizontal size={16} />
         </button>
       </div>
-      {experience.comment && <p className="mt-1.5 text-textDim">{experience.comment}</p>}
+      {experience.comment && (
+        <p className="mt-1.5 text-textDim">
+          {experience.shared && <Users size={14} role="img" aria-label="Visible par mes amis" className="mr-1.5 inline align-text-bottom text-accentText" />}
+          {experience.comment}
+        </p>
+      )}
 
       {menuOpen && !editing && (
         <div className="mt-2 flex flex-col gap-1 border-t border-surface2 pt-2">
@@ -137,6 +146,7 @@ export function ExperienceRow({
               setRating(experience.rating ?? 7)
               setNoteEnabled(experience.rating !== null)
               setComment(experience.comment ?? '')
+              setShared(experience.shared)
               setEditing(true)
             }}
             className="w-fit text-textDim hover:text-textPrimary"
@@ -194,6 +204,7 @@ export function ExperienceRow({
             rows={2}
             className="champ"
           />
+          <ShareWithFriends comment={comment} rated={noteEnabled} shared={shared} onChange={setShared} />
           <div className="flex items-center gap-2">
             <button
               type="submit"

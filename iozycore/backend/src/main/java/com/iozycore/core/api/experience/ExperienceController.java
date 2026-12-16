@@ -27,14 +27,16 @@ public class ExperienceController {
     @ResponseStatus(HttpStatus.CREATED)
     public ExperienceResponse record(@RequestBody RecordExperienceRequest request) {
         return ExperienceResponse.from(experienceService.record(request.entityId(), request.variantId(),
-                request.experienceType(), request.occurredAt(), request.rating(), request.comment()));
+                request.experienceType(), request.occurredAt(), request.rating(), request.comment(),
+                request.shared()));
     }
 
-    @Operation(summary = "Fix the rating and/or comment of an experience (both fields are "
+    @Operation(summary = "Fix the rating, the comment and whether friends read them (all are "
             + "replaced as they are, null included - see UpdateExperienceRequest)")
     @PatchMapping("/{id}")
     public ExperienceResponse update(@PathVariable UUID id, @RequestBody UpdateExperienceRequest request) {
-        return ExperienceResponse.from(experienceService.update(id, request.rating(), request.comment()));
+        return ExperienceResponse.from(experienceService.update(id, request.rating(), request.comment(),
+                request.shared()));
     }
 
     @Operation(summary = "Delete an experience recorded by mistake - idempotent")

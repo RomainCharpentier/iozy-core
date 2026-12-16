@@ -50,8 +50,11 @@ public class ExperienceJpaEntity {
 
     private String comment;
 
+    @Column(nullable = false)
+    private boolean shared;
+
     public ExperienceJpaEntity(UUID id, UUID entityId, UUID variantId, UUID ownerId, String experienceType,
-                                LocalDate occurredAt, Integer rating, String comment) {
+                                LocalDate occurredAt, Integer rating, String comment, boolean shared) {
         this.id = id;
         this.entityId = entityId;
         this.variantId = variantId;
@@ -60,5 +63,6 @@ public class ExperienceJpaEntity {
         this.occurredAt = occurredAt;
         this.rating = rating;
         this.comment = comment;
+        this.shared = shared;
     }
 }

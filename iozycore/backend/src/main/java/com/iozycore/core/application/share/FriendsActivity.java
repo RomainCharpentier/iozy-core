@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * The wall of the home page (owner, 2026-12-16): what the account and its
@@ -31,6 +32,10 @@ public class FriendsActivity {
                        Integer rating, LocalDate day) {
     }
 
+    /** A comment a friend opened. {@code variantId} null: about the whole work. */
+    public record FriendComment(Friend who, UUID variantId, Integer rating, String comment) {
+    }
+
     private static final int TILES = 24;
 
     private final SharedActivity activity;
@@ -41,19 +46,34 @@ public class FriendsActivity {
 
     public List<Tile> wall() {
         UUID me = utilisateurCourant.proprietaire();
-        Map<UUID, Friend> people = new HashMap<>();
+        Map<UUID, Friend> people = friendsOf(me, activity::isShared);
         accounts.findById(me).ifPresent(account -> people.put(me, friends.seen(account)));
-        friendships.of(me).stream()
-                .filter(Link::accepted)
-                .map(link -> link.other(me))
-                .filter(activity::isShared)
-                .forEach(id -> accounts.findById(id).ifPresent(account -> people.put(id, friends.seen(account))));
         // A visitor is nobody: no account, no friend.
         if (people.isEmpty()) return List.of();
         return activity.latest(people.keySet(), TILES).stream()
                 .map((News news) -> new Tile(people.get(news.ownerId()), news.ownerId().equals(me), news.entityId(),
                         news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.day()))
                 .toList();
+    }
+
+    /** What friends opened on a work. Each comment is opened by itself: the switch of the wall says nothing of them. */
+    public List<FriendComment> commentsOn(UUID entityId) {
+        Map<UUID, Friend> people = friendsOf(utilisateurCourant.proprietaire(), friend -> true);
+        if (people.isEmpty()) return List.of();
+        return activity.commentsOn(entityId, people.keySet()).stream()
+                .map(c -> new FriendComment(people.get(c.ownerId()), c.variantId(), c.rating(), c.comment()))
+                .toList();
+    }
+
+    /** The accepted friends, as one sees them. */
+    private Map<UUID, Friend> friendsOf(UUID me, Predicate<UUID> keep) {
+        Map<UUID, Friend> people = new HashMap<>();
+        friendships.of(me).stream()
+                .filter(Link::accepted)
+                .map(link -> link.other(me))
+                .filter(keep)
+                .forEach(id -> accounts.findById(id).ifPresent(account -> people.put(id, friends.seen(account))));
+        return people;
     }
 
     public boolean isShared() {

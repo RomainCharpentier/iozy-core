@@ -31,7 +31,7 @@ function oeuvre(titre: string, type: string, patch: Partial<WorkProgressDto> = {
 }
 
 function vecu(titre: string, experienceType: string, occurredAt: string, rating: number | null = null): ExperienceResponse {
-  return { id: `${titre}-${occurredAt}`, entityId: `id-${titre}`, variantId: null, experienceType, occurredAt, rating, comment: null }
+  return { id: `${titre}-${occurredAt}`, entityId: `id-${titre}`, variantId: null, experienceType, occurredAt, rating, comment: null, shared: false }
 }
 
 function suite(titre: string, numero: number): ToBuyLineDto {

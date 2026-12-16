@@ -76,7 +76,7 @@ Deux trous que `@TenantId` ne bouche pas :
 
 Le seul franchissement légitime en JPA est la page publique à un pseudo (`readOnBehalfOf.run(proprietaire, …)` dans `PublicProfile`, port `ReadOnBehalfOf` implémenté sur `AuNomDe`).
 
-Le SQL natif (`nativeQuery`, `JdbcTemplate`) ne passe **pas** par `@TenantId` : il doit nommer `owner_id` lui-même. C'est le cas des écritures « insère ou remplace » (`ON CONFLICT (owner_id)`), de la page publique fermée et du jeton de calendrier. Quatre lectures traversent la cloison exprès, et le disent : `JdbcDonneesParProprietaire` (suppression de compte), `JdbcSharedActivity` (le mur de l'accueil : les amis qui ont ouvert leur activité), `SqlEntityReferenceCounter` (ce qui retient une œuvre partagée, tous comptes confondus) et `countByEditionIdAllOwners` (les observations de prix qui retiennent une édition). Une nouvelle requête native sur une table privée sans `owner_id` montre la collection des autres.
+Le SQL natif (`nativeQuery`, `JdbcTemplate`) ne passe **pas** par `@TenantId` : il doit nommer `owner_id` lui-même. C'est le cas des écritures « insère ou remplace » (`ON CONFLICT (owner_id)`), de la page publique fermée et du jeton de calendrier. Quatre lectures traversent la cloison exprès, et le disent : `JdbcDonneesParProprietaire` (suppression de compte), `JdbcSharedActivity` (le mur de l'accueil : les amis qui ont ouvert leur activité ; la fiche : les commentaires qu'ils ont ouverts), `SqlEntityReferenceCounter` (ce qui retient une œuvre partagée, tous comptes confondus) et `countByEditionIdAllOwners` (les observations de prix qui retiennent une édition). Une nouvelle requête native sur une table privée sans `owner_id` montre la collection des autres.
 
 ## Sécurité et sessions
 

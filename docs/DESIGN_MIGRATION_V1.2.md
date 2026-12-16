@@ -3815,3 +3815,14 @@ lot 225 :
   pas tout le mur. Une note donnée à un tome n'est pas celle de la série : elle n'y est pas.
 - Vu avec une copie des vraies données et trois amis jetables, supprimés ensuite ; le parcours `amis` ouvre l'activité
   et la voit arriver chez l'autre.
+
+### Lot 359 — Un commentaire s'ouvre à ses amis, un par un
+
+- En notant une lecture, une case « Montrer le commentaire à mes amis » apparaît dès qu'un commentaire est écrit et que
+  le compte a un ami. Décochée au départ, et les commentaires déjà écrits restent privés (`experience.shared`, V58).
+- L'ami les lit sur la fiche de l'œuvre, « Chez tes amis » : la note, le commentaire et le tome concerné, rien d'autre.
+  Ni « Abandonné » ni la date ne partent : la case ne les nomme pas. Sur la page et non dans le volet, où personne
+  n'irait les chercher.
+- Réglage séparé du mur : ouvrir un commentaire n'ouvre pas son activité, et l'inverse. Un commentaire effacé se
+  referme ; un export restauré aussi.
+- Le parcours `amis` suit un commentaire fermé, puis ouvert, jusqu'à la fiche de l'autre compte.

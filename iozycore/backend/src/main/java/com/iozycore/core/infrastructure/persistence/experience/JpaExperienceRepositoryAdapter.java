@@ -66,7 +66,8 @@ public class JpaExperienceRepositoryAdapter implements ExperienceRepository {
                 experience.experienceType(),
                 experience.occurredAt(),
                 experience.rating().orElse(null),
-                experience.comment()
+                experience.comment(),
+                experience.isShared()
         );
     }
 
@@ -79,7 +80,8 @@ public class JpaExperienceRepositoryAdapter implements ExperienceRepository {
                 jpaEntity.getExperienceType(),
                 jpaEntity.getOccurredAt(),
                 jpaEntity.getRating(),
-                jpaEntity.getComment()
+                jpaEntity.getComment(),
+                jpaEntity.isShared()
         );
     }
 }

@@ -1,5 +1,5 @@
 import { del, get, put } from './client'
-import type { ActivityTileDto, FriendDto, MyFriendsDto } from '@/common/types/share'
+import type { ActivityTileDto, FriendCommentDto, FriendDto, MyFriendsDto } from '@/common/types/share'
 
 /** The friends of the signed-in account, the requests it received and the ones it sent. */
 export function getFriends(): Promise<MyFriendsDto> {
@@ -9,6 +9,11 @@ export function getFriends(): Promise<MyFriendsDto> {
 /** What the account and the friends who share it added, rated or finished, the newest first. */
 export function getFriendsActivity(): Promise<ActivityTileDto[]> {
   return get<ActivityTileDto[]>('/friends/activity')
+}
+
+/** The comments friends opened on a work, the newest first. */
+export function listFriendsComments(entityId: string): Promise<FriendCommentDto[]> {
+  return get<FriendCommentDto[]>(`/friends/comments?entityId=${entityId}`)
 }
 
 /** The open pages whose pseudo contains the text, the closest first. */

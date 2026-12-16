@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 /** The friends of the signed-in account: one asks from the other's page, the other accepts. */
 @RestController
@@ -43,6 +44,12 @@ public class FriendsController {
     @GetMapping("/activity")
     public List<FriendsActivity.Tile> activity() {
         return activity.wall();
+    }
+
+    @Operation(summary = "The comments friends opened on a work, the newest first")
+    @GetMapping("/comments")
+    public List<FriendsActivity.FriendComment> comments(@RequestParam UUID entityId) {
+        return activity.commentsOn(entityId);
     }
 
     @Operation(summary = "Ask an account to be friends, or accept when it already asked. "

@@ -43,6 +43,7 @@ public class Experience {
     private final LocalDate occurredAt;
     private Integer rating; // nullable
     private String comment;
+    private boolean shared; // the comment is open to friends, its rating with it
     private final List<DomainEvent> pendingEvents = new ArrayList<>();
 
     private Experience(UUID id, UUID entityId, UUID variantId, UUID ownerId, String experienceType,
@@ -86,8 +87,10 @@ public class Experience {
     }
 
     public static Experience reconstitute(UUID id, UUID entityId, UUID variantId, UUID ownerId, String experienceType,
-                                           LocalDate occurredAt, Integer rating, String comment) {
-        return new Experience(id, entityId, variantId, ownerId, experienceType, occurredAt, rating, comment);
+                                           LocalDate occurredAt, Integer rating, String comment, boolean shared) {
+        Experience experience = new Experience(id, entityId, variantId, ownerId, experienceType, occurredAt, rating, comment);
+        experience.shared = shared;
+        return experience;
     }
 
     public void updateRating(Integer newRating) {
@@ -99,6 +102,12 @@ public class Experience {
 
     public void updateComment(String newComment) {
         this.comment = newComment;
+        share(shared);
+    }
+
+    /** Open the comment to friends, or close it. Without a comment there is nothing to open. */
+    public void share(boolean open) {
+        this.shared = open && comment != null && !comment.isBlank();
     }
 
     public List<DomainEvent> pullDomainEvents() {
@@ -137,5 +146,9 @@ public class Experience {
 
     public String comment() {
         return comment;
+    }
+
+    public boolean isShared() {
+        return shared;
     }
 }

@@ -67,6 +67,7 @@ import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
 import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import { FaitsFiche } from './FaitsFiche'
 import { BasFiche } from './BasFiche'
+import { CommentairesAmis } from './CommentairesAmis'
 import { animerEntreeFiche } from './entreeFiche'
 import { plageDeTomes } from './etages'
 import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
@@ -1006,6 +1007,9 @@ export function EntityDetailPage() {
               <BoutonEnviesHero dedans={dansEnvies} onBasculer={() => void basculerEnvies()} disabled={wishlist.isPending} />
             )}
           </div>
+
+          {/* On the page, not in the panel: nobody would look for them there. */}
+          {!estInvite && <CommentairesAmis entityId={entityId} variants={entity.variants} />}
       </div>
 
       {groupeActif && tomeOuvert !== null && (

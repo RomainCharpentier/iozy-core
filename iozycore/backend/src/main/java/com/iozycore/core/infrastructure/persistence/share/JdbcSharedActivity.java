@@ -13,8 +13,8 @@ import java.util.UUID;
 
 /**
  * Native SQL: the owners are named in each query, @TenantId does not apply
- * here. {@link #latest} reads the rows of OTHER accounts on purpose, the ones
- * its caller allows.
+ * here. {@link #latest} and {@link #commentsOn} read the rows of OTHER accounts
+ * on purpose, the ones their caller allows.
  */
 @Repository
 @RequiredArgsConstructor
@@ -81,5 +81,16 @@ public class JdbcSharedActivity implements SharedActivity {
                 (row, i) -> new News(row.getObject("owner_id", UUID.class), row.getObject("entity_id", UUID.class),
                         row.getString("title"), row.getString("cover"), Kind.valueOf(row.getString("kind")),
                         row.getObject("rating", Integer.class), row.getObject("day", LocalDate.class)));
+    }
+
+    @Override
+    public List<Comment> commentsOn(UUID entityId, Collection<UUID> ownerIds) {
+        return jdbc.query("""
+                        SELECT owner_id, variant_id, rating, comment FROM experience
+                        WHERE entity_id = :entity AND owner_id IN (:owners) AND shared
+                        ORDER BY occurred_at DESC, id""",
+                Map.of("entity", entityId, "owners", ownerIds),
+                (row, i) -> new Comment(row.getObject("owner_id", UUID.class), row.getObject("variant_id", UUID.class),
+                        row.getObject("rating", Integer.class), row.getString("comment")));
     }
 }

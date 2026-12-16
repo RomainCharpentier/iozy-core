@@ -22,6 +22,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -191,5 +193,70 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         owns(ME, work("Mine"), 5);
 
         assertThat(lines()).hasSize(5).last().isEqualTo("Mine ADDED");
+    }
+
+    private String record(UUID work, String rest) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(post("/api/experiences").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"entityId\":\"" + work + "\",\"experienceType\":\"READ\",\"occurredAt\":\"2026-01-02\"," + rest + "}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asText();
+    }
+
+    private JsonNode rewrite(String id, String body) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(patch("/api/experiences/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+
+    private JsonNode commentsSeenBy(AppUserDetailsService.Principal reader, UUID work) throws Exception {
+        entityManager.flush();
+        return objectMapper.readTree(mockMvc.perform(get("/api/friends/comments").param("entityId", work.toString())
+                        .with(user(reader))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+
+    @Test
+    void a_comment_is_read_by_friends_only_once_opened_and_only_that_one() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        AppUserDetailsService.Principal stranger = account("max");
+        AppUserDetailsService.Principal waiting = account("noe");
+        friendships.request(waiting.id(), ME);
+        UUID pluto = work("Pluto");
+        String opened = record(pluto, "\"rating\":9,\"comment\":\"A masterpiece\",\"shared\":true");
+        record(pluto, "\"rating\":2,\"comment\":\"Kept for me\"");
+
+        JsonNode seen = commentsSeenBy(lea, pluto);
+        assertThat(seen).hasSize(1);
+        assertThat(seen.get(0).get("who").get("pseudo").asText()).isEqualTo(IDENTITE_DE_TEST.pseudo());
+        assertThat(seen.get(0).get("comment").asText()).isEqualTo("A masterpiece");
+        assertThat(seen.get(0).get("rating").asInt()).isEqualTo(9);
+        // What the author ticked, and no more: neither the kind of experience nor its day.
+        assertThat(seen.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("who", "variantId", "rating", "comment");
+        assertThat(commentsSeenBy(lea, work("Monster"))).isEmpty();
+        assertThat(commentsSeenBy(stranger, pluto)).isEmpty();
+        assertThat(commentsSeenBy(waiting, pluto)).isEmpty();
+        // Mine are on the page already, with what edits them.
+        assertThat(commentsSeenBy(IDENTITE_DE_TEST, pluto)).isEmpty();
+
+        // An older client sends no "shared": the comment closes, it never opens by itself.
+        assertThat(rewrite(opened, "{\"rating\":9,\"comment\":\"Changed\"}").get("shared").asBoolean()).isFalse();
+        assertThat(commentsSeenBy(lea, pluto)).isEmpty();
+
+        assertThat(rewrite(opened, "{\"rating\":9,\"comment\":\"Changed\",\"shared\":true}").get("shared").asBoolean()).isTrue();
+        assertThat(commentsSeenBy(lea, pluto)).hasSize(1);
+        friendships.remove(ME, lea.id());
+        assertThat(commentsSeenBy(lea, pluto)).isEmpty();
+    }
+
+    @Test
+    void nothing_is_opened_without_a_comment() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        UUID work = work("Akira");
+        String id = record(work, "\"rating\":3,\"shared\":true");
+        assertThat(commentsSeenBy(lea, work)).isEmpty();
+
+        rewrite(id, "{\"rating\":3,\"comment\":\"Read it\",\"shared\":true}");
+        assertThat(commentsSeenBy(lea, work)).hasSize(1);
+        // The comment is erased: what opened it goes with it.
+        assertThat(rewrite(id, "{\"rating\":3,\"comment\":\" \",\"shared\":true}").get("shared").asBoolean()).isFalse();
+        assertThat(commentsSeenBy(lea, work)).isEmpty();
     }
 }

@@ -12,7 +12,7 @@ public final class ExperienceDtos {
 
     /** variantId (optional) says which volume the experience is about - see Experience on the domain side. */
     public record RecordExperienceRequest(UUID entityId, UUID variantId, String experienceType, LocalDate occurredAt,
-                                           Integer rating, String comment) {
+                                           Integer rating, String comment, boolean shared) {
     }
 
     /**
@@ -24,18 +24,18 @@ public final class ExperienceDtos {
      * Both fields are replaced as they are, {@code null} included: this is
      * what allows erasing a rating or a comment, impossible with a
      * "null = unchanged" semantics. The form always sends both
-     * of them.
+     * of them. {@code shared} absent means closed: a comment never opens by itself.
      */
-    public record UpdateExperienceRequest(Integer rating, String comment) {
+    public record UpdateExperienceRequest(Integer rating, String comment, boolean shared) {
     }
 
     public record ExperienceResponse(UUID id, UUID entityId, UUID variantId, String experienceType,
-                                      LocalDate occurredAt, Integer rating, String comment) {
+                                      LocalDate occurredAt, Integer rating, String comment, boolean shared) {
         public static ExperienceResponse from(Experience experience) {
             return new ExperienceResponse(
                     experience.id(), experience.entityId(), experience.variantId().orElse(null),
                     experience.experienceType(), experience.occurredAt(), experience.rating().orElse(null),
-                    experience.comment());
+                    experience.comment(), experience.isShared());
         }
     }
 }

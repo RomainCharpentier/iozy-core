@@ -135,22 +135,22 @@ class CatalogUseCasesTest {
         void refuses_a_type_the_universe_does_not_allow_and_a_volume_of_another_work() {
             Entity work = entities.save(Entity.create(manga, "Berserk"));
 
-            assertThatThrownBy(() -> service.record(work.id(), null, "PLAYED", LocalDate.now(), null, null))
+            assertThatThrownBy(() -> service.record(work.id(), null, "PLAYED", LocalDate.now(), null, null, false))
                     .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> service.record(work.id(), UUID.randomUUID(), "READ", LocalDate.now(), null, null))
+            assertThatThrownBy(() -> service.record(work.id(), UUID.randomUUID(), "READ", LocalDate.now(), null, null, false))
                     .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> service.record(UUID.randomUUID(), null, "READ", LocalDate.now(), null, null))
+            assertThatThrownBy(() -> service.record(UUID.randomUUID(), null, "READ", LocalDate.now(), null, null, false))
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
         @Test
         void an_out_of_range_rating_changes_nothing() {
             Entity work = entities.save(Entity.create(manga, "Berserk"));
-            Experience recorded = service.record(work.id(), null, "READ", LocalDate.now(), 7, null);
+            Experience recorded = service.record(work.id(), null, "READ", LocalDate.now(), 7, null, false);
 
-            assertThatThrownBy(() -> service.update(recorded.id(), 42, "!")).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> service.update(recorded.id(), 42, "!", false)).isInstanceOf(IllegalArgumentException.class);
             assertThat(experiences.findById(recorded.id()).orElseThrow().rating()).contains(7);
-            assertThatThrownBy(() -> service.update(UUID.randomUUID(), 5, null)).isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> service.update(UUID.randomUUID(), 5, null, false)).isInstanceOf(NotFoundException.class);
         }
     }
 

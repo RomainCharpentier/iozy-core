@@ -50,11 +50,11 @@ class ExperienceReversibilityIntegrationTest extends PostgresIntegrationTest {
         UUID entityId = uneOeuvre("Monster");
 
         ExperienceResponse creee = experienceController.record(new RecordExperienceRequest(
-                entityId, null, "READ", LocalDate.now(), 7, "Lu d'une traite"));
+                entityId, null, "READ", LocalDate.now(), 7, "Lu d'une traite", false));
         assertThat(experienceController.byEntity(entityId)).extracting(ExperienceResponse::id).contains(creee.id());
 
         ExperienceResponse modifiee = experienceController.update(
-                creee.id(), new UpdateExperienceRequest(9, "Relu, encore meilleur"));
+                creee.id(), new UpdateExperienceRequest(9, "Relu, encore meilleur", false));
 
         assertThat(modifiee.rating()).isEqualTo(9);
         assertThat(modifiee.comment()).isEqualTo("Relu, encore meilleur");
@@ -81,9 +81,9 @@ class ExperienceReversibilityIntegrationTest extends PostgresIntegrationTest {
         UUID entityId = uneOeuvre("Pluto");
         LocalDate date = LocalDate.of(2026, 3, 14);
         ExperienceResponse creee = experienceController.record(new RecordExperienceRequest(
-                entityId, null, "READ", date, 5, null));
+                entityId, null, "READ", date, 5, null, false));
 
-        ExperienceResponse modifiee = experienceController.update(creee.id(), new UpdateExperienceRequest(8, "Mieux"));
+        ExperienceResponse modifiee = experienceController.update(creee.id(), new UpdateExperienceRequest(8, "Mieux", false));
 
         assertThat(modifiee.experienceType()).isEqualTo("READ");
         assertThat(modifiee.occurredAt()).isEqualTo(date);
@@ -94,11 +94,11 @@ class ExperienceReversibilityIntegrationTest extends PostgresIntegrationTest {
     void une_note_et_un_commentaire_peuvent_etre_effaces() {
         UUID entityId = uneOeuvre("Vagabond");
         ExperienceResponse creee = experienceController.record(new RecordExperienceRequest(
-                entityId, null, "READ", LocalDate.now(), 6, "Un avis vite écrit"));
+                entityId, null, "READ", LocalDate.now(), 6, "Un avis vite écrit", false));
 
         // null does not mean "unchanged" here but "clears" - otherwise a
         // rating set by mistake could never be removed again.
-        ExperienceResponse effacee = experienceController.update(creee.id(), new UpdateExperienceRequest(null, null));
+        ExperienceResponse effacee = experienceController.update(creee.id(), new UpdateExperienceRequest(null, null, false));
 
         assertThat(effacee.rating()).isNull();
         assertThat(effacee.comment()).isNull();
@@ -108,9 +108,9 @@ class ExperienceReversibilityIntegrationTest extends PostgresIntegrationTest {
     void une_note_hors_bornes_est_refusee_et_ne_modifie_rien() {
         UUID entityId = uneOeuvre("Berserk");
         ExperienceResponse creee = experienceController.record(new RecordExperienceRequest(
-                entityId, null, "READ", LocalDate.now(), 7, null));
+                entityId, null, "READ", LocalDate.now(), 7, null, false));
 
-        assertThatThrownBy(() -> experienceController.update(creee.id(), new UpdateExperienceRequest(42, null)))
+        assertThatThrownBy(() -> experienceController.update(creee.id(), new UpdateExperienceRequest(42, null, false)))
                 .isInstanceOf(IllegalArgumentException.class);
 
         assertThat(experienceController.byEntity(entityId)).singleElement()
@@ -121,7 +121,7 @@ class ExperienceReversibilityIntegrationTest extends PostgresIntegrationTest {
     void supprimer_une_experience_est_idempotent() {
         UUID entityId = uneOeuvre("Blame");
         ExperienceResponse creee = experienceController.record(new RecordExperienceRequest(
-                entityId, null, "READ", LocalDate.now(), 7, null));
+                entityId, null, "READ", LocalDate.now(), 7, null, false));
         experienceController.delete(creee.id());
 
         // Double click, or obsolete tile after a late reload: never

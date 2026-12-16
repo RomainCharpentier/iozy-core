@@ -83,6 +83,7 @@ export interface RecordExperienceRequest {
   occurredAt: LocalDateString
   rating?: number
   comment?: string
+  shared?: boolean
 }
 
 export interface ExperienceResponse {
@@ -93,6 +94,8 @@ export interface ExperienceResponse {
   occurredAt: LocalDateString
   rating: number | null
   comment: string | null
+  /** The comment, and its rating, are open to friends. */
+  shared: boolean
 }
 
 // --- Wishlist ---

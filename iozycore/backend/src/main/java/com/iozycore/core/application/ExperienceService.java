@@ -29,7 +29,7 @@ public class ExperienceService {
      */
     @Transactional
     public Experience record(UUID entityId, UUID variantId, String experienceType, LocalDate occurredAt,
-                             Integer rating, String comment) {
+                             Integer rating, String comment, boolean shared) {
         Entity entity = entityRepository.findById(entityId)
                 .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
         // A work always has a known type: a missing one is a server defect (500).
@@ -41,20 +41,22 @@ public class ExperienceService {
         if (variantId != null && entity.variants().stream().noneMatch(v -> v.id().equals(variantId))) {
             throw new IllegalArgumentException("Variant introuvable sur cette Entity : " + variantId);
         }
-        return experienceRepository.save(
-                Experience.record_(entityId, variantId, experienceType, occurredAt, rating, comment));
+        Experience experience = Experience.record_(entityId, variantId, experienceType, occurredAt, rating, comment);
+        experience.share(shared);
+        return experienceRepository.save(experience);
     }
 
     /**
-     * Replaces the rating and the comment as they are, null included. The 0-10
+     * Replaces the rating, the comment and whether friends read them, as they are, null included. The 0-10
      * bound lives in the domain (Experience.updateRating); its refusal is a 400.
      */
     @Transactional
-    public Experience update(UUID id, Integer rating, String comment) {
+    public Experience update(UUID id, Integer rating, String comment, boolean shared) {
         Experience experience = experienceRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Expérience introuvable : " + id));
         experience.updateRating(rating);
         experience.updateComment(comment);
+        experience.share(shared);
         return experienceRepository.save(experience);
     }
 

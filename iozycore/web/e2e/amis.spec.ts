@@ -24,16 +24,16 @@ async function nouveauCompte(browser: Browser, pseudo: string) {
 test('ask from a page, accept from the home page, and both profiles list each other', async ({ page, browser }) => {
   const suffixe = Date.now()
   const pseudo = `ami${String(suffixe).slice(-6)}`
-  // An empty page answers "n'existe pas": one wish is enough to open it.
+  // An empty page answers "n'existe pas": one work is enough to open it.
   await page.goto('/')
   const entetes = { 'X-XSRF-TOKEN': await jetonCsrf(page) }
   const type = await page.request.post('/api/entity-types', {
     headers: entetes,
-    data: { code: `VOEUX_${suffixe}`, label: `Vœux ${suffixe}`, allowedExperienceTypes: [], customFieldKeys: [] },
+    data: { code: `VOEUX_${suffixe}`, label: `Vœux ${suffixe}`, allowedExperienceTypes: ['READ'], customFieldKeys: [] },
   })
   expect(type.ok()).toBe(true)
   const { id: entityTypeId } = (await type.json()) as { id: string }
-  expect((await page.request.post('/api/wishlist', { headers: entetes, data: { entityTypeId, title: `Envie ${suffixe}` } })).ok()).toBe(true)
+  expect((await page.request.post('/api/entities/quick-add', { headers: entetes, data: { entityTypeId, title: `Chez moi ${suffixe}`, condition: 'NEW' } })).ok()).toBe(true)
 
   const lui = await nouveauCompte(browser, pseudo)
 
@@ -62,7 +62,8 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   // --- What he adds shows on the wall of the suite's account once he opens his activity, not before
   const sesEntetes = { 'X-XSRF-TOKEN': await jetonCsrf(lui.page) }
   const work = `Mur ${suffixe}`
-  expect((await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: work, condition: 'NEW' } })).ok()).toBe(true)
+  const added = await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: work, condition: 'NEW' } })
+  expect(added.ok()).toBe(true)
   const tuile = page.getByRole('link', { name: new RegExp(`^${work}, ajouté par ${pseudo}`) })
   const wallIsRead = () => page.waitForResponse((r) => r.url().endsWith('/api/friends/activity') && r.ok())
   let read = wallIsRead()
@@ -77,6 +78,30 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await page.reload()
   await read
   await expect(tuile).toBeVisible()
+
+  // --- He comments the work: closed until he opens that comment, then read on the page of the work
+  await tuile.click()
+  await expect(page.getByRole('heading', { name: work, level: 1 })).toBeVisible()
+  const workPath = new URL(page.url()).pathname
+  const comments = page.getByRole('region', { name: 'Chez tes amis' })
+  await lui.page.goto(workPath)
+  await lui.page.getByRole('button', { name: 'Notes, tags et outils' }).click()
+  await lui.page.getByRole('button', { name: 'Noter une lecture' }).click()
+  await lui.page.getByRole('button', { name: 'Ajouter une expérience' }).click()
+  await lui.page.getByPlaceholder('Commentaire (optionnel)').fill('Une merveille')
+  await lui.page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(lui.page.getByText('Une merveille')).toBeVisible()
+  const commentsAreRead = page.waitForResponse((r) => r.url().includes('/api/friends/comments') && r.ok())
+  await page.reload()
+  await commentsAreRead
+  await expect(comments).toHaveCount(0)
+  await lui.page.getByRole('button', { name: /^Actions sur l'expérience/ }).click()
+  await lui.page.getByRole('button', { name: 'Modifier la note et le commentaire' }).click()
+  await lui.page.getByRole('checkbox', { name: 'Montrer le commentaire à mes amis' }).check()
+  await lui.page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(lui.page.getByRole('img', { name: 'Visible par mes amis' })).toBeVisible()
+  await page.reload()
+  await expect(comments.getByText('Une merveille')).toBeVisible()
 
   // --- He removes the link: gone on both sides
   await lui.page.goto(`/u/${COMPTE.pseudo}`)

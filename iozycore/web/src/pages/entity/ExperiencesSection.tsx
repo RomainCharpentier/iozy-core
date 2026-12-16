@@ -6,6 +6,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ExperienceRow } from './ExperienceRow'
+import { ShareWithFriends } from './ShareWithFriends'
 import { variantLabel } from '@/common/lib/attributsTome'
 import type { ExperienceResponse, VariantDto } from '@/common/types/api'
 import { libelleExperienceType } from '@/common/lib/experiences'
@@ -30,6 +31,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
   // Off until asked for: a slider left alone is not a rating of 7.
   const [rated, setRated] = useState(false)
   const [comment, setComment] = useState('')
+  const [shared, setShared] = useState(false)
 
   const addMutation = useMutation({
     mutationFn: recordExperience,
@@ -37,6 +39,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
       queryClient.invalidateQueries({ queryKey: queryKeys.experiences(entityId) })
       setFormOpen(false)
       setComment('')
+      setShared(false)
       setRating(7)
       setRated(false)
       setVariantId('')
@@ -74,6 +77,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
               occurredAt: new Date().toISOString().slice(0, 10),
               rating: rated ? rating : undefined,
               comment: comment.trim() || undefined,
+              shared: shared && comment.trim() !== '',
             })
           }}
           className="flex flex-col gap-3 rounded-[15px] bg-background p-4"
@@ -133,6 +137,7 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
             rows={2}
             className="champ"
           />
+          <ShareWithFriends comment={comment} rated={rated} shared={shared} onChange={setShared} />
 
           <button
             type="submit"

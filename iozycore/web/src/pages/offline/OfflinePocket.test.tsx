@@ -30,6 +30,7 @@ describe('OfflinePocket', () => {
   it('says it is a copy, with its date, and what it does not hold', () => {
     rendre()
     expect(screen.getByText('Le serveur ne répond pas.')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Un titre…')).toBeInTheDocument()
     expect(screen.getByText(/^Copie du 19 novembre.*1 œuvre\. Ce que tu as ajouté depuis n’y est pas\.$/)).toBeInTheDocument()
   })
 

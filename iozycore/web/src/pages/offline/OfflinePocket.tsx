@@ -57,7 +57,7 @@ export function OfflinePocket({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Un title…"
+          placeholder="Un titre…"
           autoFocus
           className="champ w-full pl-11"
         />

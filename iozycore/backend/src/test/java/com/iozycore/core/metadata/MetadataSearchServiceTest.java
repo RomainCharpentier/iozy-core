@@ -6,14 +6,19 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.catalog.CatalogSearchService;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class MetadataSearchServiceTest {
 
@@ -106,6 +111,53 @@ class MetadataSearchServiceTest {
 
         assertThat(results).hasSize(1); // not two "Naruto" entries
         assertThat(results.get(0).source()).isEqualTo("FAKE"); // the first provider in the list wins
+    }
+
+    @Test
+    void a_silent_source_holds_back_the_first_search_a_little_and_the_next_ones_not_at_all() throws Exception {
+        CountDownLatch answers = new CountDownLatch(1);
+        MetadataProvider silent = new BlockedProvider(answers, List.of(candidate("Boruto")));
+        MetadataProvider quick = new FakeMetadataProvider(List.of(candidate("Naruto")));
+        MetadataSearchService service = new MetadataSearchService(List.of(silent, quick), List.of(), new CatalogSearchService(new FakeEntityRepository(List.of())));
+
+        assertThat(service.search(MANGA, "first")).extracting(MetadataCandidate::title).containsExactly("Naruto");
+        assertTimeoutPreemptively(Duration.ofSeconds(1), () ->
+                assertThat(service.search(MANGA, "second")).extracting(MetadataCandidate::title).containsExactly("Naruto"));
+
+        // What it says in the end is not lost: the same search, asked again, is complete.
+        answers.countDown();
+        for (int i = 0; i < 100 && service.search(MANGA, "first").size() < 2; i++) {
+            Thread.sleep(20);
+        }
+        assertThat(service.search(MANGA, "first")).extracting(MetadataCandidate::title).containsExactly("Boruto", "Naruto");
+    }
+
+    @Test
+    void a_slow_source_is_waited_for_when_the_others_found_nothing() {
+        CountDownLatch answers = new CountDownLatch(1);
+        MetadataProvider slow = new BlockedProvider(answers, List.of(candidate("Boruto")));
+        MetadataSearchService service = new MetadataSearchService(List.of(slow, new FakeMetadataProvider(List.of())), List.of(), new CatalogSearchService(new FakeEntityRepository(List.of())));
+
+        CompletableFuture.delayedExecutor(2500, TimeUnit.MILLISECONDS).execute(answers::countDown);
+        assertThat(service.search(MANGA, "boruto")).extracting(MetadataCandidate::title).containsExactly("Boruto");
+    }
+
+    @Test
+    void a_source_that_breaks_does_not_fail_the_search() {
+        MetadataProvider broken = new MetadataProvider() {
+            @Override
+            public boolean supports(EntityType entityType) {
+                return true;
+            }
+
+            @Override
+            public List<MetadataCandidate> search(String query) {
+                throw new IllegalStateException("down");
+            }
+        };
+        MetadataSearchService service = new MetadataSearchService(List.of(broken, new FakeMetadataProvider(List.of(candidate("Naruto")))), List.of(), new CatalogSearchService(new FakeEntityRepository(List.of())));
+
+        assertThat(service.search(MANGA, "naruto")).extracting(MetadataCandidate::title).containsExactly("Naruto");
     }
 
     @Test
@@ -268,6 +320,24 @@ class MetadataSearchServiceTest {
         public List<MetadataCandidate> search(String query) {
             callCount++;
             return results;
+        }
+    }
+
+    /** Answers only once the test says so. */
+    private record BlockedProvider(CountDownLatch gate, List<MetadataCandidate> found) implements MetadataProvider {
+        @Override
+        public boolean supports(EntityType entityType) {
+            return true;
+        }
+
+        @Override
+        public List<MetadataCandidate> search(String query) {
+            try {
+                gate.await();
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            return found;
         }
     }
 

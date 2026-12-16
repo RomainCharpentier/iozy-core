@@ -3932,3 +3932,13 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Gardé : sur la fiche, un tome possédé sans jaquette reste un cadre numéroté. Répéter la même image sur cinq tomes
   ferait croire que ce sont les leurs.
 - Profil : rien à corriger.
+
+### Lot 370 — Une source en panne ne ralentit plus la recherche
+
+- Mesure (16 décembre, copie des données) : jeu vidéo et jeu de société 0,2 à 0,4 s ; manga 6 s, dont 5 à attendre Jikan,
+  en panne. Les sources étaient interrogées l'une après l'autre.
+- Elles le sont maintenant en même temps (`MetadataSearchService`). Une source lente est attendue 2 s au plus, puis plus
+  du tout tant qu'elle reste lente ; elle est toujours interrogée, donc elle revient seule. Si les autres n'ont rien
+  trouvé, on l'attend. Seule la réponse complète entre en cache.
+- Après : 2 s pour la première recherche, puis 0,5 s, avec autant de résultats.
+- Choisi : pas de copie des catalogues en base. Elle n'aide pas pour un titre jamais cherché, et les tomes y sont déjà.

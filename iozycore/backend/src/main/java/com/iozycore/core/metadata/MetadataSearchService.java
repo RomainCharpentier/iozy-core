@@ -4,15 +4,22 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.catalog.CatalogSearchService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -43,11 +50,19 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MetadataSearchService {
 
     private final List<MetadataProvider> providers;
     private final List<BarcodeMetadataProvider> barcodeProviders;
     private final CatalogSearchService catalogue;
+
+    /** How long a search waits for a slow source once another one has answered. */
+    private static final Duration PATIENCE = Duration.ofSeconds(2);
+
+    /** The sources that went over it last time. */
+    private final Set<MetadataProvider> late = ConcurrentHashMap.newKeySet();
+    private final ExecutorService sideBySide = Executors.newVirtualThreadPerTaskExecutor();
 
     // Key = entityTypeId + normalized query/barcode. The search by
     // title caches the RAW result of the providers (before the "already
@@ -120,15 +135,8 @@ public class MetadataSearchService {
      */
     public List<MetadataCandidate> search(EntityType entityType, String query, boolean includeOwned) {
         String cacheKey = cacheKey(entityType, query);
-        List<MetadataCandidate> rawResults = searchCache.get(cacheKey).orElseGet(() -> {
-            List<MetadataCandidate> fetched = providers.stream()
-                    .filter(provider -> provider.supports(entityType))
-                    .flatMap(provider -> provider.search(query).stream())
-                    .collect(Collectors.toList());
-            List<MetadataCandidate> deduped = dedupeByTitle(fetched);
-            searchCache.put(cacheKey, deduped);
-            return deduped;
-        });
+        List<MetadataCandidate> rawResults = searchCache.get(cacheKey)
+                .orElseGet(() -> askAll(entityType, query, cacheKey));
 
         if (includeOwned) {
             return rawResults;
@@ -139,6 +147,67 @@ public class MetadataSearchService {
         return rawResults.stream()
                 .filter(candidate -> !alreadyOwnedTitles.contains(normalize(candidate.title())))
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Asks every source at the same time. One that is silent does not hold back what the others found:
+     * one after the other, a Jikan that was down made each manga search last 6 seconds (measured on
+     * 2026-12-16), against 1 without it.
+     *
+     * <p>The wait is at most {@link #PATIENCE}, and a source that went over it is no longer waited for
+     * until it is quick again: it is still asked each time, so it comes back by itself. When the others
+     * found nothing, the slow ones are waited for: their answer is then the only one.
+     *
+     * <p>Only the complete answer is cached, when the last source is done: the next identical search has it.
+     */
+    private List<MetadataCandidate> askAll(EntityType entityType, String query, String cacheKey) {
+        long start = System.nanoTime();
+        Map<MetadataProvider, CompletableFuture<List<MetadataCandidate>>> answers = new LinkedHashMap<>();
+        for (MetadataProvider provider : providers) {
+            if (provider.supports(entityType)) {
+                answers.put(provider, CompletableFuture.supplyAsync(() -> {
+                    List<MetadataCandidate> found = provider.search(query);
+                    if (System.nanoTime() - start <= PATIENCE.toNanos()) {
+                        late.remove(provider);
+                    }
+                    return found;
+                }, sideBySide).exceptionally(e -> {
+                    log.warn("{} failed for '{}': {}", provider.getClass().getSimpleName(), query, e.getMessage());
+                    return List.of();
+                }));
+            }
+        }
+        CompletableFuture<List<MetadataCandidate>> complete = allOf(answers.values()).thenApply(done -> {
+            List<MetadataCandidate> all = merge(answers.values());
+            searchCache.put(cacheKey, all);
+            return all;
+        });
+
+        allOf(answers.entrySet().stream().filter(e -> !late.contains(e.getKey())).map(Map.Entry::getValue).toList())
+                .completeOnTimeout(null, PATIENCE.toMillis(), TimeUnit.MILLISECONDS)
+                .join();
+        List<MetadataCandidate> soFar = merge(answers.values());
+        if (soFar.isEmpty()) {
+            return complete.join();
+        }
+        answers.forEach((provider, answer) -> {
+            if (!answer.isDone() && late.add(provider)) {
+                log.info("{} is slow: the searches no longer wait for it", provider.getClass().getSimpleName());
+            }
+        });
+        return soFar;
+    }
+
+    private static CompletableFuture<Void> allOf(Collection<CompletableFuture<List<MetadataCandidate>>> answers) {
+        return CompletableFuture.allOf(answers.toArray(CompletableFuture[]::new));
+    }
+
+    /** What has arrived, in the order of the sources: the first one wins a title that two of them know. */
+    private static List<MetadataCandidate> merge(Collection<CompletableFuture<List<MetadataCandidate>>> answers) {
+        return dedupeByTitle(answers.stream()
+                .filter(CompletableFuture::isDone)
+                .flatMap(answer -> answer.join().stream())
+                .toList());
     }
 
     /** The sources switched off are part of it: an answer of theirs must not outlive the switch. */

@@ -3887,3 +3887,17 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
   tome ou une édition fait échouer le test tant que la fusion ne la déplace pas. Nouveau point d'extension
   `WorkMergeHook` (les éditions des mangas).
 - L'ancienne adresse de la fiche absorbée ne mène plus nulle part.
+
+### Lot 366 — Ajouter à la main ce qu'aucune source ne connaît
+
+- Catalogue : sous les résultats, « Ajouter « … » » dans la catégorie choisie, ou une puce par catégorie sous « Tout ».
+  Jusqu'ici, un titre inconnu des sources était une impasse. L'aperçu demande alors la date de sortie et l'adresse de
+  l'image (facultatives), et le tome pour un manga ; aucune source n'est interrogée, car elle répondrait par un homonyme.
+- La nouvelle fiche porte « À vérifier ». Chaque minute, une tâche demande à Gemini s'il connaît ce titre et si la date
+  est juste : s'il en est sûr, la marque part. S'il doute, sa raison s'affiche dans Administration → Œuvres à vérifier,
+  où l'administrateur valide. S'il se tait (quota, pas de clé), la marque reste ; pause d'une heure, puis nouvel essai.
+- L'ajout n'attend jamais l'IA. La fiche et sa marque s'écrivent dans la même transaction. Une œuvre déjà au catalogue
+  n'est jamais remise à vérifier.
+- Fusion (lot 365) : ce qui a été saisi sur une fiche encore à vérifier ne remplace plus la valeur de la fiche gardée.
+- Table `work_review` (V59) : une ligne = à vérifier. L'export ne la contient pas.
+- Non vérifié : une vraie réponse de Gemini (quota du jour épuisé pendant les essais).

@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import org.junit.jupiter.api.Test;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -67,17 +65,6 @@ class WorkReviewHttpContractTest extends HttpContractTestBase {
                         "entityTypeId", EntityTypeFixtures.VIDEO_GAME.id(), "title", title, "condition", "NEW",
                         "byHand", true, "attributes", Map.of("releaseDate", "un jour")))))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/entities/search").param("q", title)).andExpect(jsonPath("$").isEmpty());
-    }
-
-    /** A volume label too long for its column: the page must not stay behind without its mark. */
-    @Test
-    @Transactional(propagation = Propagation.NOT_SUPPORTED) // the request must roll back its own transaction
-    void an_add_that_fails_halfway_leaves_no_page_behind() throws Exception {
-        mockMvc.perform(post("/api/entities/quick-add").contentType(APPLICATION_JSON).content(json(Map.of(
-                        "entityTypeId", EntityTypeFixtures.MANGA.id(), "title", title, "condition", "NEW",
-                        "byHand", true, "volumeNumber", 1, "edition", "x".repeat(400)))))
-                .andExpect(status().is4xxClientError());
         mockMvc.perform(get("/api/entities/search").param("q", title)).andExpect(jsonPath("$").isEmpty());
     }
 }

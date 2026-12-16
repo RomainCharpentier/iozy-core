@@ -130,7 +130,6 @@ class VisiteHttpContractTest extends PostgresIntegrationTest {
                 "/api/metadata/details?externalId=1",
                 "/api/metadata/lookup-barcode?barcode=9782723442275",
                 "/api/metadata/volumes?query=naruto",
-                "/api/wishlist/lookup?query=naruto",
                 "/api/purchase-analysis/editions/search?query=naruto",
                 // Gemini: what a work is about, and the ideas of the home screen.
                 "/api/works/" + UUID.randomUUID() + "/story",

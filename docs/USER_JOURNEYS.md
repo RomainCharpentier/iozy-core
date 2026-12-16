@@ -316,20 +316,11 @@ appel côté web, aucun côté iOS, aucun script, et **zéro ligne** dans la tab
 un exemplaire n'est plus refusable pour cause de prêt (voir §18).
 **Statut** : `SUPPRIMÉ`
 
-### 17. Marquer un exemplaire vendu ou perdu
-**Étapes** : menu « … » ▸ « Marquer vendu » ou « Marquer perdu ».
-**Résultat** : l'exemplaire quitte le décompte des possessions ; le tome
-redevient « Manquant » ; l'exemplaire reste visible sous « Exemplaires passés »
-avec sa pastille **Vendu** ou **Perdu**.
-**Branches** : **aucun retour arrière** — aucun endpoint ne redonne le statut
-`OWNED` (voir §Undo).
-**Écrans** : **client iOS uniquement** depuis le 2026-08-27 — le web n'a plus
-de surface pour ces deux gestes (voir §15).
-**Backend** : `POST /ownerships/{id}/sell`, `/lose`, et `/restore` qui les
-annule. Cette dernière n'a aujourd'hui **aucun appelant** et est conservée à
-dessein : sans elle, « vendu » et « perdu » seraient des allers simples depuis
-l'iPhone. C'est un écran qui manque, pas du code mort.
-**Statut** : `COMPLET`
+### 17. ~~Marquer un exemplaire vendu ou perdu~~ — retiré au lot 380
+Plus aucun écran ne le proposait depuis le 2026-08-27, et les routes
+(`/ownerships/{id}/sell`, `/lose`, `/restore`) sont parties au lot 380. Un
+exemplaire déjà vendu ou perdu garde son état, et un import sait encore le lire.
+Le besoin est décrit dans A-01 (« La vie d'un exemplaire », reportée).
 
 ### 18. Supprimer définitivement un exemplaire
 **Étapes** : menu « … » ▸ « Supprimer cet exemplaire » → confirmation explicite.
@@ -966,7 +957,7 @@ Suppression idempotente.
 > |---|---|
 > | 42 Parcourir Découvrir | Le mur de l'accueil (`/`) : tuiles de couleur sur ce qui bouge, idées « pour toi » |
 > | 43 Ouvrir les opportunités | Le mur (la série la plus proche d'être complète) et À acheter (`/to-buy`, lignes « à compléter » avec leur coût, lot 223) |
-> | 44 bis Découvertes par univers | Remplacé par les idées « pour toi » du mur (recommandations confirmées par une source). La route `GET /insights/discover` n'a plus d'écran (voir §17) |
+> | 44 bis Découvertes par univers | Remplacé par les idées « pour toi » du mur (recommandations confirmées par une source). Depuis le lot 380, ces suggestions les remplacent quand l'IA ne donne rien, et la bande dit « sans IA » |
 > | Analyser une annonce | À acheter ▸ « Analyser une annonce » (`/to-buy/analyse`) |
 > | Bilan annuel | Partager (`/share`), bilan en image |
 > | Tier Lists | Profil ▸ Tier Lists |
@@ -1073,8 +1064,7 @@ mécaniques (BGG). « Ajouter » crée la fiche avec l'identifiant de la source.
 pour l'instant ») ; une catégorie personnalisée n'a pas de section ; une
 source en échec → bannière d'erreur pour cette catégorie seulement.
 **Écrans** : `DiscoverySection`
-**Backend** : `GET /insights/discover?entityTypeCode=…`
-**Statut** : `COMPLET` (vivait sous Statistiques jusqu'au lot 142)
+**Backend** : `GET /insights/discover` (retiré au lot 380) ; `GET /home/recommendations` s'en sert en secours
 
 ---
 
@@ -1574,7 +1564,6 @@ aucun débordement horizontal. Desktop inchangé.
 | Ajouter aux envies | Oui — retirer depuis Envies |
 | Retirer un tome possédé | **Oui** — « Annuler » dans le message qui suit, qui rend la date d'acquisition d'origine et non celle du jour (Lot 81) |
 | Lien de partage | Oui — désactiver le partage, ou régénérer (l'ancien jeton cesse aussitôt) |
-| Marquer vendu / perdu | **Oui** — « Annuler » dans le message qui suit l'action (`POST /ownerships/{id}/restore`, ajouté le 2026-08-21) ; réversible aussi ensuite, l'exemplaire restant visible sous « Exemplaires passés » |
 | Expérience enregistrée | **Oui** — note et commentaire modifiables, suppression avec « Annuler » (2026-08-21) |
 | Relation créée | **Oui** — type modifiable, suppression avec « Annuler » (Lot 82) ; ne touche à aucune des deux œuvres |
 | Analyse d'achat | **Oui** — suppression avec confirmation (2026-08-21). Pas de modification : un résultat figé ne se corrige pas |
@@ -1661,10 +1650,10 @@ Vérifié en confrontant l'OpenAPI de l'application (`/v3/api-docs`) à l'intég
 | Endpoint | Ce qu'il permettrait | Pourquoi c'est notable |
 |---|---|---|
 | `GET` / `PATCH /purchase-analysis/preferences` | Régler le profil de collectionneur qui pilote le verdict et la négociation | **Six des dix préférences ne sont lues par aucune ligne du moteur** — un écran ferait dix interrupteurs dont six inertes |
-| `GET /wishlist/lookup` | Vérifier avant achat si une œuvre est possédée ou déjà en envies | Couvert autrement par le bloc « Déjà dans IozyCore », qui distingue désormais possédé et seulement catalogué |
 | `GET /purchase-analysis/editions/search` | Lister toutes les éditions d'une série | Couvert par l'écran Éditions de référence |
 | `GET /entities?entityTypeId=` | Lister les œuvres d'un type | Remplacé par `/entities/search` |
-| `GET /insights/discover?entityTypeCode=` | Des suggestions par univers, avec leur raison | Son écran (Découvrir) est parti au lot 222 ; les idées « pour toi » du mur l'ont remplacé. Le client web a été retiré le 2026-11-19 |
+| `GET /entity-types/{id}` | Lire une catégorie | La liste entière est déjà chargée |
+| `DELETE /entities/{id}/variants/{vid}` | Retirer un tome du catalogue commun | Gardée : ses règles (refus si quelqu'un le possède) serviront au premier écran qui corrige un tome créé par erreur |
 
 ---
 

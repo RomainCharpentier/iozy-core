@@ -47,9 +47,6 @@ public class WishlistService {
                                 UUID entityTypeId, String title, Map<String, Object> attributes) {
     }
 
-    /** Answer of path 3 (check before purchase). */
-    public enum WishlistStatus { OWNED, WISHLISTED, UNKNOWN }
-
     /**
      * Adds to the wishes the item really wanted: a volume when the type has them,
      * the whole work otherwise. Never creates an ownership. Idempotent: an item
@@ -99,19 +96,6 @@ public class WishlistService {
     @Transactional
     public void remove(UUID id) {
         wishlistEntryRepository.deleteById(id);
-    }
-
-    public WishlistStatus lookup(UUID entityId) {
-        if (ownershipRepository.existsByEntityId(entityId)) {
-            return WishlistStatus.OWNED;
-        }
-        // findAllByEntityId: since V21, the wish is about a volume. "Is this
-        // work wanted?" means "do you want anything of it?", without which a
-        // series of which five volumes are wanted would come out UNKNOWN.
-        if (!wishlistEntryRepository.findAllByEntityId(entityId).isEmpty()) {
-            return WishlistStatus.WISHLISTED;
-        }
-        return WishlistStatus.UNKNOWN;
     }
 
     /**

@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,15 +35,12 @@ class OwnershipTest {
     }
 
     @Test
-    void marking_sold_releases_ownership_and_raises_event() {
+    void marking_sold_releases_ownership() {
         Ownership ownership = Ownership.acquire(UUID.randomUUID(), null,
                 OwnershipCondition.USED, LocalDate.now(), null);
-        ownership.pullDomainEvents();
-
         ownership.markSold();
 
         assertEquals(OwnershipStatus.SOLD, ownership.status());
-        assertEquals(1, ownership.pullDomainEvents().size());
     }
 
     @Test
@@ -85,33 +81,4 @@ class OwnershipTest {
         assertTrue(ownership.purchasePrice().isEmpty());
     }
 
-    // "Undo" offered just after "Mark sold"/"Mark lost" must not
-    // be decorative: these two cases guarantee it really restores.
-    @Test
-    void a_sold_copy_can_be_restored_to_owned() {
-        Ownership ownership = Ownership.acquire(UUID.randomUUID(), null, OwnershipCondition.USED, LocalDate.now(), null);
-        ownership.markSold();
-        assertFalse(ownership.isActive());
-
-        ownership.restore();
-
-        assertTrue(ownership.isActive());
-    }
-
-    @Test
-    void a_lost_copy_can_be_restored_to_owned() {
-        Ownership ownership = Ownership.acquire(UUID.randomUUID(), null, OwnershipCondition.USED, LocalDate.now(), null);
-        ownership.markLost();
-
-        ownership.restore();
-
-        assertTrue(ownership.isActive());
-    }
-
-    @Test
-    void restoring_an_already_active_copy_is_refused_rather_than_silently_ignored() {
-        Ownership ownership = Ownership.acquire(UUID.randomUUID(), null, OwnershipCondition.NEW, LocalDate.now(), null);
-
-        assertThrows(IllegalStateException.class, ownership::restore);
-    }
 }

@@ -16,8 +16,6 @@ public interface ExperienceRepository {
     /** Used by the Insights Bounded Context (step 8) to compute the statistics. */
     List<Experience> findAll();
 
-    boolean existsByEntityId(UUID entityId);
-
     /**
      * Removes an experience recorded by mistake. Idempotent, like the
      * other deletions of small user data in the project (wishlist,

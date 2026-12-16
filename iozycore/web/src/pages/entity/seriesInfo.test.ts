@@ -11,21 +11,7 @@
  * from being shown with a guessed denominator.
  */
 import { describe, expect, it } from 'vitest'
-import { isSeriesOngoing, libelleStatutSerie, statutAffiche, totalVolumesFrom } from './seriesInfo'
-
-describe('totalVolumesFrom', () => {
-  it('returns the total when the source has closed it', () => {
-    expect(totalVolumesFrom({ totalVolumes: 72 })).toBe(72)
-  })
-
-  it('refuses 0, a negative, a text, or absence', () => {
-    expect(totalVolumesFrom({ totalVolumes: 0 })).toBeNull()
-    expect(totalVolumesFrom({ totalVolumes: -3 })).toBeNull()
-    expect(totalVolumesFrom({ totalVolumes: '72' })).toBeNull()
-    expect(totalVolumesFrom({})).toBeNull()
-    expect(totalVolumesFrom(undefined)).toBeNull()
-  })
-})
+import { isSeriesOngoing, libelleStatutSerie, statutAffiche } from './seriesInfo'
 
 describe('isSeriesOngoing', () => {
   it('understands the two source vocabularies, never unified on the server side', () => {

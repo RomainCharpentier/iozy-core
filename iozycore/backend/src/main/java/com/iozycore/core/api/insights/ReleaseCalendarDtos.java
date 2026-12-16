@@ -44,13 +44,6 @@ public final class ReleaseCalendarDtos {
         }
     }
 
-    /** The latest releases, newest first - no period: the server picks them. */
-    public record LatestReleasesResponse(List<ReleaseEntryResponse> entries) {
-        public static LatestReleasesResponse from(List<ReleaseEntry> entries) {
-            return new LatestReleasesResponse(entries.stream().map(ReleaseEntryResponse::from).toList());
-        }
-    }
-
     /**
      * Whether the calendar's dates can be refreshed, whether a pass is running, and the last one.
      *

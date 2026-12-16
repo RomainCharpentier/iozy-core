@@ -52,32 +52,7 @@ public class OwnershipController {
         return OwnershipResponse.from(ownershipService.updatePlatform(id, request.platform()));
     }
 
-    @Operation(summary = "Mark an Ownership as sold")
-    @PostMapping("/{id}/sell")
-    public OwnershipResponse markSold(@PathVariable UUID id) {
-        return OwnershipResponse.from(ownershipService.markSold(id));
-    }
-
-    @Operation(summary = "Mark an Ownership as lost")
-    @PostMapping("/{id}/lose")
-    public OwnershipResponse markLost(@PathVariable UUID id) {
-        return OwnershipResponse.from(ownershipService.markLost(id));
-    }
-
-    @Operation(summary = "Put a sold or lost copy back in ownership - serves the \"Undo\" action "
-            + "offered right after marking sold/lost. 409 if the copy is already active.")
-    // No web caller today, and yet kept: the iOS client
-    // knows how to mark sold and lost (/sell, /lose). Without this route, these two
-    // actions would be one-way. It is a missing screen, not
-    // dead code - same distinction as in Batch 51 for the purchase
-    // analysis preferences.
-    @PostMapping("/{id}/restore")
-    public OwnershipResponse restore(@PathVariable UUID id) {
-        return OwnershipResponse.from(ownershipService.restore(id));
-    }
-
-    @Operation(summary = "Permanently delete a copy - unlike \"mark sold/lost\" "
-            + "(reversible status change), this action is irreversible. The cataloged Volume that it "
+    @Operation(summary = "Permanently delete a copy. The cataloged Volume that it "
             + "references is never deleted: only the ownership disappears.")
     @ApiResponse(responseCode = "204", description = "Copy deleted - no body. Idempotent: "
             + "an id already deleted or unknown also returns 204.")

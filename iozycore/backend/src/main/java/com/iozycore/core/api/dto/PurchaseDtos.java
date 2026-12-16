@@ -2,7 +2,6 @@ package com.iozycore.core.api.dto;
 
 import com.iozycore.core.application.purchase.PurchaseService;
 import com.iozycore.core.domain.purchase.CollectionSpending;
-import com.iozycore.core.domain.purchase.MonthSpending;
 import com.iozycore.core.domain.purchase.ToBuyLine;
 import com.iozycore.core.domain.work.CollectorStatus;
 import com.iozycore.core.domain.work.WorkElement;
@@ -11,36 +10,10 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-/** The "to buy" page on the wire (lot 216): the list, the month, the budget, "Je l'ai". */
+/** The "to buy" page on the wire (lot 216): the list, what the collection cost, "Je l'ai". */
 public final class PurchaseDtos {
 
     private PurchaseDtos() {
-    }
-
-    /** @param monthlyBudget in euros, {@code null} when the account has none */
-    public record BudgetResponse(BigDecimal monthlyBudget) {
-    }
-
-    /** @param monthlyBudget in euros; {@code null} removes the budget */
-    public record BudgetRequest(BigDecimal monthlyBudget) {
-    }
-
-    /**
-     * What was spent this month, by purchase date (acquiredAt), in the collector's time zone.
-     *
-     * @param month         "2026-11"
-     * @param spent         the sum of the known prices
-     * @param pricedCount   copies bought this month with a price
-     * @param unpricedCount copies bought this month without a price (not in {@code spent})
-     * @param monthlyBudget {@code null} when the account has none
-     */
-    public record MonthResponse(String month, BigDecimal spent, int pricedCount, int unpricedCount,
-                                BigDecimal monthlyBudget) {
-
-        public static MonthResponse from(MonthSpending spending, BigDecimal budget) {
-            return new MonthResponse(spending.month().toString(), spending.spent(), spending.pricedCount(),
-                    spending.unpricedCount(), budget);
-        }
     }
 
     /**

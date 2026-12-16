@@ -78,7 +78,7 @@ const CLES_TECHNIQUES = ['malId', 'igdbId', 'bggId', 'mediaType', 'titleRomaji',
 
 /** Keys whose value MUST stay numeric when it is filled in for
  * the first time - `totalVolumes` first: read with a strict `typeof === 'number'`
- * (see lib/seriesInfo.totalVolumesFrom), a string "48" would be
+ * on the server (MangaReleaseRefresh), a string "48" would be
  * silently ignored there, and the X/Y progress would disappear. */
 // NOT the years: the detail page and the preview read them with `typeof === 'string'`
 // ("Depuis 2004" in the banner) - a number would disappear there without a sound.

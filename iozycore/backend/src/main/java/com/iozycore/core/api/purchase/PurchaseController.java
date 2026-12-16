@@ -2,10 +2,7 @@ package com.iozycore.core.api.purchase;
 
 import com.iozycore.core.api.dto.PurchaseDtos.AcquireRequest;
 import com.iozycore.core.api.dto.PurchaseDtos.AcquiredResponse;
-import com.iozycore.core.api.dto.PurchaseDtos.BudgetRequest;
-import com.iozycore.core.api.dto.PurchaseDtos.BudgetResponse;
 import com.iozycore.core.api.dto.PurchaseDtos.CollectionSpendingResponse;
-import com.iozycore.core.api.dto.PurchaseDtos.MonthResponse;
 import com.iozycore.core.api.dto.PurchaseDtos.ToBuyLineResponse;
 import com.iozycore.core.application.purchase.PurchaseService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -24,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/purchases")
-@Tag(name = "Purchases", description = "The to-buy page: what to buy, this month's spending, the budget")
+@Tag(name = "Purchases", description = "The to-buy page: what to buy, and what the collection cost")
 @RequiredArgsConstructor
 public class PurchaseController {
 
@@ -36,28 +32,10 @@ public class PurchaseController {
         return purchases.toBuy().stream().map(ToBuyLineResponse::from).toList();
     }
 
-    @Operation(summary = "What was spent this month (by purchase date) and the monthly budget")
-    @GetMapping("/month")
-    public MonthResponse month() {
-        return MonthResponse.from(purchases.thisMonth(), purchases.budget().orElse(null));
-    }
-
     @Operation(summary = "What the copies owned today cost, and how many have no price")
     @GetMapping("/collection")
     public CollectionSpendingResponse collection() {
         return CollectionSpendingResponse.from(purchases.collection());
-    }
-
-    @Operation(summary = "The monthly budget, null when there is none")
-    @GetMapping("/budget")
-    public BudgetResponse budget() {
-        return new BudgetResponse(purchases.budget().orElse(null));
-    }
-
-    @Operation(summary = "Set the monthly budget; null removes it")
-    @PutMapping("/budget")
-    public BudgetResponse setBudget(@RequestBody BudgetRequest request) {
-        return new BudgetResponse(purchases.setBudget(request == null ? null : request.monthlyBudget()).orElse(null));
     }
 
     @Operation(summary = "Je l'ai: own one element of a work (new copy, bought today, no price)")

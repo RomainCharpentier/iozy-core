@@ -39,11 +39,6 @@ public class JpaOwnershipRepositoryAdapter implements OwnershipRepository {
     }
 
     @Override
-    public boolean existsByEntityId(UUID entityId) {
-        return jpaRepository.existsByEntityId(entityId);
-    }
-
-    @Override
     public List<Ownership> findAll() {
         return jpaRepository.findAll().stream()
                 .map(JpaOwnershipRepositoryAdapter::toDomain)

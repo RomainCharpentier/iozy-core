@@ -328,7 +328,6 @@ class WorkReadModelTest {
 
         assertThat(model[0].work(serie.id()).collectorStatus()).isEqualTo(CollectorStatus.DROPPED);
         assertThat(wired.releasesBetween(TODAY, TODAY.plusDays(60)).entries()).isEmpty();
-        assertThat(wired.latest(10)).isEmpty();
     }
 
     /** A universe that answers fixed elements for one work. */

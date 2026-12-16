@@ -46,11 +46,6 @@ public class JpaExperienceRepositoryAdapter implements ExperienceRepository {
     }
 
     @Override
-    public boolean existsByEntityId(UUID entityId) {
-        return jpaRepository.existsByEntityId(entityId);
-    }
-
-    @Override
     public List<Experience> findAll() {
         return jpaRepository.findAll().stream()
                 .map(JpaExperienceRepositoryAdapter::toDomain)

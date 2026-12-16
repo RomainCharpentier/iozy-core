@@ -69,15 +69,6 @@ export function formatReleaseDate(value: unknown): string | null {
     : formatter({ month: 'long', year: 'numeric' }).format(dateUtc(parts))
 }
 
-/** "14 oct.", "oct. 2026" - what a preview row has room to write. */
-export function libelleDateCourte(value: unknown): string | null {
-  const parts = parseReleaseDate(value)
-  if (!parts) return null
-  return parts.precision === 'DAY'
-    ? formatter({ day: 'numeric', month: 'short' }).format(dateUtc(parts))
-    : formatter({ month: 'short', year: 'numeric' }).format(dateUtc(parts))
-}
-
 /** "mardi 14 octobre" - a day named in a sentence, or the accessible name of a cell. */
 export function libelleJour(isoDay: string): string {
   const parts = parseReleaseDate(isoDay)
@@ -97,26 +88,12 @@ export function libelleMois(yearMonth: string): string {
   return capitaliser(formatter({ month: 'long', year: 'numeric' }).format(dateUtc(parts)))
 }
 
-/**
- * "lun." … "dim.", Monday first: the columns of the month grid. January 1st,
- * 2024 is a Monday - any week would do, this one can be checked at a
- * glance.
- */
-export const JOURS_DE_LA_SEMAINE_COURTS: readonly string[] = Array.from({ length: 7 }, (_, i) =>
-  formatter({ weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 1 + i))),
-)
-
 /** "2026-09-09" for the local date of the device - never `toISOString`, which speaks in UTC and changes day in the evening. */
 export function isoLocal(date: Date): string {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
   const d = String(date.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
-}
-
-/** "2026-09" for the local date of the device. */
-export function yearMonthLocal(date: Date): string {
-  return isoLocal(date).slice(0, 7)
 }
 
 /**

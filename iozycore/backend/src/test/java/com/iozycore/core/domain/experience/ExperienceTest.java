@@ -16,7 +16,6 @@ class ExperienceTest {
         // A volume can be marked "read" without ever having been owned.
         Experience experience = Experience.record_(UUID.randomUUID(), null, "READ", LocalDate.now(), 8, "Très bon tome");
 
-        assertEquals(1, experience.pullDomainEvents().size());
         assertEquals(8, experience.rating().orElseThrow());
     }
 

@@ -5,7 +5,6 @@ import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
-import com.iozycore.core.domain.ownership.OwnershipStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -129,69 +128,9 @@ class OwnershipHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$[0].purchasePrice").doesNotExist());
     }
 
-    // ============================================ sell / lose / restore
-
-    @Test
-    void marks_an_ownership_sold_then_restores_it_through_http() throws Exception {
-        Ownership exemplaire = unExemplaire();
-
-        mockMvc.perform(post("/api/ownerships/{id}/sell", exemplaire.id()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("SOLD"))
-                .andExpect(jsonPath("$.id").value(exemplaire.id().toString()));
-
-        // "Undo" right after marking as sold - the real journey.
-        mockMvc.perform(post("/api/ownerships/{id}/restore", exemplaire.id()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("OWNED"));
-
-        assertThat(ownershipRepository.findById(exemplaire.id()).orElseThrow().status())
-                .isEqualTo(OwnershipStatus.OWNED);
-    }
-
-    @Test
-    void marks_an_ownership_lost_through_http() throws Exception {
-        Ownership exemplaire = unExemplaire();
-
-        mockMvc.perform(post("/api/ownerships/{id}/lose", exemplaire.id()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("LOST"));
-    }
-
-    @Test
-    void returns_409_when_selling_an_ownership_that_is_no_longer_active() throws Exception {
-        Ownership exemplaire = unExemplaire();
-        mockMvc.perform(post("/api/ownerships/{id}/sell", exemplaire.id())).andExpect(status().isOk());
-
-        // THE point of these tests: a violated business rule is a conflict, not a
-        // server defect. IllegalStateException -> 409, via ApiExceptionHandler.
-        mockMvc.perform(post("/api/ownerships/{id}/sell", exemplaire.id()))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").isNotEmpty());
-    }
-
-    @Test
-    void returns_409_when_restoring_an_ownership_that_is_already_active() throws Exception {
-        Ownership exemplaire = unExemplaire();
-
-        mockMvc.perform(post("/api/ownerships/{id}/restore", exemplaire.id()))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").isNotEmpty());
-    }
-
-    @Test
-    void returns_404_on_sell_lose_and_restore_when_the_ownership_does_not_exist() throws Exception {
-        // The three go through the same findOrThrow: one case each is enough to
-        // prove that the path is wired up, without tripling the same assertion.
-        for (String action : new String[] {"sell", "lose", "restore"}) {
-            mockMvc.perform(post("/api/ownerships/{id}/{action}", ABSENT, action))
-                    .andExpect(status().isNotFound());
-        }
-    }
-
     @Test
     void rejects_a_malformed_ownership_id_with_400_and_never_500() throws Exception {
-        mockMvc.perform(post("/api/ownerships/{id}/sell", MALFORME))
+        mockMvc.perform(delete("/api/ownerships/{id}", MALFORME))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }

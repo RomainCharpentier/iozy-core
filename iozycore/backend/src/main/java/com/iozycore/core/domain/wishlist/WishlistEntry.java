@@ -1,11 +1,7 @@
 package com.iozycore.core.domain.wishlist;
 
-import com.iozycore.core.domain.shared.DomainEvent;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,7 +37,6 @@ public class WishlistEntry {
     private final UUID variantId;
     private final UUID ownerId;
     private final LocalDate addedAt;
-    private final List<DomainEvent> pendingEvents = new ArrayList<>();
 
     private WishlistEntry(UUID id, UUID entityId, UUID variantId, UUID ownerId, LocalDate addedAt) {
         this.id = id;
@@ -73,19 +68,11 @@ public class WishlistEntry {
         if (entityId == null) {
             throw new IllegalArgumentException("Une envie doit référencer une œuvre");
         }
-        WishlistEntry entry = new WishlistEntry(UUID.randomUUID(), entityId, variantId, null, addedAt);
-        entry.pendingEvents.add(new EntityAddedToWishlist(entry.id, entityId, Instant.now()));
-        return entry;
+        return new WishlistEntry(UUID.randomUUID(), entityId, variantId, null, addedAt);
     }
 
     public static WishlistEntry reconstitute(UUID id, UUID entityId, UUID variantId, UUID ownerId, LocalDate addedAt) {
         return new WishlistEntry(id, entityId, variantId, ownerId, addedAt);
-    }
-
-    public List<DomainEvent> pullDomainEvents() {
-        List<DomainEvent> events = List.copyOf(pendingEvents);
-        pendingEvents.clear();
-        return events;
     }
 
     public UUID id() {

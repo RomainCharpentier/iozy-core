@@ -125,8 +125,6 @@ class ReleaseCalendarServiceTest {
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("En cours", ReleaseEntry.Relation.MISSING),
                         org.assertj.core.groups.Tuple.tuple("En pause mais precommande", ReleaseEntry.Relation.OWNED));
-        assertThat(service().latest(10)).extracting(ReleaseEntry::entityTitle)
-                .doesNotContain("En pause", "Abandonnee");
     }
 
     @Test
@@ -145,7 +143,6 @@ class ReleaseCalendarServiceTest {
 
         assertThat(service().releasesBetween(OCTOBER_1, OCTOBER_31).entries()).singleElement()
                 .satisfies(entry -> assertThat(entry.relation()).isEqualTo(ReleaseEntry.Relation.WANTED));
-        assertThat(service().latest(10)).extracting(ReleaseEntry::entityTitle).containsExactly("Dune Imperium");
     }
 
     @Test
@@ -253,31 +250,6 @@ class ReleaseCalendarServiceTest {
         // Exactly one year passes; a single day too.
         assertThat(service.releasesBetween(OCTOBER_1, OCTOBER_1.plusDays(365)).entries()).isEmpty();
         assertThat(service.releasesBetween(OCTOBER_1, OCTOBER_1).entries()).isEmpty();
-    }
-
-    // ------------------------------------------------------------ The latest releases
-
-    @Test
-    void the_latest_are_the_newest_dates_future_or_past_with_no_one_year_limit() {
-        Entity old = boardGame("Très ancien", "2019-03-01");
-        Entity past = boardGame("Passé", "2026-05-20");
-        Entity future = boardGame("Futur", "2027-02-11");
-        Entity monthOnly = boardGame("Au mois", "2026-12");
-        suivre(old, past, future, monthOnly);
-
-        List<ReleaseEntry> latest = service().latest(3);
-
-        // Newest first; a month sorts as its first day, below the days of that month.
-        assertThat(latest).extracting(ReleaseEntry::entityTitle).containsExactly("Futur", "Au mois", "Passé");
-        assertThat(service().latest(10)).extracting(ReleaseEntry::entityTitle).endsWith("Très ancien");
-    }
-
-    @Test
-    void the_latest_are_empty_when_nothing_matters_to_the_collector_and_refuse_a_limit_that_is_not_positive() {
-        boardGame("Ni suivi, ni possédé, ni voulu", "2026-10-10");
-
-        assertThat(service().latest(10)).isEmpty();
-        assertThatThrownBy(() -> service().latest(0)).isInstanceOf(IllegalArgumentException.class);
     }
 
     // ------------------------------------------------------------ Factory

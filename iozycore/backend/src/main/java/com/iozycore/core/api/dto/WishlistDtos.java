@@ -48,10 +48,4 @@ public final class WishlistDtos {
         }
     }
 
-    /** Answer of path 3 (check before purchase): owned / in wishlist / unknown. */
-    public record LookupResponse(String status) {
-        public static final LookupResponse UNKNOWN = new LookupResponse("UNKNOWN");
-        public static final LookupResponse WISHLISTED = new LookupResponse("WISHLISTED");
-        public static final LookupResponse OWNED = new LookupResponse("OWNED");
-    }
 }

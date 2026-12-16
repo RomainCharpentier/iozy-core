@@ -20,5 +20,4 @@ public interface OwnershipJpaRepository extends JpaRepository<OwnershipJpaEntity
      */
     Optional<OwnershipJpaEntity> findOneById(UUID id);
     List<OwnershipJpaEntity> findByEntityId(UUID entityId);
-    boolean existsByEntityId(UUID entityId);
 }

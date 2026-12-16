@@ -130,7 +130,7 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
 
         Ownership afterSale = ownershipRepository.findById(ownership.id()).orElseThrow();
         assertThat(afterSale.isActive()).isFalse();
-        assertThat(ownershipRepository.existsByEntityId(entity.id())).isTrue(); // still exists, just sold
+        assertThat(ownershipRepository.findByEntityId(entity.id())).hasSize(1); // still exists, just sold
     }
 
     @Test

@@ -81,15 +81,6 @@ export function estManquante(entry: Pick<ReleaseEntryDto, 'relation'>): boolean 
   return entry.relation === 'MISSING' || entry.relation === 'WANTED'
 }
 
-/** The big number and the word under it: "5 jours", "1 jour", "Aujourd'hui". */
-export function compteARebours(entry: ReleaseEntryDto, aujourdHui: string): { nombre: string; mot: string } {
-  if (entry.precision === 'MONTH') return { nombre: libelleMois(entry.date), mot: 'date à préciser' }
-  const jours = joursAvant(entry.date, aujourdHui)
-  if (jours <= 0) return { nombre: "Aujourd'hui", mot: '' }
-  if (jours === 1) return { nombre: 'Demain', mot: '' }
-  return { nombre: String(jours), mot: 'jours' }
-}
-
 /**
  * The two spellings of the same feed. `webcal://` opens the agenda app of the
  * device directly (Apple Calendrier, Outlook); Google Agenda wants the

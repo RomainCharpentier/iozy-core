@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleDeSortie, compteARebours, compterParCategorie, estManquante, grouperParMois, joursAvant, prochaineSortie, resumerSorties } from './releaseCalendar'
+import { cleDeSortie, compterParCategorie, estManquante, grouperParMois, joursAvant, prochaineSortie, resumerSorties } from './releaseCalendar'
 import type { ReleaseEntryDto } from '@/common/types/api'
 
 function sortie(date: string, precision: 'DAY' | 'MONTH' = 'DAY', entityTypeId = 'type-manga'): ReleaseEntryDto {
@@ -82,15 +82,6 @@ describe('estManquante', () => {
     expect(estManquante({ relation: 'MISSING' })).toBe(true)
     expect(estManquante({ relation: 'WANTED' })).toBe(true)
     expect(estManquante({ relation: 'OWNED' })).toBe(false)
-  })
-})
-
-describe('compteARebours', () => {
-  it('writes the days left, tomorrow and today in words, and a month when the day is unknown', () => {
-    expect(compteARebours(sortie('2026-11-13'), '2026-11-08')).toEqual({ nombre: '5', mot: 'jours' })
-    expect(compteARebours(sortie('2026-11-09'), '2026-11-08')).toEqual({ nombre: 'Demain', mot: '' })
-    expect(compteARebours(sortie('2026-11-08'), '2026-11-08')).toEqual({ nombre: "Aujourd'hui", mot: '' })
-    expect(compteARebours(sortie('2026-12', 'MONTH'), '2026-11-08')).toEqual({ nombre: 'Décembre 2026', mot: 'date à préciser' })
   })
 })
 

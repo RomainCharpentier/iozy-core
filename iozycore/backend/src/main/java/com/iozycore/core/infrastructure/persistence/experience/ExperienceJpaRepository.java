@@ -20,5 +20,4 @@ public interface ExperienceJpaRepository extends JpaRepository<ExperienceJpaEnti
      */
     Optional<ExperienceJpaEntity> findOneById(UUID id);
     List<ExperienceJpaEntity> findByEntityId(UUID entityId);
-    boolean existsByEntityId(UUID entityId);
 }

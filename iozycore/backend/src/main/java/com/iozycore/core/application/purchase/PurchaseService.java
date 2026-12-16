@@ -10,9 +10,6 @@ import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
 import com.iozycore.core.domain.purchase.CollectionSpending;
-import com.iozycore.core.domain.purchase.MonthSpending;
-import com.iozycore.core.domain.purchase.MonthlyBudget;
-import com.iozycore.core.domain.purchase.MonthlyBudgetRepository;
 import com.iozycore.core.domain.purchase.ToBuyLine;
 import com.iozycore.core.domain.purchase.ToBuyList;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
@@ -26,10 +23,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
@@ -37,8 +32,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The "to buy" page (lot 216): what to buy, what was spent this month, the
- * optional budget, and "Je l'ai" on one element of a work, for every type.
+ * The "to buy" page (lot 216): what to buy, what the collection cost,
+ * and "Je l'ai" on one element of a work, for every type.
  *
  * <h2>"Je l'ai" goes through the elements of the work</h2>
  * The line names a work and the key of one of its elements (lot 209). The
@@ -50,7 +45,7 @@ import java.util.UUID;
  * acquisition.
  *
  * <h2>The collector's calendar</h2>
- * "This month" and "today" are read in the collector's time zone, as the
+ * "Today" is read in the collector's time zone, as the
  * works read model does.
  */
 @Service
@@ -65,7 +60,6 @@ public class PurchaseService {
     private final EntityRepository entityRepository;
     private final OwnershipRepository ownershipRepository;
     private final WishlistEntryRepository wishlistEntryRepository;
-    private final MonthlyBudgetRepository budgetRepository;
     private final TomeResolver tomeResolver;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
@@ -73,21 +67,20 @@ public class PurchaseService {
     @Autowired
     public PurchaseService(WorkReadModel works, EntityRepository entityRepository,
                            OwnershipRepository ownershipRepository, WishlistEntryRepository wishlistEntryRepository,
-                           MonthlyBudgetRepository budgetRepository, TomeResolver tomeResolver,
+                           TomeResolver tomeResolver,
                            ApplicationEventPublisher eventPublisher,
                            @Value("${iozycore.collector-time-zone:Europe/Paris}") String collectorTimeZone) {
-        this(works, entityRepository, ownershipRepository, wishlistEntryRepository, budgetRepository, tomeResolver,
+        this(works, entityRepository, ownershipRepository, wishlistEntryRepository, tomeResolver,
                 eventPublisher, Clock.system(ZoneId.of(collectorTimeZone)));
     }
 
     PurchaseService(WorkReadModel works, EntityRepository entityRepository, OwnershipRepository ownershipRepository,
-                    WishlistEntryRepository wishlistEntryRepository, MonthlyBudgetRepository budgetRepository,
+                    WishlistEntryRepository wishlistEntryRepository,
                     TomeResolver tomeResolver, ApplicationEventPublisher eventPublisher, Clock clock) {
         this.works = works;
         this.entityRepository = entityRepository;
         this.ownershipRepository = ownershipRepository;
         this.wishlistEntryRepository = wishlistEntryRepository;
-        this.budgetRepository = budgetRepository;
         this.tomeResolver = tomeResolver;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
@@ -98,35 +91,9 @@ public class PurchaseService {
         return ToBuyList.of(works.works(), LocalDate.now(clock));
     }
 
-    /** See {@link MonthSpending} for which date and which copies. */
-    public MonthSpending thisMonth() {
-        return MonthSpending.of(ownershipRepository.findAll(), YearMonth.now(clock));
-    }
-
     /** See {@link CollectionSpending}: the copies owned today. */
     public CollectionSpending collection() {
         return CollectionSpending.of(ownershipRepository.findAll());
-    }
-
-    public Optional<BigDecimal> budget() {
-        return budgetRepository.find().map(MonthlyBudget::amount);
-    }
-
-    /**
-     * Sets the monthly budget; {@code null} removes it (no budget shown).
-     *
-     * @throws IllegalArgumentException the amount is not strictly positive, or absurdly high
-     */
-    @Transactional
-    public Optional<BigDecimal> setBudget(BigDecimal amount) {
-        if (amount == null) {
-            budgetRepository.delete();
-            return Optional.empty();
-        }
-        MonthlyBudget saved = budgetRepository.find()
-                .map(existing -> existing.changeTo(amount, clock.instant()))
-                .orElseGet(() -> MonthlyBudget.create(amount, clock.instant()));
-        return Optional.of(budgetRepository.save(saved).amount());
     }
 
     /**

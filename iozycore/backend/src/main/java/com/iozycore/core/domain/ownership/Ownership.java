@@ -85,7 +85,6 @@ public class Ownership {
             throw new IllegalStateException("Cet exemplaire n'est plus dans ta collection");
         }
         this.status = newStatus;
-        pendingEvents.add(new OwnershipReleased(id, entityId, newStatus, Instant.now()));
     }
 
     public void markSold() {
@@ -94,26 +93,6 @@ public class Ownership {
 
     public void markLost() {
         release(OwnershipStatus.LOST);
-    }
-
-    /**
-     * Puts a sold or lost copy back in ownership.
-     * <p>
-     * Exists for a precise reason: "Mark as sold" and "Mark as lost" are
-     * triggered with a single click from the menu of a copy, and nothing
-     * allowed to go back - a slip of the hand made a volume
-     * disappear from the collection for good (see
-     * docs/USER_JOURNEYS.md, UX-11). The interface now offers "Annuler"
-     * right after the action; without this method, this button would be decorative.
-     * <p>
-     * Refuses a copy that is already active rather than silently doing nothing:
-     * calling restore() on a current ownership shows a calling mistake.
-     */
-    public void restore() {
-        if (this.status == OwnershipStatus.OWNED) {
-            throw new IllegalStateException("Cet exemplaire est déjà dans ta collection");
-        }
-        this.status = OwnershipStatus.OWNED;
     }
 
     public void updateCondition(OwnershipCondition newCondition) {

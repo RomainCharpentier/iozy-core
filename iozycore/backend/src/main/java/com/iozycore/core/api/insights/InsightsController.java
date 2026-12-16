@@ -5,7 +5,6 @@ import com.iozycore.core.domain.insights.UnitPrice;
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.api.insights.ReleaseCalendarDtos.LastRunResponse;
-import com.iozycore.core.api.insights.ReleaseCalendarDtos.LatestReleasesResponse;
 import com.iozycore.core.api.insights.ReleaseCalendarDtos.ReleaseCalendarResponse;
 import com.iozycore.core.api.insights.ReleaseCalendarDtos.ReleaseRefreshStatusResponse;
 import com.iozycore.core.application.insights.ReleaseRefreshService;
@@ -38,8 +37,6 @@ import com.iozycore.core.application.insights.SeriesProgressGateway;
 @Tag(name = "Insights", description = "UC6 - statistics and discovery (read only)")
 @RequiredArgsConstructor
 public class InsightsController {
-
-    private static final int MAX_LATEST = 50;
 
     private final StatsService statsService;
     private final SeriesProgressGateway collectionProgressService;
@@ -107,16 +104,6 @@ public class InsightsController {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
-    }
-
-    @Operation(summary = "The latest releases (dated to the day or to the month), future or past, newest "
-            + "first - no period to give. `limit` is 10 by default, 50 at most. 400 outside 1..50.")
-    @GetMapping("/releases/latest")
-    public LatestReleasesResponse latestReleases(@RequestParam(defaultValue = "10") int limit) {
-        if (limit < 1 || limit > MAX_LATEST) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nombre de sorties doit être entre 1 et " + MAX_LATEST);
-        }
-        return LatestReleasesResponse.from(releaseCalendarService.latest(limit));
     }
 
     @Operation(summary = "When the release dates were last refreshed (night job or manual launch), whether a "

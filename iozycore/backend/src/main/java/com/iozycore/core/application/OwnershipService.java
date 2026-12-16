@@ -32,22 +32,6 @@ public class OwnershipService {
         return entityId != null ? ownershipRepository.findByEntityId(entityId) : ownershipRepository.findAll();
     }
 
-    @Transactional
-    public Ownership markSold(UUID id) {
-        return change(id, Ownership::markSold);
-    }
-
-    @Transactional
-    public Ownership markLost(UUID id) {
-        return change(id, Ownership::markLost);
-    }
-
-    /** Undoes "sold" or "lost". The domain refuses it for an active copy (409). */
-    @Transactional
-    public Ownership restore(UUID id) {
-        return change(id, Ownership::restore);
-    }
-
     /**
      * Puts back a copy its owner just removed, with its date, condition, note
      * and console: the undo of a removal. The price is not taken from the

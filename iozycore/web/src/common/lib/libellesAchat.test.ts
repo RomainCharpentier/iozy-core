@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
-import { apresLeProchain, libelleElements, sousTitreLigne, titreLigne } from './libellesAchat'
+import { apresLeProchain, libelleElements, libelleSortie, titreLigne } from './libellesAchat'
 
 function tome(n: number, state: ToBuyElementDto['state'] = 'MISSING'): ToBuyElementDto {
   return { key: `volume-${n}`, label: `Tome ${n}`, number: n, coverImageUrl: null, state, releaseDate: null }
@@ -39,7 +39,6 @@ describe('the words of the to-buy page', () => {
     const kingdom = ligne({ title: 'Kingdom', elements: Array.from({ length: 75 }, (_, i) => tome(i + 3)) })
     expect(titreLigne(kingdom)).toBe('Kingdom, tome 3')
     expect(libelleElements(apresLeProchain(kingdom))).toBe('Tomes 4 à 77')
-    expect(sousTitreLigne(kingdom)).toBe('la suite de ta série')
   })
 
   it('keeps every volume of a wish: each one was chosen', () => {
@@ -61,12 +60,8 @@ describe('the words of the to-buy page', () => {
     expect(titreLigne(ligne({ kind: 'WISH', title: 'Catan', elements: [marins, tome(2)] }))).toBe('Catan, Marins et Tome 2')
   })
 
-  it('says why the line is there', () => {
-    const sortie = ligne({ kind: 'UPCOMING', releaseDate: '2026-11-13', releasePrecision: 'DAY', elements: [tome(15, 'UPCOMING')] })
-    expect(sousTitreLigne(sortie)).toBe('vendredi 13 novembre · à suivre dans ta collection')
-    const precommande = ligne({ kind: 'UPCOMING', releaseDate: '2026-12', releasePrecision: 'MONTH', elements: [tome(4, 'WANTED')] })
-    expect(sousTitreLigne(precommande)).toBe('en décembre 2026 · dans tes envies')
-    expect(sousTitreLigne(ligne({ kind: 'WISH', elements: [tome(3, 'WANTED')] }))).toBe('dans tes envies')
-    expect(sousTitreLigne(ligne({ elements: [tome(12)] }))).toBe('le dernier qui te manque')
+  it('says when a volume comes out, to the day or to the month', () => {
+    expect(libelleSortie('2026-11-13')).toBe('vendredi 13 novembre')
+    expect(libelleSortie('2026-12')).toBe('en décembre 2026')
   })
 })

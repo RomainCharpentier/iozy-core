@@ -47,11 +47,6 @@ export function prochain(ligne: ToBuyLineDto): ToBuyLineDto {
   return ligne.kind === 'COMPLETE' && ligne.elements.length > 1 ? { ...ligne, elements: [ligne.elements[0]] } : ligne
 }
 
-/** "tomes 4 à 77", "Marins et Villes": a list that goes on a sentence, after a comma or a colon. */
-export function suiteElements(elements: ToBuyElementDto[]): string {
-  return libelleElements(elements).replace(/^Tome/, 'tome')
-}
-
 /** What comes after the next one, in a line that continues a series: what "et 2 autres" unfolds. */
 export function apresLeProchain(ligne: ToBuyLineDto): ToBuyElementDto[] {
   return ligne.kind === 'COMPLETE' ? ligne.elements.slice(1) : []
@@ -79,17 +74,6 @@ export function libelleSortie(date: string): string {
     new Date(Date.UTC(parts.year, parts.month - 1, 1)),
   )
   return `en ${mois}`
-}
-
-/** Why the line is there, in a few words: when it comes out, what it completes, a wish. */
-export function sousTitreLigne(ligne: ToBuyLineDto): string {
-  if (ligne.kind === 'UPCOMING' && ligne.releaseDate) {
-    const voulu = ligne.elements[0]?.state === 'WANTED'
-    return `${libelleSortie(ligne.releaseDate)} · ${voulu ? 'dans tes envies' : 'à suivre dans ta collection'}`
-  }
-  if (ligne.kind === 'WISH') return 'dans tes envies'
-  // Never the size of the gap (A-19): it reads as a debt, not as what to buy now.
-  return ligne.elements.length === 1 ? 'le dernier qui te manque' : 'la suite de ta série'
 }
 
 /** The accessible name of "Je l'ai": what the click adds, said in full. */

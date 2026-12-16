@@ -1,11 +1,7 @@
 package com.iozycore.core.domain.experience;
 
-import com.iozycore.core.domain.shared.DomainEvent;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,7 +40,6 @@ public class Experience {
     private Integer rating; // nullable
     private String comment;
     private boolean shared; // the comment is open to friends, its rating with it
-    private final List<DomainEvent> pendingEvents = new ArrayList<>();
 
     private Experience(UUID id, UUID entityId, UUID variantId, UUID ownerId, String experienceType,
                         LocalDate occurredAt, Integer rating, String comment) {
@@ -80,10 +75,8 @@ public class Experience {
 
     public static Experience record_(UUID entityId, UUID variantId, String experienceType, LocalDate occurredAt,
                                       Integer rating, String comment) {
-        Experience experience = new Experience(
+        return new Experience(
                 UUID.randomUUID(), entityId, variantId, null, experienceType, occurredAt, rating, comment);
-        experience.pendingEvents.add(new ExperienceRecorded(experience.id, entityId, experienceType, Instant.now()));
-        return experience;
     }
 
     public static Experience reconstitute(UUID id, UUID entityId, UUID variantId, UUID ownerId, String experienceType,
@@ -108,12 +101,6 @@ public class Experience {
     /** Open the comment to friends, or close it. Without a comment there is nothing to open. */
     public void share(boolean open) {
         this.shared = open && comment != null && !comment.isBlank();
-    }
-
-    public List<DomainEvent> pullDomainEvents() {
-        List<DomainEvent> events = List.copyOf(pendingEvents);
-        pendingEvents.clear();
-        return events;
     }
 
     public UUID id() {

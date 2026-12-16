@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * account reads none of them, sets its own, and a change touches only its
  * own row.
  *
- * <p>Outside a transaction, like {@link PurchaseBudgetIsolationTest}:
+ * <p>Outside a transaction, like {@link WorksIsolationTest}:
  * Hibernate reads the owner when a session opens, so each call is its own
  * request.
  */

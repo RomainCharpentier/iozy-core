@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
-  JOURS_DE_LA_SEMAINE_COURTS,
   formatReleaseDate,
   isoLocal,
-  libelleDateCourte,
   libelleJour,
   libelleMois,
   parseReleaseDate,
   libelleIlYA,
   periodeSurUnAn,
   titreDuJour,
-  yearMonthLocal,
 } from './releaseDate'
 
 describe('parseReleaseDate', () => {
@@ -28,21 +25,14 @@ describe('the labels in French', () => {
     expect(formatReleaseDate('2026-10-14')).toBe('14 octobre 2026')
     expect(formatReleaseDate('2026-10')).toBe('octobre 2026')
     expect(formatReleaseDate('2026')).toBeNull()
-    expect(libelleDateCourte('2026-10-14')).toBe('14 oct.')
-    expect(libelleDateCourte('2026-10')).toBe('oct. 2026')
     expect(libelleJour('2026-10-14')).toBe('mercredi 14 octobre')
     expect(titreDuJour('2026-10-14')).toBe('Mercredi 14 octobre')
     expect(libelleMois('2026-10')).toBe('Octobre 2026')
   })
 
-  it('names the columns of the week, Monday first', () => {
-    expect(JOURS_DE_LA_SEMAINE_COURTS).toEqual(['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'])
-  })
-
   it('dates the device in local time, not in UTC', () => {
     const tardLeSoir = new Date(2026, 8, 30, 23, 30)
     expect(isoLocal(tardLeSoir)).toBe('2026-09-30')
-    expect(yearMonthLocal(tardLeSoir)).toBe('2026-09')
   })
 
   it('says how long ago an instant was', () => {

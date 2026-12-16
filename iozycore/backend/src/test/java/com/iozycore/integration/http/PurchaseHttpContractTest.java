@@ -11,80 +11,30 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** The "to buy" page through HTTP: the budget, the month, the list and "Je l'ai". */
+/** The "to buy" page through HTTP: what the collection cost, the list and "Je l'ai". */
 class PurchaseHttpContractTest extends HttpContractTestBase {
 
     @Autowired private QuickAddService quickAddService;
     @Autowired private MangaEditionRepository mangaEditionRepository;
 
-    private static Map<String, Object> budget(Object amount) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("monthlyBudget", amount);
-        return body;
-    }
-
-    @Test
-    void the_budget_is_optional_set_and_removed_and_refuses_what_is_not_an_amount() throws Exception {
-        mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                .content(json(budget(null)))).andExpect(status().isOk());
-        mockMvc.perform(get("/api/purchases/budget"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.monthlyBudget").doesNotExist());
-
-        String body = mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                        .content(json(budget(150.5))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.monthlyBudget").value(150.5))
-                .andReturn().getResponse().getContentAsString();
-        System.out.println("PUT /api/purchases/budget -> " + body);
-        // Saved twice: still one budget, the last amount.
-        mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                .content(json(budget(80)))).andExpect(status().isOk());
-        String month = mockMvc.perform(get("/api/purchases/month"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.monthlyBudget").value(80.0))
-                .andExpect(jsonPath("$.month").value(matchesPattern("\\d{4}-\\d{2}")))
-                .andExpect(jsonPath("$.spent").isNumber())
-                .andExpect(jsonPath("$.pricedCount").isNumber())
-                .andExpect(jsonPath("$.unpricedCount").isNumber())
-                .andReturn().getResponse().getContentAsString();
-        System.out.println("GET /api/purchases/month -> " + month);
-
-        mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                .content(json(budget(0)))).andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                .content(json(budget(-3)))).andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"monthlyBudget\":\"beaucoup\"}")).andExpect(status().isBadRequest());
-
-        mockMvc.perform(put("/api/purchases/budget").contentType(MediaType.APPLICATION_JSON)
-                        .content(json(budget(null))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.monthlyBudget").doesNotExist());
-        mockMvc.perform(get("/api/purchases/month")).andExpect(jsonPath("$.monthlyBudget").doesNotExist());
-    }
-
     @Test
     void a_price_typed_by_the_user_is_ignored() throws Exception {
-        JsonNode before = objectMapper.readTree(mockMvc.perform(get("/api/purchases/month"))
+        JsonNode before = objectMapper.readTree(mockMvc.perform(get("/api/purchases/collection"))
                 .andReturn().getResponse().getContentAsString());
         mockMvc.perform(post("/api/entities/quick-add").contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("entityTypeId", EntityTypeFixtures.BOARD_GAME.id(),
                                 "title", "Azul " + UUID.randomUUID(), "condition", "NEW", "purchasePrice", 39.9))))
                 .andExpect(status().is2xxSuccessful());
 
-        mockMvc.perform(get("/api/purchases/month"))
+        mockMvc.perform(get("/api/purchases/collection"))
                 .andExpect(jsonPath("$.spent").value(before.get("spent").doubleValue()))
                 .andExpect(jsonPath("$.unpricedCount").value(before.get("unpricedCount").asInt() + 1));
     }

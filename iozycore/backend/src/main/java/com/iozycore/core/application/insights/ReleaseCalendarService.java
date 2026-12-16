@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -66,9 +65,6 @@ public class ReleaseCalendarService {
     public static final String MANUAL_SOURCE = "MANUAL";
     /** One year and one day: enough to turn the pages of a whole year, not enough to load all the history. */
     static final int MAX_PERIOD_DAYS = 366;
-    /** The bounds of "no period": wider than any date a source can hold. */
-    private static final LocalDate EARLIEST = LocalDate.of(1900, 1, 1);
-    private static final LocalDate LATEST = LocalDate.of(2200, 12, 31);
 
     private static final String COVER_IMAGE_URL = "coverImageUrl";
 
@@ -112,25 +108,6 @@ public class ReleaseCalendarService {
     public ReleaseCalendar releasesBetween(LocalDate from, LocalDate to) {
         validatePeriod(from, to);
         return new ReleaseCalendar(from, to, collect(from, to));
-    }
-
-    /**
-     * The releases with the latest dates, whatever the period: future or past,
-     * newest first. The sources only use the period as a filter, so it is opened
-     * wide here and the bound of one year, which protects the calendar screen, does
-     * not apply.
-     *
-     * @throws IllegalArgumentException the limit is not positive
-     */
-    public List<ReleaseEntry> latest(int limit) {
-        if (limit < 1) {
-            throw new IllegalArgumentException("Le nombre de sorties demandé doit être positif");
-        }
-        List<ReleaseEntry> entries = collect(EARLIEST, LATEST);
-        // Calendar order is oldest first: the newest are at the end.
-        List<ReleaseEntry> newestFirst = new ArrayList<>(entries);
-        Collections.reverse(newestFirst);
-        return newestFirst.stream().limit(limit).toList();
     }
 
     private List<ReleaseEntry> collect(LocalDate from, LocalDate to) {

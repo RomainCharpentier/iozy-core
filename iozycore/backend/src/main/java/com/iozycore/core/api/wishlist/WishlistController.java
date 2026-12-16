@@ -1,7 +1,6 @@
 package com.iozycore.core.api.wishlist;
 
 import com.iozycore.core.api.dto.WishlistDtos.AddToWishlistRequest;
-import com.iozycore.core.api.dto.WishlistDtos.LookupResponse;
 import com.iozycore.core.api.dto.WishlistDtos.WishlistEntryResponse;
 import com.iozycore.core.application.WishlistService;
 import com.iozycore.core.application.WishlistService.AddToWishlist;
@@ -46,11 +45,5 @@ public class WishlistController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@PathVariable UUID id) {
         wishlistService.remove(id);
-    }
-
-    @Operation(summary = "Path 3: check in one call whether an Entity is owned, in the wishlist, or unknown")
-    @GetMapping("/lookup")
-    public LookupResponse lookup(@RequestParam UUID entityId) {
-        return new LookupResponse(wishlistService.lookup(entityId).name());
     }
 }

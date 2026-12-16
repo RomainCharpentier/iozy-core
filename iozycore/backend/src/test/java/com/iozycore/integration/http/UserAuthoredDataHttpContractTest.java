@@ -433,32 +433,6 @@ class UserAuthoredDataHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void the_lookup_tells_the_screen_which_button_to_show() throws Exception {
-        Entity souhaitee = uneOeuvre("Kingdom");
-        wishlistEntryRepository.save(WishlistEntry.add(souhaitee.id(), LocalDate.now()));
-        QuickAddService.QuickAddResult possedee = uneOeuvrePossedee();
-
-        // Three states, three buttons: "Ajouter", "Déjà dans tes envies",
-        // "Tu la possèdes". This is the contract that the detail page consumes.
-        mockMvc.perform(get("/api/wishlist/lookup").param("entityId", souhaitee.id().toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("WISHLISTED"));
-        mockMvc.perform(get("/api/wishlist/lookup").param("entityId", possedee.entityId().toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("OWNED"));
-        mockMvc.perform(get("/api/wishlist/lookup").param("entityId", ABSENT))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UNKNOWN"));
-    }
-
-    @Test
-    void the_lookup_requires_an_entity_and_rejects_a_malformed_one() throws Exception {
-        mockMvc.perform(get("/api/wishlist/lookup")).andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/wishlist/lookup").param("entityId", MALFORME))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
     void removing_a_wishlist_entry_keeps_the_work_in_the_catalog() throws Exception {
         Entity oeuvre = uneOeuvre("Sanctuary");
         WishlistEntry entree = wishlistEntryRepository.save(WishlistEntry.add(oeuvre.id(), LocalDate.now()));

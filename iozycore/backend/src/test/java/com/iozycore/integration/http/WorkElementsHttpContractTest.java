@@ -105,8 +105,8 @@ class WorkElementsHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.ownedCount").value(1))
                 .andExpect(jsonPath("$.elementsSource").doesNotExist());
         // The wish closed, as with the add field.
-        mockMvc.perform(get("/api/wishlist/lookup").param("entityId", work.toString()))
-                .andExpect(jsonPath("$.status").value("OWNED"));
+        mockMvc.perform(get("/api/wishlist"))
+                .andExpect(jsonPath("$[?(@.entityId == '" + work + "')]").isEmpty());
         mockMvc.perform(post("/api/works/{id}/elements/{key}/own", work, "work")).andExpect(status().isOk());
         assertThat(ownershipRepository.findByEntityId(work)).hasSize(1);
     }

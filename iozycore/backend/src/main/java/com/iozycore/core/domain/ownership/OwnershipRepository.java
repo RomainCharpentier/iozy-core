@@ -16,8 +16,6 @@ public interface OwnershipRepository {
     /** Used by the Insights Bounded Context (step 8) to compute the statistics. */
     List<Ownership> findAll();
 
-    boolean existsByEntityId(UUID entityId);
-
     /** Used by the delete rule of an Ownership (see OwnershipDeletionService). */
     void deleteById(UUID id);
 }

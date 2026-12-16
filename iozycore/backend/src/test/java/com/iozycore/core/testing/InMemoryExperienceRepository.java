@@ -36,11 +36,6 @@ public class InMemoryExperienceRepository implements ExperienceRepository {
     }
 
     @Override
-    public boolean existsByEntityId(UUID entityId) {
-        return store.values().stream().anyMatch(e -> e.entityId().equals(entityId));
-    }
-
-    @Override
     public void deleteById(UUID id) {
         store.remove(id);
     }

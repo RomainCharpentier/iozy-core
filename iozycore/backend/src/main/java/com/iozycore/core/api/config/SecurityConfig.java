@@ -171,7 +171,6 @@ public class SecurityConfig {
          */
         static final List<String> OUTGOING_CALL_PREFIXES = List.of(
                 "/api/metadata",
-                "/api/wishlist/lookup",
                 "/api/listing-metadata",
                 "/api/purchase-analysis",
                 // Ideas of the home screen: Gemini.

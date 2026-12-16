@@ -8,7 +8,6 @@ import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
-import com.iozycore.core.domain.ownership.OwnershipStatus;
 import com.iozycore.core.metadata.MetadataDetailsService;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryEntityTypeRepository;
@@ -180,17 +179,6 @@ class CatalogUseCasesTest {
                     null, null, null)).isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> service.reinstate(UUID.randomUUID(), null, OwnershipCondition.NEW,
                     null, null, null)).isInstanceOf(NotFoundException.class);
-        }
-
-        @Test
-        void sold_then_restored_and_an_active_copy_cannot_be_restored() {
-            Ownership copy = ownerships.save(Ownership.acquire(UUID.randomUUID(), null, OwnershipCondition.NEW,
-                    LocalDate.now(), null));
-
-            assertThat(service.markSold(copy.id()).status()).isEqualTo(OwnershipStatus.SOLD);
-            assertThat(service.restore(copy.id()).status()).isEqualTo(OwnershipStatus.OWNED);
-            assertThatThrownBy(() -> service.restore(copy.id())).isInstanceOf(IllegalStateException.class);
-            assertThatThrownBy(() -> service.markLost(UUID.randomUUID())).isInstanceOf(NotFoundException.class);
         }
     }
 

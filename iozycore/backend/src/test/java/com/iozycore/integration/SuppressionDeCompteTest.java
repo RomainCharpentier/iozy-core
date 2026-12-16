@@ -17,8 +17,6 @@ import com.iozycore.core.domain.user.AppUserRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import com.iozycore.core.domain.work.CollectorStatus;
-import com.iozycore.core.domain.purchase.MonthlyBudget;
-import com.iozycore.core.domain.purchase.MonthlyBudgetRepository;
 import com.iozycore.core.domain.user.AccountPreferences;
 import com.iozycore.core.domain.user.AccountPreferencesRepository;
 import com.iozycore.core.domain.work.WorkCollectorStatus;
@@ -32,7 +30,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -73,7 +70,6 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
     @Autowired private EntityRepository catalogue;
     @Autowired private FollowedWorkRepository suivies;
     @Autowired private WorkCollectorStatusRepository statuts;
-    @Autowired private MonthlyBudgetRepository budgets;
     @Autowired private AccountPreferencesRepository preferences;
     @Autowired private JdbcTemplate jdbc;
 
@@ -158,7 +154,9 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         connecte(bob.id());
         suivies.save(FollowedWork.follow(serie.id(), LocalDate.now()));
         statuts.save(WorkCollectorStatus.create(serie.id(), CollectorStatus.PAUSED, Instant.now()));
-        budgets.save(MonthlyBudget.create(new BigDecimal("150"), Instant.now()));
+        // Left by the removed budget (no code writes it since 2026-12-16).
+        jdbc.update("INSERT INTO purchase_budget (id, owner_id, monthly_amount, updated_at) VALUES (?, ?, 150, now())",
+                UUID.randomUUID(), bob.id());
         // Rows left by the removed "Partager" screen (no code writes them since 2026-12-11).
         jdbc.update("INSERT INTO share_settings (owner_id, token) VALUES (?, ?)",
                 bob.id(), "old-" + UUID.randomUUID());

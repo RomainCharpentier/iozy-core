@@ -4035,3 +4035,17 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Les refus du serveur perdent leur jargon et leurs identifiants : « Œuvre introuvable. »
 - Adresses, clés et noms du code inchangés.
 - Choisi : « Catalogue » reste, c'est le titre de l'écran de recherche.
+
+
+### Lot 380 — Des idées même sans IA, et plus rien de muet (A-15)
+
+- L'accueil garde des idées quand Gemini manque ou n'a plus de quota : chaque univers en propose, et la bande dit
+  « sans IA ». Mesuré sur la copie des données : 8 idées en 6 s, chacune avec sa jaquette et l'œuvre d'où elle vient.
+- C'est l'ancien « Découvrir », que plus rien n'appelait. Ses mangas viennent maintenant de la liste des œuvres d'un
+  auteur chez AniList : l'ancienne recherche ne trouvait que les titres qui contenaient son nom.
+- Retiré du serveur, sans écran : vendre, perdre, récupérer un exemplaire, vérifier une envie, les dernières sorties, le
+  mois et le budget, et trois événements que personne n'écoutait.
+- Choisi : la table `purchase_budget` reste. La supprimer effacerait des données, et ça ne gêne personne.
+- Retiré du web : huit fonctions et deux types que seuls leurs tests gardaient en vie. Le filtre « État de la collection »
+  n'est déjà plus que là où il agit, sur une catégorie.
+- Reste sans écran, inscrit dans `USER_JOURNEYS.md` : lire une catégorie, lister ses œuvres, retirer un tome du catalogue.

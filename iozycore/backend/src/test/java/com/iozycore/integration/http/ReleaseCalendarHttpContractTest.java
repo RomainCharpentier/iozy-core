@@ -121,32 +121,6 @@ class ReleaseCalendarHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void the_latest_come_newest_first_with_no_period_to_give() throws Exception {
-        String title = "Dans longtemps " + UUID.randomUUID();
-        QuickAddService.QuickAddResult result = quickAddService.addNewEntityWithOwnership(
-                EntityTypeFixtures.BOARD_GAME.id(), title, OwnershipCondition.NEW, Map.of("releaseDate", "2099-06-15"));
-        followedWorkRepository.save(FollowedWork.follow(result.entityId(), LocalDate.now()));
-
-        // Far beyond the one-year bound of the calendar, and still first.
-        mockMvc.perform(get("/api/insights/releases/latest").param("limit", "5"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.entries[0].entityId").value(result.entityId().toString()))
-                .andExpect(jsonPath("$.entries[0].date").value("2099-06-15"))
-                .andExpect(jsonPath("$.entries[0].precision").value("DAY"))
-                .andExpect(jsonPath("$.entries[0].entityTitle").value(title));
-
-        mockMvc.perform(get("/api/insights/releases/latest"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.entries[0].entityId").value(result.entityId().toString()));
-    }
-
-    @Test
-    void the_latest_refuse_a_limit_outside_one_to_fifty() throws Exception {
-        mockMvc.perform(get("/api/insights/releases/latest").param("limit", "0")).andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/insights/releases/latest").param("limit", "51")).andExpect(status().isBadRequest());
-    }
-
-    @Test
     void the_refresh_status_says_whether_a_launch_is_possible_and_when_it_last_ran() throws Exception {
         mockMvc.perform(get("/api/insights/releases/refresh"))
                 .andExpect(status().isOk())

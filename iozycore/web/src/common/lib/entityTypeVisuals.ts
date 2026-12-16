@@ -70,8 +70,6 @@ export const UNIVERSE_ICONS = [
   { key: 'sparkles', label: 'Divers', icon: Sparkles },
 ] as const
 
-export type UniverseIconKey = (typeof UNIVERSE_ICONS)[number]['key']
-
 /**
  * Cover formats offered. Closed like the rest: these are Tailwind classes
  * written in full, the only form the compiler knows how to extract - a class
@@ -84,8 +82,6 @@ export const UNIVERSE_ASPECTS = [
   { key: 'carre', label: 'Carré', className: 'aspect-square', hint: 'Vinyles, jeux de société' },
   { key: 'paysage', label: 'Paysage', className: 'aspect-[16/9]', hint: 'Affiches, écrans' },
 ] as const
-
-export type UniverseAspectKey = (typeof UNIVERSE_ASPECTS)[number]['key']
 
 const ASPECTS: Record<string, string> = Object.fromEntries(UNIVERSE_ASPECTS.map((a) => [a.key, a.className]))
 

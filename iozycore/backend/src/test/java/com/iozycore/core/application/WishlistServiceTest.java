@@ -1,7 +1,6 @@
 package com.iozycore.core.application;
 
 import com.iozycore.core.application.WishlistService.AddToWishlist;
-import com.iozycore.core.application.WishlistService.WishlistStatus;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.catalog.Variant;
@@ -140,20 +139,6 @@ class WishlistServiceTest {
         assertThatThrownBy(() -> service.add(new AddToWishlist(null, null, null, null,
                 EntityTypeFixtures.MANGA.id(), " ", Map.of())))
                 .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void lookup_tells_owned_then_wanted_then_unknown() {
-        Entity owned = entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Frieren"));
-        ownerships.save(Ownership.acquire(owned.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
-        Entity wanted = Entity.create(EntityTypeFixtures.MANGA.id(), "Dandadan");
-        Variant volume = wanted.addVariant("Tome 2", Map.of());
-        entities.save(wanted);
-        service.add(byEntity(wanted.id(), volume.id(), null));
-
-        assertThat(service.lookup(owned.id())).isEqualTo(WishlistStatus.OWNED);
-        assertThat(service.lookup(wanted.id())).isEqualTo(WishlistStatus.WISHLISTED);
-        assertThat(service.lookup(UUID.randomUUID())).isEqualTo(WishlistStatus.UNKNOWN);
     }
 
     private static AddToWishlist byEntity(UUID entityId, UUID variantId, Integer volumeNumber) {

@@ -33,8 +33,7 @@ export function editionDe(variant: Pick<VariantDto, 'attributes'>): string {
  * The number of a volume, or `null` if it has no usable one.
  *
  * <p>STRICT `typeof === 'number'`, like everywhere else in the app (see
- * `lib/seriesInfo.totalVolumesFrom` and the CLES_NUMERIQUES of
- * useBrouillonInspecteur, which keep the type on write precisely for this).
+ * the CLES_NUMERIQUES of useBrouillonInspecteur, which keep the type on write precisely for this).
  * Accepting `"12"` here would mean tolerating data that the writers forbid
  * themselves to produce, and making two screens diverge on the same volume.
  */

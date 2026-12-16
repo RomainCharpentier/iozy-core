@@ -36,11 +36,6 @@ public class InMemoryOwnershipRepository implements OwnershipRepository {
     }
 
     @Override
-    public boolean existsByEntityId(UUID entityId) {
-        return store.values().stream().anyMatch(o -> o.entityId().equals(entityId));
-    }
-
-    @Override
     public void deleteById(UUID id) {
         store.remove(id);
     }

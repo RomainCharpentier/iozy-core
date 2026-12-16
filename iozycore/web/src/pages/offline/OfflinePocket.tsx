@@ -42,8 +42,8 @@ export function OfflinePocket({
   /** The work of the cover that was pressed, until something else is typed. */
   const [pressed, setPressed] = useState<string | null>(null)
   const found = useMemo(
-    () => (pressed ? copy.works.filter((w) => w.entityId === pressed) : searchPocketCopy(copy.works, query)),
-    [copy.works, query, pressed],
+    () => (pressed ? copy.works.filter((w) => w.entityId === pressed) : searchPocketCopy(copy.works, query, copy.toBuy)),
+    [copy, query, pressed],
   )
   const section = sections.find((s) => s.typeId === typeId)
   const title = section ? (section.type?.label ?? 'Autres') : 'Ta collection'

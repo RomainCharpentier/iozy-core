@@ -3844,3 +3844,9 @@ lot 225 :
   « Noter » ouvre le formulaire sur la page, au lieu de trois clics dans le volet.
 - La note se choisit de 0 à 10 d'un clic, sans curseur ni case ; la rechoisir l'enlève. « Lu » ou « Terminé » est proposé
   d'abord : l'ordre du serveur varie, et « Abandonné » pouvait se trouver présélectionné.
+
+### Lot 362 — Retrouver une extension sans réseau
+
+Sans réseau, la recherche ne lisait que le titre : « Marins » répondait « Pas dans ta collection » alors que l'extension
+de Catan est possédée. Elle lit aussi le nom des extensions et des exemplaires, possédés ou à trouver, et la réponse les
+nomme (« Tu as : Catan, Marins », « Tu as : PS5 »).

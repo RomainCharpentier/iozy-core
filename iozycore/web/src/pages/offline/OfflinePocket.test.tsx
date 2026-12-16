@@ -82,6 +82,16 @@ describe('OfflinePocket', () => {
     expect(screen.getByText('À trouver : Armada, Babel')).toBeInTheDocument()
   })
 
+  it('finds an expansion still to buy by its name, not every series by the word "tome"', () => {
+    rendre([line({}, [['Armada', null], ['Tome 6', 6]])])
+    const search = () => screen.getByRole('searchbox', { name: 'Chercher dans la copie' })
+    fireEvent.click(screen.getByRole('button', { name: 'Chercher' }))
+    fireEvent.change(search(), { target: { value: 'armada' } })
+    expect(screen.getByText('À trouver : Armada')).toBeInTheDocument()
+    fireEvent.change(search(), { target: { value: 'tome' } })
+    expect(screen.getByText(/^Pas dans ta collection/)).toBeInTheDocument()
+  })
+
   it('finds the pressed cover by its work, even when its title has no letter the search reads', () => {
     render(
       <OfflinePocket

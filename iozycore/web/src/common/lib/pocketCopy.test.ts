@@ -40,6 +40,15 @@ describe('the pocket copy', () => {
     expect(searchPocketCopy(works, '   ')).toEqual([])
   })
 
+  it('finds and names an expansion or a copy, not only the work', () => {
+    const catan = oeuvre({ title: 'Catan', ownedCount: 2, ownedLabels: ['Catan', 'Marins'] })
+    const works = [catan, oeuvre({ entityId: 'op' })]
+    expect(searchPocketCopy(works, 'marins')).toEqual([catan])
+    expect(searchPocketCopy(works, 'catan marins')).toEqual([catan])
+    expect(pocketLine(catan)).toBe('Tu as : Catan, Marins')
+    expect(pocketLine(oeuvre({ title: 'Hades', ownedCount: 1, ownedLabels: ['PS5'] }))).toBe('Tu as : PS5')
+  })
+
   it('is kept with its date and cleared with the account', () => {
     writePocketCopy({ works: [oeuvre({})], toBuy: [], types: [] }, new Date('2026-11-19T11:10:00Z'))
     expect(readPocketCopy()).toEqual({ savedAt: '2026-11-19T11:10:00.000Z', works: [oeuvre({})], toBuy: [], types: [] })

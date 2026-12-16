@@ -66,10 +66,22 @@ export function holdsWords(text: string, query: string): boolean {
     .every((word) => normalized.includes(word))
 }
 
-/** The works whose title holds every word typed, in any order. */
-export function searchPocketCopy<T extends { title: string }>(works: T[], query: string): T[] {
+/**
+ * The works whose title holds every word typed, in any order, or the title with
+ * the name of one thing of it: an expansion, a copy, owned or to buy.
+ */
+export function searchPocketCopy<T extends { entityId: string; title: string; ownedLabels?: string[] }>(
+  works: T[],
+  query: string,
+  toBuy: ToBuyLineDto[] = [],
+): T[] {
   if (normalize(query) === '') return []
-  return works.filter((w) => holdsWords(w.title, query))
+  return works.filter((w) => {
+    const wanted = toBuy.filter((line) => line.entityId === w.entityId).flatMap((line) => line.elements)
+    // A numbered one is "Tome 6": "tome" would find every series.
+    const names = [...(w.ownedLabels ?? []), ...wanted.filter((e) => e.number === null).map((e) => e.label)]
+    return holdsWords(w.title, query) || names.some((name) => holdsWords(`${w.title} ${name}`, query))
+  })
 }
 
 /** 1, 2, 3, 4, 5, 7, 8 -> "1 à 5, 7, 8": ranges of three or more, pairs stay listed. */
@@ -91,7 +103,9 @@ export function numberRanges(numbers: number[]): string {
 export function pocketLine(w: PocketWorkDto): string {
   const parts: string[] = []
   // No noun: a volume, an issue or a numbered box read the same way.
-  if (w.ownedNumbers.length > 0) parts.push(`tu as : ${numberRanges(w.ownedNumbers)}`)
+  const names = w.ownedLabels.some((name) => name !== w.title) ? [...new Set(w.ownedLabels)] : []
+  const owned = [...(w.ownedNumbers.length > 0 ? [numberRanges(w.ownedNumbers)] : []), ...names]
+  if (owned.length > 0) parts.push(`tu as : ${owned.join(', ')}`)
   else if (w.ownedLabels.length > 0 || w.ownedCount > 0) parts.push('tu l’as')
   if (w.missingNumbers.length > 0) parts.push(`il te manque : ${numberRanges(w.missingNumbers)}`)
   if (w.ownedCount === 0 && w.wishedCount > 0) parts.push('dans tes envies')

@@ -219,8 +219,8 @@ export function ShelfPage() {
               <Link
                 to="/types"
                 state={{ retour: RETOUR_COLLECTION }}
-                aria-label="Catégories de collection"
-                title="Catégories de collection"
+                aria-label="Catégories"
+                title="Catégories"
                 className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/10"
               >
                 <Layers size={20} />

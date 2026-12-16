@@ -59,7 +59,7 @@ describe('the edition card of an account, with no known total', () => {
   })
 })
 
-describe('the "Suivie" badge of an edition', () => {
+describe('the "Comptée" badge of an edition', () => {
   const editions = [
     { nom: 'Ki-oon', editeur: null, total: 12, possedes: 10 },
     { nom: 'Collector', editeur: null, total: 3, possedes: 0 },
@@ -68,12 +68,12 @@ describe('the "Suivie" badge of an edition', () => {
   it('appears when there are several editions to tell apart', () => {
     render(<CartesEditions editions={editions} editionAffichee="Ki-oon" editionSuivie="Ki-oon" onAfficher={() => {}} />)
 
-    expect(screen.getByText('Suivie')).toBeInTheDocument()
+    expect(screen.getByText('Comptée')).toBeInTheDocument()
   })
 
   it('stays silent on a single edition: the band already says it', () => {
     render(<CartesEditions editions={[editions[0]]} editionAffichee="Ki-oon" editionSuivie="Ki-oon" onAfficher={() => {}} />)
 
-    expect(screen.queryByText('Suivie')).not.toBeInTheDocument()
+    expect(screen.queryByText('Comptée')).not.toBeInTheDocument()
   })
 })

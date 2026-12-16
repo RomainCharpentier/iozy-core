@@ -71,7 +71,7 @@ public class WishlistEntry {
         // reconstitute() stays unchecked: it reads back what the database already
         // contains, it creates nothing.
         if (entityId == null) {
-            throw new IllegalArgumentException("Une entrée de wishlist doit référencer une œuvre");
+            throw new IllegalArgumentException("Une envie doit référencer une œuvre");
         }
         WishlistEntry entry = new WishlistEntry(UUID.randomUUID(), entityId, variantId, null, addedAt);
         entry.pendingEvents.add(new EntityAddedToWishlist(entry.id, entityId, Instant.now()));

@@ -27,7 +27,7 @@ public class EditionFollowing {
     @Transactional
     public FollowedEdition follow(UUID entityId, String editionName) {
         entityRepository.findById(entityId)
-                .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
+                .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
         FollowedEdition toSave = followedEditionRepository.findByEntityId(entityId)
                 .map(existing -> existing.suivreALaPlace(editionName))
                 .orElseGet(() -> FollowedEdition.create(entityId, editionName));

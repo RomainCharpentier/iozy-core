@@ -72,14 +72,14 @@ export function ListesClassement({ className }: { className: string }) {
   if (!choisi) return null
   const listes = [...choisi.listes, ...listesTransverses]
   return (
-    <section aria-label="Mes listes" className={`flex-col ${className}`}>
+    <section aria-label="Mes classements" className={`flex-col ${className}`}>
       <div className="flex items-center justify-between border-b border-ligneVerre">
-        <h2 className="surtitre text-textDim">Mes listes</h2>
+        <h2 className="surtitre text-textDim">Mes classements</h2>
         <button
           type="button"
           onClick={() => setCreation(true)}
-          aria-label="Nouvelle liste"
-          title="Nouvelle liste"
+          aria-label="Nouveau classement"
+          title="Nouveau classement"
           className="flex h-11 w-11 items-center justify-center rounded-full text-textPrimary hover:bg-rowHover"
         >
           <Plus size={18} />

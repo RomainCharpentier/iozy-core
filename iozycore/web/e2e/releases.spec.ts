@@ -33,7 +33,7 @@ test('date a work on its detail page, then find it again in Sorties and in the a
 
   // --- 1. A universe with no date source: only the detail page can date
   await page.goto('/types/new')
-  await page.getByLabel('Label').fill(univers)
+  await page.getByLabel('Nom').fill(univers)
   await page.getByRole('button', { name: 'Créer', exact: true }).click()
   await expect(page).toHaveURL(/\/types$/)
 

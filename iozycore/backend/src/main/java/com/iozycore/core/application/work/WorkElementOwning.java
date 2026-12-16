@@ -58,14 +58,14 @@ public class WorkElementOwning {
                 .map(WorkView.CountedElement::element)
                 .filter(candidate -> candidate.key().equals(elementKey))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Élément introuvable dans cette œuvre : " + elementKey));
+                .orElseThrow(() -> new NotFoundException("Élément introuvable dans cette œuvre."));
         if (element.state() == WorkElement.State.OWNED) {
             return view;
         }
         Entity work = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Œuvre introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         EntityType type = entityTypeRepository.findById(work.entityTypeId())
-                .orElseThrow(() -> new NotFoundException("Type introuvable pour l'œuvre : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable pour l'œuvre."));
         boolean added = sources.stream()
                 .filter(source -> source.supports(type))
                 .findFirst()

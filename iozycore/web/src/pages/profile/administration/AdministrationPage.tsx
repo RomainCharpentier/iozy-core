@@ -51,7 +51,7 @@ interface AdminLink {
 const MA_COLLECTION: AdminLink[] = [
   {
     to: '/types',
-    label: 'Catégories de collection',
+    label: 'Catégories',
     icon: Tags,
   },
   {

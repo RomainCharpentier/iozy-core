@@ -24,6 +24,6 @@ public class EntityTypeLookup {
                     "Requête invalide : un identifiant obligatoire est absent ou mal formé.");
         }
         return entityTypeRepository.findById(entityTypeId)
-                .orElseThrow(() -> new IllegalArgumentException("EntityType inconnu : " + entityTypeId));
+                .orElseThrow(() -> new IllegalArgumentException("Catégorie inconnue."));
     }
 }

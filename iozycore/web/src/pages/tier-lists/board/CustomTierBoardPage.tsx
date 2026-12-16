@@ -73,7 +73,7 @@ export function CustomTierBoardPage() {
       // Same convention as the wishes, the recorded prices and the experiences.
       // Real restoration: the membership AND the rank, in two calls - the
       // second only takes place if the work was ranked.
-      toast('Œuvre retirée de la liste', {
+      toast('Œuvre retirée du classement', {
         label: 'Annuler',
         onAction: async () => {
           await addTierListItems(id!, [entree.entityId])
@@ -187,7 +187,7 @@ export function CustomTierBoardPage() {
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Menu de la Tier List"
+              aria-label="Menu du classement"
               aria-expanded={menuOpen}
               className="flex h-10 w-10 items-center justify-center rounded-xl text-textDim hover:bg-rowHover"
             >
@@ -198,13 +198,13 @@ export function CustomTierBoardPage() {
                 ref={menuRef}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Menu de la Tier List"
+                aria-label="Menu du classement"
                 className="entree-douce absolute right-0 top-full z-10 mt-1 w-56 rounded-xl border border-surface2 bg-surface p-1.5 shadow-token-elevated"
               >
                 {renaming ? (
                   <div className="flex flex-col gap-2 p-2">
                     <label className="text-xs text-textDim" htmlFor="tier-list-name">
-                      Nom de la Tier List
+                      Nom du classement
                     </label>
                     <input
                       id="tier-list-name"
@@ -247,7 +247,7 @@ export function CustomTierBoardPage() {
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-dangerText hover:bg-dangerTint"
                     >
                       <Trash2 size={15} />
-                      Supprimer cette Tier List
+                      Supprimer ce classement
                     </button>
                   </>
                 ) : (
@@ -295,7 +295,7 @@ export function CustomTierBoardPage() {
 
       {ranked.length === 0 && unranked.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-surface2 p-6 text-center">
-          <p className="text-sm text-textDim">Aucune œuvre dans cette Tier List pour l'instant.</p>
+          <p className="text-sm text-textDim">Aucune œuvre dans ce classement pour l'instant.</p>
         </div>
       ) : (
         <TierBoard

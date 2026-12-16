@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { listEntityTypes, createEntityType, updateEntityType } from '@/common/api/entityTypes'
+import { experienceCode, libelleExperienceType } from '@/common/lib/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { EntityTypeDto } from '@/common/types/api'
 import { UNIVERSE_ASPECTS, UNIVERSE_ICONS, UNIVERSE_PALETTE, colorVarFor, leastUsedColor } from '@/common/lib/entityTypeVisuals'
@@ -46,7 +47,7 @@ export function EntityTypeFormPage({ mode }: EntityTypeFormPageProps) {
   const { compte } = useAuth()
 
   if (compte?.admin !== true) {
-    return <ReserveeAdministrateur titre={mode === 'edit' ? 'Modifier le type' : 'Nouveau type'} />
+    return <ReserveeAdministrateur titre={mode === 'edit' ? 'Modifier la catégorie' : 'Nouvelle catégorie'} />
   }
 
   // The early return is the right choice here - rendering the form during
@@ -57,8 +58,8 @@ export function EntityTypeFormPage({ mode }: EntityTypeFormPageProps) {
   if (mode === 'edit' && entityTypesQuery.isLoading) {
     return (
       <div className="flex flex-col gap-5">
-        <LienRetour parDefaut={{ to: '/types', libelle: 'Catégories de collection' }} />
-        <EnTeteSection niveau={1} titre="Modifier le type" />
+        <LienRetour parDefaut={{ to: '/types', libelle: 'Catégories' }} />
+        <EnTeteSection niveau={1} titre="Modifier la catégorie" />
         <Squelette lignes={3} />
       </div>
     )
@@ -143,9 +144,9 @@ function EntityTypeForm({
    * never touched, and a dead button. Checked: "漫画" gives exactly that.
    */
   const raisonBlocage = !label.trim()
-    ? 'Donne un label à ce type : c’est le nom que tu liras dans l’application.'
+    ? 'Donne un nom à cette catégorie : c’est celui que tu liras dans l’application.'
     : !code.trim()
-      ? `Le code n’a pas pu être déduit de « ${label.trim()} » : il n’accepte que des lettres sans accent et des chiffres. Écris-le à la main.`
+      ? `L’identifiant n’a pas pu être déduit de « ${label.trim()} » : il n’accepte que des lettres sans accent et des chiffres. Écris-le à la main.`
       : null
 
   function handleSubmit(e: FormEvent) {
@@ -156,14 +157,14 @@ function EntityTypeForm({
 
   return (
     <div className="flex flex-col gap-5">
-      <LienRetour parDefaut={{ to: '/types', libelle: 'Catégories de collection' }} />
-      <EnTeteSection niveau={1} titre={mode === 'create' ? 'Nouveau type' : 'Modifier le type'} />
+      <LienRetour parDefaut={{ to: '/types', libelle: 'Catégories' }} />
+      <EnTeteSection niveau={1} titre={mode === 'create' ? 'Nouvelle catégorie' : 'Modifier la catégorie'} />
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm text-textDim" htmlFor="label">
-              Label
+              Nom
             </label>
             <input
               id="label"
@@ -179,13 +180,13 @@ function EntityTypeForm({
 
           {mode === 'edit' ? (
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm text-textDim">Code</span>
+              <span className="text-sm text-textDim">Identifiant</span>
               <p className="text-sm text-textPrimary">{code}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
               <label className="text-sm text-textDim" htmlFor="code">
-                Code
+                Identifiant
               </label>
               <input
                 id="code"
@@ -295,9 +296,11 @@ function EntityTypeForm({
         </div>
 
         <ChipListField
-          title="Types d'expérience autorisés"
-          placeholder="ex : READ, PLAYED..."
+          title="Expériences"
+          placeholder="ex : Lu, Joué, Terminé…"
           values={allowedExperienceTypes}
+          nameOf={libelleExperienceType}
+          codeOf={experienceCode}
           onChange={setAllowedExperienceTypes}
         />
 
@@ -332,16 +335,19 @@ interface ChipListFieldProps {
   placeholder: string
   values: string[]
   onChange: (values: string[]) => void
+  /** When what is stored is not what is read: "READ" is shown, and typed, as "Lu". */
+  nameOf?: (value: string) => string
+  codeOf?: (typed: string) => string
 }
 
-function ChipListField({ title, placeholder, values, onChange }: ChipListFieldProps) {
+function ChipListField({ title, placeholder, values, onChange, nameOf = (value) => value, codeOf = (typed) => typed }: ChipListFieldProps) {
   const [newValue, setNewValue] = useState('')
   // Stable identifier derived from the title: two ChipListField coexist on this
   // form, each must point to ITS own label.
   const labelId = `chip-field-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
   function add() {
-    const trimmed = newValue.trim()
+    const trimmed = codeOf(newValue.trim())
     if (!trimmed || values.includes(trimmed)) return
     onChange([...values, trimmed])
     setNewValue('')
@@ -385,7 +391,7 @@ function ChipListField({ title, placeholder, values, onChange }: ChipListFieldPr
               key={value}
               className="flex items-center gap-0.5 rounded-full bg-surface py-1 pr-1 pl-3 text-sm text-textPrimary"
             >
-              {value}
+              {nameOf(value)}
               {/* The label of the chip is INSIDE the parent <span>, not in the
                   button: without aria-label, it was announced as "bouton"
                   and nothing more. Invisible in batch 24, which only audited /types/new -
@@ -397,7 +403,7 @@ function ChipListField({ title, placeholder, values, onChange }: ChipListFieldPr
                   padding, so that nothing grows visually. */}
               <button
                 type="button"
-                aria-label={`Retirer ${value}`}
+                aria-label={`Retirer ${nameOf(value)}`}
                 onClick={() => onChange(values.filter((v) => v !== value))}
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full hover:bg-surface2"
               >

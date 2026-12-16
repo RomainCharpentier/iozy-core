@@ -34,7 +34,7 @@ public class Entity {
 
     private Entity(UUID id, UUID entityTypeId, String title) {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Le titre d'une Entity ne peut pas être vide");
+            throw new IllegalArgumentException("Le titre d'une œuvre ne peut pas être vide");
         }
         this.id = id;
         this.entityTypeId = entityTypeId;
@@ -68,7 +68,7 @@ public class Entity {
 
     public void rename(String newTitle) {
         if (newTitle == null || newTitle.isBlank()) {
-            throw new IllegalArgumentException("Le titre d'une Entity ne peut pas être vide");
+            throw new IllegalArgumentException("Le titre d'une œuvre ne peut pas être vide");
         }
         this.title = newTitle;
     }
@@ -175,7 +175,7 @@ public class Entity {
             }
         }
         if (index < 0) {
-            throw new IllegalArgumentException("Variant introuvable : " + variantId);
+            throw new IllegalArgumentException("Élément introuvable.");
         }
         Variant existing = variants.get(index);
         Map<String, Object> merged = new HashMap<>(existing.attributes());
@@ -199,7 +199,7 @@ public class Entity {
             }
         }
         if (index < 0) {
-            throw new IllegalArgumentException("Variant introuvable : " + variantId);
+            throw new IllegalArgumentException("Élément introuvable.");
         }
         Variant existing = variants.get(index);
         variants.set(index, new Variant(existing.id(), existing.label(), existing.attributes(), mangaEditionId));
@@ -217,7 +217,7 @@ public class Entity {
     public void removeVariant(UUID variantId) {
         boolean removed = variants.removeIf(v -> v.id().equals(variantId));
         if (!removed) {
-            throw new IllegalArgumentException("Variant introuvable : " + variantId);
+            throw new IllegalArgumentException("Élément introuvable.");
         }
     }
 

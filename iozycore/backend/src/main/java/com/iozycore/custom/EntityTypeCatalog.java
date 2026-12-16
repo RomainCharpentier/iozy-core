@@ -43,7 +43,7 @@ public class EntityTypeCatalog {
     public DescribedType get(UUID id) {
         return entityTypeRepository.findById(id)
                 .map(this::describe)
-                .orElseThrow(() -> new NotFoundException("EntityType introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable."));
     }
 
     public DescribedType describe(EntityType type) {

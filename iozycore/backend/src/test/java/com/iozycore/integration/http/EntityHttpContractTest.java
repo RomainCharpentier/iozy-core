@@ -177,7 +177,7 @@ class EntityHttpContractTest extends HttpContractTestBase {
         // for a 404 in favor of its own sentence.
         mockMvc.perform(get("/api/entities/{id}", ABSENT))
                 .andExpect(status().isNotFound())
-                .andExpect(status().reason("Entity introuvable : " + ABSENT));
+                .andExpect(status().reason("Œuvre introuvable."));
     }
 
     @Test

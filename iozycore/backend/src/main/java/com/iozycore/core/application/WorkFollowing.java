@@ -44,7 +44,7 @@ public class WorkFollowing {
     /** Idempotent: following twice is following. */
     public FollowedWork follow(UUID entityId) {
         if (entityId == null || entityRepository.findById(entityId).isEmpty()) {
-            throw new IllegalArgumentException("Entité introuvable : " + entityId);
+            throw new IllegalArgumentException("Œuvre introuvable.");
         }
         wishlistEntryRepository.findByEntityId(entityId)
                 .ifPresent(envie -> wishlistEntryRepository.deleteById(envie.id()));

@@ -207,7 +207,7 @@ export function FicheHero({
                   className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
                 >
                   <Scale size={14} />
-                  Évaluer une annonce
+                  Analyser une annonce
                 </button>
               )}
               {actionEnvies}

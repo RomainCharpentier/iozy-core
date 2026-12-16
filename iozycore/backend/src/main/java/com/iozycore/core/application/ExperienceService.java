@@ -31,7 +31,7 @@ public class ExperienceService {
     public Experience record(UUID entityId, UUID variantId, String experienceType, LocalDate occurredAt,
                              Integer rating, String comment, boolean shared) {
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
+                .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
         // A work always has a known type: a missing one is a server defect (500).
         EntityType entityType = entityTypeRepository.findById(entity.entityTypeId()).orElseThrow();
         if (!entityType.allows(experienceType)) {
@@ -39,7 +39,7 @@ public class ExperienceService {
                     .formatted(experienceType, entityType.code()));
         }
         if (variantId != null && entity.variants().stream().noneMatch(v -> v.id().equals(variantId))) {
-            throw new IllegalArgumentException("Variant introuvable sur cette Entity : " + variantId);
+            throw new IllegalArgumentException("Élément introuvable dans cette œuvre.");
         }
         Experience experience = Experience.record_(entityId, variantId, experienceType, occurredAt, rating, comment);
         experience.share(shared);
@@ -53,7 +53,7 @@ public class ExperienceService {
     @Transactional
     public Experience update(UUID id, Integer rating, String comment, boolean shared) {
         Experience experience = experienceRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Expérience introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Expérience introuvable."));
         experience.updateRating(rating);
         experience.updateComment(comment);
         experience.share(shared);

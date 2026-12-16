@@ -43,15 +43,15 @@ export function EntityTypesPage() {
       const type = entityTypesQuery.data?.find((t) => t.id === id)
       if (error instanceof ApiError && error.status === 409) {
         setErrorMessage(
-          `« ${type?.label ?? 'Ce type'} » est encore utilisé par des éléments de ta collection - impossible à supprimer.`,
+          `« ${type?.label ?? 'Cette catégorie'} » est encore utilisée par des œuvres : impossible à supprimer.`,
         )
       } else {
-        setErrorMessage(`Échec de la suppression de « ${type?.label ?? 'ce type'} ».`)
+        setErrorMessage(`Échec de la suppression de « ${type?.label ?? 'cette catégorie'} ».`)
       }
     },
   })
 
-  if (compte?.admin !== true) return <ReserveeAdministrateur titre="Gérer les types" />
+  if (compte?.admin !== true) return <ReserveeAdministrateur titre="Catégories" />
 
   return (
     <div className="flex flex-col gap-5">
@@ -59,7 +59,7 @@ export function EntityTypesPage() {
 
       <EnTeteSection
         niveau={1}
-        titre="Gérer les types"
+        titre="Catégories"
         action={
           <button
             type="button"
@@ -67,7 +67,7 @@ export function EntityTypesPage() {
             className="btn-primaire"
           >
             <Plus size={16} />
-            Nouveau type
+            Nouvelle catégorie
           </button>
         }
       />
@@ -82,7 +82,7 @@ export function EntityTypesPage() {
           deleted. */}
       {entityTypesQuery.isSuccess && entityTypesQuery.data.length === 0 && (
         <p className="text-textDim">
-          Aucun type pour l'instant.
+          Aucune catégorie pour l'instant.
         </p>
       )}
 
@@ -118,8 +118,8 @@ export function EntityTypesPage() {
                   type="button"
                   onClick={() => setConfirmingId(confirmingId === type.id ? null : type.id)}
                   aria-expanded={confirmingId === type.id}
-                  aria-label={`Supprimer le type ${type.label}`}
-                  title={`Supprimer le type ${type.label}`}
+                  aria-label={`Supprimer la catégorie ${type.label}`}
+                  title={`Supprimer la catégorie ${type.label}`}
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-textDim hover:bg-dangerTint hover:text-dangerText"
                 >
                   <Trash2 size={16} />
@@ -129,9 +129,8 @@ export function EntityTypesPage() {
               {confirmingId === type.id && (
                 <div className="flex flex-wrap items-center gap-2 rounded-lg bg-dangerTint p-2.5">
                   <p className="flex-1 text-xs text-textPrimary">
-                    Supprimer « {type.label} » ? Sa couleur, son icône, ses champs personnalisés et ses types
-                    d'expérience seront perdus. Un type encore utilisé par des éléments de ta collection ne peut pas
-                    être supprimé.
+                    Supprimer « {type.label} » ? Sa couleur, son icône, ses champs personnalisés et ses expériences
+                    seront perdus. Une catégorie encore utilisée par des œuvres ne peut pas être supprimée.
                   </p>
                   <button
                     type="button"

@@ -144,7 +144,7 @@ public class WishlistService {
             throw new IllegalArgumentException("Numéro de tome invalide : " + command.volumeNumber());
         }
         Entity work = entityRepository.findById(entityId)
-                .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
+                .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
         return tomeResolver.resoudreEtSauver(work, command.volumeNumber(), command.edition()).variant().id();
     }
 
@@ -192,11 +192,11 @@ public class WishlistService {
             // Without this check, only the foreign key protected the table, and an
             // unknown work came up as a 500 carrying the SQL query (Batch 28).
             entityRepository.findById(command.entityId())
-                    .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + command.entityId()));
+                    .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
             return command.entityId();
         }
         if (command.entityTypeId() == null || command.title() == null || command.title().isBlank()) {
-            throw new IllegalArgumentException("Il faut soit un entityId, soit un entityTypeId et un titre");
+            throw new IllegalArgumentException("Il faut une œuvre, ou une catégorie et un titre.");
         }
         entityTypeRepository.findById(command.entityTypeId())
                 .orElseThrow(() -> new IllegalArgumentException(

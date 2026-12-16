@@ -18,13 +18,13 @@ public record Relationship(
         // .equals() below and raised a NullPointerException as a 500
         // ("Cannot invoke java.util.UUID.equals(Object)") - see Batch 28.
         if (sourceEntityId == null) {
-            throw new IllegalArgumentException("Une relation doit avoir une Entity source");
+            throw new IllegalArgumentException("Une relation doit avoir une œuvre source");
         }
         if (targetEntityId == null) {
-            throw new IllegalArgumentException("Une relation doit avoir une Entity cible");
+            throw new IllegalArgumentException("Une relation doit avoir une œuvre cible");
         }
         if (sourceEntityId.equals(targetEntityId)) {
-            throw new IllegalArgumentException("Une Entity ne peut pas être en relation avec elle-même");
+            throw new IllegalArgumentException("Une œuvre ne peut pas être en relation avec elle-même");
         }
         if (relationshipType == null || relationshipType.isBlank()) {
             throw new IllegalArgumentException("Le type de relation ne peut pas être vide");

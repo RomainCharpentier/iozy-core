@@ -49,10 +49,10 @@ public record EntityType(
 
     public EntityType {
         if (label == null || label.isBlank()) {
-            throw new IllegalArgumentException("Le label d'un EntityType ne peut pas être vide");
+            throw new IllegalArgumentException("Le nom d'une catégorie ne peut pas être vide");
         }
         if (code == null || code.isBlank()) {
-            throw new IllegalArgumentException("Le code d'un EntityType ne peut pas être vide");
+            throw new IllegalArgumentException("L'identifiant d'une catégorie ne peut pas être vide");
         }
         // Normalized to UPPER_SNAKE_CASE to stay consistent with the historic
         // codes (MANGA, VIDEO_GAME, BOARD_GAME) whatever the user

@@ -82,7 +82,7 @@ public class Ownership {
 
     private void release(OwnershipStatus newStatus) {
         if (this.status != OwnershipStatus.OWNED) {
-            throw new IllegalStateException("Cette Ownership n'est plus active (statut actuel : %s)".formatted(status));
+            throw new IllegalStateException("Cet exemplaire n'est plus dans ta collection");
         }
         this.status = newStatus;
         pendingEvents.add(new OwnershipReleased(id, entityId, newStatus, Instant.now()));
@@ -111,7 +111,7 @@ public class Ownership {
      */
     public void restore() {
         if (this.status == OwnershipStatus.OWNED) {
-            throw new IllegalStateException("Cette Ownership est déjà active");
+            throw new IllegalStateException("Cet exemplaire est déjà dans ta collection");
         }
         this.status = OwnershipStatus.OWNED;
     }

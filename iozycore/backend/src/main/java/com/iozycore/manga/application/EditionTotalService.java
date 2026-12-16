@@ -49,7 +49,7 @@ public class EditionTotalService {
     @Transactional
     public MangaEdition setTotal(UUID entityId, String editionName, Integer totalVolumes) {
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Série introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Série introuvable."));
         boolean isManga = entityTypeRepository.findByCode(MANGA)
                 .map(type -> type.id().equals(entity.entityTypeId()))
                 .orElse(false);

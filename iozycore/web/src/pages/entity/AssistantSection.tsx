@@ -231,7 +231,7 @@ function MissingAnswer({
         </p>
       )}
       <button type="button" onClick={onEvaluateListing} className="w-fit text-xs font-semibold text-accentText underline">
-        Évaluer une annonce de cette série
+        Analyser une annonce de cette série
       </button>
     </>
   )

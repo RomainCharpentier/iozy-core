@@ -48,7 +48,7 @@ public class EntityTypeService {
                               Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey,
                               Set<String> disabledSources) {
         EntityType existing = entityTypeRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("EntityType introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable."));
         EntityType updated = existing.withUpdatedFields(label, allowedExperienceTypes, customFieldKeys,
                 colorKey, iconKey, aspectKey);
         return entityTypeRepository.save(
@@ -63,7 +63,7 @@ public class EntityTypeService {
     public EntityType update(UUID id, String label, Set<String> allowedExperienceTypes,
                               Set<String> customFieldKeys) {
         EntityType existing = entityTypeRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("EntityType introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable."));
         // Without visual keys provided, the ones already saved are kept (see
         // EntityType.withUpdatedFields with 3 arguments) - a caller that ignores
         // this notion must not erase it by omission.
@@ -76,7 +76,7 @@ public class EntityTypeService {
             throw new EntityTypeDeletionNotAllowedException(id, entityCount);
         }
         EntityType existing = entityTypeRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("EntityType introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable."));
         if (BUILT_IN_CODES.contains(existing.code())) {
             throw new IllegalStateException("Le type " + existing.label()
                     + " est fourni avec l'application : il ne peut pas être supprimé.");

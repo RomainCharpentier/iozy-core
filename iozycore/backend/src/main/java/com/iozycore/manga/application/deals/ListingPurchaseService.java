@@ -73,7 +73,7 @@ public class ListingPurchaseService {
      */
     public List<QuickAddResult> buy(UUID analysisId) {
         PurchaseAnalysis analysis = analyses.findById(analysisId)
-                .orElseThrow(() -> new NotFoundException("Analyse introuvable : " + analysisId));
+                .orElseThrow(() -> new NotFoundException("Analyse introuvable."));
         EntityType manga = entityTypes.findByCode("MANGA")
                 .orElseThrow(() -> new IllegalStateException("Le type MANGA n'existe pas sur cette instance"));
 

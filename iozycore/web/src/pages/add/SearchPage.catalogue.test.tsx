@@ -137,7 +137,7 @@ describe('an empty catalog list', () => {
     rendre()
     await userEvent.click(await screen.findByRole('button', { name: 'Jeu vidéo' }))
 
-    expect(await screen.findByText('Aucune œuvre de ce type dans le catalogue.')).toBeInTheDocument()
+    expect(await screen.findByText('Aucune œuvre de cette catégorie dans le catalogue.')).toBeInTheDocument()
   })
 
   it('says nothing while the catalog is still loading', async () => {

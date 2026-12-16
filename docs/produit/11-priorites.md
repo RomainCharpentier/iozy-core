@@ -64,7 +64,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **A-28** | Des chiffres qui disent ce qu'ils couvrent | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | livrée |
 | A-15 | Brancher ou retirer ce qui est muet | 2 | 2 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
-| A-05 | Un seul vocabulaire | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | proposée |
+| A-05 | Un seul vocabulaire | 2 | 3 | 3 | 2 | 1 | S | faible | — | forte | 0 | livrée (lot 379) |
 | **A-19** | Le prochain, pas le reste | 3 | 3 | 3 | 3 | 2 | M | moyen | — | forte | 1 | livrée (lot 256) |
 | **A-21** | « Sorti, pas encore chez toi » | 3 | 3 | 3 | 3 | 2 | M | moyen | A-19, fraîcheur des sorties | forte | 1 | livrée (lots 254, 255, 257) ; mesure A-21.5 faite le 2026-12-08 : aucune date à venir connue (journal des lots) |
 | **N-14** | L'enveloppe du mois | 3 | 2 | 3 | 3 | 2 | M | moyen | A-19, prix neuf des éditions | moyenne | 1 | proposée |

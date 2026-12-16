@@ -426,7 +426,7 @@ function SearchPageContenu() {
     : tagId
       ? 'Aucune œuvre ne correspond à ces filtres.'
       : selectedType
-        ? 'Aucune œuvre de ce type dans le catalogue.'
+        ? 'Aucune œuvre de cette catégorie dans le catalogue.'
         : 'Le catalogue est encore vide.'
 
   /**
@@ -538,7 +538,7 @@ function SearchPageContenu() {
         }
       />
 
-      {entityTypesQuery.isLoading && <p className="text-sm text-textDim">Chargement des types...</p>}
+      {entityTypesQuery.isLoading && <p className="text-sm text-textDim">Chargement…</p>}
       {entityTypesQuery.isError && <ErrorBanner message={entityTypesQuery.error.message} />}
 
       {/* One row of tools (lot 198): the field, the universes, the tags. On a

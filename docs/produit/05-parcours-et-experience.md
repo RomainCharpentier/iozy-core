@@ -151,6 +151,8 @@ Ce parcours n'existe pas encore, mais il décide si l'app dure.
 
 ## Le vocabulaire
 
+> Réglé au lot 379 : le vocabulaire retenu est dans [`LEXIQUE.md`](../LEXIQUE.md). Ce qui suit est le constat d'avant.
+
 Le même état porte plusieurs noms selon l'écran. **Vérifié** dans le code.
 
 | Idée | Mots rencontrés | Proposition |

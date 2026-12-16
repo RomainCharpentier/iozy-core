@@ -225,7 +225,7 @@ export function ScanPage() {
         <p className="text-textDim">
           {entityTypesQuery.isLoading
             ? 'Chargement...'
-            : 'Aucun type Manga configuré.'}
+            : 'La catégorie Manga n’existe pas sur cette installation.'}
         </p>
       </div>
     )

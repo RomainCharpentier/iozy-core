@@ -93,7 +93,7 @@ public class EntityService {
     }
 
     public Entity get(UUID id) {
-        return entityRepository.findById(id).orElseThrow(() -> new NotFoundException("Entity introuvable : " + id));
+        return entityRepository.findById(id).orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
     }
 
     public List<Entity> listByType(UUID entityTypeId) {
@@ -120,7 +120,7 @@ public class EntityService {
     @Transactional
     public void removeAttribute(UUID entityId, String key) {
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Entité introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         entity.removeAttribute(key);
         entityRepository.save(entity);
     }
@@ -159,7 +159,7 @@ public class EntityService {
         // Read after the probe: a copy from before it would undo what changed meanwhile.
         Entity entity = get(entityId);
         if (entity.variants().stream().noneMatch(v -> v.id().equals(variantId))) {
-            throw new NotFoundException("Variant introuvable : " + variantId);
+            throw new NotFoundException("Élément introuvable.");
         }
         entity.mergeVariantAttributes(variantId, kept);
         return entityRepository.save(entity);

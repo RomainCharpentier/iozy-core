@@ -20,7 +20,7 @@ export interface EditionAffichee {
  * <ul>
  *   <li><b>Choose</b> (click the card) only changes what is being LOOKED AT - the
  *       volume grid below. Volatile, forgotten when leaving the page.</li>
- *   <li><b>Follow</b> ("Suivre cette édition") declares the one being
+ *   <li><b>Follow</b> ("Compter cette édition") declares the one being
  *       collected. It is persisted data, it decides which edition is
  *       opened by default on the next visit.</li>
  * </ul>
@@ -137,7 +137,7 @@ export function CartesEditions({
                   {suivie && (
                     <span className="inline-flex shrink-0 items-center gap-1.5 pastille bg-accentTint text-accentText">
                       <Check size={10} strokeWidth={3} />
-                      Suivie
+                      Comptée
                     </span>
                   )}
                 </span>
@@ -187,7 +187,7 @@ export function CartesEditions({
                 )}
               </button>
 
-              {/* "Suivre" only makes sense on a NAMED edition: the group
+              {/* "Compter" only makes sense on a NAMED edition: the group
                   of volumes without a specified edition is not an edition one can
                   collect, it is the catch-all of what we do not know. */}
               {/* No longer behind the pencil: following an edition is the
@@ -203,7 +203,7 @@ export function CartesEditions({
                     onClick={onNePlusSuivre}
                     className="self-start rounded-full px-2.5 py-1 text-xs text-faint hover:bg-softBtn hover:text-textPrimary"
                   >
-                    Ne plus suivre
+                    Ne plus compter
                   </button>
                 ) : (
                   <button
@@ -212,7 +212,7 @@ export function CartesEditions({
                     className="flex items-center gap-1.5 self-start rounded-full bg-softBtn px-2.5 py-1 text-xs text-textDim hover:bg-accentTint hover:text-accentText"
                   >
                     <Bookmark size={12} />
-                    Suivre cette édition
+                    Compter cette édition
                   </button>
                 )
               )}

@@ -58,7 +58,7 @@ public class VariantDeletionService {
     @Transactional
     public void delete(UUID entityId, UUID variantId) {
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Entity introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
 
         long ownershipCount = ownershipRepository.findByEntityId(entityId).stream()
                 .filter(ownership -> ownership.variantId().map(variantId::equals).orElse(false))
@@ -80,7 +80,7 @@ public class VariantDeletionService {
         Variant tomeSupprime = entity.variants().stream()
                 .filter(v -> v.id().equals(variantId))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Variant introuvable : " + variantId));
+                .orElseThrow(() -> new NotFoundException("Élément introuvable."));
 
         entity.removeVariant(variantId);
         entityRepository.save(entity);

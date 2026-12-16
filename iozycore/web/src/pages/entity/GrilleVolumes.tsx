@@ -386,7 +386,7 @@ function TuileVolume({
     return (
       <div className="group relative">
         <ElementManquant
-          libelle={`Tome ${volume.numero}${volume.voulu ? ', dans mes envies' : ''}`}
+          libelle={`Tome ${volume.numero}${volume.voulu ? ', dans tes envies' : ''}`}
           onJeLAi={onActiver}
           className="aspect-[2/3] w-full rounded-lg text-corps"
         >
@@ -397,7 +397,7 @@ function TuileVolume({
           <span className="relative">{String(volume.numero).padStart(2, '0')}</span>
           {volume.voulu && (
             <span
-              title="Dans mes envies"
+              title="Dans tes envies"
               className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accentInk shadow-token-sm"
             >
               <Heart size={11} className="fill-current" />
@@ -438,7 +438,7 @@ function TuileVolume({
           selection
             ? `Tome ${volume.numero}${volume.possede ? ', déjà possédé' : ''}`
             : `Tome ${volume.numero}${
-                volume.possede ? ', possédé' : volume.voulu ? ', dans mes envies' : ', manquant'
+                volume.possede ? ', possédé' : volume.voulu ? ', dans tes envies' : ', manquant'
               }`
         }
         className={`relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-lg transition ${forme} ${
@@ -471,7 +471,7 @@ function TuileVolume({
             below, where the action is named. */}
         {!selection && volume.voulu && (
           <span
-            title="Dans mes envies"
+            title="Dans tes envies"
             className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accentInk shadow-token-sm"
           >
             <Heart size={11} className="fill-current" />

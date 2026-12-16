@@ -146,12 +146,12 @@ public class PurchaseService {
                 .map(WorkView.CountedElement::element)
                 .filter(e -> e.key().equals(elementKey))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Élément introuvable dans cette œuvre : " + elementKey));
+                .orElseThrow(() -> new NotFoundException("Élément introuvable dans cette œuvre."));
         if (element.state() == WorkElement.State.OWNED) {
             throw new IllegalStateException("Tu as déjà « " + element.label() + " »");
         }
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Œuvre introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
 
         UUID variantId = element.variantId();
         boolean wholeWork = DefaultWorkElements.WHOLE_WORK_KEY.equals(element.key());

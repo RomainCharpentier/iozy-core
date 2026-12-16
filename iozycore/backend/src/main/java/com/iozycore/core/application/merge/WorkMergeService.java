@@ -131,7 +131,7 @@ public class WorkMergeService {
     }
 
     private Entity get(UUID id) {
-        return entities.findById(id).orElseThrow(() -> new NotFoundException("Entité introuvable : " + id));
+        return entities.findById(id).orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
     }
 
     private WeighedWork weigh(Entity work) {

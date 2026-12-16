@@ -10,7 +10,7 @@ import { TierBadge } from '@/common/components/TierBadge'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
 import { RANKS, type Rank } from '@/common/types/tierList'
 
-/** "Nouvelle Tier List" - real minimal flow (name, universe, active ranks,
+/** "Nouveau classement" - real minimal flow (name, universe, active ranks,
  * optional description - see DS v1.1 section 51), never a simple descriptive
  * toast. The choice of the items to add is then made from the
  * empty board of the created list (not in this same form - keeps the
@@ -79,7 +79,7 @@ export function CreateTierListModal({
       >
         <div className="flex items-center justify-between gap-2 border-b border-surface2 p-4">
           <h2 id="create-tier-list-title" className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
-            Nouvelle Tier List
+            Nouveau classement
           </h2>
           <button type="button" onClick={onClose} aria-label="Fermer" className="flex h-11 w-11 items-center justify-center rounded-full text-textDim hover:bg-rowHover">
             <X size={16} />
@@ -171,7 +171,7 @@ export function CreateTierListModal({
             disabled={!name.trim() || createMutation.isPending}
             className="btn-primaire w-full"
           >
-            {createMutation.isPending ? 'Création...' : 'Créer la Tier List'}
+            {createMutation.isPending ? 'Création...' : 'Créer le classement'}
           </button>
         </div>
       </div>

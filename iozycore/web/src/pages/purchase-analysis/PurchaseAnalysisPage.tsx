@@ -843,7 +843,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
           disabled={!canAnalyze || analyzeMutation.isPending}
           className="btn-primaire"
         >
-          {analyzeMutation.isPending ? 'Évaluation…' : 'Évaluer ce lot'}
+          {analyzeMutation.isPending ? 'Analyse…' : 'Analyser ce lot'}
         </button>
         {/* A greyed-out main button with no explanation is a dead end: we
             say what is missing, rather than leaving people to search. */}

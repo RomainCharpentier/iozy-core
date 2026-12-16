@@ -99,7 +99,7 @@ public class TierListService {
     @Transactional
     public Entity setGeneralRank(UUID entityId, Rank rank) {
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
+                .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
         if (rank == null) {
             entityRankRepository.deleteByEntityId(entityId);
             return entity;

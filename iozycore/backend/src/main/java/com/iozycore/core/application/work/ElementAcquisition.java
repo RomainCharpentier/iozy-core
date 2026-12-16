@@ -99,7 +99,7 @@ public class ElementAcquisition {
     @Transactional
     public UUID ownVariant(UUID entityId, String label, Map<String, Object> attributes, String idAttribute) {
         Entity work = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Œuvre introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         Variant variant = variantFor(work, label, attributes, idAttribute).orElse(null);
         if (variant == null) {
             variant = work.addVariant(label, attributes);

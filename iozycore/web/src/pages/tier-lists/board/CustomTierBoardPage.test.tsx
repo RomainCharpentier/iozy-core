@@ -80,7 +80,7 @@ describe('the custom Tier List board', () => {
     renderPage()
 
     const barre = await openBar()
-    await userEvent.click(within(barre).getByRole('button', { name: 'Retirer de cette Tier List' }))
+    await userEvent.click(within(barre).getByRole('button', { name: 'Retirer de ce classement' }))
 
     expect(await within(barre).findByText('Retrait refusé')).toBeInTheDocument()
   })
@@ -123,11 +123,11 @@ describe('the custom Tier List board', () => {
     tierLists.deleteTierList.mockRejectedValue(new Error('Suppression refusée'))
     renderPage()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Menu de la Tier List' }))
-    await userEvent.click(screen.getByRole('button', { name: /Supprimer cette Tier List/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Menu du classement' }))
+    await userEvent.click(screen.getByRole('button', { name: /Supprimer ce classement/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
 
-    const menu = screen.getByRole('dialog', { name: 'Menu de la Tier List' })
+    const menu = screen.getByRole('dialog', { name: 'Menu du classement' })
     expect(await within(menu).findByText('Suppression refusée')).toBeInTheDocument()
   })
 })

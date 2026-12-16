@@ -652,7 +652,7 @@ function GroupeSerie({
           count in the counter reads as a bug. */}
       {aDesTomesCoches && !editionChoisie && (
         <p className="text-xs text-warning" role="status">
-          Choisissez l'édition pour pouvoir ajouter ces tomes au lot.
+          Choisis l'édition pour pouvoir ajouter ces tomes au lot.
         </p>
       )}
     </div>

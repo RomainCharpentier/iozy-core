@@ -24,7 +24,7 @@ public record Variant(
 ) {
     public Variant {
         if (label == null || label.isBlank()) {
-            throw new IllegalArgumentException("Le label d'un Variant ne peut pas être vide");
+            throw new IllegalArgumentException("Le nom d'un élément ne peut pas être vide");
         }
         attributes = attributes == null ? Map.of() : Map.copyOf(attributes);
     }

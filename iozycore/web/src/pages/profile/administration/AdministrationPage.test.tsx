@@ -68,7 +68,7 @@ describe('"Ma collection"', () => {
     ecranPour(true)
 
     const maCollection = section('Ma collection')
-    expect(within(maCollection).getByRole('link', { name: /Catégories de collection/ })).toBeInTheDocument()
+    expect(within(maCollection).getByRole('link', { name: /Catégories/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Éditions de référence/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Tags/ })).toBeInTheDocument()
     expect(within(maCollection).getAllByRole('link')).toHaveLength(5)

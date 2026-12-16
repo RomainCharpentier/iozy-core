@@ -64,7 +64,7 @@ public class CustomTierListService {
     @Transactional
     public TierListSummary create(String name, UUID entityTypeId, Set<Rank> activeRanks, String description) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Le nom de la Tier List ne peut pas être vide");
+            throw new IllegalArgumentException("Le nom du classement ne peut pas être vide");
         }
         // entityTypeId null = cross-cutting "all categories" list: there is no
         // universe to check. When a universe IS requested, it must exist: without
@@ -72,7 +72,7 @@ public class CustomTierListService {
         // "conflict" message for a type that is simply absent.
         if (entityTypeId != null) {
             entityTypeRepository.findById(entityTypeId)
-                    .orElseThrow(() -> new IllegalArgumentException("EntityType inconnu : " + entityTypeId));
+                    .orElseThrow(() -> new IllegalArgumentException("Catégorie inconnue."));
         }
         TierList list = TierList.create(name, entityTypeId, activeRanks, description);
         return summaryOf(tierListRepository.save(list));
@@ -122,7 +122,7 @@ public class CustomTierListService {
         for (UUID entityId : entityIds) {
             if (!alreadyPresent.add(entityId)) continue;
             entityRepository.findById(entityId)
-                    .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
+                    .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
             tierListItemRepository.save(TierListItem.add(id, entityId));
         }
         return Optional.of(detailOf(list.get()));
@@ -138,7 +138,7 @@ public class CustomTierListService {
             item.setRank(rank);
             tierListItemRepository.save(item);
             return entityRepository.findById(entityId)
-                    .orElseThrow(() -> new IllegalArgumentException("Entité introuvable : " + entityId));
+                    .orElseThrow(() -> new IllegalArgumentException("Œuvre introuvable."));
         });
     }
 

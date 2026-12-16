@@ -1118,7 +1118,7 @@ export function EntityDetailPage() {
               className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
             >
               <Scale size={14} />
-              Évaluer une annonce
+              Analyser une annonce
             </button>
           )}
           {!estInvite && (
@@ -1296,7 +1296,7 @@ export function EntityDetailPage() {
             estInvite || (!modeEdition && meilleureNote === null && !remarques) ? undefined : <>
               {modeEdition && (
               <ReleveInspecteur
-                libelle="Tier list">
+                libelle="Classement">
                 {generalRank ? (
                   <span className="flex items-center gap-2.5">
                     <span className="text-secondaire text-textPrimary">

@@ -19,7 +19,7 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
 
   // --- A collection to show
   await page.goto('/types/new')
-  await page.getByLabel('Label').fill(univers)
+  await page.getByLabel('Nom').fill(univers)
   await page.getByRole('button', { name: 'Créer', exact: true }).click()
   await expect(page).toHaveURL(/\/types$/)
 

@@ -133,9 +133,9 @@ public class WorkReadModel implements CollectorIntentions {
      */
     public WorkView work(UUID entityId) {
         Entity work = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Œuvre introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         EntityType type = entityTypeRepository.findById(work.entityTypeId())
-                .orElseThrow(() -> new NotFoundException("Type introuvable pour l'œuvre : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable pour l'œuvre."));
         List<Ownership> ownerships = ownershipRepository.findByEntityId(entityId);
         List<WishlistEntry> wishes = wishlistEntryRepository.findAllByEntityId(entityId);
         Map<UUID, CollectorStatus> statuses = statusRepository.findByEntityId(entityId)
@@ -207,7 +207,7 @@ public class WorkReadModel implements CollectorIntentions {
             throw new IllegalArgumentException("Il faut dire où en est la série : ONGOING, PAUSED ou DROPPED");
         }
         if (entityId == null || entityRepository.findById(entityId).isEmpty()) {
-            throw new NotFoundException("Œuvre introuvable : " + entityId);
+            throw new NotFoundException("Œuvre introuvable.");
         }
         Instant now = clock.instant();
         WorkCollectorStatus saved = statusRepository.findByEntityId(entityId)
@@ -232,7 +232,7 @@ public class WorkReadModel implements CollectorIntentions {
                 .map(WorkView.CountedElement::element)
                 .filter(e -> e.key().equals(elementKey))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Élément introuvable : " + elementKey));
+                .orElseThrow(() -> new NotFoundException("Élément introuvable."));
         exclusionRepository.save(new WorkElementExclusion(entityId, elementKey, element.label()));
     }
 

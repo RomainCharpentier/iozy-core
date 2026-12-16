@@ -24,7 +24,7 @@ describe('the shelf', () => {
     render(<Etagere volumes={VOLUMES} mode="navigation" />)
     expect(screen.getByRole('button', { name: 'Tome 1, possédé' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tome 2, manquant' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tome 3, dans mes envies' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tome 3, dans tes envies' })).toBeInTheDocument()
   })
 
   it('a click picks a volume, and the bar names "Je l\'ai" and the heart for it', () => {
@@ -43,10 +43,10 @@ describe('the shelf', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Je veux le tome 2' }))
     expect(onJeLeVeux).toHaveBeenCalledWith('2')
     // A wanted volume offers to leave the wishes, not to want it twice.
-    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans mes envies' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans tes envies' }))
     expect(screen.getByRole('button', { name: 'Retirer le tome 3 de mes envies' })).toBeInTheDocument()
     // A second click on the spine puts it back.
-    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans mes envies' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans tes envies' }))
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
   })
 
@@ -111,7 +111,7 @@ describe('the shelf', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Voir le tome 2' }))
     expect(onVoir).toHaveBeenCalledWith('2')
     // A range has no single page to open.
-    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans mes envies' }), { shiftKey: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Tome 3, dans tes envies' }), { shiftKey: true })
     expect(screen.queryByRole('button', { name: /^Voir le tome/ })).not.toBeInTheDocument()
   })
 

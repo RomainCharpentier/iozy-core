@@ -107,7 +107,7 @@ export function BarreRangs({
             </button>
           )}
           {onRemoveFromList && (
-            <button type="button" onClick={onRemoveFromList} disabled={enCours} aria-label="Retirer de cette Tier List" title="Retirer de cette Tier List" className={BOUTON}>
+            <button type="button" onClick={onRemoveFromList} disabled={enCours} aria-label="Retirer de ce classement" title="Retirer de ce classement" className={BOUTON}>
               <Trash2 size={18} />
             </button>
           )}

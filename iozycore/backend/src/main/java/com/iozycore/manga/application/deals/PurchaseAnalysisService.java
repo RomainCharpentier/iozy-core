@@ -730,7 +730,7 @@ public class PurchaseAnalysisService {
         // generic fallback: with a 404, "Série introuvable" would never reach
         // the screen.
         if (entityId != null && entityRepository.findById(entityId).isEmpty()) {
-            throw new IllegalArgumentException("Série introuvable : " + entityId);
+            throw new IllegalArgumentException("Série introuvable.");
         }
         // Target catalogue model (Series -> Edition -> Volume): if this series is already a known
         // Entity, link the edition from its creation rather than wait for a next analysis.
@@ -764,7 +764,7 @@ public class PurchaseAnalysisService {
                                        BigDecimal retailPriceNewPerVolume, Boolean outOfPrint,
                                        Boolean betterEditionAnnounced, String betterEditionNote) {
         MangaEdition existing = mangaEditionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Édition introuvable : " + id));
+                .orElseThrow(() -> new IllegalArgumentException("Édition introuvable."));
         MangaEdition updated = existing.withUpdatedReferenceData(tier, publisher, totalVolumes,
                 retailPriceNewPerVolume, outOfPrint, betterEditionAnnounced, betterEditionNote);
         return mangaEditionRepository.save(updated);

@@ -89,7 +89,7 @@ describe('add a missing volume', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: "Tome 4, dans mes envies : je l'ai" })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "Tome 4, dans tes envies : je l'ai" })).toBeInTheDocument()
   })
 
   it('without "onRetirer", the owned tile keeps its previous gesture (selection mode or screen without removal)', () => {

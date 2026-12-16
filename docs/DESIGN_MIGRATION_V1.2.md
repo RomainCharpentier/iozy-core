@@ -4023,3 +4023,15 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Les essais faux sont comptés comme à la connexion. Pas de lien pour soi-même : les Réglages servent à ça.
 - `PUT /api/auth/password`, `POST /api/auth/reset-password`, `POST /api/admin/comptes/{id}/reset-link`.
 - Reste d'A-02 : changer d'adresse, supprimer son propre compte, des invitations nominatives.
+
+
+### Lot 379 — Un seul mot par idée (A-05)
+
+- `docs/LEXIQUE.md` fixe le vocabulaire. Un test refuse les mots bannis dans les textes affichés : il en trouvait 30.
+- « Tier List » devient « classement », « type » devient « catégorie », « évaluer une annonce » devient « analyser ».
+- « Suivre » ne sert plus qu'aux sorties d'une œuvre. Une édition se « compte » : c'est elle qui dit ce qui manque.
+- Formulaire des catégories : « Nom », « Identifiant », et les expériences se lisent et s'écrivent en français (« Lu »
+  est enregistré `READ`).
+- Les refus du serveur perdent leur jargon et leurs identifiants : « Œuvre introuvable. »
+- Adresses, clés et noms du code inchangés.
+- Choisi : « Catalogue » reste, c'est le titre de l'écran de recherche.

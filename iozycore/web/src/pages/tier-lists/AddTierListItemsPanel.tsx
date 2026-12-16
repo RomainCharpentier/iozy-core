@@ -101,7 +101,7 @@ export function AddTierListItemsPanel({
 
           {entitiesQuery.isSuccess && ownershipsQuery.isSuccess && candidates.length === 0 && (
             <p className="text-sm text-textDim">
-              Tout ce que tu possèdes dans cet univers est déjà dans cette Tier List.
+              Tout ce que tu possèdes dans cet univers est déjà dans ce classement.
             </p>
           )}
 

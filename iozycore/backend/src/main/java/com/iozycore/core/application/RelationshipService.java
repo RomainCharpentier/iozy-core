@@ -35,7 +35,7 @@ public class RelationshipService {
     @Transactional
     public Relationship changeType(UUID id, String relationshipType) {
         Relationship existing = relationshipRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Relation introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Relation introuvable."));
         return relationshipRepository.save(new Relationship(
                 existing.id(), existing.sourceEntityId(), existing.targetEntityId(), relationshipType));
     }
@@ -56,7 +56,7 @@ public class RelationshipService {
 
     private void requireEntity(UUID entityId) {
         if (entityRepository.findById(entityId).isEmpty()) {
-            throw new IllegalArgumentException("Entité introuvable : " + entityId);
+            throw new IllegalArgumentException("Œuvre introuvable.");
         }
     }
 }

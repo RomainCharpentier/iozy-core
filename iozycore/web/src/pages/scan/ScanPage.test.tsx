@@ -114,6 +114,6 @@ describe('a scan that fails', () => {
     rendre()
 
     expect(await screen.findByText('Le serveur ne répond pas')).toBeInTheDocument()
-    expect(screen.queryByText(/Aucun type "Manga" configuré/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/La catégorie Manga n’existe pas/)).not.toBeInTheDocument()
   })
 })

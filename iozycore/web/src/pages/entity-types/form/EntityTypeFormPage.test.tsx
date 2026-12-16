@@ -37,3 +37,23 @@ it('sends the sources that are off, the one just switched and the one already of
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   expect(api.updateEntityType).toHaveBeenCalledWith(manga.id, expect.objectContaining({ disabledSources: ['JIKAN', 'BNF'] }))
 })
+
+it('reads and types an experience in French, and stores its code', async () => {
+  const vinyl = { ...typeDeCollection('VINYL', 'Vinyles'), allowedExperienceTypes: ['LISTENED'] }
+  api.listEntityTypes.mockResolvedValue([vinyl])
+  api.updateEntityType.mockResolvedValue(vinyl)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[`/types/${vinyl.id}/edit`]}>
+        <Routes>
+          <Route path="/types/:id/edit" element={<EntityTypeFormPage mode="edit" />} />
+          <Route path="*" element={null} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  expect(await screen.findByRole('button', { name: 'Retirer Écouté' })).toBeInTheDocument()
+  await userEvent.type(screen.getByRole('textbox', { name: 'Expériences' }), 'lu{Enter}')
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(api.updateEntityType).toHaveBeenLastCalledWith(vinyl.id, expect.objectContaining({ allowedExperienceTypes: ['LISTENED', 'READ'] }))
+})

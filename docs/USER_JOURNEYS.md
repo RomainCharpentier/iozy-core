@@ -47,7 +47,7 @@ appartient :
   lot 137 (2026-09-05). C'est un parcours manga (un lot de tomes d'occasion
   confronté à la collection), et la barre vaut pour n'importe quelle
   collection : il se rejoint depuis Découvrir (carte-lien en tête de l'écran)
-  et depuis la fiche d'une série (« Évaluer une annonce »), et c'est Découvrir
+  et depuis la fiche d'une série (« Analyser une annonce »), et c'est Découvrir
   qui s'allume quand on y est.
 
 - **Envies** — vue « Envies » de Ma collection, dans sa barre de vues, avec le
@@ -374,7 +374,7 @@ mes lectures ? »
 **Résultat** : réponses calculées **à partir de la seule collection** — tomes
 manquants et coût estimé pour compléter, dernières lectures et note moyenne.
 **Branches** : sans donnée, la question répond qu'elle ne peut pas conclure ;
-un lien « Évaluer une annonce » part de là.
+un lien « Analyser une annonce » part de là.
 **Écrans** : `AssistantSection`
 **Statut** : `COMPLET` — aucune IA, aucun appel externe.
 
@@ -583,7 +583,7 @@ pendant qu'un menu est ouvert est ignoré ; Échap = Passer.
 
 ### 35. Analyser une annonce d'occasion
 **Point de départ** : Découvrir ▸ « Analyser une annonce » (carte-lien en tête
-de l'écran), ou fiche d'une série ▸ « Évaluer une annonce » (série et édition
+de l'écran), ou fiche d'une série ▸ « Analyser une annonce » (série et édition
 pré-remplies). Jusqu'au lot 137, aussi la quatrième destination de la
 navigation ; elle n'y est plus, parce que c'est un parcours manga et que la
 barre ne nomme aucun univers.
@@ -598,7 +598,7 @@ IozyCore détecte ce qu'il peut           → Contenu du lot déjà pré-rempli
 ↓
 je corrige uniquement ce qui manque
 ↓
-Évaluer ce lot
+Analyser ce lot
 ```
 
 **L'annonce lue devient un résumé, pas six champs ouverts.** Plateforme, prix,
@@ -613,7 +613,7 @@ saisie manuelle ou à une correction explicite.
 état déclaré → évaluer. L'état déclaré coupait auparavant l'annonce de ce qui
 est réellement acheté.
 **Le bouton porte ce qu'il va évaluer** : « 5 tomes · coût minimum 51,73 € »
-juste au-dessus d'« Évaluer ce lot ».
+juste au-dessus d'« Analyser ce lot ».
 **« Contenu du lot » est la liste qui part à l'analyse** *(2026-08-24)* : elle
 s'affiche en tête de la section, avec son décompte en tomes. Les propositions
 détectées et le formulaire manuel sont deux façons de l'alimenter, présentées
@@ -928,7 +928,7 @@ refusé → le texte reste sélectionnable. **Aucune intégration de messagerie*
 c'est écrit à l'écran.
 **Statut** : `COMPLET`
 
-### 40. Ajouter les séries d'un lot à la wishlist
+### 40. Ajouter les séries d'un lot aux envies
 **Étapes** : « Ajouter à ma wishlist ».
 **Branches** : désactivé si aucune série du lot n'est déjà une œuvre connue.
 **Ajoute toutes les séries connues du lot d'un coup, sans confirmation ni
@@ -1751,7 +1751,7 @@ IozyCore
 | 37 | Pré-remplir une fiche d'édition avec l'IA | Analyse d'achat | COMPLET | oui | oui |
 | 38 | Relever un prix comme observation de marché | Analyse d'achat | COMPLET | oui | oui |
 | 39 | Préparer une offre à envoyer | Analyse d'achat | COMPLET | oui | oui |
-| 40 | Ajouter les séries d'un lot à la wishlist | Analyse d'achat | COMPLET | oui | oui |
+| 40 | Ajouter les séries d'un lot aux envies | Analyse d'achat | COMPLET | oui | oui |
 | 41 | Consulter et rouvrir une analyse passée | Analyse d'achat | COMPLET | oui | oui |
 | 42 | ~~Parcourir Découvrir~~ (retiré, lot 222 : le mur) | — | — | — | — |
 | 43 | ~~Ouvrir les opportunités~~ (retiré, lot 222 : mur et À acheter) | — | — | — | — |
@@ -1814,7 +1814,7 @@ Ceux qui portent l'usage réel, pas les plus complexes techniquement.
 3. **Ajouter un tome manquant** depuis la grille des tomes.
 4. **Ajouter une œuvre entière** depuis Rechercher, en choisissant ses tomes.
 5. **Scanner un tome** et décider quoi en faire.
-6. **Évaluer une annonce d'occasion** avant d'acheter.
+6. **Analyser une annonce d'occasion** avant d'acheter.
 7. **Voir les séries presque complètes** et ce qu'il en coûterait de les finir.
 8. **Renseigner l'édition de référence** — c'est elle qui rend tous les « X/Y » possibles.
 9. **Classer ses œuvres** (classement général et Tier Lists).

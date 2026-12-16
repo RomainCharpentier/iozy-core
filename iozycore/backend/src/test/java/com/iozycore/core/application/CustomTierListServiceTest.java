@@ -39,7 +39,7 @@ class CustomTierListServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.create("Top", UUID.randomUUID(), null, null))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("EntityType inconnu");
+                .hasMessageContaining("Catégorie inconnue");
     }
 
     @Test
@@ -69,7 +69,7 @@ class CustomTierListServiceTest {
 
         assertThatThrownBy(() -> service.addItems(listId, List.of(UUID.randomUUID())))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Entité introuvable");
+                .hasMessageContaining("Œuvre introuvable");
         assertThatThrownBy(() -> service.addItems(listId, List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
     }

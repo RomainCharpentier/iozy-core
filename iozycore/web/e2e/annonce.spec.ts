@@ -49,7 +49,7 @@ test('enter a listing, and see the already owned volumes correct the verdict', a
   await page.getByLabel('Prix demandé (€)').fill('30')
 
   // The button carries what it will evaluate, not a verb alone.
-  await page.getByRole('button', { name: 'Évaluer ce lot' }).click()
+  await page.getByRole('button', { name: 'Analyser ce lot' }).click()
 
   // --- The verdict, and what is needed to understand it
   await expect(page.getByText("Prix de l'annonce").first()).toBeVisible()
@@ -89,7 +89,7 @@ test('a bundle with no duplicate does not talk about duplicates', async ({ page 
   await page.getByRole('textbox', { name: 'Tomes' }).fill('10-13')
   await page.getByRole('button', { name: /à renseigner/ }).click()
   await page.getByLabel('Prix demandé (€)').fill('30')
-  await page.getByRole('button', { name: 'Évaluer ce lot' }).click()
+  await page.getByRole('button', { name: 'Analyser ce lot' }).click()
 
   await expect(page.getByRole('heading', { name: 'Détail par série' })).toBeVisible()
   await expect(page.getByText(/Tomes? déjà possédés?/)).toHaveCount(0)

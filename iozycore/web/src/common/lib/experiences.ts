@@ -36,6 +36,11 @@ export function libelleExperienceType(code: string): string {
   return LIBELLES[code.toUpperCase()] ?? code
 }
 
+/** The way back, for the form of a category: "Lu" is stored as READ, a word of one's own as it is. */
+export function experienceCode(name: string): string {
+  return Object.keys(LIBELLES).find((code) => LIBELLES[code].toLowerCase() === name.toLowerCase()) ?? name
+}
+
 /**
  * The title of the "experiences" row of a detail page, in the vocabulary of
  * the type: "Lectures" only fits what is read, and the detail page of a video

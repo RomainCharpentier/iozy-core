@@ -244,7 +244,7 @@ export function Etagere({
 }
 
 function etatDe(volume: VolumeAffiche): string {
-  return volume.possede ? 'possédé' : volume.voulu ? 'dans mes envies' : 'manquant'
+  return volume.possede ? 'possédé' : volume.voulu ? 'dans tes envies' : 'manquant'
 }
 
 function phraseDeLEtat(volume: VolumeAffiche): string {

@@ -81,7 +81,7 @@ describe('buildShelfTile', () => {
 
     expect(buildShelfTile(jeu, AUCUNE_PROGRESSION).subtitle).toBe('Possédé')
     expect(buildShelfTile(jeu, AUCUNE_PROGRESSION, { possede: false, tomesVoulus: 0, prioritaire: false }).subtitle)
-      .toBe('Dans mes envies')
+      .toBe('Dans tes envies')
   })
 })
 

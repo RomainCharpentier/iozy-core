@@ -33,7 +33,7 @@ test('create a universe, add a work to it, and find it again rather than duplica
 
   // --- 1. A universe of one's own (Paramètres ▸ Administration ▸ Types)
   await page.goto('/types/new')
-  await page.getByLabel('Label').fill(univers)
+  await page.getByLabel('Nom').fill(univers)
   await page.getByRole('button', { name: 'Créer', exact: true }).click()
 
   await expect(page).toHaveURL(/\/types$/)

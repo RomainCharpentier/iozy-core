@@ -123,7 +123,7 @@ class WishlistServiceTest {
     void refuses_an_unknown_work() {
         assertThatThrownBy(() -> service.add(byEntity(UUID.randomUUID(), null, null)))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Entité introuvable");
+                .hasMessageContaining("Œuvre introuvable");
     }
 
     @Test

@@ -88,7 +88,7 @@ export function buildShelfTile(
     return {
       key: entity.id,
       title: entity.title,
-      subtitle: envie.possede ? 'Possédé' : envie.suivi ? 'Suivie' : 'Dans mes envies',
+      subtitle: envie.possede ? 'Possédé' : envie.suivi ? 'Suivie' : 'Dans tes envies',
       imageUrl: coverImageUrlFrom(entity.attributes),
       entityId: entity.id,
     }

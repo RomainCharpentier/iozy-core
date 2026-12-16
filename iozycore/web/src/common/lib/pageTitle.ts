@@ -21,7 +21,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
   ['/apercu', 'Aperçu'],
   ['/tier-lists/*', 'Classements'],
   ['/to-buy/*', 'Mes manques'],
-  ['/purchase-analysis/*', 'Analyse d’achat'],
+  ['/purchase-analysis/*', 'Analyser une annonce'],
   ['/public/share/*', 'Espace partagé'],
   ['/u/:pseudo', 'Profil'],
   ['/profile/*', 'Profil'],
@@ -34,7 +34,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
   ['/import-photo', 'Import par photo'],
   ['/stats', 'Statistiques'],
   ['/editions', 'Éditions'],
-  ['/types/*', 'Types de collection'],
+  ['/types/*', 'Catégories'],
 ]
 
 /**

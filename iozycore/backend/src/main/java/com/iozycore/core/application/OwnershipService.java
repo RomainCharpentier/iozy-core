@@ -61,7 +61,7 @@ public class OwnershipService {
             throw new IllegalArgumentException("L'œuvre et l'état de l'exemplaire sont obligatoires");
         }
         Entity entity = entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Œuvre introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         if (variantId != null && entity.variants().stream().noneMatch(v -> v.id().equals(variantId))) {
             throw new IllegalArgumentException("Ce tome n'appartient pas à cette œuvre");
         }
@@ -81,7 +81,7 @@ public class OwnershipService {
 
     private Ownership change(UUID id, Consumer<Ownership> transition) {
         Ownership ownership = ownershipRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Ownership introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Exemplaire introuvable."));
         transition.accept(ownership);
         return ownershipRepository.save(ownership);
     }

@@ -45,10 +45,10 @@ public class TierList {
     private TierList(UUID id, UUID ownerId, String name, UUID entityTypeId, Set<Rank> activeRanks,
                       String description, Instant createdAt) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Le nom de la Tier List ne peut pas être vide");
+            throw new IllegalArgumentException("Le nom du classement ne peut pas être vide");
         }
         if (activeRanks == null || activeRanks.isEmpty()) {
-            throw new IllegalArgumentException("Une Tier List doit avoir au moins un rang actif");
+            throw new IllegalArgumentException("Un classement doit avoir au moins un rang actif");
         }
         this.id = id;
         this.ownerId = ownerId;
@@ -78,14 +78,14 @@ public class TierList {
 
     public void rename(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Le nom de la Tier List ne peut pas être vide");
+            throw new IllegalArgumentException("Le nom du classement ne peut pas être vide");
         }
         this.name = name.trim();
     }
 
     public void updateActiveRanks(Set<Rank> activeRanks) {
         if (activeRanks == null || activeRanks.isEmpty()) {
-            throw new IllegalArgumentException("Une Tier List doit avoir au moins un rang actif");
+            throw new IllegalArgumentException("Un classement doit avoir au moins un rang actif");
         }
         this.activeRanks = EnumSet.copyOf(activeRanks);
     }

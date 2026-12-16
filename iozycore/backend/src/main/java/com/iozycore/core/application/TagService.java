@@ -80,11 +80,11 @@ public class TagService {
 
     private Entity requireEntity(UUID entityId) {
         return entityRepository.findById(entityId)
-                .orElseThrow(() -> new NotFoundException("Entity introuvable : " + entityId));
+                .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
     }
 
     private Tag requireTag(UUID tagId) {
         return tagRepository.findById(tagId)
-                .orElseThrow(() -> new NotFoundException("Tag introuvable : " + tagId));
+                .orElseThrow(() -> new NotFoundException("Tag introuvable."));
     }
 }

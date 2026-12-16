@@ -11,7 +11,6 @@ import java.util.UUID;
 public class EntityTypeDeletionNotAllowedException extends RuntimeException {
 
     public EntityTypeDeletionNotAllowedException(UUID entityTypeId, long entityCount) {
-        super("Impossible de supprimer le type %s : %d entité(s) l'utilisent encore"
-                .formatted(entityTypeId, entityCount));
+        super("Impossible de supprimer cette catégorie : %d œuvre(s) l'utilisent encore.".formatted(entityCount));
     }
 }

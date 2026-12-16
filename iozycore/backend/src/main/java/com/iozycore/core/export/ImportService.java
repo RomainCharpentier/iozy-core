@@ -239,7 +239,9 @@ public class ImportService {
                     cumul.ignore("entities", titre, "titre vide");
                     continue;
                 }
-                Optional<Entity> existante = entityRepository.findByTypeAndTitle(typeId, e.title());
+                // A backup gives back what it holds: two works that differ by an accent stay two works.
+                Optional<Entity> existante = entityRepository.findByTypeAndTitle(typeId, e.title())
+                        .filter(found -> found.title().equalsIgnoreCase(e.title()));
                 Entity oeuvre;
                 boolean modifiee = false;
                 if (existante.isPresent()) {

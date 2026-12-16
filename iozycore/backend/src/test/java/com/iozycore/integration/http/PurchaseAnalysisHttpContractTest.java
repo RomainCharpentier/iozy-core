@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -368,6 +369,22 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         mockMvc.perform(get(BASE + "/editions/all"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.seriesTitle=='" + serie + "')]").exists());
+    }
+
+    /** Two editions of one name on one work would break every later reading of that edition. */
+    @Test
+    void does_not_give_a_work_a_second_edition_of_the_same_name_through_a_missing_accent() throws Exception {
+        String end = " " + UUID.randomUUID();
+        UUID work = catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), "Pokémon" + end, Map.of())
+                .entity().id();
+        for (Map.Entry<String, Integer> e : List.of(Map.entry("Pokémon", 201), Map.entry("Pokemon", 409))) {
+            mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
+                            .content("{\"seriesTitle\":\"" + e.getKey() + end + "\",\"editionName\":\"Kana\","
+                                    + "\"editionTier\":\"STANDARD\",\"outOfPrint\":false,\"betterEditionAnnounced\":false}"))
+                    .andExpect(status().is(e.getValue()));
+        }
+
+        assertThat(mangaEditionRepository.findAll()).filteredOn(e -> work.equals(e.entityId())).hasSize(1);
     }
 
     @Test

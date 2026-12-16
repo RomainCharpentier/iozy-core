@@ -735,6 +735,11 @@ public class PurchaseAnalysisService {
         // Target catalogue model (Series -> Edition -> Volume): if this series is already a known
         // Entity, link the edition from its creation rather than wait for a next analysis.
         UUID linkedEntityId = entityId != null ? entityId : seriesMatcher.match(seriesTitle).knownEntityId();
+        // The title alone does not say it: the work may be spelled or named differently since its first edition.
+        if (linkedEntityId != null
+                && mangaEditionRepository.findByEntityIdAndEditionName(linkedEntityId, editionName).isPresent()) {
+            throw new IllegalStateException("Une édition \"" + editionName + "\" existe déjà pour cette série");
+        }
         MangaEdition edition = MangaEdition.create(linkedEntityId, seriesTitle, editionName, tier, publisher,
                 totalVolumes, retailPriceNewPerVolume, outOfPrint, betterEditionAnnounced, betterEditionNote);
         return mangaEditionRepository.save(edition);

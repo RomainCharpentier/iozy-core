@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -357,6 +358,27 @@ class EntityHttpContractTest extends HttpContractTestBase {
             assertThat(catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), work.title(), Map.of())
                     .entity().id()).isEqualTo(work.id());
         }
+    }
+
+    /** A backup made before the rule holds two works: it must come back as it was, both of them in the same list. */
+    @Test
+    void restores_two_works_that_differ_by_an_accent_as_two_works() throws Exception {
+        String end = " " + UUID.randomUUID();
+        UUID plain = UUID.randomUUID();
+        UUID accented = UUID.randomUUID();
+        mockMvc.perform(post("/api/import/appliquer").with(user(IDENTITE_ADMIN)).contentType("application/json")
+                        .content(json(Map.of(
+                                "entities", List.of(
+                                        Map.of("id", plain, "entityTypeCode", "MANGA", "title", "Pokemon" + end),
+                                        Map.of("id", accented, "entityTypeCode", "MANGA", "title", "Pokémon" + end)),
+                                "tierLists", List.of(Map.of("id", UUID.randomUUID(), "name", "Liste" + end,
+                                        "activeRanks", List.of("S"), "items", List.of(
+                                                Map.of("entityId", plain, "rank", "S"),
+                                                Map.of("entityId", accented, "rank", "S"))))))))
+                .andExpect(status().isOk());
+
+        assertThat(entityRepository.findAllByType(EntityTypeFixtures.MANGA.id())).extracting(Entity::title)
+                .contains("Pokemon" + end, "Pokémon" + end);
     }
 
     /** Only accents and case are folded: a sign or a Japanese voicing mark makes another title. */

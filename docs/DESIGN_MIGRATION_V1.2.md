@@ -3776,6 +3776,8 @@ lot 225 :
 - Ajouter, importer ou renommer ne crée plus un doublon qui ne diffère que par un accent. La graphie exacte passe
   d'abord quand les deux existent déjà.
 - Seuls les accents latins et la casse sont repliés : « C++ » et « C# », « ガ » et « カ » restent deux titres.
+- Une sauvegarde rend ce qu'elle contient : deux œuvres qui ne diffèrent que par un accent restent deux œuvres.
+- Une œuvre ne reçoit plus deux éditions du même nom, même si son titre a changé d'accent ou de nom entre-temps.
 
 ### Lot 354 — Une tuile ajoutée ou retirée se voit changer
 

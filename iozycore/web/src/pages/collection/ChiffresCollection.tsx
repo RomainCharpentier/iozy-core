@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { getStats } from '@/common/api/insights'
+import { useNow } from '@/common/hooks/useNow'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Squelette } from '@/common/components/Squelette'
@@ -11,6 +13,7 @@ import { CollectionValueSection } from './CollectionValueSection'
  * Statistiques page showed, in the column of Collection.
  */
 export function ChiffresCollection() {
+  const year = useNow().getFullYear()
   // Never cached: stale figures make no sense.
   const statsQuery = useQuery({ queryKey: queryKeys.insights.stats, queryFn: getStats, staleTime: 0, gcTime: 0 })
   const stats = statsQuery.data
@@ -42,6 +45,9 @@ export function ChiffresCollection() {
             {compte(stats.wishlistCount, 'envie', 'Aucune envie')} ·{' '}
             {compte(stats.experiencesThisYear, 'expérience', 'aucune expérience')} cette année
           </p>
+          <Link to={`/year/${year}`} className="inline-flex min-h-11 items-center self-start font-semibold text-accent hover:underline">
+            Ton année {year} →
+          </Link>
         </section>
       )}
 

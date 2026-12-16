@@ -118,7 +118,7 @@ function contentWidthFor(pathname: string): ContentWidth {
   // the list of everything coming during the year (batch 146): two columns that
   // do not fit in 672 px.
   // Profil is the public page since 2026-12-11: covers in a grid, like the shelf.
-  if (pathname === '/profile') return 'wide'
+  if (pathname === '/profile' || pathname.startsWith('/year/')) return 'wide'
   // Every other screen is a tool (lot 232): the same 760 px column as the profile.
   return 'outil'
 }

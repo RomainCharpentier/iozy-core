@@ -3975,3 +3975,13 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 
 - `GET /api/home/week` n'avait plus d'écran depuis que l'Accueil montre les amis, les idées et la collection. La route, son
   calcul, ses tests et ses types web sont supprimés.
+
+### Lot 375 — Le bilan de l'année (N-09)
+
+- `/year/2026` : l'année en grand, les objets arrivés, les nouveaux titres, la moyenne (absente sans note), les trois
+  préférés, et le mur de toutes les jaquettes arrivées. Chaque rangée remplit la largeur. Les années voisines se suivent.
+- « Enregistrer l'image » dessine le bilan dans le navigateur, aux couleurs du thème. Rien n'est publié.
+- L'Accueil l'annonce du 1er décembre au 15 janvier ; le reste de l'année, le lien est dans les chiffres de la Collection.
+- `GET /api/insights/yearly-recap` rend les œuvres arrivées et les préférées, une seule note par œuvre (la dernière de
+  l'année). L'auteur le plus présent, que rien n'affichait, est retiré.
+- Corrigé : l'onglet de `/friends` disait « Page introuvable ».

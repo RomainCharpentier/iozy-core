@@ -202,11 +202,28 @@ export interface YearlyRecapDto {
   acquisitionsCount: number
   acquisitionsByType: TypeCountDto[]
   seriesStartedCount: number
-  experiencesCount: number
+  /** The works rated that year, each with its last rating. */
+  ratedCount: number
+  /** Null when nothing was rated. */
   averageRating: number | null
-  mostFeaturedCreator: string | null
-  mostFeaturedCreatorCount: number
+  /** What came in, the most gathered first. */
+  works: YearWorkDto[]
+  /** The best rated, three at most. */
+  favorites: YearFavoriteDto[]
   availableYears: number[]
+}
+
+export interface YearWorkDto {
+  entityId: UUID
+  entityTypeId: UUID
+  title: string
+  coverImageUrl: string | null
+  count: number
+}
+
+export interface YearFavoriteDto extends Omit<YearWorkDto, 'count'> {
+  rating: number
+  comment: string | null
 }
 
 // --- Metadata ---

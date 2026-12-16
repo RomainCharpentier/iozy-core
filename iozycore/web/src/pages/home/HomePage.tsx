@@ -1,22 +1,22 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { recordExperience } from '@/common/api/experiences'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
-import { Jaquette } from '@/common/components/Jaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { Squelette } from '@/common/components/Squelette'
 import { useJeLAi } from '@/common/hooks/useJeLAi'
-import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { isoLocal } from '@/common/lib/releaseDate'
 import { useToast } from '@/common/lib/toast'
-import type { EntityTypeDto } from '@/common/types/api'
-import type { ChezToi, Objet, Scene } from './scene'
+import type { ChezToi, Scene } from './scene'
 import { useAccueil } from './useAccueil'
 import { Bande } from './Bande'
+import { Couverture, Rangee } from './Couvertures'
 import { DemandesAmis } from './DemandesAmis'
 import { FilAmis } from './FilAmis'
+import { aspectDe, type AspectDe } from './formes'
+import { YearBand } from './YearBand'
 import { useAuth } from '@/common/hooks/useAuth'
 
 /**
@@ -95,6 +95,8 @@ export function HomePage() {
           </Bande>
         )}
 
+        <YearBand actif={membre} aspectDe={aspect} />
+
         {a.accueil.aPrendre.length > 0 && (
           <Bande titre="À prendre" lien={{ vers: '/to-buy', texte: 'Mes manques' }}>
             <Rangee objets={a.accueil.aPrendre} aspectDe={aspect} />
@@ -128,25 +130,6 @@ export function HomePage() {
   )
 }
 
-/** The cover shape of each type, by id: portrait by default. */
-function aspectDe(types: EntityTypeDto[]) {
-  const parId = new Map(types.map((t) => [t.id, declaredAspectClassName(t)]))
-  return (id: string | null) => (id ? parId.get(id) : null) ?? 'aspect-[2/3]'
-}
-
-function Couverture({ objet, aspect, className }: { objet: { titre: string; couverture: string | null; secours?: string | null }; aspect: string; className: string }) {
-  return (
-    <div className={`${aspect} ${className} overflow-hidden rounded bg-surface`}>
-      <Jaquette
-        src={objet.couverture}
-        secours={objet.secours}
-        className="h-full w-full object-cover"
-        repli={<span className="flex h-full items-end p-2 text-xs font-semibold text-textDim">{objet.titre}</span>}
-      />
-    </div>
-  )
-}
-
 function ScenePrincipale({
   scene,
   aspect,
@@ -160,7 +143,7 @@ function ScenePrincipale({
   rang: number
   choisir: (i: number) => void
   file: Scene[]
-  aspectDe: (id: string | null) => string
+  aspectDe: AspectDe
 }) {
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -275,33 +258,6 @@ function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
         )}
       </ol>
     </div>
-  )
-}
-
-/** The width of a cover for a height of one, read from its shape ("aspect-[2/3]"). */
-function ratioOf(aspect: string): number {
-  const [, width, height] = /(\d+)\/(\d+)/.exec(aspect) ?? [null, 1, 1]
-  return Number(width) / Number(height)
-}
-
-/** Covers of one height that fill the row, each as wide as its shape asks. On a phone, the row scrolls. */
-function Rangee({ objets, aspectDe }: { objets: Objet[]; aspectDe: (id: string | null) => string }) {
-  return (
-    <ul className="defilement-discret flex gap-3 overflow-x-auto pb-1 lg:gap-3.5 lg:overflow-visible">
-      {objets.map((o) => (
-        <li
-          key={o.cle}
-          style={{ '--r': ratioOf(aspectDe(o.entityTypeId)) } as CSSProperties}
-          className="w-[calc(var(--r)*9rem)] shrink-0 lg:w-auto lg:max-w-[calc(var(--r)*15rem)] lg:min-w-0 lg:shrink lg:grow-(--r) lg:basis-0"
-        >
-          <Link to={o.lien} title={o.titre} className="block">
-            <Couverture objet={o} aspect={aspectDe(o.entityTypeId)} className="w-full" />
-            <span className="mt-1.5 line-clamp-2 text-xs font-semibold">{o.titre}</span>
-            {o.sousTitre && <span className="line-clamp-2 text-xs text-textDim">{o.sousTitre}</span>}
-          </Link>
-        </li>
-      ))}
-    </ul>
   )
 }
 

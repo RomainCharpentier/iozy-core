@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import com.iozycore.manga.insights.CollectionProgressService;
 import com.iozycore.manga.MangaOwnedValueSource;
 import com.iozycore.core.domain.insights.CollectionValue;
@@ -138,7 +139,7 @@ class StatsServiceTest {
     }
 
     @Test
-    void computes_a_yearly_recap_with_counts_series_started_and_most_featured_creator() {
+    void the_year_counts_what_came_in_what_started_and_what_was_preferred() {
         InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
         InMemoryOwnershipRepository ownershipRepository = new InMemoryOwnershipRepository();
         InMemoryExperienceRepository experienceRepository = new InMemoryExperienceRepository();
@@ -147,10 +148,9 @@ class StatsServiceTest {
         InMemoryEntityTypeRepository entityTypeRepository = new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA, EntityTypeFixtures.VIDEO_GAME);
 
         Entity deathNote = Entity.create(EntityTypeFixtures.MANGA.id(), "Death Note");
-        deathNote.setAttribute("mangaka", "Takeshi Obata");
+        deathNote.setAttribute("coverImageUrl", "https://example.org/death-note.jpg");
         entityRepository.save(deathNote);
         Entity bakuman = Entity.create(EntityTypeFixtures.MANGA.id(), "Bakuman");
-        bakuman.setAttribute("mangaka", "Takeshi Obata");
         entityRepository.save(bakuman);
         Entity hollowKnight = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Hollow Knight");
         entityRepository.save(hollowKnight);
@@ -165,9 +165,14 @@ class StatsServiceTest {
                 LocalDate.of(2026, 3, 1), null));
         ownershipRepository.save(Ownership.acquire(hollowKnight.id(), null, OwnershipCondition.NEW,
                 LocalDate.of(2026, 5, 1), null));
+        ownershipRepository.save(Ownership.acquire(hollowKnight.id(), null, OwnershipCondition.NEW,
+                LocalDate.of(2026, 6, 1), null));
 
         experienceRepository.save(Experience.record_(deathNote.id(), null, "READ", LocalDate.of(2026, 2, 10), 9, null));
         experienceRepository.save(Experience.record_(deathNote.id(), null, "READ", LocalDate.of(2025, 1, 1), 5, null));
+        // Rated twice in the year: the last one counts, alone.
+        experienceRepository.save(Experience.record_(bakuman.id(), null, "READ", LocalDate.of(2026, 8, 1), 10, "Great"));
+        experienceRepository.save(Experience.record_(bakuman.id(), null, "READ", LocalDate.of(2026, 4, 1), 2, null));
 
         InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
         StatsService statsService = new StatsService(
@@ -177,12 +182,16 @@ class StatsServiceTest {
         YearlyRecap recap = statsService.computeYearlyRecap(2026);
 
         assertThat(recap.year()).isEqualTo(2026);
-        assertThat(recap.acquisitionsCount()).isEqualTo(3); // Death Note volume 2 + Bakuman + Hollow Knight
+        assertThat(recap.acquisitionsCount()).isEqualTo(4); // Death Note volume 2 + Bakuman + Hollow Knight twice
         assertThat(recap.seriesStartedCount()).isEqualTo(2); // Bakuman + Hollow Knight, not Death Note
-        assertThat(recap.experiencesCount()).isEqualTo(1);
-        assertThat(recap.averageRating()).isEqualTo(9.0);
-        assertThat(recap.mostFeaturedCreator()).isEqualTo("Takeshi Obata");
-        assertThat(recap.mostFeaturedCreatorCount()).isEqualTo(2);
+        assertThat(recap.ratedCount()).isEqualTo(2);
+        assertThat(recap.averageRating()).isEqualTo(9.5);
+        assertThat(recap.works()).extracting(YearlyRecap.WorkCount::title, YearlyRecap.WorkCount::count)
+                .containsExactly(tuple("Hollow Knight", 2L), tuple("Bakuman", 1L), tuple("Death Note", 1L));
+        assertThat(recap.works().get(2).coverImageUrl()).isEqualTo("https://example.org/death-note.jpg");
+        assertThat(recap.favorites())
+                .extracting(YearlyRecap.Favorite::title, YearlyRecap.Favorite::rating, YearlyRecap.Favorite::comment)
+                .containsExactly(tuple("Bakuman", 10, "Great"), tuple("Death Note", 9, null));
         assertThat(recap.availableYears()).containsExactly(2026, 2025);
     }
 
@@ -204,7 +213,7 @@ class StatsServiceTest {
 
         assertThat(recap.acquisitionsCount()).isZero();
         assertThat(recap.seriesStartedCount()).isZero();
-        assertThat(recap.mostFeaturedCreator()).isNull();
+        assertThat(recap.works()).isEmpty();
         assertThat(recap.averageRating()).isNull();
         assertThat(recap.availableYears()).isEmpty();
     }

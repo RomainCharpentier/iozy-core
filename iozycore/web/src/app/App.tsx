@@ -54,6 +54,7 @@ function page<M extends Record<string, unknown>, K extends keyof M>(
 // home page, and loading it later would only add a wait
 // where there is nothing to save.
 const FriendsPage = page(() => import('@/pages/home/FriendsPage'), 'FriendsPage')
+const YearPage = page(() => import('@/pages/home/YearPage'), 'YearPage')
 const ShelfPage = page(() => import('@/pages/collection/ShelfPage'), 'ShelfPage')
 const SearchPage = page(() => import('@/pages/add/SearchPage'), 'SearchPage')
 const EntityDetailPage = page(() => import('@/pages/entity/EntityDetailPage'), 'EntityDetailPage')
@@ -271,6 +272,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/friends" element={<FriendsPage />} />
+                  <Route path="/year/:year" element={<YearPage />} />
                   {/* My collection, every work (lot 212). */}
                   <Route path="/collection" element={<ShelfPage />} />
                   <Route path="/add" element={<SearchPage />} />

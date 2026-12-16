@@ -13,6 +13,8 @@ const BASE = 'IozyCore'
  */
 const PAGES: Array<[pattern: string, name: string]> = [
   ['/', 'Accueil'],
+  ['/friends', 'Chez tes amis'],
+  ['/year/*', 'Ton année'],
   ['/collection/*', 'Ma collection'],
   ['/add', 'Ajouter'],
   ['/entity/*', 'Fiche'],

@@ -169,7 +169,7 @@ Rien ici n'est nécessaire à la cible. À choisir quand le besoin se présente.
 | Id | Proposition | Condition |
 |---|---|---|
 | N-04 | Être prévenu des sorties (la notification) | Le compteur existe depuis la phase 1 ; la notification demande la table de tâches |
-| N-09 | Le bilan de l'année | N-14. À livrer avant un mois de décembre |
+| N-09 | Le bilan de l'année | Livré au lot 375, sans la dépense ni les achats d'occasion |
 | A-14 | Simplifier la fiche : ce qu'A-20 n'a pas déjà fait (une seule grille, corriger sur place) | A-20 |
 | A-10 | Mettre les jeux au niveau du manga | A-20 |
 | N-11 | Étiquettes et listes personnelles | La décision sur les classements personnels |

@@ -76,8 +76,7 @@ public class InsightsController {
         return statsService.computeTimeline();
     }
 
-    @Operation(summary = "\"Yearly review\": number of additions, series started, most present author/studio "
-            + "for a given year (default: current year) - no public endpoint, to be downloaded as an image on the client side")
+    @Operation(summary = "One year: what came in, the works started, the best rated (default: current year)")
     @GetMapping("/yearly-recap")
     public YearlyRecap yearlyRecap(@RequestParam(required = false) Integer year) {
         return statsService.computeYearlyRecap(year != null ? year : LocalDate.now().getYear());

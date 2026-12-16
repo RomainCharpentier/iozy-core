@@ -13,6 +13,7 @@ import { NAV_ITEMS, destinationsPour } from './navItems'
 const ROUTES: [chemin: string, destination: string][] = [
   ['/', 'accueil'],
   ['/friends', 'accueil'],
+  ['/year/2026', 'accueil'],
   ['/collection', 'collection'],
   ['/entity/berserk', 'collection'],
   ['/collection/type-manga', 'collection'],

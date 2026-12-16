@@ -65,7 +65,7 @@ La colonne « Niveau » dit d'où vient le besoin :
 | Noter mes parties de jeux de société | Attendu | Non | Ni joueurs ni score | N-06 |
 | Suivre mes jeux vidéo en cours, finis, abandonnés | Attendu | Non | — | N-06 |
 | Classer mes préférés | Dit | Oui | — | — |
-| Revoir mon année | Attendu | Non | Écran retiré | N-09 |
+| Revoir mon année | Attendu | Oui | `/year/:année` (lot 375) | N-09 |
 | Me fixer un objectif | Latent | Non | — | X-05 |
 | Retrouver une note que j'ai écrite | Latent | Non | La recherche ne lit pas les notes | A-08 |
 

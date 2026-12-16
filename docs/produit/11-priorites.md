@@ -100,7 +100,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | A-18 | Soigner les doublons du catalogue | 2 | 1 | 3 | 2 | 1 | M | moyen | — | forte | 5 | proposée |
 | A-14 | Simplifier la fiche | 3 | 3 | 3 | 2 | 1 | L | fort | A-20 (dessinée) | forte | 2 puis ens. | proposée |
 | A-10 | Mettre les jeux au niveau du manga | 2 | 2 | 3 | 3 | 2 | M | faible | A-20 | moyenne | ens. | proposée |
-| N-09 | Le bilan de l'année | 2 | 1 | 2 | 2 | 2 | M | faible | N-14 | forte | ens. | proposée |
+| N-09 | Le bilan de l'année | 2 | 1 | 2 | 2 | 2 | M | faible | N-14 | forte | ens. | livrée |
 | N-11 | Étiquettes et listes personnelles | 2 | 2 | 2 | 1 | 1 | M | faible | — | moyenne | ens. | proposée |
 | A-16 | Fiabiliser l'IA | 2 | 1 | 2 | 2 | 1 | S-M | faible | — | forte | ens. | proposée |
 | F-09 | Une trace d'usage locale et privée | 1 | 1 | 2 | 3 | 1 | S | faible | F-05 | forte | ens. | proposée |

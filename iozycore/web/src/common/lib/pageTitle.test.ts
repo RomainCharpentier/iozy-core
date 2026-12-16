@@ -5,6 +5,8 @@ describe('pageTitle', () => {
   it('names the page, whatever the data on it', () => {
     expect(pageTitle('/', true)).toBe('IozyCore · Accueil')
     expect(pageTitle('/stats', true)).toBe('IozyCore · Statistiques')
+    expect(pageTitle('/friends', true)).toBe('IozyCore · Chez tes amis')
+    expect(pageTitle('/year/2026', true)).toBe('IozyCore · Ton année')
   })
 
   it('gives a work page the same title for every work', () => {

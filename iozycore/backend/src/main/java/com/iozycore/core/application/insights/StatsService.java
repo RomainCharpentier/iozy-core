@@ -42,6 +42,8 @@ import com.iozycore.core.domain.insights.YearlyRecap;
 @Service
 public class StatsService {
 
+    private static final int MAX_FAVORITES = 3;
+
     private final EntityRepository entityRepository;
     private final OwnershipRepository ownershipRepository;
     private final ExperienceRepository experienceRepository;
@@ -162,7 +164,13 @@ public class StatsService {
                 .filter(o -> o.acquiredAt().getYear() == year)
                 .toList();
 
-        Set<UUID> entityIdsThisYear = ownershipsThisYear.stream().map(Ownership::entityId).collect(Collectors.toSet());
+        Map<UUID, Long> countByEntity = ownershipsThisYear.stream()
+                .collect(Collectors.groupingBy(Ownership::entityId, Collectors.counting()));
+        // One rating per work: the last one of the year.
+        Map<UUID, Experience> ratedThisYear = experienceRepository.findAll().stream()
+                .filter(e -> e.occurredAt().getYear() == year && e.rating().isPresent())
+                .collect(Collectors.toMap(Experience::entityId, e -> e,
+                        (a, b) -> b.occurredAt().isBefore(a.occurredAt()) ? a : b));
         // The catalog in ONE query, then restricted to the requested year.
         //
         // One read per series acquired in the year was the same N+1 as
@@ -171,7 +179,7 @@ public class StatsService {
         // last of this file: `computeSummary` loops over the TYPES, whose
         // number does not grow with the collection (checked, see StatsSansN1Test).
         Map<UUID, Entity> entitiesById = entityRepository.search(null, null, null).stream()
-                .filter(entity -> entityIdsThisYear.contains(entity.id()))
+                .filter(entity -> countByEntity.containsKey(entity.id()) || ratedThisYear.containsKey(entity.id()))
                 .collect(Collectors.toMap(Entity::id, entity -> entity));
         Map<UUID, EntityType> typesById = entityTypeRepository.findAll().stream()
                 .collect(Collectors.toMap(EntityType::id, t -> t));
@@ -198,35 +206,35 @@ public class StatsService {
                 .filter(date -> date.getYear() == year)
                 .count();
 
-        List<Experience> experiencesThisYear = experienceRepository.findAll().stream()
-                .filter(e -> e.occurredAt().getYear() == year)
-                .toList();
-        Double averageRating = experiencesThisYear.stream()
-                .map(Experience::rating)
-                .filter(Optional::isPresent)
-                .mapToInt(r -> r.get())
-                .average()
-                .stream().boxed().findFirst().orElse(null);
+        Double averageRating = ratedThisYear.isEmpty() ? null
+                : ratedThisYear.values().stream().mapToInt(e -> e.rating().orElseThrow()).average().orElseThrow();
 
-        Map<String, Long> creatorCounts = new HashMap<>();
-        for (Entity entity : entitiesById.values()) {
-            Object creator = entity.attributes().get("mangaka");
-            if (!(creator instanceof String creatorName) || creatorName.isBlank()) {
-                creator = entity.attributes().get("studio");
-            }
-            if (creator instanceof String creatorName && !creatorName.isBlank()) {
-                creatorCounts.merge(creatorName, 1L, Long::sum);
-            }
-        }
-        Map.Entry<String, Long> topCreator = creatorCounts.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .orElse(null);
+        List<YearlyRecap.WorkCount> works = entitiesById.values().stream()
+                .filter(work -> countByEntity.containsKey(work.id()))
+                .map(work -> new YearlyRecap.WorkCount(work.id(), work.entityTypeId(), work.title(), coverOf(work),
+                        countByEntity.get(work.id())))
+                .sorted(Comparator.comparingLong(YearlyRecap.WorkCount::count).reversed()
+                        .thenComparing(YearlyRecap.WorkCount::title))
+                .toList();
+        List<YearlyRecap.Favorite> favorites = ratedThisYear.values().stream()
+                .filter(e -> entitiesById.containsKey(e.entityId()))
+                .map(e -> {
+                    Entity work = entitiesById.get(e.entityId());
+                    return new YearlyRecap.Favorite(work.id(), work.entityTypeId(), work.title(), coverOf(work),
+                            e.rating().orElseThrow(), e.comment());
+                })
+                .sorted(Comparator.comparingInt(YearlyRecap.Favorite::rating).reversed()
+                        .thenComparing(favorite -> favorite.comment() == null)
+                        .thenComparing(YearlyRecap.Favorite::title))
+                .limit(MAX_FAVORITES)
+                .toList();
 
         return new YearlyRecap(year, ownershipsThisYear.size(), acquisitionsByType, seriesStartedCount,
-                experiencesThisYear.size(), averageRating,
-                topCreator != null ? topCreator.getKey() : null,
-                topCreator != null ? topCreator.getValue() : 0,
-                availableYears);
+                ratedThisYear.size(), averageRating, works, favorites, availableYears);
+    }
+
+    private static String coverOf(Entity work) {
+        return work.attributes().get("coverImageUrl") instanceof String url && !url.isBlank() ? url : null;
     }
 
     /**

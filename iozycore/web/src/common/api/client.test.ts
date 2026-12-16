@@ -71,7 +71,7 @@ describe('translated errors', () => {
     fetchMock.mockResolvedValue(echec(502))
 
     expect(await messageDe(get('/entities'))).toBe(
-      "Le serveur de l'application ne répond pas - vérifiez qu'il est bien démarré.",
+      "Le serveur de l'application ne répond pas - vérifie qu'il est bien démarré.",
     )
   })
 

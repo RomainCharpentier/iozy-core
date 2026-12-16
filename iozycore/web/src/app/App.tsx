@@ -5,6 +5,7 @@ import { AppShell } from '@/common/components/layout/AppShell'
 import { HomePage } from '@/pages/home/HomePage'
 import { AuthPage } from '@/pages/auth/AuthPage'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useOnline } from '@/common/hooks/useOnline'
 import { estReserveeAuxComptes } from '@/common/lib/accesInvite'
@@ -267,6 +268,8 @@ export default function App() {
           element={
             <PorteFermee>
             <AppShell>
+              {/* The shell mounts its content again at each address: a failure does not follow. */}
+              <ErrorBoundary>
               <Suspense fallback={<EnAttente />}>
                 <PorteDeVisite>
                 <Routes>
@@ -329,6 +332,7 @@ export default function App() {
                 </Routes>
                 </PorteDeVisite>
               </Suspense>
+              </ErrorBoundary>
             </AppShell>
             </PorteFermee>
           }

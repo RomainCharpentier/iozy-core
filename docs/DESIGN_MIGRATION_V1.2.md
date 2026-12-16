@@ -3999,3 +3999,14 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - « Annuler » reprend tout, envies comprises. C'est le même code pour tous les « je l'ai » de l'app.
 - `POST /api/purchase-analysis/history/{id}/buy`.
 - Reste d'A-11 et A-25 : une seule adresse pour l'analyse, les doublons « à revendre ».
+
+
+### Lot 377 — Des erreurs qui se rattrapent (A-17)
+
+- Une erreur d'affichage ne vide plus la page. Dans l'Accueil, seule la partie en défaut cède la place à une ligne et à
+  « Recharger ». Ailleurs, le menu reste, avec « Recharger » et « Revenir à l'accueil ». Changer d'écran suffit à en sortir.
+- Le même écran sert quand le fichier d'une page a disparu après une mise à jour.
+- Le serveur n'envoie plus le message d'une exception interne : seulement ceux écrits pour être lus. L'app affiche alors
+  sa propre phrase. Trois messages de panne passent au « tu ».
+- La CI prend les images de test sur un miroir de Docker Hub, qui refusait les téléchargements.
+- Reste d'A-17 : un seul format d'erreur (le client lit déjà les deux), la validation déclarative des saisies.

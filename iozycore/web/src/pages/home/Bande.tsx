@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
+import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { usePli } from './usePli'
 
 /** One part of the home page: its title, which folds it, where it leads, and its covers. */
@@ -36,7 +37,11 @@ export function Bande({
           </Link>
         )}
       </div>
-      {!plie && <div className="mt-3">{children}</div>}
+      {!plie && (
+        <div className="mt-3">
+          <ErrorBoundary part={titre}>{children}</ErrorBoundary>
+        </div>
+      )}
     </section>
   )
 }

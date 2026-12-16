@@ -42,9 +42,9 @@ const MESSAGES_PAR_STATUT: Record<number, string> = {
   // ordinary failure of this application (API container not started yet, or
   // stopped). Without these two lines, the fallback displayed the English status
   // phrase, "Bad Gateway", in an interface entirely in French.
-  502: "Le serveur de l'application ne répond pas - vérifiez qu'il est bien démarré.",
-  503: "Service indisponible, réessayez dans un instant.",
-  504: "Le serveur de l'application ne répond pas - vérifiez qu'il est bien démarré.",
+  502: "Le serveur de l'application ne répond pas - vérifie qu'il est bien démarré.",
+  503: "Service indisponible, réessaie dans un instant.",
+  504: "Le serveur de l'application ne répond pas - vérifie qu'il est bien démarré.",
 }
 
 async function extractErrorMessage(response: Response): Promise<string> {

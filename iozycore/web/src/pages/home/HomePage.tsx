@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { recordExperience } from '@/common/api/experiences'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { Squelette } from '@/common/components/Squelette'
 import { useJeLAi } from '@/common/hooks/useJeLAi'
@@ -31,7 +32,16 @@ export function HomePage() {
   const { compte } = useAuth()
   // A visit account writes nothing: no friend to answer, no activity.
   const membre = !!compte && !compte.invite
-  const demandes = <DemandesAmis actif={membre} />
+  const demandes = (
+    <ErrorBoundary part="Demandes d’amis">
+      <DemandesAmis actif={membre} />
+    </ErrorBoundary>
+  )
+  const amis = (
+    <ErrorBoundary part="Chez tes amis">
+      <FilAmis actif={membre} />
+    </ErrorBoundary>
+  )
   const [choisie, setChoisie] = useState(0)
   const { scenes } = a.accueil
   const scene = scenes[Math.min(choisie, Math.max(scenes.length - 1, 0))] as Scene | undefined
@@ -61,7 +71,7 @@ export function HomePage() {
       <div className="flex flex-col gap-10">
         {demandes}
         <AccueilVide />
-        <FilAmis actif={membre} />
+        {amis}
       </div>
     )
   }
@@ -95,7 +105,9 @@ export function HomePage() {
           </Bande>
         )}
 
-        <YearBand actif={membre} aspectDe={aspect} />
+        <ErrorBoundary part="Ton année">
+          <YearBand actif={membre} aspectDe={aspect} />
+        </ErrorBoundary>
 
         {a.accueil.aPrendre.length > 0 && (
           <Bande titre="À prendre" lien={{ vers: '/to-buy', texte: 'Mes manques' }}>
@@ -125,7 +137,7 @@ export function HomePage() {
         )}
         {a.incomplet && <p className="text-xs text-textDim">Tes lectures, tes parties ou tes tomes n’ont pas pu être chargés : l’accueil en dit moins.</p>}
       </div>
-      <FilAmis actif={membre} />
+      {amis}
     </section>
   )
 }

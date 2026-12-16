@@ -100,6 +100,21 @@ lien de partage ne voit jamais la navigation privée.
 
 ## 2. Parcours — Ma collection
 
+### 00. Arriver dans une installation déjà peuplée
+**Point de départ** : l'accueil d'un compte sans rien, ou Catalogue ▸ « Cocher
+ce que j'ai ».
+**Étapes** : cocher des jaquettes dans « Déjà dans le catalogue » → pour les
+séries, « Quels tomes ? » (« Jusqu'au tome … », « Les N », ou un par un) →
+« Je les ai ».
+**Résultat** : tout entre d'un coup dans la collection ; une série cochée sans
+tome est nommée, pas ajoutée.
+**Branches** : ce qui est déjà possédé n'est pas proposé ; rien n'est écrit
+avant « Je les ai » ; on voit les œuvres, jamais qui les a ; un compte de visite
+ne voit pas cette liste.
+**Écrans** : `PickFromCatalogue`, `PickVolumes`
+**Backend** : `POST /works/own`, `POST /shelf-import/apply`
+**Statut** : `COMPLET`
+
 ### 01. Consulter sa collection
 **Point de départ** : Ma collection (`/`)
 **Préconditions** : au moins une possession active.

@@ -1,3 +1,5 @@
+import { expect, type Browser } from '@playwright/test'
+
 /**
  * The account in whose name the journeys are played, and where its session is stored.
  *
@@ -27,3 +29,18 @@ export const FICHIER_DE_SESSION = 'e2e/.auth/session.json'
  * the suite.
  */
 export const CODE_INVITATION = 'code-e2e'
+
+/** A new account in its own browser context, on its empty home page. */
+export async function nouveauCompte(browser: Browser, pseudo: string) {
+  const contexte = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  const page = await contexte.newPage()
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Créer un compte avec une invitation' }).click()
+  await page.getByLabel('Adresse e-mail').fill(`${pseudo}@iozycore.test`)
+  await page.getByLabel('Mot de passe').fill('un-mot-de-passe-amis')
+  await page.getByLabel('Pseudo').fill(pseudo)
+  await page.getByLabel('Code d’invitation').fill(CODE_INVITATION)
+  await page.getByRole('button', { name: 'Créer mon compte' }).click()
+  await expect(page.getByRole('heading', { name: /Ta première jaquette/ })).toBeVisible()
+  return { contexte, page }
+}

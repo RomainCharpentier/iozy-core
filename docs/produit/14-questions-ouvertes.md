@@ -110,7 +110,7 @@ Aujourd'hui, un code d'invitation commun, réglé par le responsable de l'instal
 
 **Pourquoi ça compte.** « Premiers pas » propose de cocher ce qu'on a parmi ce que l'installation connaît. On y voit les œuvres, jamais qui les possède. Mais le catalogue dit, en creux, ce que les autres collectionnent.
 
-**Recommandation : oui, sans jamais dire qui.** À demander aux autres comptes avant de livrer.
+**Tranché au lot 381 : oui, sans jamais dire qui.** Un compte de visite voyait déjà tout le catalogue ; un membre n'y voit rien de plus.
 
 **Une limite à connaître.** Avec deux comptes seulement, une œuvre du catalogue qui n'est pas chez toi est chez l'autre : le « sans dire qui » ne protège qu'à partir de trois comptes. Les maquettes n'y changent rien ; c'est à dire aux comptes concernés.
 

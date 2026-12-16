@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { Camera, Languages, Loader2, Plus, ScanBarcode, ScanLine, Search, SearchX, Upload } from 'lucide-react'
+import { Camera, CheckSquare, Languages, Loader2, Plus, ScanBarcode, ScanLine, Search, SearchX, Upload } from 'lucide-react'
 import { fetchFrenchTitle, searchMetadata, seriesSansTomesConnues } from '@/common/api/metadata'
 import { searchEntities } from '@/common/api/entities'
 import { listTags } from '@/common/api/tags'
@@ -14,6 +14,7 @@ import { Chip } from '@/common/components/Chip'
 import { WishlistToggle } from '@/common/components/WishlistToggle'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { useCollecteParTome } from '@/common/lib/typeDeCollection'
+import { PickFromCatalogue } from '@/common/components/pickFromCatalogue/PickFromCatalogue'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { isFrenchEnabled, useTitleComposition, candidateDisplayTitle, resolvePrimaryTitle } from '@/common/lib/titleLanguage'
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
@@ -138,6 +139,7 @@ function SearchPageContenu() {
   const [tagId, setTagId] = useState<string | undefined>(parametres.get('tag') ?? undefined)
   const tagsQuery = useQuery({ queryKey: queryKeys.tags.all, queryFn: listTags })
   const tags = tagsQuery.data ?? []
+  const [picking, setPicking] = useState(false)
   const [showBarcodeLookup, setShowBarcodeLookup] = useState(false)
   // The French titles found, kept with the suggestions and the composition
   // they were asked for: another list, or another composition, reads an empty
@@ -483,6 +485,22 @@ function SearchPageContenu() {
   // Every wished work, owned or not: the same count as the Envies filter of Collection and the profile.
   const voulues = localMatches.filter((entity) => idsEnEnvies.has(entity.id)).length
 
+  if (picking) {
+    return (
+      <div className="flex flex-col gap-5">
+        <GrandTitre
+          titre="Cocher ce que j’ai"
+          action={
+            <button type="button" onClick={() => setPicking(false)} className="btn-secondaire">
+              Terminer
+            </button>
+          }
+        />
+        <PickFromCatalogue whenEmpty="Tu as déjà tout ce que le catalogue connaît." />
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {/* "Catalogue" and no longer "Rechercher": the screen no longer starts from an
@@ -521,6 +539,10 @@ function SearchPageContenu() {
         action={
           !estInvite ? (
             <>
+              <button type="button" onClick={() => setPicking(true)} className="btn-secondaire">
+                <CheckSquare size={16} />
+                Cocher ce que j’ai
+              </button>
               <Link to="/scan" className="btn-secondaire">
                 <ScanLine size={16} />
                 Scanner

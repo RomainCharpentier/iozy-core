@@ -5,6 +5,7 @@ import { recordExperience } from '@/common/api/experiences'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
+import { PickFromCatalogue } from '@/common/components/pickFromCatalogue/PickFromCatalogue'
 import { Squelette } from '@/common/components/Squelette'
 import { useJeLAi } from '@/common/hooks/useJeLAi'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -71,6 +72,7 @@ export function HomePage() {
       <div className="flex flex-col gap-10">
         {demandes}
         <AccueilVide />
+        {membre && <PickFromCatalogue title="Déjà dans le catalogue" />}
         {amis}
       </div>
     )
@@ -273,13 +275,10 @@ function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
   )
 }
 
-/** A new account: one big place for the first cover, and three ways to put it there. */
+/** A new account: three ways to put the first cover there. */
 function AccueilVide() {
   return (
-    <div className="flex min-h-[28rem] flex-col justify-end gap-6 bg-surface p-8 lg:min-h-[40rem]">
-      <p aria-hidden="true" className="font-display text-[10rem] leading-[0.8] font-medium text-textDim">
-        +
-      </p>
+    <div className="flex flex-col justify-between gap-6 bg-surface p-8 lg:flex-row lg:items-end">
       <h1 className="font-display text-5xl leading-[0.95] font-bold tracking-[-0.04em] text-textPrimary">
         Ta première jaquette
         <br />

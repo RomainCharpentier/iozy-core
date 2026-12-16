@@ -93,7 +93,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | **A-25** | Une seule page pour l'analyse | 2 | 2 | 3 | 2 | 2 | M | faible | A-11, N-14 | forte | 3 | proposée |
 | N-12 | S'installer et arriver par un raccourci | 2 | 3 | 2 | 2 | 2 | S-M | moyen | — | forte | 4 | proposée |
 | N-08 | Code-barres des jeux, codes appris | 3 | 2 | 2 | 2 | 3 | M | faible | — | forte | 4 | proposée |
-| **N-15** | Premiers pas depuis le catalogue commun | 3 | 1 | 2 | 3 | 3 | S-M | moyen | A-22, F-03 | moyenne | 5 | proposée |
+| **N-15** | Premiers pas depuis le catalogue commun | 3 | 1 | 2 | 3 | 3 | S-M | moyen | A-22, F-03 | moyenne | 5 | livrée (lot 381) |
 | N-07 | Arriver avec sa collection (tableur) | 3 | 1 | 2 | 3 | 2 | L | moyen | F-07, table de tâches | moyenne | 5 | proposée |
 | A-12 | Liste de cadeaux avec réservation | 2 | 1 | 2 | 1 | 2 | S-M | faible | — | moyenne | 5 | proposée |
 | **A-27** | Administration en trois vues | 2 | 1 | 3 | 2 | 1 | M | faible | F-02, F-05, A-18, F-03 | forte | 5 | proposée |

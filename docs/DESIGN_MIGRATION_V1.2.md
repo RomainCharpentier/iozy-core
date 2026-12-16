@@ -4049,3 +4049,17 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Retiré du web : huit fonctions et deux types que seuls leurs tests gardaient en vie. Le filtre « État de la collection »
   n'est déjà plus que là où il agit, sur une catégorie.
 - Reste sans écran, inscrit dans `USER_JOURNEYS.md` : lire une catégorie, lister ses œuvres, retirer un tome du catalogue.
+
+
+### Lot 381 — Cocher ce qu'on a déjà (N-15)
+
+- L'accueil d'un compte neuf montre ce que l'installation connaît, par catégorie. On coche, puis « Je les ai ».
+- Une série demande ensuite ses tomes : « Jusqu'au tome … », « Les N », ou un par un. On peut dépasser le dernier tome
+  connu. Une série cochée sans tome est nommée dans le message et n'est pas ajoutée.
+- Le même outil est dans le Catalogue (« Cocher ce que j'ai »). Ce qu'on possède déjà n'y est pas.
+- Mesuré avec un compte jetable sur la copie des données : 34 œuvres proposées, 13 objets ajoutés en 0,3 s.
+- Serveur : `POST /api/works/own`, tout ou rien, jamais deux fois. Les tomes passent par l'ajout de la photo d'étagère.
+- Choisi (question R10) : un membre voit tout le catalogue, sans jamais savoir qui a quoi. Un visiteur le voyait déjà.
+- Le bandeau d'accueil vide est plus bas, pour que les jaquettes soient à l'écran dès l'arrivée.
+- Pas de bouton « Annuler » après un ajout en nombre : chaque objet se retire depuis sa fiche.
+- Pas fait : glisser d'un tome à l'autre ; les catégories en boutons au-dessus de la liste.

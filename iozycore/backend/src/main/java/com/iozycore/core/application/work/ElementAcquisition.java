@@ -17,8 +17,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -69,6 +72,28 @@ public class ElementAcquisition {
         wish.ifPresent(entry -> wishlistEntryRepository.deleteById(entry.id()));
         ownership.pullDomainEvents().forEach(eventPublisher::publishEvent);
         return ownership.id();
+    }
+
+    /**
+     * Owns several works of the catalog as a whole, all or none: what a new account ticks.
+     *
+     * @return how many were not owned yet
+     * @throws NotFoundException one of the works does not exist
+     */
+    @Transactional
+    public int ownWorks(Collection<UUID> entityIds) {
+        Set<UUID> ids = new LinkedHashSet<>(entityIds);
+        if (entityRepository.findAllById(ids).size() != ids.size()) {
+            throw new NotFoundException("Œuvre introuvable.");
+        }
+        int added = 0;
+        for (UUID id : ids) {
+            if (ownershipRepository.findByEntityId(id).stream().noneMatch(Ownership::isActive)) {
+                own(id, null, null);
+                added++;
+            }
+        }
+        return added;
     }
 
     /**

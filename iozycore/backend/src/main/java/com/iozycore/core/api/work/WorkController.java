@@ -8,6 +8,7 @@ import com.iozycore.core.api.dto.WorkDtos.PocketWorkResponse;
 import com.iozycore.core.api.dto.WorkDtos.WorkProgressResponse;
 import com.iozycore.core.api.dto.WorkDtos.WorkResponse;
 import com.iozycore.core.application.review.WorkReviewService;
+import com.iozycore.core.application.work.ElementAcquisition;
 import com.iozycore.core.application.work.WorkElementOwning;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.application.work.WorkStoryService;
@@ -39,6 +40,15 @@ public class WorkController {
     private final WorkElementOwning owning;
     private final WorkStoryService story;
     private final WorkReviewService reviews;
+    private final ElementAcquisition acquisition;
+
+    static final int MAX_WORKS = 500;
+
+    public record OwnWorksRequest(List<UUID> entityIds) {
+    }
+
+    public record OwnWorksResponse(int added) {
+    }
 
     @Operation(summary = "What the work is about and, for a series, the story up to the last volume owned (written by a language model; says why when absent)")
     @GetMapping("/{entityId}/story")
@@ -99,6 +109,21 @@ public class WorkController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void include(@PathVariable UUID entityId, @PathVariable String elementKey) {
         works.include(entityId, elementKey);
+    }
+
+    @Operation(summary = "\"Je les ai\": own several works of the catalog, all or none; a work already owned is not "
+            + "added again. 400 for an empty list or more than 500 works, 404 for an unknown work")
+    @PostMapping("/own")
+    public OwnWorksResponse ownWorks(@RequestBody OwnWorksRequest request) {
+        if (request == null || request.entityIds() == null || request.entityIds().isEmpty()
+                || request.entityIds().contains(null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Aucune œuvre à ajouter");
+        }
+        if (request.entityIds().size() > MAX_WORKS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Trop d’œuvres : %d au maximum par ajout".formatted(MAX_WORKS));
+        }
+        return new OwnWorksResponse(acquisition.ownWorks(request.entityIds()));
     }
 
     @Operation(summary = "\"Je l'ai\": own one element of a work (a missing volume, expansion or game of the licence) "

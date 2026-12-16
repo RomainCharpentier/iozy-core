@@ -50,6 +50,11 @@ export function includeElement(entityId: string, elementKey: string): Promise<vo
   return del<void>(`/works/${encodeURIComponent(entityId)}/elements/${encodeURIComponent(elementKey)}/exclusion`)
 }
 
+/** "Je les ai" on several works of the catalogue: all or none, a work already owned is not added again. */
+export function ownWorks(entityIds: string[]): Promise<{ added: number }> {
+  return post<{ added: number }>('/works/own', { entityIds })
+}
+
 /** "Je l'ai" on one element (a missing volume, expansion or game of the licence), through the add
  *  path. Idempotent. Returns the work as it now stands. 404 unknown element; 409 a gap that only
  *  the add field can fill. */

@@ -90,6 +90,32 @@ class WorkElementsHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void several_works_are_owned_at_once_and_never_twice() throws Exception {
+        EntityType figurines = entityTypeRepository.save(EntityType.create("FIG_" + UUID.randomUUID()
+                .toString().substring(0, 8), "Figurines", Set.of(), Set.of()));
+        UUID first = entityRepository.save(Entity.create(figurines.id(), "Totoro " + UUID.randomUUID())).id();
+        UUID second = entityRepository.save(Entity.create(figurines.id(), "Kiki " + UUID.randomUUID())).id();
+
+        // One unknown work: nothing is written.
+        mockMvc.perform(post("/api/works/own").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityIds", List.of(first, UUID.randomUUID())))))
+                .andExpect(status().isNotFound());
+        assertThat(ownershipRepository.findByEntityId(first)).isEmpty();
+
+        mockMvc.perform(post("/api/works/own").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityIds", List.of(first)))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.added").value(1));
+        mockMvc.perform(post("/api/works/own").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityIds", List.of(first, second, second)))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.added").value(1));
+        assertThat(ownershipRepository.findByEntityId(first)).hasSize(1);
+        assertThat(ownershipRepository.findByEntityId(second)).hasSize(1);
+
+        mockMvc.perform(post("/api/works/own").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityIds", List.of())))).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void the_whole_work_of_a_custom_type_is_owned_through_the_core_default() throws Exception {
         EntityType figurines = entityTypeRepository.save(EntityType.create("FIG_" + UUID.randomUUID()
                 .toString().substring(0, 8), "Figurines", Set.of(), Set.of()));

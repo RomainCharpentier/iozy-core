@@ -1,20 +1,6 @@
-import { expect, test, type Browser } from '@playwright/test'
-import { CODE_INVITATION, COMPTE } from './compte'
+import { expect, test } from '@playwright/test'
+import { COMPTE, nouveauCompte } from './compte'
 import { jetonCsrf } from './amorcage'
-
-async function nouveauCompte(browser: Browser, pseudo: string) {
-  const contexte = await browser.newContext({ storageState: { cookies: [], origins: [] } })
-  const page = await contexte.newPage()
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Créer un compte avec une invitation' }).click()
-  await page.getByLabel('Adresse e-mail').fill(`${pseudo}@iozycore.test`)
-  await page.getByLabel('Mot de passe').fill('un-mot-de-passe-amis')
-  await page.getByLabel('Pseudo').fill(pseudo)
-  await page.getByLabel('Code d’invitation').fill(CODE_INVITATION)
-  await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page.getByRole('heading', { name: /Ta première jaquette/ })).toBeVisible()
-  return { contexte, page }
-}
 
 /**
  * Friends (2026-12-12): one asks from the other's page, the other answers from

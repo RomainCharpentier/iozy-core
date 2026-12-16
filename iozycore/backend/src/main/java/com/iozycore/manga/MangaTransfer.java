@@ -112,16 +112,18 @@ public class MangaTransfer implements TransferModule {
                 ctx.cumul.ignore("editions", sujet, "série ou édition sans nom");
                 continue;
             }
+            UUID entityId = ed.entityId() == null ? null
+                    : Optional.ofNullable(ctx.oeuvres.get(ed.entityId())).map(Entity::id).orElse(null);
+            // By title, then by work: a renamed work keeps its edition under its old title.
             Optional<MangaEdition> existante = mangaEditionRepository.findBySeriesAndEdition(ed.seriesTitle(),
-                    ed.editionName());
+                    ed.editionName()).or(() -> entityId == null ? Optional.empty()
+                    : mangaEditionRepository.findByEntityIdAndEditionName(entityId, ed.editionName()));
             if (existante.isPresent()) {
                 ctx.editions.put(ed.id(), existante.get().id());
                 ctx.cumul.rattache("editions", sujet, "édition déjà déclarée");
                 continue;
             }
             EditionTier tier = ImportContexte.enumOuNull(EditionTier.class, ed.tier());
-            UUID entityId = ed.entityId() == null ? null
-                    : Optional.ofNullable(ctx.oeuvres.get(ed.entityId())).map(Entity::id).orElse(null);
             Instant maintenant = Instant.now();
             MangaEdition creee = new MangaEdition(UUID.randomUUID(), entityId, ed.seriesTitle(), ed.editionName(),
                     tier, ed.publisher(), ed.totalVolumes(), ed.retailPriceNewPerVolume(), ed.outOfPrint(),

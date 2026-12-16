@@ -387,6 +387,25 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         assertThat(mangaEditionRepository.findAll()).filteredOn(e -> work.equals(e.entityId())).hasSize(1);
     }
 
+    /** The edition keeps the title the work had on the day it was made. */
+    @Test
+    void restores_an_edition_onto_the_one_a_renamed_work_already_has() throws Exception {
+        String title = "Renommée " + UUID.randomUUID();
+        UUID work = catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), title, Map.of()).entity().id();
+        mockMvc.perform(post(BASE + "/editions").with(user(IDENTITE_ADMIN)).contentType("application/json")
+                        .content("{\"entityId\":\"" + work + "\",\"seriesTitle\":\"Ancien " + title + "\",\"editionName\":\"Kana\","
+                                + "\"editionTier\":\"STANDARD\",\"outOfPrint\":false,\"betterEditionAnnounced\":false}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/import/appliquer").with(user(IDENTITE_ADMIN)).contentType("application/json")
+                        .content(("{'entities':[{'id':'%1$s','entityTypeCode':'MANGA','title':'%2$s'}],'editions':[{'id':'%1$s',"
+                                + "'entityId':'%1$s','seriesTitle':'%2$s','editionName':'Kana','tier':'STANDARD'}]}")
+                                .formatted(UUID.randomUUID(), title).replace('\'', '"')))
+                .andExpect(status().isOk());
+
+        assertThat(mangaEditionRepository.findAll()).filteredOn(e -> work.equals(e.entityId())).hasSize(1);
+    }
+
     @Test
     void rejects_an_edition_pointing_at_a_series_that_does_not_exist_rather_than_a_confusing_conflict()
             throws Exception {

@@ -55,27 +55,39 @@ describe('the gate', () => {
   })
 
   it('opens the copy kept on the device when the server fails, to check before a purchase', async () => {
-    writePocketCopy([
+    writePocketCopy({ toBuy: [], types: [], works: [
       {
         entityId: 'op', entityTypeId: 'manga', title: 'One Piece', ownedCount: 2, totalCount: null, wishedCount: 0,
         ownedNumbers: [1, 2], missingNumbers: [], ownedLabels: [],
       },
-    ])
+    ] })
     api.lireCompte.mockRejectedValueOnce(new ApiError(502, 'Le serveur ne répond pas.'))
     rendre()
 
-    expect(await screen.findByRole('heading', { name: 'Ta collection, sans réseau' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Ta collection/ })).toBeInTheDocument()
     expect(screen.getByText('Le serveur ne répond pas.')).toBeInTheDocument()
     expect(screen.queryByText('Formulaire de connexion')).not.toBeInTheDocument()
   })
 
+  it('keeps the copy on screen while it asks the server again', async () => {
+    writePocketCopy({ toBuy: [], types: [], works: [] })
+    api.lireCompte.mockRejectedValueOnce(new ApiError(502, 'Le serveur ne répond pas.'))
+    rendre()
+    await userEvent.type(await screen.findByRole('searchbox'), 'one')
+
+    api.lireCompte.mockReturnValueOnce(new Promise(() => {}))
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('button', { name: 'Nouvelle tentative…' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('one')
+  })
+
   it('opens the copy when the network goes while the app is open', async () => {
-    writePocketCopy([
+    writePocketCopy({ toBuy: [], types: [], works: [
       {
         entityId: 'op', entityTypeId: 'manga', title: 'One Piece', ownedCount: 2, totalCount: null, wishedCount: 0,
         ownedNumbers: [1, 2], missingNumbers: [], ownedLabels: [],
       },
-    ])
+    ] })
     api.lireCompte.mockResolvedValueOnce(compte)
     rendre()
     expect(await screen.findByText('La collection')).toBeInTheDocument()
@@ -84,7 +96,7 @@ describe('the gate', () => {
     act(() => {
       window.dispatchEvent(new Event('offline'))
     })
-    expect(screen.getByRole('heading', { name: 'Ta collection, sans réseau' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Ta collection/ })).toBeInTheDocument()
     expect(screen.getByText('Pas de réseau sur cet appareil.')).toBeInTheDocument()
 
     onLine.mockReturnValue(true)

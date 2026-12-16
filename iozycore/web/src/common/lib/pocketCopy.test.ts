@@ -41,9 +41,14 @@ describe('the pocket copy', () => {
   })
 
   it('is kept with its date and cleared with the account', () => {
-    writePocketCopy([oeuvre({})], new Date('2026-11-19T11:10:00Z'))
-    expect(readPocketCopy()).toEqual({ savedAt: '2026-11-19T11:10:00.000Z', works: [oeuvre({})] })
+    writePocketCopy({ works: [oeuvre({})], toBuy: [], types: [] }, new Date('2026-11-19T11:10:00Z'))
+    expect(readPocketCopy()).toEqual({ savedAt: '2026-11-19T11:10:00.000Z', works: [oeuvre({})], toBuy: [], types: [] })
     clearPocketCopy()
     expect(readPocketCopy()).toBeNull()
+  })
+
+  it('still reads a copy written before it held the shop list', () => {
+    localStorage.setItem('iozycore.pocket', JSON.stringify({ savedAt: '2026-11-19T11:10:00.000Z', works: [] }))
+    expect(readPocketCopy()).toEqual({ savedAt: '2026-11-19T11:10:00.000Z', works: [], toBuy: [], types: [] })
   })
 })

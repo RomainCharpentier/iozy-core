@@ -39,6 +39,8 @@ export const queryKeys = {
     /** The pocket copy (offline check). NOT under 'works': every add would recompute all
      *  the works for a copy that only matters without network. Read at opening and on focus. */
     pocket: ['pocket'] as const,
+    /** The whole copy as written on the device (useKeepPocketCopy): refreshed with the key above. */
+    pocketCopy: ['pocket', 'copy'] as const,
   },
   home: {
     /** The ideas of the home wall (Gemini, slow): kept for the day, never refetched on their own. */

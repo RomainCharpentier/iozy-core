@@ -1,4 +1,5 @@
-import type { PocketWorkDto } from '@/common/types/api'
+import { forgetCovers } from '@/common/lib/keptCovers'
+import type { EntityTypeDto, PocketWorkDto, ToBuyLineDto } from '@/common/types/api'
 
 /**
  * The pocket copy of the collection: what is owned and what is missing, kept on
@@ -13,6 +14,9 @@ export interface PocketCopy {
   /** ISO instant of the reading. */
   savedAt: string
   works: PocketWorkDto[]
+  /** What to look for in a shop, the list of "Mes manques". Empty in a copy from before it was kept. */
+  toBuy: ToBuyLineDto[]
+  types: EntityTypeDto[]
 }
 
 const KEY = 'iozycore.pocket'
@@ -21,21 +25,22 @@ export function readPocketCopy(): PocketCopy | null {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<PocketCopy> | null
     if (!raw || typeof raw.savedAt !== 'string' || !Array.isArray(raw.works)) return null
-    return { savedAt: raw.savedAt, works: raw.works }
+    return { savedAt: raw.savedAt, works: raw.works, toBuy: raw.toBuy ?? [], types: raw.types ?? [] }
   } catch {
     return null
   }
 }
 
-export function writePocketCopy(works: PocketWorkDto[], now: Date = new Date()): void {
+export function writePocketCopy(copy: Omit<PocketCopy, 'savedAt'>, now: Date = new Date()): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ savedAt: now.toISOString(), works }))
+    localStorage.setItem(KEY, JSON.stringify({ savedAt: now.toISOString(), ...copy }))
   } catch {
     // Private browsing or a full storage: the app works, there is just no copy.
   }
 }
 
 export function clearPocketCopy(): void {
+  void forgetCovers()
   try {
     localStorage.removeItem(KEY)
   } catch {

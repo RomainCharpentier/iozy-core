@@ -14,6 +14,12 @@ export interface GroupesAAcheter {
   bientot: ToBuyLineDto[]
 }
 
+/** The next volume shows its own cover; an expansion does not stand for its game: the box does. */
+export function coverOfLine(line: ToBuyLineDto): string | null {
+  const next = line.elements[0]
+  return (next?.number != null ? next.coverImageUrl : null) ?? line.coverImageUrl ?? next?.coverImageUrl ?? null
+}
+
 /** The date of the line's next element, or of the line: "2026-11-27", "2026-12", or null. */
 export function dateDeLaLigne(ligne: ToBuyLineDto): string | null {
   return ligne.elements[0]?.releaseDate ?? ligne.releaseDate

@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useState, type ComponentType, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { PageIntrouvable } from '@/pages/not-found/PageIntrouvable'
 import { AppShell } from '@/common/components/layout/AppShell'
@@ -140,6 +140,10 @@ function VerificationFailed({ message, onRetry, retrying }: { message: string; o
 export function PorteFermee({ children }: { children: ReactNode }) {
   const { compte, enCoursDeVerification, verificationError, retryVerification, retryingVerification } = useAuth()
   const online = useOnline()
+  // Asking again empties the error until the answer: the screen of the failure stays meanwhile.
+  const [lastFailure, setLastFailure] = useState(verificationError)
+  if (verificationError && verificationError !== lastFailure) setLastFailure(verificationError)
+  const failure = verificationError ?? (enCoursDeVerification ? lastFailure : null)
   // The app was already open (a phone resumes it without reloading) and the
   // network went: the account is known, every page would only fail. The copy answers.
   if (compte && !online) {
@@ -155,15 +159,15 @@ export function PorteFermee({ children }: { children: ReactNode }) {
       )
     }
   }
-  if (enCoursDeVerification) return <EnAttente />
-  if (verificationError) {
+  if (enCoursDeVerification && !failure) return <EnAttente />
+  if (failure) {
     // No answer, but a copy kept on this device: the check before a purchase still works.
     const copy = readPocketCopy()
     if (copy) {
       return (
         <OfflinePocket
           copy={copy}
-          message={verificationError.message}
+          message={failure.message}
           onRetry={retryVerification}
           retrying={retryingVerification}
         />
@@ -171,7 +175,7 @@ export function PorteFermee({ children }: { children: ReactNode }) {
     }
     return (
       <VerificationFailed
-        message={verificationError.message}
+        message={failure.message}
         onRetry={retryVerification}
         retrying={retryingVerification}
       />

@@ -3789,3 +3789,12 @@ lot 225 :
 
 - Après une seule visite, le service worker gardait la page mais pas son script : rouverte sans réseau, l'app était
   blanche. Il garde maintenant, dès son installation, les fichiers que la page charge.
+
+### Lot 356 — La liste de magasin, en grille de jaquettes
+
+- Sans réseau, l'app s'ouvre sur ce qu'on cherche : la liste de « Mes manques », une catégorie à la fois. Le prochain
+  numéro est en grand sur la jaquette. Appuyer sur une jaquette dit ce qu'on a déjà et tout ce qui manque.
+- La copie de poche garde aussi cette liste et ses jaquettes, lues une par une par le serveur. Une jaquette absente
+  laisse la place au titre. Tout part au changement de compte.
+- Vu avec une copie des vraies données, serveur arrêté et réseau coupé : 17 jaquettes sur 19 (la BnF n'a pas répondu
+  pour deux), 4,4 Mo sur l'appareil. Les jaquettes demandent https.

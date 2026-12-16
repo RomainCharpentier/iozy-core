@@ -107,11 +107,12 @@ self.addEventListener('install', (evenement) => {
 
 self.addEventListener('activate', (evenement) => {
   // The caches of previous versions are useless: keeping them would grow the
-  // phone storage without ever serving anything again.
+  // phone storage without ever serving anything again. Only ours: the covers of
+  // the shop list (see keptCovers.ts) and the other apps of the site stay.
   evenement.waitUntil(
     caches
       .keys()
-      .then((noms) => Promise.all(noms.filter((nom) => nom !== VERSION).map((nom) => caches.delete(nom))))
+      .then((noms) => Promise.all(noms.filter((nom) => nom.startsWith('iozycore-v') && nom !== VERSION).map((nom) => caches.delete(nom))))
       .then(() => self.clients.claim()),
   )
 })

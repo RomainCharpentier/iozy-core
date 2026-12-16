@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { formaterEuros } from '@/common/lib/formats'
+import { coverOfLine } from '@/common/lib/groupesAAcheter'
 import { titreLigne } from '@/common/lib/libellesAchat'
 import type { EntityTypeDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
 import { BandeDeDos } from './BandeDeDos'
@@ -58,9 +59,7 @@ export function LigneAAcheter({
 }) {
   const [toutVoir, setToutVoir] = useState(false)
   const serie = bande !== null || ligne.elements.length > 1
-  // The next volume shows its own cover; an expansion does not stand for its game: the box does.
-  const prochain = ligne.elements[0]
-  const couverture = (prochain?.number != null ? prochain.coverImageUrl : null) ?? ligne.coverImageUrl ?? prochain?.coverImageUrl ?? null
+  const couverture = coverOfLine(ligne)
   const titre = titreLigne(ligne)
   const choisie = choisis.size > 0
   const forme = `h-[60px] max-w-[110px] shrink-0 ${getEntityTypeVisual(type).aspectClassName}`

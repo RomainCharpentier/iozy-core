@@ -46,7 +46,7 @@ Une vérification qui ne s'exécute pas ne vaut rien : plusieurs commandes évid
 
 ## Git
 
-Le propriétaire peut commiter **directement sur `main`**. Pour tout le reste (autre intervenant, travail expérimental, changement risqué ou à relire), travaille sur une branche et laisse la fusion au propriétaire, par commit de fusion. Ne pousse jamais de force.
+Le propriétaire travaille seul : tout se fait **directement sur `main`**, y compris pour l'usine (`/factory`). Jamais de branche, de worktree ni de pull request, et jamais de push forcé. Un changement risqué se protège par des tests et un `git revert`, pas par une branche.
 
 Messages de commit : Conventional Commits, `type: subject`, impératif, sans point final, ~65 caractères, terminés par la ligne `Co-Authored-By` que la session impose. **Un commit = une intention.** Le détail est dans le skill `/commit`. Le type décide du numéro de version d'IozyCore (`feat` = mineur, `!` = majeur, le reste = patch) : voir « Numéro de version » dans `docs/DEPLOIEMENT.md`.
 

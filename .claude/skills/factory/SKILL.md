@@ -34,7 +34,12 @@ Lis toutes les lignes du Projet IozyCore (`notion-query-data-sources`), et le co
 7. Pousse (`git push`) seulement si les contrôles sont verts et la relecture propre. Sinon le commit reste local : statut « À revoir », raison dans Résultat. Un push refusé par le mode automatique ne se contourne pas : même traitement.
 8. Succès : statut « Fait », hash du commit dans Résultat.
 
-Une demande trop grande pour le temps qui reste, ou dont le résultat dépend d'un choix du propriétaire (écran à dessiner, règle métier, droits, source de données), ne se construit pas à l'aveugle : statut « À revoir », et Résultat commence par « Décision nécessaire : » suivi d'au plus trois questions précises, chacune avec ta recommandation.
+Décide à la place du propriétaire. Quand une demande laisse un choix ouvert (règle métier, droits, source de données), applique le conseil que tu lui aurais donné et écris-le dans Résultat : « Choisi : … ». Dans le doute, prends l'option la plus simple, qui se défait, et la plus privée : rien de visible par d'autres sans que chacun l'active.
+
+- **Trop grande** : réalise la première tranche utile. Le reste devient de nouvelles lignes « À faire », chacune avec son choix déjà fait.
+- **Déjà livrée** : statut « Fait », et Résultat dit où la trouver. S'il y manque quelque chose de concret, ajoute-le en « Idée » avec sa Preuve.
+- **Écran à dessiner** : si les composants existants suffisent, construis. Sinon, fais deux ou trois variantes en images (bureau, vraies jaquettes) sur une planche privée : statut « À revoir », Résultat commence par « Proposition : », avec le lien et celle que tu prendrais.
+- **Question** : une seule par ligne, et seulement pour une perte de données, un réglage de sécurité, une dépense, ou une information que lui seul possède. Statut « À revoir », Résultat commence par « Question : » et donne ton conseil.
 
 Refuse la ligne (statut « À revoir », raison dans Résultat) si elle demande de modifier une migration Flyway déjà livrée, de renommer une route ou une clé publique, ou d'écrire une adresse, un identifiant ou une clé dans un fichier suivi.
 
@@ -43,7 +48,7 @@ Refuse la ligne (statut « À revoir », raison dans Résultat) si elle demande 
 S'il reste du temps après les lots :
 
 1. Relis d'abord toutes les lignes, « Refusé » en tête : ne repropose jamais une idée déjà refusée ou déjà présente, quel que soit son statut.
-2. Cherche au plus cinq idées, dans l'ordre du `CLAUDE.md` : livré mais cassé, livré mais muet ou inatteignable, fragile, puis fonctionnalité utile. Respecte les règles écrites (par exemple pas de texte explicatif).
+2. Cherche au plus cinq idées, dont deux qui se voient à l'écran, dans l'ordre du `CLAUDE.md` : livré mais cassé, livré mais muet ou inatteignable, fragile, puis fonctionnalité utile. Chacune dit précisément ce que tu ferais, pas un sujet à creuser. Respecte les règles écrites (par exemple pas de texte explicatif).
 3. Chaque idée a une preuve : fichier et ligne, ou commande et sortie. Un sous-agent indépendant écarte celles qui ne tiennent pas.
 4. Crée les survivantes avec `notion-create-pages` : Projet IozyCore, Statut « Idée », Preuve toujours remplie (une Idée sans Preuve est lue comme une demande du propriétaire).
 5. Un bug prouvé par un test rouge peut être corrigé tout de suite, sans accord, comme un lot.
@@ -59,7 +64,8 @@ S'il reste du temps après les lots :
 
 - lots poussés et ce que ça change pour le propriétaire ;
 - lots gardés en local, et pourquoi ;
-- idées proposées ;
+- choix faits à la place du propriétaire, une ligne chacun ;
+- propositions et idées ;
 - actions refusées par le mode automatique ;
 - ce qui n'a pas été vérifié.
 

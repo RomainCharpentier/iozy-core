@@ -3870,3 +3870,20 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Le réglage vit dans le JSON `schema` de la catégorie (`disabledSources`, absent tant que tout est allumé), sans
   migration. Il n'est pas dans l'export. **Avant de revenir à une version d'avant ce lot, rallume tout** : elle ne sait
   pas lire une catégorie qui a une source coupée.
+
+### Lot 365 — Fusionner deux œuvres en double
+
+- Administration → Œuvres en double : les paires qui ont un titre en commun (dans n'importe quelle langue) ou le même
+  numéro chez une source, et une autre paire au choix. On touche la fiche à garder (par défaut celle qui porte le plus),
+  puis on confirme. Une paire à la fois, jamais tout seul, sans retour en arrière.
+- La fiche gardée reçoit les tomes, exemplaires, notes, envies, éditions, prix relevés, rangs, favoris, suivis, tags et
+  liens de l'autre, pour tous les comptes, en une transaction. Deux tomes n'en font plus qu'un quand la source leur donne
+  le même numéro, ou à défaut quand ils ont le même nom : deux extensions « Promo » restent deux.
+- Ce que la fiche gardée dit déjà l'emporte, sauf si l'autre l'a saisi à la main. Un compte qui possède l'œuvre après la
+  fusion perd l'envie de cette même chose ; vouloir la série et posséder un tome reste permis.
+- Corrigé au passage : la recherche de jaquettes de chaque heure écrivait une copie lue au début, et pouvait ressusciter
+  une fiche supprimée ou effacer des tomes ajoutés entre-temps. Elle relit la série avant d'écrire.
+- `WorkMergeHttpContractTest` lit les clés étrangères du vrai schéma : une nouvelle table qui pointe vers une œuvre, un
+  tome ou une édition fait échouer le test tant que la fusion ne la déplace pas. Nouveau point d'extension
+  `WorkMergeHook` (les éditions des mangas).
+- L'ancienne adresse de la fiche absorbée ne mène plus nulle part.

@@ -70,7 +70,7 @@ describe('"Ma collection"', () => {
     expect(within(maCollection).getByRole('link', { name: /Catégories de collection/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Éditions de référence/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Tags/ })).toBeInTheDocument()
-    expect(within(maCollection).getAllByRole('link')).toHaveLength(3)
+    expect(within(maCollection).getAllByRole('link')).toHaveLength(4)
   })
 
   it('no longer contains the export, which belongs to the account', () => {

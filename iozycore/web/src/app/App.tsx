@@ -70,6 +70,7 @@ const SettingsPage = page(() => import('@/pages/settings/SettingsPage'), 'Settin
 const ImportBggPage = page(() => import('@/pages/profile/import-bgg/ImportBggPage'), 'ImportBggPage')
 const AdministrationPage = page(() => import('@/pages/profile/administration/AdministrationPage'), 'AdministrationPage')
 const ComptesPage = page(() => import('@/pages/profile/administration/ComptesPage'), 'ComptesPage')
+const DuplicatesPage = page(() => import('@/pages/profile/administration/DuplicatesPage'), 'DuplicatesPage')
 const TagsPage = page(() => import('@/pages/profile/administration/TagsPage'), 'TagsPage')
 const ScanPage = page(() => import('@/pages/scan/ScanPage'), 'ScanPage')
 const ImportPhotoPage = page(() => import('@/pages/import-photo/ImportPhotoPage'), 'ImportPhotoPage')
@@ -291,6 +292,7 @@ export default function App() {
                   <Route path="/administration" element={<AdministrationPage />} />
                   <Route path="/administration/comptes" element={<ComptesPage />} />
                   <Route path="/administration/tags" element={<TagsPage />} />
+                  <Route path="/administration/doublons" element={<DuplicatesPage />} />
                   {/* Sorties became the Frise view of "Mes manques": its address stays. */}
                   <Route path="/releases" element={<Navigate to="/to-buy?vue=frise" replace />} />
                   <Route path="/scan" element={<ScanPage />} />

@@ -128,13 +128,14 @@ public class EntityService {
      * not hold a database connection. There is a single save.
      */
     public Entity mergeVariantAttributes(UUID entityId, UUID variantId, Map<String, Object> attributes) {
-        Entity entity = get(entityId);
         Map<String, Object> kept = attributes;
         if (attributes.get(COVER_IMAGE_URL) instanceof String url
                 && coverChecks.stream().anyMatch(check -> !check.estUtilisable(url))) {
             kept = new HashMap<>(attributes);
             kept.remove(COVER_IMAGE_URL);
         }
+        // Read after the probe: a copy from before it would undo what changed meanwhile.
+        Entity entity = get(entityId);
         if (entity.variants().stream().noneMatch(v -> v.id().equals(variantId))) {
             throw new NotFoundException("Variant introuvable : " + variantId);
         }

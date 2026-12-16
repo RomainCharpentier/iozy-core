@@ -75,6 +75,21 @@ class MangaCoverBackfillTest {
     }
 
     @Test
+    void a_series_merged_into_another_one_during_the_search_does_not_come_back() {
+        Entity absorbed = serie("Pluto VO", "Naoki Urasawa");
+        tome(absorbed, 1, "Kana", null);
+        entities.save(absorbed);
+        provider.answers.put("Pluto VO", List.of(candidate("Kana", 1, "https://bnf/1.jpg")));
+        checks.add(url -> {
+            entities.deleteById(absorbed.id());
+            return true;
+        });
+
+        assertThat(backfill(10).run()).isEqualTo(new MangaCoverBackfill.Result(1, 0, false));
+        assertThat(entities.findById(absorbed.id())).isEmpty();
+    }
+
+    @Test
     void skips_the_series_that_miss_nothing_and_a_cover_a_check_refuses() {
         Entity complete = serie("Complète", "Auteur");
         tome(complete, 1, "Kana", "https://ok/1.jpg");

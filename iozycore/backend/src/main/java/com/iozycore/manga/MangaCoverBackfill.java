@@ -22,10 +22,12 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -184,9 +186,13 @@ public class MangaCoverBackfill {
         return new Result(searched, set, false);
     }
 
-    /** Writes the matching covers on the entity, once, and says how many. */
+    /**
+     * Writes the matching covers, once, and says how many. On a fresh read of the series: the list
+     * was read at the start of the run, minutes ago, and saving that copy would bring back a series
+     * merged meanwhile, or remove the volumes it just received.
+     */
     private int apply(Entity entity, List<Variant> missing, List<VolumeCandidate> candidates) {
-        int set = 0;
+        Map<UUID, String> covers = new LinkedHashMap<>();
         for (Variant variant : missing) {
             Optional<VolumeCandidate> match = bestMatch(candidates, variant);
             if (match.isEmpty()) {
@@ -196,11 +202,21 @@ public class MangaCoverBackfill {
             if (coverChecks.stream().anyMatch(check -> !check.estUtilisable(url))) {
                 continue;
             }
-            entity.mergeVariantAttributes(variant.id(), Map.of(COVER_IMAGE_URL, url));
-            set++;
+            covers.put(variant.id(), url);
+        }
+        Entity fresh = covers.isEmpty() ? null : entityRepository.findById(entity.id()).orElse(null);
+        if (fresh == null) {
+            return 0;
+        }
+        int set = 0;
+        for (Variant variant : volumesWithoutCover(fresh)) {
+            if (covers.containsKey(variant.id())) {
+                fresh.mergeVariantAttributes(variant.id(), Map.of(COVER_IMAGE_URL, covers.get(variant.id())));
+                set++;
+            }
         }
         if (set > 0) {
-            entityRepository.save(entity);
+            entityRepository.save(fresh);
         }
         return set;
     }

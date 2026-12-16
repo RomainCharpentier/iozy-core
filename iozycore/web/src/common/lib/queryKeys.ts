@@ -141,6 +141,7 @@ export const queryKeys = {
     comptes: ['admin', 'comptes'] as const,
     /** The nightly backup (lot 249): read when Administration opens. */
     backup: ['admin', 'backup'] as const,
+    duplicates: ['admin', 'duplicates'] as const,
   },
   tierLists: {
     general: (entityTypeId: string) => ['tierLists', 'general', entityTypeId] as const,

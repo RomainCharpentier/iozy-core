@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Tags, ChevronRight, BookMarked, Users, Hash, Lock } from 'lucide-react'
+import { CopyCheck, Tags, ChevronRight, BookMarked, Users, Hash, Lock } from 'lucide-react'
 import { EtatVide } from '@/common/components/EtatVide'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { useAuth } from '@/common/hooks/useAuth'
@@ -71,6 +71,12 @@ const TAGS: AdminLink = {
   icon: Hash,
 }
 
+const DUPLICATES: AdminLink = {
+  to: '/administration/doublons',
+  label: 'Œuvres en double',
+  icon: CopyCheck,
+}
+
 const CETTE_INSTANCE: AdminLink[] = [
   {
     to: '/administration/comptes',
@@ -91,7 +97,7 @@ export function AdministrationPage() {
 
       {compte?.admin === true ? (
         <>
-          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS]} />
+          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS, DUPLICATES]} />
           <Groupe titre="Cette instance" liens={CETTE_INSTANCE}>
             <BackupCard />
           </Groupe>

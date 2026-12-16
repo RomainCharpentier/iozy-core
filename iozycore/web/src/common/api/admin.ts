@@ -1,4 +1,4 @@
-import { del, get, put } from './client'
+import { del, get, post, put } from './client'
 
 /**
  * Administration of the INSTANCE: who has an account, who administers, and deleting one.
@@ -44,6 +44,11 @@ export function listerComptes(): Promise<CompteAdministre[]> {
  */
 export function supprimerCompte(id: string): Promise<void> {
   return del<void>(`/admin/comptes/${id}`)
+}
+
+/** For a forgotten password: the secret of a link that works once, for an hour. 409 on one's own account. */
+export function createResetLink(id: string): Promise<{ token: string; expiresAt: string }> {
+  return post(`/admin/comptes/${id}/reset-link`)
 }
 
 /** Names an administrator, or takes the role back. 409 on one's own account. */

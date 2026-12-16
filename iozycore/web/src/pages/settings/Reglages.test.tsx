@@ -25,7 +25,7 @@ import type { Compte } from '@/common/api/auth'
 
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
-const api = vi.hoisted(() => ({ modifierCompte: vi.fn() }))
+const api = vi.hoisted(() => ({ modifierCompte: vi.fn(), changePassword: vi.fn() }))
 vi.mock('@/common/api/auth', () => api)
 const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), getActivitySharing: vi.fn(), setActivitySharing: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
 vi.mock('@/common/api/share', () => partage)
@@ -242,4 +242,22 @@ describe('the photo', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Retirer la photo' }))
     expect(partage.removeAvatar).toHaveBeenCalled()
   })
+})
+
+it('changes the password with the current one, keeps what was typed on a refusal, and says who is signed out', async () => {
+  const user = userEvent.setup()
+  afficher()
+  await user.click(screen.getByRole('button', { name: 'Changer le mot de passe' }))
+  await user.type(screen.getByLabelText('Mot de passe actuel'), 'pas-le-bon')
+  await user.type(screen.getByLabelText('Nouveau mot de passe'), 'un-tout-nouveau')
+  api.changePassword.mockRejectedValueOnce(new Error("Ce n'est pas ton mot de passe actuel."))
+  await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent("Ce n'est pas ton mot de passe actuel.")
+  expect(screen.getByLabelText('Nouveau mot de passe')).toHaveValue('un-tout-nouveau')
+
+  api.changePassword.mockResolvedValueOnce(undefined)
+  await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByText(/tes autres appareils sont déconnectés/)).toBeInTheDocument()
+  expect(api.changePassword).toHaveBeenLastCalledWith('pas-le-bon', 'un-tout-nouveau')
+  expect(screen.queryByLabelText('Mot de passe actuel')).not.toBeInTheDocument()
 })

@@ -77,7 +77,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | A-11 | Annonce : coller suffit, « je l'ai acheté » | 3 | 2 | 3 | 3 | 3 | M | moyen | A-25 | forte | 3 | en partie (« je l'ai acheté », lot 376) |
 | A-17 | Des erreurs qui se rattrapent | 2 | 2 | 2 | 2 | 1 | M | faible | — | forte | 3 | en partie (lot 377) |
 | A-07 | Le mode « En boutique » | 3 | 3 | 3 | 3 | 2 | L | moyen | clé d'unicité par ajout | forte | 4 | proposée |
-| A-02 | Gérer son compte | 3 | 1 | 2 | 2 | 1 | M | moyen | — | forte | 5 | proposée |
+| A-02 | Gérer son compte | 3 | 1 | 2 | 2 | 1 | M | moyen | — | forte | 5 | en partie (lot 378) |
 | A-13 | Export complet, import sûr | 2 | 1 | 2 | 3 | 1 | M | faible | — | forte | 5 | proposée |
 | F-05 | Page « Santé de l'installation » | 2 | 2 | 2 | 2 | 2 | M | faible | F-02 ; vit dans A-27 | forte | 5 | proposée |
 | F-07 | Garder les quotas partagés | 2 | 1 | 2 | 2 | 1 | M | faible | — | forte | 5 | proposée |

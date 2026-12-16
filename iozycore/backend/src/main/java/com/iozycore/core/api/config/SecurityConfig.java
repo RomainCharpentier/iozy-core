@@ -41,6 +41,7 @@ import org.springframework.web.util.UrlPathHelper;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The door of the application.
@@ -157,7 +158,8 @@ public class SecurityConfig {
      */
     static class LectureSeuleInvite extends OncePerRequestFilter {
 
-        private static final String SORTIE = "/api/auth/logout";
+        /** Leaving the visit, or becoming someone with a reset link. */
+        private static final Set<String> WAYS_OUT = Set.of("/api/auth/logout", "/api/auth/reset-password");
 
         /**
          * Read-only routes that still call an external provider (book and
@@ -187,7 +189,7 @@ public class SecurityConfig {
                 throws ServletException, IOException {
             // Signing out stays possible: it is the only action of a visitor that
             // must succeed, otherwise they would keep a cookie that became useless.
-            if (!estUnVisiteur() || SORTIE.equals(requete.getRequestURI())) {
+            if (!estUnVisiteur() || WAYS_OUT.contains(requete.getRequestURI())) {
                 chaine.doFilter(requete, reponse);
                 return;
             }
@@ -250,6 +252,10 @@ public class SecurityConfig {
      * as if it did not exist - which the client translates into a door - and
      * it is invalidated, so it cannot be replayed.
      *
+     * <h2>A changed password closes the other sessions</h2>
+     * The session also keeps the hash of the sign-in: when the row holds another
+     * one, the password changed elsewhere, and whoever is here must know it.
+     *
      * <h2>The role is read again too</h2>
      * The session keeps the role of the sign-in. An administrator who lost it
      * would keep every right until they sign out, so the request goes on with
@@ -270,7 +276,8 @@ public class SecurityConfig {
             if (authentification != null
                     && authentification.getPrincipal() instanceof AppUserDetailsService.Principal principal) {
                 Optional<AppUser> compte = comptes.findById(principal.id());
-                if (compte.isEmpty()) {
+                // Another hash: the password changed since this session was opened.
+                if (compte.isEmpty() || !compte.get().passwordHash().equals(principal.motDePasseHache())) {
                     HttpSession session = requete.getSession(false);
                     if (session != null) {
                         session.invalidate();
@@ -278,7 +285,9 @@ public class SecurityConfig {
                     SecurityContextHolder.clearContext();
                     reponse.setStatus(HttpStatus.UNAUTHORIZED.value());
                     reponse.setContentType("application/json;charset=UTF-8");
-                    reponse.getWriter().write("{\"error\":\"Ce compte n'existe plus.\"}");
+                    reponse.getWriter().write(compte.isEmpty()
+                            ? "{\"error\":\"Ce compte n'existe plus.\"}"
+                            : "{\"error\":\"Ton mot de passe a changé : reconnecte-toi.\"}");
                     return;
                 }
                 if (compte.get().admin() != principal.admin()) {
@@ -381,6 +390,8 @@ public class SecurityConfig {
                         // replay this redirect, said 404.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/etat").permitAll()
+                        // Whoever forgot their password has no session: the link is the key.
+                        .requestMatchers("/api/auth/reset-password").permitAll()
                         // Entering without an account: always open, and the
                         // session it gives can only read the shared catalog
                         // (see LectureSeuleInvite).

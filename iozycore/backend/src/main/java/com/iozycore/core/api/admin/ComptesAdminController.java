@@ -2,6 +2,7 @@ package com.iozycore.core.api.admin;
 
 import com.iozycore.core.application.admin.GestionDesComptes;
 import com.iozycore.core.application.auth.AppUserDetailsService;
+import com.iozycore.core.application.auth.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -40,6 +42,7 @@ import java.util.UUID;
 public class ComptesAdminController {
 
     private final GestionDesComptes comptes;
+    private final AuthService passwords;
 
     /**
      * @param volume what the account would destroy if it were deleted - the only
@@ -79,6 +82,15 @@ public class ComptesAdminController {
     public void removeAdministrator(@PathVariable UUID id,
                                     @AuthenticationPrincipal AppUserDetailsService.Principal demandeur) {
         comptes.setAdministrator(id, false, demandeur.id());
+    }
+
+    @Operation(summary = "A link to choose a new password, for an account that forgot its own: once, for an hour. "
+            + "A new link cancels the previous one. 409 on one's own account.")
+    @PostMapping("/{id}/reset-link")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthService.PasswordReset createResetLink(@PathVariable UUID id,
+                                                     @AuthenticationPrincipal AppUserDetailsService.Principal demandeur) {
+        return passwords.createResetLink(id, demandeur.id());
     }
 
     @Operation(summary = "Delete an account and ALL its data. Final. "

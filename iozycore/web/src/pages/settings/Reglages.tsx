@@ -11,7 +11,8 @@ import { useTheme, type PreferenceTheme } from '@/common/lib/theme'
 import { useTitleComposition } from '@/common/lib/titleLanguage'
 import { getActivitySharing, getProfileVisibility, setActivitySharing, setProfileVisibility } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { BoutonCopier } from './BoutonCopier'
+import { BoutonCopier } from '@/common/components/BoutonCopier'
+import { ChangePassword } from './ChangePassword'
 import { PhotoProfil } from './PhotoProfil'
 import { ChoixTitres } from './ChoixTitres'
 import { resumeTitres } from './resumeTitres'
@@ -51,6 +52,9 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
           Mon compte
         </h2>
         <LigneCompte compte={compte} />
+        <Ligne titre="Mot de passe" idTitre="ligne-mot-de-passe">
+          <ChangePassword email={compte.email} />
+        </Ligne>
         <LignePagePublique pseudo={compte.pseudo} avatarVersion={compte.avatarVersion ?? null} />
         <LigneActivite />
         <LigneCouleur />

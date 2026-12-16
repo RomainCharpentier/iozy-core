@@ -19,6 +19,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -275,7 +276,67 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
         assertThat(session.isInvalid()).isTrue();
     }
 
+    // ------------------------------------------------------------ The password
+
+    @Test
+    void changing_the_password_asks_for_the_current_one_and_closes_the_other_sessions() throws Exception {
+        MockHttpSession here = connecter();
+        String email = objectMapper.readTree(mockMvc.perform(get("/api/auth/me").session(here))
+                .andReturn().getResponse().getContentAsString()).get("email").asText();
+        MockHttpSession elsewhere = signIn(email, "un-mot-de-passe");
+
+        mockMvc.perform(put("/api/auth/password").session(here).with(csrf()).contentType("application/json")
+                        .content(json(Map.of("currentPassword", "pas-le-bon", "newPassword", "un-tout-nouveau"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Ce n'est pas ton mot de passe actuel."));
+        mockMvc.perform(get("/api/auth/me").session(elsewhere)).andExpect(status().isOk());
+
+        MockHttpSession after = (MockHttpSession) mockMvc.perform(put("/api/auth/password").session(here).with(csrf())
+                        .contentType("application/json")
+                        .content(json(Map.of("currentPassword", "un-mot-de-passe", "newPassword", "un-tout-nouveau"))))
+                .andExpect(status().isNoContent()).andReturn().getRequest().getSession(false);
+
+        mockMvc.perform(get("/api/auth/me").session(after)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/auth/me").session(elsewhere)).andExpect(status().isUnauthorized());
+        assertThat(elsewhere.isInvalid()).isTrue();
+        echecDeConnexion(email, "un-mot-de-passe");
+        signIn(email, "un-tout-nouveau");
+    }
+
+    @Test
+    void a_reset_link_opens_the_account_once_and_only_an_administrator_makes_one() throws Exception {
+        MockHttpSession administrator = connecter();
+        AppUser forgetful = comptes.save(AppUser.nouveau("bob@example.com", "oublie", "bob"));
+        MockHttpSession visit = sessionOuverte(mockMvc.perform(post("/api/auth/visite").with(csrf()))
+                .andExpect(status().isOk()).andReturn());
+
+        mockMvc.perform(post("/api/admin/comptes/" + forgetful.id() + "/reset-link").session(visit).with(csrf()))
+                .andExpect(status().isForbidden());
+        String token = objectMapper.readTree(mockMvc.perform(
+                        post("/api/admin/comptes/" + forgetful.id() + "/reset-link").session(administrator).with(csrf()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expiresAt").isNotEmpty())
+                .andReturn().getResponse().getContentAsString()).get("token").asText();
+        String body = json(Map.of("token", token, "newPassword", "un-tout-nouveau"));
+
+        // Opened during a visit: the only write, with leaving, that a visit may do.
+        mockMvc.perform(post("/api/auth/reset-password").session(visit).with(csrf())
+                        .contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pseudo").value("bob"));
+        signIn("bob@example.com", "un-tout-nouveau");
+
+        mockMvc.perform(post("/api/auth/reset-password").with(csrf()).contentType("application/json").content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Ce lien n'est plus valable : demandes-en un autre."));
+    }
+
     // ------------------------------------------------------------------ Tools
+
+    private MockHttpSession signIn(String email, String password) throws Exception {
+        return sessionOuverte(mockMvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
+                        .content(json(Map.of("email", email, "motDePasse", password))))
+                .andExpect(status().isOk()).andReturn());
+    }
 
     /** Creates the first account and returns its open session. */
     private MockHttpSession connecter() throws Exception {

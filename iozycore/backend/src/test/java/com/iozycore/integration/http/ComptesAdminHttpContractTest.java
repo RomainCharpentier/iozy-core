@@ -115,7 +115,7 @@ class ComptesAdminHttpContractTest extends HttpContractTestBase {
 
     /** What the browser of this account keeps: the role it had at sign-in. */
     private static AppUserDetailsService.Principal session(AppUser compte, boolean admin) {
-        return new AppUserDetailsService.Principal(compte.id(), compte.email(), "{noop}x", compte.pseudo(), admin);
+        return new AppUserDetailsService.Principal(compte.id(), compte.email(), compte.passwordHash(), compte.pseudo(), admin);
     }
 
     @Test

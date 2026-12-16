@@ -1432,6 +1432,20 @@ cours de route (serveur redémarré, expiration) : le premier appel qui reçoit 
 **Backend** : `POST /api/auth/login`, `GET /api/auth/me`
 **Statut** : `COMPLET`
 
+### 64 a. Changer son mot de passe, ou le retrouver
+*(2026-12-16, lot 378)*
+
+**Changer** : Réglages ▸ **Mot de passe** ▸ « Changer », l'actuel puis le nouveau.
+Les autres appareils du compte sont déconnectés, celui-ci reste ouvert.
+**Oublié** : un administrateur ouvre **Comptes** ▸ « Mot de passe oublié » et
+transmet le lien lui-même. Il sert une fois, pendant une heure, et connecte.
+**Branches** : mot de passe actuel faux → refus, la saisie reste ; lien déjà
+utilisé, remplacé ou trop vieux → « Ce lien n'est plus valable ».
+**Écrans** : `ChangePassword`, `ResetLink`, `ResetPasswordPage`
+**Backend** : `PUT /api/auth/password`, `POST /api/admin/comptes/{id}/reset-link`,
+`POST /api/auth/reset-password`
+**Statut** : `COMPLET`
+
 ### 64 bis. Savoir au nom de qui on travaille
 **Point de départ** : n'importe quel écran de l'app
 **Résultat** : l'avatar en haut à droite porte les **initiales du pseudo**

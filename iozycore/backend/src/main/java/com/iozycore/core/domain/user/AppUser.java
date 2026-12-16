@@ -137,6 +137,10 @@ public record AppUser(UUID id, String email, String passwordHash, String pseudo,
         return new AppUser(DefaultOwner.ID, email, passwordHash, pseudo, true, Instant.now());
     }
 
+    public AppUser withPasswordHash(String newHash) {
+        return new AppUser(id, email, newHash, pseudo, admin, createdAt);
+    }
+
     public AppUser withAdmin(boolean isAdmin) {
         return new AppUser(id, email, passwordHash, pseudo, isAdmin, createdAt);
     }

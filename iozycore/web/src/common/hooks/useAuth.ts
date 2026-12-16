@@ -5,6 +5,7 @@ import {
   entrerEnVisite,
   lireCompte,
   lireEtatAuth,
+  resetPassword,
   seConnecter,
   seDeconnecter,
   type Compte,
@@ -97,6 +98,11 @@ export function useAuth() {
     onSuccess: repartirDeZero,
   })
 
+  const reset = useMutation({
+    mutationFn: resetPassword,
+    onSuccess: repartirDeZero,
+  })
+
   const visite = useMutation({
     mutationFn: entrerEnVisite,
     onSuccess: repartirDeZero,
@@ -128,6 +134,7 @@ export function useAuth() {
     estInvite,
     connexion,
     creation,
+    reset,
     visite,
     deconnexion,
   }

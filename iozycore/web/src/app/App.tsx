@@ -4,6 +4,7 @@ import { PageIntrouvable } from '@/pages/not-found/PageIntrouvable'
 import { AppShell } from '@/common/components/layout/AppShell'
 import { HomePage } from '@/pages/home/HomePage'
 import { AuthPage } from '@/pages/auth/AuthPage'
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { useAuth } from '@/common/hooks/useAuth'
@@ -263,6 +264,8 @@ export default function App() {
             </CoversThroughServer.Provider>
           }
         />
+        {/* Outside the door: whoever opens it cannot sign in. */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route
           path="/*"
           element={

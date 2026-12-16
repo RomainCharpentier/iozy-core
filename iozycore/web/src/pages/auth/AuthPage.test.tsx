@@ -32,6 +32,7 @@ const api = vi.hoisted(() => ({
   creerCompte: vi.fn(),
   seDeconnecter: vi.fn(),
   entrerEnVisite: vi.fn(),
+  resetPassword: vi.fn(),
 }))
 
 vi.mock('@/common/api/auth', () => api)

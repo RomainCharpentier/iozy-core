@@ -1,11 +1,22 @@
 package com.iozycore.core.application.auth;
 
+import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
@@ -32,6 +43,7 @@ import java.util.regex.Pattern;
  * name. The prior check exists for the SENTENCE, the index for
  * certainty - two distinct needs, and neither replaces the other.
  */
+@Slf4j
 @Service
 public class AuthService {
 
@@ -41,6 +53,10 @@ public class AuthService {
      * bound might as well not be that of a safe opened with a blowtorch.
      */
     static final int LONGUEUR_MINIMALE_MOT_DE_PASSE = 10;
+
+    static final Duration RESET_LINK_VALIDITY = Duration.ofHours(1);
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Deliberately permissive: an e-mail address is not validated by a
@@ -54,9 +70,22 @@ public class AuthService {
     private final AppUserRepository comptes;
     private final PasswordEncoder encodeur;
     private final String codeInvitation;
+    private final Clock clock;
 
+    private record ResetLink(UUID accountId, Instant expiresAt) {
+    }
+
+    /** shortcut: kept in memory, a restart cancels the waiting links; a table when an hour becomes days. */
+    private final Map<String, ResetLink> resetLinks = new ConcurrentHashMap<>();
+
+    @Autowired
     public AuthService(AppUserRepository comptes, PasswordEncoder encodeur,
                        @Value("${auth.invite-code:}") String codeInvitation) {
+        this(comptes, encodeur, codeInvitation, Clock.systemUTC());
+    }
+
+    AuthService(AppUserRepository comptes, PasswordEncoder encodeur, String codeInvitation, Clock clock) {
+        this.clock = clock;
         this.comptes = comptes;
         this.encodeur = encodeur;
         this.codeInvitation = codeInvitation == null ? "" : codeInvitation.trim();
@@ -77,10 +106,7 @@ public class AuthService {
         if (!FORME_D_ADRESSE.matcher(adresse).matches()) {
             throw new CreationRefusee("Cette adresse e-mail n'a pas une forme valide.");
         }
-        if (motDePasse == null || motDePasse.length() < LONGUEUR_MINIMALE_MOT_DE_PASSE) {
-            throw new CreationRefusee(
-                    "Le mot de passe doit faire au moins " + LONGUEUR_MINIMALE_MOT_DE_PASSE + " caractères.");
-        }
+        requireStrongEnough(motDePasse);
         String nom = pseudo == null ? "" : pseudo.trim();
         if (!AppUser.estUnPseudoValide(nom)) {
             throw new CreationRefusee(AppUser.PSEUDO_RULE);
@@ -110,8 +136,85 @@ public class AuthService {
         return comptes.save(compte);
     }
 
+    private static void requireStrongEnough(String password) {
+        if (password == null || password.length() < LONGUEUR_MINIMALE_MOT_DE_PASSE) {
+            throw new CreationRefusee(
+                    "Le mot de passe doit faire au moins " + LONGUEUR_MINIMALE_MOT_DE_PASSE + " caractères.");
+        }
+    }
+
+    // ------------------------------------------------------------ The password
+
+    /**
+     * Changes a password, for someone who knows the current one: an open
+     * session on a borrowed device is not enough. Every other session of the
+     * account closes, because it holds the old hash (see SecurityConfig).
+     *
+     * @throws WrongPassword the current password is not this one
+     */
+    public AppUser changePassword(UUID accountId, String current, String next) {
+        AppUser account = account(accountId);
+        if (current == null || !encodeur.matches(current, account.passwordHash())) {
+            throw new WrongPassword();
+        }
+        return savePassword(account, next);
+    }
+
+    /** What an administrator hands over: whoever opens it chooses the password of the account. */
+    public record PasswordReset(String token, Instant expiresAt) {
+    }
+
+    /**
+     * A link for someone who forgot their password: once, for an hour. There is
+     * no mail server, so the administrator passes it on. A new link cancels the
+     * previous one.
+     */
+    public PasswordReset createResetLink(UUID accountId, UUID administratorId) {
+        if (accountId.equals(administratorId)) {
+            throw new IllegalStateException("Change ton propre mot de passe depuis tes réglages.");
+        }
+        account(accountId);
+        Instant now = clock.instant();
+        resetLinks.values().removeIf(link -> link.accountId().equals(accountId) || !now.isBefore(link.expiresAt()));
+        byte[] secret = new byte[32];
+        RANDOM.nextBytes(secret);
+        PasswordReset reset = new PasswordReset(
+                Base64.getUrlEncoder().withoutPadding().encodeToString(secret), now.plus(RESET_LINK_VALIDITY));
+        resetLinks.put(reset.token(), new ResetLink(accountId, reset.expiresAt()));
+        log.info("Administrator {} created a password reset link for account {}", administratorId, accountId);
+        return reset;
+    }
+
+    /** Uses a link. A password refused for its length does not use it up. */
+    public AppUser resetPassword(String token, String next) {
+        requireStrongEnough(next);
+        ResetLink link = token == null ? null : resetLinks.remove(token);
+        if (link == null || !clock.instant().isBefore(link.expiresAt())) {
+            throw new IllegalArgumentException("Ce lien n'est plus valable : demandes-en un autre.");
+        }
+        return savePassword(account(link.accountId()), next);
+    }
+
+    private AppUser savePassword(AppUser account, String next) {
+        requireStrongEnough(next);
+        AppUser saved = comptes.save(account.withPasswordHash(encodeur.encode(next)));
+        resetLinks.values().removeIf(link -> link.accountId().equals(account.id()));
+        return saved;
+    }
+
+    private AppUser account(UUID id) {
+        return comptes.findById(id).orElseThrow(() -> new NotFoundException("Ce compte n'existe pas ou plus."));
+    }
+
+    /** The current password given is wrong: a guess, so the caller counts it. */
+    public static class WrongPassword extends IllegalArgumentException {
+        public WrongPassword() {
+            super("Ce n'est pas ton mot de passe actuel.");
+        }
+    }
+
     /** A badly formed request: the user can fix it (400). */
-    public static class CreationRefusee extends RuntimeException {
+    public static class CreationRefusee extends IllegalArgumentException {
         public CreationRefusee(String message) {
             super(message);
         }

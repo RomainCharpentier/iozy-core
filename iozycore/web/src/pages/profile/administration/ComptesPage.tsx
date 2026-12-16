@@ -9,6 +9,7 @@ import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { CLASSE_CARTE } from '@/common/components/Carte'
 import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
+import { ResetLink } from './ResetLink'
 
 /**
  * The accounts of the instance - for whoever answers for them.
@@ -147,6 +148,7 @@ function LigneCompte({
             painted on a wall. */}
         {!cestMoi && !asked && (
           <div className="flex flex-wrap gap-2">
+            <ResetLink accountId={compte.id} />
             <button type="button" onClick={() => onDemander('role')} className="btn-discret">
               {compte.admin ? <ShieldMinus size={14} /> : <ShieldPlus size={14} />}
               {compte.admin ? 'Retirer le rôle' : 'Nommer administrateur'}

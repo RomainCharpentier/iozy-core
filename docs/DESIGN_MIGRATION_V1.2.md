@@ -4010,3 +4010,16 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
   sa propre phrase. Trois messages de panne passent au « tu ».
 - La CI prend les images de test sur un miroir de Docker Hub, qui refusait les téléchargements.
 - Reste d'A-17 : un seul format d'erreur (le client lit déjà les deux), la validation déclarative des saisies.
+
+
+### Lot 378 — Changer et retrouver son mot de passe (A-02)
+
+- Réglages, « Mot de passe » : l'actuel, puis le nouveau. Les autres appareils du compte sont déconnectés à leur prochaine
+  requête (leur session porte l'ancien hachage) ; celui-ci reste ouvert. Aucune table, aucune migration.
+- Comptes, « Mot de passe oublié » : l'administrateur obtient un lien à transmettre lui-même. Il sert une fois, pendant une
+  heure ; en créer un autre annule le précédent. Il connecte celui qui l'ouvre.
+- Le jeton est dans la partie de l'adresse après `#`, que le navigateur n'envoie pas : il n'entre dans aucun journal.
+- Choisi : les liens vivent en mémoire, un redémarrage du serveur les annule. On en refait un.
+- Les essais faux sont comptés comme à la connexion. Pas de lien pour soi-même : les Réglages servent à ça.
+- `PUT /api/auth/password`, `POST /api/auth/reset-password`, `POST /api/admin/comptes/{id}/reset-link`.
+- Reste d'A-02 : changer d'adresse, supprimer son propre compte, des invitations nominatives.

@@ -1,4 +1,4 @@
-import { get, patch, post } from './client'
+import { get, patch, post, put } from './client'
 
 /**
  * Sign in, sign out, know who you are.
@@ -88,6 +88,16 @@ export function creerCompte(params: {
   codeInvitation?: string
 }): Promise<Compte> {
   return post<Compte>('/auth/register', params)
+}
+
+/** Changes the password of the signed-in account; its other sessions close. 400 when the current one is wrong. */
+export function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return put<void>('/auth/password', { currentPassword, newPassword })
+}
+
+/** Uses the link of an administrator (see api/admin), and signs in. */
+export function resetPassword({ token, password }: { token: string; password: string }): Promise<Compte> {
+  return post<Compte>('/auth/reset-password', { token, newPassword: password })
 }
 
 export function seDeconnecter(): Promise<void> {

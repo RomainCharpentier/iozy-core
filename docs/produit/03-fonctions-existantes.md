@@ -107,7 +107,7 @@ Les chemins sont donnés depuis `iozycore/backend/src/main/java/com/iozycore/` (
 |---|---|---|---|
 | Créer un compte | Partielle | Premier compte libre, suivants sur code | Un seul code, commun et réutilisable |
 | Se connecter | Solide | Session par cookie, frein aux essais | Session perdue à chaque redémarrage |
-| Gérer son compte | **Mince** | Changer de pseudo | Pas de changement de mot de passe ni d'adresse, pas de mot de passe oublié, pas de suppression de son compte |
+| Gérer son compte | **Mince** | Changer son mot de passe, le retrouver par un lien de l'administrateur (lot 378) | Pas de changement d'adresse, pas de suppression de son compte |
 | Visiter sans compte | Solide | Catalogue en lecture seule, rien de personnel | Message trompeur aux Sorties : « aucune sortie annoncée pour cette collection », alors qu'un visiteur n'a pas de collection (**vérifié** à l'écran) |
 | Administration | Mince | Liste et suppression des comptes, tags | Pas de second administrateur sans SQL. Pas de page de santé |
 | Hors ligne | Partielle | Copie datée de la collection, en lecture | Aucune écriture hors ligne |

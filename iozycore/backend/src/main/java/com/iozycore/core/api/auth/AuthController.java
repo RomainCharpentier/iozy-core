@@ -24,6 +24,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -259,7 +260,7 @@ public class AuthController {
 
     private static ResponseStatusException tooManyAttempts() {
         return new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                "Trop de tentatives. Réessayez dans quelques minutes.");
+                "Trop de tentatives. Réessaie dans quelques minutes.");
     }
 
     @Operation(summary = "Browse the catalog without an account. Always possible, and the session obtained can "
@@ -316,6 +317,55 @@ public class AuthController {
                 : requete.preferences().toDomain();
         AppUser compte = profile.update(principal.id(), requete == null ? null : requete.pseudo(), change);
         return CompteReponse.de(compte, profile.preferences(), profile.avatarVersion(principal.id()));
+    }
+
+    public record PasswordChange(String currentPassword, String newPassword) {
+    }
+
+    @Operation(summary = "Change one's password. 400 when the current one is wrong. "
+            + "The other sessions of the account close, this one goes on.")
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@RequestBody PasswordChange change, Authentication authentifie,
+                               HttpServletRequest requeteHttp, HttpServletResponse reponseHttp) {
+        if (!(authentifie != null && authentifie.getPrincipal() instanceof AppUserDetailsService.Principal principal)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        String key = "password|" + principal.id();
+        if (!throttle.tryAcquire(key)) {
+            throw tooManyAttempts();
+        }
+        AppUser account;
+        try {
+            account = comptes.changePassword(principal.id(), change.currentPassword(), change.newPassword());
+        } catch (AuthService.WrongPassword guess) {
+            throw guess;
+        } catch (RuntimeException notAGuess) {
+            throttle.release(key);
+            throw notAGuess;
+        }
+        throttle.recordSuccess(key);
+        openSessionOf(account, requeteHttp, reponseHttp);
+    }
+
+    public record PasswordResetRequest(String token, String newPassword) {
+    }
+
+    @Operation(summary = "Choose a new password with the link given by an administrator, and sign in. "
+            + "400 when the link was used, replaced, or is more than an hour old.")
+    @PostMapping("/reset-password")
+    public CompteReponse resetPassword(@RequestBody PasswordResetRequest reset, HttpServletRequest requeteHttp,
+                                       HttpServletResponse reponseHttp) {
+        AppUser account = comptes.resetPassword(reset.token(), reset.newPassword());
+        openSessionOf(account, requeteHttp, reponseHttp);
+        return CompteReponse.de(account);
+    }
+
+    private void openSessionOf(AppUser account, HttpServletRequest requeteHttp, HttpServletResponse reponseHttp) {
+        var principal = AppUserDetailsService.Principal.of(account);
+        installerDansLaSession(
+                UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()),
+                requeteHttp, reponseHttp);
     }
 
     @Operation(summary = "Close the session.")

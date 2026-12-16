@@ -41,7 +41,7 @@ class FriendsHttpContractTest extends HttpContractTestBase {
     private AppUserDetailsService.Principal account(String prefix) {
         String pseudo = prefix + UUID.randomUUID().toString().substring(0, 6);
         AppUser saved = accounts.save(AppUser.nouveau(pseudo + "@example.com", "hash", pseudo));
-        return new AppUserDetailsService.Principal(saved.id(), saved.email(), "{noop}x", saved.pseudo(), false);
+        return AppUserDetailsService.Principal.of(saved);
     }
 
     private JsonNode read(MockHttpServletRequestBuilder request) throws Exception {

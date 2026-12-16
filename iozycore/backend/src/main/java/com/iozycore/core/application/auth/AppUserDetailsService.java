@@ -37,7 +37,7 @@ public class AppUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         AppUser compte = comptes.findByEmail(AppUser.normaliserEmail(email))
                 .orElseThrow(() -> new UsernameNotFoundException("Compte inconnu"));
-        return new Principal(compte.id(), compte.email(), compte.passwordHash(), compte.pseudo(), compte.admin());
+        return Principal.of(compte);
     }
 
     /**
@@ -48,6 +48,11 @@ public class AppUserDetailsService implements UserDetailsService {
      */
     public record Principal(UUID id, String email, String motDePasseHache, String pseudo, boolean admin)
             implements UserDetails {
+
+        public static Principal of(AppUser account) {
+            return new Principal(account.id(), account.email(), account.passwordHash(), account.pseudo(),
+                    account.admin());
+        }
 
         public Principal withAdmin(boolean isAdmin) {
             return new Principal(id, email, motDePasseHache, pseudo, isAdmin);

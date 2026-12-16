@@ -48,7 +48,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         String pseudo = prefix + UUID.randomUUID().toString().substring(0, 6);
         AppUser saved = accounts.save(AppUser.nouveau(pseudo + "@example.com", "hash", pseudo));
         entityManager.flush();
-        return new AppUserDetailsService.Principal(saved.id(), saved.email(), "{noop}x", saved.pseudo(), false);
+        return AppUserDetailsService.Principal.of(saved);
     }
 
     private AppUserDetailsService.Principal friend(String prefix) {

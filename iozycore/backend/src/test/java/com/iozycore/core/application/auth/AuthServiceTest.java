@@ -6,6 +6,11 @@ import com.iozycore.core.domain.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
@@ -106,6 +111,50 @@ class AuthServiceTest {
         // differ only by case.
         assertThat(premier.email()).isEqualTo("romain@example.com");
         assertThat(premier.passwordHash()).isEqualTo("hache:un-mot-de-passe");
+    }
+
+    @Test
+    void a_reset_link_lasts_an_hour_works_once_and_replaces_the_one_before() {
+        Instant[] now = {Instant.parse("2026-12-16T20:00:00Z")};
+        Clock clock = new Clock() {
+            @Override
+            public ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
+
+            @Override
+            public Clock withZone(ZoneId zone) {
+                return this;
+            }
+
+            @Override
+            public Instant instant() {
+                return now[0];
+            }
+        };
+        AuthService service = new AuthService(comptes, ENCODEUR, "", clock);
+        AppUser bob = comptes.save(AppUser.nouveau("bob@example.com", "hache:oublie", "bob"));
+        UUID administrator = UUID.randomUUID();
+
+        String replaced = service.createResetLink(bob.id(), administrator).token();
+        String token = service.createResetLink(bob.id(), administrator).token();
+        assertDead(service, replaced);
+
+        // Too short: refused, and the link still works.
+        assertThatThrownBy(() -> service.resetPassword(token, "court")).hasMessageContaining("au moins 10");
+        now[0] = now[0].plus(Duration.ofMinutes(59));
+        assertThat(service.resetPassword(token, "un-tout-nouveau").passwordHash()).isEqualTo("hache:un-tout-nouveau");
+        assertDead(service, token);
+
+        String late = service.createResetLink(bob.id(), administrator).token();
+        now[0] = now[0].plus(Duration.ofHours(1));
+        assertDead(service, late);
+
+        assertThatThrownBy(() -> service.createResetLink(bob.id(), bob.id())).isInstanceOf(IllegalStateException.class);
+    }
+
+    private static void assertDead(AuthService service, String token) {
+        assertThatThrownBy(() -> service.resetPassword(token, "un-tout-nouveau")).hasMessageContaining("plus valable");
     }
 
     @Test

@@ -43,6 +43,7 @@ const PAGES: Array<[pattern: string, name: string]> = [
  */
 export function pageTitle(pathname: string, connecte: boolean): string {
   const publique = matchPath('/public/share/*', pathname) !== null || matchPath('/u/:pseudo', pathname) !== null
+  if (matchPath('/reset-password', pathname)) return `${BASE} · Nouveau mot de passe`
   if (!connecte && !publique) return `${BASE} · Connexion`
   const page = PAGES.find(([pattern]) => matchPath(pattern, pathname) !== null)
   return `${BASE} · ${page ? page[1] : 'Page introuvable'}`

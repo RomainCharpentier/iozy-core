@@ -55,7 +55,7 @@ export function WishlistToggle({
   // call: three surfaces placed this heart, a fourth would have placed it again.
   if (parTome) return null
 
-  const base = 'flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-50'
+  const base = 'coeur-envie flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-50'
   // `icone` (lot 198): the heart alone, on the corner of a cover (lot 302): a 44 px target
   // around a 32 px glass disc, so the title under the cover keeps its whole width.
   const taille =

@@ -583,10 +583,12 @@ button, a, input, textarea, select {
    so nothing plays when the screen opens with the button already on. */
 @layer base {
   @media (prefers-reduced-motion: no-preference) {
-    button[aria-pressed] > svg {
+    button[aria-pressed] > svg,
+    .coeur-envie svg {
       transition: scale 280ms cubic-bezier(0.3, 2.2, 0.6, 1);
     }
-    button[aria-pressed]:active > svg {
+    button[aria-pressed]:active > svg,
+    .coeur-envie:active svg {
       scale: 0.75;
       transition-duration: 90ms;
     }

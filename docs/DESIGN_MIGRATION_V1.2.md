@@ -3776,3 +3776,9 @@ lot 225 :
 - Ajouter, importer ou renommer ne crée plus un doublon qui ne diffère que par un accent. La graphie exacte passe
   d'abord quand les deux existent déjà.
 - Seuls les accents latins et la casse sont repliés : « C++ » et « C# », « ガ » et « カ » restent deux titres.
+
+### Lot 354 — Une tuile ajoutée ou retirée se voit changer
+
+- Sur la fiche, la tuile qu'on vient d'ajouter ou de retirer arrive en fondu (260 ms) ; les autres ne bougent pas, et
+  rien ne joue à l'ouverture. Le cœur d'envie des listes répond à l'appui comme les boutons du lot 351.
+- Rien avec le mouvement réduit.

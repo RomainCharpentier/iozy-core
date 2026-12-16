@@ -951,6 +951,7 @@ export function EntityDetailPage() {
               }
               grille={
                 <GrilleElements
+                  key={entityId}
                   elements={work.elements}
                   forme={forme}
                   jaquetteOeuvre={couvertureUrl}

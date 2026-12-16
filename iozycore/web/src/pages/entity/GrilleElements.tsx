@@ -5,6 +5,7 @@ import { Jaquette } from '@/common/components/Jaquette'
 import type { WorkElementDto } from '@/common/types/api'
 import type { GesteJeLAi } from './elementsOeuvre'
 import { ArcActions } from './ArcActions'
+import { useFadeChangedTiles } from './useFadeChangedTiles'
 
 /**
  * The elements of a work: the volumes of a series, the games of a licence, the
@@ -67,6 +68,7 @@ export function GrilleElements({
   const [toutVoir, setToutVoir] = useState(false)
 
   const liste = useRef<HTMLUListElement>(null)
+  useFadeChangedTiles(liste, elements)
   useEffect(() => {
     if (!armee) return
     const surTouche = (event: KeyboardEvent) => {
@@ -222,7 +224,7 @@ export function GrilleElements({
         if (element.state === 'OWNED') {
           const retirable = !!onRetirer && peutRetirer(element)
           return (
-            <li key={element.key} className="relative">
+            <li key={element.key} className="relative" data-element-cle={element.key}>
               <button
                 type="button"
                 aria-label={element.label}
@@ -277,7 +279,7 @@ export function GrilleElements({
         )
         if (!geste) {
           return (
-            <li key={element.key} className="relative">
+            <li key={element.key} className="relative" data-element-cle={element.key}>
               <span
                 role="img"
                 aria-label={element.label}
@@ -291,7 +293,7 @@ export function GrilleElements({
           )
         }
         return (
-          <li key={element.key} className="relative">
+          <li key={element.key} className="relative" data-element-cle={element.key}>
             <ElementManquant
               libelle={element.label}
               onJeLAi={() => {

@@ -27,7 +27,7 @@ import java.util.Optional;
  * <h2>Case and duplicates</h2>
  * "Platinum end" read on a photo finds the series "Platinum End" of the
  * catalog: the matching is already done without regard to case
- * ({@code findFirstByEntityTypeIdAndTitleIgnoreCaseOrderById}). This is what prevents a
+ * ({@code EntityRepository.findByTypeAndTitle}). This is what prevents a
  * duplicate from being born from a difference in capital letters.
  *
  * <h2>Ambiguous edition: we ask, we do not choose</h2>

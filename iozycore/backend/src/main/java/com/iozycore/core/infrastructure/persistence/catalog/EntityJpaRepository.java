@@ -9,8 +9,23 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface EntityJpaRepository extends JpaRepository<EntityJpaEntity, UUID> {
-    /** The first one, always the same: a catalog can hold duplicates made before renaming refused them. */
-    Optional<EntityJpaEntity> findFirstByEntityTypeIdAndTitleIgnoreCaseOrderById(UUID entityTypeId, String title);
+    /**
+     * Case and accents do not make another work: "pokemon" is "Pokémon". Only
+     * the Latin accents are folded (U+0300 to U+036F), so a Japanese voicing
+     * mark or a sign ("C++", "C#") still does.
+     * <p>
+     * The exact spelling comes first, then always the same one: a catalog can
+     * hold duplicates made before this rule.
+     */
+    @Query(nativeQuery = true, value = """
+            SELECT * FROM entity
+            WHERE entity_type_id = :entityTypeId
+              AND lower(regexp_replace(normalize(title, NFD), '[\\u0300-\\u036f]', '', 'g'))
+                = lower(regexp_replace(normalize(CAST(:title AS text), NFD), '[\\u0300-\\u036f]', '', 'g'))
+            ORDER BY (lower(title) = lower(CAST(:title AS text))) DESC, id
+            LIMIT 1
+            """)
+    Optional<EntityJpaEntity> findSameWork(@Param("entityTypeId") UUID entityTypeId, @Param("title") String title);
     List<EntityJpaEntity> findByEntityTypeId(UUID entityTypeId);
     boolean existsByEntityTypeId(UUID entityTypeId);
 

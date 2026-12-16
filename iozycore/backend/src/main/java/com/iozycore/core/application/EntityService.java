@@ -112,7 +112,8 @@ public class EntityService {
         Entity entity = get(entityId);
         String trimmed = title == null ? "" : title.trim();
         if (!trimmed.equalsIgnoreCase(entity.title())
-                && entityRepository.findByTypeAndTitle(entity.entityTypeId(), trimmed).isPresent()) {
+                && entityRepository.findByTypeAndTitle(entity.entityTypeId(), trimmed)
+                        .filter(other -> !other.id().equals(entityId)).isPresent()) {
             throw new IllegalStateException("Une œuvre de cette catégorie porte déjà ce titre.");
         }
         entity.rename(trimmed);

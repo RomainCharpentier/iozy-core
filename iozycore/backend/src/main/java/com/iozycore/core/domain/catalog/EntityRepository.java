@@ -27,8 +27,8 @@ public interface EntityRepository {
 
     /**
      * Used by the deduplication of quick add (UC1, step 6):
-     * case-insensitive search, to find an Entity already
-     * cataloged before creating a duplicate.
+     * search that ignores case and accents, to find an Entity already
+     * cataloged before creating a duplicate. The exact spelling wins.
      */
     Optional<Entity> findByTypeAndTitle(UUID entityTypeId, String title);
 

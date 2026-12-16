@@ -330,6 +330,46 @@ class EntityHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.title").value(upper));
     }
 
+    @Test
+    void reaches_the_same_work_with_or_without_its_accents() throws Exception {
+        String end = " " + UUID.randomUUID();
+        Entity work = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Pokémon" + end));
+        Entity other = uneSerieAvecPossession();
+
+        assertThat(catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), "pokemon" + end, Map.of())
+                .entity().id()).isEqualTo(work.id());
+        mockMvc.perform(patch("/api/entities/{id}/rename", other.id()).contentType("application/json")
+                        .content(json(Map.of("title", "Pokemon" + end))))
+                .andExpect(status().isConflict());
+        // Its own title without the accent is not the title of another work.
+        mockMvc.perform(patch("/api/entities/{id}/rename", work.id()).contentType("application/json")
+                        .content(json(Map.of("title", "Pokemon" + end))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void prefers_the_exact_title_when_both_spellings_are_already_there() {
+        String end = " " + UUID.randomUUID();
+        Entity plain = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Pokemon" + end));
+        Entity accented = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Pokémon" + end));
+
+        for (Entity work : List.of(plain, accented)) {
+            assertThat(catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), work.title(), Map.of())
+                    .entity().id()).isEqualTo(work.id());
+        }
+    }
+
+    /** Only accents and case are folded: a sign or a Japanese voicing mark makes another title. */
+    @Test
+    void keeps_apart_titles_that_differ_by_more_than_an_accent() {
+        String end = " " + UUID.randomUUID();
+        for (List<String> pair : List.of(List.of("C++", "C#"), List.of("ガ", "カ"))) {
+            Entity first = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), pair.get(0) + end));
+            assertThat(catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), pair.get(1) + end, Map.of())
+                    .entity().id()).isNotEqualTo(first.id());
+        }
+    }
+
     /** Duplicates made before the rule: adding still reaches one of them, and each can still fix its own title. */
     @Test
     void keeps_working_on_works_that_already_share_a_title() throws Exception {

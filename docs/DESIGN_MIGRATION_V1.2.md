@@ -3770,3 +3770,9 @@ lot 225 :
 - Personne ne change son propre rôle, et le rôle de celui qui agit est revérifié sous verrou : deux administrateurs qui
   se retirent en même temps ne peuvent pas réussir tous les deux. Il en reste donc toujours un.
 - Le rôle est relu à chaque requête : il suit tout de suite une session déjà ouverte, dans les deux sens.
+
+### Lot 353 — « Pokemon » et « Pokémon » sont la même œuvre
+
+- Ajouter, importer ou renommer ne crée plus un doublon qui ne diffère que par un accent. La graphie exacte passe
+  d'abord quand les deux existent déjà.
+- Seuls les accents latins et la casse sont repliés : « C++ » et « C# », « ガ » et « カ » restent deux titres.

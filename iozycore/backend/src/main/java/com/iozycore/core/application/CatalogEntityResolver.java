@@ -29,8 +29,8 @@ import java.util.UUID;
  * the same Entity for the same work - no second parallel catalog
  * reserved for wishes.
  * <p>
- * Deduplication: by (type, trimmed title, case insensitive), exactly
- * as before. The given attributes complete the missing ones and
+ * Deduplication: by (type, trimmed title), whatever the case and the
+ * accents. The given attributes complete the missing ones and
  * never overwrite those already filled in - an earlier manual entry
  * survives a later metadata search.
  */

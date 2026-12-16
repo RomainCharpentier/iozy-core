@@ -95,10 +95,11 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
   return (
     <div className="flex flex-col gap-1 border-t border-surface2 pt-2">
       <span className="text-textDim surtitre">
-        Prix relevés ({observations.length})
+        Prix relevés{query.isSuccess && ` (${observations.length})`}
       </span>
 
-      {observations.length === 0 && (
+      {query.isError && <ErrorBanner message={query.error.message} />}
+      {query.isSuccess && observations.length === 0 && (
         <span className="text-mention text-textDim">Aucun prix relevé pour cette édition.</span>
       )}
       <ul className="flex flex-col gap-0.5">

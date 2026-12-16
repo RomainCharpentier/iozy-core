@@ -57,6 +57,15 @@ describe('the recorded prices of an edition', () => {
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
   })
 
+  it('says it could not read them, never that there is none', async () => {
+    api.listMarketObservations.mockRejectedValue(new Error('Le serveur ne répond pas.'))
+    await ecran()
+
+    expect(await screen.findByText('Le serveur ne répond pas.')).toBeInTheDocument()
+    expect(screen.queryByText(/Aucun prix relevé/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\(0\)/)).not.toBeInTheDocument()
+  })
+
   it('removes a wrong one', async () => {
     api.listMarketObservations.mockResolvedValue([releve])
     await ecran()

@@ -3850,3 +3850,9 @@ lot 225 :
 Sans réseau, la recherche ne lisait que le titre : « Marins » répondait « Pas dans ta collection » alors que l'extension
 de Catan est possédée. Elle lit aussi le nom des extensions et des exemplaires, possédés ou à trouver, et la réponse les
 nomme (« Tu as : Catan, Marins », « Tu as : PS5 »).
+
+### Lot 363 — Les prix neufs dans la liste des éditions
+
+« Renseigner les prix neufs » menait à une liste sans aucun prix. Chaque édition dit le sien, ou « Prix neuf inconnu », et
+celles qui restent à remplir passent en tête. Une lecture ratée des prix relevés se dit comme une panne, plus comme
+« Aucun prix relevé ».

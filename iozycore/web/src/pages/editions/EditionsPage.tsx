@@ -14,6 +14,9 @@ import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
 import { ReserveeAdministrateur } from '@/common/components/ReserveeAdministrateur'
 import { useAuth } from '@/common/hooks/useAuth'
+import { formaterEuros } from '@/common/lib/formats'
+
+const hasNoPrice = (edition: MangaEditionDto) => edition.retailPriceNewPerVolume === null
 
 /**
   * "Reference editions" - the only overview of the MangaEdition
@@ -56,7 +59,11 @@ export function EditionsPage() {
       list.push(edition)
       groups.set(edition.seriesTitle, list)
     }
-    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'))
+    // What is left to fill in comes first: "Renseigner les prix neufs" leads here.
+    const toFill = (editions: MangaEditionDto[]) => (editions.some(hasNoPrice) ? 0 : 1)
+    return [...groups.entries()]
+      .map(([title, editions]) => [title, [...editions].sort((a, b) => toFill([a]) - toFill([b]))] as const)
+      .sort(([a, inA], [b, inB]) => toFill(inA) - toFill(inB) || a.localeCompare(b, 'fr'))
   }, [editionsQuery.data])
 
   if (compte?.admin !== true) return <ReserveeAdministrateur titre="Éditions de référence" />
@@ -97,9 +104,11 @@ export function EditionsPage() {
                       {[
                         edition.totalVolumes !== null ? `${edition.totalVolumes} tomes` : 'Nombre de tomes inconnu',
                         edition.publisher,
+                        edition.retailPriceNewPerVolume !== null && `${formaterEuros(edition.retailPriceNewPerVolume)}/tome neuf`,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
+                      {hasNoPrice(edition) && <span className="text-warning"> · Prix neuf inconnu</span>}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">

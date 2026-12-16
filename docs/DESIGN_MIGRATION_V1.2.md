@@ -3738,3 +3738,8 @@ lot 225 :
   « Autres catégories » : une jaquette, un nom, un nombre ; une ligne ouvre sa catégorie. S'il n'en restait qu'une, elle
   garde son panneau. À 25 catégories : 9 cases et 8 panneaux au lieu de 28 et 27.
 - Le menu ne bouge plus quand une petite catégorie raccourcit la page, et le clavier suit ce qu'une ligne ouvre.
+
+### Lot 348 — Amis : une erreur passée ne reste plus
+
+- Si « Accepter » échouait puis que « Refuser » réussissait (ou l'inverse), l'erreur restait affichée, sur l'accueil
+  comme sur la page d'un compte. Un geste efface maintenant l'erreur laissée par l'autre (`useAmis`).

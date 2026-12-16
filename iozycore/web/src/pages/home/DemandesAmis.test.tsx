@@ -40,6 +40,22 @@ describe('the friend requests', () => {
     expect(amis.removeFriend).toHaveBeenCalledWith('lea')
   })
 
+  it('forget a failed answer once another one is saved', async () => {
+    amis.getFriends.mockResolvedValue({ friends: [], received: [{ pseudo: 'lea', avatarVersion: null }], sent: [] })
+    afficher()
+
+    for (const [failing, failed, saved] of [
+      [amis.addFriend, 'Accepter', 'Refuser'],
+      [amis.removeFriend, 'Refuser', 'Accepter'],
+    ] as const) {
+      failing.mockRejectedValueOnce(new Error('503'))
+      await userEvent.click(await screen.findByRole('button', { name: failed }))
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: saved }))
+      await vi.waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    }
+  })
+
   it('show nothing while none waits, nor a request sent', async () => {
     amis.getFriends.mockResolvedValue({ friends: [], received: [], sent: [{ pseudo: 'sam', avatarVersion: null }] })
     afficher()

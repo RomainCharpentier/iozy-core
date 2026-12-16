@@ -12,7 +12,20 @@ export function useAmis(actif = true) {
       queryClient.invalidateQueries({ queryKey: queryKeys.mySpace }),
       queryClient.invalidateQueries({ queryKey: ['share', 'profile'] }),
     ])
-  const ajouter = useMutation({ mutationFn: (pseudo: string) => addFriend(pseudo), onSuccess: apres })
-  const retirer = useMutation({ mutationFn: (pseudo: string) => removeFriend(pseudo), onSuccess: apres })
+  // The screens show the error of either gesture: a new one clears what the other left.
+  const ajouter = useMutation({
+    mutationFn: (pseudo: string) => addFriend(pseudo),
+    onMutate: () => {
+      retirer.reset()
+    },
+    onSuccess: apres,
+  })
+  const retirer = useMutation({
+    mutationFn: (pseudo: string) => removeFriend(pseudo),
+    onMutate: () => {
+      ajouter.reset()
+    },
+    onSuccess: apres,
+  })
   return { amis, ajouter, retirer }
 }

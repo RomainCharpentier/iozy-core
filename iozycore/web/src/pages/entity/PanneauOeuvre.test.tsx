@@ -44,6 +44,7 @@ function oeuvre(options: Partial<WorkDto> = {}): WorkDto {
     lastMovedAt: null,
     collectorStatusChosen: true,
     elementsSource: null,
+    toCheck: false,
     ...options,
   }
 }

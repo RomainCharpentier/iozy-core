@@ -56,6 +56,7 @@ export function usePropositionTomes({
   actif,
   attributsEnCours = false,
   modeEdition = false,
+  byHand = false,
   onAjoute,
 }: {
   entityTypeId: string
@@ -75,6 +76,8 @@ export function usePropositionTomes({
   /** The detail page is in edit mode: this is where, and only where,
    *  "Actualiser depuis la source" shows on a detail page (see below). */
   modeEdition?: boolean
+  /** No source knows this work: its page waits for a check. */
+  byHand?: boolean
   /** Called after a successful add, with the id of the detail page - this is where
    *  the preview switches to the real detail page. */
   onAjoute?: (entityId: string) => void
@@ -83,7 +86,7 @@ export function usePropositionTomes({
   const [editionAffichee, setEditionAffichee] = useState<string | null>(null)
   const [filtre, setFiltre] = useState<FiltreVolumes>('tous')
   const [selection, setSelection] = useState<Set<string>>(new Set())
-  const [ajoutManuelOuvert, setAjoutManuelOuvert] = useState(false)
+  const [ajoutManuelOuvert, setAjoutManuelOuvert] = useState(byHand)
 
   // No need to look for volumes for a game: it has none, and
   // the call to the provider would be empty anyway.
@@ -107,7 +110,8 @@ export function usePropositionTomes({
     entityTypeId,
     titre,
     attributs,
-    actif: actif && parTome && !attributsEnCours,
+    // By title alone, a source answers with the volumes of a namesake.
+    actif: actif && parTome && !attributsEnCours && !byHand,
   })
 
   const ajout = useMutation({
@@ -127,6 +131,7 @@ export function usePropositionTomes({
           condition: 'NEW',
           attributes: attributs,
           platform: console,
+          byHand,
         })
         return resultat.entityId
       }
@@ -143,6 +148,7 @@ export function usePropositionTomes({
           volumeNumber: candidat.volumeNumber,
           edition: candidat.edition || undefined,
           volumeImageUrl: candidat.imageUrl ?? undefined,
+          byHand,
         })
         identifiant = resultat.entityId
       }
@@ -193,7 +199,7 @@ export function usePropositionTomes({
       cartesEditions: null,
       section: (
         <section className="flex flex-col gap-3 pt-7">
-          <p className="text-sm text-textDim">
+          {!byHand && <p className="text-sm text-textDim">
             {proposes.enCours
               ? 'Recherche des tomes disponibles...'
               : proposes.aEchoue
@@ -201,14 +207,14 @@ export function usePropositionTomes({
                 : proposes.fournisseurMuet
                 ? "Nos fournisseurs n'ont pas répondu pour le moment — impossible de vérifier les éditions françaises. Tu peux ajouter un tome à la main, ou réessayer plus tard."
                 : 'Aucun tome trouvé pour cette œuvre chez nos fournisseurs. Tu peux les ajouter à la main.'}
-          </p>
+          </p>}
           {/* Manual entry assumes NO detail page: `quickAdd` creates it
               at the first volume (see AddVolumeSection). It was nevertheless
               conditioned on `entityId`, so that a preview with no volume found
               promised "tu peux les ajouter à la main" without offering the
               slightest button - reported on "Demon's Plan". */}
           <div className="flex flex-wrap gap-2">
-            <button
+            {!(byHand && ajoutManuelOuvert) && <button
               type="button"
               onClick={() => setAjoutManuelOuvert(true)}
               aria-expanded={ajoutManuelOuvert}
@@ -216,7 +222,7 @@ export function usePropositionTomes({
             >
               <Plus size={15} />
               Ajouter un tome à la main
-            </button>
+            </button>}
             {/* "Réessayer plus tard" without a button to retry: the
                 sentence above promised it, nothing allowed it. */}
             {proposes.aEchoue && !proposes.enCours && (
@@ -224,7 +230,7 @@ export function usePropositionTomes({
                 Réessayer
               </button>
             )}
-            {peutActualiser && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
+            {peutActualiser && !byHand && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
           </div>
           {proposes.erreurAction && (
             <p role="alert" className="text-xs text-dangerText">
@@ -236,6 +242,7 @@ export function usePropositionTomes({
             entityTypeId={entityTypeId}
             title={titre}
             attributes={attributs}
+            byHand={byHand}
             ouvert={ajoutManuelOuvert}
             onFermer={() => setAjoutManuelOuvert(false)}
             onAjoute={(id) => onAjoute?.(id)}

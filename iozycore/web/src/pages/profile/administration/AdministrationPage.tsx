@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CopyCheck, Tags, ChevronRight, BookMarked, Users, Hash, Lock } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { CheckCheck, CopyCheck, Tags, ChevronRight, BookMarked, Users, Hash, Lock } from 'lucide-react'
 import { EtatVide } from '@/common/components/EtatVide'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { useAuth } from '@/common/hooks/useAuth'
+import { listWorksToCheck } from '@/common/api/toCheck'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { BackupCard } from './BackupCard'
 
 interface AdminLink {
   to: string
   label: string
   icon: typeof Tags
+  /** What waits behind the link; nothing is shown for zero. */
+  count?: number
 }
 
 /**
@@ -77,6 +82,12 @@ const DUPLICATES: AdminLink = {
   icon: CopyCheck,
 }
 
+const TO_CHECK: AdminLink = {
+  to: '/administration/a-verifier',
+  label: 'Œuvres à vérifier',
+  icon: CheckCheck,
+}
+
 const CETTE_INSTANCE: AdminLink[] = [
   {
     to: '/administration/comptes',
@@ -87,6 +98,11 @@ const CETTE_INSTANCE: AdminLink[] = [
 
 export function AdministrationPage() {
   const { compte } = useAuth()
+  const toCheck = useQuery({
+    queryKey: queryKeys.admin.toCheck,
+    queryFn: listWorksToCheck,
+    enabled: compte?.admin === true,
+  })
 
   return (
     <div className="flex flex-col gap-5">
@@ -97,7 +113,7 @@ export function AdministrationPage() {
 
       {compte?.admin === true ? (
         <>
-          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS, DUPLICATES]} />
+          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS, { ...TO_CHECK, count: toCheck.data?.length }, DUPLICATES]} />
           <Groupe titre="Cette instance" liens={CETTE_INSTANCE}>
             <BackupCard />
           </Groupe>
@@ -125,7 +141,7 @@ function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[];
       </h2>
       {children}
       <ul className="flex flex-col gap-2">
-        {liens.map(({ to, label, icon: Icon }) => (
+        {liens.map(({ to, label, icon: Icon, count }) => (
           <li key={to}>
             <Link
               to={to}
@@ -135,6 +151,9 @@ function Groupe({ titre, liens, children }: { titre: string; liens: AdminLink[];
                 <Icon size={18} />
               </span>
               <span className="flex-1 font-medium text-textPrimary">{label}</span>
+              {!!count && (
+                <span className="rounded-full bg-accentTint px-2.5 py-0.5 text-sm font-semibold text-accentText">{count}</span>
+              )}
               <ChevronRight size={16} className="shrink-0 text-textDim" />
             </Link>
           </li>

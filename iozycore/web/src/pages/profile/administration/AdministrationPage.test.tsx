@@ -27,6 +27,7 @@ vi.mock('@/common/hooks/useAuth', () => auth)
 
 const apiAdmin = vi.hoisted(() => ({ readBackupStatus: vi.fn() }))
 vi.mock('@/common/api/admin', () => apiAdmin)
+vi.mock('@/common/api/toCheck', () => ({ listWorksToCheck: () => Promise.resolve([{ id: 'a' }, { id: 'b' }]) }))
 
 function enrobage({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -70,7 +71,7 @@ describe('"Ma collection"', () => {
     expect(within(maCollection).getByRole('link', { name: /Catégories de collection/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Éditions de référence/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Tags/ })).toBeInTheDocument()
-    expect(within(maCollection).getAllByRole('link')).toHaveLength(4)
+    expect(within(maCollection).getAllByRole('link')).toHaveLength(5)
   })
 
   it('no longer contains the export, which belongs to the account', () => {

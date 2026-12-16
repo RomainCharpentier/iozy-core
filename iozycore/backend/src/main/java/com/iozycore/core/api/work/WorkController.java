@@ -7,6 +7,7 @@ import com.iozycore.core.api.dto.WorkDtos.ExclusionResponse;
 import com.iozycore.core.api.dto.WorkDtos.PocketWorkResponse;
 import com.iozycore.core.api.dto.WorkDtos.WorkProgressResponse;
 import com.iozycore.core.api.dto.WorkDtos.WorkResponse;
+import com.iozycore.core.application.review.WorkReviewService;
 import com.iozycore.core.application.work.WorkElementOwning;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.application.work.WorkStoryService;
@@ -37,6 +38,7 @@ public class WorkController {
     private final WorkReadModel works;
     private final WorkElementOwning owning;
     private final WorkStoryService story;
+    private final WorkReviewService reviews;
 
     @Operation(summary = "What the work is about and, for a series, the story up to the last volume owned (written by a language model; says why when absent)")
     @GetMapping("/{entityId}/story")
@@ -65,7 +67,7 @@ public class WorkController {
     @Operation(summary = "One work with its elements, counts and next release")
     @GetMapping("/{entityId}")
     public WorkResponse work(@PathVariable UUID entityId) {
-        return WorkResponse.from(works.work(entityId));
+        return WorkResponse.from(works.work(entityId), reviews.isPending(entityId));
     }
 
     @Operation(summary = "Set the collector status of a work: ONGOING, PAUSED or DROPPED (idempotent)")
@@ -103,6 +105,6 @@ public class WorkController {
             + "through the add path; idempotent. Returns the work as it now stands")
     @PostMapping("/{entityId}/elements/{elementKey}/own")
     public WorkResponse ownElement(@PathVariable UUID entityId, @PathVariable String elementKey) {
-        return WorkResponse.from(owning.own(entityId, elementKey));
+        return WorkResponse.from(owning.own(entityId, elementKey), reviews.isPending(entityId));
     }
 }

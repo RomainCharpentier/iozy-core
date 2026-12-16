@@ -14,7 +14,7 @@
  * </ul>
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -126,6 +126,21 @@ describe('the arrival', () => {
     })
     expect(await screen.findByRole('region', { name: 'Jeu vidéo' }, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Manga' })).toBeInTheDocument()
+  })
+})
+
+describe('a title no source knows', () => {
+  it('can be added by hand once the sources have answered, in the category of one’s choice', async () => {
+    metadata.searchMetadata.mockResolvedValue([])
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Manga' })).toBeInTheDocument())
+    await userEvent.type(screen.getByRole('textbox'), 'terranigma')
+    expect(screen.queryByRole('group', { name: 'Ajouter « terranigma » dans' })).not.toBeInTheDocument()
+
+    const choice = await screen.findByRole('group', { name: 'Ajouter « terranigma » dans' }, { timeout: 3000 })
+    expect(within(choice).getByRole('button', { name: 'Manga' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Manga' })[0])
+    expect(await screen.findByRole('button', { name: 'Ajouter « terranigma »' }, { timeout: 3000 })).toBeInTheDocument()
   })
 })
 

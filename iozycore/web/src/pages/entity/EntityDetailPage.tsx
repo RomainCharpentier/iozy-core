@@ -1,7 +1,7 @@
 import { ResumeOeuvre } from './ResumeOeuvre'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { getEntity, mergeEntityAttributes, mergeVariantAttributes, quickAdd, renameEntity } from '@/common/api/entities'
 import { deleteOwnership, listOwnerships, reinstateOwnership } from '@/common/api/ownerships'
 import { detailsOeuvre, rechercherOeuvrePossedee, searchVolumes } from '@/common/api/metadata'
@@ -54,7 +54,7 @@ import { DeleteEntitySection } from './DeleteEntitySection'
 import { Carte } from '@/common/components/Carte'
 import { retourDepuis } from '@/common/lib/retour'
 import { useToast } from '@/common/lib/toast'
-import { ArrowLeft, Euro, MessageSquare, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
+import { ArrowLeft, CircleHelp, Euro, MessageSquare, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
 import {
   invalidateAfterCollectorStatus,
   invalidateAfterFollowedEdition,
@@ -885,6 +885,20 @@ export function EntityDetailPage() {
               <h1 className="font-display text-[clamp(3rem,8vw,8rem)] leading-[0.86] font-bold tracking-[-0.055em] break-words text-textPrimary [text-shadow:0_6px_40px_rgb(0_0_0/0.25)] [text-wrap:balance]">
                 {entity.title}
               </h1>
+              {work?.toCheck && (compte?.admin ? (
+                <Link
+                  to="/administration/a-verifier"
+                  className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-warning hover:underline"
+                >
+                  <CircleHelp size={15} />
+                  À vérifier
+                </Link>
+              ) : (
+                <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-warning">
+                  <CircleHelp size={15} />
+                  À vérifier
+                </span>
+              ))}
             </div>
             {/* The sharp cover, a sleeve beside the title: square corners, as every image. */}
             <figure

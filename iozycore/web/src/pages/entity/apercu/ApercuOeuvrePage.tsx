@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
@@ -13,6 +13,7 @@ import { isSeriesOngoing, statutAffiche } from '@/pages/entity/seriesInfo'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { resolvePrimaryTitle, useTitleComposition } from '@/common/lib/titleLanguage'
+import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import { gradientFor } from '@/common/theme/gradient'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ColonneSource, InspecteurFiche, RangeeInspecteur } from '@/pages/entity/InspecteurFiche'
@@ -23,6 +24,7 @@ import { retourDepuis } from '@/common/lib/retour'
 import { useCollecteParTome } from '@/common/lib/typeDeCollection'
 import { usePropositionTomes } from '@/pages/entity/usePropositionTomes'
 import { useAuth } from '@/common/hooks/useAuth'
+import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
 
 /**
  * The preview of a work one does not own: the same page as its detail page, but
@@ -61,6 +63,10 @@ export function ApercuOeuvrePage() {
   const { estInvite } = useAuth()
   const entityTypeId = params.get('type') ?? ''
   const titre = params.get('titre') ?? ''
+  // Typed by hand: no source knows this title, so none is asked, and the person says what they know.
+  const byHand = params.get('manuel') === '1'
+  const [releaseDate, setReleaseDate] = useState('')
+  const [coverUrl, setCoverUrl] = useState('')
 
   const typesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
   const type = typesQuery.data?.find((t) => t.id === entityTypeId)
@@ -102,7 +108,7 @@ export function ApercuOeuvrePage() {
   const rechercheQuery = useQuery({
     queryKey: queryKeys.metadata.search(entityTypeId, titre),
     queryFn: () => searchMetadata(entityTypeId, titre),
-    enabled: entityTypeId !== '' && titre !== '' && !(estInvite && candidatRecu),
+    enabled: entityTypeId !== '' && titre !== '' && !byHand && !(estInvite && candidatRecu),
   })
   // The search the user comes from, with what was typed in it (see retourFiche).
   // Absent from a received link or an F5: the back link then aims at the bare search,
@@ -118,12 +124,14 @@ export function ApercuOeuvrePage() {
   // page does not redo. No fallback to "the first result" - a homonym
   // would show the author and cover of another work.
   const memeTitre = (valeur: string) => valeur.trim().toLowerCase() === titre.trim().toLowerCase()
-  const candidat =
-    candidatRecu ??
-    rechercheQuery.data?.find(
-      (c) => memeTitre(resolvePrimaryTitle(c, titleComposition, undefined)) || memeTitre(c.title),
-    ) ??
-    null
+  // By hand: the Catalogue has just searched this title, and a query that is off still reads the cache.
+  const candidat = byHand
+    ? null
+    : (candidatRecu ??
+      rechercheQuery.data?.find(
+        (c) => memeTitre(resolvePrimaryTitle(c, titleComposition, undefined)) || memeTitre(c.title),
+      ) ??
+      null)
   // What the search does not give, asked once for the opened work: a board
   // game's cover, players and designers (batch 160). Never asked for every
   // result of the search. Until it answers, or if the source is silent, the
@@ -141,9 +149,14 @@ export function ApercuOeuvrePage() {
     ? complet.imageUrl
       ? { ...complet.attributes, [COVER_IMAGE_ATTRIBUTE_KEY]: complet.imageUrl }
       : complet.attributes
-    : {}
+    : {
+        ...(releaseDate && { [RELEASE_DATE_ATTRIBUTE_KEY]: releaseDate }),
+        ...(coverUrl.trim() && { [COVER_IMAGE_ATTRIBUTE_KEY]: coverUrl.trim() }),
+      }
 
-  const couvertureUrl = coverImageUrlFrom(attributs)
+  // Shown once the address is whole: each letter would ask a half-typed host for an image.
+  const shownCoverUrl = useDebouncedValue(coverUrl.trim(), 500)
+  const couvertureUrl = byHand ? shownCoverUrl || null : coverImageUrlFrom(attributs)
   const { principale: teinte } = useTeinteJaquette(couvertureUrl)
   // The cover fills the screen behind the page, blurred, and lends it its colors.
   usePleinCadre(couvertureUrl)
@@ -160,6 +173,7 @@ export function ApercuOeuvrePage() {
     // As long as the search has not answered, `attributs` is empty: adding
     // now would create a work without a cover or author.
     attributsEnCours: !candidatRecu && rechercheQuery.isLoading,
+    byHand,
     // The first added volume creates the detail page: we leave the preview for it,
     // replacing the history entry - going back must bring the user
     // to the search, not to a preview of a work that is now owned.
@@ -213,9 +227,30 @@ export function ApercuOeuvrePage() {
         {estInvite ? 'Pas encore dans le catalogue.' : 'Pas encore dans ta collection.'}
       </p>
 
+      {byHand && !estInvite && (
+        <div className="flex flex-col gap-3 pt-5 sm:flex-row">
+          <label className="flex flex-col gap-1.5 text-sm text-textDim">
+            Date de sortie
+            <input type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} className="champ" />
+          </label>
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm text-textDim">
+            Adresse de l’image
+            <input
+              type="url"
+              value={coverUrl}
+              onChange={(e) => setCoverUrl(e.target.value)}
+              placeholder="https://"
+              autoComplete="off"
+              className="champ"
+            />
+          </label>
+        </div>
+      )}
+
       {proposition.section}
 
-      <div className="pt-6">
+      {/* What a source says about the work: nothing to show when it is typed by hand. */}
+      {!byHand && <div className="pt-6">
         <InspecteurFiche
           teinte={teinte}
           oeuvre={
@@ -233,7 +268,7 @@ export function ApercuOeuvrePage() {
           }
           source={<ColonneSource attributs={attributs} />}
         />
-      </div>
+      </div>}
       </FicheHero>
     </>
   )

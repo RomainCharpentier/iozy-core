@@ -61,6 +61,8 @@ test('create a universe, add a work to it, and find it again rather than duplica
   // --- 4. We arrive on ITS detail page, not on a generic page
   await expect(page).toHaveURL(/\/entity\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()
+  // Typed by hand, and no language model on this stack: it waits for a check.
+  await expect(page.getByText('À vérifier')).toBeVisible()
 
   // --- 5. Ma collection shows it, in the room of its category, with its counters
   //

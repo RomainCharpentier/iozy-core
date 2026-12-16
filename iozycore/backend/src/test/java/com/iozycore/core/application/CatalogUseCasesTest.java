@@ -204,12 +204,12 @@ class CatalogUseCasesTest {
         });
         private final EntityService service = new EntityService(entities, new EntityTypeLookup(types),
                 quickAddService, new MetadataDetailsService(List.of(), types),
-                List.of(url -> !url.contains("placeholder")));
+                List.of(url -> !url.contains("placeholder")), null, null);
 
         @Test
         void quick_add_refuses_an_unknown_type() {
             assertThatThrownBy(() -> service.quickAdd(new EntityService.QuickAdd(UUID.randomUUID(), "Berserk",
-                    OwnershipCondition.NEW, null, null, null, null, null, null)))
+                    OwnershipCondition.NEW, null, null, null, null, null, null, false)))
                     .isInstanceOf(IllegalArgumentException.class);
         }
 

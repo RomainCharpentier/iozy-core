@@ -77,16 +77,20 @@ public class JdbcWorkMergeStore implements WorkMergeStore {
         });
         oneStateAtATime(keptId);
         moveLinks(keptId, absorbedId);
-        // What the kept work does not say is taken from the other one, and what someone typed beats what a source said.
+        // What the kept work does not say is taken from the other one, and what someone typed beats what a source
+        // said - not on a page still to check: nobody has confirmed what was typed there.
         jdbc.update("""
                 UPDATE entity k SET
                     manual_attribute_keys = k.manual_attribute_keys || coalesce(
                         (SELECT jsonb_agg(key) FROM jsonb_array_elements_text(a.manual_attribute_keys) key
-                         WHERE NOT jsonb_exists(k.manual_attribute_keys, key)), '[]'::jsonb),
+                         WHERE NOT jsonb_exists(k.manual_attribute_keys, key)
+                           AND (NOT jsonb_exists(jsonb_strip_nulls(k.attributes), key)
+                                OR NOT EXISTS (SELECT 1 FROM work_review r WHERE r.entity_id = a.id))), '[]'::jsonb),
                     attributes = a.attributes || jsonb_strip_nulls(k.attributes) || coalesce(
                         (SELECT jsonb_object_agg(typed.key, typed.value) FROM jsonb_each(a.attributes) typed
                          WHERE jsonb_exists(a.manual_attribute_keys, typed.key)
-                           AND NOT jsonb_exists(k.manual_attribute_keys, typed.key)), '{}'::jsonb)
+                           AND NOT jsonb_exists(k.manual_attribute_keys, typed.key)
+                           AND NOT EXISTS (SELECT 1 FROM work_review r WHERE r.entity_id = a.id)), '{}'::jsonb)
                 FROM entity a WHERE k.id = ? AND a.id = ?""", keptId, absorbedId);
         entityManager.clear();
     }

@@ -215,6 +215,23 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
                 .containsExactly("S");
     }
 
+    @Test
+    void what_was_typed_on_a_page_still_to_check_never_beats_the_kept_page() throws Exception {
+        kept.mergeAttributes(Map.of("releaseDate", "1994-12"));
+        absorbed.saisirAttributs(Map.of("releaseDate", "2094-01", "publisher", "Kana"));
+        catalogue.save(kept);
+        catalogue.save(absorbed);
+        entityManager.flush();
+        jdbc.update("INSERT INTO work_review (entity_id, created_at) VALUES (?, now())", absorbed.id());
+        Object publisher = kept.attributes().get("publisher");
+
+        merge(kept.id(), absorbed.id()).andExpect(status().isNoContent());
+
+        Entity merged = catalogue.findById(kept.id()).orElseThrow();
+        assertThat(merged.attributes()).containsEntry("releaseDate", "1994-12").containsEntry("publisher", publisher);
+        assertThat(merged.champsSaisis()).doesNotContain("releaseDate");
+    }
+
     private UUID edition(Entity work, String name, Integer total) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO manga_edition (id, series_title, edition_name, edition_tier, total_volumes, total_source, "
@@ -262,6 +279,8 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
                         "favorite_work.entity_id", "share_pin.entity_id", "tier_list_item.entity_id", "entity_tag.entity_id",
                         "relationship.source_entity_id", "relationship.target_entity_id", "manga_edition.entity_id",
                         "ownership.variant_id", "experience.variant_id", "wishlist_entry.variant_id",
-                        "variant.manga_edition_id", "market_price_observation.manga_edition_id");
+                        "variant.manga_edition_id", "market_price_observation.manga_edition_id",
+                        // Goes away with the absorbed page: the kept one has its own state.
+                        "work_review.entity_id");
     }
 }

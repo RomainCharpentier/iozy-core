@@ -28,7 +28,7 @@ public final class EntityDtos {
     public record QuickAddRequest(UUID entityTypeId, String title, OwnershipCondition condition,
                                    Map<String, Object> attributes, Integer volumeNumber, String edition,
                                    String volumeImageUrl, LocalDate acquiredAt,
-                                   String platform) {
+                                   String platform, boolean byHand) {
         public Map<String, Object> attributesOrEmpty() {
             return attributes == null ? Map.of() : attributes;
         }

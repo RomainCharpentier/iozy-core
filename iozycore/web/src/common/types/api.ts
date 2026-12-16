@@ -23,6 +23,8 @@ export interface QuickAddRequest {
   volumeImageUrl?: string
   /** The console of this copy, when its owner chose one. */
   platform?: string
+  /** No source knows this work: its new page waits for a check. */
+  byHand?: boolean
   /** One single use: canceling the removal of a volume by giving back its
    *  original date rather than replacing it with today (see EntityDetailPage).
    *  Absent = today, like any add. */
@@ -531,6 +533,8 @@ export interface WorkDto {
   collectorStatusChosen: boolean
   /** Null when the type has no derived elements (manga, custom types). */
   elementsSource: WorkElementsSourceDto | null
+  /** Typed by hand, and not confirmed yet. */
+  toCheck: boolean
 }
 
 /** GET /api/works: every owned or wished work, most recently moved first. */

@@ -37,6 +37,7 @@ export function AddVolumeSection({
   entityTypeId,
   title,
   attributes,
+  byHand,
   ouvert,
   onFermer,
   onAjoute,
@@ -49,6 +50,8 @@ export function AddVolumeSection({
   /** Copied onto the created Entity. Essential from a preview: without them
    *  the page would be born without a cover or author - same trap as in Batch 32. */
   attributes?: Record<string, unknown>
+  /** No source knows this work: its page waits for a check. */
+  byHand?: boolean
   /** Open/closed state decided by "Mes tomes": mockup v4 puts the
    *  "Ajouter un tome" trigger in the section header, not under the
    *  grid - the form itself stays here, under the tiles it completes. */
@@ -91,6 +94,7 @@ export function AddVolumeSection({
           attributes,
           volumeNumber: item.volumeNumber,
           edition: item.edition || undefined,
+          byHand,
         })
         identifiant = result.entityId
         if (result.matchedExistingVariant) alreadyOwnedCount++

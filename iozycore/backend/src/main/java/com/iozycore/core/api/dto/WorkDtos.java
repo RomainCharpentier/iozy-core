@@ -82,14 +82,16 @@ public final class WorkDtos {
                                CollectorStatus collectorStatus, int ownedCount, Integer totalCount,
                                int missingCount, boolean totalKnown, List<WorkElementResponse> elements,
                                NextReleaseResponse nextRelease, Instant lastMovedAt,
-                               ElementsSourceResponse elementsSource, boolean collectorStatusChosen) {
+                               ElementsSourceResponse elementsSource, boolean collectorStatusChosen,
+                               boolean toCheck) {
 
-        public static WorkResponse from(WorkView view) {
+        /** @param toCheck typed by hand, and not confirmed yet */
+        public static WorkResponse from(WorkView view, boolean toCheck) {
             return new WorkResponse(view.entityId(), view.entityTypeId(), view.title(), view.coverImageUrl(),
                     view.collectorStatus(), view.ownedCount(), view.totalCount(), view.missingCount(),
                     view.totalKnown(), view.elements().stream().map(WorkElementResponse::from).toList(),
                     NextReleaseResponse.from(view.nextRelease()), view.lastMovedAt(),
-                    ElementsSourceResponse.from(view.elementsOrigin()), view.collectorStatusChosen());
+                    ElementsSourceResponse.from(view.elementsOrigin()), view.collectorStatusChosen(), toCheck);
         }
     }
 

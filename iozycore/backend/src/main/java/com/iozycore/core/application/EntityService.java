@@ -1,6 +1,7 @@
 package com.iozycore.core.application;
 
 import com.iozycore.core.application.QuickAddService.QuickAddResult;
+import com.iozycore.core.application.review.WorkReviewService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
@@ -9,6 +10,7 @@ import com.iozycore.core.metadata.MetadataDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -31,6 +33,8 @@ public class EntityService {
     private final QuickAddService quickAddService;
     private final MetadataDetailsService metadataDetailsService;
     private final List<CoverImageCheck> coverChecks;
+    private final WorkReviewService workReviews;
+    private final TransactionTemplate transaction;
 
     /** Where the attributes of a PATCH come from. */
     public enum AttributeOrigin {
@@ -50,9 +54,10 @@ public class EntityService {
         }
     }
 
+    /** @param byHand no source knows this work: a new page made from it waits for a check */
     public record QuickAdd(UUID entityTypeId, String title, OwnershipCondition condition,
                            Map<String, Object> attributes, Integer volumeNumber, String edition,
-                           String volumeImageUrl, LocalDate acquiredAt, String platform) {
+                           String volumeImageUrl, LocalDate acquiredAt, String platform, boolean byHand) {
     }
 
     /**
@@ -62,8 +67,25 @@ public class EntityService {
      */
     public QuickAddResult quickAdd(QuickAdd command) {
         entityTypeLookup.require(command.entityTypeId());
-        Map<String, Object> attributes = metadataDetailsService.complete(command.entityTypeId(),
-                command.attributes() == null ? Map.of() : command.attributes());
+        Map<String, Object> given = command.attributes() == null ? Map.of() : command.attributes();
+        if (command.byHand()) {
+            WorkReviewService.requireReadable(given);
+        }
+        Map<String, Object> attributes = metadataDetailsService.complete(command.entityTypeId(), given);
+        if (!command.byHand()) {
+            return add(command, attributes);
+        }
+        // Together: a page whose mark failed would look confirmed, and the next try would find it there.
+        return transaction.execute(status -> {
+            QuickAddResult result = add(command, attributes);
+            if (!result.matchedExistingEntity()) {
+                workReviews.submit(result.entityId(), given);
+            }
+            return result;
+        });
+    }
+
+    private QuickAddResult add(QuickAdd command, Map<String, Object> attributes) {
         return quickAddService.addNewEntityWithOwnership(
                 command.entityTypeId(), command.title(), command.condition(), attributes,
                 command.volumeNumber(), command.edition(), command.volumeImageUrl(), null,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { Camera, Languages, Loader2, ScanBarcode, ScanLine, Search, SearchX, Upload } from 'lucide-react'
+import { Camera, Languages, Loader2, Plus, ScanBarcode, ScanLine, Search, SearchX, Upload } from 'lucide-react'
 import { fetchFrenchTitle, searchMetadata, seriesSansTomesConnues } from '@/common/api/metadata'
 import { searchEntities } from '@/common/api/entities'
 import { listTags } from '@/common/api/tags'
@@ -368,9 +368,8 @@ function SearchPageContenu() {
   }
 
   /** Free entry: no candidate, just a title. Same destination. */
-  function ouvrirApercuManuel(titreManuel: string) {
-    if (!entityTypeId || !titreManuel.trim()) return
-    navigate(`/apercu?type=${encodeURIComponent(entityTypeId)}&titre=${encodeURIComponent(titreManuel.trim())}`, {
+  function ouvrirApercuManuel(typeId: string) {
+    navigate(`/apercu?type=${encodeURIComponent(typeId)}&titre=${encodeURIComponent(title.trim())}&manuel=1`, {
       state: retourVersRecherche(search),
     })
   }
@@ -392,6 +391,14 @@ function SearchPageContenu() {
     groupes.every((g) => !g.requete.isFetching && g.requete.isSuccess && g.requete.data.length === 0) &&
     localMatches.length === 0
   const requiresMatch = !!selectedType?.hasMetadataProvider
+  // By hand: at once when no source is asked (a custom type, a title of two letters), otherwise once they have all
+  // answered, or failed. A title a source does not know was a dead end.
+  const manualTypes = selectedType ? [selectedType] : (entityTypesQuery.data ?? [])
+  const canAddByHand =
+    !estInvite &&
+    title.trim() !== '' &&
+    manualTypes.length > 0 &&
+    (typesCherches.length === 0 || (debouncedTitle === title && !showSearching))
   // The barcode lookup only knows books (Open Library and Google Books answer
   // by ISBN, see MetadataSearchService.lookupByBarcode): offered under "Jeu
   // vidéo", it sent a manga ISBN with the wrong type and answered "Aucune
@@ -651,20 +658,6 @@ function SearchPageContenu() {
         />
       )}
 
-      {/* After "Déjà dans ta collection", never before: on a type with no
-          provider, this button is the ONLY way to add - placing it
-          first amounted to offering to create a duplicate before even having
-          shown that the work already exists. */}
-      {!estInvite && !requiresMatch && title.trim().length > 0 && entityTypeId && (
-        <button
-          type="button"
-          onClick={() => ouvrirApercuManuel(title)}
-          className="btn-primaire w-fit"
-        >
-          Ajouter « {title.trim()} »
-        </button>
-      )}
-
       {showSearching && (
         <p className="flex items-center gap-1.5 text-xs text-textDim">
           <Loader2 size={12} className="animate-spin" />
@@ -770,6 +763,29 @@ function SearchPageContenu() {
           ))}
         </div>
       )}
+
+      {/* After everything that was found, never before: what we already own, or what a source knows,
+          is shown before offering to create a page. */}
+      {canAddByHand &&
+        (selectedType ? (
+          <button
+            type="button"
+            onClick={() => ouvrirApercuManuel(selectedType.id)}
+            className={`${groupesAvecResultats.length > 0 ? 'btn-secondaire' : 'btn-primaire'} w-fit`}
+          >
+            <Plus size={16} />
+            Ajouter « {title.trim()} »
+          </button>
+        ) : (
+          <div role="group" aria-labelledby="ajout-manuel" className="flex flex-wrap items-center gap-2">
+            <span id="ajout-manuel" className="text-sm text-textDim">
+              Ajouter « {title.trim()} » dans
+            </span>
+            {manualTypes.map((type) => (
+              <Chip key={type.id} label={type.label} isActive={false} onClick={() => ouvrirApercuManuel(type.id)} />
+            ))}
+          </div>
+        ))}
     </div>
   )
 }

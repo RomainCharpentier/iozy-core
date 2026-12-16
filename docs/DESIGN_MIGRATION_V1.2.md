@@ -3942,3 +3942,13 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
   trouvé, on l'attend. Seule la réponse complète entre en cache.
 - Après : 2 s pour la première recherche, puis 0,5 s, avec autant de résultats.
 - Choisi : pas de copie des catalogues en base. Elle n'aide pas pour un titre jamais cherché, et les tomes y sont déjà.
+
+### Lot 371 — L'Accueil en trois parties
+
+- Constat du propriétaire : les idées, son mur et celui de ses amis se mélangeaient, on n'y comprenait rien.
+- Nouvel ordre : ce qui est à soi (l'affiche, « À prendre », « Ta collection »), puis « Chez tes amis », puis « Des idées ».
+- « Chez toi » et « Ta collection » montraient les mêmes jaquettes : une seule partie reste, « Ta collection », avec les
+  ajouts, les notes et les œuvres finies. Sans activité, ou si elle ne répond pas, elle montre les dernières jaquettes.
+- Un visage n'apparaît plus que chez les amis, où il dit qui.
+- Deux rangées par mur au lieu de quatre, deux grandes jaquettes au plus, placées en tête.
+- Serveur : 16 tuiles pour soi et 16 pour ses amis. Avant, 24 pour tous : des amis très actifs pouvaient vider sa partie.

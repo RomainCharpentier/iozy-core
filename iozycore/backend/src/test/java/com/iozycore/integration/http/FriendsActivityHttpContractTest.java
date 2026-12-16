@@ -215,6 +215,16 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void busy_friends_take_no_place_from_mine() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(lea, true);
+        for (int day = 0; day < 30; day++) owns(lea.id(), work("Hers " + day), day);
+        owns(ME, work("Mine, long ago"), 200);
+
+        assertThat(lines()).hasSize(17).endsWith("Mine, long ago ADDED");
+    }
+
+    @Test
     void a_comment_is_read_by_friends_only_once_opened_and_only_that_one() throws Exception {
         AppUserDetailsService.Principal lea = friend("lea");
         AppUserDetailsService.Principal stranger = account("max");

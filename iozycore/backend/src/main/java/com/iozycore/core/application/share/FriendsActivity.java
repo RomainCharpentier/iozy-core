@@ -12,11 +12,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * The wall of the home page (owner, 2026-12-16): what the account and its
@@ -36,7 +38,8 @@ public class FriendsActivity {
     public record FriendComment(Friend who, UUID variantId, Integer rating, String comment) {
     }
 
-    private static final int TILES = 24;
+    /** Two rows of eight, for the account and again for its friends: busy friends take no place from mine. */
+    private static final int TILES = 16;
 
     private final SharedActivity activity;
     private final Friendships friendships;
@@ -49,8 +52,11 @@ public class FriendsActivity {
         Map<UUID, Friend> people = friendsOf(me, activity::isShared);
         accounts.findById(me).ifPresent(account -> people.put(me, friends.seen(account)));
         // A visitor is nobody: no account, no friend.
-        if (people.isEmpty()) return List.of();
-        return activity.latest(people.keySet(), TILES).stream()
+        return Stream.of(true, false)
+                .map(mine -> people.keySet().stream().filter(id -> id.equals(me) == mine).toList())
+                .filter(side -> !side.isEmpty())
+                .flatMap(side -> activity.latest(side, TILES).stream())
+                .sorted(Comparator.comparing(News::day).reversed())
                 .map((News news) -> new Tile(people.get(news.ownerId()), news.ownerId().equals(me), news.entityId(),
                         news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.comment(),
                         news.day()))

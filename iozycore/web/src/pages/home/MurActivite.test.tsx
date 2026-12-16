@@ -9,7 +9,7 @@ import { friendColors, isFull, layWall } from './mur'
 
 const amis = vi.hoisted(() => ({ getFriends: vi.fn(), getFriendsActivity: vi.fn(), addFriend: vi.fn(), removeFriend: vi.fn() }))
 vi.mock('@/common/api/friends', () => amis)
-const partage = vi.hoisted(() => ({ getActivitySharing: vi.fn(), myAvatarAddress: () => null, publicAvatarAddress: () => null }))
+const partage = vi.hoisted(() => ({ getActivitySharing: vi.fn(), publicAvatarAddress: () => null }))
 vi.mock('@/common/api/share', () => partage)
 
 function tile(over: Partial<ActivityTileDto> = {}): ActivityTileDto {
@@ -27,11 +27,11 @@ function tile(over: Partial<ActivityTileDto> = {}): ActivityTileDto {
   }
 }
 
-function afficher(actif = true) {
+function afficher(actif = true, amis = false) {
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter>
-        <MurActivite actif={actif} />
+        <MurActivite actif={actif} amis={amis} total={2} repli={amis ? null : <p>Les dernières jaquettes</p>} />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -44,17 +44,24 @@ beforeEach(() => {
 })
 
 describe('the wall', () => {
-  it('says who did what, and whether mine is open to my friends', async () => {
+  it('keeps mine and the one of my friends apart, and says whether mine is open to them', async () => {
     amis.getFriendsActivity.mockResolvedValue([
       tile({ entityId: 'e2', title: 'Pluto', kind: 'FINISHED', rating: 9 }),
       tile({ who: { pseudo: 'romain', avatarVersion: null }, mine: true, day: '2026-12-01' }),
     ])
-    afficher()
-
-    expect(await screen.findByRole('heading', { name: 'Chez toi et tes amis' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Pluto, terminé par lea, 9 sur 10, 14 décembre' })).toHaveAttribute('href', '/entity/e2')
-    expect(screen.getByRole('link', { name: 'Berserk, ajouté par toi, 1 décembre' })).toBeInTheDocument()
+    const { unmount } = afficher()
+    expect(await screen.findByRole('link', { name: 'Berserk, ajouté par toi, 1 décembre' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ta collection' })).toBeInTheDocument()
+    expect(screen.getByText('2 objets')).toBeInTheDocument()
+    expect(screen.queryByText('Les dernières jaquettes')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Pluto/ })).not.toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Mon activité : juste moi' })).toHaveAttribute('href', '/settings')
+    unmount()
+
+    afficher(true, true)
+    expect(await screen.findByRole('heading', { name: 'Chez tes amis' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pluto, terminé par lea, 9 sur 10, 14 décembre' })).toHaveAttribute('href', '/entity/e2')
+    expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 
   it('shows the comment a friend opened', async () => {
@@ -62,7 +69,7 @@ describe('the wall', () => {
       tile({ entityId: 'big', title: 'Pluto', kind: 'RATED', rating: 9, comment: 'Dingue' }),
       ...Array.from({ length: 12 }, (_, i) => tile({ entityId: `${i}` })),
     ])
-    afficher()
+    afficher(true, true)
     expect(await screen.findByText('Dingue')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Pluto, noté par lea, 9 sur 10, « Dingue », 14 décembre' })).toBeInTheDocument()
   })
@@ -72,24 +79,30 @@ describe('the wall', () => {
     amis.getFriendsActivity.mockResolvedValue([tile({ mine: true })])
     afficher()
 
-    expect(await screen.findByRole('heading', { name: 'Chez toi' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /^Berserk/ })).toBeInTheDocument()
     expect(partage.getActivitySharing).not.toHaveBeenCalled()
   })
 
-  it('is absent while nothing happened, and says when it could not be read', async () => {
+  it('shows my last covers while nothing happened, and says when it could not be read', async () => {
     amis.getFriendsActivity.mockResolvedValue([])
     const { unmount } = afficher()
-    await vi.waitFor(() => expect(amis.getFriendsActivity).toHaveBeenCalled())
-    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(await screen.findByText('Les dernières jaquettes')).toBeInTheDocument()
     unmount()
+
+    const friends = afficher(true, true)
+    await vi.waitFor(() => expect(amis.getFriendsActivity).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    friends.unmount()
 
     amis.getFriendsActivity.mockRejectedValue(new Error('503'))
     afficher()
     expect(await screen.findByRole('status')).toHaveTextContent('L’activité n’a pas pu être chargée.')
+    expect(screen.getByText('Les dernières jaquettes')).toBeInTheDocument()
   })
 
   it('is not asked for by a visit account', () => {
     afficher(false)
+    expect(screen.getByText('Les dernières jaquettes')).toBeInTheDocument()
     expect(amis.getFriendsActivity).not.toHaveBeenCalled()
   })
 })
@@ -116,21 +129,21 @@ describe('the rows', () => {
     // Not enough neighbours for one big tile, or for three: smaller, never a hole.
     expect(laid('Faaaa')).toBe('sssss')
     expect(laid('FF')).toBe('ss')
-    expect(laid('FaaaFaaaFaaa')).toBe('BsssBsssss')
+    expect(laid('FaaaFaaaFaaa')).toBe('BBssssssss')
   })
 
-  it('give the room to comments before finished works, and to four at most', () => {
+  it('give the room to comments before finished works, and to two at most', () => {
     const tiles = wall('FFFFF' + 'a'.repeat(15))
     tiles[10] = tile({ entityId: 'said', comment: 'Dingue' })
     const bigs = layWall(tiles).filter(({ big }) => big).map(({ tile: t }) => t.entityId)
     expect(bigs).toContain('said')
-    expect(bigs.length).toBeLessThanOrEqual(4)
+    expect(bigs.length).toBeLessThanOrEqual(2)
   })
 
   it('never push a comment out for a big tile', () => {
-    for (const letters of ['FFFF' + 'a'.repeat(19), 'FFF' + 'a'.repeat(17)]) {
+    for (const letters of ['FFFF' + 'a'.repeat(11), 'FFF' + 'a'.repeat(9)]) {
       const said = tile({ entityId: 'said', comment: 'Dingue' })
-      expect(layWall([...wall(letters), said, ...wall('aaa')].slice(0, 24)).map(({ tile: t }) => t)).toContain(said)
+      expect(layWall([...wall(letters), said, ...wall('aaa')].slice(0, 16)).map(({ tile: t }) => t)).toContain(said)
     }
   })
 

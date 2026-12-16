@@ -1,12 +1,12 @@
 import { colorVarFor, UNIVERSE_PALETTE } from '@/common/lib/entityTypeVisuals'
 import type { ActivityTileDto } from '@/common/types/share'
 
-/** The wall is 8 tiles wide on a desktop and 4 on a phone. */
+/** A wall is 8 tiles wide on a desktop and 4 on a phone. */
 const ROW = 8
 const PHONE_ROW = 4
-const MAX_PLACES = ROW * 4
+const MAX_PLACES = ROW * 2
 /** Beyond, the wall is a handful of posters and no longer says who did what. */
-const MAX_BIG = 4
+const MAX_BIG = 2
 
 export interface PlacedTile {
   tile: ActivityTileDto
@@ -15,7 +15,7 @@ export interface PlacedTile {
 }
 
 /**
- * The newest tiles, four rows at most, without a hole on a desktop nor on a
+ * The newest tiles, two rows at most on a desktop, without a hole on a desktop nor on a
  * phone. A comment needs the room, so it comes first for a big tile, then the
  * finished works, the newest of each. A big tile needs neighbours on its two
  * rows: the last ones go back to a small one until the wall is full. Fewer
@@ -35,7 +35,8 @@ export function layWall(tiles: ActivityTileDto[]): PlacedTile[] {
 
 /** The wall with these big tiles, or nothing when its rows cannot be filled. */
 function lay(tiles: ActivityTileDto[], bigs: ActivityTileDto[]): PlacedTile[] | null {
-  const placed = tiles.map((tile) => ({ tile, big: bigs.includes(tile) }))
+  // The big ones open the wall: after a full row of small tiles, two rows have no room left for one.
+  const placed = [...bigs.map((tile) => ({ tile, big: true })), ...tiles.filter((tile) => !bigs.includes(tile)).map((tile) => ({ tile, big: false }))]
   while (placesOf(placed) > MAX_PLACES) placed.pop()
   // Never more than the tail of one row is dropped for the sake of a big tile.
   for (let n = placed.length; n > Math.max(0, placed.length - ROW); n--) {
@@ -62,7 +63,7 @@ export function isFull(placed: PlacedTile[], columns: number): boolean {
   return Math.max(...taken) === taken.size - 1
 }
 
-/** One colour per friend on the wall, so that a face without a photo is told apart. The account keeps the accent. */
+/** One colour per friend on the wall, so that a face without a photo is told apart. */
 export function friendColors(tiles: ActivityTileDto[]): Map<string, string> {
   const pseudos = [...new Set(tiles.filter((tile) => !tile.mine).map((tile) => tile.who.pseudo))].sort()
   return new Map(pseudos.map((pseudo, i) => [pseudo, colorVarFor(UNIVERSE_PALETTE[i % UNIVERSE_PALETTE.length].key)]))

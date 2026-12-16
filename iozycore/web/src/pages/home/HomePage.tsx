@@ -15,6 +15,7 @@ import { useToast } from '@/common/lib/toast'
 import type { EntityTypeDto } from '@/common/types/api'
 import type { ChezToi, Objet, Scene } from './scene'
 import { useAccueil } from './useAccueil'
+import { Bande } from './Bande'
 import { DemandesAmis } from './DemandesAmis'
 import { MurActivite } from './MurActivite'
 import { useAuth } from '@/common/hooks/useAuth'
@@ -22,8 +23,9 @@ import { useAuth } from '@/common/hooks/useAuth'
 /**
  * The home page, "la scène" (lot 258): one thing at a time in full frame,
  * its cover lending its colours to the page, the one gesture that goes with
- * it; the queue of the next scenes beside it; under it what to take next,
- * ideas and the collection, the last arrived first. Choosing a scene in the queue (or with
+ * it; the queue of the next scenes beside it. Under it, three parts that never
+ * mix: mine (to take next, my collection), then my friends, then the
+ * ideas of the AI, last. Choosing a scene in the queue (or with
  * the arrows) shows it; only its button writes.
  */
 export function HomePage() {
@@ -62,16 +64,10 @@ export function HomePage() {
         {demandes}
         <AccueilVide />
         <MurActivite actif={membre} />
+        <MurActivite actif={membre} amis />
       </div>
     )
   }
-
-  const bandes = [
-    { titre: 'À prendre', objets: a.accueil.aPrendre, lien: { vers: '/to-buy', texte: 'Mes manques' } },
-    { titre: 'Des idées', objets: a.accueil.idees, lien: null },
-    // The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
-    // When none come, one line says why under the bands, not an empty half of the page.
-  ].filter((b) => b.objets.length > 0 || (b.titre === 'Des idées' && a.ideesEnCours))
 
   return (
     <section aria-label="Ton accueil" className="flex flex-col gap-10">
@@ -88,34 +84,48 @@ export function HomePage() {
         />
       )}
 
-      <MurActivite actif={membre} />
+      {a.accueil.aPrendre.length > 0 && (
+        <Bande titre="À prendre" lien={{ vers: '/to-buy', texte: 'Mes manques' }}>
+          <Rangee objets={a.accueil.aPrendre} aspectDe={aspect} />
+        </Bande>
+      )}
 
-      {bandes.length > 0 && (
-        <div className={`grid gap-8 ${bandes.length > 1 ? 'lg:grid-cols-2' : ''}`}>
-          {bandes.map((b) => (
-            <section key={b.titre} aria-label={b.titre} className="min-w-0">
-              <div className="mb-3 flex min-h-11 items-center gap-3">
-                <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">{b.titre}</h2>
-                {b.lien && (
-                  <Link to={b.lien.vers} className="ml-auto inline-flex min-h-11 items-center text-sm text-textDim hover:text-textPrimary">
-                    {b.lien.texte} →
+      <MurActivite
+        actif={membre}
+        total={a.total}
+        repli={
+          a.accueil.collection.length > 0 && (
+            <ul className="flex gap-2 overflow-hidden">
+              {a.accueil.collection.map((o) => (
+                <li key={o.cle} className="shrink-0">
+                  <Link to={o.lien} aria-label={o.titre} className="block">
+                    <Couverture objet={o} aspect={aspect(o.entityTypeId)} className="h-28 lg:h-32" />
                   </Link>
-                )}
-              </div>
-              {b.objets.length > 0 ? (
-                <Rangee objets={b.objets} aspectDe={aspect} />
-              ) : (
-                <p className="text-sm text-textDim" aria-live="polite">
-                  Recherche d’idées…
-                </p>
-              )}
-            </section>
-          ))}
-        </div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      />
+
+      <MurActivite actif={membre} amis />
+
+      {/* The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
+          When none come, one line says why, not an empty band. */}
+      {(a.accueil.idees.length > 0 || a.ideesEnCours) && (
+        <Bande titre="Des idées">
+          {a.accueil.idees.length > 0 ? (
+            <Rangee objets={a.accueil.idees} aspectDe={aspect} />
+          ) : (
+            <p className="text-sm text-textDim" aria-live="polite">
+              Recherche d’idées…
+            </p>
+          )}
+        </Bande>
       )}
 
       {a.ideesAbsentes && a.accueil.idees.length === 0 && (
-        <p className="-mt-6 flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
           Idées · {a.ideesAbsentes}
           {a.ideesEnEchec && (
             <button type="button" onClick={a.reessayerIdees} className="btn-discret">
@@ -125,30 +135,6 @@ export function HomePage() {
         </p>
       )}
 
-      {a.accueil.collection.length > 0 && (
-        <section aria-label="Ta collection" className="min-w-0">
-          <div className="mb-3 flex min-h-11 items-center gap-3">
-            <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">Ta collection</h2>
-            {a.total != null && (
-              <span className="text-sm text-textDim">
-                {a.total} {a.total > 1 ? 'objets' : 'objet'}
-              </span>
-            )}
-            <Link to="/collection" className="ml-auto inline-flex min-h-11 items-center text-sm text-textDim hover:text-textPrimary">
-              Tout voir →
-            </Link>
-          </div>
-          <ul className="flex gap-2 overflow-hidden">
-            {a.accueil.collection.map((o) => (
-              <li key={o.cle} className="shrink-0">
-                <Link to={o.lien} aria-label={o.titre} className="block">
-                  <Couverture objet={o} aspect={aspect(o.entityTypeId)} className="h-28 lg:h-32" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {a.incomplet && <p className="text-xs text-textDim">Tes lectures, tes parties ou tes tomes n’ont pas pu être chargés : l’accueil en dit moins.</p>}
     </section>
   )

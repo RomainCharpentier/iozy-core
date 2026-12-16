@@ -1,25 +1,24 @@
 package com.iozycore.boardgame;
 
-import com.iozycore.boardgame.bgg.BoardGameSources;
 import com.iozycore.boardgame.bgg.BggCollectionItem;
 import com.iozycore.boardgame.bgg.BggHotListFetcher;
+import com.iozycore.boardgame.bgg.BggThing;
 import com.iozycore.boardgame.bgg.BggThingFetcher;
-import com.iozycore.core.domain.catalog.Entity;
-import com.iozycore.core.domain.catalog.EntityType;
-import com.iozycore.core.domain.shared.TexteRecherche;
-import com.iozycore.core.domain.insights.Discovery;
-import com.iozycore.core.domain.insights.Discovery.EmptyReason;
-import com.iozycore.core.domain.insights.DiscoveryCandidate;
+import com.iozycore.boardgame.bgg.BoardGameSources;
 import com.iozycore.core.application.insights.DiscoverySource;
 import com.iozycore.core.application.insights.OwnedWorks;
+import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.domain.insights.DiscoveryCandidate;
+import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,18 +26,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Discover, for board games: the "trending" BGG games (/hot)
- * that share categories or mechanics with the ones the user owns -
- * the facade of the {@code boardgame} module towards the core (Batch 133).
- *
- * <p>Accepted limit: only games whose bggId was captured (search,
- * or BGG collection import) are examined - a game added by hand without
- * going through these flows is not taken into account.
- *
- * <p>BGG is asked several times (the categories of each owned game, the hot
- * list, the categories of each hot game). A call with no answer is skipped,
- * and the result says the source was silent (batch 159). Without the hot list
- * or without any category of the owned games, nothing can be suggested at all.
+ * Ideas of board games: the hot games of BGG that share the most categories
+ * and mechanics with an owned one. Only games added from BGG are examined: a
+ * game typed by hand has no BGG id. A call with no answer is skipped.
  */
 @Component
 @RequiredArgsConstructor
@@ -47,11 +37,15 @@ public class BoardGameDiscovery implements DiscoverySource {
 
     private static final int MAX_OWNED_GAMES_EXAMINED = 5;
     private static final int MAX_HOT_GAMES_EXAMINED = 12;
-    private static final int MAX_SUGGESTIONS = 8;
+    /** One mechanic in common ("Dice Rolling") does not make two games close. */
+    private static final int MIN_SHARED = 2;
 
     private final OwnedWorks ownedWorks;
     private final BggThingFetcher bggThingFetcher;
     private final BggHotListFetcher bggHotListFetcher;
+
+    private record Close(DiscoveryCandidate candidate, long shared) {
+    }
 
     @Override
     public boolean supports(EntityType entityType) {
@@ -59,80 +53,51 @@ public class BoardGameDiscovery implements DiscoverySource {
     }
 
     @Override
-    public Discovery discover(EntityType entityType) {
+    public List<DiscoveryCandidate> discover(EntityType entityType) {
         List<Entity> ownedGames = ownedWorks.ofType(entityType.id());
-        if (ownedGames.isEmpty()) {
-            return Discovery.nothingToAsk(EmptyReason.NOTHING_OWNED);
-        }
-        List<String> ownedBggIds = ownedGames.stream()
-                .map(e -> e.attributes().get("bggId"))
-                .filter(id -> id instanceof String s && !s.isBlank())
-                .map(Object::toString)
+        Map<String, Set<String>> traitsByOwnedTitle = new LinkedHashMap<>();
+        ownedGames.stream()
+                .filter(game -> game.attributes().get("bggId") instanceof String id && !id.isBlank())
                 .limit(MAX_OWNED_GAMES_EXAMINED)
-                .toList();
-        if (ownedBggIds.isEmpty()) {
-            return Discovery.nothingToAsk(EmptyReason.NOT_LINKED_TO_SOURCE);
+                .forEach(game -> thing((String) game.attributes().get("bggId"))
+                        .ifPresent(thing -> traitsByOwnedTitle.put(game.title(), thing.categoriesAndMechanics())));
+        if (traitsByOwnedTitle.isEmpty()) {
+            return List.of();
         }
-
-        boolean allCallsAnswered = true;
-        Map<String, Integer> favoriteCategoryFrequency = new HashMap<>();
-        for (String bggId : ownedBggIds) {
-            Optional<Set<String>> categories = categoriesOf(bggId);
-            if (categories.isEmpty()) {
-                allCallsAnswered = false;
-                continue;
-            }
-            for (String category : categories.get()) {
-                favoriteCategoryFrequency.merge(category, 1, Integer::sum);
-            }
-        }
-        if (favoriteCategoryFrequency.isEmpty()) {
-            return Discovery.asked(List.of(), allCallsAnswered);
-        }
-
         Set<String> ownedTitles = ownedGames.stream()
-                .map(e -> TexteRecherche.normaliser(e.title()))
+                .map(game -> TexteRecherche.normaliser(game.title()))
                 .collect(Collectors.toSet());
-
-        List<BggCollectionItem> hotGames;
-        try {
-            hotGames = bggHotListFetcher.fetchHotBoardGames();
-        } catch (SourceUnavailableException e) {
-            log.warn("Discover: {}", e.getMessage());
-            return Discovery.asked(List.of(), false);
-        }
-        List<DiscoveryCandidate> suggestions = new ArrayList<>();
-        int examined = 0;
-        for (BggCollectionItem hotGame : hotGames) {
-            if (examined >= MAX_HOT_GAMES_EXAMINED || suggestions.size() >= MAX_SUGGESTIONS) {
-                break;
-            }
-            if (ownedTitles.contains(TexteRecherche.normaliser(hotGame.title()))) {
-                continue;
-            }
-            examined++;
-            Optional<Set<String>> categories = categoriesOf(hotGame.externalId());
-            if (categories.isEmpty()) {
-                allCallsAnswered = false;
-                continue;
-            }
-            Set<String> shared = new HashSet<>(categories.get());
-            shared.retainAll(favoriteCategoryFrequency.keySet());
-            if (!shared.isEmpty()) {
-                suggestions.add(new DiscoveryCandidate(
-                        "BGG", hotGame.externalId(), hotGame.title(), null,
-                        "En commun : " + String.join(", ", shared)));
-            }
-        }
-        return Discovery.asked(suggestions, allCallsAnswered);
+        List<Close> found = new ArrayList<>();
+        hotGames().stream()
+                .filter(hot -> !ownedTitles.contains(TexteRecherche.normaliser(hot.title())))
+                .limit(MAX_HOT_GAMES_EXAMINED)
+                .forEach(hot -> thing(hot.externalId()).ifPresent(thing -> traitsByOwnedTitle.entrySet().stream()
+                        .map(owned -> new Close(
+                                new DiscoveryCandidate(hot.title(), thing.imageUrl(), "Proche de " + owned.getKey()),
+                                owned.getValue().stream().filter(thing.categoriesAndMechanics()::contains).count()))
+                        .max(Comparator.comparingLong(Close::shared))
+                        .filter(closest -> closest.shared() >= MIN_SHARED)
+                        .ifPresent(found::add)));
+        return found.stream()
+                .sorted(Comparator.comparingLong(Close::shared).reversed())
+                .map(Close::candidate)
+                .toList();
     }
 
-    /** The categories and mechanics of a game, empty when BGG did not answer. */
-    private Optional<Set<String>> categoriesOf(String bggId) {
+    private List<BggCollectionItem> hotGames() {
         try {
-            return Optional.of(bggThingFetcher.fetchCategoriesAndMechanics(bggId));
+            return bggHotListFetcher.fetchHotBoardGames();
         } catch (SourceUnavailableException e) {
-            log.warn("Discover: {}", e.getMessage());
+            log.warn("No hot board games: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    private Optional<BggThing> thing(String bggId) {
+        try {
+            return Optional.of(bggThingFetcher.fetchThing(bggId));
+        } catch (SourceUnavailableException e) {
+            log.warn("No details for the board game {}: {}", bggId, e.getMessage());
             return Optional.empty();
         }
     }

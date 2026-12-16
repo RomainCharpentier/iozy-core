@@ -2,198 +2,117 @@ package com.iozycore.boardgame;
 
 import com.iozycore.boardgame.bgg.BggCollectionItem;
 import com.iozycore.boardgame.bgg.BggHotListFetcher;
+import com.iozycore.boardgame.bgg.BggThing;
 import com.iozycore.boardgame.bgg.BggThingFetcher;
+import com.iozycore.core.application.insights.OwnedWorks;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
-import com.iozycore.core.domain.insights.Discovery;
-import com.iozycore.core.domain.insights.Discovery.EmptyReason;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
-import org.junit.jupiter.api.Test;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
-import com.iozycore.core.application.insights.OwnedWorks;
+import org.junit.jupiter.api.Test;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static com.iozycore.core.testing.OwnedWorksFixtures.everythingOwnedIn;
-import static com.iozycore.core.testing.OwnedWorksFixtures.owned;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Board game discovery: the BGG hot games that share categories with the owned
- * ones, and what the panel is told when BGG is silent (batch 159).
- */
+/** Ideas of board games: the hot games closest to an owned one. The id of a game here is its title. */
 class BoardGameDiscoveryTest {
 
-    private static final String AZUL_ID = "230802";
-    private static final String CASCADIA_ID = "295947";
-    private static final String DUNE_ID = "316554";
+    private final InMemoryEntityRepository entities = new InMemoryEntityRepository();
 
     @Test
-    void suggests_hot_games_that_share_a_category_excluding_owned_titles() {
-        StubBggThingFetcher things = new StubBggThingFetcher(Map.of(
-                AZUL_ID, Set.of("Abstract Strategy", "Tile Placement"),
-                CASCADIA_ID, Set.of("Tile Placement", "Animals"),
-                DUNE_ID, Set.of("Science Fiction")));
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of(
-                new BggCollectionItem(AZUL_ID, "Azul", null),       // already owned - must be excluded
-                new BggCollectionItem(CASCADIA_ID, "Cascadia", null),
-                new BggCollectionItem(DUNE_ID, "Dune: Imperium", null)));
+    void the_closest_comes_first_and_names_the_owned_game_it_looks_like() {
+        game("Azul");
+        game("Ark Nova");
+        Map<String, Set<String>> traits = Map.of(
+                "Azul", Set.of("Abstract", "Tiles", "Drafting"),
+                "Ark Nova", Set.of("Animals", "Cards", "Solo"),
+                "Sagrada", Set.of("Abstract", "Drafting"),
+                "Wingspan", Set.of("Animals", "Cards", "Solo"),
+                "Dune", Set.of("Science Fiction", "Cards"));
 
-        Discovery result = new BoardGameDiscovery(everythingOwnedIn(repositoryWithAzul()), things, hot).discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.candidates()).extracting(DiscoveryCandidate::title).containsExactly("Cascadia");
-        assertThat(result.candidates().get(0).reason()).isEqualTo("En commun : Tile Placement");
-        assertThat(result.sourceAnswered()).isTrue();
-    }
-
-    @Test
-    void says_nothing_is_owned_without_asking_bgg() {
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of());
-
-        Discovery result = new BoardGameDiscovery(everythingOwnedIn(new InMemoryEntityRepository()), new StubBggThingFetcher(Map.of()), hot)
+        List<DiscoveryCandidate> ideas = discovery(traits, "Azul", "Sagrada", "Dune", "Wingspan")
                 .discover(EntityTypeFixtures.BOARD_GAME);
 
-        assertThat(result.sourceAnswered()).isTrue();
-        assertThat(result.emptyReason()).isEqualTo(EmptyReason.NOTHING_OWNED);
-        assertThat(hot.calls).isZero();
+        // Azul is owned; Dune only shares one trait.
+        assertThat(ideas).extracting(DiscoveryCandidate::title).containsExactly("Wingspan", "Sagrada");
+        assertThat(ideas).extracting(DiscoveryCandidate::reason).containsExactly("Proche de Ark Nova", "Proche de Azul");
+        assertThat(ideas.get(0).imageUrl()).isEqualTo("https://img/Wingspan");
     }
 
     @Test
-    void says_no_game_comes_from_bgg_when_none_carries_a_bgg_id() {
-        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
-        entityRepository.save(Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Typed by hand"));
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of());
+    void a_game_with_no_answer_is_skipped_and_the_others_stay() {
+        game("Azul");
+        Map<String, Set<String>> traits = Map.of(
+                "Azul", Set.of("Abstract", "Tiles"), "Sagrada", Set.of("Abstract", "Tiles"));
 
-        Discovery result = new BoardGameDiscovery(everythingOwnedIn(entityRepository), new StubBggThingFetcher(Map.of()), hot)
-                .discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.emptyReason()).isEqualTo(EmptyReason.NOT_LINKED_TO_SOURCE);
-        assertThat(hot.calls).isZero();
+        assertThat(discovery(traits, "Silent", "Sagrada").discover(EntityTypeFixtures.BOARD_GAME))
+                .extracting(DiscoveryCandidate::title).containsExactly("Sagrada");
     }
 
     @Test
-    void says_bgg_did_not_answer_when_the_hot_list_is_silent() {
-        StubBggThingFetcher things = new StubBggThingFetcher(Map.of(AZUL_ID, Set.of("Tile Placement")));
+    void a_silent_hot_list_gives_no_idea_and_no_error() {
+        game("Azul");
 
-        Discovery result = new BoardGameDiscovery(everythingOwnedIn(repositoryWithAzul()), things, new SilentBggHotListFetcher())
-                .discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.candidates()).isEmpty();
-        assertThat(result.sourceAnswered()).isFalse();
-        assertThat(result.emptyReason()).isNull();
+        assertThat(discovery(Map.of("Azul", Set.of("Abstract", "Tiles")), (String[]) null)
+                .discover(EntityTypeFixtures.BOARD_GAME)).isEmpty();
     }
 
     @Test
-    void says_bgg_did_not_answer_when_the_owned_games_categories_are_silent() {
-        StubBggThingFetcher things = new StubBggThingFetcher(Map.of());
-        things.silentIds.add(AZUL_ID);
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of(new BggCollectionItem(CASCADIA_ID, "Cascadia", null)));
+    void does_not_start_from_the_games_of_other_accounts() {
+        game("Azul");
+        BoardGameDiscovery discovery = new BoardGameDiscovery(
+                new OwnedWorks(entities, new InMemoryOwnershipRepository()),
+                new StubThings(Map.of("Azul", Set.of("A", "B"), "Sagrada", Set.of("A", "B"))), new StubHotList("Sagrada"));
 
-        Discovery result = new BoardGameDiscovery(everythingOwnedIn(repositoryWithAzul()), things, hot).discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.candidates()).isEmpty();
-        assertThat(result.sourceAnswered()).isFalse();
+        assertThat(discovery.discover(EntityTypeFixtures.BOARD_GAME)).isEmpty();
     }
 
-    @Test
-    void no_shared_category_is_an_answer_not_an_outage() {
-        StubBggThingFetcher things = new StubBggThingFetcher(Map.of(
-                AZUL_ID, Set.of("Tile Placement"),
-                DUNE_ID, Set.of("Science Fiction")));
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of(new BggCollectionItem(DUNE_ID, "Dune: Imperium", null)));
-
-        Discovery result = new BoardGameDiscovery(everythingOwnedIn(repositoryWithAzul()), things, hot).discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.candidates()).isEmpty();
-        assertThat(result.sourceAnswered()).isTrue();
-        assertThat(result.emptyReason()).isNull();
+    private void game(String title) {
+        Entity game = Entity.create(EntityTypeFixtures.BOARD_GAME.id(), title);
+        game.setAttribute("bggId", title);
+        entities.save(game);
     }
 
-    // ------------------------------------------ Only what this account owns
-
-    @Test
-    void starts_from_the_games_this_account_owns_not_the_whole_catalog() {
-        InMemoryEntityRepository entityRepository = repositoryWithAzul();
-        Entity azul = entityRepository.all().get(0);
-        Entity cascadia = Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Cascadia"); // in the catalog, not owned here
-        cascadia.setAttribute("bggId", CASCADIA_ID);
-        entityRepository.save(cascadia);
-        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
-        ownerships.save(owned(azul));
-        StubBggThingFetcher things = new StubBggThingFetcher(Map.of(
-                AZUL_ID, Set.of("Tile Placement"),
-                CASCADIA_ID, Set.of("Tile Placement", "Animals")));
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of(new BggCollectionItem(CASCADIA_ID, "Cascadia", null)));
-
-        Discovery result = new BoardGameDiscovery(new OwnedWorks(entityRepository, ownerships), things, hot)
-                .discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.candidates()).extracting(DiscoveryCandidate::title).containsExactly("Cascadia");
-        assertThat(result.candidates().get(0).reason()).isEqualTo("En commun : Tile Placement");
+    private BoardGameDiscovery discovery(Map<String, Set<String>> traits, String... hot) {
+        return new BoardGameDiscovery(everythingOwnedIn(entities), new StubThings(traits), new StubHotList(hot));
     }
 
-    @Test
-    void says_nothing_is_owned_when_the_catalog_only_holds_games_of_other_accounts() {
-        StubBggHotListFetcher hot = new StubBggHotListFetcher(List.of());
+    private static class StubThings extends BggThingFetcher {
+        private final Map<String, Set<String>> traits;
 
-        Discovery result = new BoardGameDiscovery(
-                new OwnedWorks(repositoryWithAzul(), new InMemoryOwnershipRepository()),
-                new StubBggThingFetcher(Map.of()), hot)
-                .discover(EntityTypeFixtures.BOARD_GAME);
-
-        assertThat(result.emptyReason()).isEqualTo(EmptyReason.NOTHING_OWNED);
-        assertThat(hot.calls).isZero();
-    }
-
-    private static InMemoryEntityRepository repositoryWithAzul() {
-        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
-        Entity azul = Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Azul");
-        azul.setAttribute("bggId", AZUL_ID);
-        entityRepository.save(azul);
-        return entityRepository;
-    }
-
-    private static class StubBggThingFetcher extends BggThingFetcher {
-        private final Map<String, Set<String>> categoriesById;
-        final Set<String> silentIds = new HashSet<>();
-
-        StubBggThingFetcher(Map<String, Set<String>> categoriesById) {
-            this.categoriesById = categoriesById;
+        StubThings(Map<String, Set<String>> traits) {
+            this.traits = traits;
         }
 
         @Override
-        public Set<String> fetchCategoriesAndMechanics(String bggId) {
-            if (silentIds.contains(bggId)) {
+        public BggThing fetchThing(String bggId) {
+            if (!traits.containsKey(bggId)) {
                 throw new SourceUnavailableException("BGG answered 503 for /thing?id=" + bggId);
             }
-            return categoriesById.getOrDefault(bggId, Set.of());
+            return new BggThing("https://img/" + bggId, null, null, null, null, List.of(), traits.get(bggId), List.of());
         }
     }
 
-    private static class StubBggHotListFetcher extends BggHotListFetcher {
-        private final List<BggCollectionItem> hotGames;
-        int calls;
+    private static class StubHotList extends BggHotListFetcher {
+        private final String[] titles;
 
-        StubBggHotListFetcher(List<BggCollectionItem> hotGames) {
-            this.hotGames = hotGames;
+        StubHotList(String... titles) {
+            this.titles = titles;
         }
 
         @Override
         public List<BggCollectionItem> fetchHotBoardGames() {
-            calls++;
-            return hotGames;
-        }
-    }
-
-    private static class SilentBggHotListFetcher extends BggHotListFetcher {
-        @Override
-        public List<BggCollectionItem> fetchHotBoardGames() {
-            throw new SourceUnavailableException("BGG answered 503 for /hot");
+            if (titles == null) {
+                throw new SourceUnavailableException("BGG answered 503 for /hot");
+            }
+            return Stream.of(titles).map(title -> new BggCollectionItem(title, title, null)).toList();
         }
     }
 }

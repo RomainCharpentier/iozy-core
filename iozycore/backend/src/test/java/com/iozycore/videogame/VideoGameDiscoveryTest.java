@@ -1,169 +1,111 @@
 package com.iozycore.videogame;
 
+import com.iozycore.core.application.insights.OwnedWorks;
 import com.iozycore.core.domain.catalog.Entity;
-import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
-import com.iozycore.core.domain.insights.Discovery;
-import com.iozycore.core.domain.insights.Discovery.EmptyReason;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
+import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
-import com.iozycore.videogame.igdb.IgdbSimilarGamesFetcher;
-import org.junit.jupiter.api.Test;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
-import com.iozycore.core.application.insights.OwnedWorks;
+import com.iozycore.videogame.igdb.IgdbSimilarGamesFetcher;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static com.iozycore.core.testing.OwnedWorksFixtures.everythingOwnedIn;
 import static com.iozycore.core.testing.OwnedWorksFixtures.owned;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Video game discovery - test extracted from DiscoveryServiceTest in Batch 133. */
+/** Ideas of video games: what IGDB calls similar to the owned ones. */
 class VideoGameDiscoveryTest {
 
-    @Test
-    void suggests_similar_video_games_excluding_owned_titles() {
-        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
-
-        Entity hollowKnight = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Hollow Knight");
-        hollowKnight.setAttribute("igdbId", "8123");
-        entityRepository.save(hollowKnight);
-
-        StubIgdbSimilarGamesFetcher igdb = new StubIgdbSimilarGamesFetcher(List.of(
-                new MetadataCandidate("IGDB", "8123", "Hollow Knight", null, Map.of()), // already owned - must be excluded
-                new MetadataCandidate("IGDB", "9001", "Tunic", null, Map.of())          // new - must appear
-        ));
-
-        VideoGameDiscovery discovery = new VideoGameDiscovery(everythingOwnedIn(entityRepository), igdb);
-
-        Discovery result = discovery.discover(EntityTypeFixtures.VIDEO_GAME);
-
-        List<DiscoveryCandidate> suggestions = result.candidates();
-        assertThat(suggestions).extracting(DiscoveryCandidate::title).containsExactly("Tunic");
-        assertThat(suggestions.get(0).source()).isEqualTo("IGDB");
-        assertThat(result.sourceAnswered()).isTrue();
-    }
-
-    // ------------------------------------------ Silent source or nothing to offer (batch 159)
+    private final InMemoryEntityRepository entities = new InMemoryEntityRepository();
+    private final StubIgdb igdb = new StubIgdb();
 
     @Test
-    void says_nothing_is_owned_without_asking_igdb() {
-        StubIgdbSimilarGamesFetcher igdb = new StubIgdbSimilarGamesFetcher(List.of());
+    void names_the_owned_game_and_leaves_out_what_is_owned() {
+        game("Hollow Knight", "8123");
+        igdb.answers = Map.of("8123", games("Hollow Knight", "Tunic"));
 
-        Discovery result = new VideoGameDiscovery(everythingOwnedIn(new InMemoryEntityRepository()), igdb).discover(EntityTypeFixtures.VIDEO_GAME);
-
-        assertThat(result.sourceAnswered()).isTrue();
-        assertThat(result.emptyReason()).isEqualTo(EmptyReason.NOTHING_OWNED);
-        assertThat(igdb.calls).isZero();
-    }
-
-    @Test
-    void says_no_game_comes_from_igdb_when_none_carries_an_igdb_id() {
-        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
-        entityRepository.save(Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Typed by hand"));
-        StubIgdbSimilarGamesFetcher igdb = new StubIgdbSimilarGamesFetcher(List.of());
-
-        Discovery result = new VideoGameDiscovery(everythingOwnedIn(entityRepository), igdb).discover(EntityTypeFixtures.VIDEO_GAME);
-
-        assertThat(result.emptyReason()).isEqualTo(EmptyReason.NOT_LINKED_TO_SOURCE);
-        assertThat(igdb.calls).isZero();
-    }
-
-    @Test
-    void says_igdb_did_not_answer_instead_of_an_empty_list() {
-        Discovery result = new VideoGameDiscovery(everythingOwnedIn(repositoryWithHollowKnight()), new SilentIgdbSimilarGamesFetcher())
+        List<DiscoveryCandidate> ideas = new VideoGameDiscovery(everythingOwnedIn(entities), igdb)
                 .discover(EntityTypeFixtures.VIDEO_GAME);
 
-        assertThat(result.candidates()).isEmpty();
-        assertThat(result.sourceAnswered()).isFalse();
-        assertThat(result.emptyReason()).isNull();
+        assertThat(ideas).singleElement().satisfies(idea -> {
+            assertThat(idea.title()).isEqualTo("Tunic");
+            assertThat(idea.reason()).isEqualTo("Proche de Hollow Knight");
+        });
     }
 
     @Test
-    void an_empty_answer_from_igdb_is_an_answer() {
-        Discovery result = new VideoGameDiscovery(everythingOwnedIn(repositoryWithHollowKnight()), new StubIgdbSimilarGamesFetcher(List.of()))
-                .discover(EntityTypeFixtures.VIDEO_GAME);
+    void one_owned_game_does_not_take_all_the_places_and_an_idea_comes_once() {
+        game("Hollow Knight", "1");
+        game("Celeste", "2");
+        igdb.answers = Map.of("1", games("Tunic", "Ori", "Blasphemous"), "2", games("Tunic", "Ori", "Gris"));
 
-        assertThat(result.candidates()).isEmpty();
-        assertThat(result.sourceAnswered()).isTrue();
-        assertThat(result.emptyReason()).isNull();
+        assertThat(new VideoGameDiscovery(everythingOwnedIn(entities), igdb).discover(EntityTypeFixtures.VIDEO_GAME))
+                .extracting(DiscoveryCandidate::title).containsExactlyInAnyOrder("Tunic", "Ori", "Gris");
     }
 
-    // ------------------------------------------ Only what this account owns
+    @Test
+    void a_silent_source_or_a_game_typed_by_hand_gives_no_idea_and_no_error() {
+        entities.save(Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Typed by hand"));
+        VideoGameDiscovery discovery = new VideoGameDiscovery(everythingOwnedIn(entities), igdb);
+        assertThat(discovery.discover(EntityTypeFixtures.VIDEO_GAME)).isEmpty();
+        assertThat(igdb.asked).isEmpty();
+
+        game("Hollow Knight", "8123");
+        igdb.answers = null;
+        assertThat(discovery.discover(EntityTypeFixtures.VIDEO_GAME)).isEmpty();
+        assertThat(igdb.asked).containsExactly("8123");
+    }
 
     @Test
-    void starts_from_the_games_this_account_owns_not_the_whole_catalog() {
-        InMemoryEntityRepository entityRepository = repositoryWithHollowKnight();
-        Entity hollowKnight = entityRepository.all().get(0);
-        Entity celeste = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Celeste"); // in the catalog, not owned here
-        celeste.setAttribute("igdbId", "7000");
-        entityRepository.save(celeste);
+    void starts_from_what_this_account_still_owns_not_from_the_shared_catalog() {
+        Entity mine = game("Hollow Knight", "1");
+        game("Celeste", "2"); // in the catalog, not owned here
+        Entity gone = game("Gris", "3");
         InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
-        ownerships.save(owned(hollowKnight));
-        StubIgdbSimilarGamesFetcher igdb = new StubIgdbSimilarGamesFetcher(List.of(
-                new MetadataCandidate("IGDB", "7000", "Celeste", null, Map.of())));
-
-        Discovery result = new VideoGameDiscovery(new OwnedWorks(entityRepository, ownerships), igdb)
-                .discover(EntityTypeFixtures.VIDEO_GAME);
-
-        assertThat(igdb.askedIds).containsExactly("8123");
-        assertThat(result.candidates()).extracting(DiscoveryCandidate::title).containsExactly("Celeste");
-    }
-
-    @Test
-    void says_nothing_is_owned_when_the_only_copy_was_sold() {
-        InMemoryEntityRepository entityRepository = repositoryWithHollowKnight();
-        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
-        Ownership sold = owned(entityRepository.all().get(0));
+        ownerships.save(owned(mine));
+        Ownership sold = owned(gone);
         sold.markSold();
         ownerships.save(sold);
-        StubIgdbSimilarGamesFetcher igdb = new StubIgdbSimilarGamesFetcher(List.of());
 
-        Discovery result = new VideoGameDiscovery(new OwnedWorks(entityRepository, ownerships), igdb)
-                .discover(EntityTypeFixtures.VIDEO_GAME);
+        new VideoGameDiscovery(new OwnedWorks(entities, ownerships), igdb).discover(EntityTypeFixtures.VIDEO_GAME);
 
-        assertThat(result.emptyReason()).isEqualTo(EmptyReason.NOTHING_OWNED);
-        assertThat(igdb.calls).isZero();
+        assertThat(igdb.asked).containsExactly("1");
     }
 
-    private static InMemoryEntityRepository repositoryWithHollowKnight() {
-        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
-        Entity hollowKnight = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Hollow Knight");
-        hollowKnight.setAttribute("igdbId", "8123");
-        entityRepository.save(hollowKnight);
-        return entityRepository;
+    private Entity game(String title, String igdbId) {
+        Entity game = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), title);
+        game.setAttribute("igdbId", igdbId);
+        entities.save(game);
+        return game;
     }
 
-    private static class StubIgdbSimilarGamesFetcher extends IgdbSimilarGamesFetcher {
-        private final List<MetadataCandidate> results;
-        int calls;
-        final List<String> askedIds = new ArrayList<>();
-
-        StubIgdbSimilarGamesFetcher(List<MetadataCandidate> results) {
-            super(null);
-            this.results = results;
-        }
-
-        @Override
-        public List<MetadataCandidate> fetchSimilarGames(String igdbId) {
-            calls++;
-            askedIds.add(igdbId);
-            return results;
-        }
+    private static List<MetadataCandidate> games(String... titles) {
+        return Stream.of(titles).map(title -> new MetadataCandidate("IGDB", title, title, null, Map.of())).toList();
     }
 
-    private static class SilentIgdbSimilarGamesFetcher extends IgdbSimilarGamesFetcher {
-        SilentIgdbSimilarGamesFetcher() {
+    private static class StubIgdb extends IgdbSimilarGamesFetcher {
+        Map<String, List<MetadataCandidate>> answers = Map.of();
+        final List<String> asked = new ArrayList<>();
+
+        StubIgdb() {
             super(null);
         }
 
         @Override
         public List<MetadataCandidate> fetchSimilarGames(String igdbId) {
-            throw new SourceUnavailableException("IGDB answered 503");
+            asked.add(igdbId);
+            if (answers == null) {
+                throw new SourceUnavailableException("IGDB answered 503");
+            }
+            return answers.getOrDefault(igdbId, List.of());
         }
     }
 }

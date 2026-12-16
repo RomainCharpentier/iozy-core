@@ -3,7 +3,6 @@ package com.iozycore.core.api.insights;
 import com.iozycore.core.domain.insights.CollectionValue;
 import com.iozycore.core.domain.insights.UnitPrice;
 import com.iozycore.core.domain.insights.CollectionProgress;
-import com.iozycore.core.application.insights.DiscoveryService;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.api.insights.ReleaseCalendarDtos.LastRunResponse;
 import com.iozycore.core.api.insights.ReleaseCalendarDtos.LatestReleasesResponse;
@@ -43,7 +42,6 @@ public class InsightsController {
     private static final int MAX_LATEST = 50;
 
     private final StatsService statsService;
-    private final DiscoveryService discoveryService;
     private final SeriesProgressGateway collectionProgressService;
     private final ReleaseCalendarService releaseCalendarService;
     private final ReleaseRefreshService releaseRefreshService;
@@ -95,20 +93,6 @@ public class InsightsController {
     public CollectionProgress progress(@PathVariable UUID entityId) {
         return collectionProgressService.compute(entityId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Œuvre inconnue : " + entityId));
-    }
-
-    @Operation(summary = "Heuristic discovery (no AI): mangas by the same author as your "
-            + "best rated mangas, trending board games sharing categories with yours, "
-            + "or video games similar to yours (IGDB). Expected entityTypeCode: MANGA, BOARD_GAME or VIDEO_GAME. "
-            + "sourceAnswered is false when the external source did not answer; emptyReason says why "
-            + "nothing was asked of it (NOTHING_OWNED, NO_RATED_WORK, NO_KNOWN_AUTHOR, NOT_LINKED_TO_SOURCE)")
-    @GetMapping("/discover")
-    public DiscoveryResponse discover(@RequestParam String entityTypeCode) {
-        try {
-            return DiscoveryResponse.from(discoveryService.discover(entityTypeCode));
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
     }
 
     @Operation(summary = "Release calendar: what comes out between two dates (included, one year at most) for "

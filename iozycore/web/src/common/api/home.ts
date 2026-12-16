@@ -1,6 +1,6 @@
 import { get } from './client'
 
-/** One recommended work: confirmed by a catalog source, with the reason the model gave. */
+/** One recommended work, and why: the sentence of the model, or the owned work it is close to. */
 export interface RecommendationDto {
   title: string
   entityTypeId: string
@@ -10,6 +10,7 @@ export interface RecommendationDto {
 
 export interface RecommendationsDto {
   items: RecommendationDto[]
+  /** false: the catalog sources made the list alone. */
   ai: boolean
   note: string | null
 }

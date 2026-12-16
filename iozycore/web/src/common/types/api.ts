@@ -325,7 +325,6 @@ export interface EntityTypeDto {
   /** The universe can offer discoveries from what one owns
    *  (same author, similar games, games in view...). It is the type that says so,
    *  never a list of codes in a screen (batch 142). */
-  hasDiscoverySource: boolean
   /** The universe can date the releases of this category without them being
    *  entered (Google Books for volumes, IGDB for video games). Without a
    *  source, only the dates entered on a detail page enter the calendar

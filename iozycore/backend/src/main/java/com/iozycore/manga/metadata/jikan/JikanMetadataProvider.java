@@ -63,8 +63,7 @@ public class JikanMetadataProvider implements MetadataProvider {
         }
     }
 
-    @Override
-    public List<MetadataCandidate> searchOrThrow(String query) {
+    private List<MetadataCandidate> searchOrThrow(String query) {
         try {
             String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
             HttpRequest request = HttpRequest.newBuilder()

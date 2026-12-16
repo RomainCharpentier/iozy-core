@@ -19,6 +19,7 @@ function open(over: object) {
     types: [],
     total: null,
     ideesEnCours: false,
+    ideesSansIA: false,
     ideesAbsentes: null,
     ideesEnEchec: false,
     ...over,
@@ -42,6 +43,16 @@ it('keeps no empty band for ideas that will not come, but still says why', () =>
 it('keeps the place of the ideas while they are searched', () => {
   open({ ideesEnCours: true })
   expect(screen.getByRole('region', { name: 'Des idées' })).toHaveTextContent('Recherche d’idées…')
+})
+
+it('says when the ideas come without the AI', () => {
+  const ideas = { scenes: [], aPrendre: [], idees: [thing('Pluto')], collection: [], possedees: 1 }
+  const first = open({ accueil: ideas })
+  expect(screen.getByRole('region', { name: 'Des idées' })).not.toHaveTextContent('sans IA')
+  first.unmount()
+
+  open({ accueil: ideas, ideesSansIA: true })
+  expect(screen.getByRole('region', { name: 'Des idées' })).toHaveTextContent('sans IA')
 })
 
 it('never mixes what is mine, what is of my friends, and the ideas', () => {

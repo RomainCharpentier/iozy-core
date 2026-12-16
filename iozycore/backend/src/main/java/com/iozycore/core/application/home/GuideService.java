@@ -2,6 +2,7 @@ package com.iozycore.core.application.home;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.iozycore.core.application.insights.DiscoverySource;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
@@ -33,7 +34,8 @@ import java.util.stream.Collectors;
 /**
  * Recommendations for the home page: works the account does not own and may
  * like. A language model proposes titles from the collection; the catalog
- * sources confirm each one. Without a model, the list is empty and says why.
+ * sources confirm each one. When the model gives nothing (no key, quota spent),
+ * the universes propose works close to the owned ones instead.
  */
 @Service
 public class GuideService {
@@ -47,16 +49,19 @@ public class GuideService {
     private final MetadataSearchService search;
     private final MetadataDetailsService details;
     private final GeminiClient gemini;
+    private final List<DiscoverySource> discoveries;
     private final Clock clock;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public GuideService(WorkReadModel works, EntityTypeRepository entityTypes, MetadataSearchService search,
-                        MetadataDetailsService details, GeminiClient gemini) {
+                        MetadataDetailsService details, GeminiClient gemini,
+                        List<DiscoverySource> discoveries) {
         this.works = works;
         this.entityTypes = entityTypes;
         this.search = search;
         this.details = details;
         this.gemini = gemini;
+        this.discoveries = discoveries;
         this.clock = Clock.system(ZONE);
     }
 
@@ -95,8 +100,8 @@ public class GuideService {
      * Works the account does not own and may like. The model proposes titles
      * from the collection; each one is then looked up in the catalog sources of
      * its type, which leave out what is already owned. A title no source knows
-     * is dropped: the model can invent a work, the sources cannot. Without a
-     * key, or when the model fails, the list is empty and says why.
+     * is dropped: the model can invent a work, the sources cannot. When this
+     * leaves nothing, see {@link #withoutModel}.
      */
     public Recommendations recommend() {
         List<WorkView> known = works.works();
@@ -104,13 +109,14 @@ public class GuideService {
         if (owned.isEmpty()) {
             return new Recommendations(List.of(), false, "Ajoute quelques œuvres pour recevoir des recommandations.");
         }
-        if (!gemini.isConfigured()) {
-            return new Recommendations(List.of(), false, "Les recommandations demandent une clé Gemini, absente ici.");
-        }
         Map<UUID, EntityType> typesById = entityTypes.findAll().stream()
                 .collect(Collectors.toMap(EntityType::id, Function.identity()));
         List<EntityType> usedTypes = owned.stream().map(WorkView::entityTypeId).distinct()
                 .map(typesById::get).filter(java.util.Objects::nonNull).toList();
+        Set<String> knownTitles = known.stream().map(work -> normalized(work.title())).collect(Collectors.toSet());
+        if (!gemini.isConfigured()) {
+            return withoutModel(usedTypes, knownTitles, "Les recommandations demandent une clé Gemini, absente ici.");
+        }
         String labels = usedTypes.stream().map(type -> "« " + type.label() + " »").collect(Collectors.joining(", "));
         String lines = owned.stream().limit(MAX_WORKS)
                 .map(work -> "- [" + label(typesById.get(work.entityTypeId())) + "] " + work.title()
@@ -124,15 +130,41 @@ public class GuideService {
         AiAnswer<JsonNode> answer = gemini.ask(null, RECOMMEND.formatted(ASKED, labels, collection),
                 text -> Optional.of(objectMapper.readTree(text).path("recommandations")));
         if (!answer.hasValue()) {
-            return new Recommendations(List.of(), false, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
+            return withoutModel(usedTypes, knownTitles, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
         }
-        List<Recommendation> kept = verified(answer.value(), usedTypes, known);
-        return new Recommendations(kept, true,
-                kept.isEmpty() ? "Rien de sûr cette fois : redemande d'autres idées." : null);
+        List<Recommendation> kept = verified(answer.value(), usedTypes, knownTitles);
+        return kept.isEmpty()
+                ? withoutModel(usedTypes, knownTitles, "Rien de sûr cette fois : redemande d'autres idées.")
+                : new Recommendations(kept, true, null);
     }
 
-    private List<Recommendation> verified(JsonNode proposed, List<EntityType> usedTypes, List<WorkView> owned) {
-        Set<String> ownedTitles = owned.stream().map(work -> normalized(work.title())).collect(Collectors.toSet());
+    /**
+     * The ideas the universes give by themselves, one of each type in turn so
+     * that the list mixes the categories. The note is only for an empty list.
+     */
+    Recommendations withoutModel(List<EntityType> usedTypes, Set<String> knownTitles, String whenEmpty) {
+        Set<String> seen = new HashSet<>(knownTitles);
+        List<List<Recommendation>> byType = new ArrayList<>();
+        for (EntityType type : usedTypes) {
+            byType.add(discoveries.stream().filter(source -> source.supports(type))
+                    .flatMap(source -> source.discover(type).stream())
+                    .filter(candidate -> seen.add(normalized(candidate.title())))
+                    .map(candidate -> new Recommendation(candidate.title(), type.id(), candidate.imageUrl(), candidate.reason()))
+                    .toList());
+        }
+        List<Recommendation> kept = new ArrayList<>();
+        int longest = byType.stream().mapToInt(List::size).max().orElse(0);
+        for (int rank = 0; rank < longest; rank++) {
+            for (List<Recommendation> ideas : byType) {
+                if (rank < ideas.size() && kept.size() < KEPT) {
+                    kept.add(ideas.get(rank));
+                }
+            }
+        }
+        return new Recommendations(kept, false, kept.isEmpty() ? whenEmpty : null);
+    }
+
+    private List<Recommendation> verified(JsonNode proposed, List<EntityType> usedTypes, Set<String> ownedTitles) {
         Set<String> seen = new HashSet<>();
         List<Recommendation> kept = new ArrayList<>();
         // One proposal of each type first, then the second of each: the list mixes the categories.

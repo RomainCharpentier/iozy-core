@@ -61,9 +61,6 @@ Content-Type: application/json
 ### 2. Read the Entity that was created (replace {{id}} with the UUID returned above)
 GET {{baseUrl}}/entities/REMPLACER_PAR_UUID_RETOURNE
 
-### 3. Check the status before buying (flow 3) - must return OWNED right after step 1
-GET {{baseUrl}}/wishlist/lookup?entityId=REMPLACER_PAR_UUID_RETOURNE
-
 ### 4. Record an Experience (UC3) - "READ" is allowed for the MANGA type
 POST {{baseUrl}}/experiences
 Content-Type: application/json
@@ -152,21 +149,12 @@ GET {{baseUrl}}/entities/search?entityTypeId=00000000-0000-0000-0000-00000000000
 ### average rating, experiences of the current year, most used tags
 GET {{baseUrl}}/insights/stats
 
-### 19. Manga discovery - other works by the same author as your best rated mangas
-GET {{baseUrl}}/insights/discover?entityTypeCode=MANGA
-
-### 20. Board game discovery - BGG trending games sharing categories/mechanics
-### with yours (needs owned games with a captured bggId - through search
-### or collection import)
-GET {{baseUrl}}/insights/discover?entityTypeCode=BOARD_GAME
+### 19. Ideas for the home page (Gemini, or the universes when it gives nothing)
+GET {{baseUrl}}/home/recommendations
 
 ### 21. Search video game metadata through IGDB (needs IGDB_CLIENT_ID/SECRET
 ### configured in .env - otherwise returns an empty list, see README)
 GET {{baseUrl}}/metadata/search?entityTypeId=00000000-0000-0000-0000-000000000002&query=zelda
-
-### 22. Video game discovery - games similar (IGDB similar_games) to yours
-### (needs owned games with a captured igdbId, and configured IGDB credentials)
-GET {{baseUrl}}/insights/discover?entityTypeCode=VIDEO_GAME
 
 ### 23. Dynamic type editor - list all types (the 3 historical ones + any created type)
 GET {{baseUrl}}/entity-types

@@ -27,7 +27,8 @@ function garder(donnees: RecommendationsDto): void {
 
 /**
  * The ideas "pour toi": works the account does not own and may like (a model
- * proposes them, a catalog source confirms each one). Slow the first time of
+ * proposes them, a catalog source confirms each one; without the model, the
+ * sources propose by themselves). Slow the first time of
  * the day (30 to 45 s), then instant. The wall shows them as they arrive and
  * never waits for them. When none come, `absence` says why (the server's note,
  * or a failed request), so the waiting tiles do not just vanish without a word.
@@ -62,6 +63,7 @@ export function useIdees() {
   return {
     idees: liste,
     enCours: idees.isFetching,
+    sansIA: idees.data?.ai === false,
     absence,
     enEchec: idees.isError,
     reessayer: () => void idees.refetch(),

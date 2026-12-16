@@ -22,4 +22,20 @@ class AniListMetadataProviderTest {
 
         assertThat(candidates).extracting(MetadataCandidate::title).containsExactly("Pluto");
     }
+
+    @Test
+    void the_works_of_an_author_leave_out_what_they_only_assisted_on_or_inspired() throws Exception {
+        String body = """
+                { "data": { "Page": { "staff": [ { "staffMedia": { "edges": [
+                  { "staffRole": "Story & Art (vols 1-41)", "node": { "id": 1, "title": { "romaji": "Berserk" } } },
+                  { "staffRole": "Assistant", "node": { "id": 2, "title": { "romaji": "Hajime no Ippo" } } },
+                  { "staffRole": "Original Creator", "node": { "id": 3, "title": { "romaji": "Honoo Ryuu" } } },
+                  { "staffRole": "Art", "node": { "id": 4, "title": { "romaji": "Japan" } } },
+                  { "staffRole": "Story", "node": { "id": 5, "isAdult": true, "title": { "romaji": "Explicit" } } }
+                ] } } ] } } }
+                """;
+
+        assertThat(new AniListMetadataProvider().parseWorksOfAuthor(body)).extracting(MetadataCandidate::title)
+                .containsExactly("Berserk", "Japan");
+    }
 }

@@ -52,15 +52,6 @@ public class BggThingFetcher {
     private final AtomicBoolean missingTokenLogged = new AtomicBoolean();
 
     /**
-     * Categories + mechanics combined (the distinction does not matter for a simple similarity computation).
-     *
-     * @throws SourceUnavailableException when BGG did not answer - never an empty set in that case
-     */
-    public Set<String> fetchCategoriesAndMechanics(String bggId) {
-        return fetchThing(bggId).categoriesAndMechanics();
-    }
-
-    /**
      * Everything /thing says about this game.
      *
      * @throws SourceUnavailableException when BGG did not answer

@@ -22,7 +22,7 @@ import java.util.Map;
  * computed by IGDB itself) - unlike BGG, which has no direct
  * equivalent and needs to cross categories/mechanics through BggThingFetcher +
  * BggHotListFetcher, IGDB does the similarity work on the server side, so
- * a single call per owned game is enough for discovery (see DiscoveryService).
+ * a single call per owned game is enough for discovery (see VideoGameDiscovery).
  */
 @Component
 @RequiredArgsConstructor

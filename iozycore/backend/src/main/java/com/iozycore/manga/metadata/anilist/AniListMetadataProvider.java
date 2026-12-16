@@ -63,6 +63,21 @@ public class AniListMetadataProvider implements MetadataProvider {
                 }
               }
             }""";
+    private static final String AUTHOR_QUERY = """
+            query ($q: String) {
+              Page(perPage: 1) {
+                staff(search: $q) {
+                  staffMedia(type: MANGA, sort: [POPULARITY_DESC], perPage: 15) {
+                    edges { staffRole node {
+                      id idMal isAdult format status volumes
+                      startDate { year }
+                      title { romaji english native }
+                      coverImage { large }
+                    } }
+                  }
+                }
+              }
+            }""";
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -84,10 +99,26 @@ public class AniListMetadataProvider implements MetadataProvider {
         }
     }
 
-    @Override
-    public List<MetadataCandidate> searchOrThrow(String query) {
+    private List<MetadataCandidate> searchOrThrow(String query) {
+        return ask(QUERY, query, this::parse);
+    }
+
+    /**
+     * The mangas an author wrote or drew, the most read first.
+     *
+     * @throws SourceUnavailableException when AniList did not answer
+     */
+    public List<MetadataCandidate> worksBy(String author) {
+        return ask(AUTHOR_QUERY, author, this::parseWorksOfAuthor);
+    }
+
+    private interface Reader {
+        List<MetadataCandidate> read(String body) throws Exception;
+    }
+
+    private List<MetadataCandidate> ask(String graphQl, String query, Reader reader) {
         try {
-            String body = objectMapper.writeValueAsString(Map.of("query", QUERY, "variables", Map.of("q", query)));
+            String body = objectMapper.writeValueAsString(Map.of("query", graphQl, "variables", Map.of("q", query)));
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(ENDPOINT))
                     .timeout(Duration.ofSeconds(8))
@@ -99,7 +130,7 @@ public class AniListMetadataProvider implements MetadataProvider {
             if (response.statusCode() != 200) {
                 throw new SourceUnavailableException("AniList answered " + response.statusCode() + " for the query '" + query + "'");
             }
-            return parse(response.body());
+            return reader.read(response.body());
         } catch (SourceUnavailableException e) {
             throw e;
         } catch (Exception e) {
@@ -109,8 +140,25 @@ public class AniListMetadataProvider implements MetadataProvider {
 
     /** Package-private for the tests: an answer already in memory, without HTTP. */
     List<MetadataCandidate> parse(String body) throws Exception {
+        return candidates(objectMapper.readTree(body).path("data").path("Page").path("media"));
+    }
+
+    /** Package-private for the tests. Leaves out what the person only assisted on, or only inspired. */
+    List<MetadataCandidate> parseWorksOfAuthor(String body) throws Exception {
+        List<JsonNode> works = new ArrayList<>();
+        for (JsonNode edge : objectMapper.readTree(body).path("data").path("Page").path("staff").path(0)
+                .path("staffMedia").path("edges")) {
+            String role = edge.path("staffRole").asText("");
+            if (role.startsWith("Story") || role.startsWith("Art")) {
+                works.add(edge.path("node"));
+            }
+        }
+        return candidates(works);
+    }
+
+    private static List<MetadataCandidate> candidates(Iterable<JsonNode> works) {
         List<MetadataCandidate> candidates = new ArrayList<>();
-        for (JsonNode media : objectMapper.readTree(body).path("data").path("Page").path("media")) {
+        for (JsonNode media : works) {
             String id = media.path("id").asText(null);
             JsonNode titles = media.path("title");
             String romaji = lisible(texte(titles, "romaji"));

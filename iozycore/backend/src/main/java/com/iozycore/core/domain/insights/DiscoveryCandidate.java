@@ -1,10 +1,8 @@
 package com.iozycore.core.domain.insights;
 
 /**
- * A discovery suggestion (UC "series I do not have" / heuristic
- * recommendations). reason explains why the suggestion is made - never
- * a real AI recommendation engine (see DiscoveryService), always
- * traceable to a concrete signal (author, category...).
+ * A work the account may like, found without any language model. The reason
+ * always names the owned work that led to it.
  */
-public record DiscoveryCandidate(String source, String externalId, String title, String imageUrl, String reason) {
+public record DiscoveryCandidate(String title, String imageUrl, String reason) {
 }

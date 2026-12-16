@@ -107,7 +107,6 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
                 // Same rule for the discoveries (batch 142): it is the type that
                 // says whether it has a source, never a list of codes on the screen.
                 // A type created here has none.
-                .andExpect(jsonPath("$.hasDiscoverySource").value(false))
                 .andReturn().getResponse().getContentAsString();
 
         UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());

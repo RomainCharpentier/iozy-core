@@ -30,7 +30,7 @@ export function Bande({
             <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-textDim transition-transform motion-reduce:transition-none ${plie ? '-rotate-90' : ''}`} />
           </button>
         </h2>
-        {detail && <span className="text-sm text-textDim max-sm:hidden">{detail}</span>}
+        {detail && <span className={`text-sm text-textDim ${lien ? 'max-sm:hidden' : ''}`}>{detail}</span>}
         {lien && (
           <Link to={lien.vers} className="ml-auto inline-flex min-h-11 shrink-0 items-center text-sm text-textDim hover:text-textPrimary">
             {lien.texte} →

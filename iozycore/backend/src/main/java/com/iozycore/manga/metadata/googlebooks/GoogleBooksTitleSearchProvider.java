@@ -124,8 +124,7 @@ public class GoogleBooksTitleSearchProvider implements MetadataProvider {
         }
     }
 
-    @Override
-    public List<MetadataCandidate> searchOrThrow(String query) {
+    private List<MetadataCandidate> searchOrThrow(String query) {
         if (query == null || query.isBlank()) {
             return List.of();
         }

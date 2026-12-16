@@ -134,7 +134,6 @@ export function typeDeCollection(code: string, label = code): EntityTypeDto {
     allowedExperienceTypes: [],
     customFieldKeys: [],
     hasMetadataProvider: false,
-    hasDiscoverySource: false,
     hasReleaseSource: false,
     colorKey: null,
     iconKey: null,

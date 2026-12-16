@@ -16,7 +16,8 @@ public class HomeController {
 
     private final GuideService guide;
 
-    @Operation(summary = "Works the account does not own and may like: proposed by a language model, each one confirmed by a catalog source")
+    @Operation(summary = "Works the account does not own and may like: proposed by a language model, each one confirmed by a catalog source. "
+            + "When the model gives nothing, works close to the owned ones (same author, similar games); ai is then false")
     @GetMapping("/recommendations")
     public GuideService.Recommendations recommendations() {
         return guide.recommend();

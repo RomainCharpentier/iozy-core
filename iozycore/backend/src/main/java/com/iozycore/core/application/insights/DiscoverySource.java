@@ -1,27 +1,20 @@
 package com.iozycore.core.application.insights;
 
 import com.iozycore.core.domain.catalog.EntityType;
-import com.iozycore.core.domain.insights.Discovery;
+import com.iozycore.core.domain.insights.DiscoveryCandidate;
+
+import java.util.List;
 
 /**
- * Extension point of the core: a universe offers its discoveries.
- *
- * <p>Discovering guesses nothing, it relies on a signal specific to each
- * collection type - similar games at IGDB for video games, same
- * author for mangas, common categories for board games. The
- * core knows none of these signals: it asks the source that
- * {@link #supports covers} the type (Batch 133 - one module per universe, the
- * core depends on none of them).
+ * Extension point of the core: a universe proposes works close to the owned
+ * ones, from a signal of its own (same author for mangas, similar games at
+ * IGDB, shared mechanics for board games). The home page uses it for its ideas
+ * when the language model gives none.
  */
 public interface DiscoverySource {
 
     boolean supports(EntityType entityType);
 
-    /**
-     * The suggestions for this type - never what is already owned. Must never
-     * throw because the source is silent: it says so in
-     * {@link Discovery#sourceAnswered()} instead, so that an outage is never
-     * shown as "nothing to offer".
-     */
-    Discovery discover(EntityType entityType);
+    /** Best first, never an owned work. Never throws: a silent source gives an empty list. */
+    List<DiscoveryCandidate> discover(EntityType entityType);
 }

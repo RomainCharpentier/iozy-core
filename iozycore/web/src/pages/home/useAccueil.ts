@@ -23,7 +23,7 @@ export function useAccueil() {
   const poche = useQuery({ queryKey: queryKeys.works.pocket, queryFn: fetchPocket, staleTime: 0 })
   const resume = useQuery({ queryKey: queryKeys.works.summary, queryFn: fetchCollectionSummary })
   const types = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
-  const { idees, enCours: ideesEnCours, absence, enEchec, reessayer: reessayerIdees } = useIdees()
+  const { idees, enCours: ideesEnCours, sansIA: ideesSansIA, absence, enEchec, reessayer: reessayerIdees } = useIdees()
 
   const accueil = useMemo(
     () =>
@@ -51,6 +51,7 @@ export function useAccueil() {
     },
     reessaiEnCours: oeuvres.isFetching || aAcheter.isFetching,
     ideesEnCours,
+    ideesSansIA,
     ideesAbsentes: absence,
     ideesEnEchec: enEchec,
     reessayerIdees,

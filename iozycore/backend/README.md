@@ -363,20 +363,20 @@ annoncés y entrent, sans jamais effacer un résultat quand un fournisseur se ta
 (`TomeSearchService.refreshUnlessUnavailable`). Les dates IGDB sont lues en un
 appel pour tous les jeux et retenues un jour.
 
-## Découverte heuristique (mangaka / catégories BGG / similarité IGDB)
+## Idées sans IA
 
-`GET /api/insights/discover?entityTypeCode=MANGA|BOARD_GAME|VIDEO_GAME` -
-suggestions justifiées par un signal concret, jamais un moteur de
-recommandation IA :
+`GET /api/home/recommendations` demande ses idées à Gemini. Sans clé, quota
+épuisé ou réponse inutilisable, chaque univers propose à sa place
+(`DiscoverySource`), et la réponse dit `ai: false` :
 
-- **Mangas** : d'autres œuvres du même mangaka que tes mangas les mieux notés
-  (via Jikan), en excluant ce que tu possèdes déjà.
-- **Jeux de société** : jeux tendance BGG (`/hot`) partageant des catégories
-  ou mécaniques avec tes jeux possédés (via `/thing`, limité aux jeux dont le
-  `bggId` a été capturé - recherche ou import de collection).
-- **Jeux vidéo** : jeux "similaires" (champ `similar_games`, calculé par
-  IGDB lui-même - plus simple que le croisement catégories/mécaniques de
-  BGG) à tes jeux possédés, limité aux jeux dont l'`igdbId` a été capturé.
+- **Mangas** : les autres œuvres des auteurs que tu as, les mieux notés
+  d'abord (AniList).
+- **Jeux de société** : les jeux tendance de BGG (`/hot`) qui partagent au moins
+  deux catégories ou mécaniques avec un des tiens.
+- **Jeux vidéo** : les jeux qu'IGDB dit proches des tiens.
+
+Chaque idée nomme l'œuvre possédée d'où elle vient. Un jeu saisi à la main, sans
+identifiant de sa source, n'en donne pas.
 
 ## Statistiques (UC6)
 

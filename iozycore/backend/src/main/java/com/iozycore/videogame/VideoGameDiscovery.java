@@ -1,40 +1,27 @@
 package com.iozycore.videogame;
 
-import com.iozycore.videogame.igdb.VideoGameSources;
-import com.iozycore.core.domain.catalog.Entity;
-import com.iozycore.core.domain.catalog.EntityType;
-import com.iozycore.core.domain.shared.TexteRecherche;
-import com.iozycore.core.domain.insights.Discovery;
-import com.iozycore.core.domain.insights.Discovery.EmptyReason;
-import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import com.iozycore.core.application.insights.DiscoverySource;
 import com.iozycore.core.application.insights.OwnedWorks;
+import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.domain.insights.DiscoveryCandidate;
+import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.videogame.igdb.IgdbSimilarGamesFetcher;
+import com.iozycore.videogame.igdb.VideoGameSources;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
- * Discover, for video games: games similar to the ones the user owns,
- * as IGDB links them - the facade of the {@code videogame} module towards the
- * core (Batch 133).
- *
- * <p>Simpler than board games: IGDB exposes similarity
- * directly per game, no need to cross categories and mechanics through a
- * second signal. Same accepted limit: only games whose igdbId was
- * captured (added through search) are examined - a game added by hand
- * is not taken into account.
- *
- * <p>A game whose similar games IGDB did not send is skipped, and the result
- * says the source was silent (batch 159): the panel then offers to try again
- * instead of saying there is nothing to offer.
+ * Ideas of video games: the ones IGDB calls similar to the owned ones. Only
+ * games added from IGDB are examined: a game typed by hand has no IGDB id.
  */
 @Component
 @RequiredArgsConstructor
@@ -42,7 +29,7 @@ import java.util.stream.Collectors;
 public class VideoGameDiscovery implements DiscoverySource {
 
     private static final int MAX_OWNED_GAMES_EXAMINED = 5;
-    private static final int MAX_SUGGESTIONS = 8;
+    private static final int MAX_PER_OWNED_GAME = 2;
 
     private final OwnedWorks ownedWorks;
     private final IgdbSimilarGamesFetcher igdbSimilarGamesFetcher;
@@ -53,48 +40,28 @@ public class VideoGameDiscovery implements DiscoverySource {
     }
 
     @Override
-    public Discovery discover(EntityType entityType) {
+    public List<DiscoveryCandidate> discover(EntityType entityType) {
         List<Entity> ownedGames = ownedWorks.ofType(entityType.id());
-        if (ownedGames.isEmpty()) {
-            return Discovery.nothingToAsk(EmptyReason.NOTHING_OWNED);
-        }
-        List<String> ownedIgdbIds = ownedGames.stream()
-                .map(e -> e.attributes().get("igdbId"))
-                .filter(id -> id instanceof String s && !s.isBlank())
-                .map(Object::toString)
-                .limit(MAX_OWNED_GAMES_EXAMINED)
-                .toList();
-        if (ownedIgdbIds.isEmpty()) {
-            return Discovery.nothingToAsk(EmptyReason.NOT_LINKED_TO_SOURCE);
-        }
-
-        Set<String> ownedTitles = ownedGames.stream()
-                .map(e -> TexteRecherche.normaliser(e.title()))
-                .collect(Collectors.toSet());
-
+        Set<String> seen = new HashSet<>();
+        ownedGames.forEach(game -> seen.add(TexteRecherche.normaliser(game.title())));
         List<DiscoveryCandidate> suggestions = new ArrayList<>();
-        boolean allCallsAnswered = true;
-        for (String igdbId : ownedIgdbIds) {
-            List<MetadataCandidate> similarGames;
-            try {
-                similarGames = igdbSimilarGamesFetcher.fetchSimilarGames(igdbId);
-            } catch (SourceUnavailableException e) {
-                log.warn("Discover: {}", e.getMessage());
-                allCallsAnswered = false;
-                continue;
-            }
-            for (MetadataCandidate similar : similarGames) {
-                if (suggestions.size() >= MAX_SUGGESTIONS) {
-                    break;
-                }
-                if (ownedTitles.contains(TexteRecherche.normaliser(similar.title()))) {
-                    continue; // already in the collection
-                }
-                suggestions.add(new DiscoveryCandidate(
-                        "IGDB", similar.externalId(), similar.title(), similar.imageUrl(),
-                        "Similaire à un jeu que tu possèdes"));
-            }
+        ownedGames.stream()
+                .filter(game -> game.attributes().get("igdbId") instanceof String id && !id.isBlank())
+                .limit(MAX_OWNED_GAMES_EXAMINED)
+                .forEach(game -> similarTo(game).stream()
+                        .filter(similar -> seen.add(TexteRecherche.normaliser(similar.title())))
+                        .limit(MAX_PER_OWNED_GAME)
+                        .forEach(similar -> suggestions.add(new DiscoveryCandidate(
+                                similar.title(), similar.imageUrl(), "Proche de " + game.title()))));
+        return suggestions;
+    }
+
+    private List<MetadataCandidate> similarTo(Entity game) {
+        try {
+            return igdbSimilarGamesFetcher.fetchSimilarGames((String) game.attributes().get("igdbId"));
+        } catch (SourceUnavailableException e) {
+            log.warn("No similar game for '{}': {}", game.title(), e.getMessage());
+            return List.of();
         }
-        return Discovery.asked(suggestions, allCallsAnswered);
     }
 }

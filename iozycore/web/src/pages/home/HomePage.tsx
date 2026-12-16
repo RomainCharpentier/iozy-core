@@ -94,7 +94,7 @@ export function HomePage() {
         {/* The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
             When none come, one line says why, not an empty band. */}
         {(a.accueil.idees.length > 0 || a.ideesEnCours) && (
-          <Bande titre="Des idées">
+          <Bande titre="Des idées" detail={a.accueil.idees.length > 0 && a.ideesSansIA && 'sans IA'}>
             {a.accueil.idees.length > 0 ? (
               <Rangee objets={a.accueil.idees} aspectDe={aspect} />
             ) : (

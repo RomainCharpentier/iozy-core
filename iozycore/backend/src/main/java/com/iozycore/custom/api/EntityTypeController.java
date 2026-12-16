@@ -31,7 +31,7 @@ public class EntityTypeController {
 
     private static EntityTypeResponse toResponse(DescribedType described) {
         return EntityTypeResponse.from(described.type(), described.hasMetadataProvider(),
-                described.hasDiscoverySource(), described.hasReleaseSource(), described.sources());
+                described.hasReleaseSource(), described.sources());
     }
 
     private EntityTypeResponse reponse(EntityType type) {

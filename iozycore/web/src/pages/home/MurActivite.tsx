@@ -12,8 +12,13 @@ import type { ActivityTileDto } from '@/common/types/share'
 import { Bande } from './Bande'
 import { friendColors, layWall } from './mur'
 
-const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
-const VERB = { ADDED: 'ajouté', RATED: 'noté', FINISHED: 'terminé' }
+const VERB = { ADDED: 'Ajouté à la collection', RATED: 'Noté', FINISHED: 'Terminé' }
+
+/** "14 décembre", with its year when it is not this one. */
+function dayOf(iso: string): string {
+  const year = Number(iso.slice(0, 4)) === new Date().getFullYear() ? undefined : 'numeric'
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year, timeZone: 'UTC' })
+}
 
 /**
  * A wall (owner, 2026-12-16): what the account, or its friends, added, rated or
@@ -85,11 +90,13 @@ export function MurActivite({
 
 function Tile({ tile, big, color }: { tile: ActivityTileDto; big: boolean; color: string | undefined }) {
   const { pseudo, avatarVersion } = tile.who
+  const action = tile.kind === 'RATED' && tile.rating === null ? 'Commenté' : VERB[tile.kind]
+  const day = dayOf(tile.day)
   const label = [
-    `${tile.title}, ${tile.kind === 'RATED' && tile.rating === null ? 'commenté' : VERB[tile.kind]} par ${tile.mine ? 'toi' : pseudo}`,
+    `${tile.title}, ${action.toLowerCase()} par ${tile.mine ? 'toi' : pseudo}`,
     tile.rating !== null && `${tile.rating} sur 10`,
     tile.comment && `« ${tile.comment} »`,
-    DAY.format(new Date(tile.day)),
+    day,
   ]
     .filter(Boolean)
     .join(', ')
@@ -97,12 +104,22 @@ function Tile({ tile, big, color }: { tile: ActivityTileDto; big: boolean; color
   const icon = big ? 'size-5 lg:size-6' : 'size-3 lg:size-3.5'
   return (
     <li className={big ? 'col-span-2 row-span-2' : ''}>
-      <Link to={`/entity/${tile.entityId}`} aria-label={label} title={label} className="relative block h-full overflow-hidden rounded-lg bg-surface">
+      <Link to={`/entity/${tile.entityId}`} aria-label={label} title={tile.title} className="group relative block h-full overflow-hidden rounded-lg bg-surface">
         <Jaquette
           src={tile.coverImageUrl}
           className="h-full w-full object-cover"
           repli={<span className="flex h-full items-center justify-center p-2 text-center text-xs font-semibold text-textDim">{tile.title}</span>}
         />
+        {/* The link already says it all to a screen reader. */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 flex flex-col items-center justify-center bg-surface/85 p-2 text-center text-textPrimary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${big ? 'text-base' : 'text-xs'}`}
+        >
+          {!tile.mine && <span className={`max-w-full truncate font-display font-bold ${big ? 'text-2xl' : 'text-sm'}`}>{pseudo}</span>}
+          <span>
+            {action} le {day}
+          </span>
+        </span>
         {!tile.mine && (
           <span
             // The palette is calibrated against the surface, in both themes.

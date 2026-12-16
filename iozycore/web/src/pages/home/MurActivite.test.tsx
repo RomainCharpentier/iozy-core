@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ActivityTileDto } from '@/common/types/share'
 import { MurActivite } from './MurActivite'
 import { friendColors, isFull, layWall } from './mur'
@@ -37,7 +37,10 @@ function afficher(actif = true, amis = false) {
   )
 }
 
+// The year is said only when it is not this one.
+afterEach(() => vi.useRealTimers())
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T12:00:00Z') })
   vi.clearAllMocks()
   amis.getFriends.mockResolvedValue({ friends: [{ pseudo: 'lea', avatarVersion: null }], received: [], sent: [] })
   partage.getActivitySharing.mockResolvedValue({ shared: false })
@@ -50,7 +53,7 @@ describe('the wall', () => {
       tile({ who: { pseudo: 'romain', avatarVersion: null }, mine: true, day: '2026-12-01' }),
     ])
     const { unmount } = afficher()
-    expect(await screen.findByRole('link', { name: 'Berserk, ajouté par toi, 1 décembre' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Berserk, ajouté à la collection par toi, 1 décembre' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Ta collection' })).toBeInTheDocument()
     expect(screen.getByText('2 objets')).toBeInTheDocument()
     expect(screen.queryByText('Les dernières jaquettes')).not.toBeInTheDocument()
@@ -62,6 +65,15 @@ describe('the wall', () => {
     expect(await screen.findByRole('heading', { name: 'Chez tes amis' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Pluto, terminé par lea, 9 sur 10, 14 décembre' })).toHaveAttribute('href', '/entity/e2')
     expect(screen.getAllByRole('link')).toHaveLength(1)
+    // On hover: who, what and when, in words.
+    expect(screen.getByText('lea')).toBeInTheDocument()
+    expect(screen.getByText('Terminé le 14 décembre')).toBeInTheDocument()
+  })
+
+  it('says the year of an old piece of news, and a comment without a rating', async () => {
+    amis.getFriendsActivity.mockResolvedValue([tile({ kind: 'RATED', comment: 'Dingue', day: '2019-03-02' })])
+    afficher(true, true)
+    expect(await screen.findByText('Commenté le 2 mars 2019')).toBeInTheDocument()
   })
 
   it('shows the comment a friend opened', async () => {

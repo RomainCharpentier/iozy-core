@@ -3952,3 +3952,10 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Un visage n'apparaît plus que chez les amis, où il dit qui.
 - Deux rangées par mur au lieu de quatre, deux grandes jaquettes au plus, placées en tête.
 - Serveur : 16 tuiles pour soi et 16 pour ses amis. Avant, 24 pour tous : des amis très actifs pouvaient vider sa partie.
+
+### Lot 372 — Au survol d'une jaquette : qui, quoi, quand
+
+- Le visage seul ne suffisait pas. Le survol (ou le clavier) montre le pseudo, l'action et la date : « Ajouté à la
+  collection le 6 décembre ». L'année s'ajoute quand ce n'est pas celle en cours.
+- Sur « Ta collection », pas de pseudo : tout est à soi. L'infobulle du navigateur ne dit plus que le titre de l'œuvre.
+- Un téléphone n'a pas de survol : il garde le visage et les pastilles.

@@ -178,6 +178,55 @@ SELECT id, type_id, title,
        now() - (180 - n) * interval '1 day', now() - (180 - n) * interval '1 day'
 FROM jdd_work;
 
+-- Covers found once through the app's own search (GET /api/metadata/search, then
+-- /api/metadata/details for a board game), on 2026-12-17. Kept here so a run needs no network.
+-- The three works typed by hand (42-44) stay without a cover, like a real hand-typed work.
+UPDATE entity e SET attributes = e.attributes || jsonb_build_object('coverImageUrl', c.url)
+FROM (VALUES
+    (1, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx30011-9yUF1dXWgDOx.jpg'),  -- ANILIST:30011
+    (2, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30021-FE6kmrfpuKyb.jpg'),  -- ANILIST:30021
+    (3, 'https://cdn.myanimelist.net/images/manga/3/243675l.jpg'),  -- MYANIMELIST:25
+    (4, 'https://cdn.myanimelist.net/images/manga/2/253119l.jpg'),  -- MYANIMELIST:26
+    (5, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30042-4SetGiEbGc9x.jpg'),  -- ANILIST:30042
+    (6, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30664-JJq9tosQvlpW.jpg'),  -- ANILIST:30664
+    (7, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30149-YetcNrfacNVj.jpg'),  -- ANILIST:30149
+    (8, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31133-Jx6map3Oidz1.png'),  -- ANILIST:31133
+    (9, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105778-euxXZEIfDY2u.png'),  -- ANILIST:105778
+    (10, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx101517-H3TdM3g5ZUe9.jpg'),  -- ANILIST:101517
+    (11, 'https://cdn.myanimelist.net/images/manga/3/219741l.jpg'),  -- MYANIMELIST:119161
+    (12, 'https://books.google.com/books/content?id=UOZeEAAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'),  -- GOOGLE_BOOKS:UOZeEAAAQBAJ
+    (13, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx132029-prGF4gePdSKv.jpg'),  -- ANILIST:132029
+    (14, 'https://cdn.myanimelist.net/images/manga/3/252929l.webp'),  -- MYANIMELIST:127907
+    (15, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx106130-yPNeuSu75ey1.jpg'),  -- ANILIST:106130
+    (16, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx85189-06aXUBq5jwce.jpg'),  -- ANILIST:85189
+    (17, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx74347-sZpmNJ5xLwRK.jpg'),  -- ANILIST:74347
+    (18, 'https://books.google.com/books/content?id=PWHkAwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'),  -- GOOGLE_BOOKS:PWHkAwAAQBAJ
+    (19, 'https://cdn.myanimelist.net/images/manga/1/209370l.jpg'),  -- MYANIMELIST:75989
+    (20, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30051-5KJyPlO7z5F4.png'),  -- ANILIST:30051
+    (21, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30768-CQ5ITQ2YAX7R.jpg'),  -- ANILIST:30768
+    (22, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31023-iozeApEMjmPP.jpg'),  -- ANILIST:31023
+    (23, 'https://books.google.com/books/content?id=OgoxBQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'),  -- GOOGLE_BOOKS:OgoxBQAAQBAJ
+    (24, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx98587-useiMvZ0nfya.png'),  -- ANILIST:98587
+    (25, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30656-9mW113O7rDnA.png'),  -- ANILIST:30656
+    (26, 'https://images.igdb.com/igdb/image/upload/t_cover_big/cob9dh.jpg'),  -- IGDB:26226
+    (27, 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4rs3.jpg'),  -- IGDB:80529
+    (28, 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg'),  -- IGDB:119133
+    (29, 'https://images.igdb.com/igdb/image/upload/t_cover_big/co3p2d.jpg'),  -- IGDB:7346
+    (30, 'https://images.igdb.com/igdb/image/upload/t_cover_big/coa93h.jpg'),  -- IGDB:17000
+    (31, 'https://images.igdb.com/igdb/image/upload/t_cover_big/co65ac.jpg'),  -- IGDB:11737
+    (32, 'https://images.igdb.com/igdb/image/upload/t_cover_big/co9j3v.jpg'),  -- IGDB:335434
+    (33, 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1mxf.jpg'),  -- IGDB:26758
+    (34, 'https://cf.geekdo-images.com/aPSHJO0d0XOpQR5X-wJonw__original/img/AkbtYVc6xXJF3c9EUrakklcclKw=/0x0/filters:format(png)/pic6973671.png'),  -- BGG:230802
+    (35, 'https://cf.geekdo-images.com/kdWYkW-7AqG63HhqPL6ekA__original/img/rWF8r4JXXCQQ7QhiWHhmT-rQ3Pc=/0x0/filters:format(jpeg)/pic8937637.jpg'),  -- BGG:9209
+    (36, 'https://cf.geekdo-images.com/35h9Za_JvMMMtx_92kT0Jg__original/img/jt70jJDZ1y1FWJs4ZQf5FI8APVY=/0x0/filters:format(jpeg)/pic7149798.jpg'),  -- BGG:68448
+    (37, 'https://cf.geekdo-images.com/J0PlHArkZDJ57H-brXW2Fw__original/img/jt3kFCHJ3HJ2079dMLwipFZqdQg=/0x0/filters:format(jpeg)/pic6738336.jpg'),  -- BGG:39856
+    (38, 'https://cf.geekdo-images.com/nC6ifPCDnAItwoKSKXVrnw__original/img/Id-jjIer_61ZbvI2_RVRCeBZFY4=/0x0/filters:format(jpeg)/pic8907965.jpg'),  -- BGG:178900
+    (39, 'https://cf.geekdo-images.com/wg9oOLcsKvDesSUdZQ4rxw__original/img/thIqWDnH9utKuoKVEUqveDixprI=/0x0/filters:format(jpeg)/pic3536616.jpg'),  -- BGG:167791
+    (40, 'https://cf.geekdo-images.com/vNFe4JkhKAERzi4T0Ntwpw__original/img/rqcUdtu_N4v-SpI96XVmpYHnJww=/0x0/filters:format(png)/pic8234167.png'),  -- BGG:148228
+    (41, 'https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__original/img/cI782Zis9cT66j2MjSHKJGnFPNw=/0x0/filters:format(jpeg)/pic4458123.jpg')  -- BGG:266192
+) AS c(n, url)
+WHERE e.id = ('dddddddd-0000-4000-a000-' || lpad(c.n::text, 12, '0'))::uuid;
+
 INSERT INTO manga_edition (id, series_title, edition_name, edition_tier, publisher, total_volumes,
                            retail_price_new_per_volume, out_of_print, better_edition_announced,
                            language_code, entity_id, total_source, french_run_finished)

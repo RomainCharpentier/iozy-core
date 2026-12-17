@@ -63,3 +63,44 @@ describe('the ideas of the wall', () => {
     expect(result.current.absence).toBeNull()
   })
 })
+
+/**
+ * <b>The ideas kept in the browser belong to one account.</b>
+ *
+ * <p>They name the works they come from ("Du même auteur que Vagabond"): shown
+ * to the next account signed in on the same device, they told it what the first
+ * one owns.
+ */
+describe('the ideas kept for the day', () => {
+  const ideesDeCamille = {
+    items: [{ title: 'Real', imageUrl: null, entityTypeId: 't1', why: 'Du même auteur que Vagabond' }],
+    ai: false,
+    note: null,
+  }
+
+  async function garderPour(compteId: string) {
+    auth.useAuth.mockReturnValue({ estInvite: false, compte: { id: compteId } })
+    api.fetchRecommendations.mockResolvedValue(ideesDeCamille)
+    const { result } = renderHook(() => useIdees(), { wrapper: enrobage })
+    await waitFor(() => expect(result.current.idees).toHaveLength(1))
+  }
+
+  it('come back at once for the same account', async () => {
+    await garderPour('camille')
+    api.fetchRecommendations.mockReturnValue(new Promise(() => {}))
+
+    const { result } = renderHook(() => useIdees(), { wrapper: enrobage })
+
+    expect(result.current.idees.map((i) => i.why)).toEqual(['Du même auteur que Vagabond'])
+  })
+
+  it('are never shown to another account', async () => {
+    await garderPour('camille')
+    auth.useAuth.mockReturnValue({ estInvite: false, compte: { id: 'hugo' } })
+    api.fetchRecommendations.mockReturnValue(new Promise(() => {}))
+
+    const { result } = renderHook(() => useIdees(), { wrapper: enrobage })
+
+    expect(result.current.idees).toEqual([])
+  })
+})

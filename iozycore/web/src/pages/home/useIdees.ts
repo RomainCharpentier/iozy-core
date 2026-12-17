@@ -7,19 +7,28 @@ import type { Idee } from './scene'
 
 const CLE = 'iozycore.recommandations.v2'
 
-/** The ideas kept for the day in this browser: asking again costs a model call and several searches. */
-function duJour(): RecommendationsDto | undefined {
+/**
+ * The ideas kept for the day in this browser: asking again costs a model call and several searches.
+ * They belong to one account: their reasons name its works, so another account drops them.
+ */
+function duJour(compteId: string | null): RecommendationsDto | undefined {
   try {
-    const lu = JSON.parse(window.localStorage.getItem(CLE) ?? 'null') as { jour: string; donnees: RecommendationsDto } | null
+    const lu = JSON.parse(window.localStorage.getItem(CLE) ?? 'null') as
+      | { jour: string; compte?: string | null; donnees: RecommendationsDto }
+      | null
+    if (lu && lu.compte !== compteId) {
+      window.localStorage.removeItem(CLE)
+      return undefined
+    }
     return lu && lu.jour === new Date().toDateString() && lu.donnees.items.length > 0 ? lu.donnees : undefined
   } catch {
     return undefined
   }
 }
 
-function garder(donnees: RecommendationsDto): void {
+function garder(compteId: string | null, donnees: RecommendationsDto): void {
   try {
-    window.localStorage.setItem(CLE, JSON.stringify({ jour: new Date().toDateString(), donnees }))
+    window.localStorage.setItem(CLE, JSON.stringify({ jour: new Date().toDateString(), compte: compteId, donnees }))
   } catch {
     // No storage (private window): the ideas are simply asked again next time.
   }
@@ -34,15 +43,16 @@ function garder(donnees: RecommendationsDto): void {
  * or a failed request), so the waiting tiles do not just vanish without a word.
  */
 export function useIdees() {
-  const { estInvite } = useAuth()
+  const { estInvite, compte } = useAuth()
+  const compteId = compte?.id ?? null
   const idees = useQuery({
     queryKey: queryKeys.home.recommendations,
     queryFn: async () => {
       const donnees = await fetchRecommendations()
-      if (donnees.items.length > 0) garder(donnees)
+      if (donnees.items.length > 0) garder(compteId, donnees)
       return donnees
     },
-    initialData: duJour,
+    initialData: () => duJour(compteId),
     staleTime: Infinity,
     retry: false,
     enabled: !estInvite,

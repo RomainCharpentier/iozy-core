@@ -134,6 +134,22 @@ curl http://localhost:8080/api/auth/etat
 # voir « Comptes et session » plus bas.
 ```
 
+**Remplir la base locale (jeu de données) :**
+```bash
+./scripts/jdd.sh
+```
+
+Il faut que la pile tourne et que ton compte administrateur existe. Le script
+ajoute autour de lui 8 comptes de test (`<pseudo>@jdd.test`, mot de passe
+`jdd-mot-de-passe`), une quarantaine d'œuvres sans jaquette, des collections,
+des souhaits, des avis, des amitiés (acceptées et en attente), des cadeaux
+réservés, des classements et 3 œuvres à vérifier. Il ne touche à aucune donnée
+de l'administrateur : il ajoute seulement. Relancé, il retire d'abord ses
+propres ajouts (identifiants en `dddddddd-…`), ainsi que tout ce qui a été
+accroché depuis à ses œuvres. Il refuse de tourner sur une base qui a d'autres
+comptes : il ne sert qu'en local. Une migration qui renomme une colonne le fait
+échouer d'un bloc, sans rien écrire : adapte `scripts/jdd.sql`.
+
 ## 2. Tester l'API
 
 **Option A — Swagger UI (le plus simple, aucun outil à installer) :**
@@ -190,6 +206,7 @@ docker compose down -v     # arrête et supprime aussi les volumes (repart à z�
 - `docker-compose.synology.yml` — déploiement réel sur le NAS (reverse proxy
   Traefik + HTTPS Let's Encrypt automatique) : nécessite un `.env` rempli
   (voir `.env.example`) et un vrai nom de domaine pointant vers le NAS.
+- `scripts/jdd.sh` (et `jdd.sql`) — le jeu de données de la base locale, voir « Lancer l'API en local »
 - `scripts/backup.sh`, `backup-nightly.sh`, `restore.sh` — la sauvegarde de nuit
   et la restauration de la pile du NAS (service `backup` de
   `docker-compose.nas.yml`). Mode d'emploi : `docs/EXPLOITATION.md`, §4.

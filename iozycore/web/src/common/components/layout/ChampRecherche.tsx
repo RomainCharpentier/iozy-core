@@ -61,8 +61,8 @@ export function ChampRecherche({
         type="search"
         value={texte}
         onChange={(event) => setTexte(event.target.value)}
-        placeholder="Chercher ou ajouter"
-        aria-label="Chercher ou ajouter"
+        placeholder={estInvite ? 'Chercher' : 'Chercher ou ajouter'}
+        aria-label={estInvite ? 'Chercher' : 'Chercher ou ajouter'}
         autoFocus={autoFocus}
         enterKeyHint="search"
       />

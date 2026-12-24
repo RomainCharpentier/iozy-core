@@ -4293,3 +4293,8 @@ Espace insécable devant le deux-points de la phrase de couverture.
 ## Lot 424 : le compteur des filtres se pose sur son bouton
 
 Avec un filtre actif, le bouton s'élargissait et tombait seul sur la ligne d'après, au téléphone.
+
+
+## Lot 425 : une barre nette pour le visiteur
+
+Une capsule de navigation vide restait à côté du logo, l'œil du bandeau tombait seul sur sa ligne au téléphone, et le champ proposait d'« ajouter » à qui ne le peut pas.

@@ -43,15 +43,17 @@ export function BarreDuHaut() {
       <div className="iozy-barre__marque shrink-0">
         <Brand />
       </div>
-      <div className="iozy-verre iozy-barre__pilule iozy-teinte shrink-0 !pl-2">
-        <nav className="iozy-barre__nav" aria-label="Navigation principale">
-          {destinations.map((item) => (
-            <LienNav key={item.cle} item={item} active={item.activeWhen(pathname)} className="iozy-barre__lien iozy-teinte">
-              {item.label}
-            </LienNav>
-          ))}
-        </nav>
-      </div>
+      {destinations.length > 0 && (
+        <div className="iozy-verre iozy-barre__pilule iozy-teinte shrink-0 !pl-2">
+          <nav className="iozy-barre__nav" aria-label="Navigation principale">
+            {destinations.map((item) => (
+              <LienNav key={item.cle} item={item} active={item.activeWhen(pathname)} className="iozy-barre__lien iozy-teinte">
+                {item.label}
+              </LienNav>
+            ))}
+          </nav>
+        </div>
+      )}
       <div className="iozy-barre__espace" />
       {estInvite ? (
         <ChampRecherche />

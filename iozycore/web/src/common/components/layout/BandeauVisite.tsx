@@ -25,7 +25,7 @@ export function BandeauVisite() {
 
   return (
     <div className="border-b border-line bg-surface2">
-      <div className="mx-auto flex w-[min(100%-2rem,1600px)] flex-wrap items-center gap-x-3 gap-y-1.5 py-2 md:w-[min(100%-3rem,1600px)]">
+      <div className="mx-auto flex w-[min(100%-2rem,1600px)] items-center gap-3 py-2 md:w-[min(100%-3rem,1600px)]">
         <Eye size={16} className="shrink-0 text-textDim" aria-hidden="true" />
         <p className="min-w-0 text-sm text-textDim">
           <span className="font-semibold text-textPrimary">Mode visiteur</span> — tu consultes le catalogue

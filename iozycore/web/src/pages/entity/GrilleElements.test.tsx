@@ -55,3 +55,10 @@ it('stays still under reduced motion', () => {
   rerender(grid(volume(1, 'OWNED')))
   expect(animate).not.toHaveBeenCalled()
 })
+
+it('puts a veil between a cover and the name written on it, not under a plain number', () => {
+  const cover = 'https://covers.test/a.jpg'
+  const named = (key: string, state: WorkElementDto['state']): WorkElementDto => ({ ...volume(1, state), key, number: null, label: key, coverImageUrl: cover })
+  const { container } = render(grid(named('Joker Tiles', 'MISSING'), named('Azul', 'OWNED'), { ...volume(3, 'MISSING'), coverImageUrl: cover }))
+  expect(container.querySelectorAll('[data-voile]')).toHaveLength(2)
+})

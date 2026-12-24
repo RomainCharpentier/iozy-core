@@ -113,7 +113,7 @@ export function GrilleElements({
         const visible = element.number !== null ? String(element.number) : element.label
         const jaquette = element.coverImageUrl ?? jaquetteOeuvre
         const tuile = (
-          <TuileJaquette forme={forme} jaquette={jaquette} visible={visible} estompee={false} />
+          <TuileJaquette forme={forme} jaquette={jaquette} visible={visible} estompee={false} voile={element.number === null} />
         )
 
         if (consultation) {
@@ -121,7 +121,7 @@ export function GrilleElements({
             <li key={element.key} className="relative">
               <span className="sr-only">{element.label}</span>
               <div aria-hidden="true">
-                <TuileJaquette forme={forme} jaquette={jaquette} visible={visible} estompee={false} />
+                {tuile}
               </div>
             </li>
           )
@@ -134,6 +134,7 @@ export function GrilleElements({
           element.state !== 'OWNED' && element.coverImageUrl && forme !== null ? (
             <Jaquette src={element.coverImageUrl} repli={null} className="absolute inset-0 h-full w-full object-cover opacity-30" />
           ) : null
+        const voile = couvertureManquant && element.number === null && <Voile className="from-background via-background/75" />
         const numeroManquant = <span className="relative">{visible}</span>
         const enArc = !!onVoir && element.number !== null
         const armeeIci = armee === element.key
@@ -274,6 +275,7 @@ export function GrilleElements({
               </span>
             )}
             {couvertureManquant}
+            {voile}
             {forme === null ? <span className="absolute bottom-2 left-2">{visible}</span> : numeroManquant}
           </>
         )
@@ -361,16 +363,24 @@ function colonnesPour(forme: string | null): string {
   return '[grid-template-columns:repeat(auto-fill,minmax(78px,1fr))]'
 }
 
+/** Fades the bottom of a cover, under the name written on it. */
+function Voile({ className }: { className: string }) {
+  return <span aria-hidden="true" data-voile="" className={`absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t to-transparent ${className}`} />
+}
+
 function TuileJaquette({
   forme,
   jaquette,
   visible,
   estompee,
+  voile = false,
 }: {
   forme: string | null
   jaquette: string | null
   visible: string
   estompee: boolean
+  /** A name, longer than a number, needs a veil to be read over the cover. */
+  voile?: boolean
 }) {
   const repli = (
     <span
@@ -385,8 +395,9 @@ function TuileJaquette({
         repli={repli}
         className={forme ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'}
       />
+      {voile && jaquette && <Voile className="from-black/75 via-black/35" />}
       {!estompee && visible && (
-        <span className="absolute bottom-1.5 left-2 font-display text-corps font-bold text-white [text-shadow:0_1px_6px_#000]">
+        <span className="absolute inset-x-2 bottom-1.5 font-display text-corps font-bold text-white [text-shadow:0_1px_6px_#000]">
           {visible}
         </span>
       )}

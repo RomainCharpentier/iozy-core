@@ -4193,3 +4193,8 @@ Les classements coupaient chaque jaquette au format d'un livre (« INGSPA » pou
 ## Lot 404 : le menu d'un classement reste à l'écran
 
 Sur téléphone, le bouton « … » passait seul à gauche et son menu s'ouvrait hors de l'écran. Il reste au bord droit ; le nombre à classer, déjà dit sous le titre, quitte le bouton.
+
+
+## Lot 405 : le nom d'une extension se lit sur sa jaquette
+
+Le nom d'une extension ou d'un jeu, écrit sur sa jaquette, se perdait dans le dessin. Un fondu passe dessous ; les numéros de tome n'en ont pas.

@@ -39,6 +39,6 @@ export function ligneCouverture(avecPrix: number, total: number): string {
  */
 export function phraseCouverture(montant: number, avecPrix: number, total: number, prix: 'neuf' | 'occasion' = 'neuf'): string {
   const nom = prix === 'neuf' ? 'prix neuf' : 'prix d’occasion'
-  if (avecPrix === 0) return `Aucun ${nom} connu pour tes ${objets(total)} : pas de valeur à donner.`
+  if (avecPrix === 0) return `Aucun ${nom} connu pour tes ${objets(total)}\u00a0: pas de valeur à donner.`
   return `Le ${nom} n’est connu que pour ${avecPrix} de tes ${objets(total)}\u00a0: ${formaterEuros(montant)} pour ${avecPrix > 1 ? 'ceux-là' : 'celui-là'}.`
 }

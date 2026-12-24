@@ -96,10 +96,10 @@ test('visit without an account: the catalog, nothing personal, and no write', as
   const possessions = await (await pageVisiteur.request.get(`${ORIGINE}/api/ownerships`)).json()
   expect(possessions).toEqual([])
 
-  // The export is the widest read of the application: it returns the catalog
-  // - and nothing of what someone made of it.
+  // The export is the widest read of the application: it returns the works one
+  // has touched - a visitor has touched none.
   const exportVisiteur = await (await pageVisiteur.request.get(`${ORIGINE}/api/export/json`)).json()
-  expect(exportVisiteur.entities.map((e: { title: string }) => e.title)).toContain(titre)
+  expect(exportVisiteur.entities).toEqual([])
   expect(exportVisiteur.ownerships).toEqual([])
   expect(exportVisiteur.wishlist).toEqual([])
   expect(exportVisiteur.experiences).toEqual([])

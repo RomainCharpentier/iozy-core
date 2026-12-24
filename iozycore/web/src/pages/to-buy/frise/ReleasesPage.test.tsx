@@ -141,6 +141,14 @@ describe('ReleasesPage', () => {
     expect(screen.getByRole('button', { name: /^1 date à préciser : Berserk 43, en / })).toBeInTheDocument()
   })
 
+  it('leaves room for the word "Aujourd’hui" when nothing is on its left', async () => {
+    servir([VINLAND])
+    rendre()
+
+    await ceQuiSort()
+    expect(screen.getByText('Aujourd’hui').parentElement).toHaveClass('ml-28')
+  })
+
   it('outlines what is out and not here yet, and "Je l’ai" takes it out of the list', async () => {
     servir([VINLAND])
     purchases.listToBuy.mockResolvedValueOnce([DANDADAN]).mockResolvedValue([])

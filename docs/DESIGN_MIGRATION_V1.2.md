@@ -4218,3 +4218,8 @@ En thème clair, le texte était presque noir sur noir.
 ## Lot 409 : un tome possédé n'est plus une case grise
 
 Quand la jaquette d'un tome ne charge pas (la BnF en refuse), la fiche montrait une case grise au numéro presque invisible : le possédé semblait plus vide que le manquant. Il prend la jaquette de l'œuvre, et sans elle un gris franc.
+
+
+## Lot 410 : « Aujourd'hui » en entier sur la frise
+
+Sans tome déjà sorti à sa gauche, le mot était coupé (« UI »). Il a sa place.

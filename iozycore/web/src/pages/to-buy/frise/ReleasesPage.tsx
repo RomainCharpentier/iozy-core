@@ -247,7 +247,8 @@ export function ReleasesPage() {
                 </ul>
               )}
 
-              <div ref={aujourdhuiRef} aria-hidden="true" className="relative mx-2 flex h-[21rem] w-1 shrink-0 self-end rounded-full bg-textPrimary">
+              {/* The word stands on the left of the line: with nothing out there, it needs its own room. */}
+              <div ref={aujourdhuiRef} aria-hidden="true" className={`relative mr-2 flex h-[21rem] w-1 shrink-0 self-end rounded-full bg-textPrimary ${sortis.length > 0 ? 'ml-2' : 'ml-28'}`}>
                 <span className="absolute top-0 right-4 w-32 text-right text-textPrimary surtitre">Aujourd’hui</span>
               </div>
 

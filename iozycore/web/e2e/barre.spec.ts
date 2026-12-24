@@ -56,5 +56,7 @@ test('the whole bar fits from the width where it appears: the profile is never o
   await page.goto('/')
   await expect(page.getByRole('link', { name: /^Mon profil/ })).toBeInViewport({ ratio: 1 })
   await page.goto('/add')
+  // The filters come from the API: measured before them, the page always fits.
+  await expect(page.getByRole('button', { name: 'Manga', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
 })

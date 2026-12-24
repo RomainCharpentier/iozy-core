@@ -71,8 +71,8 @@ export function BarreVues({
               actif ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
             }`}
           >
-            {cle === 'envies' && <Heart size={13} className={`max-[359px]:hidden ${actif ? 'fill-current' : ''}`} />}
-            {cle === 'suivies' && <CalendarCheck size={13} className="max-[359px]:hidden" />}
+            {cle === 'envies' && <Heart size={13} className={`max-[379px]:hidden ${actif ? 'fill-current' : ''}`} />}
+            {cle === 'suivies' && <CalendarCheck size={13} className="max-[379px]:hidden" />}
             {libelle}
             {comptes && <span className={actif ? 'text-textDim' : 'text-faint'}>{comptes[cle]}</span>}
           </button>

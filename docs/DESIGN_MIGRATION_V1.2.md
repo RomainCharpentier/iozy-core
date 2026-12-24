@@ -4288,3 +4288,8 @@ La pastille de l'historique cassait sur deux lignes au téléphone ; elle dit «
 ## Lot 423 : plus de « : » en début de ligne dans la valeur
 
 Espace insécable devant le deux-points de la phrase de couverture.
+
+
+## Lot 424 : le compteur des filtres se pose sur son bouton
+
+Avec un filtre actif, le bouton s'élargissait et tombait seul sur la ligne d'après, au téléphone.

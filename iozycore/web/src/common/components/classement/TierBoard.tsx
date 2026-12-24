@@ -32,6 +32,7 @@ export function TierBoard({
   // Kept here rather than read from dataTransfer, which is not readable during dragover (HTML spec).
   const [draggedEntry, setDraggedEntry] = useState<TierListEntryDto | null>(null)
   // undefined = no row under the cover; null = the "À classer" row.
+  const [shapes, setShapes] = useState<Record<string, number>>({})
   const [hoveredRank, setHoveredRank] = useState<Rank | null | undefined>(undefined)
 
   // "À classer" stays even when empty: it is where a cover is dropped to lose its rank.
@@ -92,13 +93,16 @@ export function TierBoard({
                     setDraggedEntry(null)
                     setHoveredRank(undefined)
                   }}
-                  className={`relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-[4px] transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 lg:w-[68px] ${
+                  // One height for all, and each cover in its own shape: a square box is not cut into a book.
+                  style={{ aspectRatio: shapes[entry.entityId] ?? 2 / 3 }}
+                  className={`relative h-[72px] shrink-0 overflow-hidden rounded-[4px] transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 lg:h-[102px] ${
                     choisie ? '-translate-y-1 ring-3 ring-vive' : ''
                   } ${draggedEntry?.entityId === entry.entityId ? 'opacity-40' : ''}`}
                 >
                   <Jaquette
                     src={entry.coverImageUrl}
                     className="h-full w-full object-cover"
+                    onShape={(ratio) => setShapes((known) => ({ ...known, [entry.entityId]: ratio }))}
                     repli={<RepliTitre titre={entry.title} />}
                   />
                   {choisie && (

@@ -4178,3 +4178,8 @@ L'administration tirait une icône d'après le code de la catégorie : Jeu vidé
 ## Lot 401 : un classement personnel allume Collection
 
 Ouvrir un classement éteignait toute la navigation. L'onglet Collection reste allumé.
+
+
+## Lot 402 : une boîte carrée reste carrée dans un classement
+
+Les classements coupaient chaque jaquette au format d'un livre (« INGSPA » pour Wingspan). Toutes gardent la même hauteur, chacune à sa forme.

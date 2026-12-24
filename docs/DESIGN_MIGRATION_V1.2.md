@@ -4090,3 +4090,9 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 
 - Annuler le retrait d'une note, d'une relation ou d'une œuvre d'un classement pouvait échouer sans un mot : le message
   se fermait comme si tout était revenu. Il dit maintenant pourquoi, pour tous les gestes de l'app.
+
+
+### Lot 385 — « Ajouter un tag » seulement à qui peut le faire
+
+- Les tags décrivent le catalogue commun : seul un administrateur les pose. Le bouton de la fiche s'affichait pour tous et
+  ouvrait un panneau vide. Les autres comptes lisent les tags de l'œuvre, et rien quand elle n'en a pas.

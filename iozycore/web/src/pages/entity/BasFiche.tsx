@@ -4,6 +4,7 @@ import { setGeneralRank } from '@/common/api/tierLists'
 import { Carte } from '@/common/components/Carte'
 import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { useAuth } from '@/common/hooks/useAuth'
 import { libelleSectionExperiences } from '@/common/lib/experiences'
 import { mouvementReduit } from '@/common/lib/volJaquette'
 import { invalidateRankings } from '@/common/lib/invalidations'
@@ -54,6 +55,8 @@ export function BasFiche({
   tags: TagDto[]
 }) {
   const queryClient = useQueryClient()
+  // The tags belong to the shared catalogue: only an administrator sets them (see TagsSection).
+  const canTag = useAuth().compte?.admin === true
   const [ouvert, setOuvert] = useState<'experiences' | 'tags' | null>(null)
   // The form opens under the rest of the panel, often out of sight: bring it in.
   const formulaire = useRef<HTMLDivElement>(null)
@@ -103,21 +106,25 @@ export function BasFiche({
             {experiences.length > 0 && <span className="text-xs font-normal text-textDim">{experiences.length}</span>}
           </button>
         </Rubrique>
-        <Rubrique titre="Tags">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {presents.map((tag) => (
-              <Chip key={tag.id} label={tag.label} />
-            ))}
-            <button
-              type="button"
-              aria-expanded={ouvert === 'tags'}
-              onClick={() => setOuvert(ouvert === 'tags' ? null : 'tags')}
-              className="btn-secondaire w-fit"
-            >
-              Ajouter un tag
-            </button>
-          </div>
-        </Rubrique>
+        {(canTag || presents.length > 0) && (
+          <Rubrique titre="Tags">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {presents.map((tag) => (
+                <Chip key={tag.id} label={tag.label} />
+              ))}
+              {canTag && (
+                <button
+                  type="button"
+                  aria-expanded={ouvert === 'tags'}
+                  onClick={() => setOuvert(ouvert === 'tags' ? null : 'tags')}
+                  className="btn-secondaire w-fit"
+                >
+                  Ajouter un tag
+                </button>
+              )}
+            </div>
+          </Rubrique>
+        )}
       </div>
       {classer.isError && <ErrorBanner message={classer.error.message} />}
       {ouvert && (

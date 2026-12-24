@@ -76,7 +76,7 @@ export function BarreRangs({
         </div>
       )}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:flex-nowrap">
-        <p className="min-w-0 flex-1 truncate pl-3 text-sm font-bold text-textPrimary sm:max-w-60" aria-live="polite">
+        <p className="min-w-0 flex-1 truncate pl-3 text-sm font-bold text-textPrimary sm:max-w-96" aria-live="polite">
           {progress && (
             <span className="font-medium text-textDim tabular-nums">
               {progress.current} / {progress.total} ·{' '}

@@ -4238,3 +4238,8 @@ Le verre posé sur le voile sombre devenait gris : petits textes à 3,6:1, sous 
 ## Lot 413 : « Ajouter des œuvres » garde la forme des boîtes
 
 7 Wonders et Catan y étaient coupés au format d'un livre.
+
+
+## Lot 414 : le titre en entier dans la barre des rangs
+
+« The Legend of Zelda: Breath of… » était coupé alors que la barre avait la place.

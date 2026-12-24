@@ -4153,3 +4153,8 @@ Une expérience notée sur la fiche juste après minuit était datée de la veil
 ## Lot 396 : une lecture ratée ne passe plus pour « rien »
 
 « Mes manques » annonçait « Rien » pendant le chargement et après un échec. La fiche affichait « Aucune expérience » ou « Aucune relation » quand leur lecture échouait, et « Ajouter des œuvres » (classement) restait vide sans un mot. Les trois le disent.
+
+
+## Lot 397 : un tome voulu reste le prochain
+
+Mettre le seul tome manquant d'une série dans ses envies le faisait disparaître de l'accueil : plus de trou dans la bande, plus de « prochain ». Il y reste. L'envie d'une série en pause, ou de l'œuvre entière, n'y entre pas.

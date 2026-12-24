@@ -184,7 +184,9 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
   // One line per announced volume, the soonest first, and one for what is already out: that one comes first.
   const suiteDe = new Map<string, ToBuyLineDto>()
   for (const l of vivantes) {
-    if (l.kind === 'COMPLETE' || (l.kind === 'UPCOMING' && !suiteDe.has(l.entityId))) suiteDe.set(l.entityId, l)
+    // A missing volume that is also wished comes as a WISH; a wish for the work itself is no "next".
+    const wishedVolume = l.kind === 'WISH' && l.collectorStatus === 'ONGOING' && l.elements[0].number != null
+    if (l.kind === 'COMPLETE' || wishedVolume || (l.kind === 'UPCOMING' && !suiteDe.has(l.entityId))) suiteDe.set(l.entityId, l)
   }
   const pocheDe = new Map(poche.map((p) => [p.entityId, p]))
 

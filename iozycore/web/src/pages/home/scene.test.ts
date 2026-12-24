@@ -94,6 +94,16 @@ describe('composerAccueil', () => {
     expect(next([...lines, suite('Berserk', 3)])).toContain('Le prochain : tome 3.')
   })
 
+  it('announces a missing volume one wishes, but no wish of a paused series nor of the work itself', () => {
+    const wish = (patch: Partial<ToBuyLineDto> = {}): ToBuyLineDto => ({ ...suite('Berserk', 3), kind: 'WISH', ...patch })
+    const phrase = (aAcheter: ToBuyLineDto[]) => accueil({ oeuvres: [oeuvre('Berserk', MANGA.id)], aAcheter }).scenes[0].phrase
+    const announced: ToBuyLineDto = { ...suite('Berserk', 9), kind: 'UPCOMING', releaseDate: '2027-01-10' }
+    expect(phrase([announced, wish()])).toContain('Le prochain : tome 3.')
+    expect(phrase([wish({ collectorStatus: 'PAUSED' })])).not.toContain('Le prochain')
+    const whole = { ...suite('Berserk', 1).elements[0], key: 'work', label: 'Berserk', number: null }
+    expect(phrase([wish({ elements: [whole] })])).not.toContain('Le prochain')
+  })
+
   it('wakes a game asleep for months, the best liked first, and offers to note a game', () => {
     const a = accueil({
       oeuvres: [oeuvre('Azul', JEU.id), oeuvre('Wingspan', JEU.id), oeuvre('Catan', JEU.id)],

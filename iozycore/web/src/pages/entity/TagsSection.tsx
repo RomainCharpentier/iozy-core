@@ -35,7 +35,7 @@ export function TagsSection({ entityId, attachedTagIds, allTags }: TagsSectionPr
   const [newLabel, setNewLabel] = useState('')
   const peutEtiqueter = compte?.admin === true
 
-  const invalidateEntity = () => queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
+  const invalidateEntity = () => queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
 
   const attachMutation = useMutation({
     mutationFn: (tagId: string) => attachTag(entityId, tagId),

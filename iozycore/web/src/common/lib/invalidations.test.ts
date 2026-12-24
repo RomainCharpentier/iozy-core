@@ -170,8 +170,8 @@ describe('after a new title or cover', () => {
   it('invalidates the work lists, not only the work page', () => {
     const { client, prefixes } = clientEspion()
 
-    invalidateAfterWorkLooks(client, 'e1')
+    invalidateAfterWorkLooks(client)
 
-    expect(prefixes()).toEqual(['entities/e1', 'works', 'tierLists', 'share/my-space'])
+    expect(prefixes()).toEqual(['entities', 'works', 'tierLists', 'share/my-space'])
   })
 })

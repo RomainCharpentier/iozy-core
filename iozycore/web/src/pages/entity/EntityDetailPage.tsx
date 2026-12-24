@@ -389,7 +389,7 @@ export function EntityDetailPage() {
   const renameMutation = useMutation({
     mutationFn: (title: string) => renameEntity(entityId, title),
     onSuccess: () => {
-      invalidateAfterWorkLooks(queryClient, entityId)
+      invalidateAfterWorkLooks(queryClient)
       setEditingTitle(false)
     },
   })
@@ -490,7 +490,7 @@ export function EntityDetailPage() {
         fournisseurMuet: fournisseurMuet || jaquettes.fournisseurMuet,
       }
     },
-    onSuccess: () => invalidateAfterWorkLooks(queryClient, entityId),
+    onSuccess: () => invalidateAfterWorkLooks(queryClient),
   })
 
   // Administrator: one volume asked again at the source, forcing it, to find its cover.
@@ -502,13 +502,13 @@ export function EntityDetailPage() {
       if (url) await mergeVariantAttributes(entityId, variante.id, { coverImageUrl: url })
       return url ? 'Jaquette trouvée' : reponse.quotaExceeded ? 'Source muette, réessaie plus tard' : 'Aucune jaquette à la source'
     },
-    onSuccess: () => invalidateAfterWorkLooks(queryClient, entityId),
+    onSuccess: () => invalidateAfterWorkLooks(queryClient),
   })
 
   const coverMutation = useMutation({
     mutationFn: (url: string) => mergeEntityAttributes(entityId, { [COVER_IMAGE_ATTRIBUTE_KEY]: url }),
     onSuccess: () => {
-      invalidateAfterWorkLooks(queryClient, entityId)
+      invalidateAfterWorkLooks(queryClient)
       setEditingCover(false)
     },
   })

@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { TagsSection } from './TagsSection'
 import { attachTag, detachTag } from '@/common/api/tags'
 
@@ -83,4 +84,19 @@ describe('a failed write', () => {
 
     await waitFor(() => expect(screen.queryByText('Serveur injoignable')).not.toBeInTheDocument())
   })
+})
+
+it('refreshes the collection, which filters by tag', async () => {
+  auth.useAuth.mockReturnValue({ compte: { id: 'u1', email: 'moi@example.com', pseudo: 'moi', admin: true } })
+  vi.mocked(attachTag).mockResolvedValue(undefined as never)
+  const queryClient = new QueryClient()
+  const collection = queryKeys.entities.search({})
+  queryClient.setQueryData(collection, [])
+  render(
+    <QueryClientProvider client={queryClient}>
+      <TagsSection entityId="e1" attachedTagIds={['tag-seinen']} allTags={TAGS} />
+    </QueryClientProvider>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: '+ shonen' }))
+  await waitFor(() => expect(queryClient.getQueryState(collection)?.isInvalidated).toBe(true))
 })

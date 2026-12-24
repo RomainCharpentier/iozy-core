@@ -148,8 +148,9 @@ export function invalidateAfterFollowedEdition(queryClient: QueryClient, entityI
  * The title or the cover of a work changed. The work lists (home, collection) carry
  * both, and so do the boards, not only the work page.
  */
-export function invalidateAfterWorkLooks(queryClient: QueryClient, entityId: string) {
-  queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
+export function invalidateAfterWorkLooks(queryClient: QueryClient) {
+  // The collection reads the search of the works, not only their page.
+  queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
   invalidateRankings(queryClient)
 }

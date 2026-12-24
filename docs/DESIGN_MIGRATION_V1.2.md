@@ -4138,3 +4138,8 @@ La page « Restaurer une collection » disait de prendre le fichier dans « Prof
 ## Lot 393 : le scan ne se trompe plus d'œuvre
 
 Scanner « One Piece » pouvait tomber sur « One Piece Party » et répondre pour l'autre. Seul le même titre compte maintenant. Quand le catalogue n'a que des titres proches, ou ne répond pas, le scan ne dit plus « Pas chez toi » : en magasin, cela pouvait faire racheter un tome.
+
+
+## Lot 394 : la collection suit un nouveau titre, une jaquette, un tag
+
+Après un changement sur la fiche, « Ma collection » gardait l'ancien titre, l'ancienne jaquette ou l'ancien filtre par tag pendant trente secondes. Elle se relit tout de suite.

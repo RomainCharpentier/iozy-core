@@ -7,6 +7,7 @@ import { invaliderApresPossession } from '@/common/lib/invalidations'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
 import type { CollectorStatus, WorkProgressDto } from '@/common/types/api'
+import { gradientFor } from '@/common/theme/gradient'
 
 const NOMS: Record<Exclude<CollectorStatus, 'ONGOING'>, string> = { PAUSED: 'En pause', DROPPED: 'Telles quelles' }
 
@@ -43,7 +44,7 @@ export function SeriesRepliees({ statut, series, lecture }: { statut: 'PAUSED' |
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="flex shrink-0 -space-x-3">
           {series.slice(0, 4).map((s) => (
-            <Jaquette key={s.entityId} src={s.coverImageUrl} className="h-10 w-7 rounded-[3px] object-cover ring-2 ring-background" repli={<span className="block h-10 w-7 rounded-[3px] bg-surface2 ring-2 ring-background" />} />
+            <Jaquette key={s.entityId} src={s.coverImageUrl} className="h-10 w-7 rounded-[3px] object-cover ring-2 ring-background" repli={<span className="block h-10 w-7 rounded-[3px] ring-2 ring-background" style={{ background: gradientFor(s.title) }} />} />
           ))}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

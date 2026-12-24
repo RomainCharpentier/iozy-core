@@ -4158,3 +4158,8 @@ Une expérience notée sur la fiche juste après minuit était datée de la veil
 ## Lot 397 : un tome voulu reste le prochain
 
 Mettre le seul tome manquant d'une série dans ses envies le faisait disparaître de l'accueil : plus de trou dans la bande, plus de « prochain ». Il y reste. L'envie d'une série en pause, ou de l'œuvre entière, n'y entre pas.
+
+
+## Lot 398 : les six dernières cases grises
+
+Sans jaquette, une relation, un rang, une catégorie du profil, une série en pause, une sortie choisie et un tome scanné prennent le dégradé de leur titre. Le calendrier des sorties garde le gris : un tome manquant y serait plus voyant qu'un tome possédé.

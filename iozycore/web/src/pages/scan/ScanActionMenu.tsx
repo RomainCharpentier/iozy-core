@@ -8,6 +8,7 @@ import { WishlistToggle } from '@/common/components/WishlistToggle'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import type { EntityResponse, MetadataCandidateDto } from '@/common/types/api'
 import { Jaquette } from '@/common/components/Jaquette'
+import { gradientFor } from '@/common/theme/gradient'
 
 /** What a scan has just identified, before any write. */
 export interface ScanCandidate {
@@ -86,7 +87,7 @@ export function ScanActionMenu({
           <Jaquette
             src={candidate.imageUrl}
             className="h-20 w-14 shrink-0 rounded-lg object-cover"
-            repli={<span className="h-20 w-14 shrink-0 rounded-lg bg-surface2" />}
+            repli={<span className="h-20 w-14 shrink-0 rounded-lg" style={{ background: gradientFor(candidate.title) }} />}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span id="scan-action-title" className="font-display text-sm font-semibold text-textPrimary">

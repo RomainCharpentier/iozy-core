@@ -1,6 +1,7 @@
 import { Jaquette } from '@/common/components/Jaquette'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import type { ProfilePart } from '@/common/lib/profileParts'
+import { gradientFor } from '@/common/theme/gradient'
 
 /** The smaller categories, as a plain index: a cover, a name, a figure. A line opens its category. */
 export function CategoryIndex({ categories, onOpen }: { categories: ProfilePart[]; onOpen: (key: string) => void }) {
@@ -19,7 +20,7 @@ export function CategoryIndex({ categories, onOpen }: { categories: ProfilePart[
                 <Jaquette
                   src={first.coverImageUrl}
                   className="h-full w-full rounded bg-surface2 object-cover"
-                  repli={<span className="block h-full w-full rounded bg-surface2" />}
+                  repli={<span className="block h-full w-full rounded" style={{ background: gradientFor(first.title) }} />}
                 />
               </span>
               <span data-vol={`nom-${category.key}`} className="flex min-w-0 flex-1 flex-col">

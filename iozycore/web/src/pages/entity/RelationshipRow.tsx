@@ -13,6 +13,7 @@ import { RELATIONSHIP_TYPE_PRESETS, relationshipTypeLabel } from '@/common/types
 import type { RelationshipDto } from '@/common/types/api'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
+import { gradientFor } from '@/common/theme/gradient'
 
 /**
  * A relationship, as it really exists: a linked work, a TYPE, and a
@@ -99,7 +100,7 @@ export function RelationshipRow({
           <Jaquette
             src={cover}
             className="h-14 w-10 shrink-0 rounded object-cover"
-            repli={<span className="h-14 w-10 shrink-0 rounded bg-surface2" />}
+            repli={<span className="h-14 w-10 shrink-0 rounded bg-surface2" style={{ background: otherQuery.data && gradientFor(otherTitle) }} />}
           />
           <span className="flex min-w-0 flex-col gap-0.5">
             <TexteCoupe texte={otherTitle} className="truncate font-medium text-textPrimary" />

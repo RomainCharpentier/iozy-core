@@ -4,6 +4,7 @@ import { ArrowRight, PackageCheck, X } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import type { ReleaseEntryDto } from '@/common/types/api'
 import { cleDeSortie, estManquante, quandSort } from './releaseCalendar'
+import { gradientFor } from '@/common/theme/gradient'
 
 const RETOUR = { to: '/to-buy?vue=frise', libelle: 'Mes manques' }
 /** Where the release stands for the collection, in one short sentence. */
@@ -66,7 +67,7 @@ export function VoletSortie({
           <Jaquette
             src={entry.coverImageUrl}
             className="aspect-[2/3] w-full object-cover"
-            repli={<span className="block aspect-[2/3] w-full bg-surface2" />}
+            repli={<span className="block aspect-[2/3] w-full" style={{ background: gradientFor(entry.entityTitle) }} />}
           />
         </span>
         <div className="min-w-0 flex-1">

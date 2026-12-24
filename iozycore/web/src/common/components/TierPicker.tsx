@@ -7,6 +7,7 @@ import { RANKS, type Rank } from '@/common/types/tierList'
 import { TexteCoupe } from './TexteCoupe'
 import { Jaquette } from './Jaquette'
 import { ErrorBanner } from './ErrorBanner'
+import { gradientFor } from '@/common/theme/gradient'
 
 /**
  * Desktop popover / mobile bottom sheet - same responsive pattern already
@@ -78,7 +79,7 @@ export function TierPicker({
           <Jaquette
             src={coverImageUrl}
             className="h-11 w-8 shrink-0 rounded object-cover"
-            repli={<span className="h-11 w-8 shrink-0 rounded bg-surface2" />}
+            repli={<span className="h-11 w-8 shrink-0 rounded" style={{ background: gradientFor(title) }} />}
           />
           <span className="flex min-w-0 flex-1 flex-col">
             <TexteCoupe

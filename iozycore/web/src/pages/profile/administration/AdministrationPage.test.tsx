@@ -25,7 +25,7 @@ import { AdministrationPage } from './AdministrationPage'
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
 
-const apiAdmin = vi.hoisted(() => ({ readBackupStatus: vi.fn() }))
+const apiAdmin = vi.hoisted(() => ({ readBackupStatus: vi.fn(), readInstanceHealth: vi.fn() }))
 vi.mock('@/common/api/admin', () => apiAdmin)
 vi.mock('@/common/api/toCheck', () => ({ listWorksToCheck: () => Promise.resolve([{ id: 'a' }, { id: 'b' }]) }))
 
@@ -48,6 +48,13 @@ beforeEach(() => {
     lastSizeBytes: null,
     kept: 0,
     oldest: null,
+  })
+  apiAdmin.readInstanceHealth.mockResolvedValue({
+    version: '1.3.1',
+    releases: null,
+    accounts: 3,
+    covers: { bytes: 0 },
+    sources: [{ name: 'IGDB', problem: 'KEY_MISSING' }],
   })
 })
 
@@ -108,6 +115,24 @@ describe('"Cette instance"', () => {
     expect(within(instance).queryByRole('link', { name: /Catégories/ })).not.toBeInTheDocument()
   })
 
+  it('says each state with a word, and one unreadable line hides no other', async () => {
+    ecranPour(true)
+
+    const state = within(await screen.findByRole('list', { name: 'État de l’installation' }))
+    const line = (label: string) => state.getByText(label).closest('li')
+    expect(line('Mise à jour des sorties')).toHaveTextContent('En panne')
+    expect(line('Nombre de comptes')).toHaveTextContent('Bien')
+    expect(line('IGDB')).toHaveTextContent('Inactive')
+  })
+
+  it('keeps the backup when the state of the instance cannot be read', async () => {
+    apiAdmin.readInstanceHealth.mockRejectedValue(new Error('down'))
+    ecranPour(true)
+
+    expect(await screen.findByText('Illisible')).toBeInTheDocument()
+    expect(await screen.findByText('Aucune sauvegarde réglée ici')).toBeInTheDocument()
+  })
+
   it('does not exist at all for an ordinary account', () => {
     ecranPour(false)
 
@@ -120,6 +145,7 @@ describe('"Cette instance"', () => {
     expect(screen.getByText('Réservé à l’administrateur')).toBeInTheDocument()
     // Nor does it knock on the backup state, which the server would refuse.
     expect(apiAdmin.readBackupStatus).not.toHaveBeenCalled()
+    expect(apiAdmin.readInstanceHealth).not.toHaveBeenCalled()
   })
 
   it('does not exist as long as we do not know yet who is here', () => {

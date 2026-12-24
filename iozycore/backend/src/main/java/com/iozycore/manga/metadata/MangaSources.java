@@ -2,10 +2,13 @@ package com.iozycore.manga.metadata;
 
 import com.iozycore.core.metadata.CategorySources;
 import com.iozycore.core.metadata.MetadataSource;
+import com.iozycore.manga.metadata.googlebooks.GoogleBooksHttpClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -24,9 +27,11 @@ public class MangaSources implements CategorySources {
     static final Set<String> VOLUME_CODES = Set.of(BNF.code(), GOOGLE_BOOKS.code(), OPEN_LIBRARY.code());
 
     private final boolean myAnimeListConfigured;
+    private final GoogleBooksHttpClient googleBooks;
 
-    public MangaSources(@Value("${mal.client-id:}") String malClientId) {
+    public MangaSources(@Value("${mal.client-id:}") String malClientId, GoogleBooksHttpClient googleBooks) {
         this.myAnimeListConfigured = !malClientId.isBlank();
+        this.googleBooks = googleBooks;
     }
 
     @Override
@@ -34,5 +39,20 @@ public class MangaSources implements CategorySources {
         return Stream.of(ANILIST, JIKAN, MYANIMELIST, BNF, GOOGLE_BOOKS, OPEN_LIBRARY)
                 .filter(source -> source != MYANIMELIST || myAnimeListConfigured)
                 .toList();
+    }
+
+    /** Google Books still answers without a key, but on a quota shared with everyone. */
+    @Override
+    public Map<MetadataSource, Problem> problems() {
+        Map<MetadataSource, Problem> problems = new HashMap<>();
+        if (!myAnimeListConfigured) {
+            problems.put(MYANIMELIST, Problem.KEY_MISSING);
+        }
+        if (googleBooks.isQuotaLikelyExhausted()) {
+            problems.put(GOOGLE_BOOKS, Problem.QUOTA_REACHED);
+        } else if (!googleBooks.hasKey()) {
+            problems.put(GOOGLE_BOOKS, Problem.KEY_MISSING);
+        }
+        return problems;
     }
 }

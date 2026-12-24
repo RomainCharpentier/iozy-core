@@ -4,6 +4,7 @@ import { readBackupStatus } from '@/common/api/admin'
 import { useNow } from '@/common/hooks/useNow'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { describeBackup, type BackupLine } from './backup'
+import { HealthState } from './HealthState'
 
 const UNREAD: BackupLine = {
   attention: true,
@@ -22,6 +23,7 @@ export function BackupCard() {
   const now = useNow()
   const line = query.data ? describeBackup(query.data, now) : query.isError ? UNREAD : null
   const attention = line?.attention === true
+  const unreadable = !query.data || (query.data.configured && !query.data.readable)
 
   return (
     <div
@@ -47,6 +49,7 @@ export function BackupCard() {
           <p className="text-sm text-textDim">Lecture…</p>
         )}
       </div>
+      {line && <HealthState level={!attention ? 'good' : unreadable ? 'down' : 'watch'} />}
     </div>
   )
 }

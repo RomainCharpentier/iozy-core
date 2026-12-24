@@ -130,6 +130,16 @@ class CoverImageStoreTest {
         assertThat(store.get(BNF)).isPresent();
     }
 
+    @Test
+    void says_what_the_kept_covers_weigh() throws Exception {
+        CoverImageStore store = store(new FakeHost().answering(new Found(JPEG)));
+        assertThat(store.keptBytes()).hasValue(0);
+
+        store.get(BNF);
+
+        assertThat(store.keptBytes()).hasValue(3);
+    }
+
     private static final class MutableClock extends Clock {
         private Instant now = Instant.parse("2026-11-19T10:00:00Z");
 

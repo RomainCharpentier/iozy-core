@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 /** The only source of the board games. */
 @Component
@@ -22,5 +23,10 @@ public class BoardGameSources implements CategorySources {
     @Override
     public List<MetadataSource> sources() {
         return configured ? List.of(BGG) : List.of();
+    }
+
+    @Override
+    public Map<MetadataSource, Problem> problems() {
+        return configured ? Map.of() : Map.of(BGG, Problem.KEY_MISSING);
     }
 }

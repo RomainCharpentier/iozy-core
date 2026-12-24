@@ -1,3 +1,4 @@
+import type { ReleaseRefreshOutcome } from '@/common/types/api'
 import { del, get, post, put } from './client'
 
 /**
@@ -51,6 +52,11 @@ export function createResetLink(id: string): Promise<{ token: string; expiresAt:
   return post(`/admin/comptes/${id}/reset-link`)
 }
 
+/** The secret of a link that creates one account, once, for a week. */
+export function createInvitation(): Promise<{ token: string; expiresAt: string }> {
+  return post('/admin/comptes/invitations')
+}
+
 /** Names an administrator, or takes the role back. 409 on one's own account. */
 export function setAdministrator(id: string, admin: boolean): Promise<void> {
   const path = `/admin/comptes/${id}/admin`
@@ -78,4 +84,22 @@ export interface BackupStatus {
 
 export function readBackupStatus(): Promise<BackupStatus> {
   return get<BackupStatus>('/admin/backup')
+}
+
+export type SourceProblem = 'KEY_MISSING' | 'QUOTA_REACHED'
+
+/** What the server knows about its own state (F-05). A line it could not read is null. */
+export interface InstanceHealth {
+  version: string
+  /** The last pass, whoever started it; `finishedAt` and `outcome` are null when there never was one. */
+  releases: { scheduled: boolean; finishedAt: string | null; outcome: ReleaseRefreshOutcome | null } | null
+  accounts: number | null
+  /** `bytes` is null when no folder can keep the covers. */
+  covers: { bytes: number | null } | null
+  /** `problem` is null when nothing wrong is known: no source is called to know it. */
+  sources: { name: string; problem: SourceProblem | null }[] | null
+}
+
+export function readInstanceHealth(): Promise<InstanceHealth> {
+  return get<InstanceHealth>('/admin/health')
 }

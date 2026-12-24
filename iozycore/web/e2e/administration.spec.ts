@@ -13,4 +13,5 @@ test('the administrator reads that no backup is set up on this stack', async ({ 
 
   const instance = page.getByRole('region', { name: 'Cette instance' })
   await expect(instance.getByText('Aucune sauvegarde réglée ici')).toBeVisible()
+  await expect(instance.getByRole('listitem').filter({ hasText: 'Gemini' })).toContainText('Clé absente')
 })

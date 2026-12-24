@@ -8,6 +8,7 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { listWorksToCheck } from '@/common/api/toCheck'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { BackupCard } from './BackupCard'
+import { HealthCard } from './HealthCard'
 
 interface AdminLink {
   to: string
@@ -32,7 +33,7 @@ interface AdminLink {
  * open - it is what makes the filter of Ma collection usable.
  *
  * <p><b>Cette instance</b>: the machine, not the data - the state of the nightly
- * backup (lot 249), then the accounts. It only appears for an administrator.
+ * backup (lot 249), the state of the instance (F-05), then the accounts. It only appears for an administrator.
  *
  * <h2>What left this screen</h2>
  * The <b>export</b>: it lived here, next to the collection categories, as
@@ -116,6 +117,7 @@ export function AdministrationPage() {
           <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS, { ...TO_CHECK, count: toCheck.data?.length }, DUPLICATES]} />
           <Groupe titre="Cette instance" liens={CETTE_INSTANCE}>
             <BackupCard />
+            <HealthCard />
           </Groupe>
         </>
       ) : (

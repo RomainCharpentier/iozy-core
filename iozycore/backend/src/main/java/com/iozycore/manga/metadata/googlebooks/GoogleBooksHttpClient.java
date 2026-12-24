@@ -69,6 +69,11 @@ public class GoogleBooksHttpClient {
         this.apiKeys = keys;
     }
 
+    /** False when the calls go out without a key, on the shared anonymous quota. */
+    public boolean hasKey() {
+        return !apiKeys.isEmpty();
+    }
+
     /** True if a recent call confirmed the quota exhausted on ALL keys
      * (see {@link #COOLDOWN}) - allows a caller to reduce its number
      * of requests instead of wasting all of them on almost certain failures. */

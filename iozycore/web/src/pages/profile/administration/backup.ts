@@ -98,7 +98,7 @@ export function formatSize(bytes: number): string {
 }
 
 /** "Cette nuit, 4 h", "Aujourd’hui, 14 h 12", "Hier, 4 h", "Lundi 30 novembre, 4 h". */
-function when(last: Date, now: Date): string {
+export function when(last: Date, now: Date): string {
   const hour = last.getMinutes() === 0 ? `${last.getHours()} h` : `${last.getHours()} h ${String(last.getMinutes()).padStart(2, '0')}`
   if (sameDay(last, now)) return last.getHours() < 7 ? `Cette nuit, ${hour}` : `Aujourd’hui, ${hour}`
   if (sameDay(last, new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return `Hier, ${hour}`

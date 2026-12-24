@@ -26,6 +26,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -128,6 +129,16 @@ public class CoverImageStore {
             log.warn("Cover host {} does not answer: left alone for {}", uri.getHost(), hostCooldown);
         }
         return Optional.empty();
+    }
+
+    /** What the kept covers weigh, read from the disk; empty when no folder can keep them. */
+    public OptionalLong keptBytes() throws IOException {
+        Path target = activeFolder;
+        if (target == null) {
+            return OptionalLong.empty();
+        }
+        // The folder is only created with the first cover.
+        return OptionalLong.of(Files.isDirectory(target) ? sizeOf(kept(target)) : 0);
     }
 
     private boolean isSilent(String host) {

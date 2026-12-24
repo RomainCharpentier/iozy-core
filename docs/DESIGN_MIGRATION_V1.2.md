@@ -4102,3 +4102,9 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 
 - Avec un trou dans une série (les tomes 1 à 36 sans le 11), l'accueil dessinait la case du 11 après le 36. Elle est
   maintenant entre le 10 et le 12, avec le nombre de tomes cachés de chaque côté.
+
+
+### Lot 387 — Deux détails d'affichage
+
+- L'éditeur n'est plus répété quand l'édition porte son nom : « Kana », plus « Kana · Kana » (fiche, éditions).
+- L'étoile des œuvres préférées de l'année est dorée, comme sur le mur des amis.

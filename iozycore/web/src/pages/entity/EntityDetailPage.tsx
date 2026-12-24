@@ -65,6 +65,7 @@ import {
 import { SqueletteFiche } from '@/common/components/Squelette'
 import { consolesDeLOeuvre } from '@/common/lib/consoles'
 import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
+import { otherThan } from '@/common/lib/formats'
 import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import { FaitsFiche } from './FaitsFiche'
 import { BasFiche } from './BasFiche'
@@ -715,7 +716,7 @@ export function EntityDetailPage() {
   // knows it"). Found by the end-to-end flow of flow 8.
   const editionsAffichees: EditionAffichee[] = groupes.map((groupe) => ({
     nom: groupe.editionName,
-    editeur: groupe.editionName === groupeActif?.editionName ? (editionInfo?.publisher ?? null) : null,
+    editeur: groupe.editionName === groupeActif?.editionName ? otherThan(groupe.editionName, editionInfo?.publisher) : null,
     total: groupe.totalVolumes ?? null,
     possedes: groupe.ownedVolumeNumbers.length,
   }))

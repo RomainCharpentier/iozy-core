@@ -27,6 +27,12 @@ export function formaterEuros(valeur: number): string {
   return EUROS.format(valeur).replace(/\u202f/g, '\u00a0')
 }
 
+/** The publisher to show beside an edition name: none when it says the same ("Kana · Kana"). */
+export function otherThan(editionName: string, publisher: string | null | undefined): string | null {
+  const same = (s: string) => s.trim().toLocaleLowerCase('fr')
+  return publisher && same(publisher) !== same(editionName) ? publisher : null
+}
+
 /** "4,7" - a rating, an average: decimal comma, fixed number of decimals. */
 export function formaterDecimal(valeur: number, decimales = 1): string {
   return valeur.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })

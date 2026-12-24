@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { formaterDateCourte, formaterDecimal, formaterEuros } from './formats'
+import { formaterDateCourte, formaterDecimal, formaterEuros, otherThan } from './formats'
 
 /** The spaces that `fr-FR` inserts (narrow no-break before €, no-break between thousands). */
 const normaliser = (s: string) => s.replace(/[  ]/g, ' ')
+
+describe('otherThan', () => {
+  it('drops a publisher that only repeats the name of the edition', () => {
+    expect(otherThan('Kana', 'Kana')).toBeNull()
+    expect(otherThan('KANA ', 'Kana')).toBeNull()
+    expect(otherThan('Édition Deluxe', 'Kana')).toBe('Kana')
+    expect(otherThan('Kana', null)).toBeNull()
+  })
+})
 
 describe('formaterEuros', () => {
   it('writes the decimal comma and two decimals, always', () => {

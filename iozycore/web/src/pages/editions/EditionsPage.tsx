@@ -14,7 +14,7 @@ import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
 import { ReserveeAdministrateur } from '@/common/components/ReserveeAdministrateur'
 import { useAuth } from '@/common/hooks/useAuth'
-import { formaterEuros } from '@/common/lib/formats'
+import { formaterEuros, otherThan } from '@/common/lib/formats'
 
 const hasNoPrice = (edition: MangaEditionDto) => edition.retailPriceNewPerVolume === null
 
@@ -103,7 +103,7 @@ export function EditionsPage() {
                     <p className="text-xs text-textDim">
                       {[
                         edition.totalVolumes !== null ? `${edition.totalVolumes} tomes` : 'Nombre de tomes inconnu',
-                        edition.publisher,
+                        otherThan(edition.editionName, edition.publisher),
                         edition.retailPriceNewPerVolume !== null && `${formaterEuros(edition.retailPriceNewPerVolume)}/tome neuf`,
                       ]
                         .filter(Boolean)

@@ -101,7 +101,7 @@ function Favorites({ works, aspect }: { works: YearFavoriteDto[]; aspect: Aspect
               <Couverture objet={{ titre: work.title, couverture: work.coverImageUrl }} aspect={aspect(work.entityTypeId)} className="w-16 shrink-0" />
               <span className="min-w-0 pt-1">
                 <span className="block font-display text-lg leading-tight font-bold text-textPrimary">{work.title}</span>{' '}
-                <span className="mt-1 inline-flex items-center gap-1 font-bold text-warn">
+                <span className="mt-1 inline-flex items-center gap-1 font-bold text-warning">
                   <Star size={15} fill="currentColor" aria-hidden="true" />
                   {work.rating} <span className="sr-only">sur 10</span>
                 </span>{' '}

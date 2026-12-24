@@ -568,7 +568,7 @@ function SearchPageContenu() {
       <div className="flex flex-wrap items-center gap-2">
         {/* The label is for screen readers and for the tests: on the screen,
             the magnifier and the placeholder say the same thing. */}
-        <div className="relative w-full md:w-[380px]">
+        <div className="relative w-full xl:w-[380px]">
           <label className="sr-only" htmlFor="title">
             Titre
           </label>
@@ -605,7 +605,7 @@ function SearchPageContenu() {
           {tags.length > 0 && (
             <>
               <span className="h-6 w-px shrink-0 bg-lineStrong" aria-hidden="true" />
-              <div role="group" aria-label="Filtrer par tag" className="flex shrink-0 items-center gap-2 sm:flex-wrap">
+              <div role="group" aria-label="Filtrer par tag" className="flex shrink-0 items-center gap-2 sm:shrink sm:flex-wrap">
                 <span className="shrink-0 text-textDim surtitre">Tag</span>
                 {tags.map((tag) => (
                   <Chip

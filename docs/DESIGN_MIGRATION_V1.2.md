@@ -4248,3 +4248,8 @@ Le verre posé sur le voile sombre devenait gris : petits textes à 3,6:1, sous 
 ## Lot 415 : le profil ne sort plus de l'écran
 
 De 1024 à 1140 px de large (tablette couchée, demi-écran), la barre du haut dépassait de 115 px sur toutes les pages : le profil et la sortie étaient hors de l'écran. Le champ de recherche cède sa place en premier. Un parcours e2e le vérifie.
+
+
+## Lot 416 : le catalogue tient dans une fenêtre réduite
+
+Entre 768 et 1280 px, les tags débordaient et les filtres s'empilaient à côté du champ. Le champ prend la largeur, les filtres passent dessous.

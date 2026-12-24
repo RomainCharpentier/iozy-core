@@ -4,7 +4,7 @@
  * with Ctrl, or twice while saving, must not rank another work.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,6 +37,10 @@ beforeEach(() => {
         : { ranked: { A: [oeuvre('e3', 'Hades', 'A')] }, unranked: [] },
     ),
   )
+  show()
+})
+
+function show() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
@@ -47,7 +51,7 @@ beforeEach(() => {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-})
+}
 
 describe('the Classement view', () => {
   it('counts what is left to rank in the chosen category, and says so in a word when nothing is', async () => {
@@ -71,6 +75,20 @@ describe('the Classement view', () => {
     await userEvent.keyboard('a')
     expect(tierLists.setGeneralRank).toHaveBeenCalledExactlyOnceWith('e1', 'A')
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Rang de Berserk' })).not.toBeInTheDocument())
+  })
+
+  it('keeps the quick ranking open when a list that failed is read again', async () => {
+    cleanup()
+    tierLists.listTierLists.mockRejectedValue(new Error('Serveur injoignable'))
+    show()
+    await userEvent.click(await screen.findByRole('button', { name: 'Classer rapidement' }))
+    // The rank refreshes every ranking, the failed list too: this one never answers.
+    tierLists.listTierLists.mockReturnValue(new Promise(() => {}))
+    tierLists.setGeneralRank.mockResolvedValue({})
+
+    await userEvent.keyboard('s')
+
+    expect(await screen.findByRole('region', { name: 'Rang de Vagabond' })).toBeInTheDocument()
   })
 
   it('skips no work of the quick ranking when a rank is pressed twice', async () => {

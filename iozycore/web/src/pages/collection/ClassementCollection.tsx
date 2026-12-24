@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ListOrdered, Zap } from 'lucide-react'
 import { setGeneralRank } from '@/common/api/tierLists'
-import { queryKeys } from '@/common/lib/queryKeys'
+import { invalidateRankings } from '@/common/lib/invalidations'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
 import { Squelette } from '@/common/components/Squelette'
@@ -25,21 +25,20 @@ export function ClassementCollection() {
       {chargement && <Squelette lignes={3} />}
       {!chargement && !erreur && !choisi && <EtatVide icone={ListOrdered} titre="Rien à classer pour l'instant" />}
       {/* One board per category: the cover chosen in one means nothing in the next. */}
-      {choisi?.board && <Tableau key={choisi.entityType.id} entityTypeId={choisi.entityType.id} board={choisi.board} />}
+      {choisi?.board && <Tableau key={choisi.entityType.id} board={choisi.board} />}
     </div>
   )
 }
 
-function Tableau({ entityTypeId, board }: { entityTypeId: string; board: GeneralBoardDto }) {
+function Tableau({ board }: { board: GeneralBoardDto }) {
   const queryClient = useQueryClient()
   const [activeEntry, setActiveEntry] = useState<TierListEntryDto | null>(null)
   const quickRank = useQuickRank()
 
   const rankMutation = useMutation({
     mutationFn: ({ entityId, rank }: { entityId: string; rank: Rank | null }) => setGeneralRank(entityId, rank),
-    onSuccess: (_result, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.general(entityTypeId) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.entitySummary(variables.entityId) })
+    onSuccess: () => {
+      invalidateRankings(queryClient)
       // In quick ranking, the bar stays open on the next work of the queue.
       if (quickRank.isActive) quickRank.next()
       else setActiveEntry(null)

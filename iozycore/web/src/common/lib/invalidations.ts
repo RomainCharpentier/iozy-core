@@ -41,6 +41,16 @@ export function invaliderApresPossession(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.purchases.all })
   // The wall of the home page says what was added.
   queryClient.invalidateQueries({ queryKey: queryKeys.friendsActivity })
+  invalidateRankings(queryClient)
+}
+
+/**
+ * A rank, a personal list or its content changed. The boards, the counts of the
+ * lists, the work page and the profile all read the same ranks.
+ */
+export function invalidateRankings(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
 }
 
 /**
@@ -136,9 +146,10 @@ export function invalidateAfterFollowedEdition(queryClient: QueryClient, entityI
 
 /**
  * The title or the cover of a work changed. The work lists (home, collection) carry
- * both, not only the work page.
+ * both, and so do the boards, not only the work page.
  */
 export function invalidateAfterWorkLooks(queryClient: QueryClient, entityId: string) {
   queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
+  invalidateRankings(queryClient)
 }

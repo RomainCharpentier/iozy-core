@@ -489,7 +489,7 @@ export function EntityDetailPage() {
         fournisseurMuet: fournisseurMuet || jaquettes.fournisseurMuet,
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) }),
+    onSuccess: () => invalidateAfterWorkLooks(queryClient, entityId),
   })
 
   // Administrator: one volume asked again at the source, forcing it, to find its cover.

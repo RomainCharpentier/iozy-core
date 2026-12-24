@@ -4,6 +4,7 @@ import { Check, X } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
 import { listAllOwnerships } from '@/common/api/ownerships'
 import { addTierListItems } from '@/common/api/tierLists'
+import { invalidateRankings } from '@/common/lib/invalidations'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { isOwned, ownedVariantIds } from '@/common/lib/ownership'
@@ -62,7 +63,7 @@ export function AddTierListItemsPanel({
   const addMutation = useMutation({
     mutationFn: () => addTierListItems(tierListId, [...selected]),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.detail(tierListId) })
+      invalidateRankings(queryClient)
       onClose()
     },
   })

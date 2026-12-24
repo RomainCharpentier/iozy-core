@@ -11,6 +11,7 @@ import {
   setTierListItemRank,
   updateTierList,
 } from '@/common/api/tierLists'
+import { invalidateRankings } from '@/common/lib/invalidations'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { TierBoard } from '@/common/components/classement/TierBoard'
@@ -48,9 +49,8 @@ export function CustomTierBoardPage() {
 
   const rankMutation = useMutation({
     mutationFn: ({ entityId, rank }: { entityId: string; rank: Rank | null }) => setTierListItemRank(id!, entityId, rank),
-    onSuccess: (_result, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.detail(id!) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.entitySummary(variables.entityId) })
+    onSuccess: () => {
+      invalidateRankings(queryClient)
       // Quick ranking: chaining to the next work replaces the
       // closing of the picker (see useQuickRank).
       if (quickRank.isActive) quickRank.next()
@@ -67,7 +67,7 @@ export function CustomTierBoardPage() {
     // be possible to restore, and it no longer exists once the work is removed.
     mutationFn: (entree: TierListEntryDto) => removeTierListItem(id!, entree.entityId),
     onSuccess: (_result, entree) => {
-      invaliderApresItem(entree.entityId)
+      invalidateRankings(queryClient)
       quickRank.stop()
       setActiveEntry(null)
       // Same convention as the wishes, the recorded prices and the experiences.
@@ -78,7 +78,7 @@ export function CustomTierBoardPage() {
         onAction: async () => {
           await addTierListItems(id!, [entree.entityId])
           if (entree.rank) await setTierListItemRank(id!, entree.entityId, entree.rank)
-          invaliderApresItem(entree.entityId)
+          invalidateRankings(queryClient)
         },
       })
     },
@@ -91,24 +91,13 @@ export function CustomTierBoardPage() {
     removeItemMutation.reset()
   }
 
-  /** The detail page of the work shows its memberships (see TomesGridSection):
-   *  without this invalidation, it would keep announcing this list. */
-  function invaliderApresItem(entityId: string) {
-    queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.detail(id!) })
-    queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.entitySummary(entityId) })
-  }
-
   // PATCH /tier-lists/{id} existed without a caller: a typo in the
   // name of a list was final, the only way out being to delete it and
   // add everything again.
   const renameMutation = useMutation({
     mutationFn: (name: string) => updateTierList(id!, { name }),
-    onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.detail(id!) })
-      // The name is also read from the list of Tier Lists of this universe and
-      // from the detail page of a work (entitySummary carries tierListName).
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.custom(updated.entityTypeId) })
-      queryClient.invalidateQueries({ queryKey: ['tierLists', 'entitySummary'] })
+    onSuccess: () => {
+      invalidateRankings(queryClient)
       setRenaming(false)
       setMenuOpen(false)
     },
@@ -122,7 +111,9 @@ export function CustomTierBoardPage() {
   const deleteMutation = useMutation({
     mutationFn: () => deleteTierList(id!),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.custom(detailQuery.data!.list.entityTypeId) })
+      // Read again by the next screen only: here, the deleted list would answer 404.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.all, refetchType: 'none' })
+      queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
       navigate('/collection?vue=classement')
     },
   })

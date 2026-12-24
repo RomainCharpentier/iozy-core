@@ -54,6 +54,9 @@ describe('after an ownership', () => {
       'works',
       'purchases',
       'share/friends/activity',
+      // A new work waits on the board of its category.
+      'tierLists',
+      'share/my-space',
     ])
     expect(queryKeys.insights.value.slice(0, 1)).toEqual(['insights'])
     expect(queryKeys.insights.stats.slice(0, 1)).toEqual(['insights'])
@@ -169,6 +172,6 @@ describe('after a new title or cover', () => {
 
     invalidateAfterWorkLooks(client, 'e1')
 
-    expect(prefixes()).toEqual(['entities/e1', 'works'])
+    expect(prefixes()).toEqual(['entities/e1', 'works', 'tierLists', 'share/my-space'])
   })
 })

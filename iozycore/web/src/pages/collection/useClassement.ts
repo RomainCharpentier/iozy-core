@@ -50,7 +50,8 @@ export function useClassement() {
     }))
     .filter((u) => u.counts.total > 0 || u.listes.length > 0)
   // Nothing is chosen before everything is there: the first category to answer is not the first one.
-  const chargement = requetes.some((q) => q.isLoading)
+  // A failed one that is read again must not hide the board on screen.
+  const chargement = requetes.some((q) => q.isLoading && q.errorUpdateCount === 0)
 
   return {
     univers,

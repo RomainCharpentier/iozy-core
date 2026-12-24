@@ -4077,3 +4077,10 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 - Statuts remis à jour dans la feuille de route : A-23 (lot 338), D-03 (329), F-03 (330). N-04 : le compteur de l'onglet
   est refusé depuis le 2026-12-10 ; reste la notification.
 - Pas fait : la liste de ce que j'offre à tout le monde ; prévenir celui qui offre quand l'envie disparaît.
+
+### Lot 383 — Un rang donné se voit partout
+
+- Un rang donné sur une fiche n'arrivait dans « Classement » qu'après 30 secondes : la vue gardait sa copie. Pareil pour
+  le nombre d'œuvres d'une liste, une œuvre tout juste ajoutée, un titre ou une jaquette corrigés.
+- L'import BoardGameGeek rafraîchit la collection ; supprimer une œuvre la retire de l'accueil et de « Mes manques ».
+- Une seule fonction pour tous ces écrans : `invalidateRankings`.

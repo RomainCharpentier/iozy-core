@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { deleteEntity } from '@/common/api/entities'
-import { queryKeys } from '@/common/lib/queryKeys'
+import { invaliderApresEnvie, invaliderApresPossession } from '@/common/lib/invalidations'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 
 /**
@@ -31,7 +31,8 @@ export function DeleteEntitySection({ entityId, entityTitle }: { entityId: strin
   const deleteMutation = useMutation({
     mutationFn: () => deleteEntity(entityId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
+      invaliderApresPossession(queryClient)
+      invaliderApresEnvie(queryClient)
       navigate('/')
     },
   })

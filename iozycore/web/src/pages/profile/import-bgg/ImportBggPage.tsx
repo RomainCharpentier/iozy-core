@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { importBggCollection } from '@/common/api/metadata'
-import { queryKeys } from '@/common/lib/queryKeys'
+import { invaliderApresPossession } from '@/common/lib/invalidations'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
@@ -16,9 +16,7 @@ export function ImportBggPage() {
 
   const importMutation = useMutation({
     mutationFn: importBggCollection,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
-    },
+    onSuccess: () => invaliderApresPossession(queryClient),
   })
 
   return (

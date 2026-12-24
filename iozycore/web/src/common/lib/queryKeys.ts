@@ -145,6 +145,7 @@ export const queryKeys = {
     toCheck: ['admin', 'toCheck'] as const,
   },
   tierLists: {
+    all: ['tierLists'] as const,
     general: (entityTypeId: string) => ['tierLists', 'general', entityTypeId] as const,
     // null = the cross-cutting "all categories" lists (see TierListDto.entityTypeId) -
     // a separate family, never mixed with those of a given universe.

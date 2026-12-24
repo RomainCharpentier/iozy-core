@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import { getEntityTierSummary, setGeneralRank } from '@/common/api/tierLists'
+import { invalidateRankings } from '@/common/lib/invalidations'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { TierBadge } from '@/common/components/TierBadge'
 import { TierPicker } from '@/common/components/TierPicker'
@@ -39,7 +40,7 @@ export function TierSummarySection({
   const rankMutation = useMutation({
     mutationFn: (rank: Rank | null) => setGeneralRank(entityId, rank),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.entitySummary(entityId) })
+      invalidateRankings(queryClient)
       setPicking(false)
     },
   })

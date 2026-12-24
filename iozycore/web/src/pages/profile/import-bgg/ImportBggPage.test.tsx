@@ -10,13 +10,15 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { ImportBggPage } from './ImportBggPage'
 
 const metadata = vi.hoisted(() => ({ importBggCollection: vi.fn() }))
 vi.mock('@/common/api/metadata', () => metadata)
 
+let queryClient: QueryClient
+
 function enrobage({ children }: { children: ReactNode }) {
-  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   return (
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>{children}</MemoryRouter>
@@ -25,6 +27,8 @@ function enrobage({ children }: { children: ReactNode }) {
 }
 
 async function importer() {
+  queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  queryClient.setQueryData(queryKeys.works.list, [])
   render(<ImportBggPage />, { wrapper: enrobage })
   await userEvent.type(screen.getByLabelText('Pseudo BoardGameGeek'), 'quelquun')
   await userEvent.click(screen.getByRole('button', { name: 'Importer' }))
@@ -48,6 +52,8 @@ describe('the BGG import result', () => {
     expect(
       await screen.findByText('2 jeux ajoutés, 1 déjà présent, sur 3 jeux trouvés sur BoardGameGeek.'),
     ).toBeInTheDocument()
+    // The imported games are owned: the collection must show them at once.
+    expect(queryClient.getQueryState(queryKeys.works.list)?.isInvalidated).toBe(true)
   })
 
   it('shows the reason given by the server when BGG did not answer', async () => {

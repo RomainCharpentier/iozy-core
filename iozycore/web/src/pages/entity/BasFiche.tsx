@@ -6,7 +6,7 @@ import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { libelleSectionExperiences } from '@/common/lib/experiences'
 import { mouvementReduit } from '@/common/lib/volJaquette'
-import { queryKeys } from '@/common/lib/queryKeys'
+import { invalidateRankings } from '@/common/lib/invalidations'
 import { RANKS, type Rank } from '@/common/types/tierList'
 import type { ExperienceResponse, TagDto, VariantDto } from '@/common/types/api'
 import { ExperiencesSection } from './ExperiencesSection'
@@ -62,7 +62,7 @@ export function BasFiche({
   }, [ouvert])
   const classer = useMutation({
     mutationFn: (nouveau: Rank | null) => setGeneralRank(entityId, nouveau),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.entitySummary(entityId) }),
+    onSuccess: () => invalidateRankings(queryClient),
   })
   const section = libelleSectionExperiences(typesDExperience)
   const presents = tags.filter((tag) => tagIds.includes(tag.id))

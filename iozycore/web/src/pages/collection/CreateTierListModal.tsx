@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { createTierList } from '@/common/api/tierLists'
 import { listEntityTypes } from '@/common/api/entityTypes'
+import { invalidateRankings } from '@/common/lib/invalidations'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { TierBadge } from '@/common/components/TierBadge'
@@ -49,7 +50,7 @@ export function CreateTierListModal({
         description: description.trim() || undefined,
       }),
     onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tierLists.custom(entityTypeId) })
+      invalidateRankings(queryClient)
       navigate(`/tier-lists/${created.id}`)
     },
   })

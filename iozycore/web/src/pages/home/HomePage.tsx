@@ -11,7 +11,7 @@ import { useJeLAi } from '@/common/hooks/useJeLAi'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { isoLocal } from '@/common/lib/releaseDate'
 import { useToast } from '@/common/lib/toast'
-import type { ChezToi, Scene } from './scene'
+import { stripAround, type ChezToi, type Scene } from './scene'
 import { useAccueil } from './useAccueil'
 import { Bande } from './Bande'
 import { Couverture, Rangee } from './Couvertures'
@@ -249,27 +249,28 @@ function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
       </dl>
     )
   }
-  const MAX = 9
-  const vus = chezToi.numeros.slice(-MAX)
-  const caches = chezToi.numeros.length - vus.length
+  const { before, shown, after } = stripAround(chezToi.numeros, chezToi.prochain)
   return (
     <div className="mt-6">
       <p className="mb-2 text-textDim surtitre">{chezToi.titre}</p>
       <ol className="flex flex-wrap items-end gap-1.5" aria-label={chezToi.titre}>
-        {caches > 0 && <li className="self-center pr-1 text-sm text-textDim">+{caches}</li>}
-        {vus.map((n) => (
-          <li key={n} className="flex h-14 w-10 items-end justify-center rounded-sm bg-surface pb-1 font-display text-sm font-bold">
-            {n}
-          </li>
-        ))}
-        {chezToi.prochain != null && (
-          <li
-            aria-label={`Le prochain : ${chezToi.prochain}`}
-            className="flex h-14 w-10 items-end justify-center rounded-sm border-2 border-dashed border-accent pb-1 font-display text-sm font-bold text-accent"
-          >
-            {chezToi.prochain}
-          </li>
+        {before > 0 && <li className="self-center pr-1 text-sm text-textDim">+{before}</li>}
+        {shown.map((n) =>
+          n === chezToi.prochain ? (
+            <li
+              key={n}
+              aria-label={`Le prochain : ${n}`}
+              className="flex h-14 w-10 items-end justify-center rounded-sm border-2 border-dashed border-accent pb-1 font-display text-sm font-bold text-accent"
+            >
+              {n}
+            </li>
+          ) : (
+            <li key={n} className="flex h-14 w-10 items-end justify-center rounded-sm bg-surface pb-1 font-display text-sm font-bold">
+              {n}
+            </li>
+          ),
         )}
+        {after > 0 && <li className="self-center pl-1 text-sm text-textDim">+{after}</li>}
       </ol>
     </div>
   )

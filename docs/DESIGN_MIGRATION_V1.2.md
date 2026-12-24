@@ -4096,3 +4096,9 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 
 - Les tags décrivent le catalogue commun : seul un administrateur les pose. Le bouton de la fiche s'affichait pour tous et
   ouvrait un panneau vide. Les autres comptes lisent les tags de l'œuvre, et rien quand elle n'en a pas.
+
+
+### Lot 386 — Le tome qui manque, à sa place sur l'accueil
+
+- Avec un trou dans une série (les tomes 1 à 36 sans le 11), l'accueil dessinait la case du 11 après le 36. Elle est
+  maintenant entre le 10 et le 12, avec le nombre de tomes cachés de chaque côté.

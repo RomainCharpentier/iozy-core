@@ -152,6 +152,16 @@ function combien(o: WorkProgressDto): string {
   return ''
 }
 
+/** At most ten numbers around the next one: a gap stands between its neighbours, not after the last. */
+export function stripAround(owned: number[], next: number | null): { before: number; shown: number[]; after: number } {
+  const MAX = 10
+  const all = [...owned, ...(next != null ? [next] : [])].sort((a, b) => a - b)
+  const last = Math.max(all.length - MAX, 0)
+  const start = next == null ? last : Math.min(Math.max(all.indexOf(next) - 4, 0), last)
+  const shown = all.slice(start, start + MAX)
+  return { before: start, shown, after: all.length - start - shown.length }
+}
+
 /** "Le prochain : tome 6." */
 function prochainDe(ligne: ToBuyLineDto | undefined): string {
   const e = ligne?.elements[0]

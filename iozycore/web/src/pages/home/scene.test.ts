@@ -7,7 +7,25 @@
 import { describe, expect, it } from 'vitest'
 import { typeDeCollection } from '@/test/fixtures'
 import type { ExperienceResponse, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
-import { composerAccueil, type EntreesAccueil } from './scene'
+import { composerAccueil, stripAround, type EntreesAccueil } from './scene'
+
+describe('the volumes of the scene', () => {
+  const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+
+  it('puts a gap in its place, between its neighbours', () => {
+    const owned = upTo(36).filter((n) => n !== 11)
+    expect(stripAround(owned, 11)).toEqual({ before: 6, shown: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16], after: 20 })
+  })
+
+  it('ends on the next volume when nothing is missing before it', () => {
+    expect(stripAround(upTo(12), 13)).toEqual({ before: 3, shown: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13], after: 0 })
+    expect(stripAround([1, 2], 3)).toEqual({ before: 0, shown: [1, 2, 3], after: 0 })
+  })
+
+  it('shows the last ones when no next volume is known', () => {
+    expect(stripAround(upTo(12), null)).toEqual({ before: 2, shown: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], after: 0 })
+  })
+})
 
 const NOW = new Date('2026-12-07T18:00:00')
 const MANGA = { ...typeDeCollection('MANGA', 'Manga'), allowedExperienceTypes: ['IN_PROGRESS', 'READ', 'ABANDONED'] }

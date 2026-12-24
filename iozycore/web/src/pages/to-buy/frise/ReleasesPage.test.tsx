@@ -146,7 +146,7 @@ describe('ReleasesPage', () => {
     rendre()
 
     await ceQuiSort()
-    expect(screen.getByText('Aujourd’hui').parentElement).toHaveClass('ml-28')
+    expect(screen.getByText('Aujourd’hui').parentElement).toHaveClass('ml-32')
   })
 
   it('outlines what is out and not here yet, and "Je l’ai" takes it out of the list', async () => {

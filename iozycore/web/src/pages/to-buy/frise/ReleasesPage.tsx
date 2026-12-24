@@ -225,7 +225,7 @@ export function ReleasesPage() {
           </div>
 
           <section aria-label="Frise des sorties" className="relative -mx-4 [mask-image:linear-gradient(90deg,transparent,#000_24px,#000_calc(100%-56px),transparent)] md:-mx-6 lg:mx-0">
-            <div ref={rangee} className="defilement-discret flex items-end gap-5 overflow-x-auto px-4 pb-6 md:px-6">
+            <div ref={rangee} className="defilement-discret flex items-end gap-5 overflow-x-auto px-4 pt-2 pb-6 md:px-6">
               {sortis.length > 0 && (
                 <ul aria-label="Déjà sortis" className="flex shrink-0 items-end gap-4">
                   {sortis.map((ligne) => (
@@ -248,7 +248,7 @@ export function ReleasesPage() {
               )}
 
               {/* The word stands on the left of the line: with nothing out there, it needs its own room. */}
-              <div ref={aujourdhuiRef} aria-hidden="true" className={`relative mr-2 flex h-[21rem] w-1 shrink-0 self-end rounded-full bg-textPrimary ${sortis.length > 0 ? 'ml-2' : 'ml-28'}`}>
+              <div ref={aujourdhuiRef} aria-hidden="true" className={`relative mr-2 flex h-[21rem] w-1 shrink-0 self-end rounded-full bg-textPrimary ${sortis.length > 0 ? 'ml-2' : 'ml-32'}`}>
                 <span className="absolute top-0 right-4 w-32 text-right text-textPrimary surtitre">Aujourd’hui</span>
               </div>
 
@@ -347,7 +347,7 @@ function Sortie({
       aria-label={nom}
       aria-pressed={choisie}
       data-cle={cleDeSortie(entry)}
-      className={`group block rounded-xl text-left ${largeur} ${choisie ? 'ring-2 ring-textPrimary ring-offset-4 ring-offset-transparent' : ''}`}
+      className={`group block rounded-xl text-left ${largeur} ${choisie ? 'outline-2 outline-offset-6 outline-textPrimary' : ''}`}
     >
       <span className={`block aspect-[2/3] overflow-hidden ${manquante ? 'iozy-manque iozy-teinte rounded-lg p-1' : ''}`}>
         <Jaquette

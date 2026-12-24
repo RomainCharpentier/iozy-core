@@ -4223,3 +4223,8 @@ Quand la jaquette d'un tome ne charge pas (la BnF en refuse), la fiche montrait 
 ## Lot 410 : « Aujourd'hui » en entier sur la frise
 
 Sans tome déjà sorti à sa gauche, le mot était coupé (« UI »). Il a sa place.
+
+
+## Lot 411 : la sortie choisie a un cadre net
+
+Le cadre collait à la jaquette, épais, et la barre défilante le rognait en haut. Il est fin et détaché ; « Aujourd'hui » s'écarte aussi du fondu sur téléphone.

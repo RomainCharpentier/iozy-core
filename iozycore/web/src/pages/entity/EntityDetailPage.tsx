@@ -85,7 +85,7 @@ import {
   CLE_OEUVRE_ENTIERE,
   copiesARetirer,
   editionComptee,
-  estObjetUnique,
+  questionUtile,
   gesteJeLAi,
   provenanceDuTotal,
 } from './elementsOeuvre'
@@ -580,10 +580,6 @@ export function EntityDetailPage() {
   // The edition the works read model counts, which is the one whose total the page types.
   const editionDuTotal = editionComptee(groupes, editionSuivie)
   const totalEditable = !estInvite && !!editionDuTotal && editionDuTotal.editionName !== ''
-  // Shown only where they serve (owner, 2026-12-10): the question when something is
-  // missing (or a status is set, to take it back), the total on the page when unknown.
-  const questionUtile =
-    !!work && !estObjetUnique(work) && (work.collectorStatus !== 'ONGOING' || work.elements.some((e) => e.state === 'MISSING' || e.state === 'WANTED'))
   // The shape the type declares; null for a custom type left as created: the whole cover.
   const forme = declaredAspectClassName(entityType)
 
@@ -646,6 +642,7 @@ export function EntityDetailPage() {
 
   const auteur = creatorFrom(entity.attributes)
   const ongoing = isSeriesOngoing(entity.attributes)
+  const terminee = ongoing === false
   const statut = statutAffiche(entity.attributes)
   const statutSerie = libelleStatutSerie(entity.attributes.seriesStatus)
   const startYear = typeof entity.attributes.startYear === 'string' ? entity.attributes.startYear : null
@@ -928,6 +925,7 @@ export function EntityDetailPage() {
           ) : work ? (
             <PanneauOeuvre
               work={work}
+              terminee={terminee}
               ecartes={ecartes}
               consultation={estInvite}
               question={
@@ -960,7 +958,7 @@ export function EntityDetailPage() {
                 ) : null
               }
               statut={
-                estInvite || !questionUtile ? undefined : (
+                estInvite || !questionUtile(work, terminee) ? undefined : (
                   <StatutCollection
                     statut={work.collectorStatus}
                     enCours={statutMutation.isPending}

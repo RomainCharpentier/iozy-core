@@ -10,7 +10,9 @@ import { edition, possession } from '@/test/fixtures'
 import {
   copiesARetirer,
   editionComptee,
+  estObjetUnique,
   gesteJeLAi,
+  questionUtile,
   phraseDesManques,
   phraseProchaineSortie,
   provenanceDuTotal,
@@ -108,6 +110,31 @@ describe('the line under the count', () => {
   it('says complete only when the total is known and reached', () => {
     expect(phraseDesManques(oeuvre({ ownedCount: 14, missingCount: 0 }))).toBe('Complet')
     expect(phraseDesManques(oeuvre({ totalCount: null, totalKnown: false, missingCount: 0 }))).toBe('')
+  })
+})
+
+describe('the shape of the page follows the object (A-20)', () => {
+  const tome = (n: number, state: WorkElementDto['state'] = 'OWNED') => element({ key: `volume-${n}`, number: n, state })
+  const oneShot = oeuvre({ ownedCount: 1, totalCount: 1, missingCount: 0, elements: [tome(1)] })
+
+  it('reads a finished series of one volume as a single object', () => {
+    expect(estObjetUnique(oneShot, true)).toBe(true)
+  })
+
+  it('keeps the count of a series that may go on, or that has more volumes', () => {
+    expect(estObjetUnique(oneShot, false)).toBe(false)
+    expect(estObjetUnique({ ...oneShot, totalCount: null, totalKnown: false }, true)).toBe(false)
+    expect(estObjetUnique({ ...oneShot, totalCount: 2, elements: [tome(1), tome(2, 'MISSING')] }, true)).toBe(false)
+  })
+
+  it('asks "Je complète cette série ?" on a series with gaps, never on a game nor a single object', () => {
+    const serie = oeuvre({ elements: [tome(1), tome(2, 'MISSING')] })
+    expect(questionUtile(serie, true)).toBe(true)
+    const source = { provider: 'BGG', fallback: false, note: null, groupName: null, scope: null }
+    expect(questionUtile({ ...serie, elementsSource: source }, false)).toBe(false)
+    expect(questionUtile({ ...serie, elementsSource: source, collectorStatus: 'PAUSED', collectorStatusChosen: false }, false)).toBe(false)
+    expect(questionUtile({ ...serie, elementsSource: source, collectorStatus: 'PAUSED', collectorStatusChosen: true }, false)).toBe(true)
+    expect(questionUtile({ ...oneShot, elements: [tome(1, 'MISSING')] }, true)).toBe(false)
   })
 })
 

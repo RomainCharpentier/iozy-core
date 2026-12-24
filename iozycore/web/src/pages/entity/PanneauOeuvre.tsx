@@ -14,6 +14,7 @@ import { compteDesExtensions, estObjetUnique, LIBELLES_STATUT, phraseDesManques,
  */
 export function PanneauOeuvre({
   work,
+  terminee = false,
   consultation,
   total,
   statut,
@@ -22,6 +23,8 @@ export function PanneauOeuvre({
   ecartes,
 }: {
   work: WorkDto
+  /** The publication is known to be over: one volume is then a single object. */
+  terminee?: boolean
   /** The keys of the elements of this work set aside with "Pas ce tome". */
   ecartes?: ReadonlySet<string>
   consultation: boolean
@@ -35,7 +38,7 @@ export function PanneauOeuvre({
   const totalConnu = work.totalCount !== null
   const manques = phraseDesManques(work, ecartes)
   // A single object has no count: its one element already says whether I have it.
-  const unique = estObjetUnique(work)
+  const unique = estObjetUnique(work, terminee)
   const extensions = compteDesExtensions(work)
   const prochaineSortie = work.nextRelease && (
     <p className="text-secondaire font-medium">

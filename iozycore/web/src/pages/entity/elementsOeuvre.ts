@@ -81,10 +81,24 @@ export function phraseDesManques(work: WorkDto, ecartes: ReadonlySet<string> = n
   return ''
 }
 
-/** A-20: a work made of itself alone (a game, a poster). Its count would only ever say "1 / 1". */
-export function estObjetUnique(work: WorkDto): boolean {
+/**
+ * A-20: a work made of itself alone (a game, a poster), or a finished series of
+ * one volume. Its count would only ever say "1 / 1". A series that may go on keeps its count.
+ */
+export function estObjetUnique(work: WorkDto, terminee: boolean): boolean {
   const comptes = work.elements.filter((e) => !e.optional)
-  return comptes.length === 1 && comptes[0].key === CLE_OEUVRE_ENTIERE
+  return comptes.length === 1 && (comptes[0].key === CLE_OEUVRE_ENTIERE || (terminee && work.totalCount === 1))
+}
+
+/**
+ * Is "Je complète cette série ?" worth asking: something is missing, or a status is
+ * set and can be taken back (owner, 2026-12-10). Not on a single object, nor on a game
+ * (only games have a source of derived elements, A-20), unless a chosen status is to be undone.
+ */
+export function questionUtile(work: WorkDto, terminee: boolean): boolean {
+  if (work.collectorStatusChosen && work.collectorStatus !== 'ONGOING') return true
+  if (work.elementsSource !== null || estObjetUnique(work, terminee)) return false
+  return work.collectorStatus !== 'ONGOING' || work.elements.some((e) => e.state === 'MISSING' || e.state === 'WANTED')
 }
 
 /**

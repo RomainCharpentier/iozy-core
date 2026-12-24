@@ -116,6 +116,15 @@ describe('the panel of a work', () => {
     expect(screen.getByRole('button', { name: 'Hades' })).toBeInTheDocument()
   })
 
+  it('counts nothing on a finished series of one volume, but keeps the count while it goes on (A-20)', () => {
+    const work = oeuvre({ ownedCount: 1, totalCount: 1, missingCount: 0, elements: [tome(1, 'OWNED')] })
+    const { rerender } = render(<PanneauOeuvre work={work} terminee consultation={false} total={null} grille={grille(work)} />)
+    expect(screen.queryByText(/\d+ \/ \d+|possédé|Complet/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tome 1' })).toBeInTheDocument()
+    rerender(<PanneauOeuvre work={work} consultation={false} total={null} grille={grille(work)} />)
+    expect(screen.getByText('1 / 1')).toBeInTheDocument()
+  })
+
   it('counts the expansions of a game, never "complete" nor a fraction (A-20)', () => {
     const jeu: WorkElementDto = { ...tome(1, 'OWNED'), key: 'work', label: 'Terraforming Mars', number: null }
     const extension = (cle: string, etat: WorkElementDto['state']): WorkElementDto => ({ ...tome(2, etat), key: cle, label: cle, number: null })

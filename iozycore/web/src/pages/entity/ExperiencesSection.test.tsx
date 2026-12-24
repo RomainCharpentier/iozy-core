@@ -33,6 +33,18 @@ it('records an experience without a rating unless one is given', async () => {
   expect(api.recordExperience.mock.calls[0][0]).toMatchObject({ entityId: 'e1', experienceType: 'READ', rating: undefined })
 })
 
+it('dates it of the day here, also just after midnight', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24, 0, 30) })
+  try {
+    show()
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter une expérience' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(api.recordExperience.mock.calls[0][0]).toMatchObject({ occurredAt: '2026-12-24' })
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('records the rating once it is given', async () => {
   show()
   await userEvent.click(screen.getByRole('button', { name: 'Ajouter une expérience' }))

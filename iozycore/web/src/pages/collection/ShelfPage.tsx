@@ -30,6 +30,7 @@ import {
 
 import { useAuth } from '@/common/hooks/useAuth'
 import { useNow } from '@/common/hooks/useNow'
+import { isoLocal } from '@/common/lib/releaseDate'
 import { AplatChiffre, PageAffiche } from '@/common/components/PageAffiche'
 import { EtatVide } from '@/common/components/EtatVide'
 import { useDonneesCollection } from './useDonneesCollection'
@@ -160,7 +161,7 @@ export function ShelfPage() {
 
   const now = useNow()
   const addedThisMonthCount = useMemo(() => {
-    const currentMonth = now.toISOString().slice(0, 7) // "YYYY-MM"
+    const currentMonth = isoLocal(now).slice(0, 7) // "YYYY-MM"
     return ownerships.filter((o) => o.status === 'OWNED' && o.acquiredAt.startsWith(currentMonth)).length
   }, [ownerships, now])
 

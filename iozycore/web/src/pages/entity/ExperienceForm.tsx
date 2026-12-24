@@ -6,6 +6,7 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { variantLabel } from '@/common/lib/attributsTome'
 import { doneFirst, libelleExperienceType } from '@/common/lib/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { isoLocal } from '@/common/lib/releaseDate'
 import type { VariantDto } from '@/common/types/api'
 import { RatingPicker } from './RatingPicker'
 import { ShareWithFriends } from './ShareWithFriends'
@@ -59,9 +60,7 @@ export function ExperienceForm({
           entityId,
           variantId: variantId || undefined,
           experienceType,
-          // YYYY-MM-DD format expected by the backend, in explicit UTC
-          // (same choice as on the iOS side, not the local time zone).
-          occurredAt: new Date().toISOString().slice(0, 10),
+          occurredAt: isoLocal(new Date()),
           rating: rating ?? undefined,
           comment: comment.trim() || undefined,
           shared: shared && comment.trim() !== '',

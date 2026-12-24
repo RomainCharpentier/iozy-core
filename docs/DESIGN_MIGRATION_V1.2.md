@@ -4143,3 +4143,8 @@ Scanner « One Piece » pouvait tomber sur « One Piece Party » et répondre po
 ## Lot 394 : la collection suit un nouveau titre, une jaquette, un tag
 
 Après un changement sur la fiche, « Ma collection » gardait l'ancien titre, l'ancienne jaquette ou l'ancien filtre par tag pendant trente secondes. Elle se relit tout de suite.
+
+
+## Lot 395 : après minuit, c'est bien aujourd'hui
+
+Une expérience notée sur la fiche juste après minuit était datée de la veille (heure universelle), et partait dans le bilan de l'année d'avant le 1er janvier. Elle prend la date de l'appareil, comme sur l'accueil ; « ajouts ce mois » aussi.

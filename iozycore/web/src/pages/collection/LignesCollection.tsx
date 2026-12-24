@@ -80,7 +80,7 @@ function etatDe(progres: WorkProgressDto | undefined): string {
 
 // Narrow (a phone): the cover, the title, the count, the rank. Wide: every column.
 const GRILLE =
-  'grid grid-cols-[34px_minmax(0,1fr)_76px_44px] items-center gap-x-3 @2xl:grid-cols-[34px_minmax(0,1fr)_88px_96px_124px_52px_108px]'
+  'grid grid-cols-[34px_minmax(0,1fr)_76px_44px] items-center gap-x-3 @2xl:grid-cols-[34px_minmax(0,1fr)_88px_104px_116px_52px_108px]'
 const LARGE = 'hidden @2xl:block'
 
 /**
@@ -204,7 +204,7 @@ export function LignesCollection({
           </div>
           {enTete('titre')}
           {enTete('chez', 'text-right')}
-          {enTete('etat', LARGE)}
+          {enTete('etat', `${LARGE} pl-3`)}
           <div role="columnheader" className={`surtitre text-textDim ${LARGE}`}>
             Détail
           </div>
@@ -228,7 +228,7 @@ export function LignesCollection({
               <Link
                 to={`/entity/${l.id}`}
                 onClick={(event) => ouvrir(event, l.id)}
-                className="block truncate text-corps font-semibold after:absolute after:inset-0"
+                className="line-clamp-2 text-corps leading-tight font-semibold after:absolute after:inset-0"
               >
                 {l.titre}
               </Link>
@@ -246,7 +246,7 @@ export function LignesCollection({
                 </>
               )}
             </div>
-            <div role="cell" className={`truncate ${LARGE}`}>
+            <div role="cell" className={`truncate pl-3 ${LARGE}`}>
               {l.etat}
             </div>
             <div role="cell" title={l.detail} className={`truncate text-textDim ${LARGE}`}>

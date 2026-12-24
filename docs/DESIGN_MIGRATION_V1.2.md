@@ -4273,3 +4273,8 @@ La pastille de l'historique cassait sur deux lignes au téléphone ; elle dit «
 ## Lot 420 : les filtres de Collection ne se touchent plus
 
 À 360 px, « À compléter » passait sous « Tout » et le bouton des réglages tombait seul sur une ligne. Chaque filtre part de sa propre largeur.
+
+
+## Lot 421 : la Liste montre les titres entiers
+
+« Frieren: Beyond Journe… » et les deux Zelda se confondaient : le titre prend deux lignes, et « Chez toi » ne colle plus à « État ».

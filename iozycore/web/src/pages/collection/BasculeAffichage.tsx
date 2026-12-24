@@ -31,7 +31,7 @@ export function BasculeAffichage({
             role="radio"
             aria-checked={actif}
             onClick={() => onChoisir(cle)}
-            className={`min-h-11 rounded-full px-2 text-secondaire sm:px-3 whitespace-nowrap transition-colors ${
+            className={`min-h-11 rounded-full px-2 max-[380px]:px-1 text-secondaire sm:px-3 whitespace-nowrap transition-colors ${
               actif ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
             }`}
           >
@@ -45,7 +45,7 @@ export function BasculeAffichage({
         role="radio"
         aria-checked={classement}
         onClick={onClassement}
-        className={`min-h-11 rounded-full px-2 text-secondaire sm:px-3 whitespace-nowrap transition-colors ${
+        className={`min-h-11 rounded-full px-2 max-[380px]:px-1 text-secondaire sm:px-3 whitespace-nowrap transition-colors ${
           classement ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
         }`}
       >

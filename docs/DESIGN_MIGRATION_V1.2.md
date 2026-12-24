@@ -4268,3 +4268,8 @@ Blanc sur la jaquette, il se perdait dans les images claires : un voile court pa
 ## Lot 419 : « Sans verdict » sur une ligne
 
 La pastille de l'historique cassait sur deux lignes au téléphone ; elle dit « ancienne analyse ».
+
+
+## Lot 420 : les filtres de Collection ne se touchent plus
+
+À 360 px, « À compléter » passait sous « Tout » et le bouton des réglages tombait seul sur une ligne. Chaque filtre part de sa propre largeur.

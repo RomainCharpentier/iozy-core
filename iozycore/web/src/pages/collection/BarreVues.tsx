@@ -26,9 +26,10 @@ const FILTRES: { cle: FiltreCollection; libelle: string }[] = [
  * the "Affichage" panel (UI review of 2026-10-13): changed rarely, they made
  * the toolbar take about 40% of a phone screen before the first cover.
  *
- * <p>On a phone, the four filters take the full width, each its
- * share: placed at their natural width, they went over 390 px and the
- * whole page started to scroll sideways (batch 148).
+ * <p>On a phone, the four filters take the full width, from
+ * their own width up: at their natural width they went over 390 px and the
+ * whole page scrolled sideways (batch 148), and in equal shares they ran into
+ * each other at 360 px.
  */
 export function BarreVues({
   filtre,
@@ -66,12 +67,12 @@ export function BarreVues({
             role="radio"
             aria-checked={actif}
             onClick={() => onFiltre(cle)}
-            className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1.5 text-mention whitespace-nowrap transition-colors ${pleineLargeur ? '' : 'sm:flex-none sm:gap-1.5 sm:px-3.5 sm:text-secondaire'} ${
+            className={`flex min-h-11 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 max-[400px]:px-1 text-mention whitespace-nowrap transition-colors ${pleineLargeur ? '' : 'sm:flex-none sm:gap-1.5 sm:px-3.5 sm:text-secondaire'} ${
               actif ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
             }`}
           >
-            {cle === 'envies' && <Heart size={13} className={actif ? 'fill-current' : undefined} />}
-            {cle === 'suivies' && <CalendarCheck size={13} />}
+            {cle === 'envies' && <Heart size={13} className={`max-[359px]:hidden ${actif ? 'fill-current' : ''}`} />}
+            {cle === 'suivies' && <CalendarCheck size={13} className="max-[359px]:hidden" />}
             {libelle}
             {comptes && <span className={actif ? 'text-textDim' : 'text-faint'}>{comptes[cle]}</span>}
           </button>

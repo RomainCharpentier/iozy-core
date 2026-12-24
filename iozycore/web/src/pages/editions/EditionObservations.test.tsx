@@ -49,12 +49,11 @@ beforeEach(() => {
 })
 
 describe('the recorded prices of an edition', () => {
-  it('says when there is none, and offers no field to type one', async () => {
+  it('takes no room when there is none', async () => {
     await ecran()
 
-    expect(await screen.findByText(/Aucun prix relevé pour cette édition/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Relever un prix/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
+    await waitFor(() => expect(api.listMarketObservations).toHaveBeenCalled())
+    expect(screen.queryByText(/prix relevé/i)).not.toBeInTheDocument()
   })
 
   it('says it could not read them, never that there is none', async () => {

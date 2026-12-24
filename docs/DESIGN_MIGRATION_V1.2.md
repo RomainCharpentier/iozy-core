@@ -4183,3 +4183,8 @@ Ouvrir un classement éteignait toute la navigation. L'onglet Collection reste a
 ## Lot 402 : une boîte carrée reste carrée dans un classement
 
 Les classements coupaient chaque jaquette au format d'un livre (« INGSPA » pour Wingspan). Toutes gardent la même hauteur, chacune à sa forme.
+
+
+## Lot 403 : pas de bloc vide sous chaque édition
+
+« Prix relevés (0) » et « Aucun prix relevé » se répétaient sous chaque édition. Le bloc n'apparaît que s'il y a un prix, ou une lecture ratée.

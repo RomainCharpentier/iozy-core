@@ -75,6 +75,7 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
   })
 
   const observations = query.data ?? []
+  if (!query.isError && observations.length === 0) return null
 
   // The same listing followed over time produces several records. Lined up
   // without distinction, they read as several sellers - and that is
@@ -99,9 +100,6 @@ export function EditionObservations({ editionId, editionName }: { editionId: str
       </span>
 
       {query.isError && <ErrorBanner message={query.error.message} />}
-      {query.isSuccess && observations.length === 0 && (
-        <span className="text-mention text-textDim">Aucun prix relevé pour cette édition.</span>
-      )}
       <ul className="flex flex-col gap-0.5">
         {observations.map((observation) => (
           <li key={observation.id} className="flex items-center gap-2 text-xs">

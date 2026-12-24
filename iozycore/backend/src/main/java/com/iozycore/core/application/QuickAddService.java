@@ -115,8 +115,7 @@ public class QuickAddService {
 
     /**
      * Full variant with optional purchase price (see Ownership.updatePurchasePrice) -
-     * never guessed: null if not given when adding, stays editable afterwards
-     * via PATCH /api/ownerships/{id}/purchase-price.
+     * never guessed: null if not given when adding.
      */
     @Transactional
     public QuickAddResult addNewEntityWithOwnership(UUID entityTypeId, String title, OwnershipCondition condition,

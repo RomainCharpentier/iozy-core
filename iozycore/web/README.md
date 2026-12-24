@@ -8,8 +8,7 @@ IozyCore est une base de connaissances personnelle, auto-hébergée, où
 société, types personnalisés), suivre ce qu'on possède indépendamment de ce qu'on a vécu (lu,
 joué, terminé, avec note et commentaire), enrichi automatiquement via des
 API publiques gratuites. Ce dossier est le client Web (React) ; le backend
-(Spring Boot) est dans `../backend`. Le client iOS (`../ios`) est hors
-service depuis le 2026-08-29 : le Web est le client vivant.
+(Spring Boot) est dans `../backend`. Le Web est le seul client.
 
 Document de conception complet : `../../docs/CONCEPTION.md`. Ce README
 documente l'état du code tel qu'il existe.
@@ -27,12 +26,12 @@ web/
     pages/          UNE PAGE = UN DOSSIER, nommé comme son URL ; ses sous-pages en
                     sous-dossiers ; dedans, la page, ses composants, ses hooks, ses
                     tests, sans autre découpage
-                      auth/  collection/ (+ category/)  entity/ (+ apercu/)
-                      add/  scan/  import-photo/  discover/  tier-lists/ (+ board/)
-                      purchase-analysis/ (+ history/)
+                      home/  collection/ (+ category/)  entity/ (+ apercu/)
+                      add/  scan/  import-photo/  to-buy/ (+ frise/)
+                      purchase-analysis/ (+ history/)  tier-lists/board/
                       profile/ (+ administration/, import/, import-bgg/)
-                      suggestions/  releases/  recap/  stats/  editions/
-                      share/  entity-types/ (+ form/)  not-found/
+                      settings/  editions/  entity-types/ (+ form/)
+                      auth/  share/  offline/  not-found/
     common/         ce qui est partagé par plusieurs pages, et rien d'autre
                       components/   le design system (Carte, Chip, Jaquette, GrilleVolumes…)
                                     et layout/ (AppShell, en-têtes, barre d'onglets)
@@ -142,33 +141,18 @@ départ, seul `:5173` y était). Toute nouvelle origine servant cette app
 
 Le Web est **le seul client** : l'app iOS, hors service depuis le 2026-08-29,
 a été retirée le 2026-11-19 ; sur le téléphone, c'est cette app, installée.
-*Le paragraphe suivant date d'août : la barre compte aujourd'hui cinq
-destinations (voir `../../docs/USER_JOURNEYS.md`, §18).* La navigation a **trois entrées**, qui ne
-nomment aucun univers : **Ma collection** (`/`), **Ajouter** et la recherche
-(`/add`), **Découvrir** (`/discover`).
+La navigation a **trois destinations**, qui ne nomment
+aucun univers : **Accueil** (`/`), **Collection** (`/collection`) et **Mes manques**
+(`/to-buy`), plus la recherche (palette, Ctrl K). Chaque écran, chaque parcours et
+les anciennes adresses qui redirigent : `../../docs/USER_JOURNEYS.md`.
 
-Les autres écrans s'atteignent depuis ces trois-là :
-- la collection par catégorie (`/collection/:entityTypeId`), la fiche d'une
-  œuvre (`/entity/:id`) avec ses possessions, expériences, tags et relations,
-  les éditions (`/editions`) ;
-- **Envies** et **Suivre** sont des états d'une œuvre, à côté de « possédé » ;
-  `/wishlist` ne fait que rediriger vers la collection filtrée ;
-- le calendrier des sorties (`/releases`), les suggestions (`/suggestions`),
-  les statistiques (`/stats`) et le bilan (`/recap`) ;
-- les classements (`/tier-lists`) et l'analyse d'une annonce
-  (`/purchase-analysis`, avec son historique) ;
-- l'ajout rapide avec suggestions de métadonnées, le scan de code-barres par
-  caméra (`/scan`) et l'import de l'étagère depuis une photo (`/import-photo`) ;
-- l'éditeur de types de collection (`/types`), le profil (`/profile`, avec
-  l'import BGG et l'import de collection) et l'administration
-  (`/administration`, réservée à l'administrateur) ;
-- la page publique d'un compte (`/u/:pseudo`), sans compte.
+Hors ligne, l'app s'ouvre sur une **copie de poche** en lecture (`localStorage`,
+`lib/pocketCopy`) : ce qu'on possède, les envies, la liste de magasin. TanStack Query
+reste un cache mémoire, et rien ne s'écrit sans réseau.
 
-Volontairement pas construit : un cache hors-ligne des données. TanStack Query
-sert de cache mémoire pendant la session, mais rien n'est persisté (voir la
-section PWA : le service worker ne met en cache que la coquille, jamais
-`/api`). Le scan par caméra utilise `BarcodeDetector` (Chrome, Edge, Android) ;
-Safari et Firefox retombent sur la saisie manuelle de l'ISBN.
+Le scan par caméra utilise `BarcodeDetector` quand le navigateur l'a (Chrome, Edge,
+Android) ; Safari et Firefox chargent le lecteur de l'app (paquet `barcode-detector`).
+La saisie à la main reste toujours là.
 
 ### Installable sur l'écran d'accueil
 
@@ -178,11 +162,9 @@ Depuis le 2026-08-29, le build de production est une **PWA installable** :
 depuis `main.tsx` — **uniquement en production**, un cache d'app shell se
 mettant en travers du rechargement à chaud en développement.
 
-Le service worker met en cache **la coquille de l'app, jamais `/api`**. Ce
-n'est pas un revirement sur le hors-ligne ci-dessus : des données servies
-depuis un cache seraient une collection périmée présentée comme la vraie. Sa
-raison d'être est l'installation elle-même — un navigateur ne la propose pas
-sans gestionnaire `fetch`.
+Le service worker met en cache **la coquille de l'app, jamais `/api`**. Une réponse d'API servie
+depuis un cache serait une collection périmée présentée comme la vraie ; la copie de
+poche, elle, dit sa date.
 
 **Deux pièges côté serveur**, tous deux corrigés dans `nginx.conf` et invisibles
 en développement (Vite fait ce qu'il faut tout seul) : la table `mime.types` de
@@ -221,6 +203,8 @@ Ouvre `http://localhost:5173`.
   **propre pile Docker** (base + API sur `:8090`), joue les parcours, éteint
   tout, volumes compris. Rien à lancer avant, rien à nettoyer après.
   `npm run test:e2e:ui` ouvre l'interface de Playwright.
+- `npm run charte` — réécrit `tokens.css` depuis `tokens.json`
+- `npm run check:commit` — vérifie le commit seul, tel que la CI le verra
 - `npm run check:frontieres` — vérifie les règles d'import entre pages et `common`
 - `npm run check:contrast` — vérifie que tous les couples de couleurs des deux
   thèmes tiennent le 4.5:1 de WCAG AA

@@ -52,9 +52,10 @@ custom/      types définis dans iozycore, sans fournisseur
 **Un univers dépend du cœur, jamais d'un autre univers ; le cœur ne dépend
 d'aucun univers.** Quand le cœur a besoin d'un appel vers un univers, il expose
 un point d'extension (une interface dans `core`) que l'univers implémente à sa
-racine : `DiscoverySource`, `ReleaseSource`, `SeriesProgressSource`,
-`OwnedValueSource`, `CoverImageCheck`, `EditionLinker`, `EntityDeletionGuard`,
-`VariantDeletionHook`, `TransferModule`. Ajouter un type sans fournisseur ne
+racine : `DiscoverySource`, `ReleaseSource`, `ReleaseRefreshSource`,
+`SeriesProgressSource`, `OwnedValueSource`, `WorkElementsSource`, `ShelfDetailsSource`,
+`CoverImageCheck`, `EditionLinker`, `EntityDeletionGuard`, `VariantDeletionHook`,
+`WorkMergeHook`, `TransferModule`. Ajouter un type sans fournisseur ne
 demande aucun code : on le crée dans l'app (module `custom`). `ModulesTest`
 (Spring Modulith) vérifie ces frontières à chaque build.
 
@@ -437,13 +438,14 @@ etc.) sans faire échouer les autres.
 
 ## Déduplication à l'ajout rapide (UC1)
 
-`POST /api/entities/quick-add` vérifie désormais si une Entity du même type
-porte déjà exactement le même titre (comparaison insensible à la casse)
+`POST /api/entities/quick-add` vérifie si une Entity du même type
+porte déjà le même titre (sans casse ni accents latins : « Pokemon » et « Pokémon »
+sont la même œuvre)
 avant d'en créer une nouvelle. Si oui, aucun doublon n'est créé dans le
 Catalog : une nouvelle Ownership est simplement rattachée à l'Entity
 existante (par exemple un second exemplaire du même tome, ou un re-scan
 accidentel du même code-barres). La réponse `{ "entityId": ..., "matchedExistingEntity": ... }`
-indique si un doublon a été évité, pour que le client (iOS) puisse en
+indique si un doublon a été évité, pour que le client puisse en
 informer l'utilisateur plutôt que de le faire silencieusement.
 
 Les attributs pré-remplis (issus d'une recherche Metadata Enrichment) ne
@@ -452,10 +454,10 @@ ne comblent que ce qui manque.
 
 ## Comptes et session (depuis le 2026-08-29)
 
-L'API **demande une session**. Sans elle, tout répond 401 sauf trois choses :
-`GET /api/auth/etat`, `POST /api/auth/login` et `POST /api/auth/register` (il
-faut bien pouvoir entrer), et `/api/public/**` — les liens de partage, dont le
-destinataire n'a par définition pas de compte. **Swagger aussi est fermé** :
+L'API **demande une session**. Sans elle, tout répond 401 sauf ce qui sert à
+entrer (`/api/auth/etat`, `login`, `register`, `reset-password`, `visite`) et
+`/api/public/**` : la page publique d'un compte et le flux d'agenda, dont le
+visiteur n'a par définition pas de compte. **Swagger aussi est fermé** :
 une documentation qui liste toutes les routes est une carte, et elle n'apporte rien à
 qui n'a pas le droit de les appeler. On se connecte dans le navigateur, la
 session vaut ensuite pour Swagger.
@@ -479,8 +481,10 @@ explicite : un pseudo est public par destination.
 ### Administrer l'instance (depuis le 2026-08-29)
 
 Un compte peut porter `is_admin` (migration `V28`). Il donne accès
-à `/api/admin/comptes` : voir qui a un compte, en supprimer un, nommer ou
-retirer un administrateur. **Rien d'autre** - un administrateur n'a aucun accès à la
+à `/api/admin/**` : les comptes (les voir, en supprimer un, nommer ou retirer un
+administrateur, créer un lien de mot de passe), la sauvegarde, et les œuvres du
+catalogue commun (corriger, fusionner). Les tags, les catégories et les éditions de
+référence lui sont aussi réservés en écriture. Un administrateur n'a aucun accès à la
 collection de quiconque, l'isolation par propriétaire est intacte, et ce qui
 sort de ces routes est fait de métadonnées et de **nombres**.
 
@@ -491,7 +495,7 @@ la page Comptes (`PUT` et `DELETE /api/admin/comptes/{id}/admin`). Personne ne
 change son propre rôle : il reste donc toujours un administrateur. Le rôle est
 relu à chaque requête, une session déjà ouverte le suit tout de suite.
 
-La suppression efface les **onze tables** cloisonnées puis le compte
+La suppression efface toutes les tables cloisonnées puis le compte
 (`JdbcDonneesParProprietaire`, le seul endroit du dépôt qui lise et écrive
 par-dessus la cloison - en SQL, parce qu'un dépôt JPA serait filtré sur le
 propriétaire courant). Le catalogue n'est pas touché : il est partagé. Un
@@ -518,9 +522,9 @@ redécouvrir :
 
 ### Le schéma multi-utilisateur (option B, posée dès la V2)
 
-`ownership`, `experience` et `wishlist_entry` portent une colonne `owner_id`
-depuis `V2__add_owner_id.sql`, rejointes depuis par `tier_list`, `entity_rank`,
-`followed_edition`, `collector_preferences` et `share_settings`. Le `Catalog`
+Toute table privée porte une colonne `owner_id` (les trois premières depuis
+`V2__add_owner_id.sql`) ; la liste complète est dans `JdbcDonneesParProprietaire`.
+Le `Catalog`
 (Entity/Variant/Relationship/Tag) reste volontairement **partagé** : une œuvre
 est la même pour tout le monde, seules les possessions et les envies sont
 privées.

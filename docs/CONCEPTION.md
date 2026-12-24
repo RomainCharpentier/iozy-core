@@ -4,13 +4,15 @@
 
 ---
 
+> Le raisonnement de départ, corrigé là où le produit a pris un autre chemin. L'état réel : `USER_JOURNEYS.md` et les `README.md` du web et du backend.
+
 ## 1. Vision produit
 
 IozyCore est une base de connaissances personnelle, auto-hébergée et **cloisonnée par personne** — le catalogue des œuvres est commun, tout ce qui est personnel (possessions, envies, classements, analyses) appartient à un compte et à lui seul (voir `backend/README.md`, section « L'isolation »). Le projet a été strictement mono-utilisateur jusqu'au 2026-08-29 ; ce document décrivait encore cet état. Il est construit autour d'un moteur générique d'Entités (Type → Entité → Version → Possession(s) → Expérience(s) → Média(s) → Relations → Tags).
 
-Le MVP couvre 3 types métier codés en dur — **Manga, Jeu vidéo, Jeu de société** — chacun distinct, construits sur ce moteur commun. L'ajout d'éléments ne dépend d'aucune IA au MVP (scan code-barres/ISBN, recherche via API publiques, saisie manuelle).
+Le MVP couvrait 3 types métier — **Manga, Jeu vidéo, Jeu de société** — chacun distinct, construits sur ce moteur commun. L'ajout d'éléments ne dépend d'aucune IA au MVP (scan code-barres/ISBN, recherche via API publiques, saisie manuelle).
 
-La généricité complète des types/champs/relations (éditeur no-code) et les capacités d'IA (OCR, reconnaissance visuelle, requêtes en langage naturel) sont prévues nativement par l'architecture mais reportées en V2/V3, sans refonte du cœur.
+Depuis, les catégories se créent dans l'app (`/types`) et l'IA aide à lire des photos, à proposer des idées et à résumer une œuvre ; chaque écran a un secours sans elle.
 
 **Principe fondamental** : une donnée n'existe qu'une seule fois ; les Expériences sont totalement indépendantes des Possessions.
 
@@ -132,7 +134,7 @@ Vue "étagère" par type (grille de couvertures) → navigation libre, sans filt
 - **`Entity`** (racine) : `EntityType` (référence), attributs personnalisés, Tags, Relations, `Variant`(s) internes. Invariant : le `EntityType` ne change jamais après création.
 - **`Ownership`** (racine indépendante) : référence une `Entity`/`Variant` par ID. Invariant : sa suppression n'affecte jamais l'Entité.
 - **`Experience`** (racine indépendante) : référence une `Entity` par ID uniquement, jamais un `Ownership`.
-- **`EntityType`** (configuration) : au MVP, 3 instances codées en dur (Manga, Jeu vidéo, Jeu de société).
+- **`EntityType`** (configuration) : une table ; trois catégories d'origine (Manga, Jeu vidéo, Jeu de société) et celles créées dans l'app.
 
 ### Règles
 
@@ -141,7 +143,7 @@ Vue "étagère" par type (grille de couvertures) → navigation libre, sans filt
 
 ### Événements de domaine
 
-`EntityCreated`, `OwnershipAdded`, `OwnershipReleased`, `ExperienceRecorded`, `EntityAddedToWishlist`.
+`EntityCreated`, `OwnershipAdded`.
 
 ---
 
@@ -152,7 +154,7 @@ Vue "étagère" par type (grille de couvertures) → navigation libre, sans filt
 3. **Experience** — gestion des expériences vécues, référence Catalog par ID.
 4. **Wishlist** — cycle de vie propre (ajoutée / retirée / convertie en Ownership).
 5. **Metadata Enrichment** — intégration API publiques externes, anti-corruption layer vers Catalog. Depuis le Lot 133, la ligne de partage passe **par type de collection** : le cœur (`core.metadata`) ne garde que les contrats et les deux gestes communs (recherche par titre, code-barres) ; chaque univers porte ses sources — `manga.metadata` (titre français, tomes et éditions, séries liées ; AniList, Jikan, MyAnimeList, Google Books, BnF, Open Library), `videogame.igdb`, `boardgame.bgg` — et les types personnalisés (`custom`) n'en ont aucune : leurs données ne viennent que de la base iozycore.
-6. **Insights** — regroupe Recherche + Statistiques, lecture transversale en read-model alimentée par les domain events des autres contextes.
+6. **Insights** — regroupe Recherche + Statistiques, lecture transversale, calculée à chaque appel sur les dépôts des autres contextes.
 
 ---
 
@@ -180,7 +182,7 @@ com.iozycore
   custom/      les types définis dans iozycore, sans fournisseur
 ```
 
-- Dans chaque module, les quatre couches : **Domain** (agrégats, sans dépendance framework), **Application** (cas d'usage), **Infrastructure** (persistance JPA/PostgreSQL, appels aux API publiques), **API** (REST + OpenAPI, consommée identiquement par iOS et Web).
+- Dans chaque module, les quatre couches : **Domain** (agrégats, sans dépendance framework), **Application** (cas d'usage), **Infrastructure** (persistance JPA/PostgreSQL, appels aux API publiques), **API** (REST + OpenAPI, consommée par le web).
 - **Un univers dépend du cœur, jamais l'inverse, jamais d'un autre univers.** Le cœur déclare des points d'extension (`MetadataProvider`, `BarcodeMetadataProvider`, `DiscoverySource`, `SeriesProgressSource`, `OwnedValueSource`, `CoverImageCheck`, `EditionLinker`, `EntityDeletionGuard`, `VariantDeletionHook`, `TransferModule`) ; chaque univers les implémente à la racine de son paquet, ses sous-paquets restent privés.
 - **Chaque module possède ses tables** ; un autre module ne les référence que par identifiant (le tome garde l'identifiant de son édition de référence, jamais la classe).
 - **Spring Modulith** vérifie ces frontières à chaque build (`ModulesTest`) - dépendances, cycles, accès aux internes - et dessine la carte des modules. Les événements de domaine traversent les frontières par `ApplicationEventPublisher`, pas de bus externe.
@@ -191,9 +193,9 @@ Sortir un univers en service consiste alors à remplacer ses implémentations de
 
 ## 11. Choix techniques
 
-- **Backend** : Java 21, Spring Boot, PostgreSQL (avec JSONB), Docker, REST, OpenAPI, OAuth2/JWT.
+- **Backend** : Java 21, Spring Boot, PostgreSQL (avec JSONB), Docker, REST, OpenAPI, session par cookie et jeton CSRF.
 - **iOS** : prévu en SwiftUI ; l'app a été retirée le 2026-11-19. Le téléphone passe par l'app web installée (PWA), avec une copie locale pour le hors-ligne.
-- **Web** (post-MVP) : React, TypeScript, Vite, TanStack Query.
+- **Web** (le seul client) : React, TypeScript, Vite, TanStack Query.
 - **Architecture** : Clean Architecture, DDD, SOLID, API First, monolithe modulaire évolutif vers microservices.
 
 ---
@@ -202,7 +204,7 @@ Sortir un univers en service consiste alors à remplacer ses implémentations de
 
 | Domaine | API |
 |---|---|
-| Mangas | Jikan API (MyAnimeList) ou AniList API |
+| Mangas | AniList, Jikan, MyAnimeList ; tomes et éditions : Google Books, BnF, Open Library |
 | Jeux vidéo | IGDB API |
 | Jeux de société | BoardGameGeek XML API |
 
@@ -217,11 +219,11 @@ Deux registres distincts :
 - **Mode "outil"** (ajout rapide, vérification avant achat) : minimaliste, un seul CTA visible, recherche instantanée prioritaire.
 - **Mode "vitrine"** (étagères, curation) : grille de couvertures en grand format, animations douces, tri ludique.
 
-Navigation par onglets : Étagères / Recherche / Wishlist / Statistiques. Fiche d'Entité en un seul écran (infos, Ownership, historique d'Expériences, tags).
+Navigation : Accueil / Collection / Mes manques, et la recherche au centre.
 
 ---
 
-## 14. MVP
+## 14. MVP (le périmètre d'origine)
 
 **Inclus** : moteur complet (Entity/Variant/Ownership/Experience/Wishlist/Tag/Relationship), 3 types codés en dur, ajout rapide via scan + API publiques, les 4 parcours utilisateurs, recherche transversale, statistiques de base, app iOS + API backend, Docker Compose sur NAS.
 
@@ -235,7 +237,7 @@ Le découpage d'origine, et où il en est au 2026-11-19 :
 
 - **V1 (MVP)** : cœur fonctionnel, 3 types, sans IA. *Livré.*
 - **V2** : éditeur de types dynamique, app Web, calcul automatique de valeur, premières briques IA. *Livré* : types personnalisés (`/types`), app web (le client vivant), valeur de la collection, analyse d'annonce.
-- **V3** : requêtes en langage naturel (*livré* : Izy répond sur la collection), reconnaissance d'image IA (*livrée* pour le manga : photos d'annonce, puis import de l'étagère, lot 147), relations enrichies (sagas, adaptations) et nouveaux modules (Voyages, Restaurants, Objets de collection) : *pas commencés*.
+- **V3** : requêtes en langage naturel (*retirées* : la palette répond sans conversation), reconnaissance d'image IA (*livrée* pour le manga : photos d'annonce, puis import de l'étagère, lot 147), relations enrichies (sagas, adaptations) et nouveaux modules (Voyages, Restaurants, Objets de collection) : *pas commencés*.
 
 **Le téléphone passe par l'app web.** L'app iOS en SwiftUI, hors service depuis le 2026-08-29, a été retirée du dépôt le 2026-11-19. L'app web s'installe sur l'écran d'accueil (PWA). Sans réseau, elle s'ouvre sur une copie de la collection gardée sur l'appareil, pour vérifier avant un achat (parcours 3). Le scan par caméra marche aussi sur iPhone : Safari n'ayant pas de lecteur de code-barres, l'app apporte le sien (lot 241).
 
@@ -249,7 +251,7 @@ Le découpage d'origine, et où il en est au 2026-11-19 :
 4. Module Catalog complet pour un seul type (validation du moteur de bout en bout).
 5. Metadata Enrichment : IGDB, puis Jikan, puis BGG.
 6. Extension aux 2 autres types.
-7. App iOS : parcours 1 et 3 d'abord, puis 2 et 4.
+7. App du téléphone : parcours 1 et 3 d'abord, puis 2 et 4 (iOS, abandonnée pour l'app web).
 8. Statistiques et recherche transversale en dernier.
 
 ---
@@ -259,7 +261,7 @@ Le découpage d'origine, et où il en est au 2026-11-19 :
 - Domaine : tests unitaires exhaustifs sur les invariants des agrégats.
 - API : tests d'intégration (Testcontainers + PostgreSQL réel).
 - Metadata Enrichment : fixtures mockées, pas d'appel réseau réel en CI.
-- iOS : tests unitaires sur la synchronisation locale, tests UI ciblés sur les parcours 1 et 3.
+- Web : règles en Vitest, passages d'un écran à l'autre en Playwright.
 
 ---
 
@@ -267,7 +269,7 @@ Le découpage d'origine, et où il en est au 2026-11-19 :
 
 - **Docker Compose** : services `iozycore-api`, `postgres`, `reverse-proxy` (Traefik/Nginx + Let's Encrypt).
 - **Volumes** : un pour PostgreSQL, un pour les médias, montés sur le stockage RAID du NAS.
-- **Sauvegardes** : `pg_dump` planifié + Hyper Backup vers stockage externe.
+- **Sauvegardes** : `pg_dump` chaque nuit (service `backup`, voir `EXPLOITATION.md`).
 - **Mises à jour** : migrations Flyway versionnées jouées automatiquement au démarrage, jamais de modification manuelle du schéma.
 - **Accès distant** : reverse proxy + HTTPS, PostgreSQL jamais exposé directement.
 
@@ -275,12 +277,9 @@ Le découpage d'origine, et où il en est au 2026-11-19 :
 
 ## 19. Évolutions futures
 
-- Ouverture possible en lecture seule à des proches (facilitée par la séparation Ownership/Experience, sans refonte).
-- Export complet des données (JSON/CSV) pour garantir l'absence d'enfermement, même auto-hébergé.
+- Livrés depuis : la page publique et les amis, l'export complet (JSON/CSV) et sa restauration.
 - **Import Manga Collec** : évalué (voir historique) — ni API publique documentée, ni export utilisateur, ni données de possession réelles dans la page de collection publique (seulement des compteurs agrégés et des listes de suivi/lecture, pas la liste tome par tome). Construire l'import obligerait à reverse-engineer leur API privée (`api.mangacollec.com`), fragile et de statut CGU incertain — écarté pour l'instant. **À reconsidérer uniquement si une source officielle ou suffisamment stable devient disponible** (API publique, export officiel, format utilisateur exploitable). Pas prioritaire.
-- **Import de collection — direction d'architecture (non construite)** : objectif produit conservé (récupérer une collection existante depuis une autre application), mais explicitement pas construit tant qu'aucune source stable ne l'utilise réellement (Manga Collec en est l'exemple type ci-dessus). Le flux cible, générique, si/quand une source devient viable :
-  `Importer ma collection` → choisir une source → analyser les éléments → matching avec le catalogue IozyCore (par titre/identifiants externes, best-effort) → présenter les cas ambigus → importer après validation.
-  Chaque source (Manga Collec, CSV, JSON, autres services manga, BGG côté jeux de société, éventuellement d'autres) devrait être un simple adaptateur vers CE modèle d'import commun, jamais un import monolithique couplé à une seule source — même esprit que Metadata Enrichment (§8), qui isole déjà chaque fournisseur externe derrière une interface commune plutôt que de coupler le domaine à un fournisseur précis. Ne pas construire cette infrastructure (modèle d'import commun, matching, écran de résolution des cas ambigus) avant qu'une première source concrète ne la justifie — un adaptateur unique sans abstraction serait aujourd'hui plus simple et plus honnête qu'une généralisation spéculative.
+- **Import de collection** : trois entrées existent, BoardGameGeek, la photo d'étagère et un export d'IozyCore. L'import par tableur (N-07) n'est pas construit. Chaque source reste un simple adaptateur vers l'ajout existant, sans modèle d'import commun tant qu'une source ne le justifie pas.
 
 ---
 

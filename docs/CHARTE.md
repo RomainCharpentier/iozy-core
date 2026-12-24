@@ -58,7 +58,7 @@ Chargées par `@fontsource` dans chaque app (auto-hébergées, pas d'appel à Go
 
 C'est elle qui fait la ressemblance, autant que la couleur.
 
-- **La coquille** (depuis le lot 210) : la **barre du site** flotte en haut, en trois pièces de verre (`.iozy-barre--eclatee`) : la capsule « Iozy » + Accueil · Sorties · À acheter · Partager · IozyTest (`.iozy-barre__pilule`, `.iozy-barre__lien`, la courante pleine à l'encre du thème), le champ « Chercher ou ajouter » (`.iozy-recherche`), puis les raccourcis et l'avatar (`.iozy-avatar`, cerclé de la couleur vive). Sous 1024 px : la même navigation dans une capsule de verre en bas (`.iozy-onglets`, cibles de 52 px). Jamais les deux à la fois, bascule 100 % CSS. Seule, `.iozy-barre` reste une capsule unique (la page d'accueil du site).
+- **La coquille** (depuis le lot 210) : la **barre du site** flotte en haut, en trois pièces de verre (`.iozy-barre--eclatee`) : la capsule du nom et des destinations (Accueil · Collection · Mes manques) (`.iozy-barre__pilule`, `.iozy-barre__lien`, la courante pleine à l'encre du thème), le champ « Chercher ou ajouter » (`.iozy-recherche`), puis l'administration, les réglages, le thème et l'avatar (`.iozy-avatar`, cerclé de la couleur vive). Sous 1024 px : la même navigation dans une capsule de verre en bas (`.iozy-onglets`, cibles de 52 px), la recherche en bouton rond au centre. Jamais les deux à la fois, bascule 100 % CSS. Seule, `.iozy-barre` reste une capsule unique (la page d'accueil du site).
 - **La grille de page** : trois colonnes `1fr | min(100% − 3rem, N) | 1fr`, chaque enfant dans la colonne du milieu, `N` nommé par écran. Pas de `vw`.
 - **Le pied de page** : la version, petite, sous tout.
 - **L'en-tête d'écran** : titre serré en Space Grotesk (un `h1` par écran), la phrase qui dit ce qu'on regarde — **vraie et calculée**, jamais un slogan — et l'action principale à droite, alignée sur la ligne de base du titre.
@@ -81,7 +81,7 @@ Le fond d'un écran peut être la **jaquette du moment**, floutée sur tout l'é
 
 ## Le logo
 
-Voir « La marque » plus bas : une tuile à l'accent, un objet en encre, posé sur l'**étagère**, le trait commun à toutes les apps Iozy.
+Voir « La marque » plus bas.
 
 ## Naviguer entre les apps
 
@@ -89,7 +89,7 @@ Chaque app porte les autres dans son en-tête : la marque en haut à gauche ouvr
 
 ## La marque
 
-Une **tuile** à l'accent (coins arrondis : 7,5 sur une grille de 32), un dessin en **encre** dessus, et une **étagère** qui dépasse de part et d'autre (de 3 à 29 sur 32, épaisseur 2,2). L'étagère est le trait commun à toutes les apps Iozy : c'est elle qui dit « Iozy ». Chaque app y pose son objet.
+Une **tuile** à l'accent (coins arrondis : 7,5 sur une grille de 32), un dessin en **encre** dessus, et une **étagère** qui dépasse de part et d'autre (de 3 à 29 sur 32, épaisseur 2,2). Chaque app y pose son objet ; IozyCore a quitté l'étagère pour son tracé au pinceau.
 
 | App | Objet sur l'étagère | Fichier |
 |---|---|---|

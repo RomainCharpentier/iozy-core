@@ -1,100 +1,42 @@
 # IozyCore — Cartographie des parcours utilisateurs réels
 
-> Audit du **2026-08-21**, établi en inspectant le routage, chaque écran, chaque
-> dialogue et panneau, le client API, les mutations TanStack Query et les
-> endpoints backend réellement appelés — puis en **exerçant l'application en
-> direct** (données réelles : 3 types, 6 œuvres, 12 tomes, 9 possessions,
-> 5 éditions de référence, 2 classements, 6 analyses).
+> Ce que l'utilisateur peut faire **aujourd'hui** (relu dans le code le 2026-12-24),
+> et rien d'autre : un parcours retiré disparaît d'ici, son histoire est dans
+> `DESIGN_MIGRATION_V1.2.md`. Les numéros ne sont pas réattribués, d'où les trous.
 >
-> Ce document décrit **ce que l'utilisateur peut faire aujourd'hui**, pas ce que
-> les maquettes, le README ou les routes déclarées laissent penser. Aucun
-> comportement n'a été modifié pour l'écrire.
->
-> Méthode de preuve : un parcours n'est marqué `COMPLET` que si son action
-> aboutit réellement (mutation qui écrit, écran qui se met à jour). Les
-> capacités sans chemin d'interface sont reléguées en fin de document.
+> `COMPLET` : l'action aboutit réellement (elle écrit, l'écran suit). En cas de
+> doute, le code et les parcours e2e (`iozycore/web/e2e/`) font foi.
 
 ---
 
 ## 1. Architecture réelle des points d'entrée
 
-> **Depuis la refonte (lots 207 à 222)**, la barre compte cinq destinations
-> d'IozyCore plus IozyTest, lues dans `navItems.ts` : **Accueil** `/` (le mur),
-> **Collection** `/collection` (et les fiches `/entity/:id`), **Sorties**
-> `/releases`, **À acheter** `/to-buy` (avec l'analyse d'annonce en panneau,
-> `/to-buy/analyse`). **Partager** `/share` a disparu le 2026-12-11 (lot 288) : la
-> page publique `/u/<pseudo>` est le Profil lui-même depuis le lot 295, et s'ouvre ou se ferme dans
-> Réglages (`/settings`, l'engrenage de l'en-tête) ; `/share` mène à Profil. Découvrir, Suggestions et le
-> Bilan comme page ont disparu au lot 222 : `/discover` mène à l'accueil,
-> `/suggestions` à À acheter, `/recap` à Profil. Les Tier Lists se
-> rejoignent depuis le Profil. Les parcours décrits plus bas qui partent de
-> Découvrir datent d'avant ; le code et les parcours e2e font foi.
-
-Avant la refonte, la navigation ne comptait que **trois destinations**,
-identiques en desktop et en mobile, et **aucune ne nommait un univers**
-(lot 137) :
+La barre a **trois destinations** (`navItems.ts`), les mêmes au bureau et au
+téléphone, plus la recherche :
 
 | Destination | Route | Couvre aussi |
 |---|---|---|
-| **Ma collection** | `/` | `/entity/:id`, `/collection/:type` |
-| **Catalogue** | `/add` | `/scan`, `/apercu` |
-| **Découvrir** (retiré au lot 222) | `/discover` | `/tier-lists*`, `/suggestions`, `/purchase-analysis*` |
+| **Accueil** | `/` | `/friends`, `/year/:year` |
+| **Collection** | `/collection` | `/collection/:type`, `/entity/:id`, `/tier-lists/:id` |
+| **Mes manques** | `/to-buy` | la frise des sorties (`?vue=frise`), l'analyse d'annonce |
 
-Tout le reste est atteint par des **raccourcis** ou depuis l'espace auquel il
-appartient :
+- **Chercher ou ajouter** : la palette (Ctrl K, le champ de la barre, le bouton
+  central au téléphone). Elle cherche chez toi, puis dans le catalogue de
+  l'installation, puis mène au **Catalogue** (`/add`) pour les sources externes.
+  Vide, elle propose scanner, photo d'étagère, analyser une annonce, catalogue.
+- **Profil** (`/profile`) : l'avatar. **Réglages** (`/settings`) : l'engrenage.
+  **Administration** (`/administration`) : la clé, pour un administrateur.
+- **Thème** et **déconnexion** (un appui) : dans l'en-tête.
+- **Visiteur sans compte** : le Catalogue et les fiches en lecture, avec l'ancien
+  champ de recherche. Les autres écrans mènent au Catalogue.
 
-- **Analyser une annonce** — a été la quatrième destination, du 2026-08-27 au
-  lot 137 (2026-09-05). C'est un parcours manga (un lot de tomes d'occasion
-  confronté à la collection), et la barre vaut pour n'importe quelle
-  collection : il se rejoint depuis Découvrir (carte-lien en tête de l'écran)
-  et depuis la fiche d'une série (« Analyser une annonce »), et c'est Découvrir
-  qui s'allume quand on y est.
+Anciennes adresses qui redirigent : `/releases` (frise de Mes manques), `/stats`
+(chiffres de Collection), `/tier-lists` et `/tier-lists/general/:id` (classement de
+Collection), `/wishlist` (Collection filtrée), `/discover`, `/suggestions`,
+`/recap`, `/share`, `/settings/import`.
 
-- **Envies** — vue « Envies » de Ma collection, dans sa barre de vues, avec le
-  décompte à côté du libellé. Le cœur de l'en-tête a été **retiré le
-  2026-08-28** : depuis que les envies sont une lecture de la collection
-  (Lot 38), il se contentait de poser le filtre avant d'y naviguer - un
-  raccourci qui doublait, sur tous les écrans, un bouton déjà visible sur
-  celui-là.
-- **Profil** — avatar « IO », même en-tête, mêmes deux plateformes. Ces deux
-  accès n'existaient que sur desktop jusqu'au 2026-08-21 ; `MobileHeader` les
-  rétablit sans toucher à la barre du pouce, qui garde ses trois destinations.
-- **Scan** et **Import BGG** — en tête de Rechercher, les deux plateformes (le
-  scan a aussi son bouton dédié dans la barre du pouce, en mobile). Les trois
-  façons d'ajouter à sa collection sont réunies là : taper un titre, scanner,
-  importer. L'import a vécu sous Administration jusqu'au 2026-08-29 — il n'a
-  jamais rien eu d'administratif.
-- **Administration** → son **propre bouton** dans l'en-tête (icône clé), à
-  côté de l'avatar et pas dedans — elle n'accueille QUE ce qui décrit la
-  collection (catégories, éditions de référence) et l'instance (comptes).
-  **Mon profil** → l'avatar (le bouton aux
-  initiales), d'un clic — et les **réglages sont dessus**, en clair (lot 140 :
-  plus d'écran Paramètres, `/settings` y redirige ; « pas de sous-menu, ça
-  doit être lisible direct »). Deux boutons dans l'en-tête, parce que ce sont
-  deux choses : l'administration a été une sous-partie de Paramètres, puis un
-  lien de Profil, puis une entrée d'un menu déroulant de l'avatar — trois fois
-  rangée derrière quelque chose qui appartient à l'utilisateur, alors que
-  déclarer les catégories de sa collection n'est pas un réglage personnel. Les
-  réglages sont rangés par **ce que le réglage concerne** : Profil porte « Mon compte » (pseudo, adresse, export,
-  restauration) et « Cet appareil » (langue des titres — dans le
-  `localStorage`, il ne suit pas le compte, et la section le dit) ;
-  Administration porte « Ma collection » (catégories, éditions de référence,
-  import) et « Cette instance » (comptes, pour un administrateur).
-- **Catégories de collection** → deux chemins : Ma collection ▸ Plus d'outils,
-  et Administration. (Nommées « Types de collection » jusqu'au 2026-08-29.)
-- **Calendrier des sorties** → Découvrir ▸ panneau **Sorties** (quatrième
-  sous-onglet en mobile, pleine largeur en desktop), et « Tout voir » ouvre le
-  calendrier complet `/releases?mois=AAAA-MM` (lot 146) ; Découvrir s'allume
-  quand on y est. La date de sortie d'une œuvre se saisit sur sa fiche, en mode
-  Éditer, pour n'importe quelle catégorie.
-- **Thème clair ou sombre** → l'icône soleil / lune de l'en-tête, desktop et
-  mobile, visiteur compris (lot 138). Elle montre le mode courant et son nom
-  dit l'action (« Passer en thème clair »). L'interrupteur a vécu sous
-  Paramètres ▸ Cet appareil jusque-là : trois clics pour un geste qu'on fait
-  selon la lumière de la pièce.
-
-Les deux routes `/public/*` vivent **hors** de `AppShell` : un visiteur d'un
-lien de partage ne voit jamais la navigation privée.
+`/u/:pseudo`, `/public/share/:token` (un ancien lien : « Ce lien n'existe plus ») et
+`/reset-password` vivent hors de la coquille : on n'y voit pas la navigation.
 
 ---
 
@@ -116,50 +58,38 @@ ne voit pas cette liste.
 **Statut** : `COMPLET`
 
 ### 01. Consulter sa collection
-**Point de départ** : Ma collection (`/`)
-**Préconditions** : au moins une possession active.
-**Étapes** : 1. Ouvrir l'app. 2. Lire l'en-tête et parcourir les salles.
-**Résultat** : une salle colorée par catégorie possédée, la plus fournie en
-titres d'abord, puis par libellé, dans un ordre que les filtres ne changent pas.
-Chaque salle montre les 10 œuvres les plus récemment arrivées (un tome ou une envie), le reste
-est sur le rayon. Les œuvres y sont sur des étagères, rangées sans réglage : jeux vidéo par console
-puis éditeur, jeux de société par éditeur, le reste par titre (« Console à préciser »
-et « Éditeur inconnu » attendent à la fin). Un jeu sur deux consoles est sous chacune : une série
-montre sa jaquette et ses dos, jusqu'à 12 tomes possédés et 3 emplacements vides,
-les tomes voulus d'abord. En-tête « N titres · N ajouts ce mois ». Le signal
-« Plus que N tomes » reste quand il manque au plus 3 tomes.
-Avec plusieurs catégories, une barre collante mène à chaque salle et allume celle
-qu'on lit. Avec une seule, ni barre ni nom de salle.
-**Vues** : Étagères ou Compact, retenu sur l'appareil. En compact, de petites
-jaquettes sans dos ni titre (le titre au survol, ou sur la jaquette si elle
-manque) et un filet par série : plein pour les tomes possédés, troué pour ceux
-qui manquent.
-**Branches** : collection vide → « Rien ici pour l'instant » + renvoi vers
-Rechercher ; un type sans possession active n'a pas de salle ; une œuvre
-entièrement revendue disparaît de l'écran (le catalogue, lui, la conserve).
-**Écrans** : `ShelfPage`, `SalleCollection`, `BarreCategories`, `salles.ts`,
-`mouvement.ts`, `shelfTiles.ts`, `ownership.ts`
+**Point de départ** : Collection (`/collection`)
+**Résultat** : une salle par catégorie possédée, la plus fournie d'abord. Chaque
+salle montre les 10 œuvres arrivées le plus récemment, sur des étagères : jeux
+vidéo par console puis éditeur, jeux de société par éditeur, le reste par titre.
+Le reste est sur le rayon. Avec plusieurs catégories, une barre mène à chaque salle.
+**Vues** : Étagères, Compact, Liste (un tableau qui se trie : chez toi, état,
+détail, rang, entré le) ou Classement (voir 47), dans la même page.
+**Branches** : collection vide → « Rien ici pour l'instant » ; un type sans
+possession active n'a pas de salle.
+**Écrans** : `ShelfPage`, `SalleCollection`, `LignesCollection`, `BasculeAffichage`
 **Backend** : `GET /entities/search`, `GET /ownerships`, `GET /entity-types`,
 `GET /insights/progress`
 **Statut** : `COMPLET`
 
 ### 02. Filtrer sa collection
-**Point de départ** : Ma collection, barre Tout / À compléter / Suivies / Envies.
-**Étapes** : 1. Choisir un filtre. 2. Avec des tags, « Filtres » en choisit un.
-**Résultat** : les œuvres retenues glissent à leur place, les autres s'effacent,
-les compteurs d'en-tête suivent. « À compléter » garde les séries possédées à qui
-il manque un tome, celles à qui il en manque le moins d'abord.
-**Branches** : aucun résultat → message, et « Réinitialiser les filtres » s'il y a
-un tag. « À compléter » n'existe pas sans série possédée. Un total inconnu ne
-compte que les trous entre les tomes possédés. Le filtre Complètes / Incomplètes
-reste sur le rayon d'une catégorie.
-**Écrans** : `BarreVues`, `CollectionFilters`, `ShelfPage`
-**Statut** : `COMPLET` — **Desktop** popover / **Mobile** bottom-sheet.
+**Point de départ** : Collection, barre Tout / À compléter / Suivies / Envies, et
+le champ qui filtre en tapant.
+**Étapes** : choisir un filtre, taper (titre, auteur, éditeur, édition, console,
+catégorie), ou choisir un tag dans « Filtres ».
+**Résultat** : les œuvres retenues glissent à leur place. Le texte est dans
+l'adresse (`?q=`). « À compléter » garde les séries à qui il manque un tome, celles
+à qui il en manque le moins d'abord.
+**Branches** : un texte sans résultat propose de chercher ailleurs ; un total
+inconnu ne compte que les trous entre les tomes possédés. Complètes / Incomplètes
+est sur le rayon d'une catégorie.
+**Écrans** : `BarreVues`, `ChampFiltre`, `CollectionFilters`
+**Statut** : `COMPLET`
 
 ### 03. Ouvrir le rayon d'un type
-**Point de départ** : une salle de Ma collection ▸ « Tout voir »
+**Point de départ** : une salle de Collection ▸ « Tout voir »
 **Résultat** : `/collection/:entityTypeId`, la même salle avec toutes les œuvres de ce type,
-par titre (ou par console et éditeur), avec Étagères / Compact, les filtres, l'état de la
+par titre (ou par console et éditeur), avec les mêmes affichages, les filtres, l'état de la
 collection, les tags, les outils du type et un retour « Ma collection ».
 « Compléter les éditeurs » y remplit, pour les jeux, ce que la source sait de l'éditeur
 et des consoles, sans toucher à ce qui a été saisi.
@@ -167,7 +97,7 @@ et des consoles, sans toucher à ce qui a été saisi.
 **Statut** : `COMPLET`
 
 ### 04. Retrouver les jaquettes manquantes
-**Point de départ** : le rayon Manga (Ma collection ▸ « Tout voir » de la salle
+**Point de départ** : le rayon Manga (Collection ▸ « Tout voir » de la salle
 Manga), à côté de Filtres. C'est l'outil de l'univers manga : il vit sur son
 rayon, et plus dans les outils de Ma collection, qui valent pour toute
 collection (lot 136).
@@ -185,35 +115,30 @@ traitées, réessaie plus tard ».
 **Statut** : `COMPLET`
 
 ### 05. Ouvrir la valeur de la collection
-**Point de départ** : Ma collection ▸ Valeur → `/stats`
-**Résultat** : total des prix d'achat connus, **toujours accompagné du taux de
-couverture** (« Prix connu sur 0/9 possessions — valeur réelle probablement plus
-élevée »), répartition par type, chronologie mensuelle, statistiques par type.
-**Branches** : aucun prix renseigné → « Pas encore de prix renseigné /
-Indisponible » sur Profil, et 0,00 € explicitement qualifié sur `/stats`.
-**Écrans** : `StatsPage`, `CollectionValueSection`, `CollectionTimelineSection`
+**Point de départ** : Collection ▸ le bouton au coin de l'aplat
+(`/collection?chiffres=1`)
+**Résultat** : par catégorie, envies et expériences de l'année, valeur en neuf et
+en occasion, entrées par mois, tags, et le lien vers le bilan de l'année. La valeur
+dit toujours ce qu'elle couvre (« Prix connu pour 190 sur 192 »).
+**Écrans** : `ChiffresCollection`, `CollectionValueSection`, `CollectionTimelineSection`
 **Backend** : `GET /insights/value`, `/insights/stats`, `/insights/timeline`
-**Statut** : `COMPLET` — données réelles, jamais simulées.
+**Statut** : `COMPLET`
 
 ### 06. Importer une collection BoardGameGeek
-**Point de départ** : Catalogue ▸ « Importer depuis BGG », à côté de Scanner.
-Le bouton « Import » de Ma collection a disparu au lot 136 : un import propre
-aux jeux de société n'a pas sa place dans la barre d'outils de toute la
-collection.
-**Étapes** : 1. Saisir un pseudo BGG. 2. Importer.
+**Point de départ** : Catalogue (`/import-bgg`).
+**Étapes** : saisir un pseudo BGG, importer.
 **Résultat** : les jeux marqués « possédés » sur BGG sont ajoutés ; un jeu déjà
 présent (même titre) est retrouvé, jamais dupliqué.
-**Branches** : pseudo inconnu / BGG indisponible → bannière d'erreur.
+**Branches** : pseudo inconnu ou BGG indisponible → bannière d'erreur.
 **Écrans** : `ImportBggPage`
 **Backend** : `POST /metadata/bgg/import`
-**Statut** : `COMPLET` (import réel, non exercé pendant cet audit — appel
-réseau externe sur un compte tiers).
+**Statut** : `COMPLET` (vrai appel à BGG non vérifié ici)
 
 ### 07. Ouvrir une œuvre
-**Point de départ** : une tuile de Ma collection ou d'un rayon
-**Résultat** : `/entity/:id`. Depuis Ma collection, l'URL peut porter
-`?variant=…` : la fiche fait alors défiler et surligne le tome concerné.
-**Écrans** : `CategorySection`, `EntityDetailPage`
+**Point de départ** : une jaquette, n'importe où
+**Résultat** : `/entity/:id`. L'adresse peut porter `?variant=…` : la fiche fait
+alors défiler jusqu'au tome.
+**Écrans** : `EntityDetailPage`
 **Statut** : `COMPLET`
 
 ---
@@ -224,127 +149,66 @@ réseau externe sur un compte tiers).
 « Ma collection » sans origine connue, « Catalogue » pour un visiteur.
 
 ### 08. Consulter la progression d'une édition
-**Résultat** : « X / Y tomes possédés », pourcentage et barre, nom de l'édition
-et son nombre total de tomes ; avertissements « Cette édition est épuisée » et
-« Nouvelle édition annoncée » quand la fiche de référence les porte.
-**Branches** : total inconnu → « N tomes possédés » sans dénominateur ni barre,
-**jamais un total deviné**.
-**Écrans** : `EditionProgressSection`
-**Backend** : `GET /purchase-analysis/completeness`, `/purchase-analysis/editions`
+**Résultat** : la forme suit l'objet. Une série dit « X / Y » et ce qui manque ; un
+objet unique n'a aucun compteur ; un jeu dit ses extensions possédées et combien il
+en existe, jamais « complet ».
+**Branches** : total inconnu → aucun dénominateur, **jamais un total deviné**.
+**Écrans** : `PanneauOeuvre`, `CartesEditions`
+**Backend** : `GET /works/{id}`, `GET /purchase-analysis/completeness`
 **Statut** : `COMPLET`
 
 ### 09. Changer d'édition affichée
 **Préconditions** : la série a **2 éditions nommées ou plus**. Une seule édition
 nommée plus des tomes sans édition précisée sont fusionnés — aucun sélecteur.
-La fusion est décidée **par le serveur** depuis le 2026-08-27 (Lot 60,
-`CollectionProgressService`) : `lib/editionGroups.ts`, qui la refaisait côté
-client, n'existe plus.
+La fusion est décidée par le serveur (`CollectionProgressService`).
 **Étapes** : choisir une puce d'édition.
 **Résultat** : progression, grille de tomes et avertissements suivent l'édition.
 **Écrans** : `CartesEditions`, `GrilleTomes`
 **Statut** : `COMPLET`
 
 ### 10. Renseigner ou corriger l'édition de référence
-**Point de départ** : fiche ▸ « Éditer » (les rangées « Éditeur », « Nombre
-de tomes », « Disponibilité », « À venir » de l'inspecteur deviennent des
-champs, Lot 129-130 - plus de crayon ni de formulaire à part)
-**Étapes** : éditeur, nombre de tomes, prix neuf, épuisée, meilleure édition
-annoncée → Enregistrer.
+**Préconditions** : un administrateur (la fiche d'édition est commune).
+**Point de départ** : fiche ▸ « Éditer » : les rangées de l'inspecteur deviennent
+des champs.
 **Résultat** : la fiche de référence est créée ou mise à jour ; la progression
-« X/Y » de toute l'app en dépend.
-**Branches** : Annuler ; création d'une édition dont le couple (série, nom)
-existe déjà → **409 lisible** (« Une édition « X » existe déjà pour la série
-« Y » »).
+« X/Y » de toute l'app en dépend. Aucun prix ne se tape : « Recalculer le prix » le
+redemande à la source.
+**Branches** : une édition de même série et de même nom existe déjà → 409 lisible.
 **Écrans** : `InspecteurFiche`, `useBrouillonInspecteur`
 **Backend** : `POST` / `PATCH /purchase-analysis/editions`
 **Statut** : `COMPLET`
 
-### 11. ~~Signaler une envie d'amélioration d'édition~~ — supprimé du produit (2026-08-27)
-« Je possède celle-ci, j'en veux une meilleure » a quitté l'interface le
-2026-08-25 (Lot 27) : `EditionUpgradeWishToggle` et `EditionUpgradesPage`
-n'existent plus.
-**Backend supprimé le 2026-08-27** : `EditionUpgradeWishController`, les DTO,
-l'agrégat, le repository, l'entité JPA et la table `edition_upgrade_wish`
-(`V22__drop_edition_upgrade_wish.sql`, qui défait `V6` sans la réécrire), ainsi
-que le fichier `edition-upgrade-wishes.csv` de l'export, toujours vide. Vérifié
-avant suppression, en croisant les 99 routes du backend avec les deux clients :
-aucun appel web, aucun appel iOS, et **zéro ligne** dans la table.
-**À ne pas confondre** avec « suivre une édition » (§10bis, `FollowedEdition`),
-bien vivante : déclarer l'édition qu'on tient n'est pas vouloir en changer.
-**Statut** : `SUPPRIMÉ`
-
 ### 12. Parcourir les tomes d'une édition
-**Résultat** : grille de tuiles, chacune « Possédé » ou « Manquant » ; les
-premiers tomes seulement, puis « Voir tout (N) » déplie la totalité et le même
-bouton la replie.
-**Branches** : tome catalogué manquant, tome purement virtuel (déduit du total
-de l'édition), tome possédé en plusieurs exemplaires.
-**Écrans** : `TomesGridSection`, `VirtualVolumeCard`
+**Résultat** : la grille montre ce que j'ai, les trous avant mon dernier tome, puis
+les trois suivants. Le reste tient dans une tuile « 106 autres », qui déplie tout.
+Un tome voulu ne se replie jamais.
+**Écrans** : `GrilleTomes`, `GrilleVolumes`, `GrilleElements`
 **Statut** : `COMPLET`
 
 ### 13. Ajouter un tome manquant
-**Point de départ** : fiche ▸ tuile d'un tome manquant
-**Préconditions** : aucune possession active pour ce tome.
-**Étapes** : 1. Ouvrir le tome. 2. Choisir l'état. 3. Prix d'achat (facultatif).
-4. « Ajouter à ma collection ».
-**Résultat** : possession créée, tome affiché possédé, progression et Ma
-collection actualisées.
-**Branches** : un exemplaire **passé** (vendu/perdu) du même tome s'affiche sous
-« Exemplaires passés », sous le formulaire d'ajout ; mutation en erreur →
-bannière.
-**Écrans** : la grille elle-même (`GrilleTomes`) — voir la mise à jour du
-2026-08-26 en tête de §13.
-**Backend** : `POST /entities/quick-add`
+**Point de départ** : fiche ▸ un tome manquant, ou Mes manques ▸ « Je l'ai »
+**Résultat** : un geste suffit, sans formulaire ; sur l'étagère, on choisit d'abord
+(Maj pour une plage), puis « Je les ai ». La progression, Collection et Mes
+manques suivent ; le message propose « Annuler ». « Pas ce tome » l'écarte des
+manques, et se reprend.
+**Écrans** : `GrilleTomes`, `ArcActions`, `PopupTome`, `ListeManques`
+**Backend** : `POST /entities/quick-add`, `POST /works/{id}/elements/{clé}/own`
 **Statut** : `COMPLET`
 
 ### 14. Ajouter un tome à la main
-**Point de départ** : fiche ▸ « + Ajouter un tome »
-**Étapes** : numéro(s) de tome, édition, état, prix → Ajouter.
-**Résultat** : un ou plusieurs tomes ajoutés d'un coup ; message distinguant les
-tomes réellement ajoutés de ceux déjà possédés.
+**Point de départ** : fiche ▸ l'ajout d'un tome
+**Étapes** : numéro(s) de tome, édition → Ajouter.
+**Résultat** : un ou plusieurs tomes ajoutés d'un coup ; le message distingue les
+tomes ajoutés de ceux déjà possédés.
 **Écrans** : `AddVolumeSection`
 **Statut** : `COMPLET`
 
-### 15. ~~Gérer un exemplaire possédé (prix, note)~~ — supprimé du produit (2026-08-27)
-Le prix payé et la note d'exemplaire ont quitté l'interface les 2026-08-26/27
-(Lots 53 à 55) : ajouter un tome tient en un clic, et la note qui reste est
-celle de l'ŒUVRE, pas celle d'un exemplaire. La valeur de la collection se
-calcule depuis le prix NEUF de l'édition (Lot 56), plus depuis ce qu'on a payé.
-**Backend supprimé le 2026-08-27** : `PATCH /ownerships/{id}/purchase-price` et
-`PATCH /ownerships/{id}/note` n'avaient plus aucun appelant, ni web ni iOS. Les
-colonnes, elles, restent : l'export les lit, et `POST /entities/quick-add`
-accepte toujours un prix d'achat facultatif. Vérifié avant suppression :
-**zéro prix et zéro note** enregistrés.
-**Statut** : `SUPPRIMÉ`
-
-### 16. ~~Prêter un exemplaire~~ — supprimé du produit (2026-08-23)
-La gestion des prêts ne fait plus partie du périmètre. « Prêter », « Marquer
-rendu » et l'écran `/loans` avaient été retirés de l'interface le 2026-08-21.
-**À savoir** : `/loans` n'était de toute façon **lié depuis aucun écran** — la
-page existait sans chemin d'accès, et la première version de cet audit la
-présentait à tort comme atteignable depuis Profil.
-**Backend supprimé le 2026-08-23** : `LoanController`, les DTO, l'agrégat, le
-repository, l'entité JPA et la table `loan` n'existent plus (`V19__drop_loan.sql`,
-qui défait `V5__loan.sql` sans la réécrire). Vérifié avant suppression : aucun
-appel côté web, aucun côté iOS, aucun script, et **zéro ligne** dans la table.
-**Conséquence** : `OwnershipDeletionService` ne consulte plus rien — supprimer
-un exemplaire n'est plus refusable pour cause de prêt (voir §18).
-**Statut** : `SUPPRIMÉ`
-
-### 17. ~~Marquer un exemplaire vendu ou perdu~~ — retiré au lot 380
-Plus aucun écran ne le proposait depuis le 2026-08-27, et les routes
-(`/ownerships/{id}/sell`, `/lose`, `/restore`) sont parties au lot 380. Un
-exemplaire déjà vendu ou perdu garde son état, et un import sait encore le lire.
-Le besoin est décrit dans A-01 (« La vie d'un exemplaire », reportée).
-
 ### 18. Supprimer définitivement un exemplaire
-**Étapes** : menu « … » ▸ « Supprimer cet exemplaire » → confirmation explicite.
-**Branches** : aucune — la suppression aboutit toujours (204), y compris sur un
-identifiant inconnu ou déjà supprimé : la route est **idempotente**. Le refus
-en 409 « exemplaire encore prêté » a disparu avec la fonctionnalité de prêt
-(voir §16).
-**Invariant** : supprimer un exemplaire **ne supprime jamais le tome catalogué**
-qu'il référence — le Variant et l'œuvre survivent (« Classer ≠ Posséder »).
+**Point de départ** : fiche ▸ le tome ou l'objet possédé ▸ le retirer
+**Résultat** : l'exemplaire part, le message propose « Annuler », qui le remet avec
+sa date, son état, sa note et sa console.
+**Invariant** : retirer un exemplaire **ne supprime jamais le tome catalogué**.
+**Backend** : `DELETE /ownerships/{id}`, `POST /ownerships`
 **Statut** : `COMPLET`
 
 ### 19. Corriger la jaquette d'un tome
@@ -355,22 +219,11 @@ Books » (recherche ciblée sur ce seul tome, `forceRefresh`).
 pas une erreur.
 **Statut** : `COMPLET`
 
-### 20. ~~Corriger le numéro d'un tome~~ — supprimé du produit (2026-08-27)
-`VariantNumberEditor` a disparu avec le panneau du tome (Lot 55).
-**Backend supprimé le 2026-08-27** : `PATCH /entities/{id}/variants/{id}/volume-number`
-et `Entity.renumberVariant` n'avaient plus aucun appelant, ni web ni iOS.
-**Recours** : un tome mal numéroté se supprime et se rajoute — la grille
-continue d'afficher les numéros au-delà du total de l'édition plutôt que de les
-escamoter, précisément pour qu'ils restent rattrapables (voir `lib/tomeTiles`).
-**Statut** : `SUPPRIMÉ`
-
 ### 21. Classer une œuvre au classement général
-**Point de départ** : fiche ▸ « Classer cette œuvre »
+**Point de départ** : fiche ▸ « Mon classement », ou Collection ▸ Classement
 **Étapes** : choisir un rang S→F (clic, ou touche S-F au clavier).
-**Résultat** : rang affiché sous « Mes classements » ; visible sur le board
-général et sur Découvrir.
 **Branches** : « Retirer le classement » remet l'œuvre en non classée.
-**Écrans** : `TomesGridSection`, `TierPicker`
+**Écrans** : `TierSummarySection`, `TierPicker`
 **Backend** : `PUT /tier-lists/general/entities/{entityId}`
 **Statut** : `COMPLET`
 
@@ -401,66 +254,35 @@ source peut alors remplir le champ à nouveau (Lot 130).
 **Statut** : `COMPLET`
 
 ### 24. Renommer la série / changer sa couverture
-**Étapes** : icônes dédiées en tête de fiche.
+**Point de départ** : fiche ▸ volet « Notes, tags et outils »
 **Branches** : titre vide refusé en 400 lisible. Le renommage ne casse jamais le
 lien avec les éditions (rattachement par identifiant).
 **Statut** : `COMPLET`
 
 ### 25. Tags, expériences et relations
-**Point de départ** : fiche ▸ « Plus d'options » (replié par défaut)
-**Étapes** : créer/attacher un tag ; ajouter une expérience (type, date, note,
-commentaire, **tome concerné** si la série en a) ; ajouter une relation typée
-vers une autre œuvre.
-
-**Corriger et retirer** (depuis le 2026-08-21) — menu « … » sur la ligne
-concernée, même patron qu'un exemplaire possédé :
-- **Expérience** ▸ *Modifier la note et le commentaire* / *Supprimer*. Seuls
-  ces deux champs sont modifiables : le type, la date et le tome concerné sont
-  immuables côté domaine — s'être trompé de tome, c'est avoir enregistré une
-  AUTRE expérience, qu'on supprime. La note peut redevenir *absente*, pas
-  seulement changer de valeur. La suppression propose **Annuler**, qui
-  réenregistre l'expérience à l'identique.
-- **Relation** ▸ *Modifier le type* / *Supprimer*. Les relations s'affichent
-  désormais comme une vraie liste, chacune avec son **type** et son **sens**
-  (« Adapté en — depuis cette œuvre »), au lieu d'une rangée de jaquettes qui
-  taisait les deux. Changer une extrémité n'est pas proposé : ce ne serait pas
-  corriger cette relation mais en décrire une autre. Supprimer un lien ne
-  touche à aucune des deux œuvres.
-
-**Se servir de ses tags** (depuis le 2026-08-29) — **Ma collection ▸ Filtres ▸
-Tag**, et de même dans la vue d'une catégorie. Jusque-là, un tag se posait et ne
-se relisait nulle part : le classement existait, il n'avait aucun lecteur. Un
-seul tag à la fois, comme le paramètre du serveur, et la section n'apparaît que
-si des tags existent. **Et au Catalogue** (lot 143) : une rangée de puces
-« Tag » sous les catégories, qui se combine au type et au titre, vaut aussi
-pour un visiteur — un tag décrit l'œuvre, pas une collection —, et voyage
-dans l'URL (`?tag=`). C'était le lecteur qui manquait : Ma collection ne
-filtrait que ce qu'on possède, alors que le tag est une donnée du catalogue.
-
-**Qui peut poser un tag** (depuis le 2026-08-30) : **un administrateur, et lui
-seul**. Un tag décrit l'ŒUVRE — « seinen », « one-shot » — au même titre que sa
-catégorie ou son édition de référence, et vit donc dans le catalogue partagé :
-le poser engage tous les comptes. Un compte ordinaire les **voit** sur la fiche
-(ils décrivent l'œuvre, et ils lui servent à filtrer) sans pouvoir y toucher,
-et l'écran le dit. Corollaire assumé : un tag n'est pas l'endroit où noter
-« prêté à Marc » — c'est personnel, et rien ici ne l'accueille.
-**Les gérer** : Administration ▸ Ma collection ▸ **Tags** — renommer, supprimer,
-et voir sur combien d'œuvres chacun est posé. Renommer ne détache rien.
-
-**Branches** : type d'expérience non autorisé pour ce type de collection → 400 ;
-relation vers une œuvre inexistante → 400 ; note hors de 0-10 → 400 ; type de
-relation vide → 400. Les deux suppressions sont idempotentes.
-**Écrans** : `MoreOptionsSection`, `TagsSection`, `ExperiencesSection`,
-`ExperienceRow`, `RelationshipsSection`, `RelationshipRow`, `CollectionFilters`
-**Backend** : `PATCH`/`DELETE /experiences/{id}`, `PATCH`/`DELETE /relationships/{id}`
+**Noter** : « Noter » sur la fiche ouvre le formulaire sur la page : type, note de 0
+à 10 (facultative), commentaire, tome concerné. Les notes se relisent dans « Notes et
+commentaires ».
+**Corriger** : le volet « Notes, tags et outils ». Une expérience change de note et de
+commentaire, pas de type ni de date ; une relation change de type. Les suppressions
+proposent « Annuler ».
+**Relier** : une relation typée vers une autre œuvre se lit depuis les deux fiches.
+**Tags** : tout le monde les voit et filtre avec (Collection ▸ Filtres, Catalogue,
+`?tag=`) ; **un administrateur seul** les pose, les renomme et les supprime
+(Administration ▸ Tags), car ils décrivent l'œuvre commune.
+**Branches** : type d'expérience non autorisé pour la catégorie, œuvre inexistante,
+note hors de 0-10 → 400.
+**Écrans** : `NotesFiche`, `ExperiencesSection`, `ExperienceRow`, `RelationshipsSection`,
+`RelationshipRow`, `TagsSection`, `TagsPage`
+**Backend** : `/experiences`, `/relationships`, `/tags`
 **Statut** : `COMPLET`
 
 ### 26. Supprimer la fiche d'une œuvre
-**Point de départ** : fiche ▸ Plus d'options ▸ « Supprimer cette fiche »
+**Point de départ** : fiche ▸ volet « Notes, tags et outils »
 **Branches** : bloqué en 409 lisible tant qu'il reste une possession, une
-expérience ou une édition de référence. Une œuvre ayant connu une lecture
-devient **définitivement indélébile**.
-**Statut** : `COMPLET` (le refus est le comportement voulu, et il est expliqué).
+expérience ou une édition de référence.
+**Écrans** : `DeleteEntitySection`
+**Statut** : `COMPLET` (le refus est voulu, et il est expliqué).
 
 ---
 
@@ -507,7 +329,7 @@ et l'**auteur** (« isayama » trouve la série — `mangaka`, `author`, `studio
 `designer`, `developer`, `publisher`). L'ordre dit la pertinence : les titres
 qui commencent par la saisie, puis ceux qui la contiennent, puis les mots
 épars, puis l'auteur. La même règle (`TexteRecherche`) sert à exclure les
-titres déjà catalogués des suggestions externes et de Découvrir.
+titres déjà catalogués des suggestions externes.
 **Écrans** : `SearchPage`
 **Backend** : `GET /entities/search`, `GET /ownerships`
 **Statut** : `COMPLET` (y compris sur les types sans fournisseur externe).
@@ -520,28 +342,24 @@ titres déjà catalogués des suggestions externes et de Découvrir.
 **Statut** : `COMPLET`
 
 ### 30. Ajouter une œuvre depuis un résultat de recherche
-**Étapes** : 1. Choisir un résultat → `/add/draft`. 2. La page rejoue la
-résolution du titre français et la correspondance des jaquettes. 3. Sélectionner
-les tomes (grille), ou en saisir à la main. 4. Choisir l'état, le prix.
-5. Ajouter.
-**Résultat** : œuvre et tomes créés, possessions créées, retour vers Rechercher.
-**Branches** : quota de recherche de tomes dépassé → message ; aucun tome trouvé
-→ saisie manuelle ; ouverture directe de `/add/draft` sans état de navigation →
-message + retour vers Rechercher.
-**Autre issue possible** : « Ajouter aux envies », directement sur la ligne du
-résultat, sans passer par la saisie des tomes — voir le parcours 52.
-**Écrans** : `AddDraftPage`, `VolumeSelectionGrid`, `draftState.ts`
-**Backend** : `GET /metadata/volumes`, `/metadata/french-title`,
+**Étapes** : 1. Choisir un résultat → l'aperçu (`/apercu`), la même page que la
+fiche, lue chez la source. 2. Choisir les tomes. 3. « Ajouter à ma collection ».
+**Résultat** : œuvre, tomes et possessions créés. Rien n'est écrit avant ce geste.
+**Branches** : aucun tome trouvé → numéro saisi à la main ; l'œuvre peut aussi
+partir dans les envies (voir 52).
+**Console d'un jeu vidéo** : demandée si la source en connaît plusieurs, sans
+bloquer ; une seule est prise d'office. La fiche la corrige (`ConsoleExemplaire`).
+**Écrans** : `ApercuOeuvrePage`, `AjoutDirect`
+**Backend** : `GET /metadata/volumes`, `/metadata/french-title`, `/metadata/details`,
 `POST /entities/quick-add`
 **Statut** : `COMPLET`
 
-**Console d'un jeu vidéo** (lot 203) : l'ajout demande « Sur quelle console ? » si la
-source en connaît plusieurs, sans bloquer ; une seule est prise d'office. La fiche la
-corrige, en texte libre (`AjoutDirect`, `ConsoleExemplaire`).
-
 ### 31. Ajouter un titre à la main (type sans fournisseur)
-**Étapes** : saisir un titre → « Ajouter « X » » → écran de brouillon en saisie
-libre.
+**Point de départ** : Catalogue ▸ « Ajouter « X » », sous les résultats : une
+catégorie sans source, ou un titre qu'aucune source ne connaît.
+**Résultat** : l'aperçu demande la date de sortie et l'image (facultatives), et le
+tome pour un manga. La fiche porte « À vérifier » tant que l'IA ou un administrateur
+ne l'a pas validée.
 **Statut** : `COMPLET`
 
 ---
@@ -549,7 +367,7 @@ libre.
 ## 5. Parcours — Scan
 
 ### 32. Scanner un code-barres à la caméra
-**Point de départ** : barre du pouce ▸ Scan, ou Rechercher ▸ Scanner
+**Point de départ** : la palette ▸ Scanner, ou Mes manques ▸ « Scanner en rayon »
 **Préconditions** : une caméra et son autorisation. Le lecteur est celui du
 navigateur (`BarcodeDetector`, Chrome/Edge, Android) ou, sur Safari (iPhone) et
 Firefox, celui de l'app, chargé au démarrage du scan (lot 241).
@@ -569,30 +387,24 @@ essayé sur un vrai iPhone).
 
 ### 34. Décider quoi faire d'un tome scanné
 **Point de départ** : tout scan reconnu
-**Résultat** : un menu contextuel affiche ce qui a été identifié — titre,
-jaquette, tome détecté ou non, édition devinée, mention « Déjà connu
-d'IozyCore » — puis propose : **Ajouter à ma collection** (avec l'état choisi en
-haut d'écran), **Choisir l'édition et les tomes** (bascule vers l'ajout
-détaillé), **Ajouter aux envies** (pour **tout** livre scanné, connu ou non —
-scanner en boutique une œuvre qu'on ne prend pas aujourd'hui est justement le
-cas d'usage), **Ouvrir la fiche** (seulement si l'œuvre en a déjà une),
-**Passer ce tome**. **Rien n'est écrit tant que rien n'est choisi.**
-**Branches** : code non reconnu → « Rien trouvé pour X » + « Chercher par
-titre » ; échec réseau → « Échec de la recherche » + même issue ; un scan
-pendant qu'un menu est ouvert est ignoré ; Échap = Passer.
+**Résultat** : le menu dit d'abord où en est le tome : « À toi », « Dans ta liste »
+ou « Pas chez toi ». Puis il propose « Je l'achète », choisir l'édition et les
+tomes, l'envie, ouvrir la fiche si elle existe, ou passer. **Rien n'est écrit tant
+que rien n'est choisi.**
+**Branches** : aucun titre exact → les trois fiches les plus proches, à vérifier à
+l'œil ; code non reconnu → « Rien trouvé pour X » + « Chercher par titre ».
+Mangas seulement : le code d'un jeu n'est pas reconnu.
 **Écrans** : `ScanActionMenu`, `ScanPage`
-**Statut** : `COMPLET` — **Desktop** boîte centrée / **Mobile** bottom-sheet.
+**Statut** : `COMPLET`
 
 ---
 
 ## 6. Parcours — Analyse d'achat
 
 ### 35. Analyser une annonce d'occasion
-**Point de départ** : Découvrir ▸ « Analyser une annonce » (carte-lien en tête
-de l'écran), ou fiche d'une série ▸ « Analyser une annonce » (série et édition
-pré-remplies). Jusqu'au lot 137, aussi la quatrième destination de la
-navigation ; elle n'y est plus, parce que c'est un parcours manga et que la
-barre ne nomme aucun univers.
+**Point de départ** : la palette ou Mes manques ▸ « Analyser une annonce »
+(`/to-buy/analyse`, dans un volet), ou la fiche d'une série (`/purchase-analysis`, série
+et édition pré-remplies).
 **Étapes** *(refondues le 2026-08-24)* :
 
 ```
@@ -935,15 +747,23 @@ c'est écrit à l'écran.
 **Statut** : `COMPLET`
 
 ### 40. Ajouter les séries d'un lot aux envies
-**Étapes** : « Ajouter à ma wishlist ».
+**Étapes** : le geste d'envie, sous le résultat de l'analyse.
+**Résultat** : toutes les séries connues du lot partent dans les envies, un seul
+message dit combien et propose « Annuler ».
 **Branches** : désactivé si aucune série du lot n'est déjà une œuvre connue.
-**Ajoute toutes les séries connues du lot d'un coup, sans confirmation ni
-retour visible** (voir §UX-4).
+**Statut** : `COMPLET`
+
+### 40 bis. « Je l'ai acheté »
+**Point de départ** : le résultat d'une analyse, ou l'historique
+**Résultat** : les tomes du lot qu'on n'a pas entrent dans la collection, le coût
+total partagé entre eux ; les doublons sont laissés de côté. « Annuler » reprend tout.
+**Écrans** : `PurchaseAnalysisResultCard`, `useBuyListing`
+**Backend** : `POST /purchase-analysis/history/{id}/buy`
 **Statut** : `COMPLET`
 
 ### 41. Consulter et rouvrir une analyse passée
-**Étapes** : Historique → une ligne → le résultat complet est rejoué à
-l'identique, avec retour vers l'historique.
+**Étapes** : Historique → une ligne → le résultat complet, tel qu'il a été calculé. On
+peut relancer l'analyse : le formulaire se rouvre avec ce qui avait été saisi.
 **Supprimer une analyse** (depuis le 2026-08-21) : depuis l'historique, avec
 une **confirmation légère** — et non un « Annuler » après coup, qui ne
 restaurerait rien : relancer l'analyse donnerait un autre résultat, les prix
@@ -955,9 +775,7 @@ des données de référence, qui servent toutes les analyses suivantes.
 résultat figé d'un calcul ; en corriger un chiffre produirait un verdict qui n'a
 jamais été calculé.
 
-**Branches** : les analyses **antérieures au 2026-08-21** portent des textes en
-anglais figés — ce sont des instantanés stockés, pas des calculs rejoués.
-Suppression idempotente.
+**Branches** : suppression idempotente.
 **Écrans** : `AnalysisHistoryPage`, `AnalysisHistoryDetailPage`
 **Backend** : `DELETE /purchase-analysis/history/{id}`
 **Statut** : `COMPLET`
@@ -966,32 +784,15 @@ Suppression idempotente.
 
 ## 7. Parcours — Sorties, suivre, sans réseau
 
-> **Découvrir a été retiré au lot 222.** Ses parcours vivent ailleurs :
->
-> | Ancien parcours | Où il vit aujourd'hui |
-> |---|---|
-> | 42 Parcourir Découvrir | Le mur de l'accueil (`/`) : tuiles de couleur sur ce qui bouge, idées « pour toi » |
-> | 43 Ouvrir les opportunités | Le mur (la série la plus proche d'être complète) et À acheter (`/to-buy`, lignes « à compléter » avec leur coût, lot 223) |
-> | 44 bis Découvertes par univers | Remplacé par les idées « pour toi » du mur (recommandations confirmées par une source). Depuis le lot 380, ces suggestions les remplacent quand l'IA ne donne rien, et la bande dit « sans IA » |
-> | Analyser une annonce | À acheter ▸ « Analyser une annonce » (`/to-buy/analyse`) |
-> | Bilan annuel | Partager (`/share`), bilan en image |
-> | Tier Lists | Profil ▸ Tier Lists |
-
 ### 44. Consulter les sorties
-**Point de départ** : barre ▸ **Sorties** (`/releases`).
-**Résultat** : une frise autour d'aujourd'hui (lots 215 et 221). À gauche, ce
-qui est entré récemment dans la collection ; au milieu, le trait
-« Aujourd'hui » ; à droite, ce qui sort dans l'année, la prochaine sortie en
-grand, avec le nombre de jours. Une sortie qui manque à la collection est
-détourée : la toucher dit « je l'ai précommandé ». Des puces filtrent par
-catégorie quand il y en a plusieurs. La molette fait défiler la frise.
-« S'abonner dans mon agenda » donne un flux `.ics`.
-**Branches** : sources jamais lues → l'état vide porte le seul bouton
-« Chercher les sorties » (lot 238) ; une année sans rien le dit et explique
-comment voir des sorties ; une visite lit sans bouton.
-**Données** : réelles et jamais approximatives (Google Books, IGDB, date saisie
-sur la fiche) ; une date au mois près se lit « date à préciser ».
-**Écrans** : `ReleasesPage`, `AbonnementAgenda`, `ReleaseRefreshLine`
+**Point de départ** : Mes manques ▸ la frise (`/to-buy?vue=frise`).
+**Résultat** : une frise autour d'aujourd'hui : ce qui est sorti, « Aujourd'hui »,
+ce qui sort dans l'année. Toucher une sortie la choisit et ouvre son volet : où elle
+en est, sa date, d'où vient la date, « Je l'ai précommandé » (avec « Annuler ») et
+« Ouvrir la fiche ». L'agenda s'abonne à un flux `.ics`.
+**Branches** : une visite lit sans bouton ; une année sans rien le dit.
+**Données** : jamais approximatives (Google Books, IGDB, date saisie sur la fiche).
+**Écrans** : `ReleasesPage`, `VoletSortie`, `AbonnementAgenda`, `ReleaseRefreshLine`
 **Backend** : `GET /insights/releases?from=…&to=…`, `GET /public/calendar/{token}.ics`
 **Statut** : `COMPLET`
 
@@ -999,7 +800,7 @@ sur la fiche) ; une date au mois près se lit « date à préciser ».
 **Point de départ** : la fiche d'une œuvre, bouton « Suivre cette œuvre » à
 côté du cœur des envies ; sur un manga, suivre une édition (badge SUIVIE) suit
 aussi la série.
-**Résultat** : la pastille **Suivie** sous le titre, l'œuvre dans Ma collection
+**Résultat** : la pastille **Suivie** sous le titre, l'œuvre dans Collection
 sous le filtre **Suivies**, et ses sorties au calendrier (voir 44). Un seul
 état à la fois : suivre retire l'envie de l'œuvre ; « Ajouter à mes envies »
 sur l'œuvre entière, ou l'acquérir d'une pièce, retire le suivi. Un tome ne
@@ -1064,320 +865,151 @@ d'erreur avec « Réessayer ».
 **Backend** : `GET /works/pocket` (lu en ligne, gardé dans `localStorage`)
 **Statut** : `COMPLET` (vérifié avec le build de production, réseau coupé)
 
-### 44 bis. ~~Découvrir ce que chaque univers propose~~ — retiré au lot 222 (voir le tableau en tête du chapitre)
-
-<!-- L'ancienne description suit, pour l'historique. -->
-
-**Point de départ** : Découvrir ▸ panneau Découvertes ▸ « Voir des
-suggestions » (à la demande : chaque univers interroge une source externe).
-**Résultat** : par catégorie qui a une source, une liste de suggestions avec
-**la raison toujours écrite** — pour le manga, d'autres œuvres des mêmes
-auteurs que tes mieux notés ; pour le jeu vidéo, des jeux proches de ceux que
-tu as (IGDB) ; pour le jeu de société, les jeux en vue qui partagent leurs
-mécaniques (BGG). « Ajouter » crée la fiche avec l'identifiant de la source.
-**Branches** : une catégorie sans rien à proposer le dit (« rien à proposer
-pour l'instant ») ; une catégorie personnalisée n'a pas de section ; une
-source en échec → bannière d'erreur pour cette catégorie seulement.
-**Écrans** : `DiscoverySection`
-**Backend** : `GET /insights/discover` (retiré au lot 380) ; `GET /home/recommendations` s'en sert en secours
-
----
-
 ## 8. Parcours — Tier Lists
 
+À l'écran, le mot est **classement** (`LEXIQUE.md`).
+
 ### 45. Ouvrir l'écran Tier Lists
-**Point de départ** : Découvrir ▸ panneau Tier Lists, fiche ▸ « Toutes mes Tier
-Lists », ou Profil ▸ Tout voir
-**Résultat** : par univers, le classement général et les listes personnalisées,
-avec « N classés · N à classer ».
-**Écrans** : `TierListsScreen`
+**Point de départ** : Collection ▸ Classement (`/collection?vue=classement`), ou
+fiche ▸ « Mon classement »
+**Résultat** : le classement général d'une catégorie, combien de titres restent à
+classer, puis « Mes listes ».
+**Écrans** : `ClassementCollection`, `AfficheClassement`
 **Statut** : `COMPLET`
 
 ### 46. Créer une Tier List personnalisée
-**Étapes** : « Nouvelle Tier List » → nom, univers (ou « Toutes catégories »),
-rangs actifs, description → Créer.
+**Étapes** : « Mes listes » ▸ « + » → nom, catégorie (ou « Toutes catégories »),
+rangs actifs → « Créer le classement ».
 **Écrans** : `CreateTierListModal`
 **Statut** : `COMPLET`
 
 ### 47. Classer une œuvre depuis un board
-**Étapes** : cliquer une tuile → sélecteur de rang → choisir S→F.
-
-**Classer n'est pas posséder** (vérifié et corrigé le 2026-08-21). Un
-classement dit ce que l'utilisateur pense d'une œuvre : la revendre, la perdre
-ou ne l'avoir jamais achetée ne change pas cet avis.
-- Le **modèle** le permettait déjà : `EntityRank` ne référence qu'une Entity,
-  jamais une Ownership ; aucune suppression de possession ne le met en cascade ;
-  l'API de classement n'exige que l'existence de l'œuvre.
-- C'était la **lecture du board** qui rompait la règle : elle ne partait que des
-  œuvres possédées, si bien que vendre un manga classé S le faisait disparaître
-  de la ligne S alors que son rang existait toujours en base. Le board affiche
-  désormais **toutes** les œuvres classées de l'univers.
-- La file **« à classer »** reste, elle, volontairement adossée à la
-  possession : proposer de classer tout ce qui a une fiche la noierait sous les
-  œuvres seulement mises en envies. **Pouvoir être classée** et **devoir
-  apparaître dans « à classer »** sont deux questions distinctes.
-- Conséquence sur la fiche : « Mes classements » s'affiche désormais pour
-  **toute** œuvre. Il était réservé aux séries manga dont une édition est
-  affichée — un jeu vidéo, un type personnalisé ou une série seulement souhaitée
-  n'avaient aucun accès au classement depuis leur fiche.
-
-**Branches** : « Retirer le classement » (l'œuvre reste dans la liste, non
-classée) ; touches S-F au clavier ; Échap ferme sans changement.
-**Écrans** : `TierBoard`, `TierPicker`, `TierSummarySection`
-**Statut** : `COMPLET` — **Desktop** popover centré **+ glisser-déposer d'une
-tuile vers une ligne de rang** / **Mobile** bottom-sheet, **pas de
-glisser-déposer**.
+**Étapes** : choisir une jaquette → la barre des rangs en bas d'écran → S à F, ou la
+touche du clavier. Au bureau, une jaquette se glisse aussi vers un rang.
+**Règle** : classer n'est pas posséder. Une œuvre classée reste au tableau même
+retirée de la collection ; seule la file « À classer » part de ce qu'on possède.
+**Écrans** : `TierBoard`, `BarreRangs`
+**Statut** : `COMPLET`
 
 ### 48. Classer rapidement une file d'œuvres
-**Étapes** : « Classer rapidement (N) » → le sélecteur enchaîne les œuvres non
-classées une par une, avec compteur de progression et « Passer cette œuvre ».
-**Écrans** : `useQuickRank`, `TierPicker`
+**Étapes** : « Classer rapidement » enchaîne les œuvres non classées une par une.
+**Écrans** : `useQuickRank`, `BarreRangs`
 **Statut** : `COMPLET`
 
 ### 49. Gérer une Tier List personnalisée
-**Étapes** : « Ajouter » (sélection multiple parmi les œuvres possédées) ;
-menu « … » ▸ **Renommer** ; menu « … » ▸ **Supprimer cette Tier List** (avec
-confirmation) ; depuis le sélecteur de rang, **« Retirer de cette Tier List »**.
-**Branches** : ajouter une œuvre inconnue → 400 ; une œuvre déjà présente est
-silencieusement ignorée (idempotence voulue).
-**Écrans** : `CustomTierBoardPage`, `AddTierListItemsPanel`, `TierPicker`
+**Étapes** : ajouter des œuvres possédées ; menu « … » ▸ « Renommer » ou « Supprimer
+ce classement » (avec confirmation) ; retirer une œuvre depuis la barre des rangs.
+**Écrans** : `CustomTierBoardPage`, `BarreRangs`
 **Statut** : `COMPLET`
 
 ### 50. Partager ses Tier Lists
-**Réalité** : il n'existe **aucun partage propre aux Tier Lists**. Elles sortent
-uniquement avec la section Collection de l'espace partagé, via une case dédiée
-et décochée par défaut (voir 53). Décocher la collection les retire du même
-geste : un classement accompagne l'inventaire, il ne se partage pas seul.
-**Statut** : `PARTIEL` — la capacité existe, mais pas là où on la chercherait.
+Pas de partage à part : les classements sont une partie du profil public (voir 53).
 
 ---
 
 ## 9. Parcours — Envies
 
 ### 51. Consulter et gérer ses envies
-**Point de départ** : Ma collection ▸ vue « Envies » (depuis le 2026-08-26,
-Lot 38 : les envies ne sont plus un écran à part, elles sont un filtre de la
-collection — `WishlistPage` a été supprimée).
-**Étapes** : consulter la liste ; ouvrir la fiche d'une envie ; retirer une
-envie.
-**Écrans** : `ShelfPage` ▸ `BarreVues`
+**Point de départ** : Collection ▸ « Envies », ou Mes manques
+**Étapes** : ouvrir la fiche d'une envie ; la retirer ; « Je l'ai ».
+**Écrans** : `ShelfPage`, `BarreVues`, `ListeManques`
 **Backend** : `GET /wishlist`, `DELETE /wishlist/{id}`
 **Statut** : `COMPLET`
 
 ### 52. Ajouter une œuvre à ses envies
-**Points de départ** (depuis le 2026-08-21) :
-- **fiche d'une œuvre**, quel que soit son type et qu'elle soit possédée ou non
-  — là où la décision « je le veux » se prend. Le bouton vivait jusqu'au
-  2026-08-21 dans la branche « manga avec une édition affichée », si bien qu'il
-  manquait exactement là où on le cherche : sur la fiche d'une œuvre justement
-  SOUHAITÉE (aucun tome, donc aucune édition affichée) et sur toute fiche
-  non-manga. Une œuvre en envies pouvait ainsi ouvrir sa fiche sans que rien
-  n'indique qu'elle y était, ni ne permette de l'en retirer ;
-- **résultat de recherche local** (bloc « Déjà dans IozyCore »), possédé ou non ;
-- **suggestion externe d'une recherche**, même si l'œuvre est totalement
-  inconnue d'IozyCore ;
-- **menu du scan**, y compris pour un livre scanné dont aucune fiche n'existe ;
-- **résultat d'une analyse d'achat**, qui ajoute d'un coup toutes les séries
-  connues du lot.
-
-**Résultat** : le bouton passe à « Dans vos envies », le badge de l'en-tête
-s'incrémente, et un message « Ajouté aux envies » propose **Annuler**.
-**Réversibilité** : réelle dans les deux sens — annuler un ajout supprime
-l'entrée créée, annuler un retrait la recrée.
-
-**Vouloir n'est pas posséder** (levé le 2026-08-21). Une œuvre venue d'une
-source externe n'avait aucun moyen d'entrer dans les envies : le seul chemin qui
-faisait exister une fiche (`QuickAddService`) créait toujours une possession
-dans la foulée. Une œuvre externe est désormais envoyée par sa **référence**
-(type de collection + titre + attributs déjà connus) ; le backend résout ou crée
-sa **fiche catalogue seule**, sans aucune `Ownership`, et renvoie son identité
-interne. Le catalogue n'est pas la collection : l'œuvre n'apparaît donc ni dans
-« Ma collection », ni dans les Tier Lists, ni dans les statistiques — seulement
-dans les Envies, où elle a sa place.
-**Déduplication** : la règle est celle de l'ajout rapide, partagée dans
-`CatalogEntityResolver` — la même œuvre atteinte par la recherche, par le scan
-ou par un achat retombe sur la même fiche. Ajouter deux fois la même œuvre ne
-crée ni seconde fiche ni seconde envie ; l'acheter plus tard réutilise sa fiche
-et lui ajoute une possession, sans retirer l'envie (ce comportement-là est
-inchangé).
-**Cohérence d'affichage** : créer une fiche invalide les caches de recherche
-locale et de métadonnées — l'œuvre quitte aussitôt les suggestions externes pour
-le bloc « Déjà dans IozyCore », marquée « Pas encore possédé ».
-**Branches** : requête sans identité exploitable (ni `entityId`, ni type + titre)
-→ 400 ; type de collection ou œuvre introuvable → 400 lisible, jamais un 500 de
-contrainte. Les Opportunités n'ont pas ce bouton : ce sont par définition des
-séries déjà possédées.
+**Points de départ** : la fiche, un résultat du Catalogue (même inconnu de
+l'installation), le menu du scan, le résultat d'une analyse.
+**Résultat** : le bouton passe à l'état « dans tes envies » et le message propose
+« Annuler ».
+**Vouloir n'est pas posséder** : une œuvre venue d'une source reçoit sa fiche au
+catalogue, sans exemplaire. Elle n'apparaît que dans les envies.
+**Déduplication** : la même œuvre, trouvée par la recherche, le scan ou un achat,
+retombe sur la même fiche (`CatalogEntityResolver`) ; deux ajouts font une envie.
+**Branches** : ni identifiant, ni catégorie et titre → 400 lisible.
 **Écrans** : `WishlistToggle`, `useWishlist` (source unique), `Toast`
-**Backend** : `POST /wishlist` (par `entityId` **ou** par référence externe),
-`DELETE /wishlist/{id}`, `CatalogEntityResolver`
+**Backend** : `POST /wishlist`, `DELETE /wishlist/{id}`
 **Statut** : `COMPLET`
 
 ### 53. Partager son espace — collection, envies, ou les deux
+**Point de départ** : Réglages ▸ « Mon profil » : Public ou Privé, « Copier l'adresse ».
+**Résultat** : `/u/<pseudo>` montre la photo, les favoris, la collection, les envies
+et les classements, sans compte. Jamais de prix, de tag ni d'analyse.
+**Branches** : pseudo inconnu ou page fermée → le même 404.
+**Écrans** : `SharedSpacePage`, `Reglages`
+**Backend** : `GET /public/profiles/{pseudo}`, `/share/profile`
+**Statut** : `COMPLET`
 
-> **Retiré le 2026-12-11 (lot 288).** Plus de lien secret, de liste de cadeaux ni
-> d'incontournables : la page publique à son pseudo (`/u/<pseudo>`, collection et
-> envies) s'ouvre ou se ferme dans Réglages. Un ancien lien dit « Ce lien n'existe
-> plus. » La suite décrit l'ancien partage.
->
-> **Offrir (2026-12-16, lot 382).** Sur la page d'un ami, « Envies » porte « Je l'offre »
-> sous chaque envie, tome par tome. Les autres amis voient qui l'offre, jamais la
-> personne qui a fait la liste (`GET`, `PUT`, `DELETE /friends/{pseudo}/gifts`).
-
-*(unifié le 2026-08-21 ; remplace les parcours « Partager ma collection » et
-« Partager ma liste d'envies », qui étaient deux systèmes séparés)*
-
-**Ce qu'il y avait avant** : deux partages parallèles, chacun avec sa table,
-son jeton, son contrôleur public, sa page et sa section de réglages. Entrer par
-« Ma collection » ou par « Mes envies » donnait **deux URL différentes pour le
-même espace personnel**, et la personne qui les recevait devait jongler entre
-deux pages. Or collection et envies sont deux **vues** du même espace, pas deux
-espaces.
-
-**Points de départ**, tous les trois pilotant le **même** partage et le **même**
-jeton :
-- Profil ▸ Partage (sa maison principale) ;
-- Mes envies ▸ Partage (envies mises en avant dans la liste des cases) ;
-- Ma collection ▸ « … » ▸ Partager ma collection (mène à Profil, sur le partage).
-
-**Parcours** :
-
-```
-Générer un lien
-→ cocher Ma collection et/ou Mes envies
-→ (Mes Tier Lists, sous la collection)
-→ Copier
-→ l'envoyer
-→ ouverture sans compte
-```
-
-**Résultat** : une seule URL, `/public/share/:token`. La page publique affiche
-des onglets **Collection / Envies** uniquement si les deux sections sont
-partagées — un onglet inaccessible dirait déjà quelque chose du propriétaire.
-
-**Au moins une section visible** : décocher la dernière est refusé côté domaine
-ET désactivé dans le formulaire, avec la raison affichée. Un lien qui n'expose
-rien n'est pas un partage discret, c'est une URL vers une page vide.
-
-**Ce qui sort** : titres, jaquettes, éditions réellement possédées, progression
-X/Y, et pour les envies la date d'ajout. **Ce qui ne sort jamais** : prix payé,
-valeur estimée, date d'acquisition, note ou commentaire personnel, tag,
-relation, analyse d'achat, prix relevé, identifiant interne, lien profond. Le
-filtrage est **backend** : une section non partagée n'est pas masquée à
-l'affichage, elle n'est pas calculée et ne figure pas dans la réponse.
-
-**Vue vivante, pas photographie** : ajouter un tome ou une envie apparaît dans
-le lien déjà distribué, sans rien à régénérer.
-
-**Révocation** : « Désactiver le partage » efface le jeton — l'ancienne URL
-répond aussitôt un 404 neutre, jamais un détail qui laisserait deviner qu'elle a
-existé. « Régénérer » crée un nouveau jeton et invalide l'ancien du même geste,
-avec l'avertissement affiché.
-
-**Lecture stricte** : la page publique vit hors de l'AppShell privé — pas
-d'onglets de navigation, pas de cœur, pas d'avatar, **aucune carte cliquable**.
-Il n'existe pas de fiche publique, et envoyer un visiteur anonyme vers une fiche
-privée l'exposerait aux prix et aux notes.
-
-**Identité** : aucune. Le modèle n'a ni pseudo ni avatar, et cette passe n'en a
-pas inventé — la page ne montre que le nom de l'application.
-
-**Branches** : jeton inconnu, vide ou révoqué → 404 neutre ; section vide →
-« Cette collection est vide » / « Rien dans cette liste ».
-**Écrans** : `ShareSection` (unique, monté depuis Profil et Envies),
-`SharedSpacePage`
-**Backend** : `GET/POST/PATCH/DELETE /share`, `GET /public/share/{token}`
-**Statut** : `COMPLET` — vérifié en direct, y compris dans un onglet neuf
-n'appelant que l'endpoint public.
+### 53 bis. Les amis
+**Demander** : la page d'un membre ▸ le bouton d'ami, ou son pseudo cherché au
+Catalogue. L'autre accepte ; chacun peut défaire le lien.
+**Voir** : l'Accueil (« Chez tes amis ») et `/friends` montrent ce qu'un ami ajoute,
+note ou termine, s'il l'a ouvert dans Réglages ▸ « Ajouts et notes ». Un commentaire
+s'ouvre un par un, en notant, et se lit sur la fiche.
+**Offrir** : sur la page d'un ami, « Envies » porte « Je l'offre » sous chaque
+envie. Les autres amis voient qui l'offre, jamais la personne qui a fait la liste.
+**Écrans** : `BoutonAmi`, `MembresTrouves`, `FilAmis`, `FriendsPage`, `WishGifts`
+**Backend** : `/friends`, `/friends/{pseudo}/gifts`, `/home/activity`
+**Statut** : `COMPLET`
 
 ---
 
 ## 10. Parcours — Profil (et ses réglages), Administration
 
 ### 54. Consulter son profil
-
-> **Depuis les lots 344 et 345 (2026-12-15)**, la photo et le pseudo sont au centre et les chiffres servent de menu.
-> Chaque chiffre ouvre sa partie sur la même page, sans changer d'adresse ; « Tout » ramène l'ensemble. Le
-> propriétaire choisit ses favoris (dix au plus) avec le crayon du profil ou l'étoile d'une fiche.
-
-> **Depuis le lot 295 (2026-12-11)**, Profil est la page publique vue par son
-> propriétaire : la photo (envoyée depuis Profil), le pseudo fixé à
-> l'inscription, les favoris (l'étoile de la fiche), puis la collection et les
-> envies. Les réglages ont leur écran, Réglages (`/settings`). La suite décrit
-> l'état d'avant.
-
-**Résultat** : valeur estimée (ou « Pas encore de prix renseigné »), nombre de
-titres et de tomes possédés, aperçu des Tier Lists, partage de collection, et
-les **réglages en clair** — « Mon compte » (adresse, emporter et restaurer sa
-collection) puis « Cet appareil » (langue des titres) — sans sous-écran
-(lot 140). (« Évaluer un achat » et « Bilan annuel » en sont partis le
-2026-08-29 : le premier est devenu une porte de Découvrir, le second une
-lecture qui a rejoint Découvrir ; « Demander à ma collection » (lot 117) a
-été retirée au lot 140.)
-**Écrans** : `ProfilePage`, `ProfileValueHero`, `ProfileTierListsSection`, `Reglages`
+**Point de départ** : l'avatar (`/profile`)
+**Résultat** : la photo et le pseudo au centre ; les chiffres servent de menu et
+ouvrent leur partie sur place : collection par catégorie, classements, envies,
+favoris (dix au plus, choisis ici ou par l'étoile d'une fiche), amis.
+**Écrans** : `ProfilePage`, `ProfileOverview`, `ProfileMenu`, `ChoixFavoris`
 **Statut** : `COMPLET`
 
-### 55. Partager sa collection
-**Fusionné dans le parcours 53** le 2026-08-21 : la collection est devenue une
-**section** de l'espace partagé, plus un partage à part avec son propre lien.
-Profil ▸ Partage reste le point d'entrée principal ; « Ma collection ▸ … ▸
-Partager ma collection » y mène, sans créer de second jeton.
-
 ### 56. Générer le bilan annuel
-**Étapes** : Découvrir ▸ Bilan annuel → choisir l'année → « Télécharger l'image ».
-*(Sous Profil jusqu'au 2026-08-29 : c'est une lecture de la collection, pas un
-réglage — et un lien plutôt qu'un quatrième onglet, la composition éditoriale
-de Découvrir n'en attend pas.)*
-**Résultat** : carte rendue en `<canvas>` puis téléchargée en PNG — acquisitions
-et répartition par type, séries commencées, expériences et note moyenne,
-auteur le plus présent.
-**Écrans** : `CollectionRecapPage`
-**Statut** : `COMPLET` — export statique, **aucun lien public**.
+**Point de départ** : l'Accueil du 1er décembre au 15 janvier ; toute l'année, les
+chiffres de Collection.
+**Résultat** : `/year/:year` : les objets arrivés, les nouveaux titres, la note
+moyenne, les trois préférés, le mur des jaquettes. « Enregistrer l'image » en fait un
+fichier, dans le navigateur ; rien n'est publié.
+**Écrans** : `YearPage`, `YearBand`
+**Backend** : `GET /insights/yearly-recap`
+**Statut** : `COMPLET`
 
 ### 57. Changer l'apparence et l'ordre des titres
-**Étapes** : l'icône **soleil / lune de l'en-tête**, sur tous les écrans, pour
-le thème (lot 138 ; jusque-là un interrupteur sous Paramètres) ; Profil ▸
-Cet appareil ▸ cocher/ordonner (glisser-déposer) les langues de titre
-(français, romaji, anglais) — sur la page Profil depuis le lot 140.
-**Résultat** : thème appliqué immédiatement et persisté sur l'appareil, les
-deux barres (desktop, mobile) montrant toujours le même mode ; l'ordre des
-langues décide du titre affiché partout.
-**Écrans** : `BoutonTheme`, `GlobalShortcuts`, `SettingsPage`, `titleLanguage.ts`
+**Étapes** : l'icône soleil / lune de l'en-tête ; Réglages ▸ « Apparence » (thème),
+« Couleur » (suit la jaquette, ou vert-bleu) et « Titres des mangas » (l'ordre des
+langues).
+**Résultat** : appliqué tout de suite et gardé sur le compte ; si le compte ne
+répond pas, le réglage reste sur l'appareil et l'écran le dit.
+**Écrans** : `BoutonTheme`, `Reglages`, `ChoixTitres`
+**Backend** : `PATCH /auth/preferences`
 **Statut** : `COMPLET`
 
 ### 58. Gérer les types de collection
-**Point de départ** : Ma collection ▸ Plus d'outils, **ou** Administration
-**Étapes** : créer un type (code, libellé, couleur, icône, format de jaquette,
-champs personnalisés, types d'expérience), le modifier, le supprimer.
-**Branches** : suppression refusée en 409 tant qu'une œuvre l'utilise ; un type
-créé à la main n'a **aucune source externe** (ni recherche, ni scan) — annoncé
-à l'écran.
+**Préconditions** : un administrateur.
+**Point de départ** : Administration ▸ Catégories, ou le bouton de Collection
+**Étapes** : créer, modifier, supprimer une catégorie ; couper ou remettre une de
+ses sources.
+**Branches** : suppression refusée en 409 tant qu'une œuvre l'utilise ; une
+catégorie créée à la main n'a aucune source externe.
 **Écrans** : `EntityTypesPage`, `EntityTypeFormPage`
 **Statut** : `COMPLET`
 
 ### 59. Consulter et nettoyer les éditions de référence
 **Point de départ** : Administration ▸ Éditions de référence
-**Étapes** : parcourir par série, ouvrir la série, supprimer une édition.
+**Étapes** : parcourir par série, ouvrir la série, relever un prix, retirer un relevé,
+supprimer une édition.
 **Branches** : suppression refusée en 409 lisible si des tomes ou des prix
-relevés s'y réfèrent encore. **Écran de lecture et de suppression seulement** —
-renseigner se fait depuis la fiche.
+relevés s'y réfèrent encore. Renseigner une édition se fait depuis la
+fiche.
 **Écrans** : `EditionsPage`
 **Statut** : `COMPLET`
 
 ### 60. Exporter sa collection
-**Étapes** : Profil ▸ **Mon compte** ▸ « Emporter ma collection » →
-Télécharger en JSON ou en CSV (.zip). *(Sous Administration jusqu'au
-2026-08-29, à côté des catégories de collection — comme si emporter ses
-données était de la configuration technique. C'est le contraire : c'est la
-garantie de pouvoir partir, et elle appartient au compte qui possède ces
-données.)*
-**Résultat** : œuvres, tomes, possessions, expériences, envies, relations, tags,
-**éditions de référence, classements, Tier Lists**, et depuis le Lot 79 **prix
-relevés, édition suivie, types de collection et profil de collectionneur** —
-14 fichiers dans le ZIP.
-**Hors périmètre, volontairement** : historique d'analyses (une histoire
-calculée, instantané du moteur de son jour), caches, et jetons de partage (un
-secret vivant : l'exporter recopierait une URL-capacité dans un fichier).
-**Écrans** : `SettingsPage`
+**Point de départ** : Réglages ▸ « Mes données »
+**Étapes** : télécharger en JSON ou en CSV (.zip) ; restaurer un export JSON
+(`/profile/import`).
+**Hors périmètre, volontairement** : les caches, les sources coupées, les marques
+« À vérifier ».
+**Écrans** : `Reglages`, `ImportPage`
 **Statut** : `COMPLET`
 
 ---
@@ -1385,25 +1017,17 @@ secret vivant : l'exporter recopierait une URL-capacité dans un fichier).
 ## 11. Parcours — Pages publiques (visiteur sans compte)
 
 ### 61. Consulter une collection partagée
-**Résultat** : univers, œuvres, éditions possédées, progression X/Y, et les Tier
-Lists **si et seulement si** le propriétaire a activé l'interrupteur.
-**Branches** : jeton inconnu, malformé, révoqué ou d'une autre fonctionnalité →
-**404 identique dans tous les cas**, sans jamais laisser deviner qu'un lien a
-existé.
-**Statut** : `COMPLET`
-
-### 62. Consulter une liste d'envies partagée
-**Résultat** : titre et jaquette seulement. Mêmes garanties de jeton.
+Voir 53 : `/u/<pseudo>`. Un ancien lien `/public/share/…` dit qu'il n'existe plus.
 **Statut** : `COMPLET`
 
 ---
 
 ## 18 bis. Parcours — Entrer et sortir (ajoutés le 2026-08-29, Lot 94)
 
-Ces trois parcours précèdent tous les autres : sans session, chaque écran de
-l'application privée est remplacé par la porte, et chaque appel d'API répond
-401. Vérifiés en direct sur l'app réelle (création du premier compte,
-déconnexion, reconnexion), pas seulement en test.
+L'app demande une session. Sans elle, l'écran de connexion remplace tout, sans
+changer l'adresse. Une visite sans compte ne lit que le catalogue commun.
+
+---
 
 ### 63. Créer le premier compte
 **Point de départ** : ouvrir l'app sur une instance où personne n'a de compte
@@ -1459,8 +1083,7 @@ utilisé, remplacé ou trop vieux → « Ce lien n'est plus valable ».
 **Point de départ** : n'importe quel écran de l'app
 **Résultat** : l'avatar en haut à droite porte les **initiales du pseudo**
 (« jean-dupont » → JD, « kenshin » → KE) et s'annonce « Mon profil — kenshin »
-à un lecteur d'écran. Il affichait « IO » en dur jusqu'au 2026-08-29 : les
-initiales de l'application, sur le bouton qui mène au compte de quelqu'un.
+à un lecteur d'écran, ou sa photo.
 **Branches** : tant que le compte n'est pas arrivé (une requête, donc un
 instant), l'avatar affiche « IO » — deux lettres stables plutôt qu'un trou qui
 se remplit.
@@ -1489,19 +1112,17 @@ corbeille, ni annulation.
 forgée — c'est ce qui garantit qu'il reste toujours un administrateur ; compte
 inconnu → 404 ; compte ordinaire sur ces routes → **403**.
 
-**Qui est administrateur** : le premier compte de l'instance l'est d'office.
-Les suivants ne le deviennent qu'en SQL — un geste rare, dont un bouton
-demanderait de décider qui peut appuyer dessus.
+**Qui est administrateur** : le premier compte de l'instance. Il en nomme ou en
+retire d'autres depuis cette page, jamais lui-même : il en reste toujours un.
 **Écrans** : `ComptesPage`, `AdministrationPage`
 **Backend** : `GET`/`DELETE /api/admin/comptes`
 **Statut** : `COMPLET`
 
 ### 65. Se déconnecter
-**Point de départ** : Profil ▸ Compte
-**Résultat** : la session est invalidée côté serveur, le cache client vidé, la
-porte revient. Sur Profil et nulle part ailleurs : un bouton posé dans un
-en-tête permanent se cliquerait par erreur plus souvent qu'à dessein.
-**Écrans** : `ProfilePage` (section Compte)
+**Point de départ** : l'en-tête
+**Résultat** : la session est invalidée côté serveur, le cache client et la copie
+hors ligne vidés, la porte revient.
+**Écrans** : `BoutonSortie`, `GlobalShortcuts`
 **Backend** : `POST /api/auth/logout`
 **Statut** : `COMPLET`
 
@@ -1509,40 +1130,16 @@ en-tête permanent se cliquerait par erreur plus souvent qu'à dessein.
 
 ## 12. Différences de parcours desktop / mobile
 
-Le point de bascule est **768 px** (`AppShell.NAV_BREAKPOINT_PX`). Les deux navigations ne coexistent jamais.
+Le point de bascule est **1 024 px** (`AppShell.NAV_BREAKPOINT_PX`). Les deux
+navigations ne coexistent jamais.
 
-| Parcours | Desktop (≥ 768 px) | Mobile (< 768 px) |
+| Parcours | Bureau | Téléphone |
 |---|---|---|
-| Panneau d'un tome | Drawer droit **non modal** — on peut cliquer un autre tome sans le fermer | Bottom-sheet **modal**, overlay cliquable |
-| Filtres de collection | Popover ancré | Bottom-sheet |
-| Sélecteur de rang | Boîte centrée 320 px | Bottom-sheet |
-| Menu du scan | Boîte centrée 360 px | Bottom-sheet pleine largeur |
-| Classer sur un board | Clic **ou glisser-déposer** vers une ligne de rang | Clic uniquement — **pas de glisser-déposer** |
-| Découvrir | Les 3 panneaux côte à côte au-delà de 1100 px | Un onglet à la fois |
-| Accès à Administration | Bouton dédié de l'en-tête (icône clé) | Le même, dans `MobileHeader` |
-| Accès à Profil | Avatar de l'en-tête, aux **initiales du pseudo** | Le même, dans `MobileHeader` |
-| Accès à Envies | Cœur du header, avec badge | Cœur de `MobileHeader`, même badge |
-
-### 12.1. Accès mobile — rétabli le 2026-08-21
-
-`/profile` et `/wishlist` n'étaient liés que depuis `DesktopHeader`
-(`hidden md:block`) : sous 768 px, dix parcours n'avaient **aucun chemin
-d'accès**, alors que les écrans existaient et fonctionnaient.
-
-`MobileHeader` (nom de l'app + cœur + avatar) rétablit ces deux accès, et avec
-eux Paramètres, Administration, l'export, le bilan annuel, les éditions de
-référence et le partage d'espace. *(Le cœur en est reparti le 2026-08-28, voir
-plus haut : Ma collection est dans la barre du pouce et porte le filtre. Le
-profil, lui, n'a pas d'autre chemin - c'est ce qui justifie qu'il reste.)* La navigation globale n'a pas bougé :
-la barre du pouce garde **strictement** ses trois destinations plus le
-raccourci Scan — Envies et Profil ne sont pas des destinations pairs.
-
-Vérifié à **375, 390 et 430 px** : avatar présent (et cœur, à l'époque), chaîne
-complète parcourue (Cœur → Envies → retour ; Avatar → Profil → Paramètres →
-Administration → liens d'export ; ces deux derniers écrans ont été réorganisés
-le 2026-08-29 — l'export vit désormais dans Paramètres, et Administration est
-une sœur de Paramètres, plus une sous-partie), les deux « Générer un lien » atteignables,
-aucun débordement horizontal. Desktop inchangé.
+| Navigation | Barre flottante en haut | Capsule en bas, la recherche au centre |
+| Palette | Par-dessus l'écran | Plein écran, le champ sous le pouce |
+| Volet d'une sortie | À la place d'une colonne | Feuille |
+| Menu du scan | Boîte centrée | Feuille |
+| Classer | Clic, clavier ou glisser | Clic |
 
 ---
 
@@ -1558,258 +1155,67 @@ aucun débordement horizontal. Desktop inchangé.
 | Recherche externe en échec | « La recherche de métadonnées a échoué » |
 | Recherche sans résultat | « Aucun résultat pour ce titre » |
 | Scan non reconnu **ou** fournisseur muet | « Rien trouvé pour X » + « Chercher par titre » — les deux cas sont volontairement indistincts, le fournisseur pouvant simplement n'avoir pas répondu |
-| Jaquette absente | Bloc gris à la place, jamais d'image cassée |
+| Jaquette absente | Celle de l'œuvre, sinon le dégradé de son titre ; jamais d'image cassée |
 | Quota Google Books dépassé | Message chiffré : « N/M séries traitées, réessaie plus tard » |
 | Presse-papier refusé | Silencieux — le texte reste sélectionnable |
 | Formulaire incomplet | Bouton désactivé (jamais un envoi voué à échouer) |
 | Type sans fournisseur externe | Annoncé **avant** la saisie, pas après un échec |
 | Caméra non supportée | Message + repli sur la saisie manuelle du même écran |
 
-**Non traité** : un panneau vide reste indiscernable d'une source indisponible (Découvrir ▸ Opportunités et Tier Lists n'ont pas d'état « source en panne »).
+**Une partie en défaut** ne vide pas la page : elle cède sa place à « Recharger », le
+menu reste (`ErrorBoundary`).
 
 ---
 
 ## 14. Annulation et retour arrière
 
-**Annuler un formulaire** (aucune écriture n'a eu lieu) : correction d'édition, prix payé, note, renommage de Tier List, suppression d'un exemplaire, suppression d'une Tier List, suppression d'une œuvre, menu du scan (« Passer » ou Échap).
-
-**Défaire une action déjà écrite** :
-
-| Action | Réversible ? |
+| Action | Comment elle se défait |
 |---|---|
-| Ajouter un tome | Oui — recliquer la tuile le retire |
-| Classer une œuvre | Oui — « Retirer le classement » |
-| Ajouter à une Tier List | Oui — « Retirer de cette Tier List », et ce retrait propose lui-même « Annuler », rang compris (Lot 82) |
-| Ajouter aux envies | Oui — retirer depuis Envies |
-| Retirer un tome possédé | **Oui** — « Annuler » dans le message qui suit, qui rend la date d'acquisition d'origine et non celle du jour (Lot 81) |
-| Lien de partage | Oui — désactiver le partage, ou régénérer (l'ancien jeton cesse aussitôt) |
-| Expérience enregistrée | **Oui** — note et commentaire modifiables, suppression avec « Annuler » (2026-08-21) |
-| Relation créée | **Oui** — type modifiable, suppression avec « Annuler » (Lot 82) ; ne touche à aucune des deux œuvres |
-| Analyse d'achat | **Oui** — suppression avec confirmation (2026-08-21). Pas de modification : un résultat figé ne se corrige pas |
-| Prix relevé (observation) | **Oui** — suppression avec « Annuler » (2026-08-21). Pas de modification : un fait constaté ne se réécrit pas |
-| **Tag créé** | **Non** — détachable d'une œuvre, jamais supprimable |
+| Ajouter un tome, « Je l'ai », « Je l'ai précommandé », « Je l'ai acheté » | « Annuler » dans le message, envies comprises |
+| Retirer un exemplaire, une extension, une œuvre entière | « Annuler », qui rend la date, l'état, la note et la console |
+| Ajouter ou retirer une envie, un suivi | « Annuler » |
+| Écarter un tome, mettre une série en pause | « Je reprends » |
+| Classer une œuvre | « Retirer le classement » |
+| Expérience, relation | Modifiable ; la suppression propose « Annuler » |
+| Prix relevé | Suppression avec « Annuler », pas de modification : un fait constaté |
+| Analyse d'achat | Suppression avec confirmation, pas de modification : un résultat figé |
+| Tag (administrateur) | Se renomme, se détache, se supprime |
+| Cocher en nombre (« Je les ai ») | Pas d'annulation groupée : chaque objet se retire depuis sa fiche |
+| Fusionner deux œuvres, supprimer un compte | **Définitif**, après confirmation |
 
-Aucune action n'offre d'annulation *différée* : pas de « Annuler » après coup, pas de corbeille.
-
-**Modifier ou supprimer, selon ce que la donnée est.** Une donnée éditable se
-corrige dans son contexte ; un résultat calculé ou un fait daté se supprime et
-se refait. Aucun PATCH n'a été créé là où le domaine n'en avait pas besoin — et
-aucun « Annuler » n'est proposé là où il ne restaurerait rien.
-
----
-
-## 15. Parcours morts / faux-finis
-
-Cet audit n'a trouvé **aucun bouton décoratif** : pas de « À venir », pas de `toast` explicatif à la place d'une action, pas de donnée codée en dur présentée comme réelle, pas de route morte.
-
-Les seuls écrans sans action sont des **vides honnêtes** :
-
-| Écran | Comportement actuel | Nature |
-|---|---|---|
-| Découvrir ▸ Prochaines sorties | Explique qu'aucune source ne fournit de date fiable par tome | Vide assumé et motivé — pas un faux-fini |
-| Envies | Vide tant qu'aucune œuvre n'a été souhaitée | État vide normal depuis la résolution d'UX-2 : cinq points d'entrée la remplissent, y compris pour une œuvre qu'on ne possède pas |
-
----
-
-## 16. Capacités existantes mais difficiles à découvrir
-
-> **Revue du 2026-08-29** : les huit constats relus **un par un dans le code**,
-> pas de mémoire. Deux étaient caducs, trois ont été corrigés, un est
-> délibéré, deux restent ouverts.
-
-1. **Relever un prix de marché** — ~~n'apparaît que dans le détail d'une série
-   d'un résultat d'analyse~~ — **RÉSOLU (2026-08-29)**. C'est la seule source
-   de prix réellement constatés, dont dépend la qualité de toutes les analyses
-   suivantes : la capacité la plus déterminante était la plus cachée. Elle
-   exigeait d'analyser une annonce, d'ouvrir le détail d'une de ses séries, et
-   seulement si l'édition était reconnue *et* les tomes contigus. Pire : quand
-   une édition n'avait aucun relevé, le bloc qui les liste **ne s'affichait pas
-   du tout** — rien ne disait que ces prix existaient. **Éditions de
-   référence** porte désormais « Relever un prix » sur chaque édition, et
-   annonce le vide plutôt que de le taire. La portée reste facultative, et
-   l'écran dit ce que le prix décrira avant qu'on l'enregistre.
-2. **~~Exemplaires passés~~ — CADUC (vérifié le 2026-08-29).** Vérifié dans le
-   code, pas déduit : **aucun composant** ne rend « SOLD » ni « LOST », et le
-   panneau de tome qui les montrait n'existe plus. Retirer un tome le
-   **supprime** depuis le Lot 55 — il n'y a plus d'exemplaire passé à
-   découvrir. Seul le type du DTO porte encore ces statuts, parce que le
-   serveur les expose.
-3. **Catégories de collection** — deux chemins ; le second est passé de trois
-   niveaux à **zéro** le 2026-08-29 : Administration a son bouton dans
-   l'en-tête.
-4. **Éditions de référence** — seul écran d'ensemble du référentiel qui produit
-   tous les « X/Y » de l'app, rangé sous Administration — à un clic de
-   l'en-tête depuis le 2026-08-29, contre trois niveaux auparavant.
-5. **Bilan annuel** — sous Découvrir depuis le 2026-08-29 (il était sous
-   Profil, dans une liste de liens), toujours **sans rappel saisonnier**. Reste
-   ouvert : un écran qu'on ne pense à ouvrir qu'une fois par an ne se trouve
-   pas, il se rappelle.
-6. **Classement rapide** — n'apparaît que s'il existe au moins une œuvre non
-   classée. **Délibéré, pas un défaut** : proposer « classer ce qui n'est pas
-   classé » quand tout l'est ouvrirait un écran vide. C'est la même règle que
-   les salles vides de Ma collection.
-7. **Ordre des langues de titre** — ~~rangé dans Paramètres sans lien depuis
-   les écrans concernés~~ — **RÉSOLU (2026-08-29)**. On voyait un titre en
-   romaji sans savoir que c'était un choix, encore moins où le changer. La
-   liste des **Suggestions** de Rechercher — la seule surface que ce réglage
-   gouverne — porte désormais « Langue des titres » à côté de son titre, et
-   passe son origine pour que le retour ramène à Rechercher.
-8. **~~Analyse d'achat depuis une fiche~~ — CADUC (vérifié le 2026-08-29).**
-   « Évaluer » n'est pas en bas du bloc d'identité : c'est un **bouton
-   principal** de la bande haute (FicheHero), à côté d'« Éditer », en aplat
-   d'accent. Une seconde entrée, contextuelle, existe dans l'assistant de
-   fiche.
+Pas de corbeille ni de journal (N-10). Un tome mal numéroté se retire et se rajoute.
 
 ---
 
 ## 17. Capacités backend sans aucun parcours utilisateur
 
-Vérifié en confrontant l'OpenAPI de l'application (`/v3/api-docs`) à l'intégralité de `web/src`.
-
-| Endpoint | Ce qu'il permettrait | Pourquoi c'est notable |
-|---|---|---|
-| `GET` / `PATCH /purchase-analysis/preferences` | Régler le profil de collectionneur qui pilote le verdict et la négociation | **Six des dix préférences ne sont lues par aucune ligne du moteur** — un écran ferait dix interrupteurs dont six inertes |
-| `GET /purchase-analysis/editions/search` | Lister toutes les éditions d'une série | Couvert par l'écran Éditions de référence |
-| `GET /entities?entityTypeId=` | Lister les œuvres d'un type | Remplacé par `/entities/search` |
-| `GET /entity-types/{id}` | Lire une catégorie | La liste entière est déjà chargée |
-| `DELETE /entities/{id}/variants/{vid}` | Retirer un tome du catalogue commun | Gardée : ses règles (refus si quelqu'un le possède) serviront au premier écran qui corrige un tome créé par erreur |
+| Endpoint | Ce qu'il permettrait |
+|---|---|
+| `GET /entities?entityTypeId=` | Lister les œuvres d'une catégorie (remplacé par `/entities/search`) |
+| `GET /entity-types/{id}` | Lire une catégorie (la liste entière est déjà chargée) |
+| `DELETE /entities/{id}/variants/{vid}` | Retirer un tome du catalogue commun ; gardée pour le premier écran qui corrige un tome créé par erreur |
 
 ---
 
 ## 18. Carte globale des parcours
 
-État du 2026-11-19 : la barre compte cinq destinations (lots 207 à 224). Les
-numéros renvoient aux parcours ci-dessus ; certains ont changé d'écran depuis
-leur description.
-
 ```text
 IozyCore
-│
-├── Accueil  (/)                     le mur : ce qui bouge, idées « pour toi »
-│
-├── Collection  (/collection)        → 01 Consulter · 02 Filtrer · 03 Rayon (/collection/:type)
-│   ├── 04 Jaquettes · 05 Valeur · 06 Import BGG
-│   └── 07 Ouvrir une œuvre → Fiche (/entity/:id)
-│       ├── 08 Progression · 09 Édition · 10 Édition de référence
-│       ├── 12 Tomes · 13 Ajouter un tome · 14 À la main · 17 Vendu/perdu · 18 Supprimer
-│       ├── 19 Jaquette · 21 Classer · 22 Assistant · 23-24 Informations · 25 Tags…
-│       └── 26 Supprimer la fiche · 45 Suivre
-│
-├── Sorties  (/releases)             → 44 Frise · agenda
-│
-├── À acheter  (/to-buy)             manques, budget, coût pour finir une série
-│   └── Analyse (/to-buy/analyse)    → 35 à 41
-│
-├── Page publique  (/u/<pseudo>, réglée dans Profil)
-│
-├── Chercher  (/add, Catalogue)      → 27 à 31
-│   ├── Scan (/scan)                 → 32 caméra (iPhone compris) · 33 saisie · 34 menu
+├── Accueil  (/)                     → 00 Premiers pas · 53 bis Amis (/friends) · 56 Bilan (/year/:year)
+├── Collection  (/collection)        → 01 à 05 · 51 Envies · 45 à 49 Classement
+│   └── Fiche (/entity/:id)          → 08 à 26 · 45 Suivre
+├── Mes manques  (/to-buy)           → 13 « Je l'ai » · 51 Envies
+│   ├── Frise (?vue=frise)           → 44 Sorties, agenda
+│   └── Analyse (/to-buy/analyse, /purchase-analysis) → 35 à 41
+├── Chercher (palette, puis /add)    → 27 à 31 · 06 Import BGG
+│   ├── Scan (/scan)                 → 32 à 34
 │   └── Photo (/import-photo)        → 45 bis
-│
-├── Profil  (/profile)               → 54 · 57 · 60 Export · Tier Lists (45 à 50)
-│   └── Administration               → 58 Types · 59 Éditions · comptes
-│
-├── Sans réseau (porte de l'app)     → 45 ter Vérifier avant un achat
-│
-└── Pages publiques (hors coquille)  → 61 collection partagée · 62 envies partagées
+├── Profil  (/profile)               → 54
+├── Réglages  (/settings)            → 53 · 57 · 60 · 64 a
+├── Administration                   → 58 Catégories · 59 Éditions · tags · corriger · doublons · 64 ter Comptes
+├── Sans réseau (porte de l'app)     → 45 ter
+└── Hors coquille                    → 53 Page publique (/u/:pseudo) · 63, 64 Porte
 ```
-
----
-
-## 19. Tableau récapitulatif
-
-| # | Parcours | Point d'entrée | Statut | Desktop | Mobile |
-|---|---|---|---|---|---|
-| 01 | Consulter sa collection | Ma collection | COMPLET | oui | oui |
-| 02 | Filtrer sa collection par complétude | Ma collection | COMPLET | Popover | Sheet |
-| 03 | Ouvrir le rayon d'un type | Ma collection | COMPLET | oui | oui |
-| 04 | Retrouver les jaquettes manquantes | Ma collection | COMPLET | oui | oui |
-| 05 | Ouvrir la valeur de la collection | Ma collection | COMPLET | oui | oui |
-| 06 | Importer une collection BoardGameGeek | Ma collection | COMPLET | oui | oui |
-| 07 | Ouvrir une œuvre | Ma collection | COMPLET | oui | oui |
-| 08 | Consulter la progression d'une édition | Fiche d'une œuvre | COMPLET | oui | oui |
-| 09 | Changer d'édition affichée | Fiche d'une œuvre | COMPLET | oui | oui |
-| 10 | Renseigner ou corriger l'édition de référence | Fiche d'une œuvre | COMPLET | oui | oui |
-| 11 | ~~Signaler une envie d'amélioration d'édition~~ | — | **RETIRÉ** | — | — |
-| 12 | Parcourir les tomes d'une édition | Fiche d'une œuvre | COMPLET | oui | oui |
-| 13 | Ajouter un tome manquant | Fiche d'une œuvre | COMPLET | Drawer | Sheet |
-| 14 | Ajouter un tome à la main | Fiche d'une œuvre | COMPLET | oui | oui |
-| 15 | Gérer un exemplaire possédé (prix, note) | Fiche d'une œuvre | COMPLET | oui | oui |
-| 16 | ~~Prêter un exemplaire~~ | — | **RETIRÉ** | — | — |
-| 17 | Marquer un exemplaire vendu ou perdu | Fiche d'une œuvre | COMPLET | oui | oui |
-| 18 | Supprimer définitivement un exemplaire | Fiche d'une œuvre | COMPLET | oui | oui |
-| 19 | Corriger la jaquette d'un tome | Fiche d'une œuvre | COMPLET | oui | oui |
-| 20 | Corriger le numéro d'un tome | Fiche d'une œuvre | COMPLET | oui | oui |
-| 21 | Classer une œuvre au classement général | Fiche d'une œuvre | COMPLET | oui | oui |
-| 22 | Interroger l'assistant de la fiche | Fiche d'une œuvre | COMPLET | oui | oui |
-| 23 | Modifier les informations de l'œuvre | Fiche d'une œuvre | COMPLET | oui | oui |
-| 24 | Renommer la série / changer sa couverture | Fiche d'une œuvre | COMPLET | oui | oui |
-| 25 | Tags, expériences et relations | Fiche d'une œuvre | COMPLET | oui | oui |
-| 26 | Supprimer la fiche d'une œuvre | Fiche d'une œuvre | COMPLET | oui | oui |
-| 27 | Rechercher une œuvre par titre | Rechercher | COMPLET | oui | oui |
-| 28 | Constater qu'un titre est déjà possédé | Rechercher | COMPLET | oui | oui |
-| 29 | Rechercher par code-barres depuis Rechercher | Rechercher | COMPLET | oui | oui |
-| 30 | Ajouter une œuvre depuis un résultat de recherche | Rechercher | COMPLET | oui | oui |
-| 31 | Ajouter un titre à la main (type sans fournisseur) | Rechercher | COMPLET | oui | oui |
-| 32 | Scanner un code-barres à la caméra | Scan | COMPLET | oui | oui |
-| 33 | Saisir un code-barres à la main sur l'écran de scan | Scan | COMPLET | oui | oui |
-| 34 | Décider quoi faire d'un tome scanné | Scan | COMPLET | Boîte centrée | Sheet |
-| 35 | Analyser une annonce d'occasion | Analyse d'achat | COMPLET | oui | oui |
-| 36 | Renseigner une édition inconnue pendant l'analyse | Analyse d'achat | COMPLET | oui | oui |
-| 37 | Pré-remplir une fiche d'édition avec l'IA | Analyse d'achat | COMPLET | oui | oui |
-| 38 | Relever un prix comme observation de marché | Analyse d'achat | COMPLET | oui | oui |
-| 39 | Préparer une offre à envoyer | Analyse d'achat | COMPLET | oui | oui |
-| 40 | Ajouter les séries d'un lot aux envies | Analyse d'achat | COMPLET | oui | oui |
-| 41 | Consulter et rouvrir une analyse passée | Analyse d'achat | COMPLET | oui | oui |
-| 42 | ~~Parcourir Découvrir~~ (retiré, lot 222 : le mur) | — | — | — | — |
-| 43 | ~~Ouvrir les opportunités~~ (retiré, lot 222 : mur et À acheter) | — | — | — | — |
-| 44 | Consulter les sorties (frise) | Sorties | COMPLET | oui | oui |
-| 44 bis | ~~Découvrir ce que chaque univers propose~~ (retiré, lot 222) | — | — | — | — |
-| 45 ter | Vérifier sans réseau avant un achat | Porte de l'app | COMPLET | oui | oui |
-| 45 | Ouvrir l'écran Tier Lists | Tier Lists | COMPLET | oui | oui |
-| 46 | Créer une Tier List personnalisée | Tier Lists | COMPLET | oui | oui |
-| 47 | Classer une œuvre depuis un board | Tier Lists | COMPLET | Clic + glisser-déposer | Clic seul |
-| 48 | Classer rapidement une file d'œuvres | Tier Lists | COMPLET | oui | oui |
-| 49 | Gérer une Tier List personnalisée | Tier Lists | COMPLET | oui | oui |
-| 50 | Partager ses Tier Lists | Tier Lists | PARTIEL | oui | oui |
-| 51 | Consulter et gérer ses envies | Envies | COMPLET | oui | oui |
-| 52 | Ajouter une œuvre à ses envies | Envies | COMPLET | oui | oui |
-| 53 | Partager sa liste d'envies | Envies | COMPLET | oui | oui |
-| 54 | Consulter son profil | Profil | COMPLET | oui | oui |
-| 55 | Partager sa collection | Profil | COMPLET | oui | oui |
-| 56 | Générer le bilan annuel | Profil | COMPLET | oui | oui |
-| 57 | Changer l'apparence et l'ordre des titres | En-tête / Profil | COMPLET | oui | oui |
-| 58 | Gérer les types de collection | Administration | COMPLET | oui | oui |
-| 59 | Consulter et nettoyer les éditions de référence | Administration | COMPLET | oui | oui |
-| 60 | Exporter sa collection | Profil ▸ Mon compte | COMPLET | oui | oui |
-| 61 | Consulter une collection partagée | Lien public | COMPLET | oui | oui |
-| 62 | Consulter une liste d'envies partagée | Lien public | COMPLET | oui | oui |
-| 63 | Créer le premier compte | Porte (hors AppShell) | COMPLET | oui | oui |
-| 64 | Se connecter | Porte (hors AppShell) | COMPLET | oui | oui |
-| 65 | Se déconnecter | Profil ▸ Compte | COMPLET | oui | oui |
-
----
-
-## 20. Statistiques
-
-```text
-Nombre total de parcours identifiés : 64   (65 lignes, dont 1 retirée du produit)
-Parcours COMPLETS                   : 62
-Parcours PARTIELS                   :  1   (50 Partage des Tier Lists ; 44 Prochaines sorties retiré au lot 142)
-Parcours CASSÉS                     :  0
-Parcours MOCK / DÉMO                :  0
-
-Parcours principaux                 : 26   (atteints en 2 gestes au plus depuis une des
-                                            3 destinations ou de l'avatar)
-Parcours secondaires                : 38
-
-Parcours sans aucun accès en mobile :  0   (10 avant le 2026-08-21, voir §12.1)
-```
-
-> Évolution depuis la première version de cet audit : la gestion des prêts a été
-> retirée du produit (elle n'était de toute façon liée depuis aucun écran), les
-> dix parcours inaccessibles en mobile ont été rétablis, et « Ajouter à ses
-> envies » est passé de PARTIEL à COMPLET avec quatre points d'entrée.
 
 ---
 
@@ -1817,112 +1223,33 @@ Parcours sans aucun accès en mobile :  0   (10 avant le 2026-08-21, voir §12.1
 
 Ceux qui portent l'usage réel, pas les plus complexes techniquement.
 
-1. **Consulter sa collection** et voir d'un coup d'œil où en est chaque série.
-2. **Ouvrir une œuvre et lire sa progression** « X/Y tomes ».
-3. **Ajouter un tome manquant** depuis la grille des tomes.
-4. **Ajouter une œuvre entière** depuis Rechercher, en choisissant ses tomes.
+1. **Consulter sa collection** et voir où en est chaque série.
+2. **Ouvrir une œuvre et lire sa progression**.
+3. **Ajouter un tome manquant** d'un geste.
+4. **Ajouter une œuvre entière** depuis la recherche.
 5. **Scanner un tome** et décider quoi en faire.
 6. **Analyser une annonce d'occasion** avant d'acheter.
-7. **Voir les séries presque complètes** et ce qu'il en coûterait de les finir.
-8. **Renseigner l'édition de référence** — c'est elle qui rend tous les « X/Y » possibles.
-9. **Classer ses œuvres** (classement général et Tier Lists).
-10. **Partager sa collection** par un lien révocable.
+7. **Voir ses manques** et ce qu'ils coûteraient.
+8. **Renseigner l'édition de référence** : elle rend tous les « X/Y » possibles.
+9. **Classer ses œuvres**.
+10. **Montrer sa collection** par sa page publique.
 
 ---
 
 ## 22. Incohérences entre parcours
 
-> **État au 2026-08-29 : plus aucune incohérence ouverte.** Onze constats :
-> **sept** résolus par du code, **trois devenus caducs** (UX-3, UX-9, UX-10 -
-> leur prémisse a disparu avec des lots ultérieurs, et chacun a été VÉRIFIÉ
-> plutôt que supposé : deux dans le code, un dans la base réelle), et UX-5,
-> délibéré et documenté comme tel. Un constat qui cesse d'être vrai doit le
-> dire : cette liste sert à décider, pas à impressionner.
+Aucune ouverte. Les règles qui en sont sorties, citées par le code :
 
-**UX-1 — ~~Deux navigations aux périmètres différents~~ — RÉSOLU (2026-08-21).** Le header desktop portait cinq accès, la barre du pouce trois : dix parcours disparaissaient en mobile. `MobileHeader` porte désormais les mêmes cœur et avatar, via un composant partagé (`GlobalShortcuts`), sans toucher aux trois destinations de la barre du pouce.
-
-**UX-2 — ~~Une wishlist qu'on ne peut presque pas remplir~~ — RÉSOLU (2026-08-21).** `addToWishlist` n'avait qu'un seul appelant. Cinq points d'entrée désormais (fiche, résultat de recherche local, suggestion externe, menu du scan, résultat d'analyse), tous branchés sur le même `useWishlist`. La limite métier qui subsistait — une œuvre absente de la collection ne pouvait pas être mise en envies, faute de pouvoir exister au catalogue sans possession — a été levée le 2026-08-21 : voir le parcours 52.
-
-**UX-3 — ~~Le Scan demande, l'ajout par recherche ne demande pas~~ — CADUC (constaté le 2026-08-29).** L'écran de brouillon dont parlait ce constat n'existe plus : les deux chemins mènent désormais au MÊME aperçu (`/apercu`), avec le même bouton « Ajouter à ma collection », et rien n'est écrit avant ce clic. Ce qui reste au scan — un menu qui demande quoi faire — n'est plus une incohérence mais une conséquence : le scan DEVINE le numéro de tome à partir du titre, la recherche non. Le menu existe pour ce doute-là, et propose justement « l'ajout détaillé » qui rejoint l'aperçu commun.
-
-**UX-4 — ~~« Ajouter à ma wishlist » agit en masse et en silence~~ — RÉSOLU (2026-08-21).** L'ajout groupé passe par `addMany` : un seul message annonçant le nombre de séries ajoutées, avec Annuler, et rien n'est ajouté deux fois.
-
-**UX-5 — Deux chemins vers les catégories de collection.** Ma collection ▸ Plus d'outils, et le bouton Administration de l'en-tête. C'est délibéré et documenté, mais c'est le seul écran de l'app dans ce cas.
-
-**UX-6 — ~~Trois libellés pour la même idée de valeur~~ — RÉSOLU (2026-08-29).** Un seul nom, « **Valeur de la collection** » : c'est celui de la section, celui que le hero du Profil affiche désormais (il disait « Valeur estimée »), et celui que le bouton de Ma collection abrège. Et les deux contrôles qui le nomment **emmènent à la section**, au lieu de déposer en haut d'un écran intitulé « Statistiques » où il fallait ensuite la chercher — même patron que Ma collection ▸ Partager, qui déroule jusqu'au partage. Ce que « estimée » disait — une valeur partielle — est déjà porté par la pastille de couverture juste sous le montant.
-
-**UX-7 — ~~« Envies » et « Wishlist » cohabitent~~ — RÉSOLU (2026-08-21).** Tout ce qui est visible à l'écran dit désormais « Envies » : le titre de l'écran, la carte des statistiques, le bouton du résultat d'analyse et son infobulle. Le mot « wishlist » ne subsiste que dans des identifiants techniques (routes, clés de cache, noms de types), jamais sous les yeux de l'utilisateur. « Envies d'amélioration » désigne toujours autre chose (les éditions) - c'est un troisième objet, pas une variante de nom.
-
-**UX-8 — ~~Retours arrière hétérogènes~~ puis ~~absents~~ — RÉSOLU (2026-08-29, complété le même jour).** Dix écrans n'avaient **aucun** retour : Paramètres, Administration ▸ Comptes, Éditions de référence, Catégories de collection (et son formulaire), Import BGG, Statistiques, Suggestions d'achats, Bilan annuel, Historique des analyses. Tous s'ouvrent depuis un endroit précis et depuis nulle part ailleurs, et la seule sortie était le bouton Précédent du navigateur — **qui n'existe pas dans une app installée** (`display: standalone`). Le composant `LienRetour` les porte désormais tous, avec le parent naturel par défaut et l'origine nommée quand elle est passée. Il apporte aussi les 44 px de cible tactile que les copies manuelles n'avaient pas. Le mécanisme que la fiche employait déjà — l'origine voyage dans `location.state`, le lien NOMME sa destination, et disparaît s'il ne la connaît pas — est devenu celui de toute l'application (`lib/retour`). Un board ouvert depuis Découvrir revient à Découvrir, depuis le Profil au Profil, depuis Tier Lists à Tier Lists ; vérifié en direct sur les trois chemins. Le défaut, quand personne n'a nommé d'origine (lien reçu, rechargement), reste le parent naturel de l'écran. Toujours pas de `navigate(-1)` : un « Retour » sans destination ment une fois sur deux, et le bouton Précédent du navigateur continue de faire son travail à côté.
-
-**UX-9 — ~~Le panneau d'un tome mélange deux intentions~~ — CADUC (constaté le 2026-08-29).** Les deux moitiés du constat ont disparu séparément. Le formulaire d'ajout a quitté le panneau (« Je l'ai » est un clic, rien à remplir), et le panneau ne s'ouvre plus du tout sur un tome manquant. Quant au « passé » d'un tome non possédé, il ne peut plus exister : retirer un tome SUPPRIME la possession depuis le Lot 55 — ni « vendu » ni « perdu » ne subsistent, donc rien n'en garde trace, et la section « Exemplaires passés » n'existe plus dans le code.
-
-**UX-10 — ~~Les analyses anciennes parlent anglais~~ — CADUC (mesuré le 2026-08-29).** Vérifié dans la base réelle plutôt que déduit : les neuf analyses enregistrées portent en tout **un seul** message d'avertissement distinct, et il est en français (« Aucun prix relevé ni prix neuf connu pour ce lot… »). Tout le reste de ce qui s'affiche est un enum, traduit à l'affichage — donc jamais figé dans une langue. Les analyses antérieures à la francisation du moteur (Lot 30) ne sont plus en base. Le principe reste : un instantané ne se réécrit pas ; s'il en réapparaît un jour, c'est un fait daté, pas un défaut.
-
-**UX-11 — ~~La suppression reste asymétrique~~ — RÉSOLU (2026-08-21).** Marquer vendu ou perdu est devenu réversible (« Annuler », `POST /ownerships/{id}/restore`). Les quatre écritures qui restaient sans reprise le sont désormais toutes, chacune selon ce que la donnée est : **expérience** (modifier note/commentaire, supprimer avec Annuler), **relation** (modifier le type, supprimer), **analyse d'achat** (supprimer avec confirmation — un résultat figé ne se corrige pas), **prix relevé** (supprimer avec Annuler — un fait daté ne se réécrit pas). Un tag se détache de l'œuvre où il s'affiche.
-
----
-
-## 23. Classement des fonctionnalités historiques
-
-Établi le 2026-08-21 en croisant le code, la navigation réelle, les maquettes
-V1.2 et l'usage constaté sur les données. **Aucune suppression arbitraire** :
-seule une fonctionnalité clairement remplacée ou abandonnée perd son accès.
-
-| Fonctionnalité | Classement | Justification |
-|---|---|---|
-| **Éditions de référence** (`/editions`) | `ACTIVE` | Porte le nombre de tomes de chaque édition — **toute** progression « X/Y » de l'app en dépend, sur tous les écrans. Reste un écran de maintenance sous Administration, pas une destination : renseigner se fait depuis la fiche, là où le manque se constate. |
-| **Bilan annuel** (`/recap`) | `SECONDARY` | Fonctionne sur données réelles, produit un PNG téléchargeable. Usage saisonnier. Déplacé sous **Découvrir** (Lot 108) : c'est une lecture de la collection, au même titre que les trois panneaux de cet écran. |
-| **Export JSON / CSV** | `SECONDARY` | Sert la promesse d'« absence d'enfermement ». Étendu aux éditions, classements et Tier Lists (Lot 33), puis aux prix relevés, à l'édition suivie, aux types de collection et au profil de collectionneur (Lot 79) — 14 fichiers. Déplacé sous **Paramètres ▸ Mon compte** (Lot 108) : emporter ses données n'est pas de la configuration technique. |
-| **Expériences** | `ACTIVE` | Consommées par l'assistant de la fiche (« Où en suis-je dans mes lectures »), les statistiques par type, la note moyenne et le bilan annuel. Modifiables (note, commentaire) et supprimables depuis la fiche depuis le 2026-08-21. |
-| **Tags** | `SECONDARY` | Attachables et détachables depuis la fiche, remontés dans les statistiques (`topTags`). Le backend sait filtrer par tag (`GET /entities/search?tagId=`) mais **aucun écran ne l'expose** — sous-employés, pas abandonnés. Rien ne les a remplacés : les retirer serait arbitraire. |
-| **Relations entre œuvres** | `SECONDARY` | Créées et affichées sur la fiche avec leur type et leur sens, exportées, corrigeables et supprimables depuis le 2026-08-21. Purement descriptives, aucun autre écran ne s'en sert. |
-| **Prêts** | `LEGACY` → **retiré** | Hors périmètre produit. Ses surfaces d'interface ont été retirées le 2026-08-21, son backend le 2026-08-23 (`V19`). Voir le parcours 16. |
-| **Envies d'amélioration d'édition** | `LEGACY` → **retiré** | Hors périmètre produit. Interface retirée le 2026-08-25, backend et table le 2026-08-27 (`V22`). Voir le parcours 11. |
-
-**Rien d'autre n'a été retiré.** Les écrans jugés `SECONDARY` gardent leur accès
-actuel sans devenir des destinations de navigation.
+- **UX-2** : tous les gestes d'envie passent par `useWishlist`, et une œuvre peut être
+  voulue sans être possédée.
+- **UX-4** : un ajout groupé aux envies dit combien, et s'annule d'un bloc.
+- **UX-8** : un écran ouvert depuis un autre a un retour qui **nomme** sa destination
+  (`LienRetour`, `lib/retour`), jamais un « Retour » seul.
 
 ---
 
 ## 24. Où retrouver l'implémentation
 
-```text
-Navigation      web/src/App.tsx
-                web/src/components/layout/{AppShell,DesktopHeader,TabBar}.tsx
-
-Collection      web/src/routes/Shelf/{ShelfPage,CategoryPage,CategorySection,
-                                      CollectionFilters,BarreVues,shelfTiles.ts,
-                                      venues.ts,ownership.ts,backfillCovers.ts}
-
-Fiche œuvre     web/src/routes/EntityDetail/*.tsx
-                (EntityDetailPage, FicheHero, CartesEditions, GrilleTomes,
-                 AddVolumeSection, AssistantSection, EntityInfoSection,
-                 EditionCorrectionSection, rechargerSource.ts)
-
-Recherche/Scan  web/src/routes/QuickAdd/{SearchPage,AddDraftPage,
-                                         VolumeSelectionGrid,BarcodeLookupField}.tsx
-                web/src/routes/Scan/{ScanPage,ScanActionMenu,CameraBarcodeScanner}.tsx
-
-Analyse d'achat web/src/routes/PurchaseAnalysis/*.tsx
-                backend .../purchaseanalysis/{PurchaseAnalysisEngine,VerdictScorer,
-                                              NegotiationEngine,CompletenessCalculator,
-                                              MarketPriceCalculator,DuplicateDetector}.java
-
-Tier Lists      web/src/routes/TierLists/*.tsx
-Profil/Admin    web/src/routes/Profile/*.tsx, routes/Settings/SettingsPage.tsx
-                web/src/routes/{Editions,EntityTypes,Recap,
-                                Suggestions,Stats,Discover}/*.tsx
-
-Client API      web/src/api/*.ts          Clés de cache : web/src/lib/queryKeys.ts
-Progression     backend .../insights/CollectionProgressService.java  (source unique)
-                GET /insights/progress (toute la collection) et
-                GET /insights/progress/{entityId} (une fiche) - aucun client
-                ne recalcule (Lots 51 et 60)
-Envies          web/src/lib/useWishlist.ts (source unique) + components/WishlistToggle.tsx
-Tests           backend/src/test/java/**  (1057 tests)
-                web/src/**/*.test.ts(x)   (292 tests, Vitest - voir web/README)
-                web/e2e/*.spec.ts         (9 parcours, Playwright)
-```
-
-**À noter pour la suite** : le web a désormais un filet, amorcé le 2026-08-29 — **292 tests Vitest** sur trente-sept modules. Ils couvrent les règles qui décident de ce qui s'affiche (`shelfTiles`, `ownership`, `tomeTiles`, `venues`, `attributsTome`), ce que l'utilisateur lit quand ça rate (`api/client` : les erreurs traduites), ce que les boutons « Envies » promettent (`useWishlist`), les réglages qui survivent à un `localStorage` corrompu (`preferencesCollection`, `titleLanguage`), le quota du fournisseur de jaquettes (`backfillCovers`), le garde-fou de l'IA (`basePrix`), les invalidations de cache, et le clavier — Échap, le piège à Tab et le focus rendu au déclencheur (`useModalA11y`), le titre d'onglet qui annonce une navigation à un lecteur d'écran (`useDocumentTitle`), le surlignage de la barre de navigation (`navItems`) et l'identité visuelle d'un univers (`entityTypeVisuals`) ; enfin le seul module qui peut écraser des données de l'utilisateur (`rechargerSource`) et les « jamais deviné » du catalogue (`seriesInfo`, `indicesOeuvre`, `theme`). Et depuis le 2026-08-29, **des parcours de bout en bout** (Playwright, **16**) : la porte (créer le premier compte, se connecter, un mot de passe faux qui ne dit rien, un code d'invitation faux refusé, se déconnecter pour de bon), créer un univers puis y ajouter une œuvre et la retrouver plutôt que la dupliquer, le lien de partage — généré, lu **sans aucune session**, puis repris —, la progression « X/Y tomes » d'une édition et le tome coché depuis la grille, une Tier List créée puis remplie puis classée, **renseigner l'édition de référence et voir « X/Y » apparaître**, **repérer une série presque complète depuis Découvrir**, **évaluer une annonce dont deux tomes sont déjà possédés**, **visiter sans compte** — le catalogue, rien de personnel, aucune écriture, à l'écran comme à l'API — et **emporter sa collection, perdre son compte, la restaurer** (lot 135, qui a trouvé au passage qu'un compte supprimé gardait sa session). Ils tournent sur une **pile jetable** (base et API à eux, `backend/docker-compose.e2e.yml`) : jamais sur les vraies données. **Neuf des dix** parcours structurants de la §21 sont couverts ; ne manque que le **scan**, qui demande une caméra.
+L'arborescence : `iozycore/web/README.md` (un écran = un dossier sous `src/pages/`) et
+`iozycore/backend/README.md`. La progression a une source unique,
+`CollectionProgressService` : aucun client ne la recalcule.

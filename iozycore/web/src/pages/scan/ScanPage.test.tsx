@@ -124,9 +124,11 @@ describe('a scan in a shop', () => {
 
   it.each([
     ['Hunter x Hunter', 'Hunter × Hunter', 'À toi'],
+    ['Spy x Family', 'SPY×FAMILY', 'À toi'],
+    ['SpyxFamily', 'Spy × Family', 'À toi'],
     ['Frieren : Sousou no Frieren', 'Frieren', null],
     ['Hunter Killer', 'Hunter × Hunter', 'Pas chez toi'],
-  ])('looks again by the first word when the whole title finds nothing: %s, %s', async (scannedTitle, known, says) => {
+  ])('looks again by the first letters when the whole title finds nothing: %s, %s', async (scannedTitle, known, says) => {
     metadata.lookupBarcode.mockResolvedValue({ source: 'OPEN_LIBRARY', externalId: '1', title: scannedTitle, imageUrl: null, attributes: {}, volume: { sourceTitle: '', number: 1, edition: null } })
     api.searchEntities.mockImplementation(async ({ q }: { q: string }) => (q === scannedTitle ? [] : [{ id: 'w', title: known }]))
     oeuvres.fetchWork.mockResolvedValue({ elements: [{ key: 'volume-1', number: 1, state: 'OWNED', countedAsMissing: false }] })

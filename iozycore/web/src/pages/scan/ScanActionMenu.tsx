@@ -5,7 +5,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { etatScan, LIBELLES_ETAT_SCAN } from './etatScan'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
 import { WishlistToggle } from '@/common/components/WishlistToggle'
-import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
+import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
 import type { EntityResponse, MetadataCandidateDto } from '@/common/types/api'
 import { Jaquette } from '@/common/components/Jaquette'
 import { gradientFor } from '@/common/theme/gradient'
@@ -22,6 +22,8 @@ export interface ScanCandidate {
     * Having a page does not mean owning it: a work added to the wishlist has
     * one with no copy at all. */
   existingEntity: EntityResponse | null
+  /** Works of a close title, best first, when none has the exact one: to check by eye. */
+  closeMatches: EntityResponse[]
   /** No page of that exact title, but a close one, or the search failed: nothing can be said. */
   unsure: boolean
 }
@@ -64,7 +66,7 @@ export function ScanActionMenu({
   onSkip: () => void
 }) {
   const containerRef = useModalA11y<HTMLDivElement>(true, onSkip)
-  const { candidate, entityTypeId, volumeNumber, edition, existingEntity } = pending
+  const { candidate, entityTypeId, volumeNumber, edition, existingEntity, closeMatches } = pending
   // Step one of a scan in a shop (Mes manques): where it stands, before anything is written.
   const oeuvre = useQuery({
     queryKey: queryKeys.works.detail(existingEntity?.id ?? ''),
@@ -87,7 +89,7 @@ export function ScanActionMenu({
           <Jaquette
             src={candidate.imageUrl}
             className="h-20 w-14 shrink-0 rounded-lg object-cover"
-            repli={<span className="h-20 w-14 shrink-0 rounded-lg" style={{ background: gradientFor(candidate.title) }} />}
+            repli={<span className="h-20 w-14 shrink-0 rounded-lg" style={{ background: gradientFor(existingEntity?.title ?? candidate.title) }} />}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span id="scan-action-title" className="font-display text-sm font-semibold text-textPrimary">
@@ -172,6 +174,24 @@ export function ScanActionMenu({
               Ouvrir la fiche de « {existingEntity.title} »
             </button>
           )}
+
+          {closeMatches.map((work) => (
+            <button
+              key={work.id}
+              type="button"
+              onClick={() => onOpenEntity(work.id)}
+              disabled={busy}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-sm text-textPrimary hover:bg-rowHover disabled:opacity-50"
+            >
+              <Jaquette
+                src={coverImageUrlFrom(work.attributes)}
+                className="h-11 w-8 shrink-0 rounded object-cover"
+                repli={<span className="h-11 w-8 shrink-0 rounded" style={{ background: gradientFor(work.title) }} />}
+              />
+              <span className="min-w-0 flex-1">Ouvrir la fiche de « {work.title} »</span>
+              <ExternalLink size={16} className="shrink-0 text-textDim" />
+            </button>
+          ))}
 
           <button
             type="button"

@@ -4163,3 +4163,8 @@ Mettre le seul tome manquant d'une série dans ses envies le faisait disparaîtr
 ## Lot 398 : les six dernières cases grises
 
 Sans jaquette, une relation, un rang, une catégorie du profil, une série en pause, une sortie choisie et un tome scanné prennent le dégradé de leur titre. Le calendrier des sorties garde le gris : un tome manquant y serait plus voyant qu'un tome possédé.
+
+
+## Lot 399 : le scan montre les titres proches
+
+Quand aucune œuvre n'a exactement le titre scanné, le menu propose la fiche des plus proches (trois au plus, jaquette et titre), pour vérifier à l'œil en magasin. Il ne dit toujours pas où en est le tome : ce n'est peut-être pas la même œuvre.

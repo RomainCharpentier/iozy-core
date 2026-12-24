@@ -152,6 +152,33 @@ describe('a scan in a shop', () => {
   })
 })
 
+describe('close titles', () => {
+  it('are offered to open, three at most, without saying where the volume stands', async () => {
+    api.searchEntities.mockResolvedValue(['Party', 'Film', 'Log', 'Zoo'].map((t) => ({ id: t, title: `One Piece ${t}`, attributes: {} })))
+    await scanned()
+
+    const links = await screen.findAllByRole('button', { name: /^Ouvrir la fiche de/ })
+    expect(links.map((l) => l.textContent)).toEqual(['Party', 'Film', 'Log'].map((t) => `Ouvrir la fiche de « One Piece ${t} »`))
+    expect(screen.queryByText('Pas chez toi')).not.toBeInTheDocument()
+  })
+
+  it('leave out a work found by its author only', async () => {
+    api.searchEntities.mockResolvedValue([{ id: 'other', title: 'Dragon Ball', attributes: { author: 'One Piece' } }])
+    await scanned()
+
+    expect(await screen.findByRole('button', { name: 'Je l’achète' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Ouvrir la fiche de/ })).not.toBeInTheDocument()
+  })
+
+  it('stay out when the work itself is known', async () => {
+    api.searchEntities.mockResolvedValue([{ id: 'party', title: 'One Piece Party', attributes: {} }, { id: 'op', title: 'One Piece', attributes: {} }])
+    oeuvres.fetchWork.mockResolvedValue({ elements: [] })
+    await scanned()
+
+    expect(await screen.findAllByRole('button', { name: /^Ouvrir la fiche de/ })).toHaveLength(1)
+  })
+})
+
 describe('a scan that fails', () => {
   it('says the volume was not added when the add is refused, and closes the menu', async () => {
     api.quickAdd.mockRejectedValue(new ApiError(500, 'Le serveur a refusé'))

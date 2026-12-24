@@ -11,7 +11,7 @@ import { CameraBarcodeScanner } from './CameraBarcodeScanner'
 import { ScanActionMenu, type ScanCandidate } from './ScanActionMenu'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import type { EtatRetour } from '@/common/lib/retour'
-import type { MetadataCandidateDto } from '@/common/types/api'
+import type { EntityResponse, MetadataCandidateDto } from '@/common/types/api'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
@@ -137,6 +137,7 @@ export function ScanPage() {
       // only the same title is this work. With close titles alone, or no answer,
       // we do not know, and saying "Pas chez toi" could make one buy it twice.
       let existingEntity = null
+      let closeMatches: EntityResponse[] = []
       let unsure = false
       try {
         const wanted = titleKey(candidate.title)
@@ -148,12 +149,15 @@ export function ScanPage() {
         }
         existingEntity = matches.find((e) => titleKey(e.title) === wanted) ?? null
         unsure = !existingEntity && matches.length > 0
+        // The search reads the author too: "Akira" finds "Dragon Ball". Only a title close to this one is shown.
+        const isClose = (key: string) => key.includes(wanted) || wanted.startsWith(key)
+        if (unsure) closeMatches = matches.filter((e) => isClose(titleKey(e.title))).slice(0, 3)
       } catch {
         unsure = true
       }
 
       // No write here anymore: the scan IDENTIFIES, the user decides.
-      setPending({ code, candidate, entityTypeId: mangaType.id, volumeNumber, edition, existingEntity, unsure })
+      setPending({ code, candidate, entityTypeId: mangaType.id, volumeNumber, edition, existingEntity, closeMatches, unsure })
     } finally {
       setProcessing(false)
     }

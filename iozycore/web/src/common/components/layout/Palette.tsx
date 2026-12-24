@@ -1,11 +1,15 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Camera, Check, ClipboardList, Library, Plus, ScanLine, Search, X } from 'lucide-react'
+import { Camera, Check, ClipboardList, Coins, Library, Plus, ScanLine, Search, ShoppingBag, X } from 'lucide-react'
 import { fetchWork, listWorks } from '@/common/api/works'
-import { acquireElement } from '@/common/api/purchases'
+import { acquireElement, listToBuy } from '@/common/api/purchases'
+import { getCollectionValue } from '@/common/api/insights'
 import { annulationAcquisition } from '@/common/hooks/useJeLAi'
 import { invaliderApresPossession } from '@/common/lib/invalidations'
+import { estBienCouvert, ligneCouverture, montantEstime, phraseCouverture } from '@/common/lib/couverture'
+import { grouperLignes } from '@/common/lib/groupesAAcheter'
+import { isoLocal } from '@/common/lib/releaseDate'
 import { useToast } from '@/common/lib/toast'
 import { searchEntities } from '@/common/api/entities'
 import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
@@ -16,12 +20,14 @@ import { useModalA11y } from '@/common/hooks/useModalA11y'
 import { searchPocketCopy } from '@/common/lib/pocketCopy'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { gradientFor } from '@/common/theme/gradient'
-import type { WorkProgressDto } from '@/common/types/api'
+import type { CollectionValueDto, ToBuyLineDto, WorkProgressDto } from '@/common/types/api'
 
 interface Ligne {
   id: string
   titre: string
   sousTitre?: string
+  /** The subtitle is a sentence: it wraps instead of being cut. */
+  phrase?: boolean
   visuel: ReactNode
   /** Where Enter leads; absent on a gesture. */
   aller?: string
@@ -58,6 +64,31 @@ function lireTome(texte: string): { titre: string; numero: number } | null {
   return lu ? { titre: lu[1], numero: Number(lu[2]) } : null
 }
 
+/** "valeur": the new price of the collection, with what it covers (A-28). An empty collection has none. */
+function reponseValeur(v: CollectionValueDto): Ligne[] {
+  const [avecPrix, total] = [v.pricedOwnershipCount, v.totalActiveOwnershipCount]
+  if (total === 0) return []
+  const couvert = estBienCouvert(avecPrix, total)
+  return [
+    {
+      id: 'valeur',
+      titre: couvert ? `${montantEstime(v.totalKnownValue, avecPrix, total)} en neuf` : 'Valeur de ta collection',
+      sousTitre: couvert ? ligneCouverture(avecPrix, total) : phraseCouverture(v.totalKnownValue, avecPrix, total),
+      phrase: true,
+      visuel: <Coins size={20} />,
+      aller: '/collection?chiffres=1',
+    },
+  ]
+}
+
+/** "manques": the next volume of each series one continues, never the whole gap (A-19). */
+function reponseManques(liste: ToBuyLineDto[]): Ligne[] {
+  const { sortis, suite } = grouperLignes(liste, isoLocal(new Date()))
+  const n = new Set([...sortis, ...suite].filter((l) => l.elements[0]?.number != null).map((l) => l.entityId)).size
+  const titre = n === 0 ? 'Aucun tome ne te manque' : n === 1 ? '1 prochain tome te manque' : `${n} prochains tomes te manquent`
+  return [{ id: 'manques', titre, visuel: <ShoppingBag size={20} />, aller: '/to-buy' }]
+}
+
 /**
  * N-13, the palette, first slice: opened over the screen one is on (Ctrl K,
  * or the field of the top bar). Empty, it offers the gestures and the works
@@ -90,6 +121,21 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
     queryFn: () => fetchWork(candidat!.entityId),
     enabled: !!candidat,
   })
+
+  const mot = texte.trim().toLowerCase()
+  const demandeValeur = mot === 'valeur'
+  const demandeManques = mot === 'manque' || mot === 'manques'
+  const valeur = useQuery({ queryKey: queryKeys.insights.value, queryFn: getCollectionValue, enabled: demandeValeur })
+  const manques = useQuery({ queryKey: queryKeys.purchases.toBuy, queryFn: listToBuy, enabled: demandeManques })
+
+  // What could not be read, said in one line; the other sections still answer.
+  const muets = [
+    oeuvres.isLoadingError && 'ta collection',
+    recherche !== '' && recherche === texte.trim() && catalogue.isLoadingError && 'le catalogue de l’installation',
+    candidat && detail.isLoadingError && `les tomes de ${candidat.title}`,
+    demandeValeur && valeur.isLoadingError && 'la valeur de ta collection',
+    demandeManques && manques.isLoadingError && 'tes manques',
+  ].filter(Boolean)
 
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -163,10 +209,16 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
           .map((e) => ({
             id: `catalogue-${e.id}`,
             titre: e.title,
-            sousTitre: ['Pas chez toi', libelleType.get(e.entityTypeId)].filter(Boolean).join(' · '),
+            // My works not read: nothing says it is not mine.
+            sousTitre: [oeuvres.data && 'Pas chez toi', libelleType.get(e.entityTypeId)].filter(Boolean).join(' · '),
             visuel: <SmallCover src={coverImageUrlFrom(e.attributes)} title={e.title} />,
             aller: `/entity/${e.id}`,
           })),
+      },
+      // After the titles: Enter keeps opening the first title that matches.
+      {
+        titre: 'Réponse',
+        lignes: demandeValeur && valeur.data ? reponseValeur(valeur.data) : demandeManques && manques.data ? reponseManques(manques.data) : [],
       },
       {
         titre: 'Ailleurs',
@@ -275,7 +327,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
                     </span>
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-semibold text-textPrimary">{ligne.titre}</span>
-                      {ligne.sousTitre && <span className="truncate text-sm text-textDim">{ligne.sousTitre}</span>}
+                      {ligne.sousTitre && <span className={`text-sm text-textDim ${ligne.phrase ? '' : 'truncate'}`}>{ligne.sousTitre}</span>}
                     </span>
                   </div>
                 )
@@ -283,6 +335,9 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
             </div>
           ))}
         </div>
+        <p role="status" className="px-5 text-sm text-textDim">
+          {muets.length > 0 && <span className="block py-2.5">Indisponible pour le moment : {muets.join(', ')}</span>}
+        </p>
         {oeuvres.data && (
           <p className="border-t border-textDim/20 px-5 py-2.5 text-right text-xs text-textDim max-lg:hidden">
             {oeuvres.data.length} {oeuvres.data.length > 1 ? 'œuvres' : 'œuvre'} chez toi

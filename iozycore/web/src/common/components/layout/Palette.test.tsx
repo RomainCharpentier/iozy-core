@@ -4,7 +4,7 @@
  * Typed, a title I own comes before the catalogue line; empty, the gestures
  * show. Arrows move the choice, Enter opens it: nothing to click.
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,8 +16,10 @@ const types = vi.hoisted(() => ({ listEntityTypes: vi.fn() }))
 vi.mock('@/common/api/entityTypes', () => types)
 const entities = vi.hoisted(() => ({ searchEntities: vi.fn() }))
 vi.mock('@/common/api/entities', () => entities)
-const purchases = vi.hoisted(() => ({ acquireElement: vi.fn() }))
+const purchases = vi.hoisted(() => ({ acquireElement: vi.fn(), listToBuy: vi.fn() }))
 vi.mock('@/common/api/purchases', () => purchases)
+const insights = vi.hoisted(() => ({ getCollectionValue: vi.fn() }))
+vi.mock('@/common/api/insights', () => insights)
 
 function tomeDe(numero: number, state: string) {
   return { key: `volume-${numero}`, label: `Tome ${numero}`, number: numero, coverImageUrl: null, state, releaseDate: null, variantId: null, ownershipId: null, countedAsMissing: false, optional: false, linkedEntityId: null }
@@ -41,6 +43,21 @@ function oeuvre(entityId: string, title: string) {
     nextReleaseDate: null,
     lastMovedAt: null,
   }
+}
+
+function manque(entityId: string, kind: string, numeros: (number | null)[], releaseDate: string | null = null) {
+  return { entityId, entityTypeId: 't-jv', title: entityId, coverImageUrl: null, kind, collectorStatus: 'ONGOING', releaseDate, releasePrecision: null, elements: numeros.map((number) => ({ key: `volume-${number}`, label: `Tome ${number}`, number, coverImageUrl: null, state: 'MISSING', releaseDate })) }
+}
+
+function valeur(totalKnownValue: number, pricedOwnershipCount: number, totalActiveOwnershipCount: number) {
+  return { totalKnownValue, pricedOwnershipCount, totalActiveOwnershipCount, byType: [], usedKnownValue: 0, usedPricedCount: 0 }
+}
+
+/** Opens the palette and types, once my works are read. */
+async function taper(value: string) {
+  afficher()
+  await screen.findByText(/œuvres? chez toi/)
+  fireEvent.change(screen.getByRole('combobox'), { target: { value } })
 }
 
 function Adresse() {
@@ -160,5 +177,88 @@ describe('the palette', () => {
     fireEvent.change(champ, { target: { value: 'zelda wind' } })
     fireEvent.keyDown(champ, { key: 'Enter' })
     expect(adresse()).toBe('/add?q=zelda%20wind')
+  })
+
+  it('says the catalogue is down while my works still answer', async () => {
+    entities.searchEntities.mockRejectedValue(new Error('503'))
+    await taper('hades')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Indisponible pour le moment : le catalogue de l’installation'))
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['HadesJeu vidéo', 'Chercher « hades » hors du catalogue'])
+  })
+
+  it('says my works are down, and does not claim that a catalogue title is not mine', async () => {
+    works.listWorks.mockRejectedValue(new Error('503'))
+    entities.searchEntities.mockResolvedValue([fiche('e1', 'Hades')])
+    afficher()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Indisponible pour le moment : ta collection'))
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'hades' } })
+    expect((await screen.findByRole('option', { name: /^Hades/ })).textContent).toBe('HadesJeu vidéo')
+  })
+
+  it('answers "valeur" with the total and what it covers', async () => {
+    insights.getCollectionValue.mockResolvedValue(valeur(1074, 132, 145))
+    await taper('Valeur')
+    const reponse = await screen.findByRole('option', { name: /1\s074,00\s€ en neuf/ })
+    expect(reponse).toHaveTextContent('Prix connu pour 132 objets sur 145')
+    expect(screen.getAllByRole('option')[0]).toBe(reponse)
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+    expect(adresse()).toBe('/collection?chiffres=1')
+  })
+
+  it('gives a value that covers too little as a sentence, not as the title', async () => {
+    insights.getCollectionValue.mockResolvedValue(valeur(29.8, 2, 96))
+    await taper('valeur')
+    const reponse = await screen.findByRole('option', { name: /^Valeur de ta collection/ })
+    expect(reponse).toHaveTextContent(/n’est connu que pour 2 de tes 96 objets/)
+  })
+
+  it('gives no value for an empty collection, and says when it cannot be read', async () => {
+    insights.getCollectionValue.mockResolvedValueOnce(valeur(0, 0, 0))
+    await taper('valeur')
+    await waitFor(() => expect(insights.getCollectionValue).toHaveBeenCalled())
+    expect(screen.queryByRole('group', { name: 'Réponse' })).not.toBeInTheDocument()
+    cleanup()
+    insights.getCollectionValue.mockRejectedValueOnce(new Error('503'))
+    await taper('valeur')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('la valeur de ta collection'))
+  })
+
+  it.each(['manque', 'manques'])('answers "%s" with one next volume per series, out already, wishes and boxes aside', async (mot) => {
+    purchases.listToBuy.mockResolvedValue([
+      manque('kingdom', 'COMPLETE', [3, 4, 5]),
+      manque('frieren', 'UPCOMING', [14], '2020-01-10'),
+      manque('frieren', 'COMPLETE', [13]),
+      manque('one-piece', 'UPCOMING', [120], '2999-01-10'),
+      manque('naruto', 'WISH', [1]),
+      manque('catan', 'COMPLETE', [null]),
+    ])
+    await taper(mot)
+    expect(await screen.findByRole('option', { name: '2 prochains tomes te manquent' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+    expect(adresse()).toBe('/to-buy')
+  })
+
+  it('keeps a title that matches before the answer', async () => {
+    works.listWorks.mockResolvedValue([oeuvre('e9', 'Le Manque')])
+    entities.searchEntities.mockResolvedValue([fiche('h9', 'Manque de chance')])
+    purchases.listToBuy.mockResolvedValue([])
+    await taper('manque')
+    await screen.findByRole('option', { name: /Manque de chance/ })
+    await screen.findByRole('option', { name: 'Aucun tome ne te manque' })
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Le ManqueJeu vidéo',
+      'Manque de chancePas chez toi · Jeu vidéo',
+      'Aucun tome ne te manque',
+      'Chercher « manque » hors du catalogue',
+    ])
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+    expect(adresse()).toBe('/entity/e9')
+  })
+
+  it('reads neither the value nor the missing volumes for another text', async () => {
+    await taper('valeureux')
+    await waitFor(() => expect(entities.searchEntities).toHaveBeenCalled())
+    expect(insights.getCollectionValue).not.toHaveBeenCalled()
+    expect(purchases.listToBuy).not.toHaveBeenCalled()
   })
 })

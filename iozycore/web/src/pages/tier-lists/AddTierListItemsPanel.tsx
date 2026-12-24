@@ -37,6 +37,8 @@ export function AddTierListItemsPanel({
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
+  /** Width over height of each cover once loaded: a square box stays square. */
+  const [shapes, setShapes] = useState<Record<string, number>>({})
   const [selected, setSelected] = useState<Set<string>>(new Set())
   // Always mounted "open" by the parent (see CustomTierBoardPage,
   // `{addingItems && <...>}`) - see useModalA11y (batch 9).
@@ -108,7 +110,7 @@ export function AddTierListItemsPanel({
             </p>
           )}
 
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-3 items-end gap-x-2 gap-y-4 sm:grid-cols-4">
             {candidates.map((entity) => {
               const cover = coverImageUrlFrom(entity.attributes)
               const checked = selected.has(entity.id)
@@ -120,10 +122,14 @@ export function AddTierListItemsPanel({
                   aria-pressed={checked}
                   className="flex flex-col gap-1.5 text-left"
                 >
-                  <span className={`relative aspect-[2/3] overflow-hidden rounded-lg ring-2 transition-colors ${checked ? 'ring-accent' : 'ring-transparent'}`}>
+                  <span
+                    style={{ aspectRatio: shapes[entity.id] ?? 2 / 3 }}
+                    className={`relative overflow-hidden rounded-lg ring-2 transition-colors ${checked ? 'ring-accent' : 'ring-transparent'}`}
+                  >
                     <Jaquette
                       src={cover}
                       className="h-full w-full object-cover"
+                      onShape={(ratio) => setShapes((known) => ({ ...known, [entity.id]: ratio }))}
                       repli={
                         <span className="flex h-full w-full items-center justify-center bg-surface2 px-1 text-center text-[10px] text-textDim">
                           {entity.title}

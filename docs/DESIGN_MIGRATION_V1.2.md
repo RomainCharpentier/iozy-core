@@ -4233,3 +4233,8 @@ Le cadre collait à la jaquette, épais, et la barre défilante le rognait en ha
 ## Lot 412 : une palette de recherche claire en thème clair
 
 Le verre posé sur le voile sombre devenait gris : petits textes à 3,6:1, sous le seuil de 4,5. Fond plein, comme les autres fenêtres.
+
+
+## Lot 413 : « Ajouter des œuvres » garde la forme des boîtes
+
+7 Wonders et Catan y étaient coupés au format d'un livre.

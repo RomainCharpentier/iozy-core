@@ -1,6 +1,5 @@
 import { CheckCheck, Check, Minus, TriangleAlert, X } from 'lucide-react'
 import type { Verdict } from '@/common/types/purchaseAnalysis'
-import { NOTE_SCORE_INDISPONIBLE } from './scoreAffichable'
 
 // Record<Verdict, {label, icon, className}> - EXCELLENTE/BONNE AFFAIRE share the existing `accent` token (told apart
 // by icon/label, see the 🟢🟢 vs 🟢 pictogram of the specification);
@@ -26,9 +25,9 @@ const CONFIG: Record<Verdict, { label: string; icon: typeof Check; className: st
 export function VerdictBadge({ verdict, score }: { verdict: Verdict; score?: number | null }) {
   if (score === null) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full bg-surface2 px-4 py-2 text-sm font-semibold text-textPrimary">
+      <span className="inline-flex items-center gap-2 rounded-full bg-surface2 px-4 py-2 text-sm font-semibold whitespace-nowrap text-textPrimary">
         <Minus size={18} strokeWidth={2.5} />
-        Sans verdict<span className="font-normal opacity-80">· {NOTE_SCORE_INDISPONIBLE}</span>
+        Sans verdict<span className="font-normal opacity-80">· ancienne analyse</span>
       </span>
     )
   }

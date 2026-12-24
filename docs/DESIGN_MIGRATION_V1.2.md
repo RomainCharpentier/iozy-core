@@ -4263,3 +4263,8 @@ Petit lien souligné, il écrasait le titre « Analyser une annonce » sur trois
 ## Lot 418 : le numéro d'un tome possédé se lit
 
 Blanc sur la jaquette, il se perdait dans les images claires : un voile court passe dessous.
+
+
+## Lot 419 : « Sans verdict » sur une ligne
+
+La pastille de l'historique cassait sur deux lignes au téléphone ; elle dit « ancienne analyse ».

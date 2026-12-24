@@ -192,7 +192,7 @@ describe('the purchase analysis result', () => {
     })
     render(<PurchaseAnalysisResultCard analysis={plate} onReset={() => {}} />, { wrapper: enrobage })
 
-    expect(screen.getByText(/score indisponible pour cette ancienne analyse/)).toBeInTheDocument()
+    expect(screen.getByText(/· ancienne analyse/)).toBeInTheDocument()
     expect(screen.queryByText(/50\/100/)).not.toBeInTheDocument()
     // The verdict came from the same false 50: no verdict word either.
     for (const mot of ['Excellente affaire', 'Bonne affaire', 'Prix correct', 'Cher', 'À éviter']) {

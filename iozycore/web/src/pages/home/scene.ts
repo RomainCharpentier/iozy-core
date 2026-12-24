@@ -181,7 +181,11 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
   const typeDe = new Map(types.map((t) => [t.id, t]))
   const possedees = oeuvres.filter((o) => o.ownedCount > 0)
   const vivantes = aAcheter.filter((l) => l.collectorStatus !== 'DROPPED' && l.elements.length > 0)
-  const suiteDe = new Map(vivantes.filter((l) => l.kind !== 'WISH').map((l) => [l.entityId, l]))
+  // One line per announced volume, the soonest first, and one for what is already out: that one comes first.
+  const suiteDe = new Map<string, ToBuyLineDto>()
+  for (const l of vivantes) {
+    if (l.kind === 'COMPLETE' || (l.kind === 'UPCOMING' && !suiteDe.has(l.entityId))) suiteDe.set(l.entityId, l)
+  }
   const pocheDe = new Map(poche.map((p) => [p.entityId, p]))
 
   // The experiences of each work, the last one first.

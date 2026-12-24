@@ -4113,3 +4113,8 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 ## Lot 388 : les deux dernières annulations muettes
 
 « Je reprends » puis « Annuler » (À acheter) et « Oui, je la complète » (fiche) gardaient leur échec pour elles : le message l'affiche maintenant. Une œuvre remise dans un classement sans avoir retrouvé son rang apparaît tout de suite, au lieu d'attendre une relecture.
+
+
+## Lot 389 : le prochain tome est le plus proche
+
+Quand plusieurs tomes d'une série étaient annoncés, l'accueil montrait le plus lointain comme « le prochain ». Il montre maintenant le premier à sortir, ou un tome déjà sorti s'il en manque un.

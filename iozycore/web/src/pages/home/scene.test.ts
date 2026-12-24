@@ -85,6 +85,15 @@ describe('composerAccueil', () => {
     expect(s.chezToi).toEqual({ type: 'elements', titre: 'Chez toi : 5 sur 43', numeros: [1, 2, 3, 4, 5], prochain: 6 })
   })
 
+  it('announces the soonest volume as the next one, and a volume already out before any announced', () => {
+    const announced = (numero: number, releaseDate: string): ToBuyLineDto => ({ ...suite('Berserk', numero), kind: 'UPCOMING', releaseDate })
+    const next = (aAcheter: ToBuyLineDto[]) => accueil({ oeuvres: [oeuvre('Berserk', MANGA.id)], aAcheter }).scenes[0].phrase
+    // The server sends one line per announced volume, the soonest first, then what is already out.
+    const lines = [announced(4, '2027-01-10'), announced(5, '2027-06-10')]
+    expect(next(lines)).toContain('Le prochain : tome 4.')
+    expect(next([...lines, suite('Berserk', 3)])).toContain('Le prochain : tome 3.')
+  })
+
   it('wakes a game asleep for months, the best liked first, and offers to note a game', () => {
     const a = accueil({
       oeuvres: [oeuvre('Azul', JEU.id), oeuvre('Wingspan', JEU.id), oeuvre('Catan', JEU.id)],

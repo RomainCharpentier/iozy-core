@@ -4228,3 +4228,8 @@ Sans tome déjà sorti à sa gauche, le mot était coupé (« UI »). Il a sa pl
 ## Lot 411 : la sortie choisie a un cadre net
 
 Le cadre collait à la jaquette, épais, et la barre défilante le rognait en haut. Il est fin et détaché ; « Aujourd'hui » s'écarte aussi du fondu sur téléphone.
+
+
+## Lot 412 : une palette de recherche claire en thème clair
+
+Le verre posé sur le voile sombre devenait gris : petits textes à 3,6:1, sous le seuil de 4,5. Fond plein, comme les autres fenêtres.

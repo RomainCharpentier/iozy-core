@@ -214,7 +214,8 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
         aria-modal="true"
         aria-label="Chercher ou ajouter"
         onMouseDown={(event) => event.stopPropagation()}
-        className="iozy-verre iozy-verre--fort entree-douce flex w-full flex-col overflow-hidden max-lg:h-full lg:max-w-[640px] lg:rounded-[26px]"
+        // Solid, not glass: over the dark veil, the glass turned grey in the light theme and the small text faded (3.6:1).
+        className="entree-douce flex w-full border-ligneVerre bg-surface shadow-token-elevated lg:border flex-col overflow-hidden max-lg:h-full lg:max-w-[640px] lg:rounded-[26px]"
       >
         <div className="flex items-center gap-3 border-textDim/20 px-5 max-lg:order-last max-lg:border-t max-lg:pb-[env(safe-area-inset-bottom)] lg:border-b">
           <button type="button" onClick={onFermer} aria-label="Fermer" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-textDim lg:hidden">

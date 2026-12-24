@@ -75,8 +75,8 @@ export function BarreRangs({
           <ErrorBanner message={error} />
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:flex-nowrap">
-        <p className="min-w-0 flex-1 truncate pl-3 text-sm font-bold text-textPrimary sm:max-w-96" aria-live="polite">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 lg:flex-nowrap">
+        <p className="min-w-0 flex-1 truncate pl-3 text-sm font-bold text-textPrimary lg:max-w-96" aria-live="polite">
           {progress && (
             <span className="font-medium text-textDim tabular-nums">
               {progress.current} / {progress.total} ·{' '}
@@ -84,7 +84,7 @@ export function BarreRangs({
           )}
           {titre}
         </p>
-        <div className="order-last flex w-full justify-center gap-1 sm:order-none sm:w-auto sm:gap-2">
+        <div className="order-last flex w-full justify-center gap-1 sm:gap-2 lg:order-none lg:w-auto">
           {RANKS.filter((r) => activeRanks.includes(r)).map((rank) => (
             <button
               key={rank}

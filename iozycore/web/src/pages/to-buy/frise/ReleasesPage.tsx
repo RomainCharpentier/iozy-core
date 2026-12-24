@@ -347,7 +347,7 @@ function Sortie({
       aria-label={nom}
       aria-pressed={choisie}
       data-cle={cleDeSortie(entry)}
-      className={`group block rounded-xl text-left ${largeur} ${choisie ? 'outline-2 outline-offset-6 outline-textPrimary' : ''}`}
+      className={`group block rounded-xl text-left ${largeur} ${choisie ? 'outline-2 outline-offset-6 outline-textPrimary focus-visible:outline-4 focus-visible:outline-accent' : ''}`}
     >
       <span className={`block aspect-[2/3] overflow-hidden ${manquante ? 'iozy-manque iozy-teinte rounded-lg p-1' : ''}`}>
         <Jaquette

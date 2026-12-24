@@ -4123,3 +4123,8 @@ Quand plusieurs tomes d'une série étaient annoncés, l'accueil montrait le plu
 ## Lot 390 : une relation se voit des deux côtés
 
 Ajouter, changer ou retirer une relation ne rafraîchissait que la fiche ouverte : l'autre œuvre gardait l'ancienne liste. Les deux fiches suivent.
+
+
+## Lot 391 : plus de case grise à la place d'une jaquette
+
+Une œuvre sans jaquette laissait un trou gris sur le mur des amis, dans la collection en liste, dans la recherche (Ctrl K) et dans le catalogue à cocher. Ces écrans prennent le dégradé tiré du titre, comme la collection en mode compact.

@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ActivityTileDto } from '@/common/types/share'
+import { gradientFor } from '@/common/theme/gradient'
 import { FilAmis } from './FilAmis'
 import { FriendsPage } from './FriendsPage'
 
@@ -83,4 +84,11 @@ it('has a page with all of it', async () => {
   open(<FriendsPage />)
   expect(await screen.findByRole('link', { name: /Berserk/ })).toBeInTheDocument()
   expect(api.getFriendsActivity).toHaveBeenCalledWith(true)
+})
+
+it('gives a work without a cover the gradient of its title, not a grey hole', async () => {
+  api.getFriendsActivity.mockResolvedValue([tile({ title: 'Skull' })])
+  open()
+  const link = (await screen.findByText('Skull')).closest('a')!
+  expect(link.querySelector('span')).toHaveStyle({ background: gradientFor('Skull') })
 })

@@ -15,6 +15,7 @@ import { invaliderApresEnvie, invaliderApresPossession } from '@/common/lib/inva
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
+import { gradientFor } from '@/common/theme/gradient'
 import type { TomeAImporter } from '@/common/types/shelfImport'
 import { knownVolumes, shelvesToPick } from './pickable'
 import { PickVolumes } from './PickVolumes'
@@ -181,7 +182,8 @@ export function PickFromCatalogue({ title, whenEmpty = null }: { title?: string;
                         className="flex min-w-0 flex-col gap-1.5 text-left active:scale-[0.98]"
                       >
                         <span
-                          className={`relative block w-full overflow-hidden bg-surface ${getEntityTypeVisual(type).aspectClassName} ${on ? 'ring-3 ring-accent' : 'ring-1 ring-line'}`}
+                          className={`relative block w-full overflow-hidden ${getEntityTypeVisual(type).aspectClassName} ${on ? 'ring-3 ring-accent' : 'ring-1 ring-line'}`}
+                          style={{ background: gradientFor(work.title) }}
                         >
                           <Jaquette src={coverImageUrlFrom(work.attributes)} className="absolute inset-0 h-full w-full object-cover" repli={null} />
                           {on && (

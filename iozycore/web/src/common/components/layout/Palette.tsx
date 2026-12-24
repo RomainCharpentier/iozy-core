@@ -15,6 +15,7 @@ import { Jaquette } from '@/common/components/Jaquette'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
 import { searchPocketCopy } from '@/common/lib/pocketCopy'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { gradientFor } from '@/common/theme/gradient'
 import type { WorkProgressDto } from '@/common/types/api'
 
 interface Ligne {
@@ -41,6 +42,15 @@ const CHEZ_TOI_MAX = 6
 const REPRIS_MAX = 3
 /** Works of the installation's catalogue shown at most. */
 const CATALOGUE_MAX = 5
+
+/** The cover of a line, or the gradient of its title. */
+function SmallCover({ src, title }: { src: string | null; title: string }) {
+  return (
+    <span className="block h-11 w-8 overflow-hidden rounded" style={{ background: gradientFor(title) }}>
+      <Jaquette src={src} repli={null} className="h-full w-full object-cover" />
+    </span>
+  )
+}
 
 /** "frieren 14": a title, then the number of a volume. */
 function lireTome(texte: string): { titre: string; numero: number } | null {
@@ -96,7 +106,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
       id: `oeuvre-${o.entityId}`,
       titre: o.title,
       sousTitre: libelleType.get(o.entityTypeId),
-      visuel: <Jaquette src={o.coverImageUrl} repli={null} className="h-11 w-8 rounded object-cover" />,
+      visuel: <SmallCover src={o.coverImageUrl} title={o.title} />,
       aller: `/entity/${o.entityId}`,
     })
     const chezMoi = new Set((oeuvres.data ?? []).map((o) => o.entityId))
@@ -154,7 +164,7 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
             id: `catalogue-${e.id}`,
             titre: e.title,
             sousTitre: ['Pas chez toi', libelleType.get(e.entityTypeId)].filter(Boolean).join(' · '),
-            visuel: <Jaquette src={coverImageUrlFrom(e.attributes)} repli={null} className="h-11 w-8 rounded object-cover" />,
+            visuel: <SmallCover src={coverImageUrlFrom(e.attributes)} title={e.title} />,
             aller: `/entity/${e.id}`,
           })),
       },

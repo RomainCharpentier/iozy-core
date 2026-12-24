@@ -7,6 +7,7 @@ import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { Jaquette } from '@/common/components/Jaquette'
 import { colorVarFor, UNIVERSE_PALETTE } from '@/common/lib/entityTypeVisuals'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { gradientFor } from '@/common/theme/gradient'
 import type { ActivityTileDto, FriendDto } from '@/common/types/share'
 import { Bande } from './Bande'
 import { usePli } from './usePli'
@@ -87,7 +88,7 @@ export function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]
       {tiles.map((tile) => (
         <li key={`${tile.who.pseudo}:${tile.entityId}`} className="min-w-0">
           <Link to={`/entity/${tile.entityId}`} className="flex h-full gap-4 rounded-xl bg-surface p-3 hover:bg-surface2">
-            <span className="h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-surface2">
+            <span className="h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-md" style={{ background: gradientFor(tile.title) }}>
               <Jaquette src={tile.coverImageUrl} className="h-full w-full object-cover" repli={null} />
             </span>
             <span className="min-w-0 flex-1">

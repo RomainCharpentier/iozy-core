@@ -14,6 +14,7 @@ import { formaterDateCourte } from '@/common/lib/formats'
 import { joueurs } from '@/common/lib/players'
 import { usePreferencesCollection } from '@/common/lib/preferencesCollection'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { gradientFor } from '@/common/theme/gradient'
 import { RANKS, type Rank } from '@/common/types/tierList'
 import type { EntityResponse, WorkProgressDto } from '@/common/types/api'
 import type { ObjetSalle } from './SalleCollection'
@@ -218,7 +219,7 @@ export function LignesCollection({
             className={`${GRILLE} relative min-h-[60px] border-b border-ligneVerre py-1 text-secondaire text-textPrimary hover:bg-rowHover`}
           >
             <div role="cell">
-              <span data-face="" className="block h-[50px] w-[34px] overflow-hidden rounded-[2px] bg-surface2">
+              <span data-face="" className="block h-[50px] w-[34px] overflow-hidden rounded-[2px]" style={{ background: gradientFor(l.titre) }}>
                 <Jaquette src={l.jaquette} className="h-full w-full object-cover" repli={null} />
               </span>
             </div>

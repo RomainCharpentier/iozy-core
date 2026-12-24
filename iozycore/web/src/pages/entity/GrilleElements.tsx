@@ -112,7 +112,7 @@ export function GrilleElements({
       {visibles.map((element) => {
         const visible = element.number !== null ? String(element.number) : element.label
         const tuile = (
-          <TuileJaquette forme={forme} jaquette={element.coverImageUrl} secours={jaquetteOeuvre} visible={visible} estompee={false} voile={element.number === null} />
+          <TuileJaquette forme={forme} jaquette={element.coverImageUrl} secours={jaquetteOeuvre} visible={visible} estompee={false} nom={element.number === null} />
         )
 
         if (consultation) {
@@ -373,7 +373,7 @@ function TuileJaquette({
   secours,
   visible,
   estompee,
-  voile = false,
+  nom = false,
 }: {
   forme: string | null
   jaquette: string | null
@@ -381,8 +381,8 @@ function TuileJaquette({
   secours?: string | null
   visible: string
   estompee: boolean
-  /** A name, longer than a number, needs a veil to be read over the cover. */
-  voile?: boolean
+  /** The text is a name, longer than a number: its veil climbs higher on the cover. */
+  nom?: boolean
 }) {
   const repli = (
     <span
@@ -398,7 +398,7 @@ function TuileJaquette({
         repli={repli}
         className={forme ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'}
       />
-      {voile && (jaquette || secours) && <Voile className="from-black/75 via-black/35" />}
+      {!estompee && visible && (jaquette || secours) && <Voile className={nom ? 'from-black/75 via-black/35' : 'from-black/75 via-transparent'} />}
       {!estompee && visible && (
         <span className="absolute inset-x-2 bottom-1.5 font-display text-corps font-bold text-white [text-shadow:0_1px_6px_#000]">
           {visible}

@@ -56,11 +56,11 @@ it('stays still under reduced motion', () => {
   expect(animate).not.toHaveBeenCalled()
 })
 
-it('puts a veil between a cover and the name written on it, not under a plain number', () => {
+it('puts a veil between a cover and the name written on it, and a shorter one under the number of an owned volume', () => {
   const cover = 'https://covers.test/a.jpg'
   const named = (key: string, state: WorkElementDto['state']): WorkElementDto => ({ ...volume(1, state), key, number: null, label: key, coverImageUrl: cover })
-  const { container } = render(grid(named('Joker Tiles', 'MISSING'), named('Azul', 'OWNED'), { ...volume(3, 'MISSING'), coverImageUrl: cover }))
-  expect(container.querySelectorAll('[data-voile]')).toHaveLength(2)
+  const { container } = render(grid(named('Joker Tiles', 'MISSING'), named('Azul', 'OWNED'), { ...volume(3, 'MISSING'), coverImageUrl: cover }, { ...volume(4, 'OWNED'), coverImageUrl: cover }))
+  expect(container.querySelectorAll('[data-voile]')).toHaveLength(3)
 })
 
 it('shows the cover of the work on an owned volume whose own cover does not load', () => {

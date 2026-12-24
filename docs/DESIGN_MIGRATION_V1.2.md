@@ -4258,3 +4258,8 @@ Entre 768 et 1280 px, les tags débordaient et les filtres s'empilaient à côt�
 ## Lot 417 : « Historique » est un bouton
 
 Petit lien souligné, il écrasait le titre « Analyser une annonce » sur trois lignes au téléphone.
+
+
+## Lot 418 : le numéro d'un tome possédé se lit
+
+Blanc sur la jaquette, il se perdait dans les images claires : un voile court passe dessous.

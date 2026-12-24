@@ -9,10 +9,12 @@
 #
 # `--entrypoint sh` is needed: the service's own entrypoint is the nightly loop.
 #
-# The dump carries `--clean --if-exists`: it drops each table before creating
-# it again, so it can be replayed on a database that already has data.
-# ON_ERROR_STOP makes psql stop at the first error instead of finishing a
-# half restore.
+# The dump goes into a NEW database, which then takes the name of the current
+# one. Replaying it over the current one failed after a migration: the tables
+# that the dump does not know hold on to the old ones. The replaced database is
+# kept under another name, so a restore can be undone.
+# ON_ERROR_STOP makes psql stop at the first error: the names are only swapped
+# after a complete restore.
 
 set -eu
 
@@ -20,6 +22,16 @@ set -eu
 [ -f "$BACKUP_FILE" ] || { echo "No such file: $BACKUP_FILE" >&2; exit 1; }
 gzip -t "$BACKUP_FILE"
 
-gzip -dc "$BACKUP_FILE" | psql -v ON_ERROR_STOP=1 --single-transaction -q -o /dev/null
+STAMP="$(date +%Y%m%d_%H%M%S)"
+NEW="${PGDATABASE}_restore_$STAMP"
+OLD="${PGDATABASE}_replaced_$STAMP"
 
-echo "Restored from $BACKUP_FILE"
+createdb --template=template0 "$NEW"
+gzip -dc "$BACKUP_FILE" | psql -v ON_ERROR_STOP=1 --single-transaction -q -o /dev/null -d "$NEW"
+
+# Both or none. It is refused while the API is connected: stop it first.
+psql -v ON_ERROR_STOP=1 --single-transaction -q -d postgres \
+    -c "alter database \"$PGDATABASE\" rename to \"$OLD\"" \
+    -c "alter database \"$NEW\" rename to \"$PGDATABASE\""
+
+echo "Restored from $BACKUP_FILE. The replaced database is kept as $OLD"

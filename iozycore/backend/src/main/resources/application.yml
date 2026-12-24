@@ -123,6 +123,9 @@ iozycore:
     # from it when the last good backup was made (lot 249). Empty - the dev and
     # e2e stacks - means that no backup is set up here, and the screen says so.
     dir: ${IOZYCORE_BACKUP_DIR:}
+    # True: a start-up with pending migrations waits for a backup, and stops without
+    # one (see BackupBeforeMigration). Only for a stack that has the `backup` service.
+    before-migration: ${IOZYCORE_BACKUP_BEFORE_MIGRATION:false}
 
 spring:
   application:
@@ -284,3 +287,5 @@ gemini:
   # time. Same rule: the real default ("gemini-3.5-flash-lite") lives in the code
   # (GeminiRequests). Setting the same name as the main one turns off the fallback.
   fallback-model: ${GEMINI_FALLBACK_MODEL:}
+  # Questions one account may send to the shared key in a day (cached answers are free).
+  daily-calls-per-account: ${GEMINI_DAILY_CALLS_PER_ACCOUNT:100}

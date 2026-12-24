@@ -119,11 +119,22 @@ services:
       # The folder of the `backup` service below, read-only: Administration
       # says from it when the last good backup was made (lot 249).
       IOZYCORE_BACKUP_DIR: /backups
+      # With pending migrations, the API asks the `backup` service for a dump and
+      # waits. Without one, it does not start and the database is not changed.
+      IOZYCORE_BACKUP_BEFORE_MIGRATION: ${BACKUP_BEFORE_MIGRATION:-true}
     volumes:
       - media_data:/app/media
       - ${BACKUP_DIR:-./backups}:/backups:ro
     networks:
       - internal
+    healthcheck:
+      # Open without a session, and reads the database.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/auth/etat || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      # A slow NAS, and the backup before a migration.
+      start_period: 5m
     labels:
       # What watchtower is allowed to update. It runs with
       # `--label-enable`: without this label, a container is ignored. The
@@ -140,6 +151,12 @@ services:
       - "8081:80"
     networks:
       - internal
+    healthcheck:
+      # The page only, not the API: each container answers for itself.
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/index.html || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     labels:
       com.centurylinklabs.watchtower.enable: "true"
 
@@ -206,7 +223,8 @@ services:
       retries: 10
 
   # The nightly backup: a pg_dump at BACKUP_HOUR (default 04), kept 30 days,
-  # plus a first one at start-up when the last good one is older than a day.
+  # plus a first one at start-up when the last good one is older than a day,
+  # and one before each migration, when the API asks for it.
   # The files go to a FOLDER OF THE NAS (BACKUP_DIR), not to a Docker volume:
   # a backup that lives in the same volume store as the data is lost with it.
   # Hyper Backup can then pick that folder up. The dumps hold the hashed

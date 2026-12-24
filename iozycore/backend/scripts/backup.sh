@@ -14,7 +14,8 @@ set -eu
 
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
 KEEP_DAYS="${KEEP_DAYS:-30}"
-STAMP="$(date +%Y%m%d_%H%M%S)"
+# backup-nightly.sh sets STAMP for a backup made before a migration.
+STAMP="${STAMP:-$(date +%Y%m%d_%H%M%S)}"
 FINAL="$BACKUP_DIR/iozycore_${STAMP}.sql.gz"
 TMP="$FINAL.part"
 

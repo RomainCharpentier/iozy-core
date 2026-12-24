@@ -4168,3 +4168,8 @@ Sans jaquette, une relation, un rang, une catégorie du profil, une série en pa
 ## Lot 399 : le scan montre les titres proches
 
 Quand aucune œuvre n'a exactement le titre scanné, le menu propose la fiche des plus proches (trois au plus, jaquette et titre), pour vérifier à l'œil en magasin. Il ne dit toujours pas où en est le tome : ce n'est peut-être pas la même œuvre.
+
+
+## Lot 400 : chaque catégorie a sa vraie icône
+
+L'administration tirait une icône d'après le code de la catégorie : Jeu vidéo y portait un marque-page. Elle montre l'icône et la couleur choisies, celles du reste de l'app.

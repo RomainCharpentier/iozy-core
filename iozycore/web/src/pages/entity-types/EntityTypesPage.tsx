@@ -6,7 +6,7 @@ import { listEntityTypes, deleteEntityType } from '@/common/api/entityTypes'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
-import { iconFor } from '@/common/theme/icon'
+import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
@@ -88,11 +88,11 @@ export function EntityTypesPage() {
 
       <ul className="flex flex-col gap-2">
         {(entityTypesQuery.data ?? []).map((type) => {
-          const Icon = iconFor(type.code)
+          const { icon: Icon, color } = getEntityTypeVisual(type)
           return (
             <li key={type.id} className="flex flex-col gap-2 border-t border-ligneVerre pt-4">
               <div className="flex items-center gap-3">
-                <Icon size={20} className="shrink-0 text-accentText" />
+                <Icon size={20} style={{ color }} className="shrink-0" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={() => navigate(`/types/${type.id}/edit`)}

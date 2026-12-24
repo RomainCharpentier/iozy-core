@@ -156,7 +156,7 @@ export function CustomTierBoardPage() {
             </>
           }
         />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
           {unranked.length > 0 && (
             <button
               type="button"
@@ -167,7 +167,7 @@ export function CustomTierBoardPage() {
               className="btn-secondaire"
             >
               <Zap size={15} />
-              Classer rapidement ({unranked.length})
+              Classer rapidement
             </button>
           )}
           <button
@@ -178,7 +178,8 @@ export function CustomTierBoardPage() {
             <Plus size={15} />
             Ajouter
           </button>
-          <div className="relative">
+          {/* At the right edge, even alone on its line: the menu opens to the left. */}
+          <div className="relative ml-auto">
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}

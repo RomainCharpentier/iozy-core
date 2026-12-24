@@ -68,6 +68,13 @@ describe('the custom Tier List board', () => {
     tierLists.getTierListDetail.mockResolvedValue(DETAIL)
   })
 
+  it('keeps its menu at the right edge when the actions wrap, or it opens off the screen', async () => {
+    renderPage()
+
+    const menu = await screen.findByRole('button', { name: 'Menu du classement' })
+    expect(menu.parentElement).toHaveClass('ml-auto')
+  })
+
   it('shows a failed rank inside the rank bar', async () => {
     tierLists.setTierListItemRank.mockRejectedValue(new Error('Classement refusé'))
     renderPage()

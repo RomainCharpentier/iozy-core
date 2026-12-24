@@ -4188,3 +4188,8 @@ Les classements coupaient chaque jaquette au format d'un livre (« INGSPA » pou
 ## Lot 403 : pas de bloc vide sous chaque édition
 
 « Prix relevés (0) » et « Aucun prix relevé » se répétaient sous chaque édition. Le bloc n'apparaît que s'il y a un prix, ou une lecture ratée.
+
+
+## Lot 404 : le menu d'un classement reste à l'écran
+
+Sur téléphone, le bouton « … » passait seul à gauche et son menu s'ouvrait hors de l'écran. Il reste au bord droit ; le nombre à classer, déjà dit sous le titre, quitte le bouton.

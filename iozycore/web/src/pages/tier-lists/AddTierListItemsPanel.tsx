@@ -52,6 +52,8 @@ export function AddTierListItemsPanel({
   })
   const ownershipsQuery = useQuery({ queryKey: queryKeys.allOwnerships, queryFn: listAllOwnerships })
 
+  const failure = entitiesQuery.error ?? ownershipsQuery.error
+
   const candidates = useMemo(() => {
     if (!entitiesQuery.data || !ownershipsQuery.data) return []
     const owned = ownedVariantIds(ownershipsQuery.data)
@@ -97,7 +99,7 @@ export function AddTierListItemsPanel({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
-          {entitiesQuery.isError && <ErrorBanner message={entitiesQuery.error.message} />}
+          {failure && <ErrorBanner message={failure.message} />}
           {(entitiesQuery.isLoading || ownershipsQuery.isLoading) && <Squelette lignes={3} />}
 
           {entitiesQuery.isSuccess && ownershipsQuery.isSuccess && candidates.length === 0 && (

@@ -167,7 +167,7 @@ export function ListeManques() {
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 pb-28 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-12">
       <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-        <Bilan lignes={enVente} prixDe={prixDe} paye={paye} vaut={vaut} />
+        <Bilan etat={liste.status} lignes={enVente} prixDe={prixDe} paye={paye} vaut={vaut} />
         <PourAcheterMieux />
       </aside>
 
@@ -260,11 +260,14 @@ function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: 
  * a copy without a price is counted apart.
  */
 function Bilan({
+  etat,
   lignes,
   prixDe,
   paye,
   vaut,
 }: {
+  /** Of the list itself: until it is there, nothing is known of what is missing. */
+  etat: UseQueryResult['status']
   lignes: ToBuyLineDto[]
   prixDe: (ligne: ToBuyLineDto) => { montant: number } | null
   paye: UseQueryResult<CollectionSpendingDto>
@@ -282,9 +285,9 @@ function Bilan({
         Pour tout avoir
       </h2>
       <p className="mt-1 font-display text-[52px] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">
-        {couverts > 0 ? `≈ ${formaterEuros(total)}` : n === 0 ? 'Rien' : 'prix ?'}
+        {etat === 'pending' ? '…' : etat === 'error' ? '—' : couverts > 0 ? `≈ ${formaterEuros(total)}` : n === 0 ? 'Rien' : 'prix ?'}
       </p>
-      <p className="text-secondaire">{detail}</p>
+      {etat === 'success' && <p className="text-secondaire">{detail}</p>}
       <hr className="my-3 border-accentInk/30" />
       <p className="flex items-baseline justify-between gap-3 text-sm">
         <span>Déjà payé pour ta collection</span>

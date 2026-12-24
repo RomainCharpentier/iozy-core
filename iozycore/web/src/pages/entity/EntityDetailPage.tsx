@@ -989,6 +989,9 @@ export function EntityDetailPage() {
           ) : (
             <div className="iozy-verre iozy-verre--fort h-64 animate-pulse rounded-[28px]" aria-hidden="true" />
           )}
+          {[ownershipsQuery, experiencesQuery, relFromQuery, relToQuery, tagsQuery].some((q) => q.isError) && (
+            <ErrorBanner message="Une partie de la fiche n’a pas pu être chargée." />
+          )}
           {erreurDuGeste && <ErrorBanner message={erreurDuGeste.message || 'Le geste n’a pas abouti.'} />}
           {statutMutation.isError && <ErrorBanner message={statutMutation.error.message} />}
 

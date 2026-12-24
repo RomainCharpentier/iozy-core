@@ -391,6 +391,19 @@ describe('the to-buy page', () => {
     await expect(messages.at(-1)!.actions[0].onAction()).rejects.toThrow('Serveur injoignable')
   })
 
+  it('never says there is nothing to buy while the list loads or when it fails', async () => {
+    let refuse: (error: Error) => void = () => {}
+    api.listToBuy.mockReturnValue(new Promise((_ok, no) => { refuse = no }))
+    afficher()
+    const total = await screen.findByRole('region', { name: 'Pour tout avoir' })
+    expect(within(total).queryByText('Rien')).not.toBeInTheDocument()
+
+    await act(async () => refuse(new Error('Serveur injoignable')))
+    expect(await screen.findByText('Serveur injoignable')).toBeInTheDocument()
+    expect(within(total).queryByText('Rien')).not.toBeInTheDocument()
+    expect(within(total).queryByText('Rien en vente pour l’instant')).not.toBeInTheDocument()
+  })
+
   it('says when there is nothing to buy and nothing bought', async () => {
     api.listToBuy.mockResolvedValue([])
     api.fetchCollectionSpending.mockResolvedValue({ spent: 0, pricedCount: 0, unpricedCount: 4 })

@@ -4148,3 +4148,8 @@ Après un changement sur la fiche, « Ma collection » gardait l'ancien titre, l
 ## Lot 395 : après minuit, c'est bien aujourd'hui
 
 Une expérience notée sur la fiche juste après minuit était datée de la veille (heure universelle), et partait dans le bilan de l'année d'avant le 1er janvier. Elle prend la date de l'appareil, comme sur l'accueil ; « ajouts ce mois » aussi.
+
+
+## Lot 396 : une lecture ratée ne passe plus pour « rien »
+
+« Mes manques » annonçait « Rien » pendant le chargement et après un échec. La fiche affichait « Aucune expérience » ou « Aucune relation » quand leur lecture échouait, et « Ajouter des œuvres » (classement) restait vide sans un mot. Les trois le disent.

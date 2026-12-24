@@ -31,12 +31,10 @@ import { Jaquette } from '@/common/components/Jaquette'
 export function RelationshipRow({
   relationship,
   direction,
-  entityId,
 }: {
   relationship: RelationshipDto
   /** `outgoing`: this work is the source. `incoming`: it is the target. */
   direction: 'outgoing' | 'incoming'
-  entityId: string
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -49,10 +47,9 @@ export function RelationshipRow({
   const otherQuery = useQuery({ queryKey: queryKeys.entities.detail(otherId), queryFn: () => getEntity(otherId) })
 
   function invalidate() {
-    // Both directions: a relationship removed from here also disappears from the
+    // Both works: a relationship removed from here also disappears from the
     // detail page on the other side, which sees it in the other direction.
-    queryClient.invalidateQueries({ queryKey: queryKeys.relationships.from(entityId) })
-    queryClient.invalidateQueries({ queryKey: queryKeys.relationships.to(entityId) })
+    queryClient.invalidateQueries({ queryKey: queryKeys.relationships.all })
   }
 
   const updateMutation = useMutation({

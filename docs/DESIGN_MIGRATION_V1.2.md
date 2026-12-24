@@ -4118,3 +4118,8 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 ## Lot 389 : le prochain tome est le plus proche
 
 Quand plusieurs tomes d'une série étaient annoncés, l'accueil montrait le plus lointain comme « le prochain ». Il montre maintenant le premier à sortir, ou un tome déjà sorti s'il en manque un.
+
+
+## Lot 390 : une relation se voit des deux côtés
+
+Ajouter, changer ou retirer une relation ne rafraîchissait que la fiche ouverte : l'autre œuvre gardait l'ancienne liste. Les deux fiches suivent.

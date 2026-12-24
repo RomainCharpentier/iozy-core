@@ -36,7 +36,7 @@ export function RelationshipsSection({ entityId, relationshipsFrom, relationship
   const addMutation = useMutation({
     mutationFn: createRelationship,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.relationships.from(entityId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.relationships.all })
       setFormOpen(false)
       setSearch('')
       setTargetId(null)
@@ -78,7 +78,6 @@ export function RelationshipsSection({ entityId, relationshipsFrom, relationship
               key={relationship.id}
               relationship={relationship}
               direction="outgoing"
-              entityId={entityId}
             />
           ))}
           {relationshipsTo.map((relationship) => (
@@ -86,7 +85,6 @@ export function RelationshipsSection({ entityId, relationshipsFrom, relationship
               key={relationship.id}
               relationship={relationship}
               direction="incoming"
-              entityId={entityId}
             />
           ))}
         </ul>

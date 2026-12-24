@@ -19,6 +19,7 @@ export const queryKeys = {
     all: ['tags'] as const,
   },
   relationships: {
+    all: ['relationships'] as const,
     from: (entityId: string) => ['relationships', 'from', entityId] as const,
     to: (entityId: string) => ['relationships', 'to', entityId] as const,
   },

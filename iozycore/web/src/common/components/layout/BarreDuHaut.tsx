@@ -38,7 +38,7 @@ export function BarreDuHaut() {
   }, [estInvite])
 
   return (
-    <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden">
+    <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden max-xl:gap-3!">
       {/* The brand stands apart, off the glass, like a seal. */}
       <div className="iozy-barre__marque shrink-0">
         <Brand />
@@ -61,11 +61,12 @@ export function BarreDuHaut() {
           aria-haspopup="dialog"
           aria-keyshortcuts="Control+K"
           onClick={() => setPalette(true)}
-          className="iozy-verre iozy-recherche iozy-teinte min-w-[300px] max-w-[340px] flex-1 cursor-text text-left"
+          // It gives way first: at a fixed 300 px it pushed the profile off a 1,024 px screen.
+          className="iozy-verre iozy-recherche iozy-teinte min-w-0 max-w-[340px] flex-[99] cursor-text text-left"
         >
           <Search size={18} aria-hidden="true" className="shrink-0" />
-          <span className="flex-1">Chercher ou ajouter</span>
-          <kbd aria-hidden="true" className="mr-2 rounded-md border border-textDim/40 px-1.5 py-0.5 text-xs">
+          <span className="min-w-0 flex-1 truncate">Chercher ou ajouter</span>
+          <kbd aria-hidden="true" className="mr-2 rounded-md max-xl:hidden border border-textDim/40 px-1.5 py-0.5 text-xs">
             Ctrl K
           </kbd>
         </button>

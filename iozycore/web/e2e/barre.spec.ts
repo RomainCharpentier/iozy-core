@@ -50,3 +50,11 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await page.getByRole('option', { name: 'Ajouter depuis une photo d’étagère' }).click()
   await expect(page).toHaveURL(/\/import-photo$/)
 })
+
+test('the whole bar fits from the width where it appears: the profile is never off the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /^Mon profil/ })).toBeInViewport({ ratio: 1 })
+  await page.goto('/add')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+})

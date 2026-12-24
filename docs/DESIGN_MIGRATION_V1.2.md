@@ -4243,3 +4243,8 @@ Le verre posé sur le voile sombre devenait gris : petits textes à 3,6:1, sous 
 ## Lot 414 : le titre en entier dans la barre des rangs
 
 « The Legend of Zelda: Breath of… » était coupé alors que la barre avait la place.
+
+
+## Lot 415 : le profil ne sort plus de l'écran
+
+De 1024 à 1140 px de large (tablette couchée, demi-écran), la barre du haut dépassait de 115 px sur toutes les pages : le profil et la sortie étaient hors de l'écran. Le champ de recherche cède sa place en premier. Un parcours e2e le vérifie.

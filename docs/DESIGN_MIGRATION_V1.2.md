@@ -4128,3 +4128,8 @@ Ajouter, changer ou retirer une relation ne rafraîchissait que la fiche ouverte
 ## Lot 391 : plus de case grise à la place d'une jaquette
 
 Une œuvre sans jaquette laissait un trou gris sur le mur des amis, dans la collection en liste, dans la recherche (Ctrl K) et dans le catalogue à cocher. Ces écrans prennent le dégradé tiré du titre, comme la collection en mode compact.
+
+
+## Lot 392 : la restauration renvoie au bon endroit
+
+La page « Restaurer une collection » disait de prendre le fichier dans « Profil ▸ Mes données » : il se télécharge depuis les Réglages. Le texte, son message d'erreur et deux documents suivent.

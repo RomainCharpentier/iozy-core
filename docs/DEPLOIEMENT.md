@@ -358,8 +358,8 @@ seul comportement.
   de compte. Les deux répondent 404 si la page est fermée. Tout le reste,
   Swagger compris, demande une session.
 - **La base est la seule chose irremplaçable.** Railway garde des sauvegardes,
-  mais un export régulier depuis l'app (Profil ▸ Paramètres ▸ Administration ▸
-  Export, 14 fichiers) coûte deux clics et ne dépend d'aucun hébergeur.
+  mais un export régulier depuis l'app (Réglages ▸
+  Mes données) coûte deux clics et ne dépend d'aucun hébergeur.
 
 ## Numéro de version
 

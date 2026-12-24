@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Sparkles, Check, X, AlertCircle, HelpCircle, ImagePlus } from 'lucide-react'
+import { limitMessageOr } from '@/common/api/client'
 import { analyzeListing, analyzeUploadedPhotos } from '@/common/api/listingRecognition'
 import type {
   AnalyzeListingResponse,
@@ -208,7 +209,7 @@ export function ListingDetectionPanel({
         )}
         {envoiPhotos.isError && (
           <span className="text-xs text-dangerText" role="alert">
-            La détection a échoué.
+            {limitMessageOr(envoiPhotos.error, 'La détection a échoué.')}
           </span>
         )}
         <input
@@ -409,7 +410,7 @@ export function ListingDetectionPanel({
 
       {(mutation.isError || envoiPhotos.isError) && (
         <p className="text-xs text-dangerText" role="alert">
-          La détection a échoué.
+          {limitMessageOr(envoiPhotos.error ?? mutation.error, 'La détection a échoué.')}
         </p>
       )}
 

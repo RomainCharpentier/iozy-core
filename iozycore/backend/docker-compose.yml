@@ -84,6 +84,8 @@ services:
       # Optional - the relay model when the main one is saturated (default in
       # the code: gemini-3.5-flash-lite); the same name as the main one disables it.
       GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
+      # Optional - questions to Gemini per account and per day.
+      GEMINI_DAILY_CALLS_PER_ACCOUNT: ${GEMINI_DAILY_CALLS_PER_ACCOUNT:-100}
     ports:
       - "8080:8080"
     volumes:

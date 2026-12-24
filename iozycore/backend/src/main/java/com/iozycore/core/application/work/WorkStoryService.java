@@ -6,6 +6,7 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.work.WorkElement;
 import com.iozycore.core.domain.work.WorkView;
+import com.iozycore.core.application.DailyLimitReachedException;
 import com.iozycore.core.gemini.AiAnswer;
 import com.iozycore.core.gemini.AiCachePolicy;
 import com.iozycore.core.gemini.GeminiClient;
@@ -89,7 +90,8 @@ public class WorkStoryService {
         AiAnswer<Story> answer = gemini.askBriefly(CACHE, PROMPT.formatted(work.title(), type, soFar),
                 text -> Optional.of(read(objectMapper.readTree(text), upTo)));
         if (!answer.hasValue()) {
-            return new Story(null, null, null, false, "L'IA ne répond pas pour l'instant : réessaie plus tard.", null);
+            return new Story(null, null, null, false, answer.quotaExceeded() ? DailyLimitReachedException.MESSAGE
+                    : "L'IA ne répond pas pour l'instant : réessaie plus tard.", null);
         }
         Story story = answer.value();
         return new Story(story.summary(), story.soFar(), story.upTo(), story.ai(), story.note(), answer.cachedAt());

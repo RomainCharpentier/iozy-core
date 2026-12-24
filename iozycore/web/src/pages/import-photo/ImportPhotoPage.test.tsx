@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { ImportPhotoPage } from './ImportPhotoPage'
+import { ApiError } from '@/common/api/client'
 import type { BoxDto, RecognizedItemDto } from '@/common/types/listingRecognition'
 import type { FicheProposeeDto, ShelfAnalysisDto, ShelfItemDto, TomeAImporter } from '@/common/types/shelfImport'
 
@@ -207,6 +208,13 @@ describe('the one-by-one validation', () => {
     expect(api.importerDepuisLEtagere.mock.calls[0][0]).toEqual([
       expect.objectContaining({ seriesTitle: 'Naruto', volumeNumber: 6, edition: 'Kana' }),
     ])
+  })
+
+  it('says that the limit of the day is reached, in the words of the server', async () => {
+    api.analyserLEtagere.mockRejectedValueOnce(new ApiError(429, 'Limite du jour atteinte, reviens demain'))
+    await envoyerUnePhoto()
+
+    expect(await screen.findByText('Limite du jour atteinte, reviens demain')).toBeInTheDocument()
   })
 
   it('stays on the excerpt and writes nothing more when the add fails', async () => {

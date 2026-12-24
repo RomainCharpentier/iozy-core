@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, CircleAlert, Loader2, Sparkles } from 'lucide-react'
-import { ApiError } from '@/common/api/client'
+import { ApiError, limitMessageOr } from '@/common/api/client'
 import { createEdition, findEdition, suggestEditionReferenceData } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { invalidateAfterReferenceEdition } from '@/common/lib/invalidations'
@@ -174,7 +174,7 @@ export function EditionReferenceLookup({
       {suggestMutation.isSuccess && !suggestMutation.data && (
         <p className="text-xs text-textDim">Aucune suggestion IA disponible pour cette édition.</p>
       )}
-      {suggestMutation.isError && <p className="text-xs text-textDim">IA indisponible pour le moment.</p>}
+      {suggestMutation.isError && <p className="text-xs text-textDim">{limitMessageOr(suggestMutation.error, 'IA indisponible pour le moment.')}</p>}
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-textDim">Rang de l'édition</span>
         <div className="flex flex-wrap gap-1.5">

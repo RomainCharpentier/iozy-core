@@ -1,13 +1,32 @@
 package com.iozycore.core.application.home;
 
+import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.insights.DiscoverySource;
+import com.iozycore.core.application.insights.ReleaseCalendarService;
+import com.iozycore.core.application.work.WorkReadModel;
+import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
+import com.iozycore.core.domain.ownership.Ownership;
+import com.iozycore.core.domain.ownership.OwnershipCondition;
+import com.iozycore.core.testing.GeminiClients;
+import com.iozycore.core.testing.InMemoryAiResponseCache;
+import com.iozycore.core.testing.InMemoryEntityRepository;
+import com.iozycore.core.testing.InMemoryEntityTypeRepository;
+import com.iozycore.core.testing.InMemoryFollowedWorkRepository;
+import com.iozycore.core.testing.InMemoryOwnershipRepository;
+import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
+import com.iozycore.core.testing.InMemoryWorkCollectorStatusRepository;
+import com.iozycore.core.testing.InMemoryWorkElementExclusionRepository;
+import com.iozycore.core.testing.ScriptedGeminiTransport;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +77,50 @@ class GuideServiceTest {
 
         assertThat(ideas.items()).isEmpty();
         assertThat(ideas.note()).isEqualTo("Pas de clé.");
+    }
+
+    // ------------------------------------------ One question a day, and a spent limit
+
+    @Test
+    void the_same_collection_asks_the_model_once_a_day() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer(
+                "{\"recommandations\": [{\"titre\": \"Pluto\", \"type\": \"x\", \"pourquoi\": \"Comme Monster.\"}]}"));
+        GuideService guide = guideOwningMonster(gemini);
+
+        guide.recommend();
+        guide.recommend();
+
+        assertThat(gemini.sends()).isEqualTo(1);
+    }
+
+    @Test
+    void a_spent_limit_leaves_the_ideas_of_the_sources() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.status(429));
+
+        GuideService.Recommendations ideas = guideOwningMonster(gemini, source(EntityTypeFixtures.MANGA, "Pluto")).recommend();
+        assertThat(ideas.items()).extracting(GuideService.Recommendation::title).containsExactly("Pluto");
+        assertThat(ideas.ai()).isFalse();
+
+        assertThat(guideOwningMonster(gemini).recommend().note()).isEqualTo("Limite du jour atteinte, reviens demain");
+    }
+
+    private static GuideService guideOwningMonster(ScriptedGeminiTransport gemini, DiscoverySource... sources) {
+        InMemoryEntityRepository entities = new InMemoryEntityRepository();
+        InMemoryEntityTypeRepository types = new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA);
+        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
+        InMemoryWishlistEntryRepository wishes = new InMemoryWishlistEntryRepository();
+        InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
+        Entity monster = entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Monster"));
+        ownerships.save(Ownership.acquire(monster.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
+        WorkReadModel works = new WorkReadModel(entities, types, ownerships, wishes, statuses,
+                new InMemoryWorkElementExclusionRepository(),
+                new ReleaseCalendarService(types, entities, ownerships, wishes, new InMemoryFollowedWorkRepository(),
+                        CollectorIntentions.stored(statuses), List.of()),
+                List.of(), "Europe/Paris");
+        UUID owner = UUID.randomUUID();
+        return new GuideService(works, types, null, null,
+                GeminiClients.scripted(gemini, new InMemoryAiResponseCache(), () -> owner, Clock.systemUTC()),
+                List.of(sources));
     }
 
     private static GuideService guide(DiscoverySource... sources) {

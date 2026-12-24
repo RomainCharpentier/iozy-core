@@ -10,13 +10,16 @@ import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataDetailsService;
 import com.iozycore.core.metadata.MetadataSearchService;
 import com.iozycore.core.domain.work.WorkView;
+import com.iozycore.core.application.DailyLimitReachedException;
 import com.iozycore.core.gemini.AiAnswer;
+import com.iozycore.core.gemini.AiCachePolicy;
 import com.iozycore.core.gemini.GeminiClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.text.Normalizer;
@@ -69,6 +72,9 @@ public class GuideService {
     // margin because the catalog sources drop the titles they cannot confirm.
     static final int ASKED = 14;
     static final int KEPT = 8;
+
+    /** One day for this account; a change in its collection changes the question, so it asks again. */
+    static final AiCachePolicy CACHE = AiCachePolicy.perAccount("HOME_IDEAS", 1, Duration.ofDays(1));
 
     static final String RECOMMEND = """
             Voici la collection d'une personne. Propose %d œuvres qu'elle \
@@ -125,16 +131,15 @@ public class GuideService {
         String wished = known.stream().filter(work -> work.ownedCount() == 0 && work.wishedCount() > 0)
                 .map(WorkView::title).collect(Collectors.joining(", "));
         String collection = wished.isEmpty() ? lines : lines + "\nDÉJÀ DANS SES ENVIES (à ne pas proposer) : " + wished;
-        // Never cached: the question carries the account's collection, and asking again is
-        // how the screen gets other ideas.
-        AiAnswer<JsonNode> answer = gemini.ask(null, RECOMMEND.formatted(ASKED, labels, collection),
-                text -> Optional.of(objectMapper.readTree(text).path("recommandations")));
+        AiAnswer<JsonNode> answer = gemini.ask(CACHE, RECOMMEND.formatted(ASKED, labels, collection),
+                text -> Optional.of(objectMapper.readTree(text).path("recommandations")).filter(ideas -> !ideas.isEmpty()));
         if (!answer.hasValue()) {
-            return withoutModel(usedTypes, knownTitles, "L'IA ne répond pas pour l'instant : réessaie plus tard.");
+            return withoutModel(usedTypes, knownTitles, answer.quotaExceeded() ? DailyLimitReachedException.MESSAGE
+                    : "L'IA ne répond pas pour l'instant : réessaie plus tard.");
         }
         List<Recommendation> kept = verified(answer.value(), usedTypes, knownTitles);
         return kept.isEmpty()
-                ? withoutModel(usedTypes, knownTitles, "Rien de sûr cette fois : redemande d'autres idées.")
+                ? withoutModel(usedTypes, knownTitles, "Rien de sûr aujourd'hui : d'autres idées demain.")
                 : new Recommendations(kept, true, null);
     }
 

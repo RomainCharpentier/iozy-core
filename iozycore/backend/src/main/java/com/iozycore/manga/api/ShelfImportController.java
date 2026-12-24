@@ -1,9 +1,11 @@
 package com.iozycore.manga.api;
 
+import com.iozycore.core.gemini.DailyAiLimit;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.manga.recognition.CatalogStatus;
 import com.iozycore.manga.recognition.RecognitionImage;
 import com.iozycore.manga.recognition.RecognitionImageLimits;
+import com.iozycore.manga.recognition.RecognitionStatus;
 import com.iozycore.manga.recognition.UploadedImageReader;
 import com.iozycore.manga.shelfimport.ItemToImport;
 import com.iozycore.manga.shelfimport.ShelfAnalysis;
@@ -47,6 +49,7 @@ public class ShelfImportController {
 
     private final ShelfImportService service;
     private final UploadedImageReader uploadedImageReader;
+    private final DailyAiLimit dailyAiLimit;
 
     /** The detail page that the sources propose for a series missing from the catalog. */
     public record ProposalResponse(String source, String externalId, String title, String imageUrl,
@@ -97,6 +100,10 @@ public class ShelfImportController {
         List<RecognitionImage> images = intake.images();
 
         ShelfAnalysis analyse = service.analyze(images, photos.size());
+        // What the barcodes gave is still shown, with its visionStatus.
+        if (analyse.visionStatus() == RecognitionStatus.QUOTA_EXCEEDED && analyse.items().isEmpty()) {
+            dailyAiLimit.refuseIfReached();
+        }
 
         return new ShelfAnalysisResponse(
                 analyse.visionStatus() == null ? null : analyse.visionStatus().name(),

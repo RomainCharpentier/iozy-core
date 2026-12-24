@@ -223,6 +223,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T
 }
 
+/** The server's words for a spent daily limit (429); the screen's own sentence for any other failure. */
+export function limitMessageOr(error: unknown, fallback: string): string {
+  return error instanceof ApiError && error.status === 429 ? error.message : fallback
+}
+
 /** Optional `signal` (passed by TanStack Query) - cancels the underlying
  * HTTP request if it becomes obsolete before it has answered (see
  * QuickAddPage, debounced metadata search). */

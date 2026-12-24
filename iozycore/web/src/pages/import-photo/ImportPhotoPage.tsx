@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, ArrowLeft, Camera, Check, HelpCircle, X } from 'lucide-react'
+import { limitMessageOr } from '@/common/api/client'
 import { analyserLEtagere, importerDepuisLEtagere } from '@/common/api/shelfImport'
 import { preparerLesPhotos } from '@/common/lib/photosAAnalyser'
 import { resumerNumeros } from '@/common/lib/numerosDeTomes'
@@ -482,7 +483,7 @@ export function ImportPhotoPage() {
           </p>
         )}
         {lecture.isError && (
-          <ErrorBanner message="La lecture a échoué. Réessaie, ou ajoute les tomes depuis le Catalogue." />
+          <ErrorBanner message={limitMessageOr(lecture.error, 'La lecture a échoué. Réessaie, ou ajoute les tomes depuis le Catalogue.')} />
         )}
       </div>
 

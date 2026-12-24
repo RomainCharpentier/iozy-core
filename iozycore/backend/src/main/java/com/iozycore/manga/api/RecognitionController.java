@@ -1,11 +1,13 @@
 package com.iozycore.manga.api;
 
+import com.iozycore.core.gemini.DailyAiLimit;
 import com.iozycore.manga.recognition.CatalogStatus;
 import com.iozycore.manga.recognition.ListingRecognitionService;
 import com.iozycore.manga.recognition.RecognitionContext;
 import com.iozycore.manga.recognition.RecognitionImage;
 import com.iozycore.manga.recognition.RecognitionImageLimits;
 import com.iozycore.manga.recognition.RecognitionSource;
+import com.iozycore.manga.recognition.RecognitionStatus;
 import com.iozycore.manga.recognition.ResolvedItem;
 import com.iozycore.manga.recognition.UploadedImageReader;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,6 +71,7 @@ public class RecognitionController {
 
     private final ListingRecognitionService service;
     private final UploadedImageReader uploadedImageReader;
+    private final DailyAiLimit dailyAiLimit;
 
     /**
      * @param title       title of the listing - read locally, never sent to an external engine
@@ -242,7 +245,11 @@ public class RecognitionController {
         return repondre(analyse);
     }
 
-    private static AnalyzeListingResponse repondre(ListingRecognitionService.Analysis analyse) {
+    private AnalyzeListingResponse repondre(ListingRecognitionService.Analysis analyse) {
+        // What the text and the barcodes gave is still shown, with its visionStatus.
+        if (analyse.visionStatus() == RecognitionStatus.QUOTA_EXCEEDED && analyse.items().isEmpty()) {
+            dailyAiLimit.refuseIfReached();
+        }
         return new AnalyzeListingResponse(
                 analyse.visionStatus() == null ? null : analyse.visionStatus().name(),
                 analyse.items().stream().map(RecognizedItemResponse::from).toList(),

@@ -1,5 +1,6 @@
 package com.iozycore.core.api;
 
+import com.iozycore.core.application.DailyLimitReachedException;
 import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.domain.shared.EntityDeletionNotAllowedException;
 import com.iozycore.core.domain.shared.EntityTypeDeletionNotAllowedException;
@@ -29,6 +30,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public void handleNotFound(NotFoundException ex, HttpServletResponse response) throws IOException {
         response.sendError(HttpStatus.NOT_FOUND.value(), ex.getMessage());
+    }
+
+    @ExceptionHandler(DailyLimitReachedException.class)
+    public ResponseEntity<Map<String, String>> handleDailyLimit(DailyLimitReachedException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", ex.getMessage()));
     }
 
     @ExceptionHandler(EntityDeletionNotAllowedException.class)

@@ -5,6 +5,7 @@ import com.iozycore.manga.domain.deals.CollectorPreferences;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.EditionSuggestion;
 import com.iozycore.manga.domain.EditionTier;
+import com.iozycore.core.gemini.DailyAiLimit;
 import com.iozycore.core.listing.ListingPlatform;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
@@ -46,6 +47,7 @@ public class PurchaseAnalysisController {
 
     private final PurchaseAnalysisService service;
     private final ListingPurchaseService purchase;
+    private final DailyAiLimit dailyAiLimit;
 
     public record ListingItemRequest(String seriesTitle, String editionName, Set<Integer> includedVolumes,
                                       String itemConditionOverride) {
@@ -260,7 +262,10 @@ public class PurchaseAnalysisController {
     public ResponseEntity<EditionSuggestion> suggestEdition(@RequestParam String seriesTitle, @RequestParam String editionName) {
         return service.suggestEditionReferenceData(seriesTitle, editionName)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.noContent().build());
+                .orElseGet(() -> {
+                    dailyAiLimit.refuseIfReached();
+                    return ResponseEntity.noContent().build();
+                });
     }
 
     public record CreateMangaEditionRequest(UUID entityId, String seriesTitle, String editionName, String editionTier,
@@ -319,6 +324,9 @@ public class PurchaseAnalysisController {
     @PostMapping("/editions/new-price")
     public RecalculatedPricesResponse recalculateNewPrices(@RequestParam UUID entityId) {
         PurchaseAnalysisService.RecalculatedPrices result = service.recalculateNewPrices(entityId);
+        if (result.editions() > 0 && result.priced() == 0) {
+            dailyAiLimit.refuseIfReached();
+        }
         return new RecalculatedPricesResponse(result.editions(), result.priced());
     }
 

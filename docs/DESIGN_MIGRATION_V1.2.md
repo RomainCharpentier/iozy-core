@@ -4198,3 +4198,8 @@ Sur téléphone, le bouton « … » passait seul à gauche et son menu s'ouvrai
 ## Lot 405 : le nom d'une extension se lit sur sa jaquette
 
 Le nom d'une extension ou d'un jeu, écrit sur sa jaquette, se perdait dans le dessin. Un fondu passe dessous ; les numéros de tome n'en ont pas.
+
+
+## Lot 406 : les longs titres sur deux lignes
+
+Dans Ma collection, « The Legend of Zel… » ne disait pas lequel. Un titre prend deux lignes avant d'être coupé.

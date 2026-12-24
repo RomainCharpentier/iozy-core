@@ -147,6 +147,10 @@ public final class BarcodeImageDecoder {
 
     /** Never logs the bytes: these are someone's photos. */
     private static BufferedImage lire(RecognitionImage image) {
+        if (RecognitionImageLimits.tooManyPixels(image.bytes())) {
+            log.info("Photo not decoded: too many pixels");
+            return null;
+        }
         try {
             return ImageIO.read(new ByteArrayInputStream(image.bytes()));
         } catch (Exception e) {

@@ -1,5 +1,11 @@
 package com.iozycore.manga.recognition;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Iterator;
 import java.util.Set;
 
 /**
@@ -40,6 +46,9 @@ public final class RecognitionImageLimits {
     /** Cumulated ceiling: eight 3 MB images would fit in memory, but nothing justifies 24 MB. */
     public static final int MAX_TOTAL_BYTES = 12 * 1024 * 1024;
 
+    /** A 48 megapixel phone photo passes; above, decoding would fill the memory. */
+    public static final long MAX_PIXELS = 50_000_000L;
+
     /** What the engines can read, and what the listing CDNs serve. */
     public static final Set<String> ACCEPTED_MEDIA_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
@@ -75,6 +84,29 @@ public final class RecognitionImageLimits {
             return "image/webp";
         }
         return null;
+    }
+
+    /**
+     * Whether the header claims more than {@link #MAX_PIXELS}: a tiny file can claim a huge image.
+     * Nothing is decoded here. False when Java cannot read the header (WebP, broken file): it
+     * cannot decode the pixels either.
+     */
+    public static boolean tooManyPixels(byte[] bytes) {
+        try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) {
+                return false;
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(input, true, true);
+                return (long) reader.getWidth(0) * reader.getHeight(0) > MAX_PIXELS;
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
     }
 
     /** A {@code byte} is signed in Java: without this, 0xFF is -1 and no comparison comes out right. */

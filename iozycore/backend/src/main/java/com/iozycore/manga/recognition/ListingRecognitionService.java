@@ -131,7 +131,13 @@ public class ListingRecognitionService {
             return terminer(texte.items(), texte, null, 0, 0, 0);
         }
 
-        return avecPhotos(texte, photos, premierMoteurDisponible(), context, requestedImageCount);
+        ImageRecognitionProvider moteur = premierMoteurDisponible();
+        // Java cannot decode WebP, so only an engine can read it: without one, nothing can come out.
+        if (moteur == null && texte.items().isEmpty() && photos != null && !photos.isEmpty()
+                && photos.stream().allMatch(photo -> "image/webp".equals(photo.mediaType()))) {
+            throw new IllegalArgumentException("Image WebP illisible : envoie une photo en JPEG ou en PNG.");
+        }
+        return avecPhotos(texte, photos, moteur, context, requestedImageCount);
     }
 
     /**

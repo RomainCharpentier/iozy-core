@@ -4,9 +4,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.CRC32;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -120,6 +122,16 @@ class UploadedImageReaderTest {
         assertThat(intake.images()).hasSizeLessThan(5);
     }
 
+    @Test
+    void a_tiny_file_that_claims_a_huge_image_is_refused() {
+        UploadedImageReader.Intake intake = reader.read(List.of(
+                fichier("bomb.png", "image/png", pngClaiming(30_000, 30_000)),
+                fichier("phone.png", "image/png", pngClaiming(8_000, 6_000))));
+
+        assertThat(intake.images()).extracting(RecognitionImage::index).containsExactly(1);
+        assertThat(intake.rejectedCount()).isEqualTo(1);
+    }
+
     // ============================================ Robustness
 
     @Test
@@ -179,6 +191,16 @@ class UploadedImageReaderTest {
 
     private static byte[] png(int taille) {
         return avecEntete(new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}, taille);
+    }
+
+    /** A PNG with only its header chunk: the size is claimed, no pixel follows. */
+    private static byte[] pngClaiming(int width, int height) {
+        ByteBuffer chunk = ByteBuffer.allocate(17).put("IHDR".getBytes(StandardCharsets.US_ASCII))
+                .putInt(width).putInt(height).put(new byte[]{8, 2, 0, 0, 0});
+        CRC32 crc = new CRC32();
+        crc.update(chunk.array());
+        return ByteBuffer.allocate(33).put(png(16), 0, 8).putInt(13).put(chunk.array())
+                .putInt((int) crc.getValue()).array();
     }
 
     private static byte[] webp(int taille) {

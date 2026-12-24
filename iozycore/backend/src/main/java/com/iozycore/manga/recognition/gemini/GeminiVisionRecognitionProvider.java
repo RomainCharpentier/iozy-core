@@ -171,16 +171,25 @@ public class GeminiVisionRecognitionProvider implements ImageRecognitionProvider
     }
 
     /**
-     * An EAN has 13 digits (or 10 for an old ISBN). Everything else is a
-     * digit hallucination: letting it through would give this item the
+     * An EAN has 13 digits (or 10 for an old ISBN) and a check digit that
+     * matches. Everything else is a digit hallucination: letting it through would give this item the
      * "exact identifier" priority that it does not deserve.
      */
     private static String eanValide(String brut) {
         if (brut == null) {
             return null;
         }
-        String chiffres = brut.replaceAll("[^0-9]", "");
-        return chiffres.length() == 13 || chiffres.length() == 10 ? chiffres : null;
+        String code = brut.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+        boolean ean13 = code.matches("[0-9]{13}");
+        if (!ean13 && !code.matches("[0-9]{9}[0-9X]")) {
+            return null;
+        }
+        int sum = 0;
+        for (int i = 0; i < code.length(); i++) {
+            int digit = code.charAt(i) == 'X' ? 10 : code.charAt(i) - '0';
+            sum += digit * (ean13 ? (i % 2 == 0 ? 1 : 3) : 10 - i);
+        }
+        return sum % (ean13 ? 10 : 11) == 0 ? code : null;
     }
 
     private static final Set<String> NIVEAUX = Set.of("HIGH", "MEDIUM", "LOW");

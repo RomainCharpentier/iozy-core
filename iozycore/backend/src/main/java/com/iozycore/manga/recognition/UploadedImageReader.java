@@ -108,6 +108,12 @@ public class UploadedImageReader {
                 continue;
             }
 
+            if (RecognitionImageLimits.tooManyPixels(octets)) {
+                log.info("Uploaded photo dropped: too many pixels");
+                refusees++;
+                continue;
+            }
+
             // sourceUrl null: this photo comes from no address, and inventing
             // one would make us believe that we could go back to it.
             retenues.add(new RecognitionImage(positionAffichee, null, octets, mediaType));

@@ -313,6 +313,21 @@ class ListingRecognitionServiceTest {
         assertThat(analyse.items()).hasSize(3);
     }
 
+    @Test
+    void webp_photos_alone_are_refused_in_words_only_when_no_engine_can_read_them() {
+        List<RecognitionImage> webp = List.of(new RecognitionImage(0, null, new byte[16], "image/webp"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service()
+                        .analyzeUploadedPhotos(null, null, webp, RecognitionContext.forManga(), 1))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("WebP");
+        // The title was read: the refusal must not lose it.
+        assertThat(service().analyzeUploadedPhotos("Platinum End tomes 1 à 3", null, webp,
+                RecognitionContext.forManga(), 1).items()).hasSize(3);
+        assertThat(service(FakeImageRecognitionProvider.rendant(RecognitionResult.recognized(List.of(), 0)))
+                .analyzeUploadedPhotos(null, null, webp, RecognitionContext.forManga(), 1)
+                .analyzedImageCount()).isEqualTo(1);
+    }
+
     // ====================================================== EAN priority
 
     @Test

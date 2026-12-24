@@ -79,6 +79,9 @@ class AiPriceEstimateCacheIntegrationTest extends PostgresIntegrationTest {
     private MangaEditionRepository mangaEditionRepository;
 
     @Autowired
+    private jakarta.persistence.EntityManager entityManager;
+
+    @Autowired
     private AiPriceEstimateCacheRepository cacheRepository;
 
     private MangaEdition uneEdition() {
@@ -125,6 +128,22 @@ class AiPriceEstimateCacheIntegrationTest extends PostgresIntegrationTest {
         assertThat(premiere.itemBreakdown().get(0).marketPrice().basis()).isEqualTo(PriceBasis.THEORETICAL_ONLY);
         assertThat(cacheRepository.find(normalise(edition.seriesTitle()), "standard", Condition.VERY_GOOD))
                 .hasValueSatisfying(memorise -> assertThat(memorise.pricePerVolume()).isNull());
+    }
+
+    @Test
+    void an_estimate_that_is_too_old_is_asked_again() {
+        MangaEdition edition = uneEdition();
+        int before = ConseillerQuiCompte.APPELS.get();
+        analyser(edition);
+        entityManager.flush();
+        entityManager.createNativeQuery(
+                        "UPDATE ai_price_estimate_cache SET fetched_at = now() - interval '90 days' WHERE series_title = ?1")
+                .setParameter(1, normalise(edition.seriesTitle())).executeUpdate();
+        entityManager.clear();
+
+        analyser(edition);
+
+        assertThat(ConseillerQuiCompte.APPELS.get() - before).isEqualTo(2);
     }
 
     /**

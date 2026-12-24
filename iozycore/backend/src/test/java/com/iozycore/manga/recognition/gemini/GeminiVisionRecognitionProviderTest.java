@@ -47,6 +47,20 @@ class GeminiVisionRecognitionProviderTest {
     }
 
     @Test
+    void a_barcode_is_kept_only_when_its_check_digit_is_right() throws Exception {
+        assertThat(ean("978-2-505-01111-8")).isEqualTo("9782505011118");
+        assertThat(ean("9782505011119")).isNull();
+        assertThat(ean("0306406152")).isEqualTo("0306406152");
+        assertThat(ean("0306406153")).isNull();
+        assertThat(ean("0-8044-2957-X")).isEqualTo("080442957X");
+        assertThat(ean("97825050111")).isNull();
+    }
+
+    private static String ean(String read) throws Exception {
+        return seul("{\"items\":[{\"seriesTitle\":\"Naruto\",\"ean\":\"" + read + "\"}]}").ean();
+    }
+
+    @Test
     void without_boxImage_the_box_belongs_to_the_first_photo_the_item_was_seen_on() throws Exception {
         RecognizedItem item = seul("""
                 {"items":[{"seriesTitle":"Bleach","volumeNumber":62,"confidence":"HIGH",

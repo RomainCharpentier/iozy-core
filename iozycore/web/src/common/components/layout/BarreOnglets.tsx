@@ -80,7 +80,7 @@ export function BarreOnglets() {
             ref={feuille}
             role="dialog"
             aria-modal="true"
-            aria-label="Chercher ou ajouter"
+            aria-label="Chercher"
             className="iozy-verre iozy-verre--fort feuille-entree fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 rounded-[26px] p-3 lg:hidden"
           >
             <ChampRecherche autoFocus className="w-full" surSoumission={() => setRecherche(false)} />

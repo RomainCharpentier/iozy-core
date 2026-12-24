@@ -4298,3 +4298,53 @@ Avec un filtre actif, le bouton s'élargissait et tombait seul sur la ligne d'ap
 ## Lot 425 : une barre nette pour le visiteur
 
 Une capsule de navigation vide restait à côté du logo, l'œil du bandeau tombait seul sur sa ligne au téléphone, et le champ proposait d'« ajouter » à qui ne le peut pas.
+
+
+## Lot 426 : refaire une analyse, partager une annonce (A-11, N-12)
+
+Une analyse enregistrée rouvre le formulaire rempli ; l'ancienne reste. L'app installée a trois raccourcis (Scanner, À acheter, Analyser une annonce) et reçoit une annonce partagée depuis Android : le lien est relu, rien n'est lancé tout seul. Pas essayé sur un vrai téléphone.
+
+
+## Lot 427 : photos démesurées et faux codes refusés (A-16)
+
+Au-delà de 50 mégapixels, une photo est écartée d'après son en-tête, sans être ouverte. Un code lu par l'IA doit avoir une clé de contrôle juste. L'estimation de prix périmait déjà (60 jours) et le modèle de secours servait déjà partout.
+
+
+## Lot 428 : la santé de l'installation (F-05)
+
+Administration, « Cette instance » : dernière passe des sorties, version, comptes, place des jaquettes, une ligne par source. Une source sans clé est « Inactive », pas en alerte. « Réglée » veut dire sans problème connu : aucune source n'est appelée.
+
+
+## Lot 429 : une sauvegarde avant chaque migration (F-02)
+
+L'API demande un dump au service `backup` par un verrou PostgreSQL, et ne démarre pas sans lui. Restauration essayée sur une pile jetable (V50 à V60, 1 000 œuvres) : mêmes comptes, mêmes sommes de contrôle. L'essai a montré que `restore.sh` échouait après une migration : il restaure maintenant dans une base neuve, puis échange les noms. Le NAS n'est protégé qu'une fois le compose et `scripts/` recopiés.
+
+
+## Lot 430 : l'IA partagée est comptée par compte (F-07)
+
+Cent questions par compte et par jour (`GEMINI_DAILY_CALLS_PER_ACCOUNT`), réponses en cache gratuites. Au-delà : « Limite du jour atteinte, reviens demain », et l'accueil garde ses idées sans IA. Le compte est en mémoire : un redémarrage le remet à zéro.
+
+
+## Lot 431 : un export complet, un import sûr (A-13)
+
+L'export ajoute statuts de collection, éléments écartés, préférences, photo et date d'entrée ; du catalogue, seulement les œuvres touchées. Un compte ordinaire ne crée plus ni catégorie ni édition par un fichier. Un test fait l'aller-retour. Restent hors de l'export : les analyses d'annonces et les codes appris.
+
+
+## Lot 432 : un tome unique est un objet unique (A-20)
+
+Une série terminée d'un seul tome n'affiche plus de fraction. « Je complète cette série ? » ne se pose plus sur un jeu, sauf pour défaire un statut déjà choisi.
+
+
+## Lot 433 : l'installation apprend les codes-barres (N-08)
+
+Un code inconnu demande « C'est quelle œuvre ? » ; la réponse sert à tous les comptes et se corrige (« Ce n'est pas cette œuvre »). Un ISBN déjà connu d'une source ne se change qu'en administrateur. Le jeu doit déjà être au catalogue. Migration V61.
+
+
+## Lot 434 : la palette répond (N-13)
+
+« valeur » et « manques » donnent un chiffre, après les titres trouvés. Une section illisible le dit, les autres répondent.
+
+
+## Lot 435 : changer d'adresse, partir, inviter (A-02)
+
+Dans les Réglages : l'adresse et la suppression du compte, mot de passe exigé et essais comptés ; le seul administrateur ne peut pas partir. Dans Comptes : un lien d'invitation à usage unique, valable sept jours, dont seule l'empreinte est gardée ; il meurt si son auteur n'est plus administrateur. Migration V62. Connu : deux écritures du même compte à quelques millisecondes peuvent s'écraser, comme pour le mot de passe avant ce lot.

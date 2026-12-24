@@ -393,7 +393,7 @@ tomes, l'envie, ouvrir la fiche si elle existe, ou passer. **Rien n'est écrit t
 que rien n'est choisi.**
 **Branches** : aucun titre exact → les trois fiches les plus proches, à vérifier à
 l'œil ; code non reconnu → « Rien trouvé pour X » + « Chercher par titre ».
-Mangas seulement : le code d'un jeu n'est pas reconnu.
+Un code inconnu, celui d'un jeu par exemple, demande quelle œuvre c'est ; la réponse est gardée pour tous.
 **Écrans** : `ScanActionMenu`, `ScanPage`
 **Statut** : `COMPLET`
 

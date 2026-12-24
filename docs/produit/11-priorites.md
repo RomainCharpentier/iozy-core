@@ -31,7 +31,7 @@ Puis **Effort** (S, M, L), **Risque** (faible, moyen, fort) et **Confiance** dan
 **Statuts** : `proposée`, `acceptée`, `en cours`, `livrée`, `reportée`, `refusée`, et depuis la révision `remplacée` (suivi de l'identifiant qui prend la suite). Le statut de chacune est dans les tableaux, relu dans le code le 2026-12-24. Précisions sur les premières livrées :
 
 - F-01, `livrée` le 2026-12-03 (pas encore vérifiée sur l'installation réelle) ;
-- F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246), sa date est à l'écran (lot 249) ; il reste la sauvegarde avant migration et la restauration sur l'installation réelle ;
+- F-02, `en cours` : la sauvegarde de nuit est livrée (lot 246), sa date est à l'écran (lot 249) ; la sauvegarde avant migration aussi (lot 429) ; il reste la restauration sur l'installation réelle ;
 - F-10, `livrée` le 2026-12-04 : `main` se construit de nouveau (lot 247), et la fin de lot contrôle le commit lui-même avant de le pousser (lot 248) ;
 - A-28, `livrée` le 2026-12-04 : un chiffre peu couvert devient une phrase, et un zéro ne s'écrit plus en grand (lot 252) ;
 - A-19, `livrée` : une série n'apporte que son prochain tome (lot 253) ; À acheter rangée par raison, séries en pause repliées (lot 254) ; mots à la première personne et valeur de départ à six mois (lot 256) ;
@@ -52,7 +52,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | Id | Proposition | Val | Fréq | Coh | Strat | Diff | Effort | Risque | Dépend de | Confiance | Phase | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **F-10** | Un `main` qui se construit | 2 | 3 | 2 | 3 | 1 | S | faible | — | forte | 0 | livrée |
-| F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | 0 | en cours |
+| F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | 0 | en cours : sauvegarde de nuit, date à l'écran, copie avant migration, restauration essayée (lots 246, 249, 429) ; reste la restauration sur l'installation réelle |
 | F-04 | Remettre le socle à jour | 2 | 1 | 2 | 3 | 1 | M | moyen | — | moyenne | 1 | proposée |
 | F-01 | Cloisonner envies, classement, statistiques | 3 | 3 | 3 | 3 | 1 | S-M | moyen | — | forte | — | livrée |
 | F-03 | Protéger le catalogue commun | 3 | 2 | 3 | 3 | 1 | M | faible | F-01, table d'historique | forte | 2 | livrée (lot 330) |
@@ -71,15 +71,15 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | F-06 | Tenir avec une grande collection (mesurer d'abord) | 2 | 1 | 2 | 2 | 1 | S puis M-L | moyen | mesure d'abord | moyenne | 1 | proposée ; rien n'est mesuré |
 | **A-22** | Choisir, puis agir | 3 | 3 | 3 | 3 | 1 | M | moyen | N-10 pour l'annulation groupée | forte | 2 | en cours : Sorties (lot 251), À acheter (254), accueil (258) ; close sur Collection (330), plage à choisir sur l'étagère de la fiche ; restent les tuiles de la fiche, qui ajoutent en un appui, et la déconnexion en un appui |
 | N-10 | Journal, annulation, corbeille | 3 | 2 | 3 | 3 | 2 | L | moyen | événements publiés | forte | 2 | en cours : tout retrait se défait (lot 328) ; restent le journal, la corbeille de 30 jours, l'annulation d'un import |
-| **A-20** | La fiche selon la nature de l'objet | 3 | 3 | 3 | 3 | 2 | L | fort | A-19, A-22 | forte | 2 | en cours : objet unique, longue série repliée, extensions (lots 331 à 333) ; restent la série d'un seul tome, la nature par catégorie |
-| **N-13** | La palette | 3 | 3 | 3 | 3 | 2 | M-L | moyen | recherche chez soi, A-18, N-12 | forte | 3 | en cours : bureau et téléphone, « frieren 14 » (lots 334 à 337) ; restent l'aperçu, le prix et « Mettre de côté » sous le geste, les réponses calculées, la source en panne dite |
-| A-11 | Annonce : coller suffit, « je l'ai acheté » | 3 | 2 | 3 | 3 | 3 | M | moyen | A-25 | forte | 3 | en partie (« je l'ai acheté », lot 376) |
+| **A-20** | La fiche selon la nature de l'objet | 3 | 3 | 3 | 3 | 2 | L | fort | A-19, A-22 | forte | 2 | en cours : objet unique, longue série repliée, extensions, série d'un tome (lots 331 à 333, 432) ; reste la nature par catégorie |
+| **N-13** | La palette | 3 | 3 | 3 | 3 | 2 | M-L | moyen | recherche chez soi, A-18, N-12 | forte | 3 | en cours : bureau et téléphone, « frieren 14 », réponses calculées (lots 334 à 337, 434) ; restent l'aperçu, le prix et « Mettre de côté » sous le geste |
+| A-11 | Annonce : coller suffit, « je l'ai acheté » | 3 | 2 | 3 | 3 | 3 | M | moyen | A-25 | forte | 3 | en cours : « je l'ai acheté », refaire une analyse (lots 376, 426) ; restent les doublons « à revendre » |
 | A-17 | Des erreurs qui se rattrapent | 2 | 2 | 2 | 2 | 1 | M | faible | — | forte | 3 | en cours : écran de secours, messages internes tus (lot 377) ; restent un seul format d'erreur, la validation déclarative des saisies |
 | A-07 | Le mode « En boutique » | 3 | 3 | 3 | 3 | 2 | L | moyen | clé d'unicité par ajout | forte | 4 | en cours : où en est le tome au scan (lots 268, 399), copie, recherche et liste de magasin sans réseau (240, 356, 362) ; restent l'ajout et le scan sans réseau, les prix sous la réponse |
-| A-02 | Gérer son compte | 3 | 1 | 2 | 2 | 1 | M | moyen | — | forte | 5 | en partie (lot 378) |
-| A-13 | Export complet, import sûr | 2 | 1 | 2 | 3 | 1 | M | faible | — | forte | 5 | proposée |
-| F-05 | Page « Santé de l'installation » | 2 | 2 | 2 | 2 | 2 | M | faible | F-02 ; vit dans A-27 | forte | 5 | proposée |
-| F-07 | Garder les quotas partagés | 2 | 1 | 2 | 2 | 1 | M | faible | — | forte | 5 | proposée |
+| A-02 | Gérer son compte | 3 | 1 | 2 | 2 | 1 | M | moyen | — | forte | 5 | livrée (lots 378, 435) |
+| A-13 | Export complet, import sûr | 2 | 1 | 2 | 3 | 1 | M | faible | — | forte | 5 | livrée (lot 431) |
+| F-05 | Page « Santé de l'installation » | 2 | 2 | 2 | 2 | 2 | M | faible | F-02 ; vit dans A-27 | forte | 5 | livrée (lot 428) |
+| F-07 | Garder les quotas partagés | 2 | 1 | 2 | 2 | 1 | M | faible | — | forte | 5 | livrée pour l'IA (lot 430) ; la recherche de tomes n'est pas plafonnée |
 | N-04 | Être prévenu des sorties (le compteur d'abord) | 3 | 3 | 2 | 3 | 1 | S puis L | moyen | A-21, puis table de tâches | forte | 1 puis ens. | proposée ; le compteur est refusé (2026-12-10), reste la notification |
 
 ## P2 - Forte valeur
@@ -90,18 +90,18 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | **A-23** | Cinq places au pouce | 2 | 3 | 2 | 2 | 1 | S | faible | N-13 | moyenne | 3 | livrée (lot 338) |
 | **A-26** | Collection : trois vues | 3 | 2 | 3 | 2 | 1 | L | moyen | A-22, A-28 | moyenne | 3 | en cours : cinq tranches (lots 339 à 343) ; restent les éditeurs dans les chiffres, la lecture d'une très grande collection, le sort de « Compact » |
 | **A-25** | Une seule page pour l'analyse | 2 | 2 | 3 | 2 | 2 | M | faible | A-11, N-14 | forte | 3 | en cours : « Je l'ai acheté » (lot 376), une analyse gardée se relance (2026-12-24) ; reste une seule adresse au lieu de quatre |
-| N-12 | S'installer et arriver par un raccourci | 2 | 3 | 2 | 2 | 2 | S-M | moyen | — | forte | 4 | proposée |
-| N-08 | Code-barres des jeux, codes appris | 3 | 2 | 2 | 2 | 3 | M | faible | — | forte | 4 | proposée |
+| N-12 | S'installer et arriver par un raccourci | 2 | 3 | 2 | 2 | 2 | S-M | moyen | — | forte | 4 | en cours : raccourcis et partage (lot 426) ; reste l'invite d'installation |
+| N-08 | Code-barres des jeux, codes appris | 3 | 2 | 2 | 2 | 3 | M | faible | — | forte | 4 | livrée (lot 433) |
 | **N-15** | Premiers pas depuis le catalogue commun | 3 | 1 | 2 | 3 | 3 | S-M | moyen | A-22, F-03 | moyenne | 5 | livrée (lot 381) |
 | N-07 | Arriver avec sa collection (tableur) | 3 | 1 | 2 | 3 | 2 | L | moyen | F-07, table de tâches | moyenne | 5 | proposée |
 | A-12 | Liste de cadeaux avec réservation | 2 | 1 | 2 | 1 | 2 | S-M | faible | — | moyenne | 5 | livrée (lot 382) |
-| **A-27** | Administration en trois vues | 2 | 1 | 3 | 2 | 1 | M | faible | F-02, F-05, A-18, F-03 | forte | 5 | en cours : sauvegarde (lot 249), rôles (352), doublons (365), œuvres à corriger (366, 367) ; restent la page unique en trois vues, la vue Santé (F-05), les invitations |
+| **A-27** | Administration en trois vues | 2 | 1 | 3 | 2 | 1 | M | faible | F-02, F-05, A-18, F-03 | forte | 5 | en cours : sauvegarde (lot 249), rôles (352), doublons (365), œuvres à corriger (366, 367) ; santé et invitations (428, 435) ; reste la page unique en trois vues |
 | A-18 | Soigner les doublons du catalogue | 2 | 1 | 3 | 2 | 1 | M | moyen | — | forte | 5 | en cours : accents repliés (lots 349, 353), fusion (365), titres proches au scan (399) ; reste « C'est la même œuvre ? » à l'ajout hors du scan |
 | A-14 | Simplifier la fiche | 3 | 3 | 3 | 2 | 1 | L | fort | A-20 (dessinée) | forte | 2 puis ens. | en cours : notes et commentaires sur la page (lots 360, 361) ; restent éditions et classement à sortir du volet, le mode Éditer, le découpage du fichier (1 796 lignes) |
 | A-10 | Mettre les jeux au niveau du manga | 2 | 2 | 3 | 3 | 2 | M | faible | A-20 | moyenne | ens. | en cours : console de l'exemplaire (lot 203), extensions possédées et manquantes (300, 333) ; restent l'état de la boîte, la région, le support |
 | N-09 | Le bilan de l'année | 2 | 1 | 2 | 2 | 2 | M | faible | N-14 | forte | ens. | livrée |
 | N-11 | Étiquettes et listes personnelles | 2 | 2 | 2 | 1 | 1 | M | faible | — | moyenne | ens. | proposée |
-| A-16 | Fiabiliser l'IA | 2 | 1 | 2 | 2 | 1 | S-M | faible | — | forte | ens. | proposée |
+| A-16 | Fiabiliser l'IA | 2 | 1 | 2 | 2 | 1 | S-M | faible | — | forte | ens. | livrée (lot 427) |
 | F-09 | Une trace d'usage locale et privée | 1 | 1 | 2 | 3 | 1 | S | faible | F-05 | forte | ens. | proposée |
 
 ## P3 - Différenciante

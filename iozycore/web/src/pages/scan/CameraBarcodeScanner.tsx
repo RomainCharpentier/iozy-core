@@ -109,7 +109,7 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
     <div className="flex flex-col gap-2">
       <div className="relative overflow-hidden rounded-xl bg-black">
         <video ref={videoRef} className={`w-full ${scanning ? 'block' : 'hidden'}`} muted playsInline />
-        {!scanning && <div className="flex h-48 items-center justify-center text-sm text-textDim">Caméra arrêtée</div>}
+        {!scanning && <div className="flex h-48 items-center justify-center text-sm text-white/75">Caméra arrêtée</div>}
       </div>
 
       {error && <p className="text-xs text-danger">{error}</p>}

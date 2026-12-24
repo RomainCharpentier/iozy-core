@@ -4208,3 +4208,8 @@ Dans Ma collection, « The Legend of Zel… » ne disait pas lequel. Un titre pr
 ## Lot 407 : la clé et l'engrenage restent allumés
 
 Catégories et Éditions de référence viennent de l'Administration, la restauration vient de Réglages : leur bouton du haut le montre.
+
+
+## Lot 408 : « Caméra arrêtée » se lit
+
+En thème clair, le texte était presque noir sur noir.

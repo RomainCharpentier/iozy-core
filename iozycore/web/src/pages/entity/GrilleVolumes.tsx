@@ -328,7 +328,7 @@ function TuileConsultation({ volume }: { volume: VolumeAffiche }) {
       aria-label={`Tome ${volume.numero}`}
       className="relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-lg bg-surface2 ring-1 ring-lineStrong ring-inset shadow-token-sm"
     >
-      <Jaquette src={volume.jaquetteUrl} repli={null} className="absolute inset-0 h-full w-full object-cover" />
+      <Jaquette src={volume.jaquetteUrl} repli={<LostCoverNumber volume={volume} className="text-textDim" />} className="absolute inset-0 h-full w-full object-cover" />
       <span
         aria-hidden="true"
         className={`relative font-display text-corps font-medium tracking-[0.01em] ${
@@ -338,6 +338,16 @@ function TuileConsultation({ volume }: { volume: VolumeAffiche }) {
         {String(volume.numero).padStart(2, '0')}
       </span>
     </div>
+  )
+}
+
+/** The number of a volume whose cover did not load: the other one is only read aloud then. */
+function LostCoverNumber({ volume, className }: { volume: VolumeAffiche; className: string }) {
+  if (!volume.jaquetteUrl) return null
+  return (
+    <span aria-hidden="true" className={`relative font-display text-corps font-medium tracking-[0.01em] ${className}`}>
+      {String(volume.numero).padStart(2, '0')}
+    </span>
   )
 }
 
@@ -449,7 +459,7 @@ function TuileVolume({
             the whole button also dimmed its number below the contrast floor. */}
         <Jaquette
           src={volume.jaquetteUrl}
-          repli={null}
+          repli={<LostCoverNumber volume={volume} className={couleurNumero} />}
           className={`absolute inset-0 h-full w-full object-cover ${
             attenue ? 'opacity-30' : ''
           }`}

@@ -111,9 +111,8 @@ export function GrilleElements({
     <ul ref={liste} className={`grid gap-2.5 ${colonnes}`} aria-label="Éléments de l’œuvre">
       {visibles.map((element) => {
         const visible = element.number !== null ? String(element.number) : element.label
-        const jaquette = element.coverImageUrl ?? jaquetteOeuvre
         const tuile = (
-          <TuileJaquette forme={forme} jaquette={jaquette} visible={visible} estompee={false} voile={element.number === null} />
+          <TuileJaquette forme={forme} jaquette={element.coverImageUrl} secours={jaquetteOeuvre} visible={visible} estompee={false} voile={element.number === null} />
         )
 
         if (consultation) {
@@ -371,12 +370,15 @@ function Voile({ className }: { className: string }) {
 function TuileJaquette({
   forme,
   jaquette,
+  secours,
   visible,
   estompee,
   voile = false,
 }: {
   forme: string | null
   jaquette: string | null
+  /** The cover of the work, when the element has none or it does not load. */
+  secours?: string | null
   visible: string
   estompee: boolean
   /** A name, longer than a number, needs a veil to be read over the cover. */
@@ -384,7 +386,7 @@ function TuileJaquette({
 }) {
   const repli = (
     <span
-      className={`flex w-full items-end bg-[color-mix(in_srgb,var(--color-textPrimary)_10%,transparent)] p-2 ${forme ?? 'aspect-[2/3]'}`}
+      className={`flex w-full items-end bg-neutral-600 p-2 ${forme ?? 'aspect-[2/3]'}`}
     />
   )
   // Rounded like the outline of a missing element, so both read as the same object.
@@ -392,10 +394,11 @@ function TuileJaquette({
     <span className={`relative block overflow-hidden rounded-xl shadow-token-sm ${forme ?? ''}`}>
       <Jaquette
         src={jaquette}
+        secours={secours}
         repli={repli}
         className={forme ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'}
       />
-      {voile && jaquette && <Voile className="from-black/75 via-black/35" />}
+      {voile && (jaquette || secours) && <Voile className="from-black/75 via-black/35" />}
       {!estompee && visible && (
         <span className="absolute inset-x-2 bottom-1.5 font-display text-corps font-bold text-white [text-shadow:0_1px_6px_#000]">
           {visible}

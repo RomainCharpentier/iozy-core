@@ -135,3 +135,18 @@ describe('the volumes of the catalog, for a visitor', () => {
     expect(screen.queryByText('Je le veux')).not.toBeInTheDocument()
   })
 })
+
+it('shows the number of a volume whose cover does not load', () => {
+  const { container } = render(
+    <GrilleVolumes
+      volumes={[{ ...volume(7, true), jaquetteUrl: 'https://covers.test/dead.jpg' }]}
+      mode="navigation"
+      onActiver={() => {}}
+      filtre="tous"
+      onFiltre={() => {}}
+    />,
+  )
+  expect(screen.getByText('07')).toHaveClass('sr-only')
+  fireEvent.error(container.querySelector('img')!)
+  expect(screen.getAllByText('07').some((e) => !e.classList.contains('sr-only'))).toBe(true)
+})

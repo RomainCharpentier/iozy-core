@@ -4283,3 +4283,8 @@ La pastille de l'historique cassait sur deux lignes au téléphone ; elle dit «
 ## Lot 422 : le champ de la palette tient au téléphone
 
 « Un titre, un code-l » était coupé par le bouton Scanner ; il dit « Titre ou code-barres ».
+
+
+## Lot 423 : plus de « : » en début de ligne dans la valeur
+
+Espace insécable devant le deux-points de la phrase de couverture.

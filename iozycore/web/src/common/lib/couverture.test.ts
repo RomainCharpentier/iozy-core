@@ -11,6 +11,6 @@ describe('what a number covers (A-28)', () => {
   it('names one object in the singular', () => {
     expect(ligneCouverture(1, 1)).toBe('Prix connu pour ton objet')
     expect(ligneCouverture(1, 2)).toBe('Prix connu pour 1 objet sur 2')
-    expect(phraseCouverture(7.2, 1, 9)).toMatch(/^Le prix neuf n’est connu que pour 1 de tes 9 objets : 7,20\s€ pour celui-là\.$/)
+    expect(phraseCouverture(7.2, 1, 9)).toMatch(/^Le prix neuf n’est connu que pour 1 de tes 9 objets\u00a0: 7,20\s€ pour celui-là\.$/)
   })
 })

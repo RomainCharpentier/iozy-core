@@ -45,7 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Collection',
     labelCourt: 'Collection',
     icon: Library,
-    activeWhen: (p) => p === '/collection' || p.startsWith('/collection/') || p.startsWith('/entity/'),
+    activeWhen: (p) => p === '/collection' || p.startsWith('/collection/') || p.startsWith('/entity/') || p.startsWith('/tier-lists'),
   },
   {
     cle: 'acheter',

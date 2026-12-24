@@ -4173,3 +4173,8 @@ Quand aucune œuvre n'a exactement le titre scanné, le menu propose la fiche de
 ## Lot 400 : chaque catégorie a sa vraie icône
 
 L'administration tirait une icône d'après le code de la catégorie : Jeu vidéo y portait un marque-page. Elle montre l'icône et la couleur choisies, celles du reste de l'app.
+
+
+## Lot 401 : un classement personnel allume Collection
+
+Ouvrir un classement éteignait toute la navigation. L'onglet Collection reste allumé.

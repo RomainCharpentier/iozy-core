@@ -17,6 +17,8 @@ const ROUTES: [chemin: string, destination: string][] = [
   ['/collection', 'collection'],
   ['/entity/berserk', 'collection'],
   ['/collection/type-manga', 'collection'],
+  ['/tier-lists', 'collection'],
+  ['/tier-lists/42', 'collection'],
   ['/releases', 'acheter'],
   ['/to-buy', 'acheter'],
   ['/to-buy/analyse', 'acheter'],

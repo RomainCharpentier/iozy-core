@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, History } from 'lucide-react'
 import { analyzeListing } from '@/common/api/purchaseAnalysis'
@@ -12,6 +12,7 @@ import {
   LISTING_PLATFORMS,
   LISTING_PLATFORM_LABELS,
   type Condition,
+  type ListingDto,
   type ListingPlatform,
   type ListingPreviewDto,
   type ShippingEstimateKind,
@@ -19,6 +20,7 @@ import {
 import { EditionReferenceLookup } from './EditionReferenceLookup'
 import { ListingDetectionPanel, type ElementConfirme } from './ListingDetectionPanel'
 import { EDITION_INCONNUE } from './EditionPicker'
+import { defaultTitle, prefillFromListing, prefillFromShare, type QueuedItem } from './listingPrefill'
 import { EditionStatusRow } from './EditionStatusRow'
 import { ListingSummaryCard } from './ListingSummaryCard'
 import { LotContentList } from './LotContentList'
@@ -36,13 +38,6 @@ import { invalidateAfterPurchaseAnalysis } from '@/common/lib/invalidations'
  * it no longer is, and it is a manga flow that the bar does not name.
  */
 const RETOUR_PAR_DEFAUT = { to: '/to-buy', libelle: 'Mes manques' }
-
-interface QueuedItem {
-  seriesTitle: string
-  editionName: string
-  volumesText: string
-  includedVolumes: number[]
-}
 
 /** Accepts "1-11", "1,2,5-9", etc. - never an invented range: an
  * unreadable text simply becomes an empty list (the "+" button stays
@@ -106,23 +101,33 @@ function HistoryLink() {
 export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolean } = {}) {
   // Optional context passed by the detail page of a series (see EntityDetailPage) -
   // missing when we arrive through Search, through Profil, or by direct URL.
-  const fromEntity = useLocation().state as { seriesTitle?: string; editionName?: string } | null
+  const fromEntity = useLocation().state as {
+    seriesTitle?: string
+    editionName?: string
+    listing?: ListingDto
+  } | null
+  const [searchParams] = useSearchParams()
+  // The first values: a saved analysis to run again, or what the phone shared.
+  const [shared] = useState(() => prefillFromShare(searchParams))
+  const [initial] = useState(() => (fromEntity?.listing ? prefillFromListing(fromEntity.listing) : shared))
 
-  const [platform, setPlatform] = useState<ListingPlatform>('VINTED')
-  const [url, setUrl] = useState('')
-  const [rawTitle, setRawTitle] = useState('')
-  const [askingPrice, setAskingPrice] = useState('')
-  const [shippingFee, setShippingFee] = useState('')
-  const [buyerProtectionFee, setBuyerProtectionFee] = useState('')
-  const [condition, setCondition] = useState<Condition>('VERY_GOOD')
-  const [conditionAppliesToContainer, setConditionAppliesToContainer] = useState(false)
+  const [platform, setPlatform] = useState<ListingPlatform>(initial.platform ?? 'VINTED')
+  const [url, setUrl] = useState(initial.url ?? '')
+  const [rawTitle, setRawTitle] = useState(initial.rawTitle ?? '')
+  const [askingPrice, setAskingPrice] = useState(initial.askingPrice ?? '')
+  const [shippingFee, setShippingFee] = useState(initial.shippingFee ?? '')
+  const [buyerProtectionFee, setBuyerProtectionFee] = useState(initial.buyerProtectionFee ?? '')
+  const [condition, setCondition] = useState<Condition>(initial.condition ?? 'VERY_GOOD')
+  const [conditionAppliesToContainer, setConditionAppliesToContainer] = useState(
+    initial.conditionAppliesToContainer ?? false,
+  )
   // Photos read from the listing - kept with the saved analysis, and
   // removable one by one before launching the calculation.
-  const [photoUrls, setPhotoUrls] = useState<string[]>([])
+  const [photoUrls, setPhotoUrls] = useState<string[]>(initial.photoUrls ?? [])
   // What the retained shipping amount is worth. A manual entry is ESTIMATED:
   // the amount is known without being guaranteed - classing it unknown would make the screen say
   // "livraison non communiquée" right after the user has communicated it.
-  const [shippingKind, setShippingKind] = useState<ShippingEstimateKind>('UNKNOWN')
+  const [shippingKind, setShippingKind] = useState<ShippingEstimateKind>(initial.shippingKind ?? 'UNKNOWN')
   // Identifier of the listing at the source, when reading the link gave it.
   const [externalListingId, setExternalListingId] = useState('')
   // Fields that the user modified themselves: they are the only ones that the
@@ -147,7 +152,9 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
     const appliquer = (champ: string, libelle: string, valeurActuelle: string, valeurLue: string,
                         appliquerValeur: (v: string) => void) => {
       if (!valeurLue) return
-      const dejaRempli = valeurActuelle.trim().length > 0
+      // The words of a share ("Regarde cet article…") give way to the listing itself.
+      const vientDuPartage = valeurActuelle === shared[champ as keyof typeof shared]
+      const dejaRempli = valeurActuelle.trim().length > 0 && !vientDuPartage
       if (dejaRempli || saisisParUtilisateur.has(champ)) {
         if (valeurActuelle.trim() !== valeurLue.trim()) conserves.push(libelle)
         return
@@ -203,7 +210,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
   // Description of the listing: read from the source when it exists, enterable
   // otherwise. It enters no calculation - it serves to reread what the
   // seller announced, notably what the photos do not show.
-  const [description, setDescription] = useState('')
+  const [description, setDescription] = useState(initial.description ?? '')
 
   // Pre-fill when we arrive from the detail page of a series (see
   // EntityDetailPage, "Évaluer une annonce de cette série") - a simple initial
@@ -212,7 +219,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
   const [seriesTitle, setSeriesTitle] = useState(fromEntity?.seriesTitle ?? '')
   const [editionName, setEditionName] = useState(fromEntity?.editionName ?? '')
   const [volumesText, setVolumesText] = useState('')
-  const [items, setItems] = useState<QueuedItem[]>([])
+  const [items, setItems] = useState<QueuedItem[]>(initial.items ?? [])
 
   const parsedVolumes = parseVolumes(volumesText)
 
@@ -222,7 +229,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
       analyzeListing({
         platform,
         url: url.trim() || undefined,
-        rawTitle: rawTitle.trim() || `Lot ${LISTING_PLATFORM_LABELS[platform]}`,
+        rawTitle: rawTitle.trim() || defaultTitle(platform),
         // The description feeds the warning points (payment outside
         // the platform, text too short). It was entered but never sent.
         description: description.trim() || undefined,

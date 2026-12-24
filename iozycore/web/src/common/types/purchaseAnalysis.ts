@@ -211,6 +211,8 @@ export interface ListingDto {
   platform: ListingPlatform
   url: string | null
   rawTitle: string
+  /** Absent from the analyses saved before the description was kept. */
+  description?: string | null
   shippingKind: ShippingEstimateKind
   askingPrice: number
   shippingFee: number

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, RotateCcw } from 'lucide-react'
 import { getAnalysisById } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
@@ -23,7 +23,25 @@ export function AnalysisHistoryDetailPage() {
     <div className="flex flex-col gap-5">
       <LienRetour parDefaut={{ to: '/purchase-analysis/history', libelle: 'Historique des analyses' }} />
 
-      <EnTeteSection niveau={1} titre={`Analyse du ${formatDate(analysisQuery.data?.requestedAt)}`} />
+      <EnTeteSection
+        niveau={1}
+        titre={`Analyse du ${formatDate(analysisQuery.data?.requestedAt)}`}
+        action={
+          analysisQuery.data && (
+            <Link
+              to="/purchase-analysis"
+              state={{
+                listing: analysisQuery.data.listing,
+                retour: { to: `/purchase-analysis/history/${id}`, libelle: 'Analyse enregistrée' },
+              }}
+              className="btn-secondaire"
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              Refaire l'analyse
+            </Link>
+          )
+        }
+      />
 
       {analysisQuery.isError && <ErrorBanner message={analysisQuery.error.message} />}
       {analysisQuery.isLoading && <Squelette lignes={3} />}

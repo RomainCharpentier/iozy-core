@@ -29,5 +29,28 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "Scanner",
+      "url": "./scan"
+    },
+    {
+      "name": "À acheter",
+      "url": "./to-buy"
+    },
+    {
+      "name": "Analyser une annonce",
+      "url": "./purchase-analysis"
+    }
+  ],
+  "share_target": {
+    "action": "./purchase-analysis",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }

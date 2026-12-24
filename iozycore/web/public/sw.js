@@ -75,7 +75,9 @@ async function reseauDabord(requete) {
   const cache = await caches.open(VERSION)
   try {
     const reponse = await fetch(requete)
-    if (reponse.ok) cache.put(requete, reponse.clone())
+    // Same shell whatever the query, and a share writes its text there: never kept.
+    const pageAvecParametres = requete.mode === 'navigate' && new URL(requete.url).search !== ''
+    if (reponse.ok && !pageAvecParametres) cache.put(requete, reponse.clone())
     return reponse
   } catch (panne) {
     const enCache = await cache.match(requete)

@@ -293,6 +293,17 @@ function manifeste(icones) {
     background_color: FOND_SOMBRE,
     theme_color: FOND_SOMBRE,
     icons: icones,
+    shortcuts: [
+      { name: 'Scanner', url: './scan' },
+      { name: 'À acheter', url: './to-buy' },
+      { name: 'Analyser une annonce', url: './purchase-analysis' },
+    ],
+    // Read by prefillFromShare (pages/purchase-analysis/listingPrefill.ts).
+    share_target: {
+      action: './purchase-analysis',
+      method: 'GET',
+      params: { title: 'title', text: 'text', url: 'url' },
+    },
   }
 }
 

@@ -5,7 +5,7 @@ import { CheckCircle2, HelpCircle, SkipForward, XCircle } from 'lucide-react'
 import { lookupBarcode } from '@/common/api/metadata'
 import { quickAdd, searchEntities } from '@/common/api/entities'
 import { listEntityTypes } from '@/common/api/entityTypes'
-import { holdsWords } from '@/common/lib/pocketCopy'
+import { titleKey } from './titleKey'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { CameraBarcodeScanner } from './CameraBarcodeScanner'
 import { ScanActionMenu, type ScanCandidate } from './ScanActionMenu'
@@ -139,8 +139,14 @@ export function ScanPage() {
       let existingEntity = null
       let unsure = false
       try {
-        const matches = await searchEntities({ q: candidate.title, entityTypeId: mangaType.id })
-        existingEntity = matches.find((e) => holdsWords(e.title, candidate.title) && holdsWords(candidate.title, e.title)) ?? null
+        const wanted = titleKey(candidate.title)
+        let matches = await searchEntities({ q: candidate.title, entityTypeId: mangaType.id })
+        if (matches.length === 0) {
+          // The search needs every word: "Hunter x Hunter" misses "Hunter × Hunter", and a long title its short one.
+          const wider = await searchEntities({ q: wanted.split(' ')[0], entityTypeId: mangaType.id })
+          matches = wider.filter((e) => wanted.startsWith(titleKey(e.title)))
+        }
+        existingEntity = matches.find((e) => titleKey(e.title) === wanted) ?? null
         unsure = !existingEntity && matches.length > 0
       } catch {
         unsure = true

@@ -110,6 +110,34 @@ describe('a scan in a shop', () => {
   })
 
   it.each([
+    ['Citrus +', 'Citrus'],
+    ['Gantz', 'Gantz:G'],
+    ['進撃の巨人', '進撃の巨人外伝'],
+  ])('does not take "%s" for "%s"', async (scannedTitle, known) => {
+    metadata.lookupBarcode.mockResolvedValue({ source: 'OPEN_LIBRARY', externalId: '1', title: scannedTitle, imageUrl: null, attributes: {}, volume: { sourceTitle: '', number: 1, edition: null } })
+    api.searchEntities.mockResolvedValue([{ id: 'other', title: known }])
+    await scanned()
+
+    expect(await screen.findByRole('button', { name: 'Je l’achète' })).toBeInTheDocument()
+    expect(oeuvres.fetchWork).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['Hunter x Hunter', 'Hunter × Hunter', 'À toi'],
+    ['Frieren : Sousou no Frieren', 'Frieren', null],
+    ['Hunter Killer', 'Hunter × Hunter', 'Pas chez toi'],
+  ])('looks again by the first word when the whole title finds nothing: %s, %s', async (scannedTitle, known, says) => {
+    metadata.lookupBarcode.mockResolvedValue({ source: 'OPEN_LIBRARY', externalId: '1', title: scannedTitle, imageUrl: null, attributes: {}, volume: { sourceTitle: '', number: 1, edition: null } })
+    api.searchEntities.mockImplementation(async ({ q }: { q: string }) => (q === scannedTitle ? [] : [{ id: 'w', title: known }]))
+    oeuvres.fetchWork.mockResolvedValue({ elements: [{ key: 'volume-1', number: 1, state: 'OWNED', countedAsMissing: false }] })
+    await scanned()
+
+    expect(await screen.findByRole('button', { name: 'Je l’achète' })).toBeInTheDocument()
+    if (says) expect(await screen.findByText(says)).toBeInTheDocument()
+    else expect(screen.queryByText('Pas chez toi')).not.toBeInTheDocument()
+  })
+
+  it.each([
     ['only close titles are known', () => api.searchEntities.mockResolvedValue([{ id: 'party', title: 'One Piece Party' }])],
     ['the search fails', () => api.searchEntities.mockRejectedValue(new ApiError(500, 'Panne'))],
   ])('never says "Pas chez toi" when %s', async (_case, given) => {

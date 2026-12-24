@@ -4108,3 +4108,8 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
 
 - L'éditeur n'est plus répété quand l'édition porte son nom : « Kana », plus « Kana · Kana » (fiche, éditions).
 - L'étoile des œuvres préférées de l'année est dorée, comme sur le mur des amis.
+
+
+## Lot 388 : les deux dernières annulations muettes
+
+« Je reprends » puis « Annuler » (À acheter) et « Oui, je la complète » (fiche) gardaient leur échec pour elles : le message l'affiche maintenant. Une œuvre remise dans un classement sans avoir retrouvé son rang apparaît tout de suite, au lieu d'attendre une relecture.

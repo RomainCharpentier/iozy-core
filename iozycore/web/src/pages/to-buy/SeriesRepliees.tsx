@@ -24,7 +24,7 @@ export function SeriesRepliees({ statut, series, lecture }: { statut: 'PAUSED' |
       toast(`Tu continues ${serie.title}`, {
         label: 'Annuler',
         onAction: () =>
-          void setCollectorStatus(serie.entityId, statut).finally(() => {
+          setCollectorStatus(serie.entityId, statut).finally(() => {
             invaliderApresPossession(queryClient)
             void queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
           }),

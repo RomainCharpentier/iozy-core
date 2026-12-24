@@ -385,6 +385,10 @@ describe('the to-buy page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Je reprends One Punch Man' }))
     await waitFor(() => expect(oeuvres.setCollectorStatus).toHaveBeenCalledWith('opm', 'ONGOING'))
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('Tu continues One Punch Man'))
+
+    // The undo hands its failure to the message, which says it.
+    oeuvres.setCollectorStatus.mockRejectedValue(new Error('Serveur injoignable'))
+    await expect(messages.at(-1)!.actions[0].onAction()).rejects.toThrow('Serveur injoignable')
   })
 
   it('says when there is nothing to buy and nothing bought', async () => {

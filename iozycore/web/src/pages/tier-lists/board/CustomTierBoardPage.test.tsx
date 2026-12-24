@@ -10,6 +10,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { ToastContext, type ToastAction } from '@/common/lib/toast'
 import type { TierListDetailDto } from '@/common/types/tierList'
 import { CustomTierBoardPage } from './CustomTierBoardPage'
 
@@ -38,11 +39,13 @@ const DETAIL: TierListDetailDto = {
   unranked: [{ entityId: 'e1', title: 'Berserk', coverImageUrl: null, rank: null }],
 }
 
-function renderPage(queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
+function renderPage(queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }), undo: ToastAction[] = []) {
   function wrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/tier-lists/t1']}>{children}</MemoryRouter>
+        <ToastContext.Provider value={(_message, action) => void undo.push(...(action ? [action].flat() : []))}>
+          <MemoryRouter initialEntries={['/tier-lists/t1']}>{children}</MemoryRouter>
+        </ToastContext.Provider>
       </QueryClientProvider>
     )
   }
@@ -95,6 +98,23 @@ describe('the custom Tier List board', () => {
     await userEvent.click(within(barre).getByRole('button', { name: 'Retirer de ce classement' }))
 
     expect(await within(barre).findByText('Retrait refusé')).toBeInTheDocument()
+  })
+
+  it('shows the work put back even when its rank could not follow', async () => {
+    tierLists.getTierListDetail.mockResolvedValue({ ...DETAIL, ranked: [{ ...DETAIL.unranked[0], rank: 'S' }], unranked: [] })
+    tierLists.removeTierListItem.mockResolvedValue(undefined)
+    tierLists.addTierListItems.mockResolvedValue(undefined)
+    tierLists.setTierListItemRank.mockRejectedValue(new Error('Serveur injoignable'))
+    const undo: ToastAction[] = []
+    renderPage(undefined, undo)
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Berserk/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer de ce classement' }))
+    await waitFor(() => expect(undo).toHaveLength(1))
+    const reads = tierLists.getTierListDetail.mock.calls.length
+    await expect(undo[0].onAction()).rejects.toThrow('Serveur injoignable')
+
+    await waitFor(() => expect(tierLists.getTierListDetail.mock.calls.length).toBeGreaterThan(reads))
   })
 
   it('forgets the error of a closed rank bar', async () => {

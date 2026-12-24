@@ -76,9 +76,13 @@ export function CustomTierBoardPage() {
       toast('Œuvre retirée du classement', {
         label: 'Annuler',
         onAction: async () => {
-          await addTierListItems(id!, [entree.entityId])
-          if (entree.rank) await setTierListItemRank(id!, entree.entityId, entree.rank)
-          invalidateRankings(queryClient)
+          try {
+            await addTierListItems(id!, [entree.entityId])
+            if (entree.rank) await setTierListItemRank(id!, entree.entityId, entree.rank)
+          } finally {
+            // The work may be back without its rank: the board shows it either way.
+            invalidateRankings(queryClient)
+          }
         },
       })
     },

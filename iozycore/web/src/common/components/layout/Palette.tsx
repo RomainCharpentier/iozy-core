@@ -230,14 +230,14 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
             aria-controls={idListe}
             aria-activedescendant={lignes[indexActif] ? idOption(lignes[indexActif]) : undefined}
             aria-label="Chercher ou ajouter"
-            placeholder="Un titre, un code-barres…"
+            placeholder="Titre ou code-barres"
             value={texte}
             onChange={(event) => {
               setTexte(event.target.value)
               setActiveId(null)
             }}
             onKeyDown={surTouche}
-            className="h-16 min-w-0 flex-1 bg-transparent text-section text-textPrimary outline-none placeholder:text-textDim"
+            className="h-16 min-w-0 flex-1 bg-transparent text-corps lg:text-section text-textPrimary outline-none placeholder:text-textDim"
           />
           <kbd className="rounded-md border border-textDim/40 px-1.5 py-0.5 text-xs text-textDim max-lg:hidden">Échap</kbd>
           <button

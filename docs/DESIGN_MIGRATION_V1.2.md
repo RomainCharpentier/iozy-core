@@ -4278,3 +4278,8 @@ La pastille de l'historique cassait sur deux lignes au téléphone ; elle dit «
 ## Lot 421 : la Liste montre les titres entiers
 
 « Frieren: Beyond Journe… » et les deux Zelda se confondaient : le titre prend deux lignes, et « Chez toi » ne colle plus à « État ».
+
+
+## Lot 422 : le champ de la palette tient au téléphone
+
+« Un titre, un code-l » était coupé par le bouton Scanner ; il dit « Titre ou code-barres ».

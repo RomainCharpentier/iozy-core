@@ -48,7 +48,7 @@ public class JdbcWorkMergeStore implements WorkMergeStore {
     public void move(UUID keptId, UUID absorbedId, Map<UUID, UUID> sameVolumes) {
         entityManager.flush();
         sameVolumes.forEach((from, to) -> {
-            for (String table : List.of("ownership", "experience", "wishlist_entry")) {
+            for (String table : List.of("ownership", "experience", "wishlist_entry", "learned_barcode")) {
                 jdbc.update("UPDATE " + table + " SET variant_id = ? WHERE variant_id = ?", to, from);
             }
             // "Not this one" names the volume inside a text key, which no foreign key shows.
@@ -60,7 +60,7 @@ public class JdbcWorkMergeStore implements WorkMergeStore {
                     FROM variant a WHERE k.id = ? AND a.id = ?""", to, from);
             jdbc.update("DELETE FROM variant WHERE id = ?", from);
         });
-        for (String table : List.of("variant", "ownership", "experience")) {
+        for (String table : List.of("variant", "ownership", "experience", "learned_barcode")) {
             jdbc.update("UPDATE " + table + " SET entity_id = ? WHERE entity_id = ?", keptId, absorbedId);
         }
         // In the list but not ranked yet: the rank given on the other page is the only one there is.

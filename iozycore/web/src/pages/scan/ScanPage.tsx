@@ -3,12 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, HelpCircle, SkipForward, XCircle } from 'lucide-react'
 import { lookupBarcode } from '@/common/api/metadata'
-import { quickAdd, searchEntities } from '@/common/api/entities'
+import { getEntity, quickAdd, searchEntities } from '@/common/api/entities'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { firstLetters, titleKey } from './titleKey'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { CameraBarcodeScanner } from './CameraBarcodeScanner'
 import { ScanActionMenu, type ScanCandidate } from './ScanActionMenu'
+import { AskWork } from './AskWork'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import type { EtatRetour } from '@/common/lib/retour'
 import type { EntityResponse, MetadataCandidateDto } from '@/common/types/api'
@@ -18,6 +19,7 @@ import { LienRetour } from '@/common/components/LienRetour'
 import { ApiError } from '@/common/api/client'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { invaliderApresPossession } from '@/common/lib/invalidations'
+import { collecteParTome } from '@/common/lib/typeDeCollection'
 
 interface ScanEntry {
   code: string
@@ -90,27 +92,37 @@ export function ScanPage() {
   // detections are ignored (see handleScan): otherwise the next volume
   // would replace the question asked about the previous one.
   const [pending, setPending] = useState<ScanCandidate | null>(null)
+  // The code nobody knows yet, or the one whose answer is wrong: the camera waits here too.
+  const [asking, setAsking] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [manualCode, setManualCode] = useState('')
   const navigate = useNavigate()
 
   async function handleScan(code: string) {
-    if (!mangaType || processing || pending) return
+    if (processing || pending || asking) return
+    await identify(code)
+  }
+
+  async function identify(code: string) {
+    if (!mangaType) return
     setProcessing(true)
     try {
       let candidate: MetadataCandidateDto | null = null
       try {
-        candidate = await lookupBarcode(mangaType.id, code)
+        candidate = await lookupBarcode(mangaType.id, code, true)
       } catch (erreur) {
         // 503: a metadata database did not answer. Say so, rather than
         // confusing it with a failed search - the useful action is not
         // the same (retry, versus search by title).
         const indisponible = erreur instanceof ApiError && erreur.status === 503
         setEntries((prev) => [{ code, status: indisponible ? 'unavailable' : 'error' }, ...prev])
+        // The sources only know books: a silent one must not stop a game from being taught.
+        if (indisponible && !/^97[89]/.test(code)) setAsking(code)
         return
       }
       if (!candidate) {
         setEntries((prev) => [{ code, status: 'not-found' }, ...prev])
+        setAsking(code)
         return
       }
 
@@ -130,6 +142,16 @@ export function ScanPage() {
       const edition =
         candidate.volume?.edition ??
         (typeof candidate.attributes.publisher === 'string' ? candidate.attributes.publisher : undefined)
+      if (candidate.source === 'LEARNED') {
+        // The answer names one work of the catalogue: no title to compare.
+        try {
+          const work = await getEntity(candidate.externalId)
+          setPending({ code, candidate, entityTypeId: work.entityTypeId, volumeNumber, edition: candidate.volume?.edition ?? undefined, existingEntity: work, closeMatches: [], unsure: false })
+        } catch {
+          setEntries((prev) => [{ code, status: 'error' }, ...prev])
+        }
+        return
+      }
       // Local search, free: used to offer "open the detail page" when
       // the work already has one, rather than leaving the add as the only
       // way out. Finding a page says nothing about ownership.
@@ -164,7 +186,7 @@ export function ScanPage() {
   }
 
   async function addPending() {
-    if (!pending || !mangaType) return
+    if (!pending) return
     setAdding(true)
     try {
       const { candidate, volumeNumber, edition, code } = pending
@@ -172,7 +194,7 @@ export function ScanPage() {
         ? { ...candidate.attributes, [COVER_IMAGE_ATTRIBUTE_KEY]: candidate.imageUrl }
         : candidate.attributes
       const result = await quickAdd({
-        entityTypeId: mangaType.id,
+        entityTypeId: pending.entityTypeId,
         title: candidate.title,
         // Scanning and adding takes one click: the condition is no longer asked
         // in advance (user decision of 2026-08-27), it is fixed on
@@ -208,6 +230,13 @@ export function ScanPage() {
     } finally {
       setAdding(false)
     }
+  }
+
+  /** The question got its answer: its line goes, and the code is scanned again. */
+  function learned(code: string) {
+    setAsking(null)
+    setEntries((prev) => prev.filter((e) => e.code !== code || e.status === 'added' || e.status === 'skipped'))
+    void identify(code)
   }
 
   function skipPending() {
@@ -284,7 +313,7 @@ export function ScanPage() {
           />
           <button
             type="submit"
-            disabled={!manualCode.trim() || processing || !!pending}
+            disabled={!manualCode.trim() || processing || !!pending || !!asking}
             className="btn-secondaire shrink-0"
           >
             {processing ? 'Recherche...' : 'Chercher'}
@@ -292,9 +321,16 @@ export function ScanPage() {
         </div>
       </form>
 
+      {asking && <AskWork key={asking} code={asking} onLearned={() => learned(asking)} onClose={() => setAsking(null)} />}
+
       {pending && (
         <ScanActionMenu
           pending={pending}
+          byVolume={collecteParTome(entityTypesQuery.data?.find((t) => t.id === pending.entityTypeId)?.code)}
+          onCorrect={() => {
+            setAsking(pending.code)
+            setPending(null)
+          }}
           busy={adding}
           onAdd={addPending}
           onSkip={skipPending}
@@ -302,7 +338,7 @@ export function ScanPage() {
           // is ticked (see ApercuOeuvrePage).
           onOpenDraft={() =>
             navigate(
-              `/apercu?type=${encodeURIComponent(mangaType.id)}&titre=${encodeURIComponent(pending.candidate.title)}`,
+              `/apercu?type=${encodeURIComponent(pending.entityTypeId)}&titre=${encodeURIComponent(pending.candidate.title)}`,
             )
           }
           onOpenEntity={(entityId) => navigate(`/entity/${entityId}`, { state: RETOUR_SCAN })}

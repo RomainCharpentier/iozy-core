@@ -1,6 +1,8 @@
 package com.iozycore.core.api.metadata;
 
 import com.iozycore.core.application.EntityTypeLookup;
+import com.iozycore.core.application.auth.AppUserDetailsService;
+import com.iozycore.core.application.barcode.LearnedBarcodeService;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.BarcodeLookup;
 import com.iozycore.core.metadata.MetadataCandidate;
@@ -10,12 +12,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -36,6 +40,7 @@ public class MetadataController {
     private final MetadataSearchService metadataSearchService;
     private final EntityTypeLookup entityTypeLookup;
     private final MetadataDetailsService metadataDetailsService;
+    private final LearnedBarcodeService learnedBarcodeService;
 
     @Operation(summary = "Search metadata candidates to pre-fill the quick add (path 1). "
             + "Titles already in the collection are left out - the goal is to prepare an ADD. "
@@ -65,10 +70,18 @@ public class MetadataController {
         return metadataDetailsService.details(entityType, attributes);
     }
 
-    @Operation(summary = "Find the metadata of an item from a scanned barcode (ISBN for mangas)")
+    @Operation(summary = "Find the metadata of an item from a scanned barcode (ISBN for mangas). "
+            + "A code this installation learned answers first, with the source LEARNED and the id of the work as "
+            + "externalId; anyCategory=true accepts it even when its work is of another category.")
     @GetMapping("/lookup-barcode")
-    public MetadataCandidate lookupBarcode(@RequestParam UUID entityTypeId, @RequestParam String barcode) {
+    public MetadataCandidate lookupBarcode(@RequestParam UUID entityTypeId, @RequestParam String barcode,
+                                           @RequestParam(required = false, defaultValue = "false") boolean anyCategory) {
         EntityType entityType = entityTypeLookup.require(entityTypeId);
+
+        Optional<MetadataCandidate> learned = learnedBarcodeService.findLearned(entityType, barcode, anyCategory);
+        if (learned.isPresent()) {
+            return learned.get();
+        }
 
         BarcodeLookup lookup = metadataSearchService.lookupDetailedByBarcode(entityType, barcode);
         if (lookup.candidate() != null) {
@@ -83,5 +96,17 @@ public class MetadataController {
                         "Aucune métadonnée trouvée pour le code-barres : " + barcode)
                 : new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                         "Source de métadonnées indisponible pour le code-barres : " + barcode);
+    }
+
+    public record LearnBarcodeRequest(UUID entityId, UUID variantId) {
+    }
+
+    @Operation(summary = "Learn which work a barcode is, or correct it, for every account. An ISBN that a source "
+            + "already knows is changed by an administrator only (409).")
+    @PutMapping("/barcodes/{code}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void learnBarcode(@PathVariable String code, @RequestBody LearnBarcodeRequest request,
+                             @AuthenticationPrincipal AppUserDetailsService.Principal account) {
+        learnedBarcodeService.learn(code, request.entityId(), request.variantId(), account.id(), account.admin());
     }
 }

@@ -20,7 +20,7 @@ import { formatReleaseDate, RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/rele
 import { gradientFor } from '@/common/theme/gradient'
 import type { EntityResponse, EntityTypeDto } from '@/common/types/api'
 import { FixWorkForm } from './FixWorkForm'
-import { WorkCover, WorkPicker } from './WorkPicker'
+import { WorkCover, WorkPicker } from '@/common/components/WorkPicker'
 
 /**
  * What is wrong in the shared catalogue: the works typed by hand that the language model did not

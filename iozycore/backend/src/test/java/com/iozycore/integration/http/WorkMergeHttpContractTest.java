@@ -279,6 +279,7 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
                         "favorite_work.entity_id", "share_pin.entity_id", "tier_list_item.entity_id", "entity_tag.entity_id",
                         "relationship.source_entity_id", "relationship.target_entity_id", "manga_edition.entity_id",
                         "ownership.variant_id", "experience.variant_id", "wishlist_entry.variant_id",
+                        "learned_barcode.entity_id", "learned_barcode.variant_id",
                         "variant.manga_edition_id", "market_price_observation.manga_edition_id",
                         // Goes away with the absorbed page: the kept one has its own state.
                         "work_review.entity_id");

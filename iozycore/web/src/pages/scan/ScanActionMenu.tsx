@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, ListPlus, ShoppingBag, SkipForward, X } from 'lucide-react'
+import { ExternalLink, ListPlus, Pencil, ShoppingBag, SkipForward, X } from 'lucide-react'
 import { fetchWork } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { etatScan, LIBELLES_ETAT_SCAN } from './etatScan'
@@ -52,6 +52,8 @@ export interface ScanCandidate {
  */
 export function ScanActionMenu({
   pending,
+  byVolume,
+  onCorrect,
   busy,
   onAdd,
   onOpenDraft,
@@ -59,6 +61,10 @@ export function ScanActionMenu({
   onSkip,
 }: {
   pending: ScanCandidate
+  /** The work is collected volume by volume: without that, no word about volumes. */
+  byVolume: boolean
+  /** The learned code names another work. */
+  onCorrect: () => void
   busy: boolean
   onAdd: () => void
   onOpenDraft: () => void
@@ -95,10 +101,12 @@ export function ScanActionMenu({
             <span id="scan-action-title" className="font-display text-sm font-semibold text-textPrimary">
               {candidate.title}
             </span>
-            <span className="text-xs text-textDim">
-              {volumeNumber !== undefined ? `Tome ${volumeNumber}` : 'Numéro de tome non détecté'}
-              {edition && ` · ${edition}`}
-            </span>
+            {byVolume && (
+              <span className="text-xs text-textDim">
+                {volumeNumber !== undefined ? `Tome ${volumeNumber}` : 'Numéro de tome non détecté'}
+                {edition && ` · ${edition}`}
+              </span>
+            )}
             {/* Read from the elements of the work, not from "a page exists": a wished
                     work has a page and zero copies. Silent while the work loads or fails. */}
             {etat && (
@@ -131,15 +139,17 @@ export function ScanActionMenu({
           {/* The volume is only guessed from the title, with no guarantee (read by the backend
                   from the book title) - the detailed add is the way out
                   when the scan could not tell, or when the proposed edition is wrong. */}
-          <button
-            type="button"
-            onClick={onOpenDraft}
-            disabled={busy}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm text-textPrimary hover:bg-rowHover disabled:opacity-50"
-          >
-            <ListPlus size={16} className="shrink-0 text-textDim" />
-            Choisir l'édition et les tomes
-          </button>
+          {byVolume && (
+            <button
+              type="button"
+              onClick={onOpenDraft}
+              disabled={busy}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm text-textPrimary hover:bg-rowHover disabled:opacity-50"
+            >
+              <ListPlus size={16} className="shrink-0 text-textDim" />
+              Choisir l'édition et les tomes
+            </button>
+          )}
 
           {/* Offered for every scanned work: one that already has a page goes
                   by its internal identity, one that has none goes by its external
@@ -193,6 +203,18 @@ export function ScanActionMenu({
             </button>
           ))}
 
+          {candidate.source === 'LEARNED' && (
+            <button
+              type="button"
+              onClick={onCorrect}
+              disabled={busy}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm text-textPrimary hover:bg-rowHover disabled:opacity-50"
+            >
+              <Pencil size={16} className="shrink-0 text-textDim" />
+              Ce n’est pas cette œuvre
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onSkip}
@@ -200,7 +222,7 @@ export function ScanActionMenu({
             className="flex items-center gap-2.5 rounded-lg border-t border-surface2 px-3 py-3 text-left text-sm text-textDim hover:bg-rowHover disabled:opacity-50"
           >
             <SkipForward size={16} className="shrink-0" />
-            Passer ce tome
+            {byVolume ? 'Passer ce tome' : 'Passer'}
           </button>
         </div>
       </div>

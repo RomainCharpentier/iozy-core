@@ -16,11 +16,11 @@ import { ScanPage } from './ScanPage'
 import { typeDeCollection } from '@/test/fixtures'
 import { ApiError } from '@/common/api/client'
 
-const metadata = vi.hoisted(() => ({ lookupBarcode: vi.fn() }))
+const metadata = vi.hoisted(() => ({ lookupBarcode: vi.fn(), learnBarcode: vi.fn() }))
 vi.mock('@/common/api/metadata', () => metadata)
 
-const api = vi.hoisted(() => ({ quickAdd: vi.fn(), searchEntities: vi.fn(), listEntityTypes: vi.fn() }))
-vi.mock('@/common/api/entities', () => ({ quickAdd: api.quickAdd, searchEntities: api.searchEntities }))
+const api = vi.hoisted(() => ({ quickAdd: vi.fn(), getEntity: vi.fn(), searchEntities: vi.fn(), listEntityTypes: vi.fn() }))
+vi.mock('@/common/api/entities', () => ({ quickAdd: api.quickAdd, getEntity: api.getEntity, searchEntities: api.searchEntities }))
 vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: api.listEntityTypes }))
 const oeuvres = vi.hoisted(() => ({ fetchWork: vi.fn() }))
 vi.mock('@/common/api/works', () => oeuvres)
@@ -199,5 +199,69 @@ describe('a scan that fails', () => {
 
     expect(await screen.findByText('Le serveur ne répond pas')).toBeInTheDocument()
     expect(screen.queryByText(/La catégorie Manga n’existe pas/)).not.toBeInTheDocument()
+  })
+})
+
+describe('a code nobody knows', () => {
+  const GAME = typeDeCollection('VIDEO_GAME', 'Jeu vidéo')
+  const hades = { id: 'hades', entityTypeId: GAME.id, title: 'Hades', attributes: {} }
+  const learnedCandidate = { source: 'LEARNED', externalId: 'hades', title: 'Hades', imageUrl: null, attributes: {}, volume: null }
+
+  async function scanGame() {
+    rendre()
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '4006381333931')
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
+  }
+
+  async function answer() {
+    await userEvent.type(await screen.findByLabelText('Titre de l’œuvre'), 'Had')
+    await userEvent.click(await screen.findByRole('button', { name: 'Hades' }))
+  }
+
+  beforeEach(() => {
+    api.listEntityTypes.mockResolvedValue([MANGA, GAME])
+    api.searchEntities.mockResolvedValue([hades])
+    api.getEntity.mockResolvedValue(hades)
+    oeuvres.fetchWork.mockResolvedValue({ elements: [] })
+    metadata.learnBarcode.mockResolvedValue(undefined)
+  })
+
+  it.each([
+    ['no source knows it', () => metadata.lookupBarcode.mockResolvedValueOnce(null)],
+    ['a book source is silent', () => metadata.lookupBarcode.mockRejectedValueOnce(new ApiError(503, 'Panne'))],
+  ])('is taught when %s, then goes on as a scan, and only "Je l’achète" adds it', async (_case, given) => {
+    given()
+    metadata.lookupBarcode.mockResolvedValue(learnedCandidate)
+    await scanGame()
+    await answer()
+
+    expect(metadata.learnBarcode).toHaveBeenCalledWith('4006381333931', 'hades')
+    expect(await screen.findByRole('dialog', { name: 'Hades' })).toBeInTheDocument()
+    expect(screen.queryByText('Numéro de tome non détecté')).not.toBeInTheDocument()
+    expect(api.quickAdd).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’achète' }))
+    expect(api.quickAdd).toHaveBeenCalledWith(expect.objectContaining({ entityTypeId: GAME.id, title: 'Hades' }))
+  })
+
+  it('is corrected from the menu of the wrong work', async () => {
+    metadata.lookupBarcode.mockResolvedValue({ ...learnedCandidate, externalId: 'celeste', title: 'Celeste' })
+    await scanGame()
+    await userEvent.click(await screen.findByRole('button', { name: 'Ce n’est pas cette œuvre' }))
+    metadata.lookupBarcode.mockResolvedValue(learnedCandidate)
+    await answer()
+
+    expect(metadata.learnBarcode).toHaveBeenCalledWith('4006381333931', 'hades')
+    expect(await screen.findByRole('dialog', { name: 'Hades' })).toBeInTheDocument()
+  })
+
+  it('keeps the question open when the server refuses the answer', async () => {
+    metadata.lookupBarcode.mockResolvedValue(null)
+    metadata.learnBarcode.mockRejectedValue(new ApiError(409, 'Ce livre est déjà reconnu : Akira.'))
+    await scanGame()
+    await answer()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ce livre est déjà reconnu : Akira.')
+    expect(screen.getByLabelText('Titre de l’œuvre')).toBeInTheDocument()
   })
 })

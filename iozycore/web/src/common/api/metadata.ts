@@ -1,4 +1,4 @@
-import { get, post, buildQuery, ApiError } from './client'
+import { get, post, put, buildQuery, ApiError } from './client'
 import type { BggImportResult, MetadataCandidateDto, VolumesResponseDto } from '@/common/types/api'
 
 /** A queried series, and as it comes back if it is known to have no volume. */
@@ -75,13 +75,25 @@ export function detailsOeuvre(
  * error (as on the iOS side), hence `null` rather than an exception. A 503 - a database
  * did not answer - comes up on the contrary, because the screen must say it
  * differently: retrying makes sense, searching by title does not. */
-export async function lookupBarcode(entityTypeId: string, barcode: string): Promise<MetadataCandidateDto | null> {
+export async function lookupBarcode(
+  entityTypeId: string,
+  barcode: string,
+  /** A code learned for a work of another category answers too. */
+  anyCategory = false,
+): Promise<MetadataCandidateDto | null> {
   try {
-    return await get<MetadataCandidateDto>(`/metadata/lookup-barcode${buildQuery({ entityTypeId, barcode })}`)
+    return await get<MetadataCandidateDto>(
+      `/metadata/lookup-barcode${buildQuery({ entityTypeId, barcode, anyCategory: anyCategory ? 'true' : undefined })}`,
+    )
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null
     throw error
   }
+}
+
+/** This barcode is this work, for every account: learns it, or corrects it. */
+export function learnBarcode(code: string, entityId: string): Promise<void> {
+  return put<void>(`/metadata/barcodes/${encodeURIComponent(code)}`, { entityId })
 }
 
 /** Can be slow on the server side (BGG) - the caller must display a blocking

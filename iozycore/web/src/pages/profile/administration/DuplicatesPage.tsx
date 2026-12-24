@@ -12,7 +12,7 @@ import { Squelette } from '@/common/components/Squelette'
 import { useAuth } from '@/common/hooks/useAuth'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { WorkCover, WorkPicker } from './WorkPicker'
+import { WorkCover, WorkPicker } from '@/common/components/WorkPicker'
 
 /**
  * Two pages of one work become one. The server suggests the pairs that look

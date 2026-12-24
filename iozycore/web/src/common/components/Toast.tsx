@@ -43,6 +43,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => show, [show])
 
+  async function act(action: ToastAction) {
+    setToast(null)
+    try {
+      await action.onAction()
+    } catch (error) {
+      show(`« ${action.label} » a échoué : ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+
   return (
     <ToastContext.Provider value={value}>
       {children}
@@ -59,10 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               key={action.label}
               type="button"
-              onClick={() => {
-                action.onAction()
-                setToast(null)
-              }}
+              onClick={() => void act(action)}
               // 44 px like everywhere else. This button never shows up in
               // an automatic sweep - the toast is only in the DOM for
               // a few seconds - and it still carried py-1.5, which is 34 px.

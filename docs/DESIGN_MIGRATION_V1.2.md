@@ -4084,3 +4084,9 @@ celles qui restent à remplir passent en tête. Une lecture ratée des prix rele
   le nombre d'œuvres d'une liste, une œuvre tout juste ajoutée, un titre ou une jaquette corrigés.
 - L'import BoardGameGeek rafraîchit la collection ; supprimer une œuvre la retire de l'accueil et de « Mes manques ».
 - Une seule fonction pour tous ces écrans : `invalidateRankings`.
+
+
+### Lot 384 — « Annuler » dit quand il échoue
+
+- Annuler le retrait d'une note, d'une relation ou d'une œuvre d'un classement pouvait échouer sans un mot : le message
+  se fermait comme si tout était revenu. Il dit maintenant pourquoi, pour tous les gestes de l'app.

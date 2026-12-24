@@ -2,7 +2,8 @@ import { createContext, useContext } from 'react'
 
 export interface ToastAction {
   label: string
-  onAction: () => void
+  /** When it returns a promise that fails, the message says so (see Toast.tsx). */
+  onAction: () => unknown
 }
 
 /**

@@ -35,16 +35,19 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('@/common/api/auth', () => api)
 
+let address = '/'
+
 function enrobage({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={[address]}>{children}</MemoryRouter>
     </QueryClientProvider>
   )
 }
 
 beforeEach(() => {
+  address = '/'
   vi.clearAllMocks()
   api.lireEtatAuth.mockResolvedValue({ aucunCompte: false, creationOuverte: false })
 })
@@ -168,5 +171,20 @@ describe('the theme', () => {
     await avatarDe('romain')
 
     expect(screen.getByRole('button', { name: /Passer en thème/ })).toBeInTheDocument()
+  })
+})
+
+describe('where one is', () => {
+  it.each([
+    ['/administration/tags', 'Administration'],
+    ['/types', 'Administration'],
+    ['/types/new', 'Administration'],
+    ['/editions', 'Administration'],
+    ['/settings', 'Réglages'],
+    ['/profile/import', 'Réglages'],
+  ])('%s lights %s', async (path, name) => {
+    address = path
+    await avatarDe('Romain', true)
+    expect(screen.getByRole('link', { current: 'page' })).toHaveAccessibleName(name)
   })
 })

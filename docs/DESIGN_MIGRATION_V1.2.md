@@ -4203,3 +4203,8 @@ Le nom d'une extension ou d'un jeu, écrit sur sa jaquette, se perdait dans le d
 ## Lot 406 : les longs titres sur deux lignes
 
 Dans Ma collection, « The Legend of Zel… » ne disait pas lequel. Un titre prend deux lignes avant d'être coupé.
+
+
+## Lot 407 : la clé et l'engrenage restent allumés
+
+Catégories et Éditions de référence viennent de l'Administration, la restauration vient de Réglages : leur bouton du haut le montre.

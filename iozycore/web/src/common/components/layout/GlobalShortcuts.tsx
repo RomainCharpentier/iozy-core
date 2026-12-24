@@ -107,8 +107,10 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
   // The pseudo is SAID, not only drawn: "RO" read aloud by a
   // screen reader tells nobody anything.
   const intitule = compte ? `Mon profil — ${compte.pseudo}` : 'Mon profil'
-  const surAdministration = pathname.startsWith('/administration')
-  const surReglages = pathname === '/settings'
+  // The categories and the editions kept their old addresses, but Administration is their parent;
+  // so does the import, opened from Réglages.
+  const surAdministration = /^\/(administration|types|editions)(\/|$)/.test(pathname)
+  const surReglages = pathname === '/settings' || pathname === '/profile/import'
 
   return (
     <div className={`flex items-center ${compact ? 'gap-2' : 'gap-3'}`}>

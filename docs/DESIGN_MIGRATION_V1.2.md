@@ -4348,3 +4348,8 @@ Un code inconnu demande « C'est quelle œuvre ? » ; la réponse sert à tous l
 ## Lot 435 : changer d'adresse, partir, inviter (A-02)
 
 Dans les Réglages : l'adresse et la suppression du compte, mot de passe exigé et essais comptés ; le seul administrateur ne peut pas partir. Dans Comptes : un lien d'invitation à usage unique, valable sept jours, dont seule l'empreinte est gardée ; il meurt si son auteur n'est plus administrateur. Migration V62. Connu : deux écritures du même compte à quelques millisecondes peuvent s'écraser, comme pour le mot de passe avant ce lot.
+
+
+## Lot 436 : Spring Boot 3.5.16, et les parcours dans la CI (F-04)
+
+Dernière version libre de la ligne 3, avec des correctifs de sécurité forcés (Tomcat, Jackson, PostgreSQL). Cette ligne n'est plus maintenue gratuitement depuis juin 2026 : le passage à Boot 4 reste à faire, et l'audit des dépendances du serveur attend ce passage, car il serait rouge d'ici là. Les parcours tournent à chaque envoi, sans bloquer les images.

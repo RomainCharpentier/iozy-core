@@ -53,7 +53,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **F-10** | Un `main` qui se construit | 2 | 3 | 2 | 3 | 1 | S | faible | — | forte | 0 | livrée |
 | F-02 | Sauvegarde automatique et restauration essayée | 3 | 1 | 2 | 3 | 1 | M | faible | — | forte | 0 | en cours : sauvegarde de nuit, date à l'écran, copie avant migration, restauration essayée (lots 246, 249, 429) ; reste la restauration sur l'installation réelle |
-| F-04 | Remettre le socle à jour | 2 | 1 | 2 | 3 | 1 | M | moyen | — | moyenne | 1 | proposée |
+| F-04 | Remettre le socle à jour | 2 | 1 | 2 | 3 | 1 | M | moyen | — | moyenne | 1 | en cours : Spring Boot 3.5.16, parcours dans la CI (lot 436) ; restent Boot 4 (la 3.5 n'est plus maintenue gratuitement depuis juin 2026) et l'audit du serveur |
 | F-01 | Cloisonner envies, classement, statistiques | 3 | 3 | 3 | 3 | 1 | S-M | moyen | — | forte | — | livrée |
 | F-03 | Protéger le catalogue commun | 3 | 2 | 3 | 3 | 1 | M | faible | F-01, table d'historique | forte | 2 | livrée (lot 330) |
 

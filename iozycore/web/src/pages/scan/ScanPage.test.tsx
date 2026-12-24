@@ -41,6 +41,12 @@ function rendre() {
   )
 }
 
+async function scanned() {
+  rendre()
+  await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+  await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   api.listEntityTypes.mockResolvedValue([MANGA])
@@ -92,6 +98,27 @@ describe('a scan in a shop', () => {
 
     expect(await screen.findByText('À toi')).toBeInTheDocument()
     expect(oeuvres.fetchWork).toHaveBeenCalledWith('op')
+  })
+
+  it('takes the work of that title, not another one that starts the same', async () => {
+    api.searchEntities.mockResolvedValue([{ id: 'party', title: 'One Piece Party' }, { id: 'op', title: 'One Piece' }])
+    oeuvres.fetchWork.mockResolvedValue({ elements: [{ key: 'volume-1', number: 1, state: 'OWNED', countedAsMissing: false }] })
+    await scanned()
+
+    expect(await screen.findByText('À toi')).toBeInTheDocument()
+    expect(oeuvres.fetchWork).toHaveBeenCalledWith('op')
+  })
+
+  it.each([
+    ['only close titles are known', () => api.searchEntities.mockResolvedValue([{ id: 'party', title: 'One Piece Party' }])],
+    ['the search fails', () => api.searchEntities.mockRejectedValue(new ApiError(500, 'Panne'))],
+  ])('never says "Pas chez toi" when %s', async (_case, given) => {
+    given()
+    await scanned()
+
+    expect(await screen.findByRole('button', { name: 'Je l’achète' })).toBeInTheDocument()
+    expect(screen.queryByText('Pas chez toi')).not.toBeInTheDocument()
+    expect(oeuvres.fetchWork).not.toHaveBeenCalled()
   })
 })
 

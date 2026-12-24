@@ -21,6 +21,8 @@ export interface ScanCandidate {
     * Having a page does not mean owning it: a work added to the wishlist has
     * one with no copy at all. */
   existingEntity: EntityResponse | null
+  /** No page of that exact title, but a close one, or the search failed: nothing can be said. */
+  unsure: boolean
 }
 
 /**
@@ -68,7 +70,7 @@ export function ScanActionMenu({
     queryFn: () => fetchWork(existingEntity!.id),
     enabled: existingEntity !== null,
   })
-  const etat = existingEntity === null || oeuvre.isSuccess ? etatScan(oeuvre.data ?? null, volumeNumber) : null
+  const etat = !pending.unsure && (existingEntity === null || oeuvre.isSuccess) ? etatScan(oeuvre.data ?? null, volumeNumber) : null
 
   return (
     <>

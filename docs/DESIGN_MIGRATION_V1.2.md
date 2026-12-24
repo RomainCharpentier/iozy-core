@@ -4133,3 +4133,8 @@ Une œuvre sans jaquette laissait un trou gris sur le mur des amis, dans la coll
 ## Lot 392 : la restauration renvoie au bon endroit
 
 La page « Restaurer une collection » disait de prendre le fichier dans « Profil ▸ Mes données » : il se télécharge depuis les Réglages. Le texte, son message d'erreur et deux documents suivent.
+
+
+## Lot 393 : le scan ne se trompe plus d'œuvre
+
+Scanner « One Piece » pouvait tomber sur « One Piece Party » et répondre pour l'autre. Seul le même titre compte maintenant. Quand le catalogue n'a que des titres proches, ou ne répond pas, le scan ne dit plus « Pas chez toi » : en magasin, cela pouvait faire racheter un tome.

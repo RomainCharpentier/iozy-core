@@ -5,6 +5,7 @@ import { CheckCircle2, HelpCircle, SkipForward, XCircle } from 'lucide-react'
 import { lookupBarcode } from '@/common/api/metadata'
 import { quickAdd, searchEntities } from '@/common/api/entities'
 import { listEntityTypes } from '@/common/api/entityTypes'
+import { holdsWords } from '@/common/lib/pocketCopy'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { CameraBarcodeScanner } from './CameraBarcodeScanner'
 import { ScanActionMenu, type ScanCandidate } from './ScanActionMenu'
@@ -132,16 +133,21 @@ export function ScanPage() {
       // Local search, free: used to offer "open the detail page" when
       // the work already has one, rather than leaving the add as the only
       // way out. Finding a page says nothing about ownership.
+      // The search also returns close titles ("One Piece Party" for "One Piece"):
+      // only the same title is this work. With close titles alone, or no answer,
+      // we do not know, and saying "Pas chez toi" could make one buy it twice.
       let existingEntity = null
+      let unsure = false
       try {
         const matches = await searchEntities({ q: candidate.title, entityTypeId: mangaType.id })
-        existingEntity = matches[0] ?? null
+        existingEntity = matches.find((e) => holdsWords(e.title, candidate.title) && holdsWords(candidate.title, e.title)) ?? null
+        unsure = !existingEntity && matches.length > 0
       } catch {
-        existingEntity = null
+        unsure = true
       }
 
       // No write here anymore: the scan IDENTIFIES, the user decides.
-      setPending({ code, candidate, entityTypeId: mangaType.id, volumeNumber, edition, existingEntity })
+      setPending({ code, candidate, entityTypeId: mangaType.id, volumeNumber, edition, existingEntity, unsure })
     } finally {
       setProcessing(false)
     }

@@ -69,6 +69,25 @@ describe('which delivery is running', () => {
   })
 })
 
+describe('an invitation link', () => {
+  it('opens the creation on a closed instance, sends its secret and asks for no code', async () => {
+    api.lireEtatAuth.mockResolvedValue({ aucunCompte: false, creationOuverte: false })
+    api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
+    api.creerCompte.mockResolvedValue({ id: 'u2', email: 'carla@example.com', pseudo: 'carla', admin: false })
+    const onEntered = vi.fn()
+    render(<AuthPage invitation="secret" onEntered={onEntered} />, { wrapper: enrobage })
+
+    await userEvent.type(await screen.findByLabelText('Pseudo'), 'carla')
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'carla@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    expect(screen.queryByLabelText(/invitation/i)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+
+    await waitFor(() => expect(onEntered).toHaveBeenCalled())
+    expect(api.creerCompte.mock.calls[0][0]).toMatchObject({ codeInvitation: 'secret' })
+  })
+})
+
 describe('a new instance', () => {
   it('offers to create the first account, and says what it takes over', async () => {
     await ecran({ aucunCompte: true, creationOuverte: true })

@@ -1,5 +1,6 @@
 package com.iozycore.core.api.auth;
 
+import com.iozycore.core.application.admin.GestionDesComptes;
 import com.iozycore.core.application.auth.AccountProfile;
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.application.auth.AuthService;
@@ -33,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Sign in, sign out, and know who you are.
@@ -79,6 +81,7 @@ public class AuthController {
     private final SecurityContextRepository contextes;
     private final FailedAttemptThrottle throttle;
     private final AccountProfile profile;
+    private final GestionDesComptes accounts;
 
     /** The state of an instance, for a client that does not yet know what to show. */
     public record EtatReponse(boolean aucunCompte, boolean creationOuverte) {
@@ -328,6 +331,40 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@RequestBody PasswordChange change, Authentication authentifie,
                                HttpServletRequest requeteHttp, HttpServletResponse reponseHttp) {
+        withCurrentPassword(authentifie, id -> openSessionOf(
+                comptes.changePassword(id, change.currentPassword(), change.newPassword()),
+                requeteHttp, reponseHttp));
+    }
+
+    public record EmailChange(String currentPassword, String email) {
+    }
+
+    @Operation(summary = "Change the address that signs in. 400 when the current password is wrong, "
+            + "or when the address is taken. Every session goes on.")
+    @PutMapping("/email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeEmail(@RequestBody EmailChange change, Authentication authentifie) {
+        withCurrentPassword(authentifie, id -> comptes.changeEmail(id, change.currentPassword(), change.email()));
+    }
+
+    public record AccountDeletion(String currentPassword) {
+    }
+
+    @Operation(summary = "Delete one's own account and ALL its data. Final. 400 when the current password is wrong, "
+            + "409 for the only administrator. Every session of the account closes.")
+    @PostMapping("/delete-account")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(@RequestBody AccountDeletion deletion, Authentication authentifie,
+                              HttpServletRequest requeteHttp) {
+        withCurrentPassword(authentifie, id -> {
+            comptes.requireCurrentPassword(id, deletion.currentPassword());
+            accounts.deleteOwn(id);
+        });
+        logout(requeteHttp);
+    }
+
+    /** Runs an action that checks the current password: wrong ones are counted, as at sign-in. */
+    private void withCurrentPassword(Authentication authentifie, Consumer<UUID> action) {
         if (!(authentifie != null && authentifie.getPrincipal() instanceof AppUserDetailsService.Principal principal)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
@@ -335,9 +372,8 @@ public class AuthController {
         if (!throttle.tryAcquire(key)) {
             throw tooManyAttempts();
         }
-        AppUser account;
         try {
-            account = comptes.changePassword(principal.id(), change.currentPassword(), change.newPassword());
+            action.accept(principal.id());
         } catch (AuthService.WrongPassword guess) {
             throw guess;
         } catch (RuntimeException notAGuess) {
@@ -345,7 +381,6 @@ public class AuthController {
             throw notAGuess;
         }
         throttle.recordSuccess(key);
-        openSessionOf(account, requeteHttp, reponseHttp);
     }
 
     public record PasswordResetRequest(String token, String newPassword) {

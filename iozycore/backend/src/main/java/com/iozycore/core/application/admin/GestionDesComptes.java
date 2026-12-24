@@ -71,6 +71,23 @@ public class GestionDesComptes {
         AppUser compte = comptes.findById(id)
                 .orElseThrow(() -> new CompteIntrouvable("Ce compte n'existe pas ou plus."));
 
+        erase(compte);
+    }
+
+    /**
+     * Deletes one's own account. The last administrator stays: an instance
+     * must keep someone who can administer it. The caller has checked the password.
+     */
+    @Transactional
+    public void deleteOwn(UUID id) {
+        List<AppUser> administrators = comptes.lockAdministrators();
+        if (administrators.size() == 1 && administrators.get(0).id().equals(id)) {
+            throw new IllegalStateException("Tu es le seul administrateur : nommes-en un autre d'abord.");
+        }
+        erase(comptes.findById(id).orElseThrow(() -> new NotFoundException("Ce compte n'existe pas ou plus.")));
+    }
+
+    private void erase(AppUser compte) {
         // The data first, the account after. The other way round, a failure
         // between the two would leave rows belonging to an id that
         // nobody carries anymore - invisible, and impossible to find.

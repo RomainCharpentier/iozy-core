@@ -12,7 +12,9 @@ import { useTitleComposition } from '@/common/lib/titleLanguage'
 import { getActivitySharing, getProfileVisibility, setActivitySharing, setProfileVisibility } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { BoutonCopier } from '@/common/components/BoutonCopier'
+import { ChangeEmail } from './ChangeEmail'
 import { ChangePassword } from './ChangePassword'
+import { DeleteAccount } from './DeleteAccount'
 import { PhotoProfil } from './PhotoProfil'
 import { ChoixTitres } from './ChoixTitres'
 import { resumeTitres } from './resumeTitres'
@@ -62,6 +64,9 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
         <LigneTitres ouvrir={ouvrirTitres} />
         <LigneSon compte={compte} />
         <LigneDonnees />
+        <Ligne titre="Suppression" idTitre="ligne-suppression">
+          <DeleteAccount email={compte.email} />
+        </Ligne>
       </section>
       <p role="status" className="px-2 text-sm text-textDim">
         {etat === 'en-cours'
@@ -187,6 +192,7 @@ function LigneCompte({ compte }: { compte: Compte }) {
         {/* The address signs in, it is never shown as a name. */}
         <span className="truncate text-xs text-textDim">{compte.email}</span>
       </div>
+      <ChangeEmail />
     </Ligne>
   )
 }

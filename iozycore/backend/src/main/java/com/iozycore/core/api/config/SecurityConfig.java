@@ -158,8 +158,9 @@ public class SecurityConfig {
      */
     static class LectureSeuleInvite extends OncePerRequestFilter {
 
-        /** Leaving the visit, or becoming someone with a reset link. */
-        private static final Set<String> WAYS_OUT = Set.of("/api/auth/logout", "/api/auth/reset-password");
+        /** Leaving the visit, or becoming someone: with a reset link, an invitation link, or one's password. */
+        private static final Set<String> WAYS_OUT = Set.of("/api/auth/logout", "/api/auth/reset-password",
+                "/api/auth/register", "/api/auth/login");
 
         /**
          * Read-only routes that still call an external provider (book and

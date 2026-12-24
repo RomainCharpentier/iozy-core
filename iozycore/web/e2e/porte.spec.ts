@@ -42,7 +42,7 @@ test('one more account requires the invitation code, and a wrong code is refused
   await page.getByLabel('Code d’invitation').fill('pas-le-bon-code')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
 
-  await expect(page.getByText("Code d'invitation invalide.")).toBeVisible()
+  await expect(page.getByText("Invitation invalide ou déjà utilisée.")).toBeVisible()
   await expect(accueil(page)).toHaveCount(0)
 })
 

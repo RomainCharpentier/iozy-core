@@ -31,7 +31,7 @@ import { useAuth } from '@/common/hooks/useAuth'
  * <p>Outside {@code AppShell}: someone who is not signed in must see
  * neither the navigation, nor any collection counter.
  */
-export function AuthPage() {
+export function AuthPage({ invitation, onEntered }: { invitation?: string; onEntered?: () => void } = {}) {
   const { aucunCompteSurLInstance, creationOuverte, connexion, creation, visite } = useAuth()
   const [mode, setMode] = useState<'connexion' | 'creation' | null>(null)
   const [email, setEmail] = useState('')
@@ -40,7 +40,7 @@ export function AuthPage() {
   const [codeInvitation, setCodeInvitation] = useState('')
 
   // The default mode follows the instance; an explicit click replaces it.
-  const modeCourant = mode ?? (aucunCompteSurLInstance ? 'creation' : 'connexion')
+  const modeCourant = mode ?? (aucunCompteSurLInstance || invitation ? 'creation' : 'connexion')
   const enCreation = modeCourant === 'creation'
   const enCours = connexion.isPending || creation.isPending || visite.isPending
   const echec = connexion.error ?? creation.error ?? visite.error
@@ -52,10 +52,10 @@ export function AuthPage() {
         email: email.trim(),
         motDePasse,
         pseudo: pseudo.trim(),
-        codeInvitation: codeInvitation.trim() || undefined,
-      })
+        codeInvitation: invitation || codeInvitation.trim() || undefined,
+      }, { onSuccess: onEntered })
     } else {
-      connexion.mutate({ email: email.trim(), motDePasse })
+      connexion.mutate({ email: email.trim(), motDePasse }, { onSuccess: onEntered })
     }
   }
 
@@ -172,7 +172,7 @@ export function AuthPage() {
         {/* The invitation code concerns ONLY the following accounts: the
             first one does not need it, and showing it then would suggest
             that one is needed. */}
-        {enCreation && !aucunCompteSurLInstance && (
+        {enCreation && !aucunCompteSurLInstance && !invitation && (
           <label className="flex flex-col gap-1.5 text-sm text-textDim" htmlFor="auth-invitation">
             Code d’invitation
             <input
@@ -199,7 +199,7 @@ export function AuthPage() {
       {/* Switch offered only when it leads somewhere: on an
           instance closed to new accounts, "créer un compte" would only open
           a refusal. */}
-      {!aucunCompteSurLInstance && creationOuverte && (
+      {!aucunCompteSurLInstance && (creationOuverte || invitation) && (
         <button
           type="button"
           onClick={() => setMode(enCreation ? 'connexion' : 'creation')}
@@ -215,7 +215,7 @@ export function AuthPage() {
       <div className="flex flex-col items-center gap-1.5 border-t border-white/5 pt-5">
           <button
             type="button"
-            onClick={() => visite.mutate()}
+            onClick={() => visite.mutate(undefined, { onSuccess: onEntered })}
             disabled={enCours}
             className="btn-secondaire"
           >

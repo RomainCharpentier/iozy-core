@@ -9,6 +9,7 @@ import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { CLASSE_CARTE } from '@/common/components/Carte'
 import { LienRetour } from '@/common/components/LienRetour'
 import { Squelette } from '@/common/components/Squelette'
+import { InvitationLink } from './InvitationLink'
 import { ResetLink } from './ResetLink'
 
 /**
@@ -61,6 +62,7 @@ export function ComptesPage() {
         niveau={1}
         titre="Comptes"
       />
+      <InvitationLink />
 
       {comptesQuery.isError && <ErrorBanner message={comptesQuery.error.message} />}
       {comptesQuery.isLoading && <Squelette lignes={3} />}

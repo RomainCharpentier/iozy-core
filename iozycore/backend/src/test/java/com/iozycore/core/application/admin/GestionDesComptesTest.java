@@ -168,6 +168,21 @@ class GestionDesComptesTest {
     }
 
     @Test
+    void the_last_administrator_cannot_leave_but_another_one_can() {
+        poser(PATRON, "patron", true);
+        poser(INVITE, "invite", false);
+
+        assertThatThrownBy(() -> gestion.deleteOwn(PATRON)).isInstanceOf(IllegalStateException.class);
+        assertThat(donnees.gestes).isEmpty();
+        assertThat(comptes.findById(PATRON)).isPresent();
+
+        gestion.setAdministrator(INVITE, true, PATRON);
+        gestion.deleteOwn(PATRON);
+        assertThat(donnees.gestes).containsExactly("données " + PATRON);
+        assertThat(comptes.lister()).extracting(AppUser::id).containsExactly(INVITE);
+    }
+
+    @Test
     void supprimer_un_compte_qui_n_existe_pas_ne_detruit_rien() {
         poser(PATRON, "patron", true);
 

@@ -3,6 +3,7 @@ package com.iozycore.core.application.auth;
 import com.iozycore.core.domain.shared.DefaultOwner;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
+import com.iozycore.core.domain.user.InvitationRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -97,9 +98,27 @@ class AuthServiceTest {
     };
 
     private final ComptesEnMemoire comptes = new ComptesEnMemoire();
+    private final Map<String, Instant> links = new HashMap<>();
+    private final InvitationRepository invitations = new InvitationRepository() {
+        @Override
+        public void add(String tokenHash, UUID createdBy, Instant expiresAt, Instant now) {
+            links.put(tokenHash, expiresAt);
+        }
+
+        @Override
+        public boolean isWaiting(String tokenHash, Instant now) {
+            return links.containsKey(tokenHash) && now.isBefore(links.get(tokenHash));
+        }
+
+        @Override
+        public boolean consume(String tokenHash, Instant now) {
+            Instant expiresAt = links.remove(tokenHash);
+            return expiresAt != null && now.isBefore(expiresAt);
+        }
+    };
 
     private AuthService service(String codeInvitation) {
-        return new AuthService(comptes, ENCODEUR, codeInvitation);
+        return new AuthService(comptes, invitations, ENCODEUR, codeInvitation);
     }
 
     @Test
@@ -132,7 +151,7 @@ class AuthServiceTest {
                 return now[0];
             }
         };
-        AuthService service = new AuthService(comptes, ENCODEUR, "", clock);
+        AuthService service = new AuthService(comptes, invitations, ENCODEUR, "", clock);
         AppUser bob = comptes.save(AppUser.nouveau("bob@example.com", "hache:oublie", "bob"));
         UUID administrator = UUID.randomUUID();
 
@@ -176,7 +195,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> service.creer("second@example.com", "un-mot-de-passe", "Second", "WRONG"))
                 .isInstanceOf(AuthService.InvalidInviteCode.class)
-                .hasMessage("Code d'invitation invalide.");
+                .hasMessage("Invitation invalide ou déjà utilisée.");
     }
 
     @Test

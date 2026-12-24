@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import {
   creerCompte,
+  deleteAccount,
   entrerEnVisite,
   lireCompte,
   lireEtatAuth,
@@ -114,6 +115,11 @@ export function useAuth() {
     onSettled: () => repartirDeZero(null),
   })
 
+  const deletion = useMutation({
+    mutationFn: (password: string) => deleteAccount(password),
+    onSuccess: () => repartirDeZero(null),
+  })
+
   return {
     compte: compte.data ?? null,
     /** As long as the question has no answer, we show neither the app nor the sign-in. */
@@ -137,5 +143,6 @@ export function useAuth() {
     reset,
     visite,
     deconnexion,
+    deletion,
   }
 }

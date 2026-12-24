@@ -3,17 +3,23 @@ package com.iozycore.core.application.auth;
 import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
+import com.iozycore.core.domain.user.InvitationRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,6 +41,7 @@ import java.util.regex.Pattern;
  * code, defined by the operator of the instance
  * ({@code IOZYCORE_INVITE_CODE}). <b>If not defined, creation is closed</b>:
  * the absence of configuration must never open a door - it closes it.
+ * An administrator can still open it for one person, with a single-use link.
  *
  * <h2>The pseudo is checked HERE, not only in the database</h2>
  * The unique index of V27 guarantees that no duplicate is written; it does not
@@ -56,6 +63,8 @@ public class AuthService {
 
     static final Duration RESET_LINK_VALIDITY = Duration.ofHours(1);
 
+    static final Duration INVITATION_VALIDITY = Duration.ofDays(7);
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
@@ -68,6 +77,7 @@ public class AuthService {
     private static final Pattern FORME_D_ADRESSE = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private final AppUserRepository comptes;
+    private final InvitationRepository invitations;
     private final PasswordEncoder encodeur;
     private final String codeInvitation;
     private final Clock clock;
@@ -79,13 +89,15 @@ public class AuthService {
     private final Map<String, ResetLink> resetLinks = new ConcurrentHashMap<>();
 
     @Autowired
-    public AuthService(AppUserRepository comptes, PasswordEncoder encodeur,
+    public AuthService(AppUserRepository comptes, InvitationRepository invitations, PasswordEncoder encodeur,
                        @Value("${auth.invite-code:}") String codeInvitation) {
-        this(comptes, encodeur, codeInvitation, Clock.systemUTC());
+        this(comptes, invitations, encodeur, codeInvitation, Clock.systemUTC());
     }
 
-    AuthService(AppUserRepository comptes, PasswordEncoder encodeur, String codeInvitation, Clock clock) {
+    AuthService(AppUserRepository comptes, InvitationRepository invitations, PasswordEncoder encodeur,
+                String codeInvitation, Clock clock) {
         this.clock = clock;
+        this.invitations = invitations;
         this.comptes = comptes;
         this.encodeur = encodeur;
         this.codeInvitation = codeInvitation == null ? "" : codeInvitation.trim();
@@ -101,24 +113,33 @@ public class AuthService {
         return aucunCompte() || !codeInvitation.isEmpty();
     }
 
+    /**
+     * Creates an account. The code is the one of the instance, or the secret
+     * of an invitation link. The link is used up last, in the transaction of
+     * the account: a refusal (address or pseudo taken) leaves it usable.
+     */
+    @Transactional
     public AppUser creer(String email, String motDePasse, String pseudo, String codeFourni) {
-        String adresse = AppUser.normaliserEmail(email);
-        if (!FORME_D_ADRESSE.matcher(adresse).matches()) {
-            throw new CreationRefusee("Cette adresse e-mail n'a pas une forme valide.");
-        }
+        String adresse = requireEmail(email);
         requireStrongEnough(motDePasse);
         String nom = pseudo == null ? "" : pseudo.trim();
         if (!AppUser.estUnPseudoValide(nom)) {
             throw new CreationRefusee(AppUser.PSEUDO_RULE);
         }
 
+        String invitation = null;
         boolean premier = comptes.isEmpty();
         if (!premier) {
-            if (codeInvitation.isEmpty()) {
+            String given = codeFourni == null ? "" : codeFourni.trim();
+            if (codeInvitation.isEmpty() && given.isEmpty()) {
                 throw new CreationInterdite("La création de compte est fermée sur cette instance.");
             }
-            if (!codeInvitation.equals(codeFourni == null ? "" : codeFourni.trim())) {
-                throw new InvalidInviteCode();
+            boolean instanceCode = !codeInvitation.isEmpty() && codeInvitation.equals(given);
+            if (!instanceCode) {
+                invitation = hashOf(given);
+                if (!invitations.isWaiting(invitation, clock.instant())) {
+                    throw new InvalidInviteCode();
+                }
             }
         }
 
@@ -129,6 +150,11 @@ public class AuthService {
             throw new CreationRefusee("Ce pseudo est déjà pris.");
         }
 
+        // Asked again: two people may open the same link at once.
+        if (invitation != null && !invitations.consume(invitation, clock.instant())) {
+            throw new InvalidInviteCode();
+        }
+
         String hache = encodeur.encode(motDePasse);
         AppUser compte = premier
                 ? AppUser.premier(adresse, hache, nom)
@@ -136,10 +162,49 @@ public class AuthService {
         return comptes.save(compte);
     }
 
+    private static String requireEmail(String email) {
+        String address = AppUser.normaliserEmail(email);
+        // 320: the size of the column.
+        if (address.length() > 320 || !FORME_D_ADRESSE.matcher(address).matches()) {
+            throw new CreationRefusee("Cette adresse e-mail n'a pas une forme valide.");
+        }
+        return address;
+    }
+
     private static void requireStrongEnough(String password) {
         if (password == null || password.length() < LONGUEUR_MINIMALE_MOT_DE_PASSE) {
             throw new CreationRefusee(
                     "Le mot de passe doit faire au moins " + LONGUEUR_MINIMALE_MOT_DE_PASSE + " caractères.");
+        }
+    }
+
+    /** What an administrator hands over: whoever opens it can create one account. */
+    public record Invitation(String token, Instant expiresAt) {
+    }
+
+    /** An invitation for one person: used once, for a week. The secret is shown here and kept nowhere. */
+    @Transactional
+    public Invitation invite(UUID administratorId) {
+        Instant now = clock.instant();
+        Invitation invitation = new Invitation(newToken(), now.plus(INVITATION_VALIDITY));
+        invitations.add(hashOf(invitation.token()), administratorId, invitation.expiresAt(), now);
+        log.info("Administrator {} created an invitation link", administratorId);
+        return invitation;
+    }
+
+    private static String newToken() {
+        byte[] secret = new byte[32];
+        RANDOM.nextBytes(secret);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
+    }
+
+    private static String hashOf(String token) {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            // Every Java runtime ships SHA-256.
+            throw new IllegalStateException(e);
         }
     }
 
@@ -153,11 +218,30 @@ public class AuthService {
      * @throws WrongPassword the current password is not this one
      */
     public AppUser changePassword(UUID accountId, String current, String next) {
-        AppUser account = account(accountId);
-        if (current == null || !encodeur.matches(current, account.passwordHash())) {
+        requireCurrentPassword(accountId, current);
+        return savePassword(account(accountId), next);
+    }
+
+    /** @throws WrongPassword the password given is not the one of this account */
+    public void requireCurrentPassword(UUID accountId, String current) {
+        if (current == null || !encodeur.matches(current, account(accountId).passwordHash())) {
             throw new WrongPassword();
         }
-        return savePassword(account, next);
+    }
+
+    /**
+     * Changes the address that signs in. The sessions stay open: they hold the
+     * id of the account, not its address.
+     *
+     * @throws WrongPassword the current password is not this one
+     */
+    public void changeEmail(UUID accountId, String current, String email) {
+        requireCurrentPassword(accountId, current);
+        String address = requireEmail(email);
+        if (comptes.findByEmail(address).filter(other -> !other.id().equals(accountId)).isPresent()) {
+            throw new CreationRefusee("Un compte existe déjà avec cette adresse.");
+        }
+        comptes.save(account(accountId).withEmail(address));
     }
 
     /** What an administrator hands over: whoever opens it chooses the password of the account. */
@@ -176,10 +260,7 @@ public class AuthService {
         account(accountId);
         Instant now = clock.instant();
         resetLinks.values().removeIf(link -> link.accountId().equals(accountId) || !now.isBefore(link.expiresAt()));
-        byte[] secret = new byte[32];
-        RANDOM.nextBytes(secret);
-        PasswordReset reset = new PasswordReset(
-                Base64.getUrlEncoder().withoutPadding().encodeToString(secret), now.plus(RESET_LINK_VALIDITY));
+        PasswordReset reset = new PasswordReset(newToken(), now.plus(RESET_LINK_VALIDITY));
         resetLinks.put(reset.token(), new ResetLink(accountId, reset.expiresAt()));
         log.info("Administrator {} created a password reset link for account {}", administratorId, accountId);
         return reset;
@@ -230,7 +311,7 @@ public class AuthService {
     /** A wrong invitation code: the only refusal that can be guessed, so the caller counts it. */
     public static class InvalidInviteCode extends CreationInterdite {
         public InvalidInviteCode() {
-            super("Code d'invitation invalide.");
+            super("Invitation invalide ou déjà utilisée.");
         }
     }
 }

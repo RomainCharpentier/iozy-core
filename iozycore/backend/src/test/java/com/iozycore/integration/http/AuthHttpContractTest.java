@@ -51,6 +51,9 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder encoder;
+
+    @Autowired
     private GestionDesComptes gestionDesComptes;
 
     private String json(Object valeur) throws Exception {
@@ -328,6 +331,153 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
         mockMvc.perform(post("/api/auth/reset-password").with(csrf()).contentType("application/json").content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Ce lien n'est plus valable : demandes-en un autre."));
+    }
+
+    // ------------------------------------------------- The address, and leaving
+
+    private org.springframework.test.web.servlet.ResultActions changeEmail(MockHttpSession session, String password,
+                                                                           String email) throws Exception {
+        return mockMvc.perform(put("/api/auth/email").session(session).with(csrf()).contentType("application/json")
+                .content(json(Map.of("currentPassword", password, "email", email))));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions deleteAccount(MockHttpSession session, String password)
+            throws Exception {
+        return mockMvc.perform(post("/api/auth/delete-account").session(session).with(csrf())
+                .contentType("application/json").content(json(Map.of("currentPassword", password))));
+    }
+
+    /** A second account, not an administrator, with the password "un-mot-de-passe". */
+    private AppUser bob() {
+        return comptes.save(AppUser.nouveau("bob@example.com", encoder.encode("un-mot-de-passe"), "bob"));
+    }
+
+    @Test
+    void changing_the_address_asks_for_the_password_and_keeps_every_session() throws Exception {
+        MockHttpSession here = connecter();
+        bob();
+        MockHttpSession elsewhere = signIn("connecte@example.com", "un-mot-de-passe");
+
+        changeEmail(here, "pas-le-bon", "neuve@example.com").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Ce n'est pas ton mot de passe actuel."));
+        changeEmail(here, "un-mot-de-passe", " BOB@example.com").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Un compte existe déjà avec cette adresse."));
+        changeEmail(here, "un-mot-de-passe", "pas une adresse").andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/auth/me").session(here)).andExpect(jsonPath("$.email").value("connecte@example.com"));
+
+        changeEmail(here, "un-mot-de-passe", "Neuve@example.com").andExpect(status().isNoContent());
+
+        for (MockHttpSession session : java.util.List.of(here, elsewhere)) {
+            mockMvc.perform(get("/api/auth/me").session(session)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.email").value("neuve@example.com"));
+        }
+        echecDeConnexion("connecte@example.com", "un-mot-de-passe");
+        signIn("neuve@example.com", "un-mot-de-passe");
+        signIn("bob@example.com", "un-mot-de-passe");
+    }
+
+    @Test
+    void deleting_ones_account_closes_its_sessions_and_leaves_the_others_alone() throws Exception {
+        MockHttpSession administrator = connecter();
+        bob();
+        MockHttpSession here = signIn("bob@example.com", "un-mot-de-passe");
+        MockHttpSession elsewhere = signIn("bob@example.com", "un-mot-de-passe");
+
+        deleteAccount(here, "pas-le-bon").andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/auth/me").session(here)).andExpect(status().isOk());
+
+        deleteAccount(here, "un-mot-de-passe").andExpect(status().isNoContent());
+
+        assertThat(here.isInvalid()).isTrue();
+        mockMvc.perform(get("/api/auth/me").session(elsewhere)).andExpect(status().isUnauthorized());
+        echecDeConnexion("bob@example.com", "un-mot-de-passe");
+        mockMvc.perform(get("/api/auth/me").session(administrator)).andExpect(status().isOk());
+    }
+
+    @Test
+    void the_only_administrator_cannot_delete_their_account() throws Exception {
+        MockHttpSession session = connecter();
+        bob();
+
+        deleteAccount(session, "un-mot-de-passe").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("Tu es le seul administrateur : nommes-en un autre d'abord."));
+        mockMvc.perform(get("/api/auth/me").session(session)).andExpect(status().isOk());
+    }
+
+    @Test
+    void wrong_passwords_are_counted_together_and_a_visitor_or_nobody_is_refused() throws Exception {
+        connecter();
+        bob();
+        MockHttpSession session = signIn("bob@example.com", "un-mot-de-passe");
+        for (int i = 0; i < 3; i++) {
+            deleteAccount(session, "pas-le-bon").andExpect(status().isBadRequest());
+        }
+        for (int i = 0; i < 2; i++) {
+            changeEmail(session, "pas-le-bon", "neuve@example.com").andExpect(status().isBadRequest());
+        }
+        deleteAccount(session, "un-mot-de-passe").andExpect(status().isTooManyRequests());
+        changeEmail(session, "un-mot-de-passe", "neuve@example.com").andExpect(status().isTooManyRequests());
+        assertThat(comptes.findByEmail("bob@example.com")).isPresent();
+
+        MockHttpSession visit = sessionOuverte(mockMvc.perform(post("/api/auth/visite").with(csrf())).andReturn());
+        deleteAccount(visit, "un-mot-de-passe").andExpect(status().isForbidden());
+        changeEmail(visit, "un-mot-de-passe", "neuve@example.com").andExpect(status().isForbidden());
+        deleteAccount(new MockHttpSession(), "un-mot-de-passe").andExpect(status().isUnauthorized());
+        changeEmail(new MockHttpSession(), "un-mot-de-passe", "neuve@example.com")
+                .andExpect(status().isUnauthorized());
+    }
+
+    // ------------------------------------------------------- The invitations
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    private org.springframework.test.web.servlet.ResultActions register(String token, String email, String pseudo)
+            throws Exception {
+        return mockMvc.perform(post("/api/auth/register").with(csrf())
+                // Its own IP: the wrong ones count.
+                .with(r -> { r.setRemoteAddr("203.0.113.62"); return r; }).contentType("application/json")
+                .content(json(Map.of("email", email, "motDePasse", "un-mot-de-passe", "pseudo", pseudo,
+                        "codeInvitation", token))));
+    }
+
+    private String invite(MockHttpSession administrator) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(post("/api/admin/comptes/invitations")
+                        .session(administrator).with(csrf()))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("token").asText();
+    }
+
+    @Test
+    void an_invitation_opens_one_account_even_when_creation_is_closed() throws Exception {
+        MockHttpSession administrator = connecter();
+        String token = invite(administrator);
+        assertThat(jdbc.queryForList("SELECT token_hash FROM invitation", String.class))
+                .hasSize(1).doesNotContain(token);
+
+        // A taken pseudo does not use the link up.
+        register(token, "carla@example.com", "Connecte").andExpect(status().isBadRequest());
+        // Opened during a visit: the visitor becomes someone.
+        MockHttpSession visit = sessionOuverte(mockMvc.perform(post("/api/auth/visite").with(csrf())).andReturn());
+        mockMvc.perform(post("/api/auth/register").session(visit).with(csrf()).contentType("application/json")
+                        .content(json(Map.of("email", "carla@example.com", "motDePasse", "un-mot-de-passe",
+                                "pseudo", "carla", "codeInvitation", token))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.admin").value(false));
+        register(token, "dan@example.com", "dan").andExpect(status().isForbidden());
+
+        String late = invite(administrator);
+        jdbc.update("UPDATE invitation SET expires_at = now() - interval '1 minute'");
+        register(late, "dan@example.com", "dan").andExpect(status().isForbidden());
+        assertThat(comptes.findByPseudo("dan")).isEmpty();
+
+        // Its author is no longer an administrator: the link stops working.
+        String orphan = invite(administrator);
+        jdbc.update("UPDATE app_user SET is_admin = false WHERE pseudo = 'Connecte'");
+        register(orphan, "dan@example.com", "dan").andExpect(status().isForbidden());
+
+        MockHttpSession carla = signIn("carla@example.com", "un-mot-de-passe");
+        mockMvc.perform(post("/api/admin/comptes/invitations").session(carla).with(csrf()))
+                .andExpect(status().isForbidden());
     }
 
     // ------------------------------------------------------------------ Tools

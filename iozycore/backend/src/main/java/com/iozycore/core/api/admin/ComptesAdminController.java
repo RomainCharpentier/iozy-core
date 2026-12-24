@@ -93,6 +93,13 @@ public class ComptesAdminController {
         return passwords.createResetLink(id, demandeur.id());
     }
 
+    @Operation(summary = "An invitation link: creates one account, once, for a week. Its secret is given here only.")
+    @PostMapping("/invitations")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthService.Invitation invite(@AuthenticationPrincipal AppUserDetailsService.Principal demandeur) {
+        return passwords.invite(demandeur.id());
+    }
+
     @Operation(summary = "Delete an account and ALL its data. Final. "
             + "An administrator cannot delete their own.")
     @DeleteMapping("/{id}")

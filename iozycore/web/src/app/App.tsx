@@ -4,6 +4,7 @@ import { PageIntrouvable } from '@/pages/not-found/PageIntrouvable'
 import { AppShell } from '@/common/components/layout/AppShell'
 import { HomePage } from '@/pages/home/HomePage'
 import { AuthPage } from '@/pages/auth/AuthPage'
+import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
@@ -266,6 +267,7 @@ export default function App() {
         />
         {/* Outside the door: whoever opens it cannot sign in. */}
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/invitation" element={<InvitationPage />} />
         <Route
           path="/*"
           element={

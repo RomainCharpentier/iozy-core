@@ -141,6 +141,10 @@ public record AppUser(UUID id, String email, String passwordHash, String pseudo,
         return new AppUser(id, email, newHash, pseudo, admin, createdAt);
     }
 
+    public AppUser withEmail(String newEmail) {
+        return new AppUser(id, newEmail, passwordHash, pseudo, admin, createdAt);
+    }
+
     public AppUser withAdmin(boolean isAdmin) {
         return new AppUser(id, email, passwordHash, pseudo, isAdmin, createdAt);
     }

@@ -25,10 +25,12 @@ import type { Compte } from '@/common/api/auth'
 
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
-const api = vi.hoisted(() => ({ modifierCompte: vi.fn(), changePassword: vi.fn() }))
+const api = vi.hoisted(() => ({ modifierCompte: vi.fn(), changePassword: vi.fn(), changeEmail: vi.fn() }))
 vi.mock('@/common/api/auth', () => api)
 const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), getActivitySharing: vi.fn(), setActivitySharing: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
 vi.mock('@/common/api/share', () => partage)
+
+const deletion = { mutate: vi.fn(), reset: vi.fn(), isPending: false, isError: false }
 
 const COMPTE: Compte = {
   id: 'u1',
@@ -49,7 +51,7 @@ function enrobage({ children }: { children: ReactNode }) {
 }
 
 function afficher(compte: Compte = COMPTE) {
-  auth.useAuth.mockReturnValue({ compte })
+  auth.useAuth.mockReturnValue({ compte, deletion })
   render(<Reglages />, { wrapper: enrobage })
 }
 
@@ -260,4 +262,36 @@ it('changes the password with the current one, keeps what was typed on a refusal
   expect(await screen.findByText(/tes autres appareils sont déconnectés/)).toBeInTheDocument()
   expect(api.changePassword).toHaveBeenLastCalledWith('pas-le-bon', 'un-tout-nouveau')
   expect(screen.queryByLabelText('Mot de passe actuel')).not.toBeInTheDocument()
+})
+
+it('changes the address with the password, and keeps what was typed on a refusal', async () => {
+  const user = userEvent.setup()
+  afficher()
+  await user.click(screen.getByRole('button', { name: 'Changer l’adresse e-mail' }))
+  await user.type(screen.getByLabelText('Nouvelle adresse e-mail'), 'neuve@example.com')
+  await user.type(screen.getByLabelText('Mot de passe actuel'), 'un-mot-de-passe')
+  api.changeEmail.mockRejectedValueOnce(new Error('Un compte existe déjà avec cette adresse.'))
+  await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Un compte existe déjà avec cette adresse.')
+  expect(screen.getByLabelText('Nouvelle adresse e-mail')).toHaveValue('neuve@example.com')
+
+  api.changeEmail.mockResolvedValueOnce(undefined)
+  await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByText('Adresse changée.')).toBeInTheDocument()
+  expect(api.changeEmail).toHaveBeenLastCalledWith('un-mot-de-passe', 'neuve@example.com')
+})
+
+it('deletes the account only after the warning, the export and the password', async () => {
+  const user = userEvent.setup()
+  afficher()
+  await user.click(screen.getByRole('button', { name: 'Supprimer mon compte' }))
+  expect(screen.getByText(/Cette action est\s+irréversible/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Exporter mes données' })).toHaveAttribute('href', '/api/export/json')
+
+  await user.click(screen.getByRole('button', { name: 'Supprimer définitivement' }))
+  expect(deletion.mutate).not.toHaveBeenCalled()
+
+  await user.type(screen.getByLabelText('Mot de passe actuel'), 'un-mot-de-passe')
+  await user.click(screen.getByRole('button', { name: 'Supprimer définitivement' }))
+  expect(deletion.mutate).toHaveBeenCalledExactlyOnceWith('un-mot-de-passe')
 })

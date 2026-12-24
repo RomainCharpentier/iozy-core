@@ -21,7 +21,7 @@ import type { ReactNode } from 'react'
 import { ComptesPage } from './ComptesPage'
 import type { CompteAdministre } from '@/common/api/admin'
 
-const apiAdmin = vi.hoisted(() => ({ listerComptes: vi.fn(), supprimerCompte: vi.fn(), setAdministrator: vi.fn() }))
+const apiAdmin = vi.hoisted(() => ({ listerComptes: vi.fn(), supprimerCompte: vi.fn(), setAdministrator: vi.fn(), createInvitation: vi.fn() }))
 vi.mock('@/common/api/admin', () => apiAdmin)
 
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
@@ -55,6 +55,14 @@ function enrobage({ children }: { children: ReactNode }) {
     </QueryClientProvider>
   )
 }
+
+it('gives a link that invites one person', async () => {
+  apiAdmin.createInvitation.mockResolvedValue({ token: 'secret', expiresAt: '2026-12-31T10:00:00Z' })
+  await ecran()
+  await userEvent.click(screen.getByRole('button', { name: 'Inviter quelqu’un' }))
+  expect(await screen.findByText(/\/invitation#secret$/)).toBeInTheDocument()
+  expect(screen.getByText(/Une seule fois, jusqu’au 31\/12\/2026/)).toBeInTheDocument()
+})
 
 async function ecran(comptes: CompteAdministre[] = [MOI, BOB]) {
   apiAdmin.listerComptes.mockResolvedValue(comptes)

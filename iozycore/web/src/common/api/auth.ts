@@ -95,6 +95,16 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   return put<void>('/auth/password', { currentPassword, newPassword })
 }
 
+/** Changes the address that signs in; every session goes on. 400 when the password is wrong or the address taken. */
+export function changeEmail(currentPassword: string, email: string): Promise<void> {
+  return put<void>('/auth/email', { currentPassword, email })
+}
+
+/** Deletes one's own account and all its data, for good. 409 for the only administrator. */
+export function deleteAccount(currentPassword: string): Promise<void> {
+  return post<void>('/auth/delete-account', { currentPassword })
+}
+
 /** Uses the link of an administrator (see api/admin), and signs in. */
 export function resetPassword({ token, password }: { token: string; password: string }): Promise<Compte> {
   return post<Compte>('/auth/reset-password', { token, newPassword: password })

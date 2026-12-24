@@ -31,7 +31,7 @@ Lis toutes les lignes du Projet IozyCore (`notion-query-data-sources`), et le co
 4. Lance les vérifications du tableau « Vérifier un changement » du `CLAUDE.md`, plus `npm run check:commit` dans `iozycore/web/` si `web/` a changé. Lis le code de sortie de chaque commande. Contrôle rouge : corrige et relance, deux tentatives au plus ; au-delà, abandonne le lot (statut « À revoir », avec la sortie en cause dans Résultat).
 5. Fais relire le diff par un sous-agent qui n'a pas écrit le code : défauts de correction ou exigence non tenue seulement, pas le style.
 6. Commite avec le skill `commit` (un lot = un commit).
-7. Pousse (`git push`) seulement si les contrôles sont verts et la relecture propre. Sinon le commit reste local : statut « À revoir », raison dans Résultat. Un push refusé par le mode automatique ne se contourne pas : même traitement.
+7. Pousse par `git push origin main`, seul dans son appel (avec autre chose sur la ligne, le garde-fou peut croire à un push forcé), et seulement si les contrôles sont verts et la relecture propre. Sinon le commit reste local : statut « À revoir », raison dans Résultat. Un push refusé ne se contourne pas : même traitement, puis **passe au lot suivant**. Retente cette même commande après chaque lot.
 8. Succès : statut « Fait », hash du commit dans Résultat.
 
 Décide à la place du propriétaire. Quand une demande laisse un choix ouvert (règle métier, droits, source de données), applique le conseil que tu lui aurais donné et écris-le dans Résultat : « Choisi : … ». Dans le doute, prends l'option la plus simple, qui se défait, et la plus privée : rien de visible par d'autres sans que chacun l'active.
@@ -55,8 +55,11 @@ S'il reste du temps après les lots :
 
 ## 4. Le budget
 
+- Le temps donné est un temps de travail : avant 75 %, ne t'arrête pas. Un refus (push, suppression, outil) bloque une action, jamais l'usine : note-le et continue en local. Plus de lot ni d'idée ? Cherche d'autres bugs prouvés par un test rouge, écran par écran.
+- Deux raisons seulement de finir plus tôt : le dossier ne peut pas être remis au vert, ou il n'y a plus rien à corriger avec une preuve. Le rapport dit laquelle.
+- Parcours e2e : par `npm run test:e2e`, qui monte et démonte sa pile. Ne la monte pas à la main : tu ne pourrais pas supprimer ses volumes.
 - À 75 % du temps : plus de nouveau lot.
-- À 100 % : tout est poussé ou gardé en local. Si un lot est en cours, abandonne-le : `git restore --staged --worktree .` et `git clean -fd`, statut « À revoir » avec la raison. Le dossier doit être propre à la fin.
+- À 100 % : tout est poussé ou gardé en local. Si un lot est en cours, mets-le de côté par `git stash push -u -m "factory: <lot>"` (rien n'est perdu, le rapport le cite), statut « À revoir » avec la raison. Le dossier doit être propre à la fin.
 
 ## 5. Le rapport
 
@@ -66,7 +69,8 @@ S'il reste du temps après les lots :
 - lots gardés en local, et pourquoi ;
 - choix faits à la place du propriétaire, une ligne chacun ;
 - propositions et idées ;
-- actions refusées par le mode automatique ;
+- temps utilisé sur le temps donné ;
+- actions refusées par le mode automatique ou le garde-fou ;
 - ce qui n'a pas été vérifié.
 
 Supprime `.factory.lock`, puis termine par le même résumé en quelques lignes dans ta réponse.

@@ -1,0 +1,268 @@
+package com.iozycore.integration;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.iozycore.core.application.admin.DonneesParProprietaire;
+import com.iozycore.core.application.auth.AppUserDetailsService;
+import com.iozycore.core.application.share.AvatarImage;
+import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.catalog.EntityTypeRepository;
+import com.iozycore.core.domain.catalog.Relationship;
+import com.iozycore.core.domain.catalog.RelationshipRepository;
+import com.iozycore.core.domain.catalog.Variant;
+import com.iozycore.core.domain.experience.Experience;
+import com.iozycore.core.domain.experience.ExperienceRepository;
+import com.iozycore.core.domain.follow.FollowedWork;
+import com.iozycore.core.domain.follow.FollowedWorkRepository;
+import com.iozycore.core.domain.ownership.Ownership;
+import com.iozycore.core.domain.ownership.OwnershipCondition;
+import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.ownership.OwnershipStatus;
+import com.iozycore.core.domain.share.AccountAvatar;
+import com.iozycore.core.domain.share.FavoriteWorks;
+import com.iozycore.core.domain.share.ProfileVisibility;
+import com.iozycore.core.domain.tierlist.EntityRank;
+import com.iozycore.core.domain.tierlist.EntityRankRepository;
+import com.iozycore.core.domain.tierlist.Rank;
+import com.iozycore.core.domain.tierlist.TierList;
+import com.iozycore.core.domain.tierlist.TierListItem;
+import com.iozycore.core.domain.tierlist.TierListItemRepository;
+import com.iozycore.core.domain.tierlist.TierListRepository;
+import com.iozycore.core.domain.user.AccountPreferences;
+import com.iozycore.core.domain.user.AccountPreferencesRepository;
+import com.iozycore.core.domain.wishlist.WishlistEntry;
+import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
+import com.iozycore.core.domain.work.CollectorStatus;
+import com.iozycore.core.domain.work.WorkCollectorStatus;
+import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
+import com.iozycore.core.domain.work.WorkElementExclusion;
+import com.iozycore.core.domain.work.WorkElementExclusionRepository;
+import com.iozycore.core.export.ExportDocument;
+import com.iozycore.core.export.ExportService;
+import com.iozycore.core.export.ImportService;
+import com.iozycore.core.listing.ListingPlatform;
+import com.iozycore.manga.domain.EditionTier;
+import com.iozycore.manga.domain.MangaEdition;
+import com.iozycore.manga.domain.MangaEditionRepository;
+import com.iozycore.manga.domain.deals.Condition;
+import com.iozycore.manga.domain.deals.MarketPriceObservation;
+import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
+import com.iozycore.manga.domain.deals.VolumeRange;
+import com.iozycore.manga.domain.followededition.FollowedEdition;
+import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Export, empty the account, import, compare (A-13): nothing that belongs to the
+ * account is lost, and a file gives no right that the API refuses.
+ * Outside a transaction, like {@link AccountPreferencesIsolationTest}: each call is its own request.
+ */
+@Transactional(propagation = Propagation.NOT_SUPPORTED)
+class ExportRoundTripTest extends PostgresIntegrationTest {
+
+    @Autowired private ExportService exportService;
+    @Autowired private ImportService importService;
+    @Autowired private DonneesParProprietaire accountData;
+    @Autowired private EntityRepository works;
+    @Autowired private EntityTypeRepository types;
+    @Autowired private RelationshipRepository relationships;
+    @Autowired private OwnershipRepository ownerships;
+    @Autowired private ExperienceRepository experiences;
+    @Autowired private WishlistEntryRepository wishes;
+    @Autowired private FollowedWorkRepository followedWorks;
+    @Autowired private EntityRankRepository ranks;
+    @Autowired private TierListRepository tierLists;
+    @Autowired private TierListItemRepository tierListItems;
+    @Autowired private FavoriteWorks favorites;
+    @Autowired private ProfileVisibility visibility;
+    @Autowired private WorkCollectorStatusRepository statuses;
+    @Autowired private WorkElementExclusionRepository exclusions;
+    @Autowired private AccountPreferencesRepository preferences;
+    @Autowired private AccountAvatar avatars;
+    @Autowired private MangaEditionRepository editions;
+    @Autowired private MarketPriceObservationRepository prices;
+    @Autowired private FollowedEditionRepository followedEditions;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private ObjectMapper json;
+
+    private final UUID alice = UUID.randomUUID();
+    private final String mark = " " + UUID.randomUUID();
+
+    @BeforeEach
+    void signIn() {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                new AppUserDetailsService.Principal(alice, alice + "@example.com", "{noop}x", "Compte", false),
+                null, List.of()));
+    }
+
+    @AfterEach
+    void cleanUp() {
+        accountData.effacerToutCeQuiAppartientA(alice);
+        emptyTheCatalog();
+        SecurityContextHolder.clearContext();
+    }
+
+    /** Only the rows of this test: they all carry its mark. */
+    private void emptyTheCatalog() {
+        jdbc.update("DELETE FROM relationship WHERE source_entity_id IN (SELECT id FROM entity WHERE title LIKE ?)", "%" + mark);
+        works.search(mark.trim(), null, null).forEach(w -> works.deleteById(w.id()));
+        jdbc.update("DELETE FROM manga_edition WHERE series_title LIKE ?", "%" + mark);
+    }
+
+    private Entity work(String title) {
+        return works.save(Entity.create(EntityTypeFixtures.MANGA.id(), title + mark));
+    }
+
+    private void fillTheAccount() throws Exception {
+        MangaEdition edition = editions.save(MangaEdition.create("Vinland" + mark, "Kurokawa", EditionTier.STANDARD,
+                "Kurokawa", 27, new BigDecimal("7.65"), false, false, null));
+        Entity owned = Entity.create(EntityTypeFixtures.MANGA.id(), "Vinland" + mark);
+        Variant volume = owned.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        owned.linkVariantToEdition(volume.id(), edition.id());
+        owned = works.save(owned);
+        Entity wished = work("Wished");
+        relationships.save(new Relationship(UUID.randomUUID(), owned.id(), wished.id(), "SAME_AUTHOR"));
+
+        ownerships.save(Ownership.reconstitute(UUID.randomUUID(), owned.id(), volume.id(), null, OwnershipCondition.NEW,
+                OwnershipStatus.SOLD, LocalDate.of(2024, 1, 2), "Note", new BigDecimal("6.90"),
+                Instant.parse("2024-02-03T10:00:00Z")));
+        experiences.save(Experience.record_(owned.id(), volume.id(), "READ", LocalDate.of(2024, 3, 4), 9, "Bien"));
+        wishes.save(WishlistEntry.add(wished.id(), LocalDate.of(2024, 5, 6)));
+        followedWorks.save(FollowedWork.follow(work("Followed").id(), LocalDate.of(2024, 5, 7)));
+        ranks.save(EntityRank.assign(work("Ranked").id(), Rank.A));
+        TierList list = tierLists.save(TierList.create("Liste" + mark, null, EnumSet.of(Rank.S, Rank.A), "Desc"));
+        TierListItem item = TierListItem.add(list.id(), work("Listed").id());
+        item.setRank(Rank.S);
+        tierListItems.save(item);
+        favorites.add(alice, work("Favorite").id());
+        statuses.save(WorkCollectorStatus.create(work("Paused").id(), CollectorStatus.PAUSED,
+                Instant.parse("2024-06-07T10:00:00Z")));
+        exclusions.save(new WorkElementExclusion(work("Excluded").id(), "volume-12", "Tome 12"));
+        followedEditions.save(FollowedEdition.reconstitute(UUID.randomUUID(), owned.id(), null, "Kurokawa",
+                LocalDate.of(2024, 7, 8)));
+        prices.save(MarketPriceObservation.record_(edition.id(), new VolumeRange(1, 3), new BigDecimal("21.00"),
+                ListingPlatform.LEBONCOIN, Condition.GOOD, LocalDate.of(2024, 8, 9), "brocante"));
+        preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, AccountPreferences.Appearance.DARK,
+                AccountPreferences.decodeComposition("ROMAJI,FRENCH,-ENGLISH"),
+                new AccountPreferences.BlindtestSound(true, 40)));
+        visibility.setPublic(alice, false);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(20, 20, BufferedImage.TYPE_INT_RGB), "png", png);
+        avatars.save(alice, AvatarImage.square(png.toByteArray()), Instant.now());
+    }
+
+    /** The file as the browser sends it back: through JSON, not the same Java object. */
+    private ExportDocument download() throws Exception {
+        return json.readValue(json.writeValueAsBytes(exportService.buildExportDocument()), ExportDocument.class);
+    }
+
+    @Test
+    void export_empty_import_gives_back_the_same_account() throws Exception {
+        Entity stranger = work("Untouched");
+        fillTheAccount();
+        ExportDocument before = download();
+        assertThat(before.entities()).extracting(ExportDocument.EntityExport::title)
+                .doesNotContain(stranger.title()).allMatch(title -> title.endsWith(mark)).hasSize(8);
+        assertThat(before.editions()).hasSize(1);
+
+        accountData.effacerToutCeQuiAppartientA(alice);
+        emptyTheCatalog();
+        assertThat(exportService.buildExportDocument().entities()).isEmpty();
+        importService.appliquer(before, true);
+
+        ExportDocument after = download();
+        assertThat(comparable(after)).isEqualTo(comparable(before));
+        assertThat(after.avatar()).isNotEmpty();
+
+        // A second import of the same file adds nothing.
+        importService.appliquer(before, true);
+        assertThat(comparable(download())).isEqualTo(comparable(before));
+    }
+
+    @Test
+    void a_file_gives_no_right_over_the_shared_catalog() throws Exception {
+        Entity shared = Entity.create(EntityTypeFixtures.MANGA.id(), "Shared" + mark);
+        shared.mergeAttributes(Map.of("mangaka", "Right"));
+        works.save(shared);
+        String code = "T" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        ExportDocument file = json.readValue(("""
+                {"entityTypes":[{"code":"%1$s","label":"%1$s","allowedExperienceTypes":["READ"],"customFieldKeys":[]}],
+                 "entities":[{"id":"%2$s","entityTypeCode":"%1$s","title":"Mine%4$s"},
+                             {"id":"%3$s","entityTypeCode":"MANGA","title":"Shared%4$s","attributes":{"mangaka":"Wrong"}}],
+                 "editions":[{"id":"%2$s","entityId":"%3$s","seriesTitle":"Shared%4$s","editionName":"Kana"}],
+                 "followedWorks":[{"entityId":"%3$s","followedAt":"2024-01-01"}]}
+                """).formatted(code, UUID.randomUUID(), UUID.randomUUID(), mark), ExportDocument.class);
+
+        importService.appliquer(file, false);
+
+        assertThat(types.findByCode(code)).isEmpty();
+        assertThat(editions.findBySeriesAndEdition("Shared" + mark, "Kana")).isEmpty();
+        assertThat(works.search(mark.trim(), null, null)).singleElement()
+                .satisfies(w -> assertThat(w.attributes()).containsEntry("mangaka", "Right"));
+        // An older file, without the newer sections, still gives back what it holds.
+        assertThat(followedWorks.findByEntityId(shared.id())).isPresent();
+    }
+
+    @Test
+    void an_import_keeps_what_the_account_already_chose() throws Exception {
+        fillTheAccount();
+        ExportDocument file = download();
+        Entity paused = works.findByTypeAndTitle(EntityTypeFixtures.MANGA.id(), "Paused" + mark).orElseThrow();
+        statuses.save(statuses.findByEntityId(paused.id()).orElseThrow().changeTo(CollectorStatus.DROPPED, Instant.now()));
+        preferences.save(new AccountPreferences(AccountPreferences.Accent.AUTO, null, null, null));
+
+        importService.appliquer(file, false);
+
+        assertThat(statuses.findByEntityId(paused.id()).orElseThrow().status()).isEqualTo(CollectorStatus.DROPPED);
+        assertThat(preferences.find().accent()).isEqualTo(AccountPreferences.Accent.AUTO);
+        assertThat(preferences.find().appearance()).isEqualTo(AccountPreferences.Appearance.DARK);
+    }
+
+    /** Without the ids (an import makes new ones), the date of the file and the photo (encoded again), in a fixed order. */
+    private JsonNode comparable(ExportDocument document) {
+        ObjectNode tree = json.valueToTree(document);
+        tree.remove(List.of("generatedAt", "avatar"));
+        return normalized(tree);
+    }
+
+    private JsonNode normalized(JsonNode node) {
+        if (node instanceof ObjectNode object) {
+            object.remove(Set.of("id", "entityId", "variantId", "mangaEditionId", "sourceEntityId", "targetEntityId"));
+            object.fieldNames().forEachRemaining(name -> normalized(object.get(name)));
+        } else if (node instanceof ArrayNode array) {
+            List<JsonNode> items = new ArrayList<>();
+            array.forEach(item -> items.add(normalized(item)));
+            items.sort(Comparator.comparing(JsonNode::toString));
+            array.removeAll().addAll(items);
+        }
+        return node;
+    }
+}

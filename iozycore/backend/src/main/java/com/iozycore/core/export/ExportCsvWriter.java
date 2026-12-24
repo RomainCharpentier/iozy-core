@@ -45,11 +45,11 @@ public class ExportCsvWriter {
 
         files.put("ownerships.csv", writeCsv(
                 List.of("id", "entityId", "entityTitle", "variantId", "variantLabel", "condition", "status",
-                        "acquiredAt", "note", "purchasePrice", "platform"),
+                        "acquiredAt", "note", "purchasePrice", "platform", "createdAt"),
                 document.ownerships(),
                 o -> List.of(str(o.id()), str(o.entityId()), str(o.entityTitle()), str(o.variantId()),
                         str(o.variantLabel()), str(o.condition()), str(o.status()), str(o.acquiredAt()),
-                        str(o.note()), str(o.purchasePrice()), str(o.platform()))));
+                        str(o.note()), str(o.purchasePrice()), str(o.platform()), str(o.createdAt()))));
 
         files.put("experiences.csv", writeCsv(
                 List.of("id", "entityId", "entityTitle", "variantId", "variantLabel", "experienceType", "occurredAt", "rating", "comment"),
@@ -71,6 +71,15 @@ public class ExportCsvWriter {
                 List.of("entityId", "entityTitle", "followedAt"),
                 document.followedWorks(),
                 f -> List.of(str(f.entityId()), str(f.entityTitle()), str(f.followedAt()))));
+
+        files.put("collector-statuses.csv", writeCsv(
+                List.of("entityId", "entityTitle", "status", "updatedAt"),
+                document.collectorStatuses(),
+                s -> List.of(str(s.entityId()), str(s.entityTitle()), str(s.status()), str(s.updatedAt()))));
+        files.put("excluded-elements.csv", writeCsv(
+                List.of("entityId", "entityTitle", "elementKey", "label"),
+                document.excludedElements(),
+                x -> List.of(str(x.entityId()), str(x.entityTitle()), str(x.elementKey()), str(x.label()))));
 
         files.put("relationships.csv", writeCsv(
                 List.of("id", "sourceEntityId", "sourceEntityTitle", "targetEntityId", "targetEntityTitle", "relationshipType"),

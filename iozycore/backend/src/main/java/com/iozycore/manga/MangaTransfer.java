@@ -23,11 +23,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -50,8 +55,31 @@ public class MangaTransfer implements TransferModule {
     // ----- export ------------------------------------------------------------------------
 
     @Override
+    public Set<UUID> touchedWorks(Collection<UUID> entityIds) {
+        Set<UUID> touched = followedEditionRepository.findByEntityIdIn(List.copyOf(entityIds)).stream()
+                .map(FollowedEdition::entityId).collect(Collectors.toCollection(HashSet::new));
+        Set<UUID> observed = observedEditions();
+        mangaEditionRepository.findAll().stream()
+                .filter(e -> e.entityId() != null && observed.contains(e.id()))
+                .forEach(e -> touched.add(e.entityId()));
+        return touched;
+    }
+
+    private Set<UUID> observedEditions() {
+        return marketPriceObservationRepository.findAll().stream()
+                .map(MarketPriceObservation::mangaEditionId).collect(Collectors.toSet());
+    }
+
+    @Override
     public ExportDocument.SectionsUnivers exporter(Map<UUID, Entity> entitiesById) {
+        Set<UUID> kept = observedEditions();
+        entitiesById.values().forEach(work -> work.variants().forEach(v -> kept.add(v.mangaEditionId())));
+        // An edition declared before its work was linked is only known by its title.
+        Set<String> titles = entitiesById.values().stream().map(work -> work.title().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
         List<ExportDocument.MangaEditionExport> editionExports = mangaEditionRepository.findAll().stream()
+                .filter(e -> kept.contains(e.id()) || (e.entityId() != null ? entitiesById.containsKey(e.entityId())
+                        : titles.contains(e.seriesTitle().toLowerCase(Locale.ROOT))))
                 .map(e -> new ExportDocument.MangaEditionExport(e.id(), e.entityId(), e.seriesTitle(), e.editionName(),
                         e.tier() == null ? null : e.tier().name(), e.publisher(), e.totalVolumes(),
                         e.retailPriceNewPerVolume(), e.outOfPrint(), e.betterEditionAnnounced(), e.betterEditionNote(),
@@ -123,6 +151,11 @@ public class MangaTransfer implements TransferModule {
                 ctx.cumul.rattache("editions", sujet, "édition déjà déclarée");
                 continue;
             }
+            if (!ctx.administrateur) {
+                // Same rule as the API (see SecurityConfig): the reference editions are shared.
+                ctx.cumul.ignore("editions", sujet, "seul un administrateur peut créer une édition de référence");
+                continue;
+            }
             EditionTier tier = ImportContexte.enumOuNull(EditionTier.class, ed.tier());
             Instant maintenant = Instant.now();
             MangaEdition creee = new MangaEdition(UUID.randomUUID(), entityId, ed.seriesTitle(), ed.editionName(),
@@ -157,7 +190,8 @@ public class MangaTransfer implements TransferModule {
                 continue;
             }
             if (ctx.ecrire) {
-                followedEditionRepository.save(FollowedEdition.create(entityId, f.editionName()));
+                followedEditionRepository.save(FollowedEdition.reconstitute(UUID.randomUUID(), entityId, null,
+                        f.editionName(), f.followedAt() == null ? LocalDate.now() : f.followedAt()));
             }
             ctx.cumul.cree("followedEditions");
         }

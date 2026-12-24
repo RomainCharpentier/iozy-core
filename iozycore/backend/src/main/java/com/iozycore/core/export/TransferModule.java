@@ -2,7 +2,9 @@ package com.iozycore.core.export;
 
 import com.iozycore.core.domain.catalog.Entity;
 
+import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -15,7 +17,10 @@ import java.util.UUID;
  */
 public interface TransferModule {
 
-    /** Its sections of the document, at export time. */
+    /** Among these works, those the current account touches through this universe only. */
+    Set<UUID> touchedWorks(Collection<UUID> entityIds);
+
+    /** Its sections of the document, at export time: only what concerns these works, or the account. */
     ExportDocument.SectionsUnivers exporter(Map<UUID, Entity> entitiesById);
 
     /** Its references, once the works are in place and before the volume -> edition links. */

@@ -1,7 +1,9 @@
 package com.iozycore.core.export;
 
 import com.iozycore.core.application.auth.UtilisateurCourant;
+import com.iozycore.core.application.share.AvatarImage;
 import com.iozycore.core.domain.follow.FollowedWork;
+import com.iozycore.core.domain.share.AccountAvatar;
 import com.iozycore.core.domain.share.FavoriteWorks;
 import com.iozycore.core.domain.share.ProfileVisibility;
 import com.iozycore.core.domain.follow.FollowedWorkRepository;
@@ -28,8 +30,15 @@ import com.iozycore.core.domain.tierlist.TierList;
 import com.iozycore.core.domain.tierlist.TierListItem;
 import com.iozycore.core.domain.tierlist.TierListItemRepository;
 import com.iozycore.core.domain.tierlist.TierListRepository;
+import com.iozycore.core.domain.user.AccountPreferences;
+import com.iozycore.core.domain.user.AccountPreferencesRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
+import com.iozycore.core.domain.work.CollectorStatus;
+import com.iozycore.core.domain.work.WorkCollectorStatus;
+import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
+import com.iozycore.core.domain.work.WorkElementExclusion;
+import com.iozycore.core.domain.work.WorkElementExclusionRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -99,13 +108,17 @@ public class ImportService {
     private final FavoriteWorks favoriteWorks;
     private final EntityManager entityManager;
     private final ProfileVisibility profileVisibility;
+    private final WorkCollectorStatusRepository collectorStatusRepository;
+    private final WorkElementExclusionRepository elementExclusionRepository;
+    private final AccountPreferencesRepository accountPreferencesRepository;
+    private final AccountAvatar accountAvatar;
     private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
 
     /** Tells what the import would do, without writing anything. */
     @Transactional(readOnly = true)
-    public ImportReport analyser(ExportDocument document, boolean peutCreerDesTags) {
-        return new Passe(document, false, peutCreerDesTags).executer();
+    public ImportReport analyser(ExportDocument document, boolean administrateur) {
+        return new Passe(document, false, administrateur).executer();
     }
 
     /**
@@ -113,15 +126,15 @@ public class ImportService {
      * leave half a collection behind it.
      */
     @Transactional
-    public ImportReport appliquer(ExportDocument document, boolean peutCreerDesTags) {
-        return new Passe(document, true, peutCreerDesTags).executer();
+    public ImportReport appliquer(ExportDocument document, boolean administrateur) {
+        return new Passe(document, true, administrateur).executer();
     }
 
     /** One pass over the document, with the correspondence tables old id -> new object. */
     private final class Passe {
         private final ExportDocument doc;
         private final boolean ecrire;
-        private final boolean peutCreerDesTags;
+        private final boolean administrateur;
         private final ImportReport.Cumul cumul = new ImportReport.Cumul();
 
         private final Map<String, UUID> typeParCode = new HashMap<>();
@@ -133,10 +146,10 @@ public class ImportService {
         private final Map<UUID, UUID> editions = new HashMap<>();
         private final Set<UUID> oeuvresACreer = new HashSet<>();
 
-        Passe(ExportDocument doc, boolean ecrire, boolean peutCreerDesTags) {
+        Passe(ExportDocument doc, boolean ecrire, boolean administrateur) {
             this.doc = doc;
             this.ecrire = ecrire;
-            this.peutCreerDesTags = peutCreerDesTags;
+            this.administrateur = administrateur;
         }
 
         ImportReport executer() {
@@ -155,6 +168,9 @@ public class ImportService {
             relations();
             classementsGeneraux();
             tierLists();
+            collectorStatuses();
+            excludedElements();
+            accountSettings();
             for (TransferModule module : modules) {
                 module.importerComplements(contexte());
             }
@@ -176,6 +192,11 @@ public class ImportService {
                 }
                 if (typeParCode.containsKey(t.code())) {
                     cumul.rattache("entityTypes", t.code(), "catégorie déjà déclarée");
+                    continue;
+                }
+                if (!administrateur) {
+                    // Same rule as the API: the categories are shared by every account (see SecurityConfig).
+                    cumul.ignore("entityTypes", nonVide(t.label(), t.code()), "seul un administrateur peut créer une catégorie");
                     continue;
                 }
                 EntityType cree = EntityType.create(t.code(), t.label(), new HashSet<>(liste(t.allowedExperienceTypes())),
@@ -211,7 +232,7 @@ public class ImportService {
                     cumul.rattache("tags", libelle, "tag déjà présent");
                     continue;
                 }
-                if (!peutCreerDesTags) {
+                if (!administrateur) {
                     // Same rule as the API: only an administrator puts a tag
                     // in the shared catalog (see SecurityConfig).
                     cumul.ignore("tags", libelle, "seul un administrateur peut créer un tag : les œuvres seront importées sans");
@@ -442,14 +463,9 @@ public class ImportService {
                     cumul.rattache("ownerships", sujet, "exemplaire identique déjà présent");
                     continue;
                 }
-                Ownership creee = Ownership.acquire(entityId, variantId, condition, o.acquiredAt(), o.note());
-                creee.updatePurchasePrice(o.purchasePrice());
+                Ownership creee = Ownership.reconstitute(UUID.randomUUID(), entityId, variantId, null, condition, statut,
+                        o.acquiredAt(), o.note(), o.purchasePrice(), notInTheFuture(o.createdAt()));
                 creee.updatePlatform(o.platform());
-                if (statut == OwnershipStatus.SOLD) {
-                    creee.markSold();
-                } else if (statut == OwnershipStatus.LOST) {
-                    creee.markLost();
-                }
                 if (ecrire) {
                     ownershipRepository.save(creee);
                 }
@@ -609,11 +625,86 @@ public class ImportService {
             }
         }
 
+        private void collectorStatuses() {
+            cumul.section("collectorStatuses", "Statuts de collection");
+            for (ExportDocument.CollectorStatusExport s : liste(doc.collectorStatuses())) {
+                String sujet = nonVide(s.entityTitle(), "?");
+                UUID entityId = oeuvreId(s.entityId());
+                CollectorStatus statut = enumOuNull(CollectorStatus.class, s.status());
+                if (entityId == null || statut == null) {
+                    cumul.ignore("collectorStatuses", sujet, entityId == null ? "œuvre non importée" : "statut inconnu");
+                    continue;
+                }
+                if (!oeuvresACreer.contains(s.entityId()) && collectorStatusRepository.findByEntityId(entityId).isPresent()) {
+                    cumul.rattache("collectorStatuses", sujet, "le statut actuel est conservé");
+                    continue;
+                }
+                if (ecrire) {
+                    collectorStatusRepository.save(WorkCollectorStatus.create(entityId, statut, notInTheFuture(s.updatedAt())));
+                }
+                cumul.cree("collectorStatuses");
+            }
+        }
+
+        private void excludedElements() {
+            cumul.section("excludedElements", "Éléments écartés");
+            for (ExportDocument.ExcludedElementExport x : liste(doc.excludedElements())) {
+                String sujet = nonVide(x.entityTitle(), "?") + " · " + nonVide(x.label(), "?");
+                UUID entityId = oeuvreId(x.entityId());
+                if (entityId == null || x.elementKey() == null || x.elementKey().isBlank()
+                        || x.elementKey().length() > 120) {
+                    cumul.ignore("excludedElements", sujet, entityId == null ? "œuvre non importée" : "élément inconnu");
+                    continue;
+                }
+                boolean existe = !oeuvresACreer.contains(x.entityId())
+                        && elementExclusionRepository.findByEntityId(entityId).stream()
+                        .anyMatch(e -> e.elementKey().equals(x.elementKey()));
+                if (existe) {
+                    cumul.rattache("excludedElements", sujet, "déjà écarté");
+                    continue;
+                }
+                if (ecrire) {
+                    // The work may have been created by JPA in this import; the exclusion is written in SQL.
+                    entityManager.flush();
+                    elementExclusionRepository.save(new WorkElementExclusion(entityId, x.elementKey(), x.label()));
+                }
+                cumul.cree("excludedElements");
+            }
+        }
+
+        /** What the account already chose stays: the file only fills what is empty. */
+        private void accountSettings() {
+            cumul.section("accountSettings", "Réglages du compte");
+            if (doc.accountPreferences() != null) {
+                AccountPreferences current = accountPreferencesRepository.find();
+                AccountPreferences merged = doc.accountPreferences().merge(current);
+                if (!merged.equals(current)) {
+                    if (ecrire) {
+                        accountPreferencesRepository.save(merged);
+                    }
+                    cumul.cree("accountSettings");
+                }
+            }
+            UUID owner = utilisateurCourant.proprietaire();
+            if (doc.avatar() != null && accountAvatar.updatedAt(owner).isEmpty()) {
+                try {
+                    // Decoded and encoded again, like an upload: the bytes of the file are never stored.
+                    byte[] jpeg = AvatarImage.square(doc.avatar());
+                    if (ecrire) {
+                        accountAvatar.save(owner, jpeg, Instant.now());
+                    }
+                    cumul.cree("accountSettings");
+                } catch (IllegalArgumentException ex) {
+                    cumul.ignore("accountSettings", "Photo de profil", ex.getMessage());
+                }
+            }
+        }
+
         // ----- tools --------------------------------------------------------------------
 
         /** What the universes see of this import (see TransferModule). */
         private ImportContexte contexte() {
-            return new ImportContexte(doc, ecrire, cumul, oeuvres, tomes, editions, oeuvresACreer);
+            return new ImportContexte(doc, ecrire, administrateur, cumul, oeuvres, tomes, editions, oeuvresACreer);
         }
 
         private UUID oeuvreId(UUID ancienId) {
@@ -623,6 +714,12 @@ public class ImportService {
             Entity oeuvre = oeuvres.get(ancienId);
             return oeuvre == null ? null : oeuvre.id();
         }
+    }
+
+    /** Missing from an older export, or a wrong clock: now. */
+    private static Instant notInTheFuture(Instant at) {
+        Instant now = Instant.now();
+        return at == null || at.isAfter(now) ? now : at;
     }
 
     private static <T> List<T> liste(List<T> l) {

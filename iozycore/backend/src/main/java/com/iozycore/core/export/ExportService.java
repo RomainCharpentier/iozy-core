@@ -5,6 +5,7 @@ import com.iozycore.core.domain.follow.FollowedWork;
 import com.iozycore.core.domain.follow.FollowedWorkRepository;
 
 import com.iozycore.core.domain.catalog.Entity;
+import com.iozycore.core.domain.share.AccountAvatar;
 import com.iozycore.core.domain.share.FavoriteWorks;
 import com.iozycore.core.domain.share.ProfileVisibility;
 import com.iozycore.core.domain.catalog.EntityRepository;
@@ -19,19 +20,28 @@ import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.experience.ExperienceRepository;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
+import com.iozycore.core.domain.tierlist.EntityRank;
 import com.iozycore.core.domain.tierlist.EntityRankRepository;
 import com.iozycore.core.domain.tierlist.TierList;
+import com.iozycore.core.domain.tierlist.TierListItem;
 import com.iozycore.core.domain.tierlist.TierListItemRepository;
 import com.iozycore.core.domain.tierlist.TierListRepository;
+import com.iozycore.core.domain.user.AccountPreferencesRepository;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
+import com.iozycore.core.domain.work.WorkCollectorStatus;
+import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
+import com.iozycore.core.domain.work.WorkElementExclusion;
+import com.iozycore.core.domain.work.WorkElementExclusionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -59,6 +69,10 @@ public class ExportService {
     /** What each universe adds to the document - manga, its editions and its prices (Batch 133). */
     private final FavoriteWorks favoriteWorks;
     private final ProfileVisibility profileVisibility;
+    private final WorkCollectorStatusRepository collectorStatusRepository;
+    private final WorkElementExclusionRepository elementExclusionRepository;
+    private final AccountPreferencesRepository accountPreferencesRepository;
+    private final AccountAvatar accountAvatar;
     private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
 
@@ -77,61 +91,85 @@ public class ExportService {
                 .flatMap(e -> e.variants().stream())
                 .collect(Collectors.toMap(Variant::id, Variant::label));
 
-        List<ExportDocument.EntityExport> entityExports = allEntities.stream()
-                .map(entity -> toEntityExport(entity, typesById, tagsById))
-                .toList();
-
-        List<ExportDocument.OwnershipExport> ownershipExports = ownershipRepository.findAll().stream()
-                .map(ownership -> toOwnershipExport(ownership, entitiesById, variantLabelsById))
-                .toList();
-
-        List<ExportDocument.ExperienceExport> experienceExports = experienceRepository.findAll().stream()
-                .map(experience -> toExperienceExport(experience, entitiesById, variantLabelsById))
-                .toList();
-
-        List<ExportDocument.WishlistEntryExport> wishlistExports = wishlistEntryRepository.findAll().stream()
-                .map(entry -> toWishlistExport(entry, entitiesById, variantLabelsById))
-                .toList();
-
-        List<ExportDocument.FollowedWorkExport> followedWorkExports = followedWorkRepository.findAll().stream()
-                .map(work -> toFollowedWorkExport(work, entitiesById))
-                .toList();
-
-        List<ExportDocument.RelationshipExport> relationshipExports = relationshipRepository.findAll().stream()
-                .map(relationship -> toRelationshipExport(relationship, entitiesById))
-                .toList();
-
-        List<ExportDocument.TagExport> tagExports = tagsById.values().stream()
-                .map(tag -> new ExportDocument.TagExport(tag.id(), tag.label()))
-                .toList();
-
-        // findByEntityIds rather than a findAll that does not exist on this repository:
-        // all works are already loaded above, the question is closed.
-        List<ExportDocument.GeneralRankExport> generalRankExports = entityRankRepository
-                .findByEntityIds(entitiesById.keySet()).stream()
-                .map(rank -> new ExportDocument.GeneralRankExport(rank.entityId(),
-                        titleOf(rank.entityId(), entitiesById), rank.rank().name()))
-                .toList();
-
+        List<Ownership> ownerships = ownershipRepository.findAll();
+        List<Experience> experiences = experienceRepository.findAll();
+        List<WishlistEntry> wishes = wishlistEntryRepository.findAll();
+        List<FollowedWork> followedWorks = followedWorkRepository.findAll();
+        List<EntityRank> ranks = entityRankRepository.findByEntityIds(entitiesById.keySet());
+        List<UUID> favorites = favoriteWorks.of(utilisateurCourant.proprietaire());
+        List<WorkCollectorStatus> statuses = collectorStatusRepository.findAll();
+        List<WorkElementExclusion> exclusions = elementExclusionRepository.findAll();
         List<TierList> allTierLists = new ArrayList<>(tierListRepository.findAllUniversesLists());
         for (EntityType type : typesById.values()) {
             allTierLists.addAll(tierListRepository.findByEntityTypeId(type.id()));
         }
+        Map<UUID, List<TierListItem>> itemsByList = allTierLists.stream()
+                .collect(Collectors.toMap(TierList::id, l -> tierListItemRepository.findByTierListId(l.id())));
+
+        // The catalog is shared: only the works this account touches leave with it.
+        Set<UUID> touched = new HashSet<>(favorites);
+        ownerships.forEach(o -> touched.add(o.entityId()));
+        experiences.forEach(x -> touched.add(x.entityId()));
+        wishes.forEach(w -> touched.add(w.entityId()));
+        followedWorks.forEach(f -> touched.add(f.entityId()));
+        ranks.forEach(r -> touched.add(r.entityId()));
+        statuses.forEach(s -> touched.add(s.entityId()));
+        exclusions.forEach(x -> touched.add(x.entityId()));
+        itemsByList.values().forEach(items -> items.forEach(i -> touched.add(i.entityId())));
+        modules.forEach(module -> touched.addAll(module.touchedWorks(entitiesById.keySet())));
+        Map<UUID, Entity> touchedWorks = allEntities.stream().filter(e -> touched.contains(e.id()))
+                .collect(Collectors.toMap(Entity::id, e -> e));
+
+        List<ExportDocument.EntityExport> entityExports = touchedWorks.values().stream()
+                .map(entity -> toEntityExport(entity, typesById, tagsById))
+                .toList();
+
+        List<ExportDocument.OwnershipExport> ownershipExports = ownerships.stream()
+                .map(ownership -> toOwnershipExport(ownership, entitiesById, variantLabelsById))
+                .toList();
+
+        List<ExportDocument.ExperienceExport> experienceExports = experiences.stream()
+                .map(experience -> toExperienceExport(experience, entitiesById, variantLabelsById))
+                .toList();
+
+        List<ExportDocument.WishlistEntryExport> wishlistExports = wishes.stream()
+                .map(entry -> toWishlistExport(entry, entitiesById, variantLabelsById))
+                .toList();
+
+        List<ExportDocument.FollowedWorkExport> followedWorkExports = followedWorks.stream()
+                .map(work -> toFollowedWorkExport(work, entitiesById))
+                .toList();
+
+        List<ExportDocument.RelationshipExport> relationshipExports = relationshipRepository.findAll().stream()
+                .filter(r -> touched.contains(r.sourceEntityId()) && touched.contains(r.targetEntityId()))
+                .map(relationship -> toRelationshipExport(relationship, entitiesById))
+                .toList();
+
+        List<ExportDocument.TagExport> tagExports = tagsById.values().stream()
+                .filter(tag -> touchedWorks.values().stream().anyMatch(e -> e.tagIds().contains(tag.id())))
+                .map(tag -> new ExportDocument.TagExport(tag.id(), tag.label()))
+                .toList();
+
+        List<ExportDocument.GeneralRankExport> generalRankExports = ranks.stream()
+                .map(rank -> new ExportDocument.GeneralRankExport(rank.entityId(),
+                        titleOf(rank.entityId(), entitiesById), rank.rank().name()))
+                .toList();
+
         List<ExportDocument.TierListExport> tierListExports = allTierLists.stream()
                 .map(list -> new ExportDocument.TierListExport(list.id(), list.name(),
                         list.entityTypeId().map(id -> labelOf(id, typesById)).orElse(null),
                         list.description().orElse(null),
                         list.activeRanks().stream().map(Enum::name).toList(),
-                        tierListItemRepository.findByTierListId(list.id()).stream()
+                        itemsByList.get(list.id()).stream()
                                 .map(item -> new ExportDocument.TierListItemExport(item.entityId(),
                                         titleOf(item.entityId(), entitiesById),
                                         item.rank().map(Enum::name).orElse(null)))
                                 .toList()))
                 .toList();
 
-        // findByEntityIdIn rather than a findAll that does not exist on this repository:
-        // same move as for the general rankings above.
         List<ExportDocument.EntityTypeExport> typeExports = typesById.values().stream()
+                .filter(t -> touchedWorks.values().stream().anyMatch(e -> e.entityTypeId().equals(t.id()))
+                        || allTierLists.stream().anyMatch(l -> l.entityTypeId().filter(t.id()::equals).isPresent()))
                 .map(t -> new ExportDocument.EntityTypeExport(t.id(), t.code(), t.label(),
                         List.copyOf(t.allowedExperienceTypes()), List.copyOf(t.customFieldKeys()),
                         t.colorKey(), t.iconKey(), t.aspectKey()))
@@ -140,17 +178,27 @@ public class ExportService {
         // The sections of the universes - the core assembles them without reading them (Batch 133).
         ExportDocument.SectionsUnivers univers = ExportDocument.SectionsUnivers.vides();
         for (TransferModule module : modules) {
-            univers = univers.avec(module.exporter(entitiesById));
+            univers = univers.avec(module.exporter(touchedWorks));
         }
 
         return new ExportDocument(Instant.now().toString(), entityExports, ownershipExports, experienceExports,
                 wishlistExports, relationshipExports, tagExports, univers.editions(), generalRankExports,
                 tierListExports, univers.marketObservations(), univers.followedEditions(), followedWorkExports, typeExports,
                 univers.collectorPreferences(),
-                favoriteWorks.of(utilisateurCourant.proprietaire()).stream()
+                favorites.stream()
                         .map(id -> new ExportDocument.FavoriteExport(id, titleOf(id, entitiesById)))
                         .toList(),
-                profileVisibility.isPublic(utilisateurCourant.proprietaire()));
+                profileVisibility.isPublic(utilisateurCourant.proprietaire()),
+                statuses.stream()
+                        .map(s -> new ExportDocument.CollectorStatusExport(s.entityId(),
+                                titleOf(s.entityId(), entitiesById), s.status().name(), s.updatedAt()))
+                        .toList(),
+                exclusions.stream()
+                        .map(x -> new ExportDocument.ExcludedElementExport(x.entityId(),
+                                titleOf(x.entityId(), entitiesById), x.elementKey(), x.label()))
+                        .toList(),
+                accountPreferencesRepository.find(),
+                accountAvatar.find(utilisateurCourant.proprietaire()).map(AccountAvatar.Avatar::jpeg).orElse(null));
     }
 
     private static ExportDocument.EntityExport toEntityExport(Entity entity, Map<UUID, EntityType> typesById,
@@ -177,7 +225,8 @@ public class ExportService {
                 entity != null ? entity.title() : null, variantId,
                 variantId != null ? variantLabelsById.get(variantId) : null,
                 ownership.condition().name(), ownership.status().name(), ownership.acquiredAt(), ownership.note(),
-                ownership.purchasePrice().orElse(null), ownership.platform().orElse(null));
+                ownership.purchasePrice().orElse(null), ownership.platform().orElse(null),
+                ownership.createdAt());
     }
 
     private static ExportDocument.ExperienceExport toExperienceExport(Experience experience, Map<UUID, Entity> entitiesById,

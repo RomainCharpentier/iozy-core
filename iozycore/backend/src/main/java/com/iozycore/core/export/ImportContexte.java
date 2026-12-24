@@ -18,6 +18,8 @@ public final class ImportContexte {
 
     public final ExportDocument doc;
     public final boolean ecrire;
+    /** Only an administrator writes the shared references: categories, tags, editions. */
+    public final boolean administrateur;
     public final ImportReport.Cumul cumul;
     /** Work id from the file -> work in the database (created or found). */
     public final Map<UUID, Entity> oeuvres;
@@ -28,10 +30,12 @@ public final class ImportContexte {
     /** The works that this import creates (as opposed to those already in the catalog). */
     public final Set<UUID> oeuvresACreer;
 
-    public ImportContexte(ExportDocument doc, boolean ecrire, ImportReport.Cumul cumul, Map<UUID, Entity> oeuvres,
+    public ImportContexte(ExportDocument doc, boolean ecrire, boolean administrateur, ImportReport.Cumul cumul,
+                          Map<UUID, Entity> oeuvres,
                           Map<UUID, UUID> tomes, Map<UUID, UUID> editions, Set<UUID> oeuvresACreer) {
         this.doc = doc;
         this.ecrire = ecrire;
+        this.administrateur = administrateur;
         this.cumul = cumul;
         this.oeuvres = oeuvres;
         this.tomes = tomes;

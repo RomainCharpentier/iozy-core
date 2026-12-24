@@ -59,7 +59,7 @@ public class ImportController {
         }
     }
 
-    /** Same rule as SecurityConfig on /api/tags: only an administrator creates a tag. */
+    /** Same rule as SecurityConfig: only an administrator creates a tag, a category or an edition. */
     private static boolean estAdministrateur() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.getAuthorities().stream()

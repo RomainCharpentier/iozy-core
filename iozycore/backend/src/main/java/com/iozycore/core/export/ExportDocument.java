@@ -1,6 +1,9 @@
 package com.iozycore.core.export;
 
+import com.iozycore.core.domain.user.AccountPreferences;
+
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +47,21 @@ public record ExportDocument(
         // Friends are left out: a friendship belongs to two accounts and cannot be restored elsewhere.
         // The shared activity too, and which comments are open: a restored account starts closed.
         List<FavoriteExport> favorites,
-        Boolean publicPage
+        Boolean publicPage,
+        // The rest of what belongs to the account (A-13). All null in older exports.
+        List<CollectorStatusExport> collectorStatuses,
+        List<ExcludedElementExport> excludedElements,
+        AccountPreferences accountPreferences,
+        /** The profile photo, a JPEG: base64 in the JSON. */
+        byte[] avatar
 ) {
+    public record CollectorStatusExport(UUID entityId, String entityTitle, String status, Instant updatedAt) {
+    }
+
+    /** "Pas ce tome": an element of a work that is not wanted, never counted as missing. */
+    public record ExcludedElementExport(UUID entityId, String entityTitle, String elementKey, String label) {
+    }
+
     public record FavoriteExport(UUID entityId, String entityTitle) {
     }
 
@@ -67,7 +83,7 @@ public record ExportDocument(
 
     public record OwnershipExport(UUID id, UUID entityId, String entityTitle, UUID variantId, String variantLabel,
                                    String condition, String status, LocalDate acquiredAt, String note,
-                                   BigDecimal purchasePrice, String platform) {
+                                   BigDecimal purchasePrice, String platform, Instant createdAt) {
     }
 
     public record ExperienceExport(UUID id, UUID entityId, String entityTitle, UUID variantId, String variantLabel,

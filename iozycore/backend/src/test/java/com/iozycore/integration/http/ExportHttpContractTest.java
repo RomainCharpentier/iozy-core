@@ -4,6 +4,8 @@ import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
+import com.iozycore.core.domain.follow.FollowedWork;
+import com.iozycore.core.domain.follow.FollowedWorkRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -51,6 +53,9 @@ class ExportHttpContractTest extends HttpContractTestBase {
 
     @Autowired
     private EntityTypeRepository entityTypeRepository;
+
+    @Autowired
+    private FollowedWorkRepository followedWorkRepository;
 
     // ====================================================== JSON
 
@@ -151,7 +156,10 @@ class ExportHttpContractTest extends HttpContractTestBase {
         EntityType type = entityTypeRepository.findByCode("MANGA")
                 .orElseGet(() -> entityTypeRepository.save(
                         EntityType.create("MANGA", "Manga", Set.of("READ"), Set.of())));
-        return entityRepository.save(Entity.create(type.id(), titre));
+        Entity oeuvre = entityRepository.save(Entity.create(type.id(), titre));
+        // Only the works the account touches are exported.
+        followedWorkRepository.save(FollowedWork.follow(oeuvre.id(), LocalDate.now()));
+        return oeuvre;
     }
 
     private String lireDansArchive(byte[] archive, String nom) throws Exception {

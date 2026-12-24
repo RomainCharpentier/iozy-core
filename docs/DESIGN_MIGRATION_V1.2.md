@@ -4253,3 +4253,8 @@ De 1024 à 1140 px de large (tablette couchée, demi-écran), la barre du haut d
 ## Lot 416 : le catalogue tient dans une fenêtre réduite
 
 Entre 768 et 1280 px, les tags débordaient et les filtres s'empilaient à côté du champ. Le champ prend la largeur, les filtres passent dessous.
+
+
+## Lot 417 : « Historique » est un bouton
+
+Petit lien souligné, il écrasait le titre « Analyser une annonce » sur trois lignes au téléphone.

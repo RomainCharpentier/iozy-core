@@ -94,6 +94,15 @@ export function PurchaseAnalysisPanel() {
   return <PurchaseAnalysisPage enPanneau />
 }
 
+function HistoryLink() {
+  return (
+    <Link to="/purchase-analysis/history" className="btn-secondaire">
+      <History size={15} aria-hidden="true" />
+      Historique
+    </Link>
+  )
+}
+
 export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolean } = {}) {
   // Optional context passed by the detail page of a series (see EntityDetailPage) -
   // missing when we arrive through Search, through Profil, or by direct URL.
@@ -484,13 +493,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
     return (
       <div className="flex flex-col gap-5">
         {!enPanneau && <LienRetour parDefaut={RETOUR_PAR_DEFAUT} />}
-        <div className="flex items-center justify-between gap-2">
-          <EnTeteSection niveau={1} titre="Analyser une annonce" />
-          <Link to="/purchase-analysis/history" className="flex min-h-11 items-center gap-1.5 text-xs text-textDim underline">
-            <History size={13} />
-            Historique
-          </Link>
-        </div>
+        <EnTeteSection niveau={1} titre="Analyser une annonce" action={<HistoryLink />} />
         <PurchaseAnalysisResultCard analysis={analyzeMutation.data} onReset={resetAll} />
       </div>
     )
@@ -499,13 +502,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
   return (
     <div className="flex flex-col gap-5">
       {!enPanneau && <LienRetour parDefaut={RETOUR_PAR_DEFAUT} />}
-      <div className="flex items-center justify-between gap-2">
-        <EnTeteSection niveau={1} titre="Analyser une annonce" />
-        <Link to="/purchase-analysis/history" className="flex min-h-11 items-center gap-1.5 text-xs text-textDim underline">
-          <History size={13} />
-          Historique
-        </Link>
-      </div>
+      <EnTeteSection niveau={1} titre="Analyser une annonce" action={<HistoryLink />} />
 
       <ListingUrlField
         url={url}

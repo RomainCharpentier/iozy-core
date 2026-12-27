@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, HelpCircle, SkipForward, XCircle } from 'lucide-react'
 import { lookupBarcode } from '@/common/api/metadata'
 import { getEntity, quickAdd, searchEntities } from '@/common/api/entities'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { firstLetters, titleKey } from './titleKey'
+import { toEan13 } from './isbn'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { CameraBarcodeScanner } from './CameraBarcodeScanner'
 import { ScanActionMenu, type ScanCandidate } from './ScanActionMenu'
@@ -97,13 +98,15 @@ export function ScanPage() {
   const [adding, setAdding] = useState(false)
   const [manualCode, setManualCode] = useState('')
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
 
   async function handleScan(code: string) {
     if (processing || pending || asking) return
     await identify(code)
   }
 
-  async function identify(code: string) {
+  async function identify(rawCode: string) {
+    const code = toEan13(rawCode)
     if (!mangaType) return
     setProcessing(true)
     try {
@@ -232,6 +235,26 @@ export function ScanPage() {
     }
   }
 
+  // A code typed in the palette arrives in the address. It leaves it once read:
+  // coming back to this page must not scan it again.
+  const typedCode = params.get('code')
+  const readCode = useRef<string | null>(null)
+  const lookUpTyped = useEffectEvent((code: string) => {
+    setParams({}, { replace: true })
+    setPending(null)
+    setAsking(null)
+    void identify(code)
+  })
+  // It waits for the lookup or the add that is running: the older answer would take its place.
+  const ready = !!mangaType && !processing && !adding
+  useEffect(() => {
+    if (!typedCode) readCode.current = null
+    else if (ready && readCode.current !== typedCode) {
+      readCode.current = typedCode
+      lookUpTyped(typedCode)
+    }
+  }, [typedCode, ready])
+
   /** The question got its answer: its line goes, and the code is scanned again. */
   function learned(code: string) {
     setAsking(null)
@@ -299,7 +322,7 @@ export function ScanPage() {
         }}
       >
         <label className="text-sm text-textDim" htmlFor="manual-barcode">
-          Ou saisis le code-barres (ISBN)
+          Ou saisis le code-barres
         </label>
         <div className="flex gap-2">
           <input

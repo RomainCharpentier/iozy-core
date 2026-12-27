@@ -218,8 +218,8 @@ export function ListeManques() {
  * The tools under the sums (maquette), above the list on a phone too: the
  * scan must not wait at the bottom of the page (owner, 2026-12-10). The scan
  * comes first, in the vivid tone; then the release calendar (owner,
- * 2026-12-10: a card on the left, not a Liste/Frise switch); then a listing to judge. The scan reads a
- * book's barcode: mangas only, and it says so.
+ * 2026-12-10: a card on the left, not a Liste/Frise switch); then a listing to judge. Any barcode can
+ * be scanned: one that no source knows is learned (lot 433).
  */
 function PourAcheterMieux() {
   return (
@@ -229,7 +229,6 @@ function PourAcheterMieux() {
         fort
         icone={<ScanBarcode size={18} />}
         titre="Scanner en rayon"
-        detail="Mangas seulement"
       />
       <Carte to="/to-buy?vue=frise" icone={<CalendarDays size={18} />} titre="Calendrier des sorties" />
       <Carte to="analyse" icone={<Tag size={18} />} titre="Analyser une annonce" />
@@ -237,8 +236,8 @@ function PourAcheterMieux() {
   )
 }
 
-/** A way to buy better (maquette): an icon, what it is, what it is for. */
-function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: ReactNode; titre: string; detail?: string; fort?: boolean }) {
+/** A way to buy better (maquette): an icon and what it is. */
+function Carte({ to, icone, titre, fort = false }: { to: string; icone: ReactNode; titre: string; fort?: boolean }) {
   return (
     <Link to={to} className="flex items-center gap-4 rounded-2xl barre-verre p-4 ring-1 ring-ligneVerre transition hover:ring-textDim">
       <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-full ${fort ? 'bg-accent text-accentInk' : 'bg-surface2 text-textPrimary'}`}>
@@ -246,7 +245,6 @@ function Carte({ to, icone, titre, detail, fort = false }: { to: string; icone: 
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-bold text-textPrimary">{titre}</span>
-        {detail && <span className="text-secondaire leading-snug text-textDim">{detail}</span>}
       </span>
       <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-textDim" />
     </Link>

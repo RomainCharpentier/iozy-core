@@ -64,6 +64,12 @@ function lireTome(texte: string): { titre: string; numero: number } | null {
   return lu ? { titre: lu[1], numero: Number(lu[2]) } : null
 }
 
+/** "978-2-7234-8852-5": the digits of a barcode (EAN-8, UPC, EAN-13) or of an old ISBN, spaces and dashes aside. */
+function readBarcode(text: string): string | null {
+  const code = text.replace(/[\s-]/g, '').toUpperCase()
+  return /^(\d{8}|\d{9}[\dX]|\d{12,13})$/.test(code) ? code : null
+}
+
 /** "valeur": the new price of the collection, with what it covers (A-28). An empty collection has none. */
 function reponseValeur(v: CollectionValueDto): Ligne[] {
   const [avecPrix, total] = [v.pricedOwnershipCount, v.totalActiveOwnershipCount]
@@ -170,6 +176,16 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
         },
         { titre: 'Repris récemment', lignes: (oeuvres.data ?? []).slice(0, REPRIS_MAX).map(ligneOeuvre) },
       ].filter((g) => g.lignes.length > 0)
+    }
+    // A code is not a title: the search would offer to create a work named after it.
+    const code = readBarcode(q)
+    if (code) {
+      return [
+        {
+          titre: 'Un geste',
+          lignes: [{ id: 'code', titre: `Chercher le code-barres ${code}`, visuel: <ScanLine size={20} />, aller: `/scan?code=${code}` }],
+        },
+      ]
     }
     const tome = candidat && tomeLu && detail.data?.entityId === candidat.entityId
       ? detail.data.elements.find((e) => e.number === tomeLu.numero && !e.optional)

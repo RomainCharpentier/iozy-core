@@ -97,6 +97,14 @@ describe('the palette', () => {
     expect(screen.getByText('3 œuvres chez toi')).toBeInTheDocument()
   })
 
+  it('sends a typed barcode to the scan, and never offers it as a title', async () => {
+    await taper('978-2-7234-8852-5')
+    expect(screen.queryByRole('option', { name: /hors du catalogue/ })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('option', { name: 'Chercher le code-barres 9782723488525' }))
+    expect(adresse()).toBe('/scan?code=9782723488525')
+  })
+
   it('finds a title I have before the catalogue, accents aside', async () => {
     afficher()
     await screen.findByText('3 œuvres chez toi')

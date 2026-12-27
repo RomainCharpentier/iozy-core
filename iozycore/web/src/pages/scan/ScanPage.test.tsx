@@ -8,9 +8,9 @@
  * must add THAT volume to THAT series.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ScanPage } from './ScanPage'
 import { typeDeCollection } from '@/test/fixtures'
@@ -30,12 +30,19 @@ vi.mock('@/common/hooks/useWishlist', () => ({
 
 const MANGA = { ...typeDeCollection('MANGA', 'Manga'), hasMetadataProvider: true }
 
-function rendre() {
+/** Types another code in the palette, from the same page. */
+function TypeElsewhere() {
+  const navigate = useNavigate()
+  return <button onClick={() => navigate('/scan?code=9782505000006')}>Autre code</button>
+}
+
+function rendre(address = '/scan') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/scan']}>
+      <MemoryRouter initialEntries={[address]}>
         <ScanPage />
+        <TypeElsewhere />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -43,7 +50,7 @@ function rendre() {
 
 async function scanned() {
   rendre()
-  await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+  await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres'), '9782723488525')
   await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
 }
 
@@ -62,10 +69,41 @@ beforeEach(() => {
   })
 })
 
+describe('a code typed elsewhere', () => {
+  it('is looked up on arrival, once', async () => {
+    rendre('/scan?code=9782723488525')
+
+    expect(await screen.findByText('Tome 1 · Édition originale')).toBeInTheDocument()
+    expect(metadata.lookupBarcode).toHaveBeenCalledTimes(1)
+    expect(metadata.lookupBarcode).toHaveBeenCalledWith(MANGA.id, '9782723488525', true)
+  })
+
+  it('waits for the lookup that is running, then has the last word', async () => {
+    const [first, second] = ['Monster', 'Pluto'].map((title) => ({ source: 'OPEN_LIBRARY', externalId: title, title, imageUrl: null, attributes: {} }))
+    let answer: (found: typeof first) => void = () => {}
+    metadata.lookupBarcode.mockReturnValueOnce(new Promise((resolve) => (answer = resolve))).mockResolvedValue(second)
+    rendre('/scan?code=9782723488525')
+    await waitFor(() => expect(metadata.lookupBarcode).toHaveBeenCalledTimes(1))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Autre code' }))
+    expect(metadata.lookupBarcode).toHaveBeenCalledTimes(1)
+    answer(first)
+
+    expect(await screen.findByRole('dialog', { name: 'Pluto' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Monster' })).not.toBeInTheDocument()
+    expect(metadata.lookupBarcode).toHaveBeenCalledTimes(2)
+  })
+
+  it('is read as its EAN-13 when it is an old ISBN, the only form the installation can learn', async () => {
+    rendre('/scan?code=2723488527')
+    await waitFor(() => expect(metadata.lookupBarcode).toHaveBeenCalledWith(MANGA.id, '9782723488525', true))
+  })
+})
+
 describe('a scanned volume', () => {
   it('is added as its volume of its series, in the edition its title names', async () => {
     rendre()
-    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres'), '9782723488525')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
 
     expect(await screen.findByText('Tome 1 · Édition originale')).toBeInTheDocument()
@@ -80,7 +118,7 @@ describe('a scanned volume', () => {
 describe('a scan in a shop', () => {
   it('says first where the volume stands: not here when IozyCore does not know the work', async () => {
     rendre()
-    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres'), '9782723488525')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
 
     expect(await screen.findByText('Pas chez toi')).toBeInTheDocument()
@@ -93,7 +131,7 @@ describe('a scan in a shop', () => {
       elements: [{ key: 'volume-1', number: 1, state: 'OWNED', countedAsMissing: false }],
     })
     rendre()
-    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres'), '9782723488525')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
 
     expect(await screen.findByText('À toi')).toBeInTheDocument()
@@ -183,7 +221,7 @@ describe('a scan that fails', () => {
   it('says the volume was not added when the add is refused, and closes the menu', async () => {
     api.quickAdd.mockRejectedValue(new ApiError(500, 'Le serveur a refusé'))
     rendre()
-    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '9782723488525')
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres'), '9782723488525')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Je l’achète' }))
 
@@ -209,7 +247,7 @@ describe('a code nobody knows', () => {
 
   async function scanGame() {
     rendre()
-    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres (ISBN)'), '4006381333931')
+    await userEvent.type(await screen.findByLabelText('Ou saisis le code-barres'), '4006381333931')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
   }
 

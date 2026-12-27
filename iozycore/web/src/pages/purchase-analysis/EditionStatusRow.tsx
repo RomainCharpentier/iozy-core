@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { searchEditionsForSeries } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { EditionPicker, EDITION_INCONNUE } from './EditionPicker'
+import { EditionPicker, EDITION_INCONNUE, EDITIONS_UNAVAILABLE } from './EditionPicker'
 
 /**
  * The edition, presented as a **result** and not as a question.
@@ -38,8 +38,10 @@ export function EditionStatusRow({
   value: string
   onChange: (editionName: string) => void
 }) {
-  const [ouvert, setOuvert] = useState(false)
   const serie = seriesTitle.trim()
+  // Open for one series: the next one starts closed.
+  const [openFor, setOpenFor] = useState<string | null>(null)
+  const ouvert = openFor === serie
 
   const editionsQuery = useQuery({
     queryKey: queryKeys.purchaseAnalysis.editionSearch(serie),
@@ -67,10 +69,11 @@ export function EditionStatusRow({
    * another is worse than offering nothing.
    */
   useEffect(() => {
-    if (value.trim()) return
+    // Open, the field may be empty between two names: filling it would undo what is typed.
+    if (ouvert || value.trim()) return
     if (connues.length !== 1) return
     onChange(connues[0].editionName)
-  }, [value, connues, onChange])
+  }, [ouvert, value, connues, onChange])
 
   if (serie.length < 3) return null
 
@@ -81,10 +84,8 @@ export function EditionStatusRow({
         <EditionPicker
           seriesTitle={serie}
           value={value}
-          onChange={(nom) => {
-            onChange(nom)
-            setOuvert(false)
-          }}
+          onChange={onChange}
+          onDone={() => setOpenFor(null)}
           ariaLabel={`Édition de ${serie}`}
         />
       </div>
@@ -105,7 +106,7 @@ export function EditionStatusRow({
         libelle="Édition"
         valeur={retenue}
         action="Modifier"
-        onAction={() => setOuvert(true)}
+        onAction={() => setOpenFor(serie)}
       />
     )
   }
@@ -116,7 +117,7 @@ export function EditionStatusRow({
         libelle="Édition"
         valeur="non déterminée"
         action="Préciser"
-        onAction={() => setOuvert(true)}
+        onAction={() => setOpenFor(serie)}
       />
     )
   }
@@ -156,9 +157,9 @@ export function EditionStatusRow({
     <LigneEtat
       libelle="Édition"
       valeur="non déterminée"
-      detail="Aucune édition connue pour cette série."
+      detail={editionsQuery.isError ? EDITIONS_UNAVAILABLE : 'Aucune édition connue pour cette série.'}
       action="Préciser"
-      onAction={() => setOuvert(true)}
+      onAction={() => setOpenFor(serie)}
     />
   )
 }

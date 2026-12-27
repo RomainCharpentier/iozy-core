@@ -15,7 +15,11 @@ vi.mock('@/common/api/purchaseAnalysis', () => api)
 // Out of the subject: each one reads the server on its own.
 vi.mock('./PurchaseAnalysisResultCard', () => ({ PurchaseAnalysisResultCard: () => null }))
 vi.mock('./ListingDetectionPanel', () => ({ ListingDetectionPanel: () => null }))
-vi.mock('./EditionStatusRow', () => ({ EditionStatusRow: () => null }))
+vi.mock('./EditionStatusRow', () => ({
+  EditionStatusRow: ({ value, onChange }: { value: string; onChange: (name: string) => void }) => (
+    <button onClick={() => onChange('Perfect Edition')}>Édition : {value || 'aucune'}</button>
+  ),
+}))
 vi.mock('./PreferencesSection', () => ({ PreferencesSection: () => null }))
 
 const listing: ListingDto = {
@@ -54,6 +58,19 @@ beforeEach(() => {
   vi.clearAllMocks()
   api.analyzeListing.mockReturnValue(new Promise(() => {}))
   api.resolveListing.mockReturnValue(new Promise(() => {}))
+})
+
+describe('the edition', () => {
+  it('leaves with its series: another one never keeps it', () => {
+    open('/purchase-analysis')
+    const series = screen.getByLabelText('Série')
+    fireEvent.change(series, { target: { value: 'Monster' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Édition : aucune' }))
+    expect(screen.getByRole('button', { name: 'Édition : Perfect Edition' })).toBeInTheDocument()
+
+    fireEvent.change(series, { target: { value: 'Berserk' } })
+    expect(screen.getByRole('button', { name: 'Édition : aucune' })).toBeInTheDocument()
+  })
 })
 
 describe('running a saved analysis again', () => {

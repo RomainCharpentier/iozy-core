@@ -22,6 +22,7 @@ import { ListingDetectionPanel, type ElementConfirme } from './ListingDetectionP
 import { EDITION_INCONNUE } from './EditionPicker'
 import { defaultTitle, prefillFromListing, prefillFromShare, type QueuedItem } from './listingPrefill'
 import { EditionStatusRow } from './EditionStatusRow'
+import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
 import { ListingSummaryCard } from './ListingSummaryCard'
 import { LotContentList } from './LotContentList'
 import { PurchaseAnalysisResultCard } from './PurchaseAnalysisResultCard'
@@ -218,6 +219,14 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
   // other series, which are then added normally.
   const [seriesTitle, setSeriesTitle] = useState(fromEntity?.seriesTitle ?? '')
   const [editionName, setEditionName] = useState(fromEntity?.editionName ?? '')
+  // The reference is looked up once the name is typed, not at each letter.
+  const settledEdition = useDebouncedValue(editionName, 400)
+
+  /** An edition belongs to its series: another name starts without one. */
+  function nameSeries(title: string) {
+    if (title.trim() !== seriesTitle.trim()) setEditionName('')
+    setSeriesTitle(title)
+  }
   const [volumesText, setVolumesText] = useState('')
   const [items, setItems] = useState<QueuedItem[]>(initial.items ?? [])
 
@@ -456,7 +465,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
    * count would invent precisely what the backend refuses to invent.
    */
   function prefillSerieAnnoncee(titre: string) {
-    setSeriesTitle(titre)
+    nameSeries(titre)
     // After the render, otherwise the focus goes to a field that React has not
     // yet reconciled (seen on the confirmation of items, Batch 31).
     setPrefillDemande(true)
@@ -740,7 +749,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
               <input
                 id="itemSeries"
                 value={seriesTitle}
-                onChange={(e) => setSeriesTitle(e.target.value)}
+                onChange={(e) => nameSeries(e.target.value)}
                 placeholder="ex: 20th Century Boys"
                 className="champ w-full"
                 autoComplete="off"
@@ -782,7 +791,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
               forced to know - or to invent. */}
           <EditionStatusRow seriesTitle={seriesTitle} value={editionName} onChange={setEditionName} />
 
-          {seriesTitle.trim() && editionName.trim() && editionName !== EDITION_INCONNUE && (
+          {seriesTitle.trim() && editionName.trim() && editionName === settledEdition && editionName !== EDITION_INCONNUE && (
             <EditionReferenceLookup seriesTitle={seriesTitle} editionName={editionName} onResolved={() => {}} />
           )}
 

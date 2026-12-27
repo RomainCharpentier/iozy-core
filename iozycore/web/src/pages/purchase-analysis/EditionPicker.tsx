@@ -28,16 +28,22 @@ import { searchEditionsForSeries } from '@/common/api/purchaseAnalysis'
  */
 export const EDITION_INCONNUE = 'Édition inconnue'
 
+/** A search that failed is not an empty catalogue. */
+export const EDITIONS_UNAVAILABLE = 'Éditions indisponibles pour le moment.'
+
 export function EditionPicker({
   seriesTitle,
   value,
   onChange,
+  onDone,
   inputId,
   ariaLabel,
 }: {
   seriesTitle: string
   value: string
   onChange: (editionName: string) => void
+  /** The choice is made: a tap on an edition, or Enter in the field. Typing is not a choice yet. */
+  onDone: () => void
   inputId?: string
   ariaLabel?: string
 }) {
@@ -54,12 +60,22 @@ export function EditionPicker({
 
   const connues = editionsQuery.data ?? []
 
+  function choose(editionName: string) {
+    onChange(editionName)
+    onDone()
+  }
+
   return (
     <div className="flex flex-col gap-1.5">
       <input
         id={inputId}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return
+          e.preventDefault()
+          onDone()
+        }}
         placeholder="ex: Perfect Edition"
         aria-label={ariaLabel}
         autoComplete="off"
@@ -71,7 +87,7 @@ export function EditionPicker({
           <button
             key={edition.id}
             type="button"
-            onClick={() => onChange(edition.editionName)}
+            onClick={() => choose(edition.editionName)}
             aria-pressed={value === edition.editionName}
             className={`min-h-11 rounded-lg px-3 text-xs font-medium ${
               value === edition.editionName
@@ -90,7 +106,7 @@ export function EditionPicker({
             catalogue may perfectly well not know the one we have in front of us. */}
         <button
           type="button"
-          onClick={() => onChange(EDITION_INCONNUE)}
+          onClick={() => choose(EDITION_INCONNUE)}
           aria-pressed={value === EDITION_INCONNUE}
           className={`min-h-11 rounded-lg px-3 text-xs font-medium ${
             value === EDITION_INCONNUE
@@ -104,7 +120,7 @@ export function EditionPicker({
 
       {serie.length >= 3 && !editionsQuery.isPending && connues.length === 0 && (
         <p className="text-xs text-textDim">
-          Aucune édition connue pour « {serie} ».
+          {editionsQuery.isError ? EDITIONS_UNAVAILABLE : `Aucune édition connue pour « ${serie} ».`}
         </p>
       )}
 

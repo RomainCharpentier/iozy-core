@@ -26,6 +26,20 @@ describe('the collection timeline', () => {
     expect(screen.getByText('Évolution de ma collection')).toBeInTheDocument()
   })
 
+  it('opens on the last months, and counts objects of any kind', async () => {
+    insights.getTimeline.mockResolvedValue([
+      { month: '2026-11', tomesAdded: 2 },
+      { month: '2026-12', tomesAdded: 1 },
+    ])
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900)
+
+    render(<CollectionTimelineSection />, { wrapper })
+
+    expect(await screen.findByTitle('1 objet en déc. 26')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Évolution de ma collection' }).scrollLeft).toBe(900)
+    vi.restoreAllMocks()
+  })
+
   it('stays hidden when nothing was ever added', async () => {
     insights.getTimeline.mockResolvedValue([])
 

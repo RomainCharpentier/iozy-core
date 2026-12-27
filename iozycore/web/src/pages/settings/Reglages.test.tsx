@@ -52,7 +52,7 @@ function enrobage({ children }: { children: ReactNode }) {
 
 function afficher(compte: Compte = COMPTE) {
   auth.useAuth.mockReturnValue({ compte, deletion })
-  render(<Reglages />, { wrapper: enrobage })
+  return render(<Reglages />, { wrapper: enrobage })
 }
 
 const choix: ChoixPreference[] = []
@@ -191,6 +191,47 @@ describe('the blindtest sound', () => {
 
     expect(api.modifierCompte).toHaveBeenCalledTimes(1)
     expect(api.modifierCompte).toHaveBeenCalledWith({ preferences: { blindtestSound: { enabled: true, volume: 55 } } })
+  })
+})
+
+describe('the blindtest volume', () => {
+  const withSound = { ...COMPTE, preferences: { ...COMPTE.preferences!, blindtestSound: { enabled: true, volume: 40 } } }
+
+  it('never turns the sound on again when it is cut right after a drag', async () => {
+    vi.useFakeTimers()
+    afficher(withSound)
+    fireEvent.change(screen.getByRole('slider', { name: 'Volume du blindtest' }), { target: { value: '55' } })
+    fireEvent.click(screen.getByRole('switch', { name: 'Effets sonores' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+
+    expect(api.modifierCompte.mock.calls).toEqual([[{ preferences: { blindtestSound: { enabled: false, volume: 55 } } }]])
+  })
+
+  it('stays cut when the slider moves before the account answered', async () => {
+    vi.useFakeTimers()
+    api.modifierCompte.mockReturnValue(new Promise(() => {}))
+    afficher(withSound)
+    fireEvent.click(screen.getByRole('switch', { name: 'Effets sonores' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10)
+    })
+
+    expect(screen.getByRole('switch', { name: 'Effets sonores' })).not.toBeChecked()
+    expect(screen.getByRole('slider', { name: 'Volume du blindtest' })).toBeDisabled()
+  })
+
+  it('is saved when the page is left before the slider rests', async () => {
+    vi.useFakeTimers()
+    const { unmount } = afficher(withSound)
+    fireEvent.change(screen.getByRole('slider', { name: 'Volume du blindtest' }), { target: { value: '55' } })
+    unmount()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+
+    expect(api.modifierCompte.mock.calls).toEqual([[{ preferences: { blindtestSound: { enabled: true, volume: 55 } } }]])
   })
 })
 

@@ -314,12 +314,14 @@ const SON_PAR_DEFAUT = { enabled: true, volume: 70 }
  * volume is saved once the slider rests (a drag is not twenty saves).
  */
 function LigneSon({ compte }: { compte: Compte }) {
-  const duCompte = compte.preferences?.blindtestSound ?? null
-  const son = duCompte ?? SON_PAR_DEFAUT
-  const [volume, setVolume] = useState(son.volume)
   const sauvegarde = useModifierCompte()
+  const duCompte = compte.preferences?.blindtestSound ?? null
+  // The choice that is on its way counts already: the next one starts from it.
+  const son = (sauvegarde.isPending && sauvegarde.variables.preferences?.blindtestSound) || duCompte || SON_PAR_DEFAUT
+  const [volume, setVolume] = useState(son.volume)
   const { mutate } = sauvegarde
-  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** The volume that waits for the slider to rest. */
+  const waiting = useRef<{ timer: ReturnType<typeof setTimeout>; save: () => void } | null>(null)
 
   // The account changed elsewhere (IozyTest, another tab): the slider follows.
   const [volumeLu, setVolumeLu] = useState(son.volume)
@@ -327,18 +329,25 @@ function LigneSon({ compte }: { compte: Compte }) {
     setVolumeLu(son.volume)
     setVolume(son.volume)
   }
+  // Leaving the page is a rest too.
   useEffect(() => () => {
-    if (minuteur.current) clearTimeout(minuteur.current)
+    if (!waiting.current) return
+    clearTimeout(waiting.current.timer)
+    waiting.current.save()
   }, [])
 
   function enregistrer(enabled: boolean, nouveauVolume: number) {
+    // This one carries the volume: the waiting one would put the old switch back.
+    if (waiting.current) clearTimeout(waiting.current.timer)
+    waiting.current = null
     mutate({ preferences: { blindtestSound: { enabled, volume: nouveauVolume } } })
   }
 
   function surVolume(nouveau: number) {
     setVolume(nouveau)
-    if (minuteur.current) clearTimeout(minuteur.current)
-    minuteur.current = setTimeout(() => enregistrer(son.enabled, nouveau), 400)
+    if (waiting.current) clearTimeout(waiting.current.timer)
+    const save = () => enregistrer(son.enabled, nouveau)
+    waiting.current = { timer: setTimeout(save, 400), save }
   }
 
   return (

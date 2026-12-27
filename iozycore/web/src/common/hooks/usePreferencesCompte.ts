@@ -34,6 +34,8 @@ export function appliquerPreferencesDuCompte(preferences: PreferencesCompte): vo
 export function useModifierCompte() {
   const queryClient = useQueryClient()
   return useMutation({
+    // One at a time: an older answer never covers a newer choice.
+    scope: { id: 'compte' },
     mutationFn: (modification: ModificationCompte) => modifierCompte(modification),
     onSuccess: (compte: Compte) => queryClient.setQueryData(queryKeys.auth.compte, compte),
   })

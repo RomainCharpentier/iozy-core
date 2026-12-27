@@ -1487,9 +1487,9 @@ export function EntityDetailPage() {
               <ColonneSource attributs={entity.attributes} brouillon={modeEdition ? brouillon.attributs : undefined} />
               <span className="text-xs text-faint">
                 Relations :{' '}
-                {relFromQuery.data?.length || relToQuery.data?.length
-                  ? `${(relFromQuery.data?.length ?? 0) + (relToQuery.data?.length ?? 0)} enregistrée(s)`
-                  : 'aucune'}
+                {relFromQuery.data && relToQuery.data
+                  ? relFromQuery.data.length + relToQuery.data.length || 'aucune'
+                  : '–'}
               </span>
             </>
           }

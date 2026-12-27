@@ -238,13 +238,13 @@ export function ShelfPage() {
             </button>
             </div>
           }
-          chiffre={isLoading ? '…' : objetsPossedes}
+          chiffre={isLoading ? '…' : donnees.ownershipsFailed ? '–' : objetsPossedes}
           legende={
-            isLoading ? 'Chargement...' : objetsPossedes === 0 ? 'Aucun objet dans ta collection' : `${objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection`
+            isLoading ? 'Chargement...' : donnees.ownershipsFailed ? 'Collection indisponible' : objetsPossedes === 0 ? 'Aucun objet dans ta collection' : `${objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection`
           }
         >
           <p className="text-secondaire font-medium opacity-80">
-            {!isLoading ? (
+            {!isLoading && !donnees.ownershipsFailed ? (
               <>
                 {filtre === 'tout' && possedesAffiches < affiches ? (
                   // "Tout" also shows the works only wished or followed: they are not counted as titles of the collection.
@@ -285,7 +285,7 @@ export function ShelfPage() {
             <BarreVues
               filtre={filtre}
               onFiltre={choisirFiltre}
-              comptes={!isLoading ? comptes : null}
+              comptes={!isLoading && !donnees.ownershipsFailed ? comptes : null}
               avecCompleter={avecCompleter}
               pleineLargeur
             />

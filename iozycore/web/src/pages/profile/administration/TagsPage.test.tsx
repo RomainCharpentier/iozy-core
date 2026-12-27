@@ -13,7 +13,7 @@
  * </ul>
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -79,6 +79,45 @@ describe('rename', () => {
 
     await waitFor(() => expect(apiTags.renommerTag).toHaveBeenCalled())
     expect(apiTags.renommerTag.mock.calls[0]).toEqual(['tag-seinen', 'seinen classique'])
+  })
+})
+
+describe('what the screen may not claim', () => {
+  it('never says that no work carries a tag when the works could not be read', async () => {
+    cleanup()
+    apiEntities.searchEntities.mockRejectedValue(new Error('panne'))
+    render(<TagsPage />, { wrapper: enrobage })
+    await userEvent.click(await screen.findByRole('button', { name: 'Supprimer le tag seinen' }))
+
+    expect(screen.queryByText(/ucune œuvre/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Nombre d’œuvres inconnu/)).toBeInTheDocument()
+  })
+
+  it('keeps a refused deletion with its own tag', async () => {
+    apiTags.supprimerTag.mockRejectedValue(new Error('refusé'))
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer le tag seinen' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer la suppression' }))
+    expect(await screen.findByText('refusé')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer le tag orphelin' }))
+    expect(screen.queryByText('refusé')).not.toBeInTheDocument()
+  })
+
+  it('waits for a deletion to end before offering another one', async () => {
+    apiTags.supprimerTag.mockReturnValue(new Promise(() => {}))
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer le tag seinen' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer la suppression' }))
+
+    expect(screen.getByRole('button', { name: 'Supprimer le tag orphelin' })).toBeDisabled()
+  })
+
+  it('forgets a name that was not kept', async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Renommer le tag seinen' }))
+    await userEvent.type(screen.getByLabelText('Nouveau nom du tag seinen'), ' raté')
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Renommer le tag seinen' }))
+    expect(screen.getByLabelText('Nouveau nom du tag seinen')).toHaveValue('seinen')
   })
 })
 

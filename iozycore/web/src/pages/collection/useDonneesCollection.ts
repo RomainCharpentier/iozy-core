@@ -90,9 +90,11 @@ export function useDonneesCollection() {
      */
     chargement:
       entitiesQuery.isPending || ownershipsQuery.isPending || wishlist.isLoading || progressQuery.isPending,
+    /** The copies could not be read: zero would be a lie. */
+    ownershipsFailed: ownershipsQuery.isLoadingError,
     /** The list has really answered - "no work" is then not an admission
      *  of ignorance, and the empty message can be shown. */
-    listeChargee: entitiesQuery.isSuccess,
+    listeChargee: entitiesQuery.isSuccess && !ownershipsQuery.isLoadingError,
     /** Every query the screen reads. A failed type list, for one, left a
      *  header with N titles and no shelf at all, with no word of why. Same
      *  messages are shown once. */

@@ -83,6 +83,13 @@ describe('useDonneesCollection errors', () => {
     await waitFor(() => expect(hook.current.erreurs).toEqual(['Erreur du serveur.']))
   })
 
+  it('does not call the list read when the copies are not: it would look empty', async () => {
+    api.listAllOwnerships.mockRejectedValue(new Error('Erreur du serveur.'))
+    const hook = await erreurs()
+    await waitFor(() => expect(hook.current.ownershipsFailed).toBe(true))
+    expect(hook.current.listeChargee).toBe(false)
+  })
+
   it('shows the same message once when several queries fail the same way', async () => {
     api.listEntityTypes.mockRejectedValue(new Error('Erreur du serveur.'))
     api.listAllOwnerships.mockRejectedValue(new Error('Erreur du serveur.'))

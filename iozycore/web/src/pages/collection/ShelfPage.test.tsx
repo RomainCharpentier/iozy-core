@@ -112,6 +112,20 @@ function queLesJeux() {
 }
 
 describe('the rooms', () => {
+  it('never announces an empty collection when it could not be read', () => {
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      ownerships: [],
+      owned: new Set(),
+      ownershipsFailed: true,
+      erreurs: ['panne'],
+    })
+    render(<ShelfPage />, { wrapper: enrobage })
+
+    expect(screen.getByText('Collection indisponible')).toBeInTheDocument()
+    expect(screen.queryByText('Aucun objet dans ta collection')).not.toBeInTheDocument()
+  })
+
   it('opens one room per category, the fullest first, each with its name', () => {
     avecLesJeux()
     render(<ShelfPage />, { wrapper: enrobage })

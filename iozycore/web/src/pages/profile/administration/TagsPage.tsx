@@ -83,7 +83,7 @@ export function TagsPage() {
           <li key={tag.id} className={CLASSE_CARTE}>
             <LigneTag
               tag={tag}
-              usages={usages.get(tag.id) ?? 0}
+              usages={oeuvresQuery.data ? (usages.get(tag.id) ?? 0) : null}
               enEdition={enEdition === tag.id}
               enConfirmation={aSupprimer === tag.id}
               onRenommer={() => setEnEdition(tag.id)}
@@ -92,7 +92,10 @@ export function TagsPage() {
                 rafraichir()
               }}
               onAnnulerRenommage={() => setEnEdition(null)}
-              onDemanderSuppression={() => setASupprimer(tag.id)}
+              onDemanderSuppression={() => {
+                suppression.reset()
+                setASupprimer(tag.id)
+              }}
               onAnnulerSuppression={() => setASupprimer(null)}
               onConfirmerSuppression={() => suppression.mutate(tag.id)}
               suppressionEnCours={suppression.isPending}
@@ -119,7 +122,8 @@ function LigneTag({
   suppressionEnCours,
 }: {
   tag: TagDto
-  usages: number
+  /** Null while the works are not read: nothing may be said about them. */
+  usages: number | null
   enEdition: boolean
   enConfirmation: boolean
   onRenommer: () => void
@@ -137,7 +141,7 @@ function LigneTag({
     onSuccess: onRenommé,
   })
 
-  const porte = usages === 0 ? "Sur aucune œuvre" : `Sur ${usages} œuvre${usages > 1 ? 's' : ''}`
+  const porte = usages === null ? '' : usages === 0 ? "Sur aucune œuvre" : `Sur ${usages} œuvre${usages > 1 ? 's' : ''}`
 
   if (enEdition) {
     return (
@@ -166,6 +170,7 @@ function LigneTag({
           <button
             type="button"
             onClick={onAnnulerRenommage}
+            disabled={renommage.isPending}
             className="flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs text-textDim"
           >
             <X size={14} />
@@ -191,7 +196,11 @@ function LigneTag({
           <span className="flex shrink-0 items-center gap-1">
             <button
               type="button"
-              onClick={onRenommer}
+              onClick={() => {
+                setLibelle(tag.label)
+                renommage.reset()
+                onRenommer()
+              }}
               aria-label={`Renommer le tag ${tag.label}`}
               className="flex h-11 w-11 items-center justify-center rounded-full text-textDim hover:bg-rowHover hover:text-textPrimary"
             >
@@ -200,6 +209,7 @@ function LigneTag({
             <button
               type="button"
               onClick={onDemanderSuppression}
+              disabled={suppressionEnCours}
               aria-label={`Supprimer le tag ${tag.label}`}
               className="flex h-11 w-11 items-center justify-center rounded-full text-textDim hover:bg-dangerTint hover:text-dangerText"
             >
@@ -215,7 +225,9 @@ function LigneTag({
               button is of losing the works, not the label. */}
           <p className="text-sm text-dangerText">
             Supprimer le tag « {tag.label} » ?{' '}
-            {usages > 0
+            {usages === null
+              ? 'Nombre d’œuvres inconnu.'
+              : usages > 0
               ? `Il sera retiré des ${usages} œuvre${usages > 1 ? 's' : ''} qui le portent — elles, ne bougent pas.`
               : 'Aucune œuvre ne le porte.'}{' '}
             Cette action est irréversible.
@@ -232,6 +244,7 @@ function LigneTag({
             <button
               type="button"
               onClick={onAnnulerSuppression}
+              disabled={suppressionEnCours}
               className="rounded-xl px-3.5 py-2.5 text-secondaire text-textDim"
             >
               Annuler

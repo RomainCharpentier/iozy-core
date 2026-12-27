@@ -111,14 +111,14 @@ export function CategoryPage() {
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <GrandTitre
           titre={entityType?.label ?? '…'}
-          sousTitre={isLoading ? 'Chargement…' : `${objets.length} ${objets.length > 1 ? 'titres' : 'titre'}`}
+          sousTitre={isLoading ? 'Chargement…' : donnees.ownershipsFailed ? 'Collection indisponible' : `${objets.length} ${objets.length > 1 ? 'titres' : 'titre'}`}
         />
 
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
           <BarreVues
             filtre={preferences.filtre}
             onFiltre={choisirFiltre}
-            comptes={!isLoading ? comptes : null}
+            comptes={!isLoading && !donnees.ownershipsFailed ? comptes : null}
             avecCompleter={duType.some((e) => e.variants.length > 0)}
           />
           <BasculeAffichage affichage={preferences.affichage} onChoisir={choisirAffichage} />

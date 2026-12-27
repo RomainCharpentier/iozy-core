@@ -651,7 +651,7 @@ function SearchPageContenu() {
           "Déjà dans IozyCore", against the external suggestions that follow -
           the eyebrow only makes sense against them. */}
       {!catalogueEnChargement && localMatches.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <div className={`flex flex-col ${titreCherche ? 'gap-2' : 'gap-10'}`}>
           {titreCherche && (
             <span className="text-textDim surtitre">Déjà dans IozyCore</span>
           )}

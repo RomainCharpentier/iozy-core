@@ -20,6 +20,9 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
   const detectorRef = useRef<BarcodeDetectorLike | null>(null)
   const rafRef = useRef<number | null>(null)
   const lastSeenRef = useRef<Map<string, number>>(new Map())
+  // The loop keeps the functions of the render that started it: it reads the last `onScan` here.
+  const onScanRef = useRef(onScan)
+  const leftRef = useRef(false)
   const [scanning, setScanning] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [preparing, setPreparing] = useState(false)
@@ -29,7 +32,15 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
   const supported = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 
   useEffect(() => {
-    return () => stop()
+    onScanRef.current = onScan
+  }, [onScan])
+
+  useEffect(() => {
+    leftRef.current = false
+    return () => {
+      leftRef.current = true
+      stop()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -46,7 +57,9 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
           const lastSeen = lastSeenRef.current.get(result.rawValue)
           if (lastSeen && now - lastSeen < RESCAN_COOLDOWN_MS) continue
           lastSeenRef.current.set(result.rawValue, now)
-          onScan(result.rawValue)
+          onScanRef.current(result.rawValue)
+          // One code per frame: the page renders before the next one, and can say it is busy.
+          break
         }
       })
       .catch(() => {
@@ -68,8 +81,13 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
       setError('Le lecteur de code-barres n’a pas pu se charger. Saisis le code ci-dessous.')
       return
     }
+    if (leftRef.current) return
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      if (leftRef.current) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
       streamRef.current = stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream
@@ -80,6 +98,8 @@ export function CameraBarcodeScanner({ onScan }: { onScan: (code: string) => voi
       setScanning(true)
       rafRef.current = requestAnimationFrame(detectLoop)
     } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
       setError("Impossible d'accéder à la caméra - vérifie les autorisations du navigateur.")
     } finally {
       setPreparing(false)

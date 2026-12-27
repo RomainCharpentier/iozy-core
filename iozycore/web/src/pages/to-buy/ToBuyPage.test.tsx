@@ -229,7 +229,7 @@ describe('the to-buy page', () => {
     afficher()
 
     // Choosing does nothing yet (A-22): the gesture is in the bar.
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Frieren, tome 11' }))
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Frieren, tome\u00a011' }))
     await userEvent.click(screen.getByRole('checkbox', { name: 'Choisir Catan : Marins' }))
     expect(api.acquireElement).not.toHaveBeenCalled()
     const barre = screen.getByRole('region', { name: 'Ce que tu as choisi' })

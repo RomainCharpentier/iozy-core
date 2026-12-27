@@ -55,14 +55,15 @@ export function apresLeProchain(ligne: ToBuyLineDto): ToBuyElementDto[] {
 /**
  * "Vinland Saga, tome 15" - the title of the line. Only the "Tome"/"Tomes"
  * this page writes itself goes lower case after the comma; a label that
- * comes from the catalog ("Switch", "Marins") is kept as it is written.
+ * comes from the catalog ("Switch", "Marins") is kept as it is written. The
+ * number stays on the line of its word.
  */
 export function titreLigne(tout: ToBuyLineDto): string {
   const ligne = prochain(tout)
   if (oeuvreEntiere(ligne)) return ligne.title
   const quoi = libelleElements(ligne.elements)
   const queDesTomes = ligne.elements.every((e) => TOME.test(e.label) && e.number != null)
-  return `${ligne.title}, ${queDesTomes ? quoi.replace(/^Tome/, 'tome') : quoi}`
+  return `${ligne.title}, ${queDesTomes ? quoi.replace(/^Tome(s?) /, 'tome$1\u00a0') : quoi}`
 }
 
 /** "vendredi 13 novembre", "en novembre 2026". */

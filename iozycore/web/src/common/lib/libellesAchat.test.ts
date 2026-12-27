@@ -37,18 +37,19 @@ describe('the words of the to-buy page', () => {
 
   it('titles a series to continue by its next volume, never by the whole gap (A-19)', () => {
     const kingdom = ligne({ title: 'Kingdom', elements: Array.from({ length: 75 }, (_, i) => tome(i + 3)) })
-    expect(titreLigne(kingdom)).toBe('Kingdom, tome 3')
+    // No-break space: "tome" and its number never part at the end of a line.
+    expect(titreLigne(kingdom)).toBe('Kingdom, tome\u00a03')
     expect(libelleElements(apresLeProchain(kingdom))).toBe('Tomes 4 à 77')
   })
 
   it('keeps every volume of a wish: each one was chosen', () => {
     const envie = ligne({ kind: 'WISH', elements: [tome(11, 'WANTED'), tome(12, 'WANTED')] })
-    expect(titreLigne(envie)).toBe('Frieren, tomes 11 et 12')
+    expect(titreLigne(envie)).toBe('Frieren, tomes\u00a011 et 12')
     expect(apresLeProchain(envie)).toEqual([])
   })
 
   it('titles a line with its work, and a whole work with its title alone', () => {
-    expect(titreLigne(ligne({ elements: [tome(11)] }))).toBe('Frieren, tome 11')
+    expect(titreLigne(ligne({ elements: [tome(11)] }))).toBe('Frieren, tome\u00a011')
     const entiere = ligne({ title: 'Catan', elements: [{ ...tome(0), key: 'work', label: 'Catan', number: null }] })
     expect(titreLigne(entiere)).toBe('Catan')
   })

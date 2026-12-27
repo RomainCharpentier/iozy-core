@@ -4353,3 +4353,53 @@ Dans les Réglages : l'adresse et la suppression du compte, mot de passe exigé 
 ## Lot 436 : Spring Boot 3.5.16, et les parcours dans la CI (F-04)
 
 Dernière version libre de la ligne 3, avec des correctifs de sécurité forcés (Tomcat, Jackson, PostgreSQL). Cette ligne n'est plus maintenue gratuitement depuis juin 2026 : le passage à Boot 4 reste à faire, et l'audit des dépendances du serveur attend ce passage, car il serait rouge d'ici là. Les parcours tournent à chaque envoi, sans bloquer les images.
+
+
+## Lot 437 : la caméra attend la réponse
+
+Pendant qu'un menu est ouvert, la caméra ne lit plus le livre suivant : la boucle gardait la première version de la page et ignorait cette règle. Un seul code par image, et la caméra s'éteint aussi quand on quitte avant qu'elle soit prête, ou quand l'image ne démarre pas.
+
+
+## Lot 438 : un refus de connexion ne dure pas
+
+Un ancien refus cachait le suivant et restait affiché en changeant de formulaire. Il part maintenant à l'envoi et au changement de formulaire, qui attend la réponse en cours.
+
+
+## Lot 439 : un code-barres tapé dans la palette (N-13)
+
+La palette annonce « Titre ou code-barres », mais un code menait à la recherche de titres, qui proposait de créer une œuvre du nom du code. Il mène maintenant au scan (`/scan?code=…`), qui le cherche une fois puis l'ôte de l'adresse. Il attend la recherche ou l'ajout en cours, et un ancien ISBN à dix chiffres est lu comme son code à treize. « Mangas seulement » et « (ISBN) » partent : tout code s'apprend depuis le lot 433.
+
+
+## Lot 440 : trois retouches d'affichage
+
+Le numéro reste sur la ligne du mot « tome ». Les rayons du catalogue se détachent les uns des autres. « Évolution de ma collection » s'ouvre sur les derniers mois et compte des objets, pas des tomes.
+
+
+## Lot 441 : l'édition d'un lot se tape en entier
+
+Dans l'analyse d'une annonce, le champ de l'édition se refermait après une lettre. Il se ferme maintenant au choix d'une édition ou à la touche Entrée. Une recherche en panne ne dit plus « Aucune édition connue », et changer de série efface l'édition de la précédente.
+
+
+## Lot 442 : relire un fichier corrigé
+
+Dans « Restaurer une collection », un fichier refusé puis corrigé sous le même nom ne se relisait pas : le navigateur ne signale pas un choix identique. Le compte rendu s'écrit au singulier ou au pluriel, sans « (s) ».
+
+
+## Lot 443 : le son du blindtest reste coupé
+
+Couper le son juste après avoir bougé le volume le rallumait : l'enregistrement en attente gardait l'ancien interrupteur. Il est maintenant remplacé, et quitter la page enregistre le dernier volume.
+
+
+## Lot 444 : ne rien affirmer sans l'avoir lu
+
+La suppression d'un tag disait « Aucune œuvre ne le porte » quand les œuvres n'avaient pas pu être lues ; « Ma collection » disait « Aucun objet », et une fiche « Relations : aucune ». Les trois avouent maintenant qu'elles ne savent pas. Un refus de suppression reste avec son tag, et un renommage annulé est oublié.
+
+
+## Lot 445 : « coeur » trouve « Cœur »
+
+La recherche lit « œ » comme « oe » et « æ » comme « ae », dans l'app comme sur le serveur. Côté app, elle lit aussi les autres écritures : un texte japonais ne trouvait rien dans la palette et laissait tout passer dans le filtre de « Ma collection ». Deux séries lues en japonais sur une photo ne partagent plus leurs corrections.
+
+
+## Lot 446 : un code-barres tapé dans le Catalogue
+
+Même défaut que la palette (lot 439), même remède : le code mène au scan, sans interroger les sources par titre ni proposer une œuvre du nom du code.

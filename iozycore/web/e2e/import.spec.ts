@@ -121,10 +121,10 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   await expect(apres.page).toHaveURL(/\/profile\/import$/)
   await apres.page.getByLabel('Fichier d’export (.json)').setInputFiles(fichier)
   await expect(apres.page.getByRole('heading', { name: 'Ce que l’import ferait' })).toBeVisible()
-  await expect(apres.page.getByText(/\d+ élément\(s\) seraient ajoutés/)).toBeVisible()
+  await expect(apres.page.getByText(/\d+ éléments? serai(t|ent) ajoutés?/)).toBeVisible()
   await apres.page.getByRole('button', { name: 'Importer', exact: true }).click()
   await expect(apres.page.getByRole('heading', { name: 'Import terminé' })).toBeVisible()
-  await expect(apres.page.getByText(/\d+ élément\(s\) ajouté\(s\) à ta collection\./)).toBeVisible()
+  await expect(apres.page.getByText(/\d+ éléments? ajoutés? à ta collection\./)).toBeVisible()
 
   // The collection is back as it was: the two volumes, and the progress that
   // assumes that each volume found its edition again.
@@ -147,7 +147,7 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   //     not say "il n'y a rien à ajouter".
   await apres.page.goto('/profile/import')
   await apres.page.getByLabel('Fichier d’export (.json)').setInputFiles(fichier)
-  await expect(apres.page.getByText('0 élément(s) seraient ajoutés.')).toBeVisible()
+  await expect(apres.page.getByText('0 élément serait ajouté.')).toBeVisible()
   await expect(apres.page.getByRole('row', { name: /^Possessions/ })).toHaveText(/Possessions\s*0\s*2\s*0/)
   // The catalog is shared: the export also takes the works of the other
   // journeys of the suite, all found again. What matters is the zero to

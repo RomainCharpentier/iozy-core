@@ -5,6 +5,7 @@ import { analyserImport, appliquerImport } from '@/common/api/importation'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
+import { nombreDe } from '@/common/lib/espacePartage'
 import type { ImportRemarque, ImportReport } from '@/common/types/api'
 
 /**
@@ -39,6 +40,8 @@ export function ImportPage() {
   async function surFichier(e: ChangeEvent<HTMLInputElement>) {
     const fichier = e.target.files?.[0]
     if (!fichier) return
+    // Emptied, the field reads the same file again once it is corrected.
+    e.target.value = ''
     setErreurLecture(null)
     setDocument(null)
     analyse.reset()
@@ -136,10 +139,10 @@ function Rapport({
         titre={<span id="titre-rapport">{rapport.applique ? 'Import terminé' : 'Ce que l’import ferait'}</span>}
         sousTitre={
           rapport.applique
-            ? `${totalCrees} élément(s) ajouté(s) à ta collection.`
+            ? `${nombreDe(totalCrees, 'élément')} ${totalCrees > 1 ? 'ajoutés' : 'ajouté'} à ta collection.`
             : rienAFaire
               ? 'Tout ce que contient ce fichier est déjà là : il n’y a rien à ajouter.'
-              : `${totalCrees} élément(s) seraient ajoutés${totalIgnores > 0 ? `, ${totalIgnores} ignoré(s) - le détail est en dessous.` : '.'}`
+              : `${nombreDe(totalCrees, 'élément')} ${totalCrees > 1 ? 'seraient ajoutés' : 'serait ajouté'}${totalIgnores > 0 ? `, ${nombreDe(totalIgnores, 'ignoré')} : le détail est en dessous.` : '.'}`
         }
         action={
           peutAppliquer &&
@@ -227,7 +230,7 @@ function Remarques({ remarques, nonListees }: { remarques: ImportRemarque[]; non
             <span className="text-textDim">— {r.detail}</span>
           </li>
         ))}
-        {nonListees > 0 && <li className="text-textDim">… et {nonListees} autre(s), non listée(s).</li>}
+        {nonListees > 0 && <li className="text-textDim">… et {nonListees > 1 ? `${nonListees} autres, non listées` : '1 autre, non listée'}.</li>}
       </ul>
     </details>
   )

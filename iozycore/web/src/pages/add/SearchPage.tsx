@@ -10,6 +10,7 @@ import { listAllOwnerships } from '@/common/api/ownerships'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
+import { readBarcode } from '@/common/lib/barcode'
 import { Chip } from '@/common/components/Chip'
 import { WishlistToggle } from '@/common/components/WishlistToggle'
 import { useWishlist } from '@/common/hooks/useWishlist'
@@ -163,6 +164,8 @@ function SearchPageContenu() {
 
   const selectedType = entityTypesQuery.data?.find((t) => t.id === entityTypeId)
   const debouncedTitle = useDebouncedValue(title, 500)
+  // A code is not a title: searching it finds nothing, then offers a work named after it.
+  const typedCode = readBarcode(title)
   /**
    * The categories to search in: the one that is chosen, or ALL
    * those that have a source when none is (batch 145).
@@ -201,7 +204,7 @@ function SearchPageContenu() {
   // ran a search doomed to find nothing, then displayed "Aucun
   // résultat pour ce titre" - a failure announced where there was quite
   // simply nothing to search.
-  const searchEnabled = !estInvite && typesCherches.length > 0 && debouncedTitle.trim().length >= 3
+  const searchEnabled = !estInvite && typesCherches.length > 0 && debouncedTitle.trim().length >= 3 && !readBarcode(debouncedTitle)
   // The LOCAL search, for its part, does not depend on any provider: it queries
   // the catalogue already in the database, for free. Tying it to searchEnabled
   // deprived of the anti-duplicate safeguard ("Déjà dans ta collection", see below)
@@ -398,6 +401,7 @@ function SearchPageContenu() {
   const manualTypes = selectedType ? [selectedType] : (entityTypesQuery.data ?? [])
   const canAddByHand =
     !estInvite &&
+    !typedCode &&
     title.trim() !== '' &&
     manualTypes.length > 0 &&
     (typesCherches.length === 0 || (debouncedTitle === title && !showSearching))
@@ -672,7 +676,14 @@ function SearchPageContenu() {
         </div>
       )}
 
-      {catalogueVide && (
+      {typedCode && !estInvite && (
+        <Link to={`/scan?code=${typedCode}`} className="btn-primaire w-fit">
+          <ScanLine size={16} />
+          Chercher le code-barres {typedCode}
+        </Link>
+      )}
+
+      {catalogueVide && (!typedCode || estInvite) && (
         <EtatVide
           compact
           icone={SearchX}

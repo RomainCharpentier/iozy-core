@@ -10,6 +10,7 @@ import { invaliderApresPossession } from '@/common/lib/invalidations'
 import { estBienCouvert, ligneCouverture, montantEstime, phraseCouverture } from '@/common/lib/couverture'
 import { grouperLignes } from '@/common/lib/groupesAAcheter'
 import { isoLocal } from '@/common/lib/releaseDate'
+import { readBarcode } from '@/common/lib/barcode'
 import { useToast } from '@/common/lib/toast'
 import { searchEntities } from '@/common/api/entities'
 import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
@@ -62,12 +63,6 @@ function SmallCover({ src, title }: { src: string | null; title: string }) {
 function lireTome(texte: string): { titre: string; numero: number } | null {
   const lu = /^(.+?)\s+(\d{1,3})$/.exec(texte.trim())
   return lu ? { titre: lu[1], numero: Number(lu[2]) } : null
-}
-
-/** "978-2-7234-8852-5": the digits of a barcode (EAN-8, UPC, EAN-13) or of an old ISBN, spaces and dashes aside. */
-function readBarcode(text: string): string | null {
-  const code = text.replace(/[\s-]/g, '').toUpperCase()
-  return /^(\d{8}|\d{9}[\dX]|\d{12,13})$/.test(code) ? code : null
 }
 
 /** "valeur": the new price of the collection, with what it covers (A-28). An empty collection has none. */

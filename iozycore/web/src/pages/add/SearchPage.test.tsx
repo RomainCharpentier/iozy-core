@@ -144,6 +144,24 @@ describe('a title no source knows', () => {
   })
 })
 
+describe('a typed barcode', () => {
+  it('leads to the scan: neither a title to search, nor the name of a work to create', async () => {
+    metadata.searchMetadata.mockResolvedValue([])
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Manga' })).toBeInTheDocument())
+    await userEvent.type(screen.getByRole('textbox'), '978-2-7234-8852-5')
+
+    expect(screen.getByRole('link', { name: 'Chercher le code-barres 9782723488525' })).toHaveAttribute(
+      'href',
+      '/scan?code=9782723488525',
+    )
+    // Past the delay of the search.
+    await waitFor(() => expect(api.searchEntities).toHaveBeenCalledWith(expect.objectContaining({ q: '978-2-7234-8852-5' })), { timeout: 3000 })
+    expect(metadata.searchMetadata).not.toHaveBeenCalled()
+    expect(screen.queryByText(/^Ajouter «/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Aucune œuvre ne correspond à cette recherche.')).not.toBeInTheDocument()
+  })
+})
+
 describe('the tags', () => {
   it('offers no row of tags when none exist', async () => {
     // The filter that never filters anything - already refused on My collection.

@@ -66,6 +66,11 @@ export function titreLigne(tout: ToBuyLineDto): string {
   return `${ligne.title}, ${queDesTomes ? quoi.replace(/^Tome(s?) /, 'tome$1\u00a0') : quoi}`
 }
 
+/** "Pas ce tome", or "Pas celui-ci" for an expansion: what sets an element aside. */
+export function libelleEcarter(ligne: ToBuyLineDto): string {
+  return ligne.elements.every((e) => TOME.test(e.label)) ? 'Pas ce tome' : 'Pas celui-ci'
+}
+
 /** "vendredi 13 novembre", "en novembre 2026". */
 export function libelleSortie(date: string): string {
   const parts = parseReleaseDate(date)

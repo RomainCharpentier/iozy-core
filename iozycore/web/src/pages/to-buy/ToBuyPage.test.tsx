@@ -346,6 +346,16 @@ describe('the to-buy page', () => {
     await waitFor(() => expect(oeuvres.includeElement).toHaveBeenCalledTimes(2))
   })
 
+  it('does not call an expansion a volume when setting it aside', async () => {
+    const marins = { ...CATAN.elements[0], key: 'marins', label: 'Marins' }
+    api.listToBuy.mockResolvedValue([{ ...CATAN, title: 'Catan', kind: 'COMPLETE', elements: [marins] }])
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Catan' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Pas celui-ci' }))
+    expect(screen.getByRole('dialog', { name: 'Pas celui-ci : Catan' })).toBeInTheDocument()
+  })
+
   it('empties the choice on Escape', async () => {
     afficher()
 

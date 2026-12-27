@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import type { ToBuyLineDto } from '@/common/types/api'
+import { libelleEcarter } from '@/common/lib/libellesAchat'
 import type { Arret } from './useArreterDeVouloir'
 
 const CHOIX: Record<'suivi' | 'envie', { arret: Arret; titre: string }[]> = {
@@ -87,7 +88,7 @@ export function MenuLigne({
                 }}
                 className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-surface2 focus-visible:bg-surface2"
               >
-                <span className="text-sm font-semibold text-textPrimary">Pas ce tome</span>
+                <span className="text-sm font-semibold text-textPrimary">{libelleEcarter(ligne)}</span>
               </button>
             </li>
           )}

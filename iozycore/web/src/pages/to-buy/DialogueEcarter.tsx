@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
+import { libelleEcarter } from '@/common/lib/libellesAchat'
 import type { ToBuyLineDto } from '@/common/types/api'
 
 /**
@@ -37,7 +38,7 @@ export function DialogueEcarter({
       >
         <div>
           <h2 id="titre-ecarter" className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
-            Pas ce tome : {ligne.title}
+            {libelleEcarter(ligne)} : {ligne.title}
           </h2>
         </div>
         <fieldset className="flex flex-col overflow-y-auto">

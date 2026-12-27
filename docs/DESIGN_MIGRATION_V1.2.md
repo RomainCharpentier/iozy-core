@@ -4403,3 +4403,7 @@ La recherche lit « œ » comme « oe » et « æ » comme « ae », dans l'app 
 ## Lot 446 : un code-barres tapé dans le Catalogue
 
 Même défaut que la palette (lot 439), même remède : le code mène au scan, sans interroger les sources par titre ni proposer une œuvre du nom du code.
+
+## Lot 447 : une extension n'est pas un tome
+
+Dans « Mes manques », écarter une extension de jeu se disait « Pas ce tome ». C'est maintenant « Pas celui-ci » ; les mangas gardent « Pas ce tome ».

@@ -45,8 +45,16 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
   const enCours = connexion.isPending || creation.isPending || visite.isPending
   const echec = connexion.error ?? creation.error ?? visite.error
 
+  /** One refusal at a time: the last gesture clears what the others left. */
+  function clearRefusals() {
+    connexion.reset()
+    creation.reset()
+    visite.reset()
+  }
+
   function envoyer(evenement: FormEvent) {
     evenement.preventDefault()
+    clearRefusals()
     if (enCreation) {
       creation.mutate({
         email: email.trim(),
@@ -202,8 +210,13 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
       {!aucunCompteSurLInstance && (creationOuverte || invitation) && (
         <button
           type="button"
-          onClick={() => setMode(enCreation ? 'connexion' : 'creation')}
-          className="flex min-h-11 items-center self-center text-sm text-accentText underline underline-offset-4"
+          onClick={() => {
+            clearRefusals()
+            setMode(enCreation ? 'connexion' : 'creation')
+          }}
+          // The answer on its way belongs to this form: leaving it would lose the refusal, or the way in.
+          disabled={enCours}
+          className="flex min-h-11 items-center self-center text-sm text-accentText underline underline-offset-4 disabled:opacity-50"
         >
           {enCreation ? 'J’ai déjà un compte' : 'Créer un compte avec une invitation'}
         </button>
@@ -215,7 +228,10 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
       <div className="flex flex-col items-center gap-1.5 border-t border-white/5 pt-5">
           <button
             type="button"
-            onClick={() => visite.mutate(undefined, { onSuccess: onEntered })}
+            onClick={() => {
+              clearRefusals()
+              visite.mutate(undefined, { onSuccess: onEntered })
+            }}
             disabled={enCours}
             className="btn-secondaire"
           >

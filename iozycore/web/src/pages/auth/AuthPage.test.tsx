@@ -184,6 +184,39 @@ describe('an instance in service', () => {
   })
 })
 
+describe('a refusal', () => {
+  it('leaves with the form it answered, and never hides the next one', async () => {
+    await ecran({ aucunCompte: false, creationOuverte: true })
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Se connecter' })).toBeInTheDocument())
+    api.seConnecter.mockRejectedValue(new Error('Adresse ou mot de passe incorrect.'))
+    api.entrerEnVisite.mockRejectedValue(new Error('Le serveur ne répond pas.'))
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'romain@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+    expect(await screen.findByText('Adresse ou mot de passe incorrect.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Visiter sans compte' }))
+    expect(await screen.findByText('Le serveur ne répond pas.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /Créer un compte avec une invitation/ }))
+    expect(screen.queryByText('Le serveur ne répond pas.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Adresse ou mot de passe incorrect.')).not.toBeInTheDocument()
+  })
+})
+
+describe('an answer on its way', () => {
+  it('keeps its form: switching would lose it', async () => {
+    await ecran({ aucunCompte: false, creationOuverte: true })
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Se connecter' })).toBeInTheDocument())
+    api.seConnecter.mockReturnValue(new Promise(() => {}))
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'romain@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Créer un compte avec une invitation/ })).toBeDisabled())
+  })
+})
+
 describe('the sign-in', () => {
   it('sends what was typed, and nothing else', async () => {
     await ecran({ aucunCompte: false, creationOuverte: false })

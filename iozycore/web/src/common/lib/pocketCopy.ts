@@ -1,3 +1,4 @@
+import { comparableText } from '@/common/lib/comparableText'
 import { forgetCovers } from '@/common/lib/keptCovers'
 import type { EntityTypeDto, PocketWorkDto, ToBuyLineDto } from '@/common/types/api'
 
@@ -48,20 +49,10 @@ export function clearPocketCopy(): void {
   }
 }
 
-/** Lower case, no accents, no punctuation: "Frieren" finds "Sousou no Frieren", "pokemon" finds "Pokémon". */
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-}
-
 /** The text holds every word typed, in any order. Nothing typed: true. */
 export function holdsWords(text: string, query: string): boolean {
-  const normalized = normalize(text)
-  return normalize(query)
+  const normalized = comparableText(text)
+  return comparableText(query)
     .split(' ')
     .every((word) => normalized.includes(word))
 }
@@ -75,7 +66,7 @@ export function searchPocketCopy<T extends { entityId: string; title: string; ow
   query: string,
   toBuy: ToBuyLineDto[] = [],
 ): T[] {
-  if (normalize(query) === '') return []
+  if (comparableText(query) === '') return []
   return works.filter((w) => {
     const wanted = toBuy.filter((line) => line.entityId === w.entityId).flatMap((line) => line.elements)
     // A numbered one is "Tome 6": "tome" would find every series.

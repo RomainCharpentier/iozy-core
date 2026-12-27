@@ -34,6 +34,14 @@ public final class TexteRecherche {
                 .trim();
     }
 
+    /**
+     * The text as one searches it: "coeur" finds "Cœur". Kept apart from
+     * {@link #normaliser}, whose result is a key stored in volume_search_cache.
+     */
+    public static String pourRecherche(String texte) {
+        return normaliser(texte).replace("œ", "oe").replace("æ", "ae");
+    }
+
     /** True if {@code requete} (already normalized or not) appears in {@code texte}. */
     public static boolean contient(String texte, String requete) {
         String r = normaliser(requete);

@@ -112,7 +112,7 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
     @Override
     public List<Entity> search(String titleQuery, UUID entityTypeId, UUID tagId) {
         List<Entity> perimetre = withVariants(entityJpaRepository.findByFiltres(entityTypeId, tagId));
-        String requete = TexteRecherche.normaliser(titleQuery);
+        String requete = TexteRecherche.pourRecherche(titleQuery);
         if (requete.isEmpty()) {
             return perimetre;
         }
@@ -134,7 +134,7 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
     }
 
     private static int rangDe(Entity entity, String requete) {
-        String titre = TexteRecherche.normaliser(entity.title());
+        String titre = TexteRecherche.pourRecherche(entity.title());
         if (titre.startsWith(requete)) {
             return 0;
         }
@@ -148,7 +148,7 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
         }
         for (String cle : ATTRIBUTS_CHERCHES) {
             Object valeur = entity.attributes().get(cle);
-            if (valeur instanceof String s && TexteRecherche.contientChaqueMot(TexteRecherche.normaliser(s), requete)) {
+            if (valeur instanceof String s && TexteRecherche.contientChaqueMot(TexteRecherche.pourRecherche(s), requete)) {
                 return 3;
             }
         }

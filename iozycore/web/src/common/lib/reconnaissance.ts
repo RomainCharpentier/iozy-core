@@ -1,3 +1,4 @@
+import { comparableText } from '@/common/lib/comparableText'
 import type { RecognitionConfidence, RecognitionStatus, RecognizedItemDto } from '@/common/types/listingRecognition'
 
 /**
@@ -51,5 +52,5 @@ export function identite(item: RecognizedItemDto): string {
 }
 
 export function cleSerie(item: RecognizedItemDto): string {
-  return item.seriesTitleAsRead.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return comparableText(item.seriesTitleAsRead)
 }

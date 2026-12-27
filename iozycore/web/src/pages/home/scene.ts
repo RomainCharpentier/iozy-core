@@ -1,3 +1,4 @@
+import { comparableText } from '@/common/lib/comparableText'
 import { doneFirst } from '@/common/lib/experiences'
 import { grouperLignes, raisonDeLaLigne } from '@/common/lib/groupesAAcheter'
 import { titreLigne } from '@/common/lib/libellesAchat'
@@ -95,16 +96,6 @@ const MAX_BANDE = 8
 /** The types of experience that are not "done": the rest say one lived the work. */
 const PAS_FAIT = new Set(['IN_PROGRESS', 'ABANDONED'])
 const PARTICIPE: Record<string, string> = { READ: 'lu', FINISHED: 'fini', PLAYED: 'joué', WATCHED: 'vu', LISTENED: 'écouté' }
-
-/** A title as two spellings of it compare: no case, no accent, no punctuation. */
-export function normaliser(titre: string): string {
-  return titre
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-}
 
 /** Whole calendar days since a day or an instant: 0 is today. */
 function joursDepuis(quand: string, now: Date): number {
@@ -339,12 +330,12 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
   })
 
   // An idea the collector has since wished or bought is no longer an idea; one without a cover leaves a hole.
-  const connus = new Set(oeuvres.map((o) => normaliser(o.title)))
+  const connus = new Set(oeuvres.map((o) => comparableText(o.title)))
   const ideesNeuves = idees
-    .filter((i) => i.imageUrl && !connus.has(normaliser(i.title)))
+    .filter((i) => i.imageUrl && !connus.has(comparableText(i.title)))
     .slice(0, MAX_BANDE)
     .map((i) => ({
-      cle: `idee-${normaliser(i.title)}`,
+      cle: `idee-${comparableText(i.title)}`,
       titre: i.title,
       sousTitre: i.why,
       couverture: i.imageUrl,

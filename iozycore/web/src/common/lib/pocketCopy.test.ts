@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { PocketWorkDto } from '@/common/types/api'
-import { searchPocketCopy, writePocketCopy, clearPocketCopy, readPocketCopy, pocketLine, numberRanges } from './pocketCopy'
+import { holdsWords, searchPocketCopy, writePocketCopy, clearPocketCopy, readPocketCopy, pocketLine, numberRanges } from './pocketCopy'
 
 function oeuvre(partiel: Partial<PocketWorkDto>): PocketWorkDto {
   return {
@@ -38,6 +38,15 @@ describe('the pocket copy', () => {
     expect(searchPocketCopy(works, 'frieren').map((w) => w.title)).toEqual(['Sousou no Frieren'])
     expect(searchPocketCopy(works, 'ecarlate pokemon').map((w) => w.title)).toEqual(['Pokémon Écarlate'])
     expect(searchPocketCopy(works, '   ')).toEqual([])
+  })
+
+  it('finds "Cœur" typed "coeur", and a title in any script', () => {
+    const works = [oeuvre({ title: 'Cœur de pierre' }), oeuvre({ title: '進撃の巨人' }), oeuvre({ title: 'One Piece' })]
+    expect(searchPocketCopy(works, 'coeur').map((w) => w.title)).toEqual(['Cœur de pierre'])
+    expect(searchPocketCopy(works, '進撃').map((w) => w.title)).toEqual(['進撃の巨人'])
+    // "Ma collection" filters with this one alone: an unread text let every title through.
+    expect(holdsWords('One Piece', '進撃')).toBe(false)
+    expect(holdsWords('One Piece', '')).toBe(true)
   })
 
   it('finds and names an expansion or a copy, not only the work', () => {

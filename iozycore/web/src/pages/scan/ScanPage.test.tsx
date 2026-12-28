@@ -13,7 +13,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ScanPage } from './ScanPage'
-import { typeDeCollection } from '@/test/fixtures'
+import { edition, typeDeCollection } from '@/test/fixtures'
 import { ApiError } from '@/common/api/client'
 
 const metadata = vi.hoisted(() => ({ lookupBarcode: vi.fn(), learnBarcode: vi.fn() }))
@@ -24,6 +24,8 @@ vi.mock('@/common/api/entities', () => ({ quickAdd: api.quickAdd, getEntity: api
 vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: api.listEntityTypes }))
 const oeuvres = vi.hoisted(() => ({ fetchWork: vi.fn() }))
 vi.mock('@/common/api/works', () => oeuvres)
+const insights = vi.hoisted(() => ({ getEntityProgress: vi.fn() }))
+vi.mock('@/common/api/insights', () => insights)
 vi.mock('@/common/hooks/useWishlist', () => ({
   useWishlist: () => ({ entries: [], variantsVoulus: new Set(), isLoading: false, entryFor: () => undefined }),
 }))
@@ -58,6 +60,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   api.listEntityTypes.mockResolvedValue([MANGA])
   api.searchEntities.mockResolvedValue([])
+  insights.getEntityProgress.mockResolvedValue({ editions: [] })
   api.quickAdd.mockResolvedValue({ matchedExistingVariant: false })
   metadata.lookupBarcode.mockResolvedValue({
     source: 'OPEN_LIBRARY',
@@ -150,6 +153,20 @@ describe('a scan in a shop', () => {
 
     expect(await screen.findByText('À toi')).toBeInTheDocument()
     expect(oeuvres.fetchWork).toHaveBeenCalledWith('op')
+  })
+
+  it('reads the scanned edition, not the one the page counts', async () => {
+    api.searchEntities.mockResolvedValue([{ id: 'op', title: 'One Piece', variants: [{ id: 'v2', label: 'Tome 2', attributes: { volumeNumber: 2, edition: 'Glénat' } }] }])
+    oeuvres.fetchWork.mockResolvedValue({
+      elements: [
+        { key: 'volume-1', number: 1, state: 'MISSING', countedAsMissing: true, variantId: null },
+        { key: 'volume-2', number: 2, state: 'OWNED', countedAsMissing: false, variantId: 'v2' },
+      ],
+    })
+    insights.getEntityProgress.mockResolvedValue({ editions: [edition({ nom: 'Édition originale', possedes: [1], total: null })] })
+    await scanned()
+
+    expect(await screen.findByText('À toi')).toBeInTheDocument()
   })
 
   it('takes the work of that title, not another one that starts the same', async () => {

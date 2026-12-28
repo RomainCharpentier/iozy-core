@@ -4582,3 +4582,8 @@ Déposer une autre jaquette sur un rang pendant « Classer rapidement » faisait
 ## Lot 482 : un vieil ISBN dans le catalogue
 
 Un ISBN à 10 chiffres saisi dans le catalogue est lu comme un EAN-13, comme sur la page Scan. `isbn.ts` passe dans `common/lib`.
+
+
+## Lot 483 : le scan lit l'édition scannée
+
+« Pas chez toi » pouvait s'afficher pour un tome possédé dans une autre édition que celle comptée par la page, et l'inverse. Quand l'œuvre a l'édition scannée, c'est elle qui répond.

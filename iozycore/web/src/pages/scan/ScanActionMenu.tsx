@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, ListPlus, Pencil, ShoppingBag, SkipForward, X } from 'lucide-react'
+import { getEntityProgress } from '@/common/api/insights'
 import { fetchWork } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { etatScan, LIBELLES_ETAT_SCAN } from './etatScan'
 import { useModalA11y } from '@/common/hooks/useModalA11y'
+import { useWishlist } from '@/common/hooks/useWishlist'
 import { WishlistToggle } from '@/common/components/WishlistToggle'
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
 import type { EntityResponse, MetadataCandidateDto } from '@/common/types/api'
@@ -79,7 +81,16 @@ export function ScanActionMenu({
     queryFn: () => fetchWork(existingEntity!.id),
     enabled: existingEntity !== null,
   })
-  const etat = !pending.unsure && (existingEntity === null || oeuvre.isSuccess) ? etatScan(oeuvre.data ?? null, volumeNumber) : null
+  // The work counts one edition: the scanned one may be another. Without this answer, the work alone speaks.
+  const editions = useQuery({
+    queryKey: queryKeys.insights.progressOf(existingEntity?.id ?? ''),
+    queryFn: () => getEntityProgress(existingEntity!.id),
+    enabled: existingEntity !== null && !!edition && volumeNumber !== undefined,
+    retry: false,
+  })
+  const { variantsVoulus } = useWishlist()
+  const lu = existingEntity === null || (oeuvre.isSuccess && !editions.isLoading)
+  const etat = !pending.unsure && lu ? etatScan(oeuvre.data ?? null, volumeNumber, edition, editions.data?.editions, existingEntity?.variants, variantsVoulus) : null
 
   return (
     <>

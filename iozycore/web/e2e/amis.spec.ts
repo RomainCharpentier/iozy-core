@@ -22,6 +22,9 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   expect((await page.request.post('/api/entities/quick-add', { headers: entetes, data: { entityTypeId, title: `Chez moi ${suffixe}`, condition: 'NEW' } })).ok()).toBe(true)
 
   const lui = await nouveauCompte(browser, pseudo)
+  // His too, or his friends would not list a page that does not open.
+  const sesEntetes = { 'X-XSRF-TOKEN': await jetonCsrf(lui.page) }
+  expect((await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: `Chez lui ${suffixe}`, condition: 'NEW' } })).ok()).toBe(true)
 
   // --- He finds the suite's account by its pseudo, from the search, and asks from its page
   await lui.page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
@@ -58,7 +61,6 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await expect(page.getByRole('button', { name: 'Je l’offre' })).toHaveCount(0)
 
   // --- What he adds shows on the wall of the suite's account once he opens his activity, not before
-  const sesEntetes = { 'X-XSRF-TOKEN': await jetonCsrf(lui.page) }
   const work = `Mur ${suffixe}`
   const added = await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: work, condition: 'NEW' } })
   expect(added.ok()).toBe(true)

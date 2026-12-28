@@ -1,3 +1,4 @@
+import { invaliderApresExperience } from '@/common/lib/invalidations'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { recordExperience } from '@/common/api/experiences'
@@ -5,7 +6,6 @@ import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { variantLabel } from '@/common/lib/attributsTome'
 import { doneFirst, libelleExperienceType } from '@/common/lib/experiences'
-import { queryKeys } from '@/common/lib/queryKeys'
 import { isoLocal } from '@/common/lib/releaseDate'
 import type { VariantDto } from '@/common/types/api'
 import { RatingPicker } from './RatingPicker'
@@ -40,9 +40,7 @@ export function ExperienceForm({
   const addMutation = useMutation({
     mutationFn: recordExperience,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.experiences(entityId) })
-      // The averages and the yearly review are counted on the experiences.
-      queryClient.invalidateQueries({ queryKey: ['insights'] })
+      invaliderApresExperience(queryClient)
       setVariantId('')
       setRating(null)
       setComment('')

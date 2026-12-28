@@ -10,6 +10,7 @@ import { Squelette } from '@/common/components/Squelette'
 import { useJeLAi } from '@/common/hooks/useJeLAi'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { isoLocal } from '@/common/lib/releaseDate'
+import { invaliderApresExperience } from '@/common/lib/invalidations'
 import { useToast } from '@/common/lib/toast'
 import { stripAround, type ChezToi, type Scene } from './scene'
 import { useAccueil } from './useAccueil'
@@ -167,8 +168,7 @@ function ScenePrincipale({
       recordExperience({ entityId: x.entityId, experienceType: x.experienceType, occurredAt: isoLocal(new Date()) }),
     onSuccess: () => {
       toast(`${scene.titre} : noté pour aujourd’hui`)
-      void queryClient.invalidateQueries({ queryKey: ['experiences'] })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.friendsActivity })
+      invaliderApresExperience(queryClient)
     },
     onError: (error) => toast(`Impossible de le noter : ${error.message}`),
   })

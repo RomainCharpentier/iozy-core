@@ -55,7 +55,6 @@ export function ExperiencesSection({ entityId, experiences, allowedExperienceTyp
           <ExperienceRow
             key={experience.id}
             experience={experience}
-            entityId={entityId}
             variant={experience.variantId ? variantsById.get(experience.variantId) : undefined}
             parTome={variants.length > 0}
           />

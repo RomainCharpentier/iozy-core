@@ -73,6 +73,8 @@ export function invaliderApresEnvie(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
   // A wish is a line to buy (batch 216).
   queryClient.invalidateQueries({ queryKey: queryKeys.purchases.toBuy })
+  // The profile shows the wishes.
+  queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
 }
 
 /**
@@ -108,6 +110,8 @@ export function invaliderApresSuivi(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
   // The removed wish was a line to buy.
   queryClient.invalidateQueries({ queryKey: queryKeys.purchases.toBuy })
+  // The profile shows the wishes.
+  queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
 }
 
 /**
@@ -155,4 +159,14 @@ export function invalidateAfterWorkLooks(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
   invalidateRankings(queryClient)
+}
+
+/** After an entry of the reading or playing log is added, changed or removed. */
+export function invaliderApresExperience(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: ['experiences'] })
+  // The averages, the statistics and the yearly review are counted on it.
+  queryClient.invalidateQueries({ queryKey: ['insights'] })
+  // "En ce moment" on the profile, and what friends see.
+  queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
+  queryClient.invalidateQueries({ queryKey: queryKeys.friendsActivity })
 }

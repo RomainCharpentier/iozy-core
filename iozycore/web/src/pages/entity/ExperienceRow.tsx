@@ -4,7 +4,7 @@ import { MoreHorizontal, Star, Users } from 'lucide-react'
 import { RatingPicker } from './RatingPicker'
 import { ShareWithFriends } from './ShareWithFriends'
 import { deleteExperience, recordExperience, updateExperience } from '@/common/api/experiences'
-import { queryKeys } from '@/common/lib/queryKeys'
+import { invaliderApresExperience } from '@/common/lib/invalidations'
 import { useToast } from '@/common/lib/toast'
 import { variantLabel } from '@/common/lib/attributsTome'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
@@ -32,12 +32,10 @@ import { formaterDateCourte } from '@/common/lib/formats'
  */
 export function ExperienceRow({
   experience,
-  entityId,
   variant,
   parTome = true,
 }: {
   experience: ExperienceResponse
-  entityId: string
   variant?: VariantDto
   /** False for a work that is owned as a single piece (video game, board
    *  game): "Toute la série" means nothing there, the date is enough. */
@@ -52,11 +50,7 @@ export function ExperienceRow({
   const [shared, setShared] = useState(experience.shared)
 
   function invalidate() {
-    queryClient.invalidateQueries({ queryKey: queryKeys.experiences(entityId) })
-    // The average rating, the statistics and the yearly review are computed on
-    // the experiences: leaving them in cache would show an average that no
-    // longer matches what the detail page shows.
-    queryClient.invalidateQueries({ queryKey: ['insights'] })
+    invaliderApresExperience(queryClient)
   }
 
   const updateMutation = useMutation({

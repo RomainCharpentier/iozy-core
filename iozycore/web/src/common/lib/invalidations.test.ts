@@ -20,6 +20,7 @@ import {
   invalidateAfterReferenceEdition,
   invalidateAfterWorkLooks,
   invaliderApresEnvie,
+  invaliderApresExperience,
   invaliderApresPossession,
   invaliderApresSuivi,
 } from './invalidations'
@@ -84,6 +85,7 @@ describe('after a wish', () => {
       'insights/progress',
       'works',
       'purchases/toBuy',
+      'share/my-space',
     ])
   })
 })
@@ -107,7 +109,23 @@ describe('after a follow', () => {
   it('invalidates the follow, the wish it may have removed, the catalog and the calendar', () => {
     const { client, prefixes } = clientEspion()
     invaliderApresSuivi(client)
-    expect(prefixes()).toEqual(['followedWorks', 'wishlist', 'entities', 'insights/releases', 'works', 'purchases/toBuy'])
+    expect(prefixes()).toEqual([
+      'followedWorks',
+      'wishlist',
+      'entities',
+      'insights/releases',
+      'works',
+      'purchases/toBuy',
+      'share/my-space',
+    ])
+  })
+})
+
+describe('after something lived with a work', () => {
+  it('invalidates the log, the figures counted on it, the profile and what friends see', () => {
+    const { client, prefixes } = clientEspion()
+    invaliderApresExperience(client)
+    expect(prefixes()).toEqual(['experiences', 'insights', 'share/my-space', 'share/friends/activity'])
   })
 })
 

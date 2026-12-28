@@ -4517,3 +4517,8 @@ Le serveur comptait ses jours en temps universel : un tome ajouté à 0 h 30 ét
 ## Lot 469 : entre amis
 
 Un ami dont la page se ferme peut encore être retiré, depuis cette page ; un inconnu n'y voit toujours rien. « Je l'offre » refusé dit pourquoi, même si l'envie a disparu entre-temps.
+
+
+## Lot 470 : le profil suit
+
+Une envie, un suivi ou une lecture notée se voient tout de suite sur le profil.

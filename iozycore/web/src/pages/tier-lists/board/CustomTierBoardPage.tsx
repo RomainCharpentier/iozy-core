@@ -49,11 +49,11 @@ export function CustomTierBoardPage() {
 
   const rankMutation = useMutation({
     mutationFn: ({ entityId, rank }: { entityId: string; rank: Rank | null }) => setTierListItemRank(id!, entityId, rank),
-    onSuccess: () => {
+    onSuccess: (_saved, { entityId }) => {
       invalidateRankings(queryClient)
       // Quick ranking: chaining to the next work replaces the
       // closing of the picker (see useQuickRank).
-      if (quickRank.isActive) quickRank.next()
+      if (quickRank.isActive) quickRank.ranked(entityId)
       else setActiveEntry(null)
     },
   })

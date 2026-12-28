@@ -4572,3 +4572,8 @@ Changer la jaquette ou le total pendant une saisie effaçait la saisie. Vider l'
 ## Lot 480 : corriger le bon total
 
 Avec la série entière dans les envies, « Corriger » proposait 43 pour une édition de 42 tomes, et l'enregistrer l'augmentait à chaque fois.
+
+
+## Lot 481 : le classement rapide ne saute personne
+
+Déposer une autre jaquette sur un rang pendant « Classer rapidement » faisait passer l'œuvre demandée sans la classer.

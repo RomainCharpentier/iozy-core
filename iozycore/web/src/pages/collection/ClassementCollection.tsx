@@ -37,10 +37,10 @@ function Tableau({ board }: { board: GeneralBoardDto }) {
 
   const rankMutation = useMutation({
     mutationFn: ({ entityId, rank }: { entityId: string; rank: Rank | null }) => setGeneralRank(entityId, rank),
-    onSuccess: () => {
+    onSuccess: (_saved, { entityId }) => {
       invalidateRankings(queryClient)
       // In quick ranking, the bar stays open on the next work of the queue.
-      if (quickRank.isActive) quickRank.next()
+      if (quickRank.isActive) quickRank.ranked(entityId)
       else setActiveEntry(null)
     },
   })

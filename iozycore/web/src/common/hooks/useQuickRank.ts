@@ -36,6 +36,16 @@ export function useQuickRank() {
     })
   }, [])
 
+  /** A work was just ranked: the next one if it was the one asked, else it only leaves the queue. */
+  const ranked = useCallback((entityId: string) => {
+    setRun((current) => {
+      const at = current?.queue.findIndex((entry) => entry.entityId === entityId) ?? -1
+      if (current === null || at < current.index) return current
+      if (at === current.index) return at + 1 >= current.queue.length ? null : { queue: current.queue, index: at + 1 }
+      return { queue: current.queue.filter((entry) => entry.entityId !== entityId), index: current.index }
+    })
+  }, [])
+
   const isActive = run !== null
   const current = run ? (run.queue[run.index] ?? null) : null
 
@@ -47,5 +57,6 @@ export function useQuickRank() {
     start,
     stop,
     next,
+    ranked,
   }
 }

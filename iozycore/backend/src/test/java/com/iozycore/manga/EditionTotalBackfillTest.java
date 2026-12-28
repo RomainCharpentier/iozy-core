@@ -111,6 +111,24 @@ class EditionTotalBackfillTest {
         assertThat(after.totalSource()).isEqualTo(TotalSource.MANUAL);
     }
 
+    /** A search lasts seconds: what someone types meanwhile must win. */
+    @Test
+    void keeps_a_total_typed_while_the_sources_were_searched() {
+        Entity berserk = serie("Berserk");
+        tome(berserk, 1, "Glénat");
+        entities.save(berserk);
+        MangaEdition unknown = editions.save(MangaEdition.create(berserk.id(), "Berserk", "Glénat",
+                EditionTier.STANDARD, null, null, null, false, false, null));
+        provider.answers.put("Berserk", candidates("Glénat", 42));
+        provider.meanwhile = () -> editions.save(unknown.withManualTotal(41));
+
+        backfill(10).run();
+
+        MangaEdition after = editions.findById(unknown.id()).orElseThrow();
+        assertThat(after.totalVolumes()).isEqualTo(41);
+        assertThat(after.totalSource()).isEqualTo(TotalSource.MANUAL);
+    }
+
     @Test
     void a_silent_provider_changes_nothing_throws_nothing_and_sends_the_series_to_the_back() {
         Entity a = serie("A");
@@ -239,6 +257,7 @@ class EditionTotalBackfillTest {
         final Map<String, List<VolumeCandidate>> answers = new HashMap<>();
         final List<String> titles = new ArrayList<>();
         Integer failAfter;
+        Runnable meanwhile = () -> { };
 
         @Override
         public boolean supports(EntityType entityType) {
@@ -248,6 +267,7 @@ class EditionTotalBackfillTest {
         @Override
         public List<VolumeCandidate> searchVolumes(String seriesTitle, String author, List<String> excludedTitleFragments) {
             titles.add(seriesTitle);
+            meanwhile.run();
             if (failAfter != null && titles.size() > failAfter) {
                 throw new QuotaExceededException("quota dépassé");
             }

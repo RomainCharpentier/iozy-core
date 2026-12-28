@@ -4457,3 +4457,8 @@ Dans l'analyse d'une annonce, un second lien gardait le titre, le prix et les ph
 ## Lot 456 : une restauration ne fige plus les totaux
 
 L'export oubliait d'où vient le total d'une édition : restauré, il passait pour saisi à la main et ne se mettait plus à jour. Un élément écarté sans numéro reste écarté après une restauration.
+
+
+## Lot 457 : un total saisi l'emporte sur la recherche en cours
+
+La recherche des totaux relit l'édition juste avant d'écrire.

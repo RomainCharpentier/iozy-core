@@ -197,7 +197,9 @@ public class EditionTotalBackfill {
                     // A silent source may hold this edition: do not mark it as checked.
                     continue;
                 }
-                MangaEdition edition = entry.getValue() != null ? entry.getValue() : createEdition(entity, name);
+                // Read again: a total can be typed during the search, and it must win.
+                MangaEdition edition = entry.getValue() != null
+                        ? mangaEditionRepository.findById(entry.getValue().id()).orElse(null) : createEdition(entity, name);
                 if (edition == null) {
                     continue;
                 }

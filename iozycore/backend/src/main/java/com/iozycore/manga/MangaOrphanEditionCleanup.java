@@ -4,6 +4,7 @@ import com.iozycore.core.application.VariantDeletionHook;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
+import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,13 @@ public class MangaOrphanEditionCleanup implements VariantDeletionHook {
         if (encoreReferencee || !marketPriceObservationRepository.findByEditionId(mangaEditionId).isEmpty()) {
             return;
         }
-        mangaEditionRepository.deleteById(mangaEditionId);
+        // The edition of a homonym, or of a work renamed since: its own volumes still carry it.
+        boolean ofAnotherWork = mangaEditionRepository.findById(mangaEditionId)
+                .map(MangaEdition::entityId)
+                .filter(owner -> !owner.equals(oeuvre.id()))
+                .isPresent();
+        if (!ofAnotherWork) {
+            mangaEditionRepository.deleteById(mangaEditionId);
+        }
     }
 }

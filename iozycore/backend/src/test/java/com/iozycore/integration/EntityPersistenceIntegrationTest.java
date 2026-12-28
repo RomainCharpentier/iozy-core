@@ -259,6 +259,27 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
                 new BigDecimal("150"), ListingPlatform.VINTED, null, LocalDate.now(), "Lot Vinted"));
 
         variantDeletionService.delete(entity.id(), variant.id()); // throws nothing
+    @Test
+    void deleting_a_volume_leaves_the_edition_of_another_work_alone() {
+        Entity owner = Entity.create(EntityTypeFixtures.MANGA.id(), "Renamed " + UUID.randomUUID());
+        Variant theirs = owner.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        entityRepository.save(owner);
+        MangaEdition edition = mangaEditionRepository.save(MangaEdition.create(owner.id(), "Doubt " + UUID.randomUUID(),
+                "Ki-oon", EditionTier.STANDARD, "Ki-oon", 4, null, false, false, null));
+        owner.linkVariantToEdition(theirs.id(), edition.id());
+        entityRepository.save(owner);
+        Entity homonym = Entity.create(EntityTypeFixtures.MANGA.id(), edition.seriesTitle());
+        Variant variant = homonym.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        entityRepository.save(homonym);
+        homonym.linkVariantToEdition(variant.id(), edition.id());
+        entityRepository.save(homonym);
+
+        variantDeletionService.delete(homonym.id(), variant.id());
+        entityManager.flush();
+
+        assertThat(mangaEditionRepository.findById(edition.id())).isPresent();
+    }
+
 
         assertThat(mangaEditionRepository.findById(edition.id())).isPresent(); // kept
         Entity reloaded = entityRepository.findById(entity.id()).orElseThrow();

@@ -4547,3 +4547,8 @@ Le même numéro peut exister avec et sans nom d'édition. La page prenait l'un 
 ## Lot 475 : deux exemplaires valent deux
 
 Deux exemplaires du même tome comptaient pour un seul dans la valeur, et pour deux dans « prix connu pour X sur Y ».
+
+
+## Lot 476 : l'édition d'une autre œuvre
+
+Supprimer un tome d'une œuvre homonyme (ou d'une œuvre renommée depuis) essayait d'effacer l'édition de l'autre, et la suppression échouait.

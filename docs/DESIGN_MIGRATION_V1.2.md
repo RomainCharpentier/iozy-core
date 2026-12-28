@@ -4522,3 +4522,8 @@ Un ami dont la page se ferme peut encore être retiré, depuis cette page ; un i
 ## Lot 470 : le profil suit
 
 Une envie, un suivi ou une lecture notée se voient tout de suite sur le profil.
+
+
+## Lot 471 : annuler rend l'état d'avant
+
+Annuler une précommande suit de nouveau l'œuvre qui l'était. Remettre des envies ne s'arrête plus à la première refusée. « Dates à préciser » donne à chaque sortie son mois.

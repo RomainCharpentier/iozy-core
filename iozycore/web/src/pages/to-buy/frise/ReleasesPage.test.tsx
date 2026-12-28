@@ -17,7 +17,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { ReleasesPage } from './ReleasesPage'
 import { ToastProvider } from '@/common/components/Toast'
-import { liensAbonnement } from './releaseCalendar'
+import { liensAbonnement, moisDansLaPhrase } from './releaseCalendar'
 import { typeDeCollection } from '@/test/fixtures'
 import { isoLocal } from '@/common/lib/releaseDate'
 import type { ReleaseEntryDto, ToBuyLineDto } from '@/common/types/api'
@@ -32,6 +32,8 @@ const ownerships = vi.hoisted(() => ({ listOwnerships: vi.fn(), deleteOwnership:
 vi.mock('@/common/api/ownerships', () => ownerships)
 const wishlist = vi.hoisted(() => ({ addToWishlist: vi.fn() }))
 vi.mock('@/common/api/wishlist', () => wishlist)
+const follows = vi.hoisted(() => ({ listFollowedWorks: vi.fn(), followWork: vi.fn() }))
+vi.mock('@/common/api/followedWork', () => follows)
 const calendar = vi.hoisted(() => ({ subscribeToCalendar: vi.fn(), revokeCalendarSubscription: vi.fn() }))
 vi.mock('@/common/api/calendar', () => calendar)
 const purchases = vi.hoisted(() => ({ listToBuy: vi.fn(), acquireElement: vi.fn() }))
@@ -114,6 +116,7 @@ beforeEach(() => {
   auth.estInvite = false
   types.listEntityTypes.mockResolvedValue([MANGA, VINYLE])
   purchases.listToBuy.mockResolvedValue([])
+  follows.listFollowedWorks.mockResolvedValue([])
   insights.getReleaseRefreshStatus.mockResolvedValue({ available: false, running: false, lastRun: null })
 })
 
@@ -213,6 +216,34 @@ describe('ReleasesPage', () => {
     // Only the copy this gesture made goes: the one that was there before stays.
     expect(ownerships.deleteOwnership).toHaveBeenCalledTimes(1)
     expect(ownerships.deleteOwnership).toHaveBeenCalledWith('nouveau')
+  })
+
+  it('follows the game again when its pre-order is undone', async () => {
+    const zelda = sortie({ entityId: 'zelda', entityTitle: 'Zelda', entityTypeId: VINYLE.id, label: '', volumeNumber: null, editionName: null })
+    ownerships.listOwnerships.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 'nouveau' }])
+    entities.quickAdd.mockResolvedValue({ entityId: 'zelda', matchedExistingEntity: true, variantId: null, matchedExistingVariant: false })
+    follows.listFollowedWorks.mockResolvedValue([{ entityId: 'zelda' }])
+    servir([zelda])
+    rendre()
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Zelda, dans/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai précommandé' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler' }))
+
+    await vi.waitFor(() => expect(follows.followWork).toHaveBeenCalledWith('zelda'))
+  })
+
+  it('gives each date to confirm its own month', async () => {
+    const now = new Date()
+    const mois = (plus: number) => isoLocal(new Date(now.getFullYear(), now.getMonth() + plus, 1)).slice(0, 7)
+    servir([
+      sortie({ date: mois(2), precision: 'MONTH', entityId: 'a', entityTitle: 'Akira', volumeNumber: 1 }),
+      sortie({ date: mois(4), precision: 'MONTH', entityId: 'b', entityTitle: 'Berserk', volumeNumber: 43 }),
+    ])
+    rendre()
+
+    const ligne = (await screen.findByText('dates à préciser')).closest('li')
+    expect(ligne).toHaveTextContent(new RegExp(`Akira 1, en ${moisDansLaPhrase(mois(2))} ; Berserk 43, en ${moisDansLaPhrase(mois(4))}`))
   })
 
   it('offers no pre-order for an owned release, and Escape gives the focus back to it', async () => {

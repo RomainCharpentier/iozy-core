@@ -318,6 +318,24 @@ describe('the to-buy page', () => {
     await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan', variantId: 'marins' }))
   })
 
+  it('puts back the other wishes when one of them is refused', async () => {
+    envies.listWishlist.mockResolvedValue([
+      { id: 'w1', entityId: 'catan', variantId: null, addedAt: '2026-11-01' },
+      { id: 'w2', entityId: 'catan', variantId: 'marins', addedAt: '2026-11-01' },
+    ])
+    envies.removeFromWishlist.mockResolvedValue(undefined)
+    envies.addToWishlist.mockRejectedValueOnce(new Error('Tu l’as déjà')).mockResolvedValue({})
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Catan : Marins' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Retirer de mes envies/ }))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Catan : Marins : retiré de tes envies'))
+    act(() => messages.at(-1)!.actions[0].onAction())
+
+    await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan', variantId: 'marins' }))
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Impossible d\'annuler : Tu l’as déjà'))
+  })
+
   it('sets a volume aside with "Pas ce tome", and takes it back from its type', async () => {
     oeuvres.excludeElement.mockResolvedValue(undefined)
     oeuvres.includeElement.mockResolvedValue(undefined)

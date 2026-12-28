@@ -79,7 +79,9 @@ export function ColonneSorties({
           <Ligne
             grand={aPreciser.length}
             titre={aPreciser.length > 1 ? 'dates à préciser' : 'date à préciser'}
-            detail={`${aPreciser.map(nomCourt).join(', ')}, en ${moisDansLaPhrase(aPreciser[0].date)}`}
+            detail={[...new Set(aPreciser.map((e) => e.date))]
+              .map((date) => `${aPreciser.filter((e) => e.date === date).map(nomCourt).join(', ')}, en ${moisDansLaPhrase(date)}`)
+              .join(' ; ')}
             onClick={() => onChoisir(aPreciser[0])}
           />
         )}

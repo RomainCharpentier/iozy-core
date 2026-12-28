@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { quickAdd } from '@/common/api/entities'
 import { deleteOwnership, listOwnerships } from '@/common/api/ownerships'
+import { followWork, listFollowedWorks } from '@/common/api/followedWork'
 import { addToWishlist } from '@/common/api/wishlist'
 import { invaliderApresEnvie, invaliderApresPossession } from '@/common/lib/invalidations'
 import { useToast } from '@/common/lib/toast'
@@ -23,13 +24,14 @@ export function nomDeSortie(entry: Pick<ReleaseEntryDto, 'entityTitle' | 'label'
  * <h2>Undo puts back the exact state</h2>
  * Quick-add does not name the copy it creates, and it closes the wish of what it
  * acquired. So the copies of the work are read before and after: the new ones are
- * what "Annuler" deletes. A release that was a wish (WANTED) gets its wish back.
+ * what "Annuler" deletes. A release that was a wish (WANTED) gets its wish back,
+ * and a followed work, which owning as a whole stops following, is followed again.
  */
 export function useJeLAiSortie() {
   const queryClient = useQueryClient()
   const toast = useToast()
 
-  const annuler = async (entry: ReleaseEntryDto, creees: string[]) => {
+  const annuler = async (entry: ReleaseEntryDto, { creees, suivie }: { creees: string[]; suivie: boolean }) => {
     try {
       for (const id of creees) await deleteOwnership(id)
       if (entry.relation === 'WANTED') {
@@ -39,6 +41,7 @@ export function useJeLAiSortie() {
             : { entityId: entry.entityId },
         )
       }
+      if (suivie) await followWork(entry.entityId)
     } catch (error) {
       toast(`Impossible d'annuler : ${(error as Error).message}`)
     } finally {
@@ -49,6 +52,7 @@ export function useJeLAiSortie() {
 
   return useMutation({
     mutationFn: async (entry: ReleaseEntryDto) => {
+      const suivie = entry.volumeNumber === null && (await listFollowedWorks()).some((s) => s.entityId === entry.entityId)
       const avant = new Set((await listOwnerships(entry.entityId)).map((o) => o.id))
       const ajout = await quickAdd({
         entityTypeId: entry.entityTypeId,
@@ -58,12 +62,12 @@ export function useJeLAiSortie() {
         edition: entry.editionName ?? undefined,
       })
       const apres = await listOwnerships(ajout.entityId)
-      return apres.filter((o) => !avant.has(o.id)).map((o) => o.id)
+      return { creees: apres.filter((o) => !avant.has(o.id)).map((o) => o.id), suivie }
     },
-    onSuccess: (creees, entry) => {
+    onSuccess: (fait, entry) => {
       invaliderApresPossession(queryClient)
       invaliderApresEnvie(queryClient)
-      toast(`${nomDeSortie(entry)} : précommandé`, { label: 'Annuler', onAction: () => void annuler(entry, creees) })
+      toast(`${nomDeSortie(entry)} : précommandé`, { label: 'Annuler', onAction: () => void annuler(entry, fait) })
     },
   })
 }

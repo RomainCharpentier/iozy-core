@@ -40,7 +40,12 @@ export function useArreterDeVouloir() {
       const annuler = async () => {
         try {
           if (arret === 'WISH') {
-            for (const e of envies) await addToWishlist(e.variantId ? { entityId: e.entityId, variantId: e.variantId } : { entityId: e.entityId })
+            // One refused (the whole series, when a volume is owned since) does not lose the others.
+            let refus: unknown = null
+            for (const e of envies) {
+              await addToWishlist(e.variantId ? { entityId: e.entityId, variantId: e.variantId } : { entityId: e.entityId }).catch((cause) => (refus = cause))
+            }
+            if (refus) throw refus
           } else await setCollectorStatus(ligne.entityId, 'ONGOING')
         } catch (error) {
           toast(`Impossible d'annuler : ${(error as Error).message}`)

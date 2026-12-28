@@ -381,21 +381,6 @@ FROM (VALUES
 ) AS f(a, b, asked, accepted)
 JOIN jdd_people a ON a.n = f.a JOIN jdd_people b ON b.n = f.b;
 
--- Friends book gifts in Romain's wishes, and Romain books some in theirs.
-INSERT INTO gift_reservation (wish_id, giver_id, created_at)
-SELECT x.id, g.id, now() - x.k * interval '2 days'
-FROM (SELECT id, row_number() OVER (ORDER BY added_at DESC, id) AS k
-      FROM wishlist_entry WHERE owner_id = (SELECT id FROM jdd_admin)
-        AND entity_id IN (SELECT id FROM jdd_work)) AS x
-JOIN jdd_people g ON g.n = x.k
-WHERE x.k <= 3;
-
-INSERT INTO gift_reservation (wish_id, giver_id, created_at)
-SELECT x.id, (SELECT id FROM jdd_admin), now() - interval '4 days'
-FROM (SELECT DISTINCT ON (owner_id) id, owner_id FROM wishlist_entry
-      WHERE owner_id IN ('dddddddd-0000-4000-8000-000000000001', 'dddddddd-0000-4000-8000-000000000004')
-      ORDER BY owner_id, added_at DESC, id) AS x;
-
 -- ---------------------------------------------------------------- the rest of a life
 INSERT INTO work_collector_status (id, entity_id, owner_id, status, updated_at)
 SELECT gen_random_uuid(), w.id, hd.owner,

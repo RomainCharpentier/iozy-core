@@ -945,10 +945,8 @@ Catalogue. L'autre accepte ; chacun peut défaire le lien.
 **Voir** : l'Accueil (« Chez tes amis ») et `/friends` montrent ce qu'un ami ajoute,
 note ou termine, s'il l'a ouvert dans Réglages ▸ « Ajouts et notes ». Un commentaire
 s'ouvre un par un, en notant, et se lit sur la fiche.
-**Offrir** : sur la page d'un ami, « Envies » porte « Je l'offre » sous chaque
-envie. Les autres amis voient qui l'offre, jamais la personne qui a fait la liste.
-**Écrans** : `BoutonAmi`, `MembresTrouves`, `FilAmis`, `FriendsPage`, `WishGifts`
-**Backend** : `/friends`, `/friends/{pseudo}/gifts`, `/home/activity`
+**Écrans** : `BoutonAmi`, `MembresTrouves`, `FilAmis`, `FriendsPage`
+**Backend** : `/friends`, `/home/activity`
 **Statut** : `COMPLET`
 
 ---

@@ -94,7 +94,7 @@ Les fiches : [06](06-ameliorations.md) et [07](07-nouvelles-fonctions.md) pour l
 | N-08 | Code-barres des jeux, codes appris | 3 | 2 | 2 | 2 | 3 | M | faible | — | forte | 4 | livrée (lot 433) |
 | **N-15** | Premiers pas depuis le catalogue commun | 3 | 1 | 2 | 3 | 3 | S-M | moyen | A-22, F-03 | moyenne | 5 | livrée (lot 381) |
 | N-07 | Arriver avec sa collection (tableur) | 3 | 1 | 2 | 3 | 2 | L | moyen | F-07, table de tâches | moyenne | 5 | proposée |
-| A-12 | Liste de cadeaux avec réservation | 2 | 1 | 2 | 1 | 2 | S-M | faible | — | moyenne | 5 | livrée (lot 382) |
+| A-12 | Liste de cadeaux avec réservation | 2 | 1 | 2 | 1 | 2 | S-M | faible | — | moyenne | 5 | retirée (lot 500), refusée par le propriétaire le 2026-12-28 |
 | **A-27** | Administration en trois vues | 2 | 1 | 3 | 2 | 1 | M | faible | F-02, F-05, A-18, F-03 | forte | 5 | en cours : sauvegarde (lot 249), rôles (352), doublons (365), œuvres à corriger (366, 367) ; santé et invitations (428, 435) ; reste la page unique en trois vues |
 | A-18 | Soigner les doublons du catalogue | 2 | 1 | 3 | 2 | 1 | M | moyen | — | forte | 5 | en cours : accents repliés (lots 349, 353), fusion (365), titres proches au scan (399) ; reste « C'est la même œuvre ? » à l'ajout hors du scan |
 | A-14 | Simplifier la fiche | 3 | 3 | 3 | 2 | 1 | L | fort | A-20 (dessinée) | forte | 2 puis ens. | en cours : notes et commentaires sur la page (lots 360, 361) ; restent éditions et classement à sortir du volet, le mode Éditer, le découpage du fichier (1 796 lignes) |

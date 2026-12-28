@@ -4669,3 +4669,8 @@ Avec 74 prix connus sur 399, le grand chiffre était la somme des 74. Sous 80 % 
 ## Lot 499 : la raison d'une idée en entier
 
 Sur l'accueil, la raison sous chaque idée était coupée à deux lignes.
+
+
+## Lot 500 : « Je l'offre » retiré
+
+À la demande du propriétaire (2026-12-28), un ami ne peut plus dire quelle envie il offre : bouton, routes `/api/friends/{pseudo}/gifts` et code retirés. Les envies d'un ami se lisent toujours. La table `gift_reservation` (V60) reste, sans lecteur : la supprimer effacerait des données.

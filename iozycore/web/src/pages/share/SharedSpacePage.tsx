@@ -2,8 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '@/common/hooks/useAuth'
 import { BoutonAmi } from './BoutonAmi'
-import { WishGifts } from './WishGifts'
-import { useFriendGifts } from './useFriendGifts'
 import { getPublicProfile, publicAvatarAddress } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { ApiError } from '@/common/api/client'
@@ -51,7 +49,6 @@ function Contenu() {
   })
   const data = profil.data
   const otherMember = !!compte && !compte.invite && compte.pseudo.toLowerCase() !== pseudo?.toLowerCase()
-  const gifts = useFriendGifts(pseudo ?? '', !!data && otherMember)
   usePleinCadre(jaquetteDeFond(data))
 
   const statut = profil.error instanceof ApiError ? profil.error.status : null
@@ -84,7 +81,6 @@ function Contenu() {
           data={data}
           avatar={publicAvatarAddress(pseudo, data.avatarVersion)}
           lienFiche={!!compte}
-          wishCaption={gifts && ((entityId) => <WishGifts pseudo={pseudo} gifts={gifts.filter((g) => g.entityId === entityId)} />)}
           actions={otherMember ? <BoutonAmi pseudo={pseudo} /> : undefined}
         />
       )}

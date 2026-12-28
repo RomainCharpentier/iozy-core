@@ -143,8 +143,8 @@ curl http://localhost:8080/api/auth/etat
 Il faut que la pile tourne et que ton compte administrateur existe. Le script
 ajoute autour de lui 8 comptes de test (`<pseudo>@jdd.test`, mot de passe
 `jdd-mot-de-passe`), une quarantaine d'œuvres avec leur jaquette, des collections,
-des souhaits, des avis, des amitiés (acceptées et en attente), des cadeaux
-réservés, des classements et 3 œuvres à vérifier. Il ne touche à aucune donnée
+des souhaits, des avis, des amitiés (acceptées et en attente), des
+classements et 3 œuvres à vérifier. Il ne touche à aucune donnée
 de l'administrateur : il ajoute seulement. Relancé, il retire d'abord ses
 propres ajouts (identifiants en `dddddddd-…`), ainsi que tout ce qui a été
 accroché depuis à ses œuvres. Il refuse de tourner sur une base qui a d'autres

@@ -6,7 +6,7 @@ export const FAVORITES_MAX = 10
 
 export const ALL = 'tout'
 export const RANKINGS = 'classements'
-export const WISHES = 'envies'
+const WISHES = 'envies'
 export const OTHERS = 'autres'
 
 /** The fullest categories have their own figure and panel; past one more, the others share one. */

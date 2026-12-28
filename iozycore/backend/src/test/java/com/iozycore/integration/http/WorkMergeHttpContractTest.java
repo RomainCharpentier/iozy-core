@@ -143,20 +143,6 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
         assertThat(count("work_remark", "entity_id = ? AND owner_id = ? AND body = 'Trois'", kept.id(), BOB)).isEqualTo(1);
     }
 
-    /** The kept wish wins, but the friend who said "I give it" must not vanish with the other one. */
-    @Test
-    void a_gift_promised_on_the_other_page_stays_promised() throws Exception {
-        want(ALICE, kept, null);
-        want(ALICE, absorbed, null);
-        jdbc.update("INSERT INTO gift_reservation (wish_id, giver_id) SELECT id, ? FROM wishlist_entry WHERE entity_id = ?",
-                BOB, absorbed.id());
-
-        merge(kept.id(), absorbed.id()).andExpect(status().isNoContent());
-
-        assertThat(jdbc.queryForList("SELECT g.giver_id FROM gift_reservation g JOIN wishlist_entry w ON w.id = g.wish_id "
-                + "WHERE w.entity_id = ?", UUID.class, kept.id())).containsExactly(BOB);
-    }
-
     @Test
     void links_never_point_at_the_work_itself_nor_twice_at_the_same_one() throws Exception {
         Entity other = catalogue.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Autre " + UUID.randomUUID()));

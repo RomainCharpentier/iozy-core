@@ -5,13 +5,11 @@ import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.domain.share.AccountAvatar;
 import com.iozycore.core.domain.share.Friendships;
 import com.iozycore.core.domain.share.Friendships.Link;
-import com.iozycore.core.domain.share.GiftReservations;
 import com.iozycore.core.domain.share.ProfileVisibility;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Comparator;
@@ -41,7 +39,6 @@ public class Friends {
     static final int SEARCH_LIMIT = 8;
 
     private final Friendships friendships;
-    private final GiftReservations gifts;
     private final AppUserRepository accounts;
     private final AccountAvatar avatars;
     private final ProfileVisibility visibility;
@@ -74,12 +71,10 @@ public class Friends {
     }
 
     /** Withdraw a request, refuse one, or remove a friend: the link goes, whoever asked. */
-    @Transactional
     public void remove(String pseudo) {
         UUID me = utilisateurCourant.proprietaire();
         UUID other = account(pseudo).id();
         friendships.remove(me, other);
-        gifts.releaseBetween(me, other);
     }
 
     /**

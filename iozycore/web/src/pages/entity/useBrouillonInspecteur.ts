@@ -1,7 +1,8 @@
 import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { mergeEntityAttributes, removeEntityAttribute } from '@/common/api/entities'
+import { setEditionTotal } from '@/common/api/editionTotal'
 import { createEdition, updateEdition } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { invalidateAfterReferenceEdition } from '@/common/lib/invalidations'
@@ -153,6 +154,21 @@ const AUCUNE: string[] = []
  *  (batch 146). Offered even when absent, like the internals of a manga. */
 const CLES_OEUVRE_PROPOSEES = [RELEASE_DATE_ATTRIBUTE_KEY]
 
+function valeursDe(info: MangaEditionDto | null) {
+  return {
+    totalVolumes: info?.totalVolumes != null ? String(info.totalVolumes) : '',
+    publisher: info?.publisher ?? '',
+    outOfPrint: info?.outOfPrint ?? false,
+    betterEditionAnnounced: info?.betterEditionAnnounced ?? false,
+    betterEditionNote: info?.betterEditionNote ?? '',
+  }
+}
+type ValeursEdition = ReturnType<typeof valeursDe>
+
+function memeValeur(a: string | boolean, b: string | boolean): boolean {
+  return typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : a === b
+}
+
 export function useBrouillonInspecteur({
   entityId,
   entityTitle,
@@ -177,13 +193,7 @@ export function useBrouillonInspecteur({
 }) {
   const queryClient = useQueryClient()
   const [attributs, setAttributs] = useState<Record<string, string>>({})
-  const [brouillonEdition, setBrouillonEdition] = useState({
-    totalVolumes: '',
-    publisher: '',
-    outOfPrint: false,
-    betterEditionAnnounced: false,
-    betterEditionNote: '',
-  })
+  const [brouillonEdition, setBrouillonEdition] = useState(() => valeursDe(null))
 
   // The offered fields are the union of the custom fields DECLARED by
   // the type (the intended vocabulary, even when the value is still empty) and
@@ -203,25 +213,45 @@ export function useBrouillonInspecteur({
   }, [attributes, customFieldKeys, clesSourceProposees])
 
   const info = edition?.info ?? null
+  const editionLue = valeursDe(info)
 
-  // The draft restarts from what is in the database each time the database
-  // changes: opening, saving, reloading from the source.
   function reinitialiser() {
     const initial: Record<string, string> = {}
     for (const cle of cles) initial[cle] = texteDe(attributes[cle])
     setAttributs(initial)
-    setBrouillonEdition({
-      totalVolumes: info?.totalVolumes != null ? String(info.totalVolumes) : '',
-      publisher: info?.publisher ?? '',
-      outOfPrint: info?.outOfPrint ?? false,
-      betterEditionAnnounced: info?.betterEditionAnnounced ?? false,
-      betterEditionNote: info?.betterEditionNote ?? '',
-    })
+    setBrouillonEdition(editionLue)
   }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(reinitialiser, [
-    attributes,
-    cles,
+
+  // The draft follows the database each time it changes: opening, saving,
+  // reloading from the source. A field being typed stays as it is typed.
+  const lus = useRef<{ entityId: string; attributes: Record<string, unknown> }>({ entityId, attributes: {} })
+  useEffect(() => {
+    const avant = lus.current
+    lus.current = { entityId, attributes }
+    setAttributs((prev) =>
+      Object.fromEntries(
+        cles.map((cle) => {
+          const modifie = avant.entityId === entityId && prev[cle] !== undefined && prev[cle].trim() !== texteDe(avant.attributes[cle])
+          return [cle, modifie ? prev[cle] : texteDe(attributes[cle])]
+        }),
+      ),
+    )
+  }, [entityId, attributes, cles])
+
+  // Same for the edition, as long as it is the same one of the same work.
+  const editionAvant = useRef({ de: '', valeurs: editionLue })
+  useEffect(() => {
+    const avant = editionAvant.current
+    const de = `${entityId}/${edition?.nom ?? ''}`
+    editionAvant.current = { de, valeurs: editionLue }
+    setBrouillonEdition((prev) => {
+      if (avant.de !== de) return editionLue
+      const modifies = (Object.keys(editionLue) as (keyof ValeursEdition)[]).filter((champ) => !memeValeur(prev[champ], avant.valeurs[champ]))
+      return { ...editionLue, ...Object.fromEntries(modifies.map((champ) => [champ, prev[champ]])) }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    entityId,
     edition?.nom,
     info?.id,
     info?.totalVolumes,
@@ -233,12 +263,7 @@ export function useBrouillonInspecteur({
 
   const attributsModifies = cles.some((cle) => (attributs[cle] ?? '').trim() !== texteDe(attributes[cle]))
   const editionModifiee =
-    edition !== null &&
-    (brouillonEdition.totalVolumes !== (info?.totalVolumes != null ? String(info.totalVolumes) : '') ||
-      brouillonEdition.publisher !== (info?.publisher ?? '') ||
-      brouillonEdition.outOfPrint !== (info?.outOfPrint ?? false) ||
-      brouillonEdition.betterEditionAnnounced !== (info?.betterEditionAnnounced ?? false) ||
-      brouillonEdition.betterEditionNote !== (info?.betterEditionNote ?? ''))
+    edition !== null && (Object.keys(editionLue) as (keyof ValeursEdition)[]).some((champ) => !memeValeur(brouillonEdition[champ], editionLue[champ]))
 
   const enregistrement = useMutation({
     mutationFn: async () => {
@@ -261,8 +286,9 @@ export function useBrouillonInspecteur({
 
       if (edition && editionModifiee) {
         const totalVolumes = brouillonEdition.totalVolumes.trim() ? Number(brouillonEdition.totalVolumes) : undefined
-        const publisher = brouillonEdition.publisher.trim() || undefined
-        const betterEditionNote = brouillonEdition.betterEditionNote.trim() || undefined
+        // Emptied, a text is sent empty: absent, the server would keep the old one.
+        const publisher = brouillonEdition.publisher.trim()
+        const betterEditionNote = brouillonEdition.betterEditionNote.trim()
         const commun = {
           totalVolumes,
           publisher,
@@ -270,6 +296,7 @@ export function useBrouillonInspecteur({
           betterEditionAnnounced: brouillonEdition.betterEditionAnnounced,
           betterEditionNote,
         }
+        if (info && info.totalVolumes != null && totalVolumes === undefined) await setEditionTotal(entityId, edition.nom, null)
         const enregistree = info
           ? await updateEdition(info.id, commun)
           : await createEdition({
@@ -278,6 +305,8 @@ export function useBrouillonInspecteur({
               editionName: edition.nom,
               editionTier: 'STANDARD',
               ...commun,
+              publisher: publisher || undefined,
+              betterEditionNote: betterEditionNote || undefined,
             })
         queryClient.setQueryData(queryKeys.purchaseAnalysis.edition(entityTitle, edition.nom), enregistree)
         // Completeness, progress ("X/Y"), the edition lists and pickers: all read it.
@@ -285,6 +314,11 @@ export function useBrouillonInspecteur({
       }
     },
     onSuccess: () => {
+      // Written as the server keeps it ("048" is 48), or the form would stay modified.
+      setAttributs((prev) =>
+        Object.fromEntries(Object.entries(prev).map(([cle, texte]) => [cle, texte.trim() && texteDe(valeurTypee(cle, texte.trim(), attributes[cle]))])),
+      )
+      setBrouillonEdition((prev) => ({ ...prev, totalVolumes: prev.totalVolumes.trim() && String(Number(prev.totalVolumes)) }))
       queryClient.invalidateQueries({ queryKey: queryKeys.entities.detail(entityId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
       // The work lists show the author, the year and the other attributes too.

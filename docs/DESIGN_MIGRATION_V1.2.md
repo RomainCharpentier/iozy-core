@@ -4557,3 +4557,8 @@ Supprimer un tome d'une œuvre homonyme (ou d'une œuvre renommée depuis) essay
 ## Lot 477 : un tome ajouté n'est plus effacé
 
 Une œuvre enregistrée depuis une copie plus ancienne (la jaquette du tome 5, en arrière-plan) effaçait un tome ajouté entre-temps. L'enregistrement ne supprime plus que ce que cette copie a elle-même retiré (`Entity.removedVariantIds`).
+
+
+## Lot 478 : le mode édition garde ce qu'on tape
+
+Changer la jaquette ou le total pendant une saisie effaçait la saisie. Vider l'éditeur ou le nombre de tomes d'une édition était ignoré sans un mot : le champ se vide vraiment.

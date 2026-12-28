@@ -96,7 +96,8 @@ public record MangaEdition(UUID id, UUID entityId, String seriesTitle, String ed
     }
 
     /**
-     * Partial update (progressive enrichment) - any {@code null} argument keeps the current value.
+     * Partial update (progressive enrichment) - any {@code null} argument keeps the current value,
+     * and a blank text clears it.
      * <p>
      * A total that differs from the current one is a person's word: it becomes
      * {@link TotalSource#MANUAL}. The SAME total keeps its source - the edition
@@ -109,16 +110,21 @@ public record MangaEdition(UUID id, UUID entityId, String seriesTitle, String ed
         boolean totalChanged = totalVolumes != null && !totalVolumes.equals(this.totalVolumes);
         return new MangaEdition(id, entityId, seriesTitle, editionName,
                 tier != null ? tier : this.tier,
-                publisher != null ? publisher : this.publisher,
+                textOr(publisher, this.publisher),
                 totalVolumes != null ? totalVolumes : this.totalVolumes,
                 retailPriceNewPerVolume != null ? retailPriceNewPerVolume : this.retailPriceNewPerVolume,
                 outOfPrint != null ? outOfPrint : this.outOfPrint,
                 betterEditionAnnounced != null ? betterEditionAnnounced : this.betterEditionAnnounced,
-                betterEditionNote != null ? betterEditionNote : this.betterEditionNote,
+                textOr(betterEditionNote, this.betterEditionNote),
                 languageCode, createdAt, Instant.now(),
                 totalChanged ? TotalSource.MANUAL : this.totalSource,
                 totalChanged ? false : this.frenchRunFinished,
                 this.totalCheckedAt);
+    }
+
+    private static String textOr(String given, String current) {
+        if (given == null) return current;
+        return given.isBlank() ? null : given;
     }
 
     /**

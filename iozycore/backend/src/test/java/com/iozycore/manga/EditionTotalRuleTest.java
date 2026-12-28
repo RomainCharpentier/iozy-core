@@ -146,6 +146,8 @@ class EditionTotalRuleTest {
         MangaEdition publisherOnly = provider.withUpdatedReferenceData(null, "Kana", 12, null, null, null, null);
         assertThat(publisherOnly.totalSource()).isEqualTo(TotalSource.PROVIDER);
 
+        assertThat(publisherOnly.withUpdatedReferenceData(null, " ", null, null, null, null, null).publisher()).isNull();
+
         MangaEdition typed = provider.withUpdatedReferenceData(null, null, 14, null, null, null, null);
         assertThat(typed.totalSource()).isEqualTo(TotalSource.MANUAL);
         assertThat(typed.totalVolumes()).isEqualTo(14);

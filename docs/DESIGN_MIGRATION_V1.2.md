@@ -4497,3 +4497,8 @@ La page publique ne liste plus un ami dont la page est vide : son lien répondai
 ## Lot 465 : un lien de mot de passe suit son auteur
 
 Comme une invitation, un lien de nouveau mot de passe meurt si l'administrateur qui l'a créé ne l'est plus. Un mot de passe de plus de 72 octets se refuse en français, et sans user le lien.
+
+
+## Lot 466 : une étagère avec une série sans date
+
+Une fiche de source sans année faisait échouer tout l'import d'une photo d'étagère. Ce que la source ne sait pas est ignoré.

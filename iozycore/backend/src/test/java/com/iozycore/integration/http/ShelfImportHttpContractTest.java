@@ -198,6 +198,22 @@ class ShelfImportHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_source_page_with_an_unknown_year_does_not_block_the_shelf() throws Exception {
+        typeManga();
+        String titre = "Série sans date " + UUID.randomUUID();
+        Map<String, Object> page = new java.util.HashMap<>(Map.of("mangaka", "Autrice de test"));
+        page.put("startYear", null);
+
+        mockMvc.perform(post(ROUTE_IMPORT).contentType("application/json").content(json(demande(List.of(
+                        Map.of("seriesTitle", titre, "volumeNumber", 1, "attributes", page))))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.added").value(1));
+
+        assertThat(entityRepository.findByTypeAndTitle(typeManga().id(), titre).orElseThrow().attributes())
+                .containsEntry("mangaka", "Autrice de test").doesNotContainKey("startYear");
+    }
+
+    @Test
     void a_volume_without_title_or_number_is_refused_and_nothing_is_written() throws Exception {
         Entity serie = serieCataloguee("Platinum End");
 

@@ -1,6 +1,7 @@
 package com.iozycore.manga.shelfimport;
 
 import java.util.LinkedHashMap;
+import java.util.Objects;
 import java.util.Map;
 
 /**
@@ -29,7 +30,10 @@ public record ItemToImport(String seriesTitle, int volumeNumber, String edition,
         if (volumeNumber < 1) {
             throw new IllegalArgumentException("Le numéro de tome doit être supérieur ou égal à 1");
         }
-        attributes = attributes == null ? Map.of() : Map.copyOf(attributes);
+        // A source writes null for what it does not know (the year of a series): nothing to keep.
+        Map<String, Object> known = new LinkedHashMap<>(attributes == null ? Map.of() : attributes);
+        known.values().removeIf(Objects::isNull);
+        attributes = Map.copyOf(known);
     }
 
     String editionOrNull() {

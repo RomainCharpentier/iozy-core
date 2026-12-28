@@ -1,3 +1,4 @@
+import { formatTomeCount } from '@/common/lib/attributsTome'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, CircleAlert, Loader2, Sparkles } from 'lucide-react'
@@ -120,7 +121,7 @@ export function EditionReferenceLookup({
       <p className="flex items-center gap-1.5 text-xs text-accentText">
         <CircleCheck size={13} />
         Édition connue · {EDITION_TIER_LABELS[edition.tier]}
-        {edition.totalVolumes !== null && ` · ${edition.totalVolumes} tomes`}
+        {edition.totalVolumes !== null && ` · ${formatTomeCount(edition.totalVolumes)}`}
         {edition.retailPriceNewPerVolume !== null && ` · ${formaterEuros(edition.retailPriceNewPerVolume)}/tome neuf`}
       </p>
     )

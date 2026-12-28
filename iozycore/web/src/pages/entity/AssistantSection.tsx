@@ -191,7 +191,7 @@ function MissingAnswer({
   if (missingVolumeNumbers.length === 0) {
     return (
       <p>
-        <strong className="font-semibold">Rien.</strong> Tu as les {totalVolumes} tomes de l'édition «{' '}
+        <strong className="font-semibold">Rien.</strong> Tu as {totalVolumes > 1 ? `les ${totalVolumes} tomes` : 'le seul tome'} de l'édition «{' '}
         {editionName} ».
       </p>
     )

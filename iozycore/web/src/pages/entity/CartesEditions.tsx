@@ -1,3 +1,4 @@
+import { formatTomeCount } from '@/common/lib/attributsTome'
 import { Bookmark, Check, Plus } from 'lucide-react'
 
 export interface EditionAffichee {
@@ -154,7 +155,7 @@ export function CartesEditions({
                 <span className="text-mention text-textDim">
                   {[
                     edition.editeur,
-                    edition.total !== null ? `${edition.total} tomes` : null,
+                    edition.total !== null ? formatTomeCount(edition.total) : null,
                     edition.total === null && !consultation ? compteSansTotal(edition.possedes, sensProgression) : null,
                   ]
                     .filter(Boolean)

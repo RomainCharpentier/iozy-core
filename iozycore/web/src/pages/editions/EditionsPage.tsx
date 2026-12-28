@@ -1,3 +1,4 @@
+import { formatTomeCount } from '@/common/lib/attributsTome'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -102,7 +103,7 @@ export function EditionsPage() {
                     <TexteCoupe as="p" texte={edition.editionName} className="truncate text-sm font-semibold text-textPrimary" />
                     <p className="text-xs text-textDim">
                       {[
-                        edition.totalVolumes !== null ? `${edition.totalVolumes} tomes` : 'Nombre de tomes inconnu',
+                        edition.totalVolumes !== null ? formatTomeCount(edition.totalVolumes) : 'Nombre de tomes inconnu',
                         otherThan(edition.editionName, edition.publisher),
                         edition.retailPriceNewPerVolume !== null && `${formaterEuros(edition.retailPriceNewPerVolume)}/tome neuf`,
                       ]

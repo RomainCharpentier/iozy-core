@@ -71,6 +71,12 @@ describe('the "Comptée" badge of an edition', () => {
     expect(screen.getByText('Comptée')).toBeInTheDocument()
   })
 
+  it('counts a one-volume edition in the singular', () => {
+    render(<CartesEditions editions={[{ ...editions[0], total: 1 }]} editionAffichee="Ki-oon" editionSuivie={null} onAfficher={() => {}} />)
+
+    expect(document.body).toHaveTextContent(/1 tome(?!s)/)
+  })
+
   it('stays silent on a single edition: the band already says it', () => {
     render(<CartesEditions editions={[editions[0]]} editionAffichee="Ki-oon" editionSuivie="Ki-oon" onAfficher={() => {}} />)
 

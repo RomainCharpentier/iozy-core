@@ -153,7 +153,7 @@ export function LignesCollection({
       etat: etatDe(p),
       detail:
         consoles.join(', ') ||
-        (places ? `${places} joueurs` : [editeur, edition === editeur ? null : edition].filter(Boolean).join(' · ')),
+        (places ? `${places} joueur${places === '1' ? '' : 's'}` : [editeur, edition === editeur ? null : edition].filter(Boolean).join(' · ')),
       rang: classements.rangs.get(e.id) ?? null,
       entree: entrees.get(e.id) ?? '',
     }

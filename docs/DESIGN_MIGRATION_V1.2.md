@@ -4442,3 +4442,8 @@ Après une panne au milieu d'un ajout, « Ajouter » renvoyait tout et doublait 
 ## Lot 455 : une annonce remplace l'autre
 
 Dans l'analyse d'une annonce, un second lien gardait le titre, le prix et les photos du premier ; ce qui vient d'une annonce part maintenant avec elle, jamais ce qu'on a tapé. Écrire le titre n'efface plus ce que les photos ont trouvé, et « Nouvelle analyse » remet aussi la plateforme et l'état.
+
+
+## Lot 460 : le singulier
+
+« 1 tome », « 1 joueur ».

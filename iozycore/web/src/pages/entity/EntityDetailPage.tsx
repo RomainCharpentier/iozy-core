@@ -1132,7 +1132,7 @@ export function EntityDetailPage() {
         {/* A known total is corrected here, not on the page: it is rarely wrong. */}
         {totalEditable && work && work.totalCount !== null && (
           <TotalOeuvre
-            total={work.totalCount}
+            total={editionDuTotal?.totalVolumes ?? work.totalCount}
             provenance={provenanceDuTotal(editionDuTotal)}
             editable={totalEditable}
             enCours={totalMutation.isPending}

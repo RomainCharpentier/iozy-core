@@ -9,7 +9,10 @@ import { edition, oeuvre, tome, typeDeCollection } from '@/test/fixtures'
 import { EntityDetailPage } from './EntityDetailPage'
 
 const MANGA = typeDeCollection('MANGA', 'Manga')
-const BERSERK = oeuvre({ titre: 'Berserk', typeId: MANGA.id, tomes: [tome(1, { edition: 'Deluxe' })] })
+const BERSERK = {
+  ...oeuvre({ titre: 'Berserk', typeId: MANGA.id, tomes: [tome(1, { edition: 'Deluxe' })] }),
+  attributes: { mangaka: 'Kentaro Miura' },
+}
 const MISSING = {
   key: 'volume-3', label: 'Tome 3', number: 3, coverImageUrl: null, state: 'MISSING', releaseDate: null, variantId: null,
   ownershipId: null, countedAsMissing: true, optional: false, linkedEntityId: null,
@@ -19,7 +22,7 @@ const server = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@/common/api/client', async (original) => ({ ...(await original<object>()), ...server }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ compte: { admin: false }, estInvite: false }) }))
 
-it('wishes a volume of the grid in the edition the grid counts', async () => {
+function show(totalCount = 42) {
   const answers: [string, unknown][] = [
     ['/entity-types', [MANGA]],
     ['/insights/progress/berserk', {
@@ -28,7 +31,7 @@ it('wishes a volume of the grid in the edition the grid counts', async () => {
     }],
     ['/works/berserk', {
       entityId: 'berserk', entityTypeId: MANGA.id, title: 'Berserk', coverImageUrl: null, collectorStatus: 'ONGOING',
-      ownedCount: 2, totalCount: 42, missingCount: 1, totalKnown: true, elements: [MISSING], nextRelease: null,
+      ownedCount: 2, totalCount, missingCount: 1, totalKnown: true, elements: [MISSING], nextRelease: null,
       lastMovedAt: null, collectorStatusChosen: true, elementsSource: null,
     }],
     ['/entities/berserk', BERSERK],
@@ -46,6 +49,10 @@ it('wishes a volume of the grid in the edition the grid counts', async () => {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+it('wishes a volume of the grid in the edition the grid counts', async () => {
+  show()
 
   const grid = within(await screen.findByRole('list', { name: 'Éléments de l’œuvre' }))
   await userEvent.click(grid.getByRole('button', { name: 'Tome 3, manquant' }))
@@ -54,4 +61,23 @@ it('wishes a volume of the grid in the edition the grid counts', async () => {
   await waitFor(() =>
     expect(server.post).toHaveBeenCalledWith('/wishlist', expect.objectContaining({ volumeNumber: 3, edition: 'Glénat' })),
   )
+})
+
+it('corrects the total of the edition, not the count of the page', async () => {
+  // 43: the 42 volumes of the edition, and the whole series wished.
+  show(43)
+  await userEvent.click(await screen.findByRole('button', { name: 'Notes, tags et outils' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Corriger le total' }))
+
+  expect(screen.getByRole('spinbutton', { name: 'Total de l’édition' })).toHaveValue(42)
+})
+
+it('looks for the cover of an added volume with the author of the work', async () => {
+  show()
+  server.post.mockResolvedValue({ entityId: 'berserk', variantId: 'v3', ownershipId: 'o3' })
+  const grid = within(await screen.findByRole('list', { name: 'Éléments de l’œuvre' }))
+  await userEvent.click(grid.getByRole('button', { name: 'Tome 3, manquant' }))
+  await userEvent.click(grid.getByRole('button', { name: "J'ai le tome 3" }))
+
+  await waitFor(() => expect(server.get.mock.calls.some(([path]) => String(path).includes('Kentaro'))).toBe(true))
 })

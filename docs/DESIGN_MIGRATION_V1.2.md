@@ -4567,3 +4567,8 @@ Changer la jaquette ou le total pendant une saisie effaçait la saisie. Vider l'
 ## Lot 479 : la jaquette de la bonne série
 
 « J'ai le tome » cherche la jaquette avec l'auteur de l'œuvre, comme le reste de la page : plus de jaquette d'un homonyme.
+
+
+## Lot 480 : corriger le bon total
+
+Avec la série entière dans les envies, « Corriger » proposait 43 pour une édition de 42 tomes, et l'enregistrer l'augmentait à chaque fois.

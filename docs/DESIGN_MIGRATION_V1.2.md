@@ -4492,3 +4492,8 @@ Un jeu dont la fiche porte la date de sa source comptait deux fois dans le calen
 ## Lot 464 : des amis dont la page existe
 
 La page publique ne liste plus un ami dont la page est vide : son lien répondait « Ce profil n'existe pas ».
+
+
+## Lot 465 : un lien de mot de passe suit son auteur
+
+Comme une invitation, un lien de nouveau mot de passe meurt si l'administrateur qui l'a créé ne l'est plus. Un mot de passe de plus de 72 octets se refuse en français, et sans user le lien.

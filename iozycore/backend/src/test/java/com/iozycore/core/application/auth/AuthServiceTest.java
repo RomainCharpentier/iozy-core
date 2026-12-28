@@ -153,7 +153,7 @@ class AuthServiceTest {
         };
         AuthService service = new AuthService(comptes, invitations, ENCODEUR, "", clock);
         AppUser bob = comptes.save(AppUser.nouveau("bob@example.com", "hache:oublie", "bob"));
-        UUID administrator = UUID.randomUUID();
+        UUID administrator = comptes.save(AppUser.nouveau("ada@example.com", "hache:x", "ada").withAdmin(true)).id();
 
         String replaced = service.createResetLink(bob.id(), administrator).token();
         String token = service.createResetLink(bob.id(), administrator).token();
@@ -170,6 +170,31 @@ class AuthServiceTest {
         assertDead(service, late);
 
         assertThatThrownBy(() -> service.createResetLink(bob.id(), bob.id())).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void a_reset_link_dies_when_its_author_is_no_longer_an_administrator() {
+        AuthService service = new AuthService(comptes, invitations, ENCODEUR, "", Clock.systemUTC());
+        AppUser bob = comptes.save(AppUser.nouveau("bob@example.com", "hache:oublie", "bob"));
+        AppUser ada = comptes.save(AppUser.nouveau("ada@example.com", "hache:x", "ada").withAdmin(true));
+        String token = service.createResetLink(bob.id(), ada.id()).token();
+
+        comptes.save(ada.withAdmin(false));
+
+        assertDead(service, token);
+    }
+
+    @Test
+    void a_password_too_long_to_be_kept_is_refused_and_leaves_the_reset_link_usable() {
+        AuthService service = new AuthService(comptes, invitations, ENCODEUR, "", Clock.systemUTC());
+        AppUser bob = comptes.save(AppUser.nouveau("bob@example.com", "hache:oublie", "bob"));
+        AppUser ada = comptes.save(AppUser.nouveau("ada@example.com", "hache:x", "ada").withAdmin(true));
+        String token = service.createResetLink(bob.id(), ada.id()).token();
+
+        // 37 letters, 74 bytes: BCrypt reads 72.
+        assertThatThrownBy(() -> service.resetPassword(token, "é".repeat(37))).hasMessageContaining("trop long");
+
+        assertThat(service.resetPassword(token, "une-phrase-plus-courte").id()).isEqualTo(bob.id());
     }
 
     private static void assertDead(AuthService service, String token) {

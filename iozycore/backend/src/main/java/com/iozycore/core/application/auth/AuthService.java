@@ -82,7 +82,7 @@ public class AuthService {
     private final String codeInvitation;
     private final Clock clock;
 
-    private record ResetLink(UUID accountId, Instant expiresAt) {
+    private record ResetLink(UUID accountId, UUID administratorId, Instant expiresAt) {
     }
 
     /** shortcut: kept in memory, a restart cancels the waiting links; a table when an hour becomes days. */
@@ -176,6 +176,10 @@ public class AuthService {
             throw new CreationRefusee(
                     "Le mot de passe doit faire au moins " + LONGUEUR_MINIMALE_MOT_DE_PASSE + " caractères.");
         }
+        // BCrypt refuses more, with a message in English.
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new CreationRefusee("Ce mot de passe est trop long : 72 caractères au plus, moins avec des accents.");
+        }
     }
 
     /** What an administrator hands over: whoever opens it can create one account. */
@@ -261,16 +265,17 @@ public class AuthService {
         Instant now = clock.instant();
         resetLinks.values().removeIf(link -> link.accountId().equals(accountId) || !now.isBefore(link.expiresAt()));
         PasswordReset reset = new PasswordReset(newToken(), now.plus(RESET_LINK_VALIDITY));
-        resetLinks.put(reset.token(), new ResetLink(accountId, reset.expiresAt()));
+        resetLinks.put(reset.token(), new ResetLink(accountId, administratorId, reset.expiresAt()));
         log.info("Administrator {} created a password reset link for account {}", administratorId, accountId);
         return reset;
     }
 
-    /** Uses a link. A password refused for its length does not use it up. */
+    /** Uses a link. A password refused for its length does not use it up; it dies with the role of its author. */
     public AppUser resetPassword(String token, String next) {
         requireStrongEnough(next);
         ResetLink link = token == null ? null : resetLinks.remove(token);
-        if (link == null || !clock.instant().isBefore(link.expiresAt())) {
+        if (link == null || !clock.instant().isBefore(link.expiresAt())
+                || comptes.findById(link.administratorId()).filter(AppUser::admin).isEmpty()) {
             throw new IllegalArgumentException("Ce lien n'est plus valable : demandes-en un autre.");
         }
         return savePassword(account(link.accountId()), next);

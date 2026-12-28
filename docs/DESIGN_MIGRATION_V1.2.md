@@ -4597,3 +4597,8 @@ Un ISBN à 10 chiffres saisi dans le catalogue est lu comme un EAN-13, comme sur
 ## Lot 485 : pas d'édition choisie sans avoir cherché
 
 À l'import photo, aller droit au récapitulatif écrivait « Édition standard » pour des séries dont les éditions n'avaient jamais été cherchées. Il faut maintenant la choisir.
+
+
+## Lot 486 : « À compléter » suit tes choix
+
+Une série dont le seul tome manquant est écarté, ou une série en pause, n'apparaît plus sous « À compléter » dans les rayons.

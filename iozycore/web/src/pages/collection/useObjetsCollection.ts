@@ -1,8 +1,11 @@
 import { useCallback, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { listWorks } from '@/common/api/works'
 import { numeroDe } from '@/common/lib/attributsTome'
 import { consolesDeLOeuvre, nomDeConsole } from '@/common/lib/consoles'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { holdsWords } from '@/common/lib/pocketCopy'
+import { queryKeys } from '@/common/lib/queryKeys'
 import type { FiltreCollection } from '@/common/lib/preferencesCollection'
 import type { EntityResponse } from '@/common/types/api'
 import type { ObjetSalle } from './SalleCollection'
@@ -31,11 +34,19 @@ export function useObjetsCollection(donnees: ReturnType<typeof useDonneesCollect
     [entities, ownerships, owned, tomesVoulus, oeuvresVoulues, oeuvresSuivies],
   )
 
+  // The server knows the volumes set aside and the paused series; until it answers, the raw count.
+  const oeuvresComptees = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks }).data
+
   /** The volumes each work lacks: "À compléter" keeps them and starts with the shortest list. */
-  const manquants = useMemo(
-    () => new Map(entities.map((e) => [e.id, tomesManquants(editionRepresentative(e, progression)).length])),
-    [entities, progression],
-  )
+  const manquants = useMemo(() => {
+    const comptes = new Map(oeuvresComptees?.map((o) => [o.entityId, o.missingCount]))
+    return new Map(
+      entities.map((e) => {
+        const bruts = tomesManquants(editionRepresentative(e, progression)).length
+        return [e.id, bruts === 0 ? 0 : (comptes.get(e.id) ?? bruts)]
+      }),
+    )
+  }, [entities, progression, oeuvresComptees])
 
   /** The consoles said on the copies of each work. */
   const consolesDesExemplaires = useMemo(() => {

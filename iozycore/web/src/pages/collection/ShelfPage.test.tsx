@@ -54,6 +54,7 @@ function enrobage({ children }: { children: ReactNode }) {
 beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
+  apiWorks.listWorks.mockResolvedValue([])
   apiTags.listTags.mockResolvedValue([LU])
   apiTierLists.getGeneralBoard.mockResolvedValue({ ranked: {}, unranked: [] })
   const possessions = [
@@ -427,6 +428,22 @@ describe('"À compléter"', () => {
 
     expect(screen.getByRole('button', { name: /Berserk/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Vagabond/ })).not.toBeInTheDocument()
+  })
+
+  it('leaves out a series whose missing volume is set aside, and a paused one', async () => {
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      progression: new Map([
+        ...progressionDe(BERSERK, edition({ possedes: [1], total: 3 })),
+        ...progressionDe(VAGABOND, edition({ possedes: [1], total: 2 })),
+      ]),
+    })
+    apiWorks.listWorks.mockResolvedValue([{ entityId: BERSERK.id, missingCount: 2 }, { entityId: VAGABOND.id, missingCount: 0 }])
+    render(<ShelfPage />, { wrapper: enrobage })
+    await userEvent.click(screen.getByRole('radio', { name: /À compléter/ }))
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Vagabond/ })).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: /Berserk/ })).toBeInTheDocument()
   })
 
   it('is not offered to a collection without volumes, even when it was remembered', () => {

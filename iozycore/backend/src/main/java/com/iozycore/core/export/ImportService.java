@@ -1,7 +1,9 @@
 package com.iozycore.core.export;
 
+import com.iozycore.core.application.ShelfDetailsSource;
 import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.application.share.AvatarImage;
+import com.iozycore.core.application.work.ElementAcquisition;
 import com.iozycore.core.domain.follow.FollowedWork;
 import com.iozycore.core.domain.share.AccountAvatar;
 import com.iozycore.core.domain.share.FavoriteWorks;
@@ -114,6 +116,8 @@ public class ImportService {
     private final AccountAvatar accountAvatar;
     private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
+    /** Say which attribute holds the provider id: two promos of a game may share one label. */
+    private final List<ShelfDetailsSource> sources;
 
     /** Tells what the import would do, without writing anything. */
     @Transactional(readOnly = true)
@@ -268,11 +272,14 @@ public class ImportService {
                 if (existante.isPresent()) {
                     oeuvre = existante.get();
                     int tomesAjoutes = 0;
+                    String sourceIdKey = sources.stream().filter(s -> s.entityTypeCode().equals(e.entityTypeCode()))
+                            .map(ShelfDetailsSource::sourceIdKey).findFirst().orElse(null);
                     for (ExportDocument.VariantExport v : liste(e.variants())) {
                         if (v.label() == null || v.label().isBlank()) {
                             continue;
                         }
-                        Optional<Variant> tome = oeuvre.findVariantByLabel(v.label());
+                        Optional<Variant> tome = ElementAcquisition.variantFor(oeuvre, v.label(),
+                                v.attributes() == null ? Map.of() : v.attributes(), sourceIdKey);
                         if (tome.isPresent()) {
                             tomes.put(v.id(), tome.get().id());
                         } else {

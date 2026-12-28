@@ -4612,3 +4612,8 @@ Une série dont le seul tome manquant est écarté, ou une série en pause, n'ap
 ## Lot 488 : deux exemplaires, la date la plus récente
 
 « Récents » prenait la date du dernier exemplaire reçu du serveur, pas la plus récente.
+
+
+## Lot 489 : deux extensions du même nom à la restauration
+
+Une sauvegarde qui contient deux extensions du même nom (les promos de jeux) remettait les deux exemplaires sur la première. L'identifiant de la source les distingue, comme à l'ajout.

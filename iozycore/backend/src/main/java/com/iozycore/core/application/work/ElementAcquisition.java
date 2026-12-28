@@ -135,7 +135,7 @@ public class ElementAcquisition {
         return variant.id();
     }
 
-    static Optional<Variant> variantFor(Entity work, String label, Map<String, Object> attributes,
+    public static Optional<Variant> variantFor(Entity work, String label, Map<String, Object> attributes,
                                         String idAttribute) {
         String id = idAttribute == null ? null : textOf(attributes.get(idAttribute));
         if (id == null) {

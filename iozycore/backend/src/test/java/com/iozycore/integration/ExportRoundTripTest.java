@@ -283,6 +283,25 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         assertThat(preferences.find().appearance()).isEqualTo(AccountPreferences.Appearance.DARK);
     }
 
+    /** Promos of a board game often share one name: each keeps its copy. */
+    @Test
+    void two_expansions_of_the_same_name_keep_each_their_copy() throws Exception {
+        Entity game = Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Catan" + mark);
+        Variant first = game.addVariant("Promo", Map.of("bggId", "1"));
+        Variant second = game.addVariant("Promo", Map.of("bggId", "2"));
+        works.save(game);
+        for (Variant promo : List.of(first, second)) {
+            ownerships.save(Ownership.acquire(game.id(), promo.id(), OwnershipCondition.NEW, LocalDate.of(2024, 1, 2), null));
+        }
+        ExportDocument file = download();
+        ownerships.findAll().forEach(o -> ownerships.deleteById(o.id()));
+
+        importService.appliquer(file, false);
+
+        assertThat(ownerships.findAll()).extracting(o -> o.variantId().orElseThrow())
+                .containsExactlyInAnyOrder(first.id(), second.id());
+    }
+
     /** Without the ids (an import makes new ones), the date of the file and the photo (encoded again), in a fixed order. */
     private JsonNode comparable(ExportDocument document) {
         ObjectNode tree = json.valueToTree(document);

@@ -67,6 +67,13 @@ describe('the shelf page of a category', () => {
     expect(screen.getByRole('radio', { name: 'Compact' })).toBeInTheDocument()
   })
 
+  it('shows everything when "À compléter" was remembered and nothing here has volumes', () => {
+    localStorage.setItem('iozycore.preferencesCollection', JSON.stringify({ filtre: 'completer' }))
+    render(<CategoryPage />, { wrapper: enrobage })
+
+    expect(screen.getAllByRole('button', { name: /^Jeu \d+/ })).toHaveLength(14)
+  })
+
   it('"Liste" draws the table, not the shelves again', async () => {
     render(<CategoryPage />, { wrapper: enrobage })
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))

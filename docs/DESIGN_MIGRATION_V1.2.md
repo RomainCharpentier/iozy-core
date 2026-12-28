@@ -4602,3 +4602,8 @@ Un ISBN à 10 chiffres saisi dans le catalogue est lu comme un EAN-13, comme sur
 ## Lot 486 : « À compléter » suit tes choix
 
 Une série dont le seul tome manquant est écarté, ou une série en pause, n'apparaît plus sous « À compléter » dans les rayons.
+
+
+## Lot 487 : le rayon d'une catégorie n'est plus vide
+
+« À compléter » choisi pour les mangas vidait la page des jeux, sans bouton pour en sortir.

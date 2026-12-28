@@ -47,16 +47,20 @@ export function CategoryPage() {
   const zone = useRef<HTMLDivElement>(null)
 
   const entityType = donnees.entityTypes.find((t) => t.id === entityTypeId)
-  const { etats, manquants, objetDe, contient } = useObjetsCollection(donnees, preferences.filtre)
   const { entities: allEntities, progression } = donnees
 
   const duType = useMemo(() => allEntities.filter((e) => e.entityTypeId === entityTypeId), [allEntities, entityTypeId])
 
+  // "À compléter" is remembered from another category: with no volumes here, it is not offered.
+  const avecCompleter = duType.some((e) => e.variants.some((v) => numeroDe(v) !== null))
+  const filtre: FiltreCollection = preferences.filtre === 'completer' && !avecCompleter ? 'tout' : preferences.filtre
+  const { etats, manquants, objetDe, contient } = useObjetsCollection(donnees, filtre)
+
   const retenuesPour = useCallback(
-    (filtre: FiltreCollection) =>
+    (choisi: FiltreCollection) =>
       duType.filter((e) => {
         const etat = etats.get(e.id)
-        if (!etat || !correspondAuFiltre(etat, filtre, (manquants.get(e.id) ?? 0) > 0)) return false
+        if (!etat || !correspondAuFiltre(etat, choisi, (manquants.get(e.id) ?? 0) > 0)) return false
         if (!filtres.porteLeTag(e) || !contient(e, filtres.texte)) return false
         return !etat.possede || matchesCompletionFilter(e, filtres.status, progression)
       }),
@@ -75,12 +79,12 @@ export function CategoryPage() {
 
   // Everything, by title; "À compléter" starts with the shortest list.
   const retenues = useMemo(() => {
-    const parTitre = [...retenuesPour(preferences.filtre)].sort((a, b) => a.title.localeCompare(b.title, 'fr'))
-    if (preferences.filtre === 'completer') {
+    const parTitre = [...retenuesPour(filtre)].sort((a, b) => a.title.localeCompare(b.title, 'fr'))
+    if (filtre === 'completer') {
       parTitre.sort((a, b) => (manquants.get(a.id) ?? 0) - (manquants.get(b.id) ?? 0))
     }
     return parTitre
-  }, [retenuesPour, preferences.filtre, manquants])
+  }, [retenuesPour, filtre, manquants])
   const objets = useMemo(() => retenues.map(objetDe), [retenues, objetDe])
 
   const possedees = useMemo(() => duType.filter((e) => etats.get(e.id)?.possede), [duType, etats])
@@ -117,10 +121,10 @@ export function CategoryPage() {
 
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
           <BarreVues
-            filtre={preferences.filtre}
+            filtre={filtre}
             onFiltre={choisirFiltre}
             comptes={!isLoading && !donnees.ownershipsFailed ? comptes : null}
-            avecCompleter={duType.some((e) => e.variants.some((v) => numeroDe(v) !== null))}
+            avecCompleter={avecCompleter}
           />
           <BasculeAffichage affichage={preferences.affichage} onChoisir={choisirAffichage} />
           <button
@@ -167,11 +171,11 @@ export function CategoryPage() {
       {!isLoading && donnees.listeChargee && objets.length === 0 && filtres.texte !== '' && <RienPourCeTexte texte={filtres.texte} />}
       {!isLoading && donnees.listeChargee && objets.length === 0 && filtres.texte === '' && (
         <EtatVide
-          icone={preferences.filtre === 'envies' ? Heart : preferences.filtre === 'suivies' ? CalendarCheck : Layers}
+          icone={filtre === 'envies' ? Heart : filtre === 'suivies' ? CalendarCheck : Layers}
           titre={
-            preferences.filtre === 'envies'
+            filtre === 'envies'
               ? 'Aucune envie en cours dans cette catégorie.'
-              : preferences.filtre === 'suivies'
+              : filtre === 'suivies'
                 ? 'Aucune œuvre suivie dans cette catégorie.'
                 : 'Rien ne correspond à ces filtres.'
           }

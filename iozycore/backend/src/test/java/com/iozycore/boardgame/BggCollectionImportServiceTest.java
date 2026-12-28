@@ -2,6 +2,7 @@ package com.iozycore.boardgame;
 
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.boardgame.bgg.BggCollectionFetcher;
 import com.iozycore.boardgame.bgg.BggCollectionItem;
 import com.iozycore.core.application.QuickAddService;
@@ -71,6 +72,26 @@ class BggCollectionImportServiceTest {
         assertThat(second.created()).isEqualTo(0);
         assertThat(entityRepository.count()).isEqualTo(1); // still only one Catan in the Catalog
         assertThat(copies.findAll()).hasSize(1); // and one box on the shelf
+    }
+
+    @Test
+    void re_importing_never_brings_back_a_game_that_was_sold_or_lost() {
+        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
+        InMemoryOwnershipRepository copies = new InMemoryOwnershipRepository();
+        QuickAddService quickAddService = new QuickAddService(entityRepository, copies,
+                new CatalogEntityResolver(entityRepository), new TomeResolver(entityRepository, List.of(), List.of()),
+                new InMemoryWishlistEntryRepository(), event -> {
+        });
+        BggCollectionImportService importService = new BggCollectionImportService(
+                new StubBggCollectionFetcher(List.of(new BggCollectionItem("13", "Catan", "1995"))),
+                quickAddService, new InMemoryEntityTypeRepository(EntityTypeFixtures.BOARD_GAME));
+        importService.importOwnedGames("someuser");
+        Ownership box = copies.findAll().get(0);
+        box.markSold();
+        copies.save(box);
+
+        assertThat(importService.importOwnedGames("someuser").created()).isZero();
+        assertThat(copies.findAll()).singleElement().satisfies(copy -> assertThat(copy.isActive()).isFalse());
     }
 
     @Test

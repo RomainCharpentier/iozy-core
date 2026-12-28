@@ -148,8 +148,9 @@ public class QuickAddService {
     }
 
     /**
-     * Adds a work as a whole, unless this account already has a copy of it: an
-     * import run again completes the collection, it does not double it.
+     * Adds a work as a whole, unless this account has or had a copy of it: an
+     * import run again completes the collection, it neither doubles it nor
+     * brings back what was sold or lost.
      *
      * @return true when a copy was added
      */
@@ -158,7 +159,7 @@ public class QuickAddService {
                                Map<String, Object> prefilledAttributes) {
         Entity work = catalogEntityResolver.resolveOrCreate(entityTypeId, title, prefilledAttributes).entity();
         if (ownershipRepository.findByEntityId(work.id()).stream()
-                .anyMatch(copy -> copy.isActive() && copy.variantId().isEmpty())) {
+                .anyMatch(copy -> copy.variantId().isEmpty())) {
             return false;
         }
         addNewEntityWithOwnership(entityTypeId, title, condition, prefilledAttributes);

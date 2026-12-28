@@ -4642,3 +4642,8 @@ Le calendrier gardait encore quelques secondes les tomes d'une série mise en pa
 ## Lot 494 : « Mes remarques » privées
 
 Les remarques d'une œuvre étaient un attribut partagé : tous les comptes les lisaient. Chaque compte a maintenant les siennes (`work_remark`, V63, `GET` et `PUT /api/works/{id}/remark`). Celles déjà écrites vont au premier administrateur. Le format de la sauvegarde ne change pas.
+
+
+## Lot 495 : un jeu vendu ne revient pas
+
+Relancer l'import BoardGameGeek remettait dans la collection un jeu marqué vendu ou perdu.

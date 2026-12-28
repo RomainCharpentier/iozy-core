@@ -414,7 +414,7 @@ public class PurchaseAnalysisService {
      * now the source of truth once known: search by ID first, never looked up again via
      * {@code seriesTitle} for an edition that is already linked - immune to a Series rename
      * that happened since (see {@code Entity.rename}, {@code seriesTitle} on {@link MangaEdition} is
-     * then only data frozen at its creation, never updated in cascade).
+     * only a fallback: it follows a rename unless another edition has that title).
      * <p>
      * The text fallback ({@code seriesTitle}) is only used for the two cases where the ID is not enough:
      * {@code entityId} unknown to the caller (e.g. Purchase Analysis on a series not yet in the
@@ -430,7 +430,9 @@ public class PurchaseAnalysisService {
             }
         }
         Optional<MangaEdition> byTitle = mangaEditionRepository.findBySeriesAndEdition(seriesTitle, editionName);
-        return byTitle.map(edition -> linkToKnownEntityIfNeeded(edition, entityId));
+        // The title never gives the edition of another work.
+        return byTitle.filter(edition -> entityId == null || edition.entityId() == null || edition.entityId().equals(entityId))
+                .map(edition -> linkToKnownEntityIfNeeded(edition, entityId));
     }
 
     /** Read by identifier - used before a deletion, to tell

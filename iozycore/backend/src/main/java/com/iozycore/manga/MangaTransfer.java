@@ -143,13 +143,18 @@ public class MangaTransfer implements TransferModule {
             }
             UUID entityId = ed.entityId() == null ? null
                     : Optional.ofNullable(ctx.oeuvres.get(ed.entityId())).map(Entity::id).orElse(null);
-            // By title, then by work: a renamed work keeps its edition under its old title.
-            Optional<MangaEdition> existante = mangaEditionRepository.findBySeriesAndEdition(ed.seriesTitle(),
-                    ed.editionName()).or(() -> entityId == null ? Optional.empty()
-                    : mangaEditionRepository.findByEntityIdAndEditionName(entityId, ed.editionName()));
+            // By work, then by title: the title may be the one of another work since a rename.
+            Optional<MangaEdition> byTitle = mangaEditionRepository.findBySeriesAndEdition(ed.seriesTitle(), ed.editionName());
+            Optional<MangaEdition> existante = (entityId == null ? Optional.<MangaEdition>empty()
+                    : mangaEditionRepository.findByEntityIdAndEditionName(entityId, ed.editionName()))
+                    .or(() -> byTitle.filter(e -> entityId == null || e.entityId() == null || e.entityId().equals(entityId)));
             if (existante.isPresent()) {
                 ctx.editions.put(ed.id(), existante.get().id());
                 ctx.cumul.rattache("editions", sujet, "édition déjà déclarée");
+                continue;
+            }
+            if (byTitle.isPresent()) {
+                ctx.cumul.ignore("editions", sujet, "une autre série du même titre a déjà cette édition");
                 continue;
             }
             if (!ctx.administrateur) {

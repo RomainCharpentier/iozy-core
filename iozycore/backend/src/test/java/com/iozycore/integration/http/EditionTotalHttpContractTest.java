@@ -129,6 +129,25 @@ class EditionTotalHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void an_edition_left_on_an_old_title_is_not_read_as_the_one_of_a_new_series() throws Exception {
+        Entity renamed = serieAvecTomes("Kana");
+        String oldTitle = renamed.title();
+        mockMvc.perform(put(url(renamed)).contentType("application/json").content("{\"totalVolumes\":8}"))
+                .andExpect(status().isOk());
+        entityService.rename(renamed.id(), oldTitle + " bis");
+        mangaEditionRepository.save(mangaEditionRepository.findByEntityIdAndEditionName(renamed.id(), "Kana").orElseThrow()
+                .withSeriesTitle(oldTitle));
+        Entity fresh = catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), oldTitle, Map.of()).entity();
+
+        mockMvc.perform(get("/api/purchase-analysis/editions").param("entityId", fresh.id().toString())
+                        .param("seriesTitle", oldTitle).param("editionName", "Kana"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/purchase-analysis/editions").param("entityId", renamed.id().toString())
+                        .param("seriesTitle", oldTitle + " bis").param("editionName", "Kana"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void refuses_a_total_below_one_an_ambiguous_edition_and_an_unknown_series() throws Exception {
         Entity serie = serieAvecTomes("Kana");
         serie.addVariant("Tome 1 Perfect", Map.of("volumeNumber", 1, "edition", "Perfect"));

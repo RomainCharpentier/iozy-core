@@ -271,6 +271,28 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         assertThat(followedWorks.findByEntityId(shared.id())).isPresent();
     }
 
+    /** A file made when a renamed work still left its old title on its edition. */
+    @Test
+    void nothing_imported_goes_to_the_edition_of_another_work_by_its_title() throws Exception {
+        Entity other = work("Old title");
+        MangaEdition theirs = editions.save(MangaEdition.create(other.id(), other.title(), "Kana", EditionTier.STANDARD, null, 8, null, false, false, null));
+        UUID renamed = UUID.randomUUID();
+        UUID edition = UUID.randomUUID();
+        ExportDocument file = json.readValue("""
+                {"entities":[{"id":"%1$s","entityTypeCode":"MANGA","title":"New title%3$s",
+                              "variants":[{"id":"%2$s","label":"Tome 1","attributes":{"volumeNumber":1,"edition":"Kana"},"mangaEditionId":"%2$s"}]}],
+                 "editions":[{"id":"%2$s","entityId":"%1$s","seriesTitle":"Old title%3$s","editionName":"Kana"}],
+                 "marketObservations":[{"mangaEditionId":"%2$s","observedPrice":21.00,"platform":"VINTED","observedCondition":"GOOD","observedAt":"2026-01-01"}]}
+                """.formatted(renamed, edition, mark), ExportDocument.class);
+
+        importService.appliquer(file, false);
+
+        assertThat(works.findByTypeAndTitle(EntityTypeFixtures.MANGA.id(), "New title" + mark).orElseThrow().variants())
+                .singleElement().satisfies(v -> assertThat(v.mangaEditionId()).isNotEqualTo(theirs.id()));
+        assertThat(prices.findByEditionId(theirs.id())).isEmpty();
+        editions.deleteById(theirs.id());
+    }
+
     @Test
     void an_import_keeps_what_the_account_already_chose() throws Exception {
         fillTheAccount();

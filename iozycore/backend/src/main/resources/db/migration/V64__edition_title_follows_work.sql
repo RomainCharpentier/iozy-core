@@ -11,3 +11,11 @@ FROM (SELECT DISTINCT ON (lower(e.title), lower(x.edition_name)) x.id, e.title
 WHERE m.id = c.id
   AND NOT EXISTS (SELECT 1 FROM manga_edition o
                   WHERE lower(o.series_title) = lower(c.title) AND lower(o.edition_name) = lower(m.edition_name));
+
+-- The volumes such a new work linked to the edition of the renamed one: back to
+-- its own edition of that name, else to none (the next read makes or finds one).
+UPDATE variant v SET manga_edition_id = (SELECT o.id FROM manga_edition o
+                                         WHERE o.entity_id = v.entity_id AND lower(o.edition_name) = lower(m.edition_name)
+                                         ORDER BY o.created_at, o.id LIMIT 1)
+FROM manga_edition m
+WHERE m.id = v.manga_edition_id AND m.entity_id IS NOT NULL AND m.entity_id <> v.entity_id;

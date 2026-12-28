@@ -49,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -276,7 +277,12 @@ public class ImportService {
                     List<Variant> libres = new ArrayList<>(oeuvre.variants());
                     String sourceIdKey = sources.stream().filter(s -> s.entityTypeCode().equals(e.entityTypeCode()))
                             .map(ShelfDetailsSource::sourceIdKey).findFirst().orElse(null);
-                    for (ExportDocument.VariantExport v : liste(e.variants())) {
+                    // Those with a provider id first: a line without one must not take their place.
+                    List<ExportDocument.VariantExport> lignes = liste(e.variants()).stream()
+                            .sorted(Comparator.comparing(v -> sourceIdKey == null || v.attributes() == null
+                                    || v.attributes().get(sourceIdKey) == null))
+                            .toList();
+                    for (ExportDocument.VariantExport v : lignes) {
                         if (v.label() == null || v.label().isBlank()) {
                             continue;
                         }

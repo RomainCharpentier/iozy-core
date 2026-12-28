@@ -304,6 +304,27 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         assertThat(works.findById(game.id()).orElseThrow().variants()).hasSize(3);
     }
 
+    @Test
+    void a_line_without_a_provider_id_never_takes_the_place_of_one_that_has_it() throws Exception {
+        Entity game = Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Catan" + mark);
+        Variant known = game.addVariant("Promo", Map.of("bggId", "1"));
+        Variant byHand = game.addVariant("Promo", Map.of());
+        works.save(game);
+        ownerships.save(Ownership.acquire(game.id(), known.id(), OwnershipCondition.NEW, LocalDate.of(2024, 1, 2), null));
+        ExportDocument file = download();
+        file.entities().get(0).variants().sort(Comparator.comparing(v -> v.attributes().containsKey("bggId")));
+        ownerships.findAll().forEach(o -> ownerships.deleteById(o.id()));
+        Entity stored = works.findById(game.id()).orElseThrow();
+        stored.removeVariant(byHand.id());
+        works.save(stored);
+
+        importService.appliquer(file, false);
+
+        assertThat(ownerships.findAll()).extracting(o -> o.variantId().orElseThrow()).containsExactly(known.id());
+        assertThat(works.findById(game.id()).orElseThrow().variants())
+                .filteredOn(v -> "1".equals(v.attributes().get("bggId"))).hasSize(1);
+    }
+
     /** Without the ids (an import makes new ones), the date of the file and the photo (encoded again), in a fixed order. */
     private JsonNode comparable(ExportDocument document) {
         ObjectNode tree = json.valueToTree(document);

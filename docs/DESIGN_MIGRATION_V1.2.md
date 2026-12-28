@@ -4617,3 +4617,8 @@ Une série dont le seul tome manquant est écarté, ou une série en pause, n'ap
 ## Lot 489 : deux extensions du même nom à la restauration
 
 Une sauvegarde qui contient deux extensions du même nom (les promos de jeux) remettait les deux exemplaires sur la première. L'identifiant de la source les distingue, comme à l'ajout.
+
+
+## Lot 490 : la vraie raison d'un refus
+
+Supprimer une catégorie fournie avec l'app répondait « encore utilisée par des œuvres ». Le message du serveur s'affiche.

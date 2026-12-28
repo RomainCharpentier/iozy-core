@@ -42,9 +42,7 @@ export function EntityTypesPage() {
       setConfirmingId(null)
       const type = entityTypesQuery.data?.find((t) => t.id === id)
       if (error instanceof ApiError && error.status === 409) {
-        setErrorMessage(
-          `« ${type?.label ?? 'Cette catégorie'} » est encore utilisée par des œuvres : impossible à supprimer.`,
-        )
+        setErrorMessage(error.message)
       } else {
         setErrorMessage(`Échec de la suppression de « ${type?.label ?? 'cette catégorie'} ».`)
       }

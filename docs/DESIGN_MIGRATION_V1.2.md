@@ -4487,3 +4487,8 @@ Depuis « Mes manques », une extension connue de BoardGameGeek seul ajoutait un
 ## Lot 463 : une sortie, une ligne
 
 Un jeu dont la fiche porte la date de sa source comptait deux fois dans le calendrier. À date égale, une seule ligne reste. Une date tapée différente s'affiche toujours à côté de celle de la source.
+
+
+## Lot 464 : des amis dont la page existe
+
+La page publique ne liste plus un ami dont la page est vide : son lien répondait « Ce profil n'existe pas ».

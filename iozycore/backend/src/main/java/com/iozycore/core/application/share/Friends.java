@@ -100,10 +100,11 @@ public class Friends {
                 .toList();
     }
 
-    /** The friends shown on a public page: accepted links only, toward pages that are open. */
+    /** The friends shown on a public page: accepted links only, toward pages that answer (open and not empty). */
     public List<Friend> publicFriendsOf(UUID owner) {
         return friendsOf(owner, friendships.of(owner),
-                link -> link.accepted() && visibility.isPublic(link.other(owner)));
+                link -> link.accepted() && visibility.isPublic(link.other(owner))
+                        && visibility.showsSomething(link.other(owner)));
     }
 
     private List<Friend> friendsOf(UUID account, List<Link> links, Predicate<Link> keep) {

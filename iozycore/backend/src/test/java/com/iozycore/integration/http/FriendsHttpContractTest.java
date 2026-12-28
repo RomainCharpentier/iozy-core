@@ -58,6 +58,7 @@ class FriendsHttpContractTest extends HttpContractTestBase {
     @Test
     void a_request_waits_for_the_answer_then_both_see_each_other_until_one_removes_the_other() throws Exception {
         AppUserDetailsService.Principal lea = account("lea");
+        wishes(lea);
 
         mockMvc.perform(put("/api/friends/{pseudo}", lea.pseudo())).andExpect(status().isNoContent());
 
@@ -88,8 +89,20 @@ class FriendsHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_friend_whose_page_is_empty_is_not_listed_on_a_page() throws Exception {
+        AppUserDetailsService.Principal neuf = account("neuf");
+        mockMvc.perform(put("/api/friends/{pseudo}", neuf.pseudo())).andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/friends/{pseudo}", IDENTITE_DE_TEST.pseudo()).with(user(neuf)))
+                .andExpect(status().isNoContent());
+
+        assertThat(read(get("/api/share/profile/space")).get("friends")).isEmpty();
+        assertThat(pseudos(read(get("/api/friends")).get("friends"))).isEqualTo(neuf.pseudo());
+    }
+
+    @Test
     void a_friend_whose_page_is_closed_is_not_listed_on_an_open_page() throws Exception {
         AppUserDetailsService.Principal sam = account("sam");
+        wishes(sam);
         mockMvc.perform(put("/api/friends/{pseudo}", sam.pseudo())).andExpect(status().isNoContent());
         mockMvc.perform(put("/api/friends/{pseudo}", IDENTITE_DE_TEST.pseudo()).with(user(sam)))
                 .andExpect(status().isNoContent());

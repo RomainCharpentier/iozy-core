@@ -21,7 +21,7 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
 import { Squelette, SqueletteListe } from '@/common/components/Squelette'
 import { formaterEuros } from '@/common/lib/formats'
-import { montantEstime } from '@/common/lib/couverture'
+import { estBienCouvert, montantEstime } from '@/common/lib/couverture'
 import { isoLocal } from '@/common/lib/releaseDate'
 import type { CollectionSpendingDto, CollectionValueDto, EntityTypeDto, ToBuyElementDto, ToBuyLineDto } from '@/common/types/api'
 import type { UseQueryResult } from '@tanstack/react-query'
@@ -254,7 +254,8 @@ function Carte({ to, icone, titre, fort = false }: { to: string; icone: ReactNod
 /**
  * The two sums of "Mes manques" (maquette `mes-manques-v5.html`). The first
  * adds the known prices only and says how many it covers: a price nobody
- * knows is never guessed. The second is what the copies owned today cost;
+ * knows is never guessed, and below the share of `estBienCouvert` the count
+ * takes the large type instead of the sum. The second is what the copies owned today cost;
  * a copy without a price is counted apart.
  */
 function Bilan({
@@ -275,15 +276,16 @@ function Bilan({
   const avecPrix = lignes.filter((l) => prixDe(l) !== null)
   const couverts = avecPrix.reduce((s, l) => s + l.elements.length, 0)
   const total = Math.round(avecPrix.reduce((s, l) => s + (prixDe(l)?.montant ?? 0), 0) * 100) / 100
+  const bienCouvert = estBienCouvert(couverts, n)
   const detail =
-    n === 0 ? 'Rien en vente pour l’instant' : couverts === 0 ? `${n} en vente · aucun prix connu` : couverts === n ? `${n} en vente · tous les prix connus` : `${n} en vente · prix connu pour ${couverts}`
+    couverts > 0 && !bienCouvert ? `en vente · ≈ ${formaterEuros(total)} pour ${couverts > 1 ? `les ${couverts}` : 'celui'} dont le prix est connu` : n === 0 ? 'Rien en vente pour l’instant' : couverts === 0 ? `${n} en vente · aucun prix connu` : couverts === n ? `${n} en vente · tous les prix connus` : `${n} en vente · prix connu pour ${couverts}`
   return (
     <section aria-labelledby="titre-bilan" className="flex flex-col gap-1 bg-accent p-6 text-accentInk">
       <h2 id="titre-bilan" className="surtitre">
         Pour tout avoir
       </h2>
       <p className="mt-1 font-display text-[52px] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums">
-        {etat === 'pending' ? '…' : etat === 'error' ? '—' : couverts > 0 ? `≈ ${formaterEuros(total)}` : n === 0 ? 'Rien' : 'prix ?'}
+        {etat === 'pending' ? '…' : etat === 'error' ? '—' : bienCouvert ? `≈ ${formaterEuros(total)}` : couverts > 0 ? n : n === 0 ? 'Rien' : 'prix ?'}
       </p>
       {etat === 'success' && <p className="text-secondaire">{detail}</p>}
       <hr className="my-3 border-accentInk/30" />

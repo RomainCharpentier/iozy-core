@@ -123,9 +123,8 @@ describe('the to-buy page', () => {
     afficher()
 
     const bilan = await screen.findByRole('region', { name: 'Pour tout avoir' })
-    // Catan has no price: it is counted, never guessed.
-    await waitFor(() => expect(bilan).toHaveTextContent('3 en vente · prix connu pour 2'))
-    expect(bilan).toHaveTextContent(/≈ 15,90\s€/)
+    // Catan has no price: it is counted, never guessed, and the sum of two out of three is not the headline.
+    await waitFor(() => expect(bilan).toHaveTextContent(/3en vente · ≈ 15,90\s€ pour les 2 dont le prix est connu/))
     expect(bilan).toHaveTextContent(/Déjà payé pour ta collection2\s340,00\s€/)
     expect(bilan).toHaveTextContent('12 exemplaires sans prix, non comptés')
     // What it is worth, new and second-hand, each from known prices only.
@@ -213,8 +212,8 @@ describe('the to-buy page', () => {
       },
     ])
     afficher()
-    // The line and the sum at the top say the same; its type too. The wish has no price, and says so.
-    expect(await screen.findAllByText(/^≈ 15,90\s€$/)).toHaveLength(2)
+    // The line and its type say the same. The wish has no price, and says so.
+    expect(await screen.findByText(/^≈ 15,90\s€$/)).toBeInTheDocument()
     expect(screen.getByText(/^2 tomes · ≈ 15,90\s€$/)).toBeInTheDocument()
     expect(screen.getByText('prix ?')).toBeInTheDocument()
   })

@@ -4659,3 +4659,8 @@ Après avoir renommé « X » en « Y », une nouvelle œuvre « X » recevait l
 La BnF numérote aussi les coffrets : « One piece. 1 » (2021) en contient douze. Une notice de plusieurs volumes n'est plus un tome. Quand un tome a plusieurs tirages, la jaquette est celle du dernier : la BnF n'a presque pas d'images d'avant 2007. Le stock des recherches se relit (`CHAIN_VERSION` 2).
 
 Le total reste inconnu quand les tomes n'ont pas d'édition : c'est l'édition qui porte le total.
+
+
+## Lot 498 : « Pour tout avoir » dit ce qu'il sait
+
+Avec 74 prix connus sur 399, le grand chiffre était la somme des 74. Sous 80 % de prix connus, le grand chiffre est le nombre d'éléments, et la somme passe dans la ligne du dessous.

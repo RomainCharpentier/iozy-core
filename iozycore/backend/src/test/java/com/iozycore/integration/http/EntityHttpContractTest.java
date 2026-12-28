@@ -87,6 +87,21 @@ class EntityHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void refuses_an_attribute_without_a_value_with_400_and_never_500() throws Exception {
+        String created = mockMvc.perform(post("/api/entities/quick-add").contentType("application/json").content(json(Map.of(
+                        "entityTypeId", MANGA, "title", "Eden " + UUID.randomUUID(), "condition", "USED", "volumeNumber", 1))))
+                .andReturn().getResponse().getContentAsString();
+        String entityId = com.jayway.jsonpath.JsonPath.read(created, "$.entityId");
+        String variantId = com.jayway.jsonpath.JsonPath.read(created, "$.variantId");
+
+        mockMvc.perform(patch("/api/entities/{id}", entityId).contentType("application/json").content("{\"mangaka\":null}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/api/entities/{id}/variants/{v}", entityId, variantId).contentType("application/json")
+                        .content("{\"coverImageUrl\":null}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void says_which_copy_it_created_and_that_it_closed_the_wish() throws Exception {
         Map<String, Object> corps = new HashMap<>();
         corps.put("entityTypeId", MANGA);

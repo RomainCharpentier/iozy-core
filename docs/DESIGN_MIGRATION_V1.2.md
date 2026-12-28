@@ -4467,3 +4467,8 @@ La recherche des totaux relit l'édition juste avant d'écrire.
 ## Lot 458 : une promesse de cadeau survit à la fusion
 
 Fusionner deux fiches voulues par la même personne gardait une seule envie et pouvait perdre la réservation d'un ami. Elle suit maintenant l'envie gardée.
+
+
+## Lot 459 : une information vide se refuse
+
+Envoyer une valeur nulle dans une correction donnait une erreur 500 ; c'est un refus clair (400).

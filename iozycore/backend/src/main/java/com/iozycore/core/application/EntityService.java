@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -107,6 +108,7 @@ public class EntityService {
      */
     @Transactional
     public Entity mergeAttributes(UUID entityId, Map<String, Object> attributes, AttributeOrigin origin) {
+        requireValues(attributes);
         Entity entity = get(entityId);
         if (origin == AttributeOrigin.SOURCE) {
             entity.recopierDepuisLaSource(attributes);
@@ -114,6 +116,13 @@ public class EntityService {
             entity.saisirAttributs(attributes);
         }
         return entityRepository.save(entity);
+    }
+
+    /** Removing an attribute has its own call: an empty value would end as a 500 further down. */
+    private static void requireValues(Map<String, Object> attributes) {
+        if (attributes.values().stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Une information ne peut pas être vide : retire-la plutôt.");
+        }
     }
 
     /** No error when the key did not exist. */
@@ -150,6 +159,7 @@ public class EntityService {
      * not hold a database connection. There is a single save.
      */
     public Entity mergeVariantAttributes(UUID entityId, UUID variantId, Map<String, Object> attributes) {
+        requireValues(attributes);
         Map<String, Object> kept = attributes;
         if (attributes.get(COVER_IMAGE_URL) instanceof String url
                 && coverChecks.stream().anyMatch(check -> !check.estUtilisable(url))) {

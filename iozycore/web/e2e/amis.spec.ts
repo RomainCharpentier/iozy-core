@@ -8,6 +8,8 @@ import { jetonCsrf } from './amorcage'
  * account asks the suite's account, so nothing stays on it after the journey.
  */
 test('ask from a page, accept from the home page, and both profiles list each other', async ({ page, browser }) => {
+  // Two accounts, one long story: it takes about 28 s, too close to the common limit of 30.
+  test.slow()
   const suffixe = Date.now()
   const pseudo = `ami${String(suffixe).slice(-6)}`
   // An empty page answers "n'existe pas": one work is enough to open it.

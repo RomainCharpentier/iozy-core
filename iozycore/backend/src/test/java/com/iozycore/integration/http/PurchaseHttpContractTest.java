@@ -23,6 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PurchaseHttpContractTest extends HttpContractTestBase {
 
     @Autowired private QuickAddService quickAddService;
+    @Autowired private com.iozycore.boardgame.expansion.ExpansionCache expansionCache;
+    @Autowired private com.iozycore.core.domain.ownership.OwnershipRepository ownershipRepository;
     @Autowired private MangaEditionRepository mangaEditionRepository;
 
     @Test
@@ -122,6 +124,28 @@ class PurchaseHttpContractTest extends HttpContractTestBase {
         mockMvc.perform(get("/api/entities/{id}", entityId))
                 .andExpect(jsonPath("$.variants[?(@.attributes.volumeNumber == 1)].attributes.edition")
                         .value("Kana"));
+    }
+
+    @Test
+    void je_l_ai_on_an_expansion_adds_the_expansion_and_never_a_second_game() throws Exception {
+        String bggId = "9" + Math.abs(UUID.randomUUID().getMostSignificantBits() % 1_000_000);
+        UUID game = quickAddService.addNewEntityWithOwnership(EntityTypeFixtures.BOARD_GAME.id(), "Catan " + bggId,
+                OwnershipCondition.NEW, Map.of("bggId", bggId)).entityId();
+        expansionCache.save(bggId, java.util.List.of(new com.iozycore.boardgame.expansion.BoardGameExpansion(
+                bggId + "1", "Catan " + bggId + ": Seafarers", null, "1997")), java.time.Instant.now());
+
+        String acquired = mockMvc.perform(post("/api/purchases/acquire").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("entityId", game, "elementKey", "bgg-" + bggId + "1"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.variantId").isNotEmpty())
+                .andReturn().getResponse().getContentAsString();
+
+        mockMvc.perform(get("/api/works/{id}", game))
+                .andExpect(jsonPath("$.ownedCount").value(2))
+                .andExpect(jsonPath("$.elements[1].state").value("OWNED"));
+        // The copy it names is the expansion: "Annuler" deletes that one.
+        UUID copy = UUID.fromString(objectMapper.readTree(acquired).get("ownershipId").asText());
+        org.assertj.core.api.Assertions.assertThat(ownershipRepository.findById(copy).orElseThrow().variantId()).isPresent();
     }
 
     @Test

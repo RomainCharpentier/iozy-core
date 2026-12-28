@@ -1,5 +1,6 @@
 package com.iozycore.core.application.purchase;
 
+import com.iozycore.core.application.work.WorkElementOwning;
 import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.application.TomeResolver;
 import com.iozycore.core.application.work.WorkReadModel;
@@ -29,6 +30,8 @@ import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.UUID;
 
 /**
@@ -61,27 +64,30 @@ public class PurchaseService {
     private final OwnershipRepository ownershipRepository;
     private final WishlistEntryRepository wishlistEntryRepository;
     private final TomeResolver tomeResolver;
+    private final WorkElementOwning owning;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     @Autowired
     public PurchaseService(WorkReadModel works, EntityRepository entityRepository,
                            OwnershipRepository ownershipRepository, WishlistEntryRepository wishlistEntryRepository,
-                           TomeResolver tomeResolver,
+                           TomeResolver tomeResolver, WorkElementOwning owning,
                            ApplicationEventPublisher eventPublisher,
                            @Value("${iozycore.collector-time-zone:Europe/Paris}") String collectorTimeZone) {
-        this(works, entityRepository, ownershipRepository, wishlistEntryRepository, tomeResolver,
+        this(works, entityRepository, ownershipRepository, wishlistEntryRepository, tomeResolver, owning,
                 eventPublisher, Clock.system(ZoneId.of(collectorTimeZone)));
     }
 
     PurchaseService(WorkReadModel works, EntityRepository entityRepository, OwnershipRepository ownershipRepository,
                     WishlistEntryRepository wishlistEntryRepository,
-                    TomeResolver tomeResolver, ApplicationEventPublisher eventPublisher, Clock clock) {
+                    TomeResolver tomeResolver, WorkElementOwning owning,
+                    ApplicationEventPublisher eventPublisher, Clock clock) {
         this.works = works;
         this.entityRepository = entityRepository;
         this.ownershipRepository = ownershipRepository;
         this.wishlistEntryRepository = wishlistEntryRepository;
         this.tomeResolver = tomeResolver;
+        this.owning = owning;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
@@ -122,7 +128,11 @@ public class PurchaseService {
 
         UUID variantId = element.variantId();
         boolean wholeWork = DefaultWorkElements.WHOLE_WORK_KEY.equals(element.key());
-        if (variantId == null && !wholeWork && element.number() != null) {
+        if (variantId == null && !wholeWork && element.number() == null) {
+            // An expansion known by its source only: its universe knows how to make it exist.
+            return acquireFromSource(entityId, elementKey);
+        }
+        if (variantId == null && !wholeWork) {
             String edition = editionNear(entity, view, element.number());
             variantId = tomeResolver.resoudreEtSauver(entity, element.number(), edition).variant().id();
         }
@@ -138,6 +148,14 @@ public class PurchaseService {
         wish.ifPresent(entry -> wishlistEntryRepository.deleteById(entry.id()));
         ownership.pullDomainEvents().forEach(eventPublisher::publishEvent);
         return new Acquired(saved.id(), entityId, variantId, wish.isPresent());
+    }
+
+    private Acquired acquireFromSource(UUID entityId, String elementKey) {
+        Set<UUID> before = ownershipRepository.findAll().stream().map(Ownership::id).collect(Collectors.toSet());
+        owning.own(entityId, elementKey);
+        Ownership created = ownershipRepository.findAll().stream().filter(o -> !before.contains(o.id())).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Tu as déjà cet élément"));
+        return new Acquired(created.id(), created.entityId(), created.variantId().orElse(null), false);
     }
 
     /**

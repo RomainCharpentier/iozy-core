@@ -4477,3 +4477,8 @@ Envoyer une valeur nulle dans une correction donnait une erreur 500 ; c'est un r
 ## Lot 461 : l'envie va à la bonne édition
 
 Sur une série à plusieurs éditions, la grille du haut compte une édition et l'étagère du bas peut en montrer une autre : le cœur de la grille visait celle du bas. Chaque geste vise maintenant l'édition qu'il montre.
+
+
+## Lot 462 : « Je l'ai » sur une extension
+
+Depuis « Mes manques », une extension connue de BoardGameGeek seul ajoutait un second jeu de base et restait manquante. Elle passe maintenant par le même chemin que la fiche.

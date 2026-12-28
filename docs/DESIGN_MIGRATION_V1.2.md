@@ -4482,3 +4482,8 @@ Sur une série à plusieurs éditions, la grille du haut compte une édition et 
 ## Lot 462 : « Je l'ai » sur une extension
 
 Depuis « Mes manques », une extension connue de BoardGameGeek seul ajoutait un second jeu de base et restait manquante. Elle passe maintenant par le même chemin que la fiche.
+
+
+## Lot 463 : une sortie, une ligne
+
+Un jeu dont la fiche porte la date de sa source comptait deux fois dans le calendrier. À date égale, une seule ligne reste. Une date tapée différente s'affiche toujours à côté de celle de la source.

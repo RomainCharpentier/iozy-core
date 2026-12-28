@@ -201,6 +201,19 @@ class ReleaseCalendarServiceTest {
     }
 
     @Test
+    void lists_a_release_once_when_the_page_and_the_source_give_the_same_date() {
+        Entity ark = boardGame("Ark Nova", "2026-10-14");
+        ownerships.save(Ownership.acquire(ark.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
+        ReleaseEntry known = new ReleaseEntry(ReleaseDate.ofDay(LocalDate.of(2026, 10, 14)), ark.id(), ark.title(),
+                ark.entityTypeId(), "", null, null, null, ReleaseEntry.Relation.OWNED, "IGDB");
+
+        List<ReleaseEntry> entries = service(new RecordingSource("BOARD_GAME", known))
+                .releasesBetween(OCTOBER_1, OCTOBER_31).entries();
+
+        assertThat(entries).containsExactly(known);
+    }
+
+    @Test
     void reads_nothing_and_asks_nobody_when_nothing_is_followed() {
         manga("Naruto");
         RecordingSource mangaSource = new RecordingSource("MANGA");

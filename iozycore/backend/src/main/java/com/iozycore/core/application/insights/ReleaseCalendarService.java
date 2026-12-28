@@ -164,7 +164,11 @@ public class ReleaseCalendarService {
         List<ReleaseEntry> entries = new ArrayList<>(manualReleases(context));
         for (ReleaseSource source : sources) {
             if (source.supports(context.entityType())) {
-                entries.addAll(source.releasesBetween(context));
+                List<ReleaseEntry> known = source.releasesBetween(context);
+                // The date copied from the source on the page is the same release, not a second one.
+                entries.removeIf(typed -> known.stream().anyMatch(entry -> entry.volumeNumber() == null
+                        && entry.entityId().equals(typed.entityId()) && entry.date().equals(typed.date())));
+                entries.addAll(known);
             }
         }
         return entries;

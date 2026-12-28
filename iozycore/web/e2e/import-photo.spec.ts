@@ -74,6 +74,9 @@ test('import from a photo: a confirmed volume is in the collection at once, even
     }),
   )
 
+  // The real sources can take longer than this test waits.
+  await page.route('**/api/metadata/volumes?*', (route) => route.fulfill({ json: { volumes: [], quotaExceeded: false } }))
+
   await page.goto('/import-photo')
   const octets = Buffer.alloc(64)
   octets.set([0xff, 0xd8, 0xff, 0xe0])

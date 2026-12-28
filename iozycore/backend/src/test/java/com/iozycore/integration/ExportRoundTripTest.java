@@ -289,8 +289,9 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         Entity game = Entity.create(EntityTypeFixtures.BOARD_GAME.id(), "Catan" + mark);
         Variant first = game.addVariant("Promo", Map.of("bggId", "1"));
         Variant second = game.addVariant("Promo", Map.of("bggId", "2"));
+        Variant byHand = game.addVariant("Promo", Map.of());
         works.save(game);
-        for (Variant promo : List.of(first, second)) {
+        for (Variant promo : List.of(first, second, byHand)) {
             ownerships.save(Ownership.acquire(game.id(), promo.id(), OwnershipCondition.NEW, LocalDate.of(2024, 1, 2), null));
         }
         ExportDocument file = download();
@@ -299,7 +300,8 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         importService.appliquer(file, false);
 
         assertThat(ownerships.findAll()).extracting(o -> o.variantId().orElseThrow())
-                .containsExactlyInAnyOrder(first.id(), second.id());
+                .containsExactlyInAnyOrder(first.id(), second.id(), byHand.id());
+        assertThat(works.findById(game.id()).orElseThrow().variants()).hasSize(3);
     }
 
     /** Without the ids (an import makes new ones), the date of the file and the photo (encoded again), in a fixed order. */

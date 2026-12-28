@@ -48,6 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -272,16 +273,18 @@ public class ImportService {
                 if (existante.isPresent()) {
                     oeuvre = existante.get();
                     int tomesAjoutes = 0;
+                    List<Variant> libres = new ArrayList<>(oeuvre.variants());
                     String sourceIdKey = sources.stream().filter(s -> s.entityTypeCode().equals(e.entityTypeCode()))
                             .map(ShelfDetailsSource::sourceIdKey).findFirst().orElse(null);
                     for (ExportDocument.VariantExport v : liste(e.variants())) {
                         if (v.label() == null || v.label().isBlank()) {
                             continue;
                         }
-                        Optional<Variant> tome = ElementAcquisition.variantFor(oeuvre, v.label(),
+                        Optional<Variant> tome = ElementAcquisition.variantFor(libres, v.label(),
                                 v.attributes() == null ? Map.of() : v.attributes(), sourceIdKey);
                         if (tome.isPresent()) {
                             tomes.put(v.id(), tome.get().id());
+                            libres.remove(tome.get());
                         } else {
                             tomes.put(v.id(), oeuvre.addVariant(v.label(), v.attributes()).id());
                             tomesAjoutes++;

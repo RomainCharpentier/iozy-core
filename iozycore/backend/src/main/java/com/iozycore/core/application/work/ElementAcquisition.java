@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -125,7 +126,7 @@ public class ElementAcquisition {
     public UUID ownVariant(UUID entityId, String label, Map<String, Object> attributes, String idAttribute) {
         Entity work = entityRepository.findById(entityId)
                 .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
-        Variant variant = variantFor(work, label, attributes, idAttribute).orElse(null);
+        Variant variant = variantFor(work.variants(), label, attributes, idAttribute).orElse(null);
         if (variant == null) {
             variant = work.addVariant(label, attributes);
             entityRepository.save(work);
@@ -135,22 +136,21 @@ public class ElementAcquisition {
         return variant.id();
     }
 
-    public static Optional<Variant> variantFor(Entity work, String label, Map<String, Object> attributes,
-                                        String idAttribute) {
+    /** The same rule serves the restore of a backup, over the variants no other line of the file took. */
+    public static Optional<Variant> variantFor(List<Variant> variants, String label, Map<String, Object> attributes,
+                                               String idAttribute) {
         String id = idAttribute == null ? null : textOf(attributes.get(idAttribute));
+        List<Variant> sameLabel = variants.stream().filter(v -> v.label().equalsIgnoreCase(label)).toList();
+        Optional<Variant> withoutId = sameLabel.stream()
+                .filter(v -> idAttribute == null || v.attributes() == null || textOf(v.attributes().get(idAttribute)) == null)
+                .findFirst();
         if (id == null) {
-            return work.findVariantByLabel(label);
+            return withoutId.or(() -> sameLabel.stream().findFirst());
         }
-        Optional<Variant> sameId = work.variants().stream()
+        Optional<Variant> sameId = variants.stream()
                 .filter(v -> id.equals(textOf(v.attributes() == null ? null : v.attributes().get(idAttribute))))
                 .findFirst();
-        if (sameId.isPresent()) {
-            return sameId;
-        }
-        return work.variants().stream()
-                .filter(v -> v.label().equalsIgnoreCase(label))
-                .filter(v -> v.attributes() == null || textOf(v.attributes().get(idAttribute)) == null)
-                .findFirst();
+        return sameId.or(() -> withoutId);
     }
 
     private static String textOf(Object value) {

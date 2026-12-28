@@ -4562,3 +4562,8 @@ Une œuvre enregistrée depuis une copie plus ancienne (la jaquette du tome 5, e
 ## Lot 478 : le mode édition garde ce qu'on tape
 
 Changer la jaquette ou le total pendant une saisie effaçait la saisie. Vider l'éditeur ou le nombre de tomes d'une édition était ignoré sans un mot : le champ se vide vraiment.
+
+
+## Lot 479 : la jaquette de la bonne série
+
+« J'ai le tome » cherche la jaquette avec l'auteur de l'œuvre, comme le reste de la page : plus de jaquette d'un homonyme.

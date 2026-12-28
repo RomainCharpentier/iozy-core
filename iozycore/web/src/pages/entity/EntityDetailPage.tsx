@@ -273,7 +273,7 @@ export function EntityDetailPage() {
       // catch-up stays available from Ma collection (see backfillCovers).
       if (resultat.variantId) {
         try {
-          const trouves = await searchVolumes(tome.entityTypeId, tome.titre)
+          const trouves = await searchVolumes(tome.entityTypeId, tome.titre, indicesDe(entityQuery.data?.attributes))
           const correspondance = findBestCoverMatch(trouves.volumes, {
             attributes: { volumeNumber: tome.numero, edition: tome.edition },
           })

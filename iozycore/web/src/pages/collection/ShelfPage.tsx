@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef } from 'react'
 import { BarChart3, CalendarCheck, Heart, Layers, Library, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { numeroDe } from '@/common/lib/attributsTome'
 import { BarreCategories } from './BarreCategories'
 import { CollectionFilters } from './CollectionFilters'
 import { BarreVues } from './BarreVues'
@@ -122,7 +123,7 @@ export function ShelfPage() {
   // "À compléter" only speaks to what has volumes. A remembered filter must not
   // leave a collection of games on a choice it no longer sees.
   const avecCompleter = useMemo(
-    () => allEntities.some((e) => e.variants.length > 0 && etats.get(e.id)?.possede),
+    () => allEntities.some((e) => e.variants.some((v) => numeroDe(v) !== null) && etats.get(e.id)?.possede),
     [allEntities, etats],
   )
   const filtre: FiltreCollection = preferences.filtre === 'completer' && !avecCompleter ? 'tout' : preferences.filtre

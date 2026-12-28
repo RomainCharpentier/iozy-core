@@ -41,6 +41,11 @@ export function numeroDe(variant: Pick<VariantDto, 'attributes'>): number | null
   return typeof variant.attributes.volumeNumber === 'number' ? variant.attributes.volumeNumber : null
 }
 
+/** "1 tome", "5 tomes". */
+export function formatTomeCount(count: number): string {
+  return `${count} tome${count > 1 ? 's' : ''}`
+}
+
 /** "Tome 12" if a number is usable, otherwise the raw label - same rule as
  *  the subtitle of a tile in Ma collection, kept consistent here. */
 export function variantLabel(variant: VariantDto): string {

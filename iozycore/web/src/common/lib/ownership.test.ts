@@ -35,6 +35,13 @@ describe('isOwned', () => {
     expect(isOwned(serie, [], owned)).toBe(true)
   })
 
+  it('a game stays owned when an expansion of it is catalogued, owned or not', () => {
+    const jeu = oeuvre({ titre: 'Catan', typeId: 'type-board-game', tomes: [tome(null, { libelle: 'Marins' })] })
+    const copies = [possession({ entityId: jeu.id })]
+
+    expect(isOwned(jeu, copies, ownedVariantIds(copies))).toBe(true)
+  })
+
   it('a fully resold series is no longer owned', () => {
     const serie = oeuvre({ titre: 'Berserk', tomes: [tome(1)] })
     const ventes = [possession({ entityId: serie.id, variantId: 'tome-1', statut: 'SOLD' })]

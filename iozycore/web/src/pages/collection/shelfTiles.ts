@@ -1,4 +1,5 @@
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
+import { formatTomeCount, numeroDe } from '@/common/lib/attributsTome'
 import { isOwned } from '@/common/lib/ownership'
 import type { FiltreCollection } from '@/common/lib/preferencesCollection'
 import type {
@@ -17,10 +18,6 @@ export interface ShelfTile {
   gradientKey?: string
   entityId: string
   signal?: string
-}
-
-function formatTomeCount(count: number): string {
-  return `${count} tome${count > 1 ? 's' : ''}`
 }
 
 /**
@@ -82,9 +79,9 @@ export function buildShelfTile(
   const signalEnvie =
     envie.tomesVoulus > 0 ? `${envie.tomesVoulus} tome${envie.tomesVoulus > 1 ? 's' : ''} voulu${envie.tomesVoulus > 1 ? 's' : ''}` : undefined
 
-  if (entity.variants.length === 0) {
-    // A type without volumes: the work IS the object, it is therefore owned or
-    // wished - the volume count means nothing here.
+  if (entity.variants.every((v) => numeroDe(v) === null)) {
+    // A type without volumes (the variants of a game are its expansions): the work IS the
+    // object, it is therefore owned or wished - the volume count means nothing here.
     return {
       key: entity.id,
       title: entity.title,
@@ -99,7 +96,7 @@ export function buildShelfTile(
   const ownedCount = editionAffichee ? editionAffichee.ownedVolumeNumbers.length : 0
   const total = editionAffichee?.totalVolumes ?? null
   const countPart =
-    ownedCount === 0 ? 'aucun tome encore' : total !== null ? `${ownedCount}/${total} tomes` : formatTomeCount(ownedCount)
+    ownedCount === 0 ? 'aucun tome encore' : total !== null ? `${ownedCount}/${formatTomeCount(total)}` : formatTomeCount(ownedCount)
   const edition = editionAffichee && editionAffichee.editionName !== '' ? editionAffichee.editionName : null
   return {
     key: entity.id,

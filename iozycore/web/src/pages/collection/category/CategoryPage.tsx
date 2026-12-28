@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { CalendarCheck, Heart, Layers, SlidersHorizontal } from 'lucide-react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { numeroDe } from '@/common/lib/attributsTome'
 import { EtatVide } from '@/common/components/EtatVide'
 import { LienRetour } from '@/common/components/LienRetour'
 import { SqueletteGrille } from '@/common/components/Squelette'
@@ -119,7 +120,7 @@ export function CategoryPage() {
             filtre={preferences.filtre}
             onFiltre={choisirFiltre}
             comptes={!isLoading && !donnees.ownershipsFailed ? comptes : null}
-            avecCompleter={duType.some((e) => e.variants.length > 0)}
+            avecCompleter={duType.some((e) => e.variants.some((v) => numeroDe(v) !== null))}
           />
           <BasculeAffichage affichage={preferences.affichage} onChoisir={choisirAffichage} />
           <button

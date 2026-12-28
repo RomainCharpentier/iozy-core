@@ -14,13 +14,12 @@ export function ownedVariantIds(ownerships: OwnershipResponse[]): Set<string> {
   return ids
 }
 
-/** true if the Entity has at least one active ownership - for an Entity
- * without a notion of volume (video game/board game), the Ownership is
- * attached directly to the Entity (variantId absent), see QuickAddService on
- * the backend side. */
+/** true if the Entity has at least one active ownership: of one of its volumes,
+ * or of the work itself (variantId absent, see QuickAddService on the backend
+ * side). A game keeps its own copy when its expansions are cataloged. */
 export function isOwned(entity: EntityResponse, ownerships: OwnershipResponse[], owned: Set<string>): boolean {
-  if (entity.variants.length > 0) {
-    return entity.variants.some((v) => owned.has(v.id))
-  }
-  return ownerships.some((o) => o.entityId === entity.id && o.status === 'OWNED')
+  return (
+    entity.variants.some((v) => owned.has(v.id)) ||
+    ownerships.some((o) => o.entityId === entity.id && !o.variantId && o.status === 'OWNED')
+  )
 }

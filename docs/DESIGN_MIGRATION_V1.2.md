@@ -4407,3 +4407,8 @@ Même défaut que la palette (lot 439), même remède : le code mène au scan, s
 ## Lot 447 : une extension n'est pas un tome
 
 Dans « Mes manques », écarter une extension de jeu se disait « Pas ce tome ». C'est maintenant « Pas celui-ci » ; les mangas gardent « Pas ce tome ».
+
+
+## Lot 448 : un jeu reste possédé quand une extension est au catalogue
+
+Un jeu acheté seul disparaissait de « Ma collection » dès qu'une de ses extensions avait une fiche. L'œuvre elle-même compte maintenant, et les extensions ne sont plus décrites en « tomes » sur les étagères ni dans « À compléter ».

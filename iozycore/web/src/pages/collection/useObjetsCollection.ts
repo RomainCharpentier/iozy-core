@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { numeroDe } from '@/common/lib/attributsTome'
 import { consolesDeLOeuvre, nomDeConsole } from '@/common/lib/consoles'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { holdsWords } from '@/common/lib/pocketCopy'
@@ -62,7 +63,7 @@ export function useObjetsCollection(donnees: ReturnType<typeof useDonneesCollect
           prioritaire: filtre === 'envies',
         }),
         envie: !etat?.possede && Boolean(etat?.voulu),
-        aDesTomes: entity.variants.length > 0,
+        aDesTomes: entity.variants.some((v) => numeroDe(v) !== null),
         dosPour: (dosMax) => dosDeLOeuvre(entity, edition, tomesVoulus, dosMax),
         piste: pisteDeLOeuvre(edition),
         consoles: consolesPour(entity, consolesDesExemplaires.get(entity.id)),

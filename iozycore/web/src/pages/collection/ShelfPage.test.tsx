@@ -126,6 +126,18 @@ describe('the rooms', () => {
     expect(screen.queryByText('Aucun objet dans ta collection')).not.toBeInTheDocument()
   })
 
+  it('does not offer "À compléter" for a game whose expansion is catalogued', () => {
+    queLesJeux()
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      entities: [{ ...HADES, variants: [tome(null, { libelle: 'Extension' })] }],
+    })
+    render(<ShelfPage />, { wrapper: enrobage })
+
+    expect(screen.queryByRole('button', { name: /À compléter/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /À compléter/ })).not.toBeInTheDocument()
+  })
+
   it('opens one room per category, the fullest first, each with its name', () => {
     avecLesJeux()
     render(<ShelfPage />, { wrapper: enrobage })

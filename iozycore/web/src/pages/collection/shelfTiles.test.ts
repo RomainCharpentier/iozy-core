@@ -76,6 +76,15 @@ describe('buildShelfTile', () => {
       .toBe('aucun tome encore')
   })
 
+  it('never counts the expansions of a game as volumes', () => {
+    const jeu = oeuvre({ titre: 'Catan', typeId: 'type-board-game', tomes: [tome(null, { libelle: 'Marins' })] })
+
+    const possede = buildShelfTile(jeu, AUCUNE_PROGRESSION)
+    const voulu = buildShelfTile(jeu, AUCUNE_PROGRESSION, { possede: false, tomesVoulus: 1, prioritaire: true })
+    expect([possede.subtitle, possede.signal]).toEqual(['Possédé', undefined])
+    expect([voulu.subtitle, voulu.signal]).toEqual(['Dans tes envies', undefined])
+  })
+
   it('a work without volumes says what it is, not how many we have', () => {
     const jeu = oeuvre({ titre: 'Hades', typeId: 'type-video-game' })
 

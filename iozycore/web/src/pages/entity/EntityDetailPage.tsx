@@ -20,6 +20,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { annulationAcquisition } from '@/common/hooks/useJeLAi'
 import { useErreurDuGeste } from '@/common/hooks/useErreurDuGeste'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { useOeuvresSuivies } from '@/common/hooks/useOeuvresSuivies'
@@ -749,10 +750,7 @@ export function EntityDetailPage() {
         quandEcrit: (resultat) => {
           quandFini?.()
           if (proposerDeContinuer(`Tome ${numero}`)) return
-          toast(`Tome ${numero} ajouté`, {
-            label: 'Annuler',
-            onAction: () => void annulerAjout(resultat.variantId ? [resultat.variantId] : []),
-          })
+          toast(`Tome ${numero} ajouté`, annulerAjout([resultat]))
         },
       },
       { onError: () => quandFini?.() },
@@ -770,23 +768,7 @@ export function EntityDetailPage() {
   }
 
   /** Undoing an add: the copies were just created, so nothing is lost with them. */
-  async function annulerAjout(variantes: string[]) {
-    try {
-      const copies = await listOwnerships(entityId)
-      for (const copie of copies) {
-        if (copie.variantId && variantes.includes(copie.variantId)) await deleteOwnership(copie.id)
-      }
-      toast('Ajout annulé')
-    } catch {
-      // Called from a toast action with `void`: without this, a failure left the
-      // volumes in place while the person believed the add was undone.
-      toast('L’annulation a échoué : vérifie tes tomes, certains sont peut-être encore là.')
-    } finally {
-      // Some copies may have gone before the failure: the screens follow either way.
-      invaliderApresPossession(queryClient)
-    }
-  }
-
+  const annulerAjout = (ajouts: QuickAddResponse[]) => annulationAcquisition(ajouts, queryClient, toast, () => toast('Ajout annulé'))
 
   function basculerEnvieDuTome(numero: number) {
     const tuile = tuiles.find((t) => t.volumeNumber === numero)
@@ -1228,12 +1210,11 @@ export function EntityDetailPage() {
               // searches fired together would hit the BnF rate limit. The
               // spines fill in as the adds land.
               const ajoutes: number[] = []
-              const variantes: string[] = []
+              const ajouts: QuickAddResponse[] = []
               for (const numero of numeros) {
                 try {
-                  const resultat = await ajoutTome.mutateAsync({ entityTypeId: entity.entityTypeId, titre: entity.title, numero, edition: groupeActif?.editionName || undefined })
+                  ajouts.push(await ajoutTome.mutateAsync({ entityTypeId: entity.entityTypeId, titre: entity.title, numero, edition: groupeActif?.editionName || undefined }))
                   ajoutes.push(numero)
-                  if (resultat.variantId) variantes.push(resultat.variantId)
                 } catch {
                   break
                 }
@@ -1246,7 +1227,7 @@ export function EntityDetailPage() {
                 ajoutes.length === numeros.length
                   ? `Tomes ${plageDeTomes(ajoutes)} ajoutés`
                   : `Tomes ${plageDeTomes(ajoutes)} ajoutés sur ${numeros.length}`,
-                { label: 'Annuler', onAction: () => void annulerAjout(variantes) },
+                annulerAjout(ajouts),
               )
             }}
             tomesVoulus={tomesVoulus}

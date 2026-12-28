@@ -87,6 +87,28 @@ class EntityHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void says_which_copy_it_created_and_that_it_closed_the_wish() throws Exception {
+        Map<String, Object> corps = new HashMap<>();
+        corps.put("entityTypeId", MANGA);
+        corps.put("title", "Monster " + UUID.randomUUID());
+        corps.put("condition", "USED");
+        corps.put("volumeNumber", 1);
+        String first = mockMvc.perform(post("/api/entities/quick-add").contentType("application/json").content(json(corps)))
+                .andExpect(jsonPath("$.ownershipId").isNotEmpty())
+                .andExpect(jsonPath("$.wishRemoved").value(false))
+                .andReturn().getResponse().getContentAsString();
+        String entityId = com.jayway.jsonpath.JsonPath.read(first, "$.entityId");
+        mockMvc.perform(post("/api/wishlist").contentType("application/json")
+                        .content(json(Map.of("entityId", entityId, "volumeNumber", 2))))
+                .andExpect(status().is2xxSuccessful());
+
+        corps.put("volumeNumber", 2);
+        mockMvc.perform(post("/api/entities/quick-add").contentType("application/json").content(json(corps)))
+                .andExpect(jsonPath("$.ownershipId").isNotEmpty())
+                .andExpect(jsonPath("$.wishRemoved").value(true));
+    }
+
+    @Test
     void reports_a_second_add_of_the_same_volume_as_matching_an_existing_entity() throws Exception {
         String titre = "Bleach " + UUID.randomUUID();
         Map<String, Object> corps = new HashMap<>();

@@ -42,7 +42,8 @@ public class EntityController {
                 request.volumeNumber(), request.edition(), request.volumeImageUrl(),
                 request.acquiredAt(), request.platform(), request.byHand()));
         return new QuickAddResponse(
-                result.entityId(), result.matchedExistingEntity(), result.variantId(), result.matchedExistingVariant());
+                result.entityId(), result.matchedExistingEntity(), result.variantId(), result.matchedExistingVariant(),
+                result.ownershipId(), result.wishRemoved());
     }
 
     @Operation(summary = "Get an Entity by its id")

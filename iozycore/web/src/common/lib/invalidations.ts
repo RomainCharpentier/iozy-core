@@ -29,6 +29,8 @@ export function invaliderApresPossession(queryClient: QueryClient) {
   // Owning the work of a piece removes the follow (one state at a time).
   queryClient.invalidateQueries({ queryKey: queryKeys.followedWorks.all })
   queryClient.invalidateQueries({ queryKey: ['ownerships'] })
+  // The server closes the wish of what was just bought.
+  queryClient.invalidateQueries({ queryKey: queryKeys.wishlist.all })
   // The whole `insights` prefix: progress and calendar, but also stats, value,
   // timeline and recap. They all count what we own, and with a
   // staleTime they would no longer refresh on the next mount.

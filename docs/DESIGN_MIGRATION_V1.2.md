@@ -4447,3 +4447,8 @@ Dans l'analyse d'une annonce, un second lien gardait le titre, le prix et les ph
 ## Lot 460 : le singulier
 
 « 1 tome », « 1 joueur ».
+
+
+## Lot 449 : annuler rend les envies
+
+« J'ai le tome 7 » retire l'envie du tome 7, mais « Annuler » ne la rendait pas. `quick-add` dit maintenant quel exemplaire il a créé et s'il a fermé une envie, comme « Je l'ai » dans « Mes manques » : la fiche partage la même annulation. À l'inverse, annuler « Vouloir ces tomes » ne supprime plus les envies d'avant. Sans liste d'envies lisible, pas d'« Annuler ».

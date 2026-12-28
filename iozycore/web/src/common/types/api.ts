@@ -39,6 +39,9 @@ export interface QuickAddResponse {
   // volume) - never blocks the add (a 2nd copy of the same volume is
   // legitimate), only serves to warn the user.
   matchedExistingVariant: boolean
+  /** What "Annuler" takes back, and whether the add closed a wish. */
+  ownershipId: UUID
+  wishRemoved: boolean
 }
 
 export interface VariantDto {

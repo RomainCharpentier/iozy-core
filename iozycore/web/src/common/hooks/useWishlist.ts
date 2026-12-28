@@ -114,11 +114,15 @@ export function useWishlist() {
   const addManyMutation = useMutation({
     mutationFn: async (cibles: WishlistTarget[]) => {
       const nouveaux: WishlistEntryResponse[] = []
+      // The server answers with the existing entry for what is already wanted: "Annuler" must not remove it.
+      const avant = await queryClient.ensureQueryData({ queryKey: queryKeys.wishlist.all, queryFn: listWishlist }).catch(() => null)
+      const dejaVoulus = new Set(avant?.map((entry) => entry.id))
       let failed = 0
       let lastError = ''
       for (const cible of cibles) {
         try {
-          nouveaux.push(await addToWishlist(cible))
+          const entree = await addToWishlist(cible)
+          if (!dejaVoulus.has(entree.id)) nouveaux.push(entree)
         } catch (error) {
           // Already owned: nothing to add, nothing to report.
           if (error instanceof ApiError && error.status === 409) continue
@@ -126,9 +130,9 @@ export function useWishlist() {
           lastError = error instanceof Error ? error.message : String(error)
         }
       }
-      return { crees: nouveaux, failed, lastError }
+      return { crees: nouveaux, failed, lastError, annulable: avant !== null }
     },
-    onSuccess: ({ crees, failed, lastError }) => {
+    onSuccess: ({ crees, failed, lastError, annulable }) => {
       invalidate()
       if (failed === 0 && crees.length === 0) {
         toast('Rien à ajouter - tu as déjà tout ça, ou tu le voulais déjà')
@@ -140,7 +144,13 @@ export function useWishlist() {
         toast(`${nonAjoutes} : ${lastError}`)
         return
       }
-      toast(failed > 0 ? `${ajoutes}, ${nonAjoutes} : ${lastError}` : ajoutes, {
+      const message = failed > 0 ? `${ajoutes}, ${nonAjoutes} : ${lastError}` : ajoutes
+      // The list was not read: nobody can say which of these wishes are new.
+      if (!annulable) {
+        toast(message)
+        return
+      }
+      toast(message, {
         label: 'Annuler',
         onAction: async () => {
           // A failed removal must not stay silent, nor leave a rejected promise:

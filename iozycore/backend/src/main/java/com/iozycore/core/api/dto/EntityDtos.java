@@ -55,8 +55,10 @@ public final class EntityDtos {
      * was avoided by reusing an existing Entity (UC1, step 6). variantId
      * is null if no volume was specified; matchedExistingVariant says
      * that an active Ownership already references this same volume (useful to warn
-     * the user that they may already own this edition of this volume). */
+     * the user that they may already own this edition of this volume).
+     * ownershipId and wishRemoved are what an undo needs, as in AcquiredDto. */
     public record QuickAddResponse(UUID entityId, boolean matchedExistingEntity,
-                                    UUID variantId, boolean matchedExistingVariant) {
+                                    UUID variantId, boolean matchedExistingVariant,
+                                    UUID ownershipId, boolean wishRemoved) {
     }
 }

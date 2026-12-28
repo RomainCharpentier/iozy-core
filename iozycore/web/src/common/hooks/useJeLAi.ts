@@ -48,6 +48,7 @@ export function annulationAcquisition(
         } finally {
           invaliderApresPossession(queryClient)
           invaliderApresEnvie(queryClient)
+          queryClient.invalidateQueries({ queryKey: queryKeys.works.pocket })
         }
       })()
     },

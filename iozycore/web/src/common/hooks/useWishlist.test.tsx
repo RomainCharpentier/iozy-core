@@ -224,6 +224,32 @@ describe('adding a whole batch', () => {
     expect(messages[0].texte).toBe('3 tomes non ajoutés : Le serveur ne répond pas')
   })
 
+  it('neither counts nor cancels what was already wanted', async () => {
+    const hook = await envies([entree('ancienne', 'berserk', 'tome-2')])
+    api.addToWishlist
+      .mockResolvedValueOnce(entree('n1', 'berserk', 'tome-1'))
+      .mockResolvedValueOnce(entree('ancienne', 'berserk', 'tome-2'))
+      .mockResolvedValueOnce(entree('n3', 'berserk', 'tome-3'))
+
+    await act(async () => hook.current.addMany(lot))
+    await waitFor(() => expect(messages).toHaveLength(1))
+    expect(messages[0].texte).toBe('2 tomes ajoutés aux envies')
+    await act(async () => await messages[0].action?.onAction())
+
+    expect(api.removeFromWishlist.mock.calls.map(([id]) => id)).toEqual(['n1', 'n3'])
+  })
+
+  it('offers no cancel when it cannot tell the older wishes', async () => {
+    api.listWishlist.mockRejectedValue(new ApiError(502, 'Le serveur ne répond pas'))
+    const hook = renderHook(() => useWishlist(), { wrapper: enrobage }).result
+    api.addToWishlist.mockResolvedValue(entree('peut-etre-ancienne', 'berserk', 'tome-2'))
+
+    await act(async () => hook.current.addMany(lot))
+
+    await waitFor(() => expect(messages).toHaveLength(1))
+    expect(messages[0].action).toBeUndefined()
+  })
+
   it('cancels the whole batch, entry by entry', async () => {
     const hook = await envies()
     api.addToWishlist

@@ -49,6 +49,8 @@ describe('after an ownership', () => {
       'entities',
       'followedWorks',
       'ownerships',
+      // Buying closes the wish.
+      'wishlist',
       'insights',
       'purchaseAnalysis/nearCompleteSuggestions',
       'works',

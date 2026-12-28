@@ -4542,3 +4542,8 @@ Retirer un favori puis « Annuler » le remettait en dernier. Il revient devant 
 ## Lot 474 : un tome catalogué deux fois
 
 Le même numéro peut exister avec et sans nom d'édition. La page prenait l'un ou l'autre au hasard, donc un tome possédé pouvait s'afficher manquant. Celui qu'on possède compte d'abord, puis celui qu'on veut.
+
+
+## Lot 475 : deux exemplaires valent deux
+
+Deux exemplaires du même tome comptaient pour un seul dans la valeur, et pour deux dans « prix connu pour X sur Y ».

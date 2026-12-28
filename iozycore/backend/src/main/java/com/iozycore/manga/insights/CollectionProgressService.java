@@ -148,6 +148,7 @@ public class CollectionProgressService implements SeriesProgressSource {
             }
 
             TreeSet<Integer> owned = new TreeSet<>();
+            int copies = 0;
             for (Ownership ownership : activeOwnerships) {
                 Variant variant = ownership.variantId().map(variantsById::get).orElse(null);
                 if (variant == null || !sourceEditions.contains(editionOf(variant))) {
@@ -156,6 +157,7 @@ public class CollectionProgressService implements SeriesProgressSource {
                 Integer number = volumeNumberOf(variant);
                 if (number != null) {
                     owned.add(number);
+                    copies++;
                 }
             }
             allOwned.addAll(owned);
@@ -166,7 +168,7 @@ public class CollectionProgressService implements SeriesProgressSource {
                     List.copyOf(owned), List.copyOf(catalogued),
                     reference == null ? null : reference.totalVolumes(),
                     reference == null || reference.totalSource() == null ? null : reference.totalSource().name(),
-                    reference != null && reference.frenchRunFinished()));
+                    reference != null && reference.frenchRunFinished(), copies));
         }
 
         // Stable and useful order: the fullest edition first (same rule

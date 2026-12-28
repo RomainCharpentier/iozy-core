@@ -219,6 +219,34 @@ class StatsServiceTest {
     }
 
     @Test
+    void two_copies_of_one_volume_are_worth_two() {
+        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
+        InMemoryOwnershipRepository ownershipRepository = new InMemoryOwnershipRepository();
+        InMemoryMangaEditionRepository editionRepository = new InMemoryMangaEditionRepository();
+        Entity akira = Entity.create(EntityTypeFixtures.MANGA.id(), "Akira");
+        akira.addVariant("Tome 1", Map.of("volumeNumber", 1, "edition", "Kana"));
+        entityRepository.save(akira);
+        editionRepository.save(MangaEdition.create(akira.id(), "Akira", "Kana", EditionTier.STANDARD, "Kana", 6,
+                new BigDecimal("7.00"), false, false, null));
+        for (int i = 0; i < 2; i++) {
+            ownershipRepository.save(Ownership.acquire(akira.id(), akira.variants().get(0).id(),
+                    OwnershipCondition.NEW, LocalDate.now(), null));
+        }
+        MangaOwnedValueSource source = new MangaOwnedValueSource(editionRepository,
+                new CollectionProgressService(entityRepository, ownershipRepository, editionRepository),
+                new InMemoryMarketPriceObservationRepository(), entityRepository);
+        StatsService statsService = new StatsService(List.of(source), entityRepository, ownershipRepository,
+                new InMemoryExperienceRepository(), new InMemoryWishlistEntryRepository(), new InMemoryTagRepository(),
+                new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA));
+
+        CollectionValue value = statsService.computeCollectionValue();
+
+        assertThat(value.totalKnownValue()).isEqualByComparingTo(new BigDecimal("14.00"));
+        assertThat(value.pricedOwnershipCount()).isEqualTo(2);
+        assertThat(value.totalActiveOwnershipCount()).isEqualTo(2);
+    }
+
+    @Test
     void collection_value_sums_only_priced_active_ownerships_and_tracks_coverage() {
         InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
         InMemoryOwnershipRepository ownershipRepository = new InMemoryOwnershipRepository();

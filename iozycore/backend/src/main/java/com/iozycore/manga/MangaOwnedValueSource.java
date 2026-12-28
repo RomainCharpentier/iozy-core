@@ -56,7 +56,7 @@ public class MangaOwnedValueSource implements OwnedValueSource {
                 String key = CollectionProgress.editionKey(progression.entityId(), groupe.editionName());
                 BigDecimal newPrice = prices.newByEdition().get(key);
                 BigDecimal usedPrice = prices.usedByEdition().get(key);
-                long tomes = groupe.ownedVolumeNumbers().size();
+                long tomes = groupe.ownedCopies();
                 if (tomes == 0 || (newPrice == null && usedPrice == null)) {
                     continue;
                 }
@@ -82,7 +82,7 @@ public class MangaOwnedValueSource implements OwnedValueSource {
             BigDecimal newPrice = prices.newByEdition().get(key);
             BigDecimal usedPrice = prices.usedByEdition().get(key);
             if (newPrice != null || usedPrice != null) {
-                unitPrices.add(new UnitPrice(groupe.editionName(), newPrice, usedPrice, groupe.ownedVolumeNumbers().size()));
+                unitPrices.add(new UnitPrice(groupe.editionName(), newPrice, usedPrice, groupe.ownedCopies()));
             }
         }
         return unitPrices;

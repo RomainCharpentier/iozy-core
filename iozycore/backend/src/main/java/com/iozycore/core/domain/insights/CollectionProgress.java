@@ -24,15 +24,18 @@ public record CollectionProgress(UUID entityId, String title, List<EditionProgre
      * @param totalSource         where that total comes from: "MANUAL" (typed by a person), "PROVIDER"
      *                            (read in the French volume lists), {@code null} while the total is unknown
      * @param frenchRunFinished   true only when a source says the French run of this edition is over
+     * @param ownedCopies         copies of numbered volumes: two copies of volume 1 count for two
      */
     public record EditionProgress(String editionName, List<String> sourceEditions,
                                    List<Integer> ownedVolumeNumbers, List<Integer> cataloguedVolumeNumbers,
-                                   Integer totalVolumes, String totalSource, boolean frenchRunFinished) {
+                                   Integer totalVolumes, String totalSource, boolean frenchRunFinished,
+                                   int ownedCopies) {
 
         /** Without the provenance of the total (lot 207). */
         public EditionProgress(String editionName, List<String> sourceEditions, List<Integer> ownedVolumeNumbers,
                                List<Integer> cataloguedVolumeNumbers, Integer totalVolumes) {
-            this(editionName, sourceEditions, ownedVolumeNumbers, cataloguedVolumeNumbers, totalVolumes, null, false);
+            this(editionName, sourceEditions, ownedVolumeNumbers, cataloguedVolumeNumbers, totalVolumes, null, false,
+                    ownedVolumeNumbers.size());
         }
 
         public int ownedCount() {

@@ -121,8 +121,9 @@ export function invaliderApresSuivi(queryClient: QueryClient) {
  */
 export function invalidateAfterCollectorStatus(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.works.all })
-  // A paused or dropped work no longer counts in what to buy.
+  // A paused or dropped work no longer counts in what to buy, nor in the releases.
   queryClient.invalidateQueries({ queryKey: queryKeys.purchases.toBuy })
+  queryClient.invalidateQueries({ queryKey: ['insights', 'releases'] })
 }
 
 /**

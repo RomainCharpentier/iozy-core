@@ -155,7 +155,7 @@ describe('after a collector status', () => {
 
     invalidateAfterCollectorStatus(client)
 
-    expect(prefixes()).toEqual(['works', 'purchases/toBuy'])
+    expect(prefixes()).toEqual(['works', 'purchases/toBuy', 'insights/releases'])
   })
 })
 

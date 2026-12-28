@@ -4632,3 +4632,8 @@ Supprimer une catégorie fournie avec l'app répondait « encore utilisée par d
 ## Lot 492 : une envie ne s'écarte pas
 
 « Pas ce tome » proposait aussi les envies de la ligne, puis disait « 1 écarté » sans rien changer. Une envie se retire par son propre geste.
+
+
+## Lot 493 : les sorties suivent une série mise en pause
+
+Le calendrier gardait encore quelques secondes les tomes d'une série mise en pause depuis sa fiche.

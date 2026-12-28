@@ -80,7 +80,8 @@ export interface Accueil {
 
 export interface EntreesAccueil {
   oeuvres: WorkProgressDto[]
-  experiences: ExperienceResponse[]
+  /** null: not read (yet), so nothing is said of what was never lived. */
+  experiences: ExperienceResponse[] | null
   aAcheter: ToBuyLineDto[]
   poche: PocketWorkDto[]
   idees: Idee[]
@@ -183,7 +184,9 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
 
   // The experiences of each work, the last one first.
   const vecues = new Map<string, ExperienceResponse[]>()
-  for (const e of [...experiences].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))) {
+  // A day has no hour: started and finished the same day is finished.
+  const enCoursApres = (e: ExperienceResponse) => (e.experienceType === 'IN_PROGRESS' ? 1 : 0)
+  for (const e of [...(experiences ?? [])].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || enCoursApres(a) - enCoursApres(b))) {
     vecues.set(e.entityId, [...(vecues.get(e.entityId) ?? []), e])
   }
 
@@ -265,7 +268,7 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
   arrivees.forEach((o) => {
     const quand = quandArrive(o.lastMovedAt!, now)
     const fait = typeFait(typeDe.get(o.entityTypeId))
-    const jamais = !vecues.get(o.entityId)?.length && fait ? `Pas encore ${participe(fait)}.` : ''
+    const jamais = experiences && !vecues.get(o.entityId)?.length && fait ? `Pas encore ${participe(fait)}.` : ''
     ajouter(scene(o, 'ARRIVEE', `Arrivé ${quand}`, phrase(combien(o), jamais, prochainDe(suiteDe.get(o.entityId))), `Arrivé ${quand}`, action(o, fait)))
   })
 
@@ -273,7 +276,7 @@ export function composerAccueil(entrees: EntreesAccueil): Accueil {
   possedees
     .filter((o) => {
       const type = typeDe.get(o.entityTypeId)
-      return type && !type.allowedExperienceTypes.includes('IN_PROGRESS') && typeFait(type)
+      return experiences && type && !type.allowedExperienceTypes.includes('IN_PROGRESS') && typeFait(type)
     })
     .map((o) => {
       const faites = (vecues.get(o.entityId) ?? []).filter((e) => !PAS_FAIT.has(e.experienceType))

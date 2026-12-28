@@ -29,7 +29,7 @@ export function useAccueil() {
     () =>
       composerAccueil({
         oeuvres: oeuvres.data ?? [],
-        experiences: experiences.data ?? [],
+        experiences: experiences.data ?? null,
         aAcheter: aAcheter.data ?? [],
         poche: poche.data ?? [],
         idees,

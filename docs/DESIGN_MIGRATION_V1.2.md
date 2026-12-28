@@ -4412,3 +4412,8 @@ Dans « Mes manques », écarter une extension de jeu se disait « Pas ce tome �
 ## Lot 448 : un jeu reste possédé quand une extension est au catalogue
 
 Un jeu acheté seul disparaissait de « Ma collection » dès qu'une de ses extensions avait une fiche. L'œuvre elle-même compte maintenant, et les extensions ne sont plus décrites en « tomes » sur les étagères ni dans « À compléter ».
+
+
+## Lot 450 : l'accueil suit
+
+Une œuvre commencée et finie le même jour ne reste plus « En cours ». Tant que les expériences ne sont pas lues, l'accueil ne dit ni « Pas encore lu » ni « Jamais joué ».

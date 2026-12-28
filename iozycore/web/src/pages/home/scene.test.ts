@@ -135,6 +135,26 @@ describe('composerAccueil', () => {
     expect(a.scenes[0]).toMatchObject({ genre: 'A_CONTINUER', phrase: 'Tu en as 9 sur 18. Le prochain : tome 10.' })
   })
 
+  it('takes a work out of "en cours" when it is finished the day it was started', () => {
+    const a = accueil({
+      oeuvres: [oeuvre('Pluto', MANGA.id)],
+      experiences: [vecu('Pluto', 'IN_PROGRESS', '2026-12-07'), vecu('Pluto', 'READ', '2026-12-07')],
+    })
+    expect(a.scenes.map((s) => s.genre)).not.toContain('EN_COURS')
+  })
+
+  it('does not say "pas encore lu" while the experiences are not read', () => {
+    const arrivee = [oeuvre('Pluto', MANGA.id, { lastMovedAt: '2026-12-06T10:00:00Z' })]
+    expect(accueil({ oeuvres: arrivee }).scenes[0].phrase).toContain('Pas encore lu')
+    expect(accueil({ oeuvres: arrivee, experiences: null }).scenes[0].phrase).not.toContain('Pas encore lu')
+  })
+
+  it('does not wake a game as never played while the experiences are not read', () => {
+    const oeuvres = [oeuvre('Catan', JEU.id)]
+    expect(accueil({ oeuvres }).scenes.map((s) => s.genre)).toContain('A_RESSORTIR')
+    expect(accueil({ oeuvres, experiences: null }).scenes.map((s) => s.genre)).not.toContain('A_RESSORTIR')
+  })
+
   it('drops an idea already owned, and one without a cover', () => {
     const a = accueil({
       oeuvres: [oeuvre('Vagabond', MANGA.id)],

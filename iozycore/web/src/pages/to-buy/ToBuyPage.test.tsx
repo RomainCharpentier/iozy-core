@@ -375,8 +375,19 @@ describe('the to-buy page', () => {
     await waitFor(() => expect(oeuvres.includeElement).toHaveBeenCalledTimes(2))
   })
 
+  it('offers to set aside what is missing, not a wish: removing it is its own gesture', async () => {
+    api.listToBuy.mockResolvedValue([{ ...FRIEREN, elements: [FRIEREN.elements[0], { ...FRIEREN.elements[1], state: 'WANTED' }] }])
+    afficher()
+    await userEvent.click(await screen.findByRole('button', { name: 'Autres choix pour Frieren' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Pas ce tome/ }))
+
+    const dialogue = screen.getByRole('dialog', { name: 'Pas ce tome : Frieren' })
+    expect(within(dialogue).getAllByRole('checkbox')).toHaveLength(1)
+    expect(within(dialogue).getByRole('checkbox', { name: 'Tome 11' })).toBeInTheDocument()
+  })
+
   it('does not call an expansion a volume when setting it aside', async () => {
-    const marins = { ...CATAN.elements[0], key: 'marins', label: 'Marins' }
+    const marins = { ...CATAN.elements[0], key: 'marins', label: 'Marins', state: 'MISSING' as const }
     api.listToBuy.mockResolvedValue([{ ...CATAN, title: 'Catan', kind: 'COMPLETE', elements: [marins] }])
     afficher()
 

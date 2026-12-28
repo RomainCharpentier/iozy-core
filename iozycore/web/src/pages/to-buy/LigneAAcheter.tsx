@@ -113,7 +113,7 @@ export function LigneAAcheter({
         <MenuLigne
           ligne={ligne}
           onArreter={onArreter}
-          onEcarter={onEcarter && ligne.kind !== 'WISH' && ligne.elements.some((e) => e.key !== 'work') ? onEcarter : undefined}
+          onEcarter={onEcarter && ligne.kind !== 'WISH' && ligne.elements.some((e) => e.key !== 'work' && e.state !== 'WANTED') ? onEcarter : undefined}
         />
       )}
       {onChoisir && (

@@ -4627,3 +4627,8 @@ Supprimer une catégorie fournie avec l'app répondait « encore utilisée par d
 ## Lot 491 : ce qui n'a pas été ajouté reste choisi
 
 « Je les ai » sur plusieurs tomes s'arrête au premier refus, et vidait quand même toute la sélection.
+
+
+## Lot 492 : une envie ne s'écarte pas
+
+« Pas ce tome » proposait aussi les envies de la ligne, puis disait « 1 écarté » sans rien changer. Une envie se retire par son propre geste.

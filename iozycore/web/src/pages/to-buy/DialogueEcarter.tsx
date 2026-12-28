@@ -6,6 +6,7 @@ import type { ToBuyLineDto } from '@/common/types/api'
 /**
  * "Pas ce tome" (maquette `mes-manques-v5.html`): choose what of a line one
  * does not want. Nothing is chosen at first: setting aside is never a default.
+ * A wish is not offered: removing it is its own gesture.
  */
 export function DialogueEcarter({
   ligne,
@@ -43,7 +44,7 @@ export function DialogueEcarter({
         </div>
         <fieldset className="flex flex-col overflow-y-auto">
           <legend className="sr-only">Ce que tu écartes</legend>
-          {ligne.elements.map((element) => (
+          {ligne.elements.filter((e) => e.state !== 'WANTED').map((element) => (
             <label key={element.key} className="flex min-h-11 items-center gap-3 text-sm text-textPrimary">
               <input
                 type="checkbox"

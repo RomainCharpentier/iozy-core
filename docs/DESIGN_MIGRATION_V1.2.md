@@ -4462,3 +4462,8 @@ L'export oubliait d'où vient le total d'une édition : restauré, il passait po
 ## Lot 457 : un total saisi l'emporte sur la recherche en cours
 
 La recherche des totaux relit l'édition juste avant d'écrire.
+
+
+## Lot 458 : une promesse de cadeau survit à la fusion
+
+Fusionner deux fiches voulues par la même personne gardait une seule envie et pouvait perdre la réservation d'un ami. Elle suit maintenant l'envie gardée.

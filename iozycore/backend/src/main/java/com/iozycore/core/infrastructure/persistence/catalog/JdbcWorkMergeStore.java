@@ -68,6 +68,12 @@ public class JdbcWorkMergeStore implements WorkMergeStore {
                 UPDATE tier_list_item k SET rank = a.rank FROM tier_list_item a
                 WHERE k.entity_id = ? AND a.entity_id = ? AND a.tier_list_id = k.tier_list_id AND k.rank IS NULL""",
                 keptId, absorbedId);
+        // Of two wishes for one thing, the kept page's stays: the gift a friend promised on the other one follows.
+        jdbc.update("""
+                UPDATE gift_reservation g SET wish_id = k.id FROM wishlist_entry a, wishlist_entry k
+                WHERE g.wish_id = a.id AND a.entity_id = ? AND k.entity_id = ? AND a.owner_id = k.owner_id
+                  AND a.variant_id IS NOT DISTINCT FROM k.variant_id
+                  AND NOT EXISTS (SELECT 1 FROM gift_reservation other WHERE other.wish_id = k.id)""", absorbedId, keptId);
         ONE_PER.forEach((table, keys) -> {
             StringBuilder same = new StringBuilder();
             keys.forEach(key -> same.append(" AND a.").append(key).append(" IS NOT DISTINCT FROM k.").append(key));

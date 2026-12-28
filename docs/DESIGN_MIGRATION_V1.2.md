@@ -4664,3 +4664,8 @@ Le total reste inconnu quand les tomes n'ont pas d'édition : c'est l'édition q
 ## Lot 498 : « Pour tout avoir » dit ce qu'il sait
 
 Avec 74 prix connus sur 399, le grand chiffre était la somme des 74. Sous 80 % de prix connus, le grand chiffre est le nombre d'éléments, et la somme passe dans la ligne du dessous.
+
+
+## Lot 499 : la raison d'une idée en entier
+
+Sur l'accueil, la raison sous chaque idée était coupée à deux lignes.

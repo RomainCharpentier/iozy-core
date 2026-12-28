@@ -18,7 +18,7 @@ export function Couverture({ objet, aspect, className }: { objet: { titre: strin
 }
 
 /** Covers of one height that fill the row, each as wide as its shape asks. On a phone, the row scrolls. */
-export function Rangee({ objets, aspectDe }: { objets: Objet[]; aspectDe: AspectDe }) {
+export function Rangee({ objets, aspectDe, raisonEntiere = false }: { objets: Objet[]; aspectDe: AspectDe; raisonEntiere?: boolean }) {
   return (
     <ul className="defilement-discret flex gap-3 overflow-x-auto pb-1 lg:gap-3.5 lg:overflow-visible">
       {objets.map((o) => (
@@ -30,7 +30,7 @@ export function Rangee({ objets, aspectDe }: { objets: Objet[]; aspectDe: Aspect
           <Link to={o.lien} title={o.titre} className="block">
             <Couverture objet={o} aspect={aspectDe(o.entityTypeId)} className="w-full" />
             <span className="mt-1.5 line-clamp-2 text-xs font-semibold">{o.titre}</span>
-            {o.sousTitre && <span className="line-clamp-2 text-xs text-textDim">{o.sousTitre}</span>}
+            {o.sousTitre && <span className={`${raisonEntiere ? 'block' : 'line-clamp-2'} text-xs text-textDim`}>{o.sousTitre}</span>}
           </Link>
         </li>
       ))}

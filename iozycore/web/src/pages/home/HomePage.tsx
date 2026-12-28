@@ -99,7 +99,7 @@ export function HomePage() {
         {(a.accueil.idees.length > 0 || a.ideesEnCours) && (
           <Bande titre="Des idées" detail={a.accueil.idees.length > 0 && a.ideesSansIA && 'sans IA'}>
             {a.accueil.idees.length > 0 ? (
-              <Rangee objets={a.accueil.idees} aspectDe={aspect} />
+              <Rangee objets={a.accueil.idees} aspectDe={aspect} raisonEntiere />
             ) : (
               <p className="text-sm text-textDim" aria-live="polite">
                 Recherche d’idées…

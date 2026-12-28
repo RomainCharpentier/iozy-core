@@ -24,6 +24,8 @@ WORKDIR /app
 # pretending to be a release.
 ARG VERSION=dev
 ENV IOZYCORE_VERSION=$VERSION
+# "Today" is the day of the collector: in UTC, a volume added at 00:30 was dated the day before.
+ENV TZ=Europe/Paris
 # A new media volume takes the owner of this folder, so the app can write in
 # it (the kept covers, see CoverImageStore). Without it, root.
 RUN useradd --system --create-home iozycore \

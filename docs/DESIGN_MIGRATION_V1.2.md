@@ -4507,3 +4507,8 @@ Une fiche de source sans année faisait échouer tout l'import d'une photo d'ét
 ## Lot 467 : réimporter BoardGameGeek
 
 Un second import ajoutait un exemplaire de chaque jeu déjà possédé. Il ne complète plus que ce qui manque, et « déjà présent » veut dire « déjà dans ta collection ».
+
+
+## Lot 468 : aujourd'hui, à Paris
+
+Le serveur comptait ses jours en temps universel : un tome ajouté à 0 h 30 était daté de la veille. L'image fixe `TZ=Europe/Paris`, qui se change comme toute variable d'environnement.

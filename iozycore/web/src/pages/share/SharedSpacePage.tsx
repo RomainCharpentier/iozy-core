@@ -75,6 +75,7 @@ function Contenu() {
         <div className="iozy-verre iozy-verre--fort flex flex-col gap-2 rounded-2xl p-6">
           <h1 className="font-display text-4xl font-bold text-textPrimary">Profil</h1>
           <p className="text-textDim">{message}</p>
+          {pseudo && statut === 404 && otherMember && <BoutonAmi pseudo={pseudo} siLie />}
         </div>
       )}
       {data && pseudo && (

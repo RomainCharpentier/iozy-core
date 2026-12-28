@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SharedSpacePage } from './SharedSpacePage'
 import { getPublicProfile } from '@/common/api/share'
 import { ApiError } from '@/common/api/client'
+import { ToastContext } from '@/common/lib/toast'
 import type { SharedSpaceDto } from '@/common/types/share'
 
 vi.mock('@/common/api/share', async (actual) => ({ ...(await actual<object>()), getPublicProfile: vi.fn() }))
@@ -18,18 +19,22 @@ const amis = vi.hoisted(() => ({ getFriends: vi.fn(), addFriend: vi.fn(), remove
 vi.mock('@/common/api/friends', () => amis)
 vi.mock('@/common/hooks/useAuth', () => auth)
 
+const messages: string[] = []
+
 type InitialEntry = NonNullable<MemoryRouterProps['initialEntries']>[number]
 
 function ouvrir(adresse: InitialEntry = '/u/camille') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
+      <ToastContext.Provider value={(message) => messages.push(message)}>
       <MemoryRouter initialEntries={[adresse]}>
         <Routes>
           <Route path="/u/:pseudo" element={<SharedSpacePage />} />
           <Route path="/public/share/:token" element={<SharedSpacePage />} />
         </Routes>
       </MemoryRouter>
+      </ToastContext.Provider>
     </QueryClientProvider>,
   )
 }
@@ -49,6 +54,7 @@ const profil: SharedSpaceDto = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  messages.length = 0
   auth.useAuth.mockReturnValue({ compte: null })
   amis.getFriends.mockResolvedValue({ friends: [], received: [], sent: [] })
   amis.addFriend.mockResolvedValue(undefined)
@@ -93,6 +99,28 @@ describe('friends', () => {
   })
 })
 
+describe('a friend whose page is closed', () => {
+  beforeEach(() => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'sam', invite: false } })
+    vi.mocked(getPublicProfile).mockRejectedValue(new ApiError(404, 'Introuvable'))
+  })
+
+  it('can still be removed', async () => {
+    amis.getFriends.mockResolvedValue({ friends: [{ pseudo: 'Camille', avatarVersion: null }], received: [], sent: [] })
+    ouvrir()
+
+    expect(await screen.findByRole('button', { name: 'Retirer de mes amis' })).toBeInTheDocument()
+  })
+
+  it('offers nothing to someone who is not linked: the page does not say the account exists', async () => {
+    ouvrir()
+
+    await screen.findByText("Ce profil n'existe pas ou n'est pas public.")
+    await vi.waitFor(() => expect(amis.getFriends).toHaveBeenCalled())
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+})
+
 describe('gifts', () => {
   const gift = { wishId: 'w1', entityId: 'pluto', label: null, giver: null, mine: false }
   async function openWishes() {
@@ -112,6 +140,18 @@ describe('gifts', () => {
     expect(amis.setGift).toHaveBeenLastCalledWith('camille', 'w1', true)
     await userEvent.click(await screen.findByRole('button', { name: 'Je l’offre', pressed: true }))
     expect(amis.setGift).toHaveBeenLastCalledWith('camille', 'w1', false)
+  })
+
+  it('says why when the wish has just left the list', async () => {
+    auth.useAuth.mockReturnValue({ compte: { id: 'u2', pseudo: 'sam', invite: false } })
+    amis.getFriends.mockResolvedValue({ friends: [{ pseudo: 'camille', avatarVersion: null }], received: [], sent: [] })
+    amis.listFriendGifts.mockResolvedValueOnce([gift]).mockResolvedValue([])
+    amis.setGift.mockRejectedValue(new ApiError(404, 'Cette envie n’est plus dans sa liste.'))
+    await openWishes()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’offre' }))
+
+    await vi.waitFor(() => expect(messages).toEqual(['Cette envie n’est plus dans sa liste.']))
   })
 
   it('says which volume another friend gives, without a button', async () => {

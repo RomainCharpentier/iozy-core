@@ -2,11 +2,15 @@ import { Clock, UserMinus, UserPlus } from 'lucide-react'
 import { useAmis } from '@/common/hooks/useAmis'
 import type { FriendDto } from '@/common/types/share'
 
-/** The link with the account of this page, and the one gesture that changes it. */
-export function BoutonAmi({ pseudo }: { pseudo: string }) {
+/**
+ * The link with the account of this page, and the one gesture that changes it.
+ * `siLie`: nothing for a stranger, on a page that must not say the account exists.
+ */
+export function BoutonAmi({ pseudo, siLie = false }: { pseudo: string; siLie?: boolean }) {
   const { amis, ajouter, retirer } = useAmis()
   if (!amis.data) return null
   const lui = (f: FriendDto) => f.pseudo.toLowerCase() === pseudo.toLowerCase()
+  if (siLie && ![...amis.data.friends, ...amis.data.received, ...amis.data.sent].some(lui)) return null
   const occupe = ajouter.isPending || retirer.isPending
   const erreur = ajouter.error ?? retirer.error
 

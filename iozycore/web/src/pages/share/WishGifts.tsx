@@ -4,6 +4,7 @@ import { setGift } from '@/common/api/friends'
 import { publicAvatarAddress } from '@/common/api/share'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
+import { useToast } from '@/common/lib/toast'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { GiftDto } from '@/common/types/share'
 
@@ -14,10 +15,16 @@ export function WishGifts({ pseudo, gifts }: { pseudo: string; gifts: GiftDto[] 
 
 function WishGift({ pseudo, gift }: { pseudo: string; gift: GiftDto }) {
   const queryClient = useQueryClient()
+  const toast = useToast()
   const give = useMutation({
     mutationFn: () => setGift(pseudo, gift.wishId, !gift.mine),
     // After a refusal too: someone else took it, and the list says who.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.friendGifts(pseudo) }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.friendGifts(pseudo) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.publicProfile(pseudo) })
+    },
+    // A message of the app: this button may leave with the wish.
+    onError: (error) => toast(error.message || 'Ton compte n’a pas répondu.'),
   })
 
   // "Tome 3 — Ki-oon" (VariantLabels, on the server), on two lines: a cover is too narrow for one.
@@ -38,27 +45,20 @@ function WishGift({ pseudo, gift }: { pseudo: string; gift: GiftDto }) {
   }
   const Icon = gift.mine ? Check : Gift
   return (
-    <>
-      <button
-        type="button"
-        aria-pressed={gift.mine}
-        title={gift.label ?? undefined}
-        aria-label={gift.label ? `J’offre : ${gift.label}` : undefined}
-        disabled={give.isPending}
-        onClick={() => give.mutate()}
-        className={`${gift.mine ? 'btn-primaire' : 'btn-secondaire'} mt-1.5 w-full min-w-0 px-2`}
-      >
-        <Icon size={16} aria-hidden="true" className="shrink-0" />
-        <span className="flex min-w-0 flex-col text-left leading-tight">
-          <span className="truncate">{volume ?? 'Je l’offre'}</span>
-          {edition && <span className="truncate text-mention font-normal">{edition}</span>}
-        </span>
-      </button>
-      {give.isError && (
-        <p role="alert" className="text-mention text-dangerText">
-          {give.error.message || 'Ton compte n’a pas répondu.'}
-        </p>
-      )}
-    </>
+    <button
+      type="button"
+      aria-pressed={gift.mine}
+      title={gift.label ?? undefined}
+      aria-label={gift.label ? `J’offre : ${gift.label}` : undefined}
+      disabled={give.isPending}
+      onClick={() => give.mutate()}
+      className={`${gift.mine ? 'btn-primaire' : 'btn-secondaire'} mt-1.5 w-full min-w-0 px-2`}
+    >
+      <Icon size={16} aria-hidden="true" className="shrink-0" />
+      <span className="flex min-w-0 flex-col text-left leading-tight">
+        <span className="truncate">{volume ?? 'Je l’offre'}</span>
+        {edition && <span className="truncate text-mention font-normal">{edition}</span>}
+      </span>
+    </button>
   )
 }

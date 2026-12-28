@@ -4512,3 +4512,8 @@ Un second import ajoutait un exemplaire de chaque jeu déjà possédé. Il ne co
 ## Lot 468 : aujourd'hui, à Paris
 
 Le serveur comptait ses jours en temps universel : un tome ajouté à 0 h 30 était daté de la veille. L'image fixe `TZ=Europe/Paris`, qui se change comme toute variable d'environnement.
+
+
+## Lot 469 : entre amis
+
+Un ami dont la page se ferme peut encore être retiré, depuis cette page ; un inconnu n'y voit toujours rien. « Je l'offre » refusé dit pourquoi, même si l'envie a disparu entre-temps.

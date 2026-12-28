@@ -192,7 +192,7 @@ class CatalogUseCasesTest {
         });
         private final EntityService service = new EntityService(entities, new EntityTypeLookup(types),
                 quickAddService, new MetadataDetailsService(List.of(), types),
-                List.of(url -> !url.contains("placeholder")), null, null);
+                List.of(url -> !url.contains("placeholder")), null, null, List.of());
 
         @Test
         void quick_add_refuses_an_unknown_type() {

@@ -18,4 +18,7 @@ public interface EditionLinker {
 
     /** The id of the edition of this work that carries this name, if this universe keeps one. */
     Optional<UUID> editionIdPour(Entity oeuvre, String nomEdition);
+
+    /** The editions of this work now go by its new title. */
+    void workRenamed(Entity work);
 }

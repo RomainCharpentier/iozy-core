@@ -188,6 +188,8 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
         assertThat(jdbc.queryForList("SELECT id FROM manga_edition WHERE entity_id = ?", UUID.class, kept.id()))
                 .containsExactlyInAnyOrder(same, moved);
         assertThat(count("market_price_observation", "manga_edition_id = ?", same)).isEqualTo(1);
+        // Left on its old title, it would go to a new work of that name.
+        assertThat(jdbc.queryForObject("SELECT series_title FROM manga_edition WHERE id = ?", String.class, moved)).isEqualTo(kept.title());
         assertThat(count("variant", "manga_edition_id = ?", same)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT total_volumes FROM manga_edition WHERE id = ?", Integer.class, same)).isEqualTo(8);
     }

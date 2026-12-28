@@ -270,16 +270,15 @@ public class EditionTotalBackfill {
                 positiveNumber(entity.attributes().get("totalVolumes")));
     }
 
-    /** Through the linker, like a volume added by hand; the row it found or created. */
+    /** Through the linker, like a volume added by hand; the row it found or created, null when another series owns it. */
     private MangaEdition createEdition(Entity entity, String name) {
         MangaEdition edition = mangaEditionLinker.editionIdPour(entity, name)
                 .flatMap(mangaEditionRepository::findById)
                 .orElse(null);
-        if (edition != null && !entity.id().equals(edition.entityId())) {
+        if (edition == null) {
             // A homonym series owns this row (same title, same edition name): not ours to fill.
             log.info("Edition total backfill: edition \"{}\" of \"{}\" belongs to another series, left alone",
                     name, entity.title());
-            return null;
         }
         return edition;
     }

@@ -33,6 +33,10 @@ public class MangaEditionLinker implements EditionLinker {
         Optional<MangaEdition> parTitre = mangaEditionRepository.findBySeriesAndEdition(oeuvre.title(), nomEdition);
         if (parTitre.isPresent()) {
             MangaEdition edition = parTitre.get();
+            if (edition.entityId() != null && !edition.entityId().equals(oeuvre.id())) {
+                // It belongs to another work that had this title: better no edition than its total.
+                return Optional.empty();
+            }
             if (edition.entityId() == null) {
                 edition = mangaEditionRepository.save(edition.withEntityId(oeuvre.id()));
             }
@@ -41,5 +45,16 @@ public class MangaEditionLinker implements EditionLinker {
         MangaEdition creee = MangaEdition.create(oeuvre.id(), oeuvre.title(), nomEdition, EditionTier.OTHER,
                 null, null, null, false, false, null);
         return Optional.of(mangaEditionRepository.save(creee).id());
+    }
+
+    /** An edition whose new (title, name) is already taken keeps its old title: the pair is unique. */
+    @Override
+    public void workRenamed(Entity work) {
+        for (MangaEdition edition : mangaEditionRepository.findByEntityId(work.id())) {
+            if (mangaEditionRepository.findBySeriesAndEdition(work.title(), edition.editionName())
+                    .filter(other -> !other.id().equals(edition.id())).isEmpty()) {
+                mangaEditionRepository.save(edition.withSeriesTitle(work.title()));
+            }
+        }
     }
 }

@@ -37,6 +37,7 @@ public class EntityService {
     private final List<CoverImageCheck> coverChecks;
     private final WorkReviewService workReviews;
     private final TransactionTemplate transaction;
+    private final List<EditionLinker> editionLinkers;
 
     /** Where the attributes of a PATCH come from. */
     public enum AttributeOrigin {
@@ -110,11 +111,11 @@ public class EntityService {
     @Transactional
     public Entity mergeAttributes(UUID entityId, Map<String, Object> attributes, AttributeOrigin origin) {
         requireValues(attributes);
-        Entity entity = get(entityId);
         if (attributes.containsKey(WorkRemarks.EXPORT_KEY)) {
             // An app opened before the remarks became private: here, every account would read them.
             throw new IllegalArgumentException("Recharge la page pour enregistrer ta remarque : elle est maintenant privée.");
         }
+        Entity entity = get(entityId);
         if (origin == AttributeOrigin.SOURCE) {
             entity.recopierDepuisLaSource(attributes);
         } else {
@@ -141,7 +142,7 @@ public class EntityService {
 
     /**
      * The domain refuses an empty title (400), and a title another work of the category already has is a
-     * conflict (409). Editions and volumes follow through the id, never the title.
+     * conflict (409). Its editions take the new title: left on the old one, a new work of that name would get them.
      */
     @Transactional
     public Entity rename(UUID entityId, String title) {
@@ -153,7 +154,9 @@ public class EntityService {
             throw new IllegalStateException("Une œuvre de cette catégorie porte déjà ce titre.");
         }
         entity.rename(trimmed);
-        return entityRepository.save(entity);
+        Entity renamed = entityRepository.save(entity);
+        editionLinkers.forEach(linker -> linker.workRenamed(renamed));
+        return renamed;
     }
 
     /**

@@ -66,10 +66,9 @@ public class EditionTotalService {
                         .flatMap(java.util.Optional::stream)
                         .findFirst()
                         .flatMap(mangaEditionRepository::findById))
-                .orElseThrow(() -> new IllegalStateException("L'édition « " + name + " » n'a pas pu être créée"));
-        if (!entity.id().equals(edition.entityId())) {
-            throw new IllegalArgumentException("L'édition « " + name + " » appartient à une autre série du même titre");
-        }
+                // The linker always creates one, unless another work of this title owns it.
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "L'édition « " + name + " » appartient à une autre série du même titre"));
         return mangaEditionRepository.save(edition.withManualTotal(totalVolumes));
     }
 

@@ -33,6 +33,14 @@ public class MangaWorkMerge implements WorkMergeHook {
                     sameEdition(row.getObject("absorbed", UUID.class), row.getObject("kept", UUID.class));
                 }, absorbedId, keptId);
         jdbc.update("UPDATE manga_edition SET entity_id = ? WHERE entity_id = ?", keptId, absorbedId);
+        // Left on the title of the absorbed work, a new work of that name would find them (see MangaEditionLinker).
+        jdbc.update("""
+                UPDATE manga_edition m SET series_title = e.title FROM entity e
+                WHERE m.entity_id = ? AND e.id = m.entity_id AND m.series_title <> e.title
+                  AND NOT EXISTS (SELECT 1 FROM manga_edition o WHERE o.id <> m.id
+                                  AND lower(o.series_title) = lower(e.title) AND lower(o.edition_name) = lower(m.edition_name))
+                  AND NOT EXISTS (SELECT 1 FROM manga_edition o WHERE o.id < m.id AND o.entity_id = m.entity_id
+                                  AND lower(o.edition_name) = lower(m.edition_name))""", keptId);
 
         // The analyses are stored as JSON: their links would lead to a page that is gone.
         renamed.forEach((from, to) -> jdbc.update("""

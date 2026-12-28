@@ -1,6 +1,7 @@
 package com.iozycore.integration.http;
 
 import com.iozycore.core.application.CatalogEntityResolver;
+import com.iozycore.core.application.EntityService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
@@ -36,6 +37,9 @@ class EditionTotalHttpContractTest extends HttpContractTestBase {
 
     @Autowired
     private CatalogEntityResolver catalogEntityResolver;
+
+    @Autowired
+    private EntityService entityService;
 
     @Autowired
     private EntityRepository entityRepository;
@@ -100,6 +104,28 @@ class EditionTotalHttpContractTest extends HttpContractTestBase {
         assertThat(after.totalVolumes()).isNull();
         assertThat(after.totalSource()).isNull();
         assertThat(after.totalCheckedAt()).isNull();
+    }
+
+    @Test
+    void a_new_series_never_gets_the_edition_of_a_renamed_one() throws Exception {
+        Entity renamed = serieAvecTomes("Kana");
+        String oldTitle = renamed.title();
+        mockMvc.perform(put(url(renamed)).contentType("application/json").content("{\"totalVolumes\":8}"))
+                .andExpect(status().isOk());
+        entityService.rename(renamed.id(), oldTitle + " bis");
+
+        Entity fresh = catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), oldTitle, Map.of()).entity();
+        fresh.addVariant("Tome 1", Map.of("volumeNumber", 1, "edition", "Kana"));
+        entityRepository.save(fresh);
+
+        mockMvc.perform(put(url(fresh)).contentType("application/json").content("{\"totalVolumes\":3}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.entityId").value(fresh.id().toString()));
+        assertThat(mangaEditionRepository.findByEntityIdAndEditionName(renamed.id(), "Kana").orElseThrow())
+                .satisfies(kept -> {
+                    assertThat(kept.totalVolumes()).isEqualTo(8);
+                    assertThat(kept.seriesTitle()).isEqualTo(oldTitle + " bis");
+                });
     }
 
     @Test

@@ -155,6 +155,12 @@ public record MangaEdition(UUID id, UUID entityId, String seriesTitle, String ed
 
     /** Links this edition to its catalog Series after the fact (e.g. once SeriesMatcher resolves a real Entity for
      * an edition that was created before one existed) - additive, never called with null to erase a known value. */
+    public MangaEdition withSeriesTitle(String seriesTitle) {
+        return new MangaEdition(id, entityId, seriesTitle, editionName, tier, publisher, totalVolumes,
+                retailPriceNewPerVolume, outOfPrint, betterEditionAnnounced, betterEditionNote, languageCode,
+                createdAt, Instant.now(), totalSource, frenchRunFinished, totalCheckedAt);
+    }
+
     public MangaEdition withEntityId(UUID entityId) {
         return new MangaEdition(id, entityId, seriesTitle, editionName, tier, publisher, totalVolumes,
                 retailPriceNewPerVolume, outOfPrint, betterEditionAnnounced, betterEditionNote, languageCode,

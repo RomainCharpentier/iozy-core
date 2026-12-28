@@ -4647,3 +4647,8 @@ Les remarques d'une œuvre étaient un attribut partagé : tous les comptes les 
 ## Lot 495 : un jeu vendu ne revient pas
 
 Relancer l'import BoardGameGeek remettait dans la collection un jeu marqué vendu ou perdu.
+
+
+## Lot 496 : l'édition suit le nouveau titre
+
+Après avoir renommé « X » en « Y », une nouvelle œuvre « X » recevait l'édition de l'ancienne. L'édition de référence prend maintenant le nouveau titre ; V64 aligne celles déjà renommées.

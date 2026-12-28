@@ -223,6 +223,23 @@ class QuickAddServiceTest {
                 .isEqualTo(result.entityId()); // linked afterwards, never guessed before
     }
 
+    @Test
+    void an_edition_of_another_work_is_never_given_by_its_title() {
+        InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
+        InMemoryMangaEditionRepository mangaEditionRepository = new InMemoryMangaEditionRepository();
+        mangaEditionRepository.save(MangaEdition.create("Death Note", "Kana", EditionTier.OTHER, null, 6, null, false, false, null)
+                .withEntityId(UUID.randomUUID()));
+        QuickAddService service = new QuickAddService(entityRepository, new InMemoryOwnershipRepository(),
+                new CatalogEntityResolver(entityRepository),
+                new TomeResolver(entityRepository, List.of(), List.of(new MangaEditionLinker(mangaEditionRepository))), new InMemoryWishlistEntryRepository(), event -> {
+        });
+
+        QuickAddService.QuickAddResult result = service.addNewEntityWithOwnership(
+                EntityTypeFixtures.MANGA.id(), "Death Note", OwnershipCondition.NEW, Map.of(), 1, "Kana");
+
+        assertThat(variantById(entityRepository.findById(result.entityId()).orElseThrow(), result.variantId()).mangaEditionId()).isNull();
+    }
+
     private static Variant variantById(Entity entity, UUID variantId) {
         return entity.variants().stream().filter(v -> v.id().equals(variantId)).findFirst().orElseThrow();
     }

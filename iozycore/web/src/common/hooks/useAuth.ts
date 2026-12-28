@@ -14,6 +14,7 @@ import {
 import { ApiError, EVENEMENT_SESSION_PERDUE, declarerVisiteEnCours } from '@/common/api/client'
 import { retournerApresConnexion } from '@/common/lib/retourApresConnexion'
 import { clearPocketCopy } from '@/common/lib/pocketCopy'
+import { useToast } from '@/common/lib/toast'
 import { queryKeys } from '@/common/lib/queryKeys'
 
 /**
@@ -40,12 +41,22 @@ import { queryKeys } from '@/common/lib/queryKeys'
  */
 export function useAuth() {
   const queryClient = useQueryClient()
+  const toast = useToast()
 
   const compte = useQuery<Compte | null>({
     queryKey: queryKeys.auth.compte,
     queryFn: async () => {
       try {
-        return await lireCompte()
+        const avant = queryClient.getQueryData<Compte | null>(queryKeys.auth.compte)
+        const lu = await lireCompte()
+        if (avant !== undefined && avant?.id !== lu.id) {
+          // Someone else signed in from another tab: what this one kept is not theirs.
+          clearPocketCopy()
+          // The ideas are keyed by account, and asked again here they would be kept under the first one.
+          const kept: unknown[] = [queryKeys.auth.compte[0], queryKeys.home.recommendations[0]]
+          void queryClient.resetQueries({ predicate: (query) => !kept.includes(query.queryKey[0]) })
+        }
+        return lu
       } catch (cause) {
         if (cause instanceof ApiError && cause.status === 401) return null
         throw cause
@@ -113,6 +124,14 @@ export function useAuth() {
     mutationFn: seDeconnecter,
     // Even in case of a network failure: what the user wanted was to get out.
     onSettled: () => repartirDeZero(null),
+    // The cookie is still there: on a shared device, the person must know.
+    onError: (cause) => {
+      if (cause instanceof ApiError && cause.status === 401) return
+      toast('Le serveur n’a pas répondu : ta session est peut-être encore ouverte ici.', {
+        label: 'Réessayer',
+        onAction: () => seDeconnecter(),
+      })
+    },
   })
 
   const deletion = useMutation({

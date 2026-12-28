@@ -4527,3 +4527,8 @@ Une envie, un suivi ou une lecture notée se voient tout de suite sur le profil.
 ## Lot 471 : annuler rend l'état d'avant
 
 Annuler une précommande suit de nouveau l'œuvre qui l'était. Remettre des envies ne s'arrête plus à la première refusée. « Dates à préciser » donne à chaque sortie son mois.
+
+
+## Lot 472 : un appareil partagé
+
+Si un autre compte se connecte dans un autre onglet, celui qui reste ouvert oublie ce qu'il gardait du premier. Une déconnexion que le serveur n'a pas confirmée le dit, avec « Réessayer ».

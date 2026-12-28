@@ -46,7 +46,7 @@ export function useIdees() {
   const { estInvite, compte } = useAuth()
   const compteId = compte?.id ?? null
   const idees = useQuery({
-    queryKey: queryKeys.home.recommendations,
+    queryKey: [...queryKeys.home.recommendations, compteId],
     queryFn: async () => {
       const donnees = await fetchRecommendations()
       if (donnees.items.length > 0) garder(compteId, donnees)

@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { BoutonSortie } from './BoutonSortie'
+import { ToastContext } from '@/common/lib/toast'
 
 const api = vi.hoisted(() => ({
   lireEtatAuth: vi.fn(),
@@ -24,15 +25,22 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('@/common/api/auth', () => api)
 
+const messages: string[] = []
+
 function enrobage({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  return (
+    <ToastContext.Provider value={(message) => messages.push(message)}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </ToastContext.Provider>
+  )
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  messages.length = 0
   api.lireEtatAuth.mockResolvedValue({ aucunCompte: false, creationOuverte: false })
 })
 
@@ -78,5 +86,15 @@ describe('the action', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
 
     await waitFor(() => expect(api.seDeconnecter).toHaveBeenCalled())
+    expect(messages).toEqual([])
+  })
+
+  it('warns that the session may still be open when the server did not answer', async () => {
+    api.seDeconnecter.mockRejectedValue(new Error('502'))
+    await rendre(COMPTE)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
+
+    await waitFor(() => expect(messages).toEqual(['Le serveur n’a pas répondu : ta session est peut-être encore ouverte ici.']))
   })
 })

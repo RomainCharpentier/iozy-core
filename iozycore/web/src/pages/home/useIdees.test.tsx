@@ -21,6 +21,11 @@ function enrobage({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
 
+function enrobageStable() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   window.localStorage.clear()
@@ -92,6 +97,19 @@ describe('the ideas kept for the day', () => {
     const { result } = renderHook(() => useIdees(), { wrapper: enrobage })
 
     expect(result.current.idees.map((i) => i.why)).toEqual(['Du même auteur que Vagabond'])
+  })
+
+  it('leave with the account, in a page that stays open', async () => {
+    auth.useAuth.mockReturnValue({ estInvite: false, compte: { id: 'camille' } })
+    api.fetchRecommendations.mockResolvedValue(ideesDeCamille)
+    const { result, rerender } = renderHook(() => useIdees(), { wrapper: enrobageStable() })
+    await waitFor(() => expect(result.current.idees).toHaveLength(1))
+
+    auth.useAuth.mockReturnValue({ estInvite: false, compte: { id: 'hugo' } })
+    api.fetchRecommendations.mockReturnValue(new Promise(() => {}))
+    rerender()
+
+    expect(result.current.idees).toEqual([])
   })
 
   it('are never shown to another account', async () => {

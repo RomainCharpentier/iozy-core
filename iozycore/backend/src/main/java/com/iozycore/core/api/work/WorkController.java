@@ -11,6 +11,7 @@ import com.iozycore.core.application.review.WorkReviewService;
 import com.iozycore.core.application.work.ElementAcquisition;
 import com.iozycore.core.application.work.WorkElementOwning;
 import com.iozycore.core.application.work.WorkReadModel;
+import com.iozycore.core.application.work.WorkRemarkService;
 import com.iozycore.core.application.work.WorkStoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,8 +42,12 @@ public class WorkController {
     private final WorkStoryService story;
     private final WorkReviewService reviews;
     private final ElementAcquisition acquisition;
+    private final WorkRemarkService remarks;
 
     static final int MAX_WORKS = 500;
+
+    public record RemarkBody(String text) {
+    }
 
     public record OwnWorksRequest(List<UUID> entityIds) {
     }
@@ -89,6 +94,19 @@ public class WorkController {
                     "Il faut dire où en est la série : ONGOING, PAUSED ou DROPPED");
         }
         return new CollectorStatusResponse(entityId, works.setCollectorStatus(entityId, request.status()));
+    }
+
+    @Operation(summary = "What this account wrote about the work (\"Mes remarques\"), empty when nothing: no other account reads it")
+    @GetMapping("/{entityId}/remark")
+    public RemarkBody remark(@PathVariable UUID entityId) {
+        return new RemarkBody(remarks.read(entityId));
+    }
+
+    @Operation(summary = "Write the remark of this account; an empty text removes it")
+    @PutMapping("/{entityId}/remark")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void writeRemark(@PathVariable UUID entityId, @RequestBody RemarkBody body) {
+        remarks.write(entityId, body.text());
     }
 
     @Operation(summary = "The elements the collector excluded (\"Pas ce tome\"), to take one back")

@@ -3,6 +3,7 @@ package com.iozycore.integration;
 import com.iozycore.core.application.EntityDeletionService;
 import com.iozycore.core.application.VariantDeletionService;
 import com.iozycore.manga.domain.EditionTier;
+import com.iozycore.core.domain.shared.DefaultOwner;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -322,6 +324,22 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
                 .isInstanceOf(EntityDeletionNotAllowedException.class)
                 .hasMessage("Impossible de supprimer cette fiche : elle a encore 1 suivi.");
         assertThat(entityRepository.findById(entity.id())).isPresent();
+    }
+
+    @Test
+    void a_work_goes_with_my_remark_but_never_with_the_one_of_another_account() {
+        Entity entity = entityRepository.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Pluto " + UUID.randomUUID()));
+        entityManager.flush();
+        UUID other = UUID.randomUUID();
+        for (UUID owner : List.of(DefaultOwner.ID, other)) {
+            jdbc.update("INSERT INTO work_remark (entity_id, owner_id, body) VALUES (?, ?, 'x')", entity.id(), owner);
+        }
+        assertThatThrownBy(() -> entityDeletionService.delete(entity.id()))
+                .hasMessage("Impossible de supprimer cette fiche : un autre compte y a écrit une remarque.");
+
+        jdbc.update("DELETE FROM work_remark WHERE owner_id = ?", other);
+        entityDeletionService.delete(entity.id());
+        assertThat(entityRepository.findById(entity.id())).isEmpty();
     }
 
     @Test

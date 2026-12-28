@@ -32,6 +32,8 @@ export const queryKeys = {
     /** "Pas ce tome": under 'works', refreshed with every count. */
     exclusions: ['works', 'exclusions'] as const,
     detail: (entityId: string) => ['works', 'detail', entityId] as const,
+    /** "Mes remarques", private to the account. */
+    remark: (entityId: string) => ['works', 'remark', entityId] as const,
     /** What a work is about (Gemini). Under 'works': the reminder stops at the last
      *  volume owned, so an ownership change asks for it again (the server caches it). */
     story: (entityId: string) => ['works', 'story', entityId] as const,

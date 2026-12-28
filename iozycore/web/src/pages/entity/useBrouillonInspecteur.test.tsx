@@ -6,10 +6,11 @@ import { expect, it, vi } from 'vitest'
 import type { MangaEditionDto } from '@/common/types/purchaseAnalysis'
 import { useBrouillonInspecteur } from './useBrouillonInspecteur'
 
-const api = vi.hoisted(() => ({ updateEdition: vi.fn(), createEdition: vi.fn(), setEditionTotal: vi.fn(), mergeEntityAttributes: vi.fn(), removeEntityAttribute: vi.fn() }))
+const api = vi.hoisted(() => ({ updateEdition: vi.fn(), createEdition: vi.fn(), setEditionTotal: vi.fn(), mergeEntityAttributes: vi.fn(), removeEntityAttribute: vi.fn(), saveRemark: vi.fn() }))
 vi.mock('@/common/api/entities', () => api)
 vi.mock('@/common/api/purchaseAnalysis', () => api)
 vi.mock('@/common/api/editionTotal', () => api)
+vi.mock('@/common/api/works', () => api)
 
 const NONE: string[] = []
 const NOTHING = {}
@@ -35,6 +36,26 @@ it('keeps a field being typed when the cover changes, and still reads the other 
   act(() => result.current.attributs.saisir('note', 'Autre chose'))
   act(() => result.current.annuler())
   expect(result.current.attributs.valeur('note')).toBe('')
+})
+
+it('sends the remark by its private route, never with the shared attributes', async () => {
+  api.saveRemark.mockResolvedValue(undefined)
+  api.mergeEntityAttributes.mockClear()
+  const attributes = { note: 'Offert par Paul' }
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+  const { result } = renderHook(
+    () => useBrouillonInspecteur({ entityId: 'e1', entityTitle: 'Akira', attributes, champsSaisis: NONE, customFieldKeys: NONE, edition: null }),
+    { wrapper },
+  )
+  act(() => result.current.attributs.saisir('note', 'Prêté'))
+  await act(() => result.current.enregistrer())
+  expect(api.saveRemark).toHaveBeenLastCalledWith('e1', 'Prêté')
+
+  act(() => result.current.attributs.saisir('note', ''))
+  await act(() => result.current.enregistrer())
+  expect(api.saveRemark).toHaveBeenLastCalledWith('e1', '')
+  expect(api.mergeEntityAttributes).not.toHaveBeenCalled()
+  expect(api.removeEntityAttribute).not.toHaveBeenCalled()
 })
 
 it('clears the total and the publisher of an edition when their fields are emptied', async () => {

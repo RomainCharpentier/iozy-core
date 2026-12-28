@@ -36,6 +36,16 @@ export function setCollectorStatus(entityId: string, status: CollectorStatus): P
 }
 
 /** The elements the collector excluded ("Pas ce tome"), to take one back. */
+/** What this account wrote about the work ("Mes remarques"): no other account reads it. */
+export function fetchRemark(entityId: string): Promise<string> {
+  return get<{ text: string }>(`/works/${encodeURIComponent(entityId)}/remark`).then((remark) => remark.text)
+}
+
+/** An empty text removes the remark. */
+export function saveRemark(entityId: string, text: string): Promise<void> {
+  return put<void>(`/works/${encodeURIComponent(entityId)}/remark`, { text })
+}
+
 export function listExclusions(): Promise<ExclusionDto[]> {
   return get<ExclusionDto[]>('/works/exclusions')
 }

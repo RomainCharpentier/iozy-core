@@ -5,6 +5,7 @@ import com.iozycore.core.application.review.WorkReviewService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
+import com.iozycore.core.domain.work.WorkRemarks;
 import com.iozycore.core.metadata.CoverImageCheck;
 import com.iozycore.core.metadata.MetadataDetailsService;
 import lombok.RequiredArgsConstructor;
@@ -110,6 +111,10 @@ public class EntityService {
     public Entity mergeAttributes(UUID entityId, Map<String, Object> attributes, AttributeOrigin origin) {
         requireValues(attributes);
         Entity entity = get(entityId);
+        if (attributes.containsKey(WorkRemarks.EXPORT_KEY)) {
+            // An app opened before the remarks became private: here, every account would read them.
+            throw new IllegalArgumentException("Recharge la page pour enregistrer ta remarque : elle est maintenant privée.");
+        }
         if (origin == AttributeOrigin.SOURCE) {
             entity.recopierDepuisLaSource(attributes);
         } else {

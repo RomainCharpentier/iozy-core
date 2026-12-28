@@ -56,6 +56,11 @@ public class EntityDeletionService {
                     editionCount, references.wishes(), references.follows(), references.links());
         }
 
+        long remarks = referenceCounter.otherAccountsWithRemark(entityId);
+        if (remarks > 0) {
+            throw EntityDeletionNotAllowedException.remarkedByOtherAccounts(remarks);
+        }
+
         entityRepository.deleteById(entityId);
     }
 }

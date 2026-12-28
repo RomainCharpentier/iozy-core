@@ -29,6 +29,15 @@ public class EntityDeletionNotAllowedException extends RuntimeException {
                 count(linkCount, "lien avec une autre fiche", "liens avec d'autres fiches")) + ".");
     }
 
+    private EntityDeletionNotAllowedException(String message) {
+        super(message);
+    }
+
+    public static EntityDeletionNotAllowedException remarkedByOtherAccounts(long accounts) {
+        return new EntityDeletionNotAllowedException("Impossible de supprimer cette fiche : "
+                + (accounts > 1 ? accounts + " autres comptes y ont écrit une remarque." : "un autre compte y a écrit une remarque."));
+    }
+
     static String count(long n, String singular, String plural) {
         return n == 0 ? null : n + " " + (n == 1 ? singular : plural);
     }

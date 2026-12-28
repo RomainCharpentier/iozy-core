@@ -1,5 +1,6 @@
 package com.iozycore.integration.http;
 
+import com.iozycore.core.application.CatalogEntityResolver;
 import com.iozycore.core.application.QuickAddService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
@@ -17,8 +18,11 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WorkHttpContractTest extends HttpContractTestBase {
 
     @Autowired private QuickAddService quickAddService;
+    @Autowired private CatalogEntityResolver catalogEntityResolver;
     @Autowired private EntityTypeRepository entityTypeRepository;
     @Autowired private EntityRepository entityRepository;
 
@@ -60,6 +65,36 @@ class WorkHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.lastMovedAt").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
         System.out.println("GET /api/works/{id} -> " + body);
+    }
+
+    @Test
+    void a_remark_is_read_by_its_author_only() throws Exception {
+        UUID entityId = volume("Naruto " + UUID.randomUUID(), 1);
+        var other = user(IDENTITE_ADMIN);
+        String url = "/api/works/" + entityId + "/remark";
+
+        mockMvc.perform(get(url)).andExpect(status().isOk()).andExpect(jsonPath("$.text").value(""));
+        mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\" Offert par Paul \"}"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(put(url).with(other).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Le mien\"}"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get(url)).andExpect(jsonPath("$.text").value("Offert par Paul"));
+        mockMvc.perform(get(url).with(other)).andExpect(jsonPath("$.text").value("Le mien"));
+        mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"\"}"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get(url)).andExpect(jsonPath("$.text").value(""));
+        mockMvc.perform(put("/api/works/" + UUID.randomUUID() + "/remark").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"text\":\"x\"}")).andExpect(status().isNotFound());
+        mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+        // The old way in: it would be shown to every account again.
+        mockMvc.perform(patch("/api/entities/" + entityId).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"note\":\"x\"}")).andExpect(status().isBadRequest());
+        String title = "Pluto " + UUID.randomUUID();
+        Entity added = catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), title, Map.of("note", "x", "mangaka", "y")).entity();
+        assertThat(added.attributes()).containsOnlyKeys("mangaka");
+        assertThat(catalogEntityResolver.resolveOrCreate(EntityTypeFixtures.MANGA.id(), title, Map.of("note", "x")).entity().attributes())
+                .containsOnlyKeys("mangaka");
     }
 
     @Test

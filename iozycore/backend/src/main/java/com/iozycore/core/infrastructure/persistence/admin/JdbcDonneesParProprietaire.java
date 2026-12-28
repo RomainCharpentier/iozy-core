@@ -56,6 +56,7 @@ public class JdbcDonneesParProprietaire implements DonneesParProprietaire {
             "market_price_observation",
             "work_collector_status",
             "work_element_exclusion",
+            "work_remark",
             "calendar_subscription",
             "purchase_budget",
             "account_preferences",

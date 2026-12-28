@@ -129,6 +129,20 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
         assertThat(count("followed_work", "entity_id = ?", kept.id())).isZero();
     }
 
+    @Test
+    void the_remarks_of_both_pages_are_kept_each_for_its_author() throws Exception {
+        for (Object[] row : new Object[][]{{kept, ALICE, "Un"}, {absorbed, ALICE, "Deux"}, {absorbed, BOB, "Trois"}}) {
+            jdbc.update("INSERT INTO work_remark (entity_id, owner_id, body) VALUES (?, ?, ?)",
+                    ((Entity) row[0]).id(), row[1], row[2]);
+        }
+
+        merge(kept.id(), absorbed.id()).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForList("SELECT body FROM work_remark WHERE entity_id = ? AND owner_id = ?", String.class,
+                kept.id(), ALICE)).containsExactly("Un\n\nDeux");
+        assertThat(count("work_remark", "entity_id = ? AND owner_id = ? AND body = 'Trois'", kept.id(), BOB)).isEqualTo(1);
+    }
+
     /** The kept wish wins, but the friend who said "I give it" must not vanish with the other one. */
     @Test
     void a_gift_promised_on_the_other_page_stays_promised() throws Exception {
@@ -289,7 +303,7 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
                 .as("a new table must be moved by JdbcWorkMergeStore or MangaWorkMerge, then added here")
                 .containsExactlyInAnyOrder("variant.entity_id", "ownership.entity_id", "experience.entity_id",
                         "wishlist_entry.entity_id", "followed_work.entity_id", "followed_edition.entity_id",
-                        "work_collector_status.entity_id", "work_element_exclusion.entity_id", "entity_rank.entity_id",
+                        "work_collector_status.entity_id", "work_element_exclusion.entity_id", "work_remark.entity_id", "entity_rank.entity_id",
                         "favorite_work.entity_id", "share_pin.entity_id", "tier_list_item.entity_id", "entity_tag.entity_id",
                         "relationship.source_entity_id", "relationship.target_entity_id", "manga_edition.entity_id",
                         "ownership.variant_id", "experience.variant_id", "wishlist_entry.variant_id",

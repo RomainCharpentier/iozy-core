@@ -15,6 +15,11 @@ public interface EntityReferenceCounter {
 
     EntityReferences count(UUID entityId);
 
+    /** The OTHER accounts that wrote a remark on the work: it would go with it, without a word. */
+    default long otherAccountsWithRemark(UUID entityId) {
+        return 0;
+    }
+
     /**
      * What still holds a work, all accounts together.
      *

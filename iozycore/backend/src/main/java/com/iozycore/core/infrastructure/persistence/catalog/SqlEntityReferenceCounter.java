@@ -4,6 +4,8 @@ import com.iozycore.core.application.EntityReferenceCounter;
 import com.iozycore.core.application.VariantHolders;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import com.iozycore.core.infrastructure.multitenance.ProprietaireCourant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
@@ -42,12 +44,22 @@ public class SqlEntityReferenceCounter implements EntityReferenceCounter, Varian
     @PersistenceContext
     private EntityManager entityManager;
 
+    @Autowired
+    private ProprietaireCourant currentOwner;
+
     @Override
     public EntityReferences count(UUID entityId) {
         Object[] row = (Object[]) entityManager.createNativeQuery(COUNT)
                 .setParameter("id", entityId)
                 .getSingleResult();
         return new EntityReferences(asLong(row[0]), asLong(row[1]), asLong(row[2]), asLong(row[3]), asLong(row[4]));
+    }
+
+    @Override
+    public long otherAccountsWithRemark(UUID entityId) {
+        return asLong(entityManager.createNativeQuery("SELECT count(*) FROM work_remark WHERE entity_id = :id AND owner_id <> :owner")
+                .setParameter("id", entityId).setParameter("owner", currentOwner.resolveCurrentTenantIdentifier())
+                .getSingleResult());
     }
 
     @Override

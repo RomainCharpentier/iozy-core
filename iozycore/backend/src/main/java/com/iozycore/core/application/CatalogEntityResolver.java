@@ -2,10 +2,12 @@ package com.iozycore.core.application;
 
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.work.WorkRemarks;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -53,7 +55,9 @@ public class CatalogEntityResolver {
     public Resolution resolveOrCreate(UUID entityTypeId, String title, Map<String, Object> prefilledAttributes) {
         String normalizedTitle = title.trim();
         Optional<Entity> existing = entityRepository.findByTypeAndTitle(entityTypeId, normalizedTitle);
-        Map<String, Object> attributes = prefilledAttributes == null ? Map.of() : prefilledAttributes;
+        Map<String, Object> attributes = new HashMap<>(prefilledAttributes == null ? Map.of() : prefilledAttributes);
+        // A remark is private to its account: every account reads the work.
+        attributes.remove(WorkRemarks.EXPORT_KEY);
 
         if (existing.isPresent()) {
             Entity entity = existing.get();

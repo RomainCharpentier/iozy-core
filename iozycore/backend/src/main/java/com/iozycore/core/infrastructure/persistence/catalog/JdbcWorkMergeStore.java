@@ -23,17 +23,18 @@ import java.util.UUID;
 public class JdbcWorkMergeStore implements WorkMergeStore {
 
     /** The tables where a work appears once per key: the row of the kept work wins. */
-    private static final Map<String, List<String>> ONE_PER = Map.of(
-            "wishlist_entry", List.of("owner_id", "variant_id"),
-            "followed_work", List.of("owner_id"),
-            "followed_edition", List.of("owner_id"),
-            "work_collector_status", List.of("owner_id"),
-            "work_element_exclusion", List.of("owner_id", "element_key"),
-            "entity_rank", List.of("owner_id"),
-            "favorite_work", List.of("owner_id"),
-            "share_pin", List.of("owner_id"),
-            "tier_list_item", List.of("tier_list_id"),
-            "entity_tag", List.of("tag_id"));
+    private static final Map<String, List<String>> ONE_PER = Map.ofEntries(
+            Map.entry("wishlist_entry", List.of("owner_id", "variant_id")),
+            Map.entry("followed_work", List.of("owner_id")),
+            Map.entry("followed_edition", List.of("owner_id")),
+            Map.entry("work_collector_status", List.of("owner_id")),
+            Map.entry("work_element_exclusion", List.of("owner_id", "element_key")),
+            Map.entry("entity_rank", List.of("owner_id")),
+            Map.entry("favorite_work", List.of("owner_id")),
+            Map.entry("share_pin", List.of("owner_id")),
+            Map.entry("tier_list_item", List.of("tier_list_id")),
+            Map.entry("entity_tag", List.of("tag_id")),
+            Map.entry("work_remark", List.of("owner_id")));
 
     private final JdbcTemplate jdbc;
     private final EntityManager entityManager;
@@ -67,6 +68,11 @@ public class JdbcWorkMergeStore implements WorkMergeStore {
         jdbc.update("""
                 UPDATE tier_list_item k SET rank = a.rank FROM tier_list_item a
                 WHERE k.entity_id = ? AND a.entity_id = ? AND a.tier_list_id = k.tier_list_id AND k.rank IS NULL""",
+                keptId, absorbedId);
+        // A remark is typed by hand: the two texts of one account become one.
+        jdbc.update("""
+                UPDATE work_remark k SET body = k.body || E'\\n\\n' || a.body FROM work_remark a
+                WHERE k.entity_id = ? AND a.entity_id = ? AND a.owner_id = k.owner_id AND a.body <> k.body""",
                 keptId, absorbedId);
         // Of two wishes for one thing, the kept page's stays: the gift a friend promised on the other one follows.
         jdbc.update("""

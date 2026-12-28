@@ -41,6 +41,7 @@ import com.iozycore.core.domain.work.WorkCollectorStatus;
 import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
 import com.iozycore.core.domain.work.WorkElementExclusion;
 import com.iozycore.core.domain.work.WorkElementExclusionRepository;
+import com.iozycore.core.domain.work.WorkRemarks;
 import com.iozycore.core.export.ExportDocument;
 import com.iozycore.core.export.ExportService;
 import com.iozycore.core.export.ImportService;
@@ -106,6 +107,7 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
     @Autowired private ProfileVisibility visibility;
     @Autowired private WorkCollectorStatusRepository statuses;
     @Autowired private WorkElementExclusionRepository exclusions;
+    @Autowired private WorkRemarks remarks;
     @Autowired private AccountPreferencesRepository preferences;
     @Autowired private AccountAvatar avatars;
     @Autowired private MangaEditionRepository editions;
@@ -167,6 +169,7 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         statuses.save(WorkCollectorStatus.create(work("Paused").id(), CollectorStatus.PAUSED,
                 Instant.parse("2024-06-07T10:00:00Z")));
         exclusions.save(new WorkElementExclusion(work("Excluded").id(), "volume-12", "Tome 12"));
+        remarks.save(alice, work("Remarked").id(), "Offert par Paul");
         followedEditions.save(FollowedEdition.reconstitute(UUID.randomUUID(), owned.id(), null, "Kurokawa",
                 LocalDate.of(2024, 7, 8)));
         prices.save(MarketPriceObservation.record_(edition.id(), new VolumeRange(1, 3), new BigDecimal("21.00"),
@@ -191,7 +194,7 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         fillTheAccount();
         ExportDocument before = download();
         assertThat(before.entities()).extracting(ExportDocument.EntityExport::title)
-                .doesNotContain(stranger.title()).allMatch(title -> title.endsWith(mark)).hasSize(8);
+                .doesNotContain(stranger.title()).allMatch(title -> title.endsWith(mark)).hasSize(9);
         assertThat(before.editions()).hasSize(1);
 
         accountData.effacerToutCeQuiAppartientA(alice);
@@ -281,6 +284,30 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         assertThat(statuses.findByEntityId(paused.id()).orElseThrow().status()).isEqualTo(CollectorStatus.DROPPED);
         assertThat(preferences.find().accent()).isEqualTo(AccountPreferences.Accent.AUTO);
         assertThat(preferences.find().appearance()).isEqualTo(AccountPreferences.Appearance.DARK);
+    }
+
+    /** A file made before the remarks were private holds them among the attributes, like today's files. */
+    @Test
+    void a_remark_goes_back_to_the_account_never_to_the_shared_work() throws Exception {
+        Entity work = work("Remarked");
+        remarks.save(alice, work.id(), "Offert par Paul");
+        ExportDocument file = download();
+        assertThat(file.entities()).singleElement()
+                .satisfies(e -> assertThat(e.attributes()).containsEntry("note", "Offert par Paul"));
+        remarks.save(alice, work.id(), "");
+
+        importService.appliquer(file, false);
+        assertThat(remarks.find(alice, work.id())).contains("Offert par Paul");
+
+        remarks.save(alice, work.id(), "Plus récent");
+        importService.appliquer(file, false);
+        assertThat(remarks.find(alice, work.id())).contains("Plus récent");
+
+        emptyTheCatalog();
+        importService.appliquer(file, false);
+        Entity restored = works.findByTypeAndTitle(EntityTypeFixtures.MANGA.id(), "Remarked" + mark).orElseThrow();
+        assertThat(restored.attributes()).doesNotContainKey("note");
+        assertThat(remarks.find(alice, restored.id())).contains("Offert par Paul");
     }
 
     /** Promos of a board game often share one name: each keeps its copy. */

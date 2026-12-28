@@ -33,11 +33,13 @@ import com.iozycore.core.domain.work.WorkCollectorStatus;
 import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
 import com.iozycore.core.domain.work.WorkElementExclusion;
 import com.iozycore.core.domain.work.WorkElementExclusionRepository;
+import com.iozycore.core.domain.work.WorkRemarks;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +75,7 @@ public class ExportService {
     private final WorkElementExclusionRepository elementExclusionRepository;
     private final AccountPreferencesRepository accountPreferencesRepository;
     private final AccountAvatar accountAvatar;
+    private final WorkRemarks workRemarks;
     private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
 
@@ -99,6 +102,7 @@ public class ExportService {
         List<UUID> favorites = favoriteWorks.of(utilisateurCourant.proprietaire());
         List<WorkCollectorStatus> statuses = collectorStatusRepository.findAll();
         List<WorkElementExclusion> exclusions = elementExclusionRepository.findAll();
+        Map<UUID, String> remarks = workRemarks.of(utilisateurCourant.proprietaire());
         List<TierList> allTierLists = new ArrayList<>(tierListRepository.findAllUniversesLists());
         for (EntityType type : typesById.values()) {
             allTierLists.addAll(tierListRepository.findByEntityTypeId(type.id()));
@@ -108,6 +112,7 @@ public class ExportService {
 
         // The catalog is shared: only the works this account touches leave with it.
         Set<UUID> touched = new HashSet<>(favorites);
+        touched.addAll(remarks.keySet());
         ownerships.forEach(o -> touched.add(o.entityId()));
         experiences.forEach(x -> touched.add(x.entityId()));
         wishes.forEach(w -> touched.add(w.entityId()));
@@ -121,7 +126,7 @@ public class ExportService {
                 .collect(Collectors.toMap(Entity::id, e -> e));
 
         List<ExportDocument.EntityExport> entityExports = touchedWorks.values().stream()
-                .map(entity -> toEntityExport(entity, typesById, tagsById))
+                .map(entity -> toEntityExport(entity, typesById, tagsById, remarks.get(entity.id())))
                 .toList();
 
         List<ExportDocument.OwnershipExport> ownershipExports = ownerships.stream()
@@ -202,7 +207,12 @@ public class ExportService {
     }
 
     private static ExportDocument.EntityExport toEntityExport(Entity entity, Map<UUID, EntityType> typesById,
-                                                                Map<UUID, Tag> tagsById) {
+                                                                Map<UUID, Tag> tagsById, String remark) {
+        // The remark travels where it always did: older files and today's read the same way.
+        Map<String, Object> attributes = new HashMap<>(entity.attributes());
+        if (remark != null) {
+            attributes.put(WorkRemarks.EXPORT_KEY, remark);
+        }
         EntityType type = typesById.get(entity.entityTypeId());
         List<String> tagLabels = entity.tagIds().stream()
                 .map(tagsById::get)
@@ -213,7 +223,7 @@ public class ExportService {
                 .map(v -> new ExportDocument.VariantExport(v.id(), v.label(), v.attributes(), v.mangaEditionId()))
                 .toList();
         return new ExportDocument.EntityExport(entity.id(), type != null ? type.code() : null,
-                type != null ? type.label() : null, entity.title(), entity.attributes(), tagLabels, variants,
+                type != null ? type.label() : null, entity.title(), attributes, tagLabels, variants,
                 entity.champsSaisis().stream().sorted().toList());
     }
 

@@ -41,6 +41,7 @@ import com.iozycore.core.domain.work.WorkCollectorStatus;
 import com.iozycore.core.domain.work.WorkCollectorStatusRepository;
 import com.iozycore.core.domain.work.WorkElementExclusion;
 import com.iozycore.core.domain.work.WorkElementExclusionRepository;
+import com.iozycore.core.domain.work.WorkRemarks;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -116,6 +117,7 @@ public class ImportService {
     private final WorkElementExclusionRepository elementExclusionRepository;
     private final AccountPreferencesRepository accountPreferencesRepository;
     private final AccountAvatar accountAvatar;
+    private final WorkRemarks workRemarks;
     private final UtilisateurCourant utilisateurCourant;
     private final List<TransferModule> modules;
     /** Say which attribute holds the provider id: two promos of a game may share one label. */
@@ -171,6 +173,7 @@ public class ImportService {
             envies();
             oeuvresSuivies();
             favoris();
+            remarks();
             relations();
             classementsGeneraux();
             tierLists();
@@ -309,9 +312,12 @@ public class ImportService {
                 } else {
                     oeuvre = Entity.create(typeId, e.title());
                     if (e.attributes() != null) {
-                        oeuvre.mergeAttributes(e.attributes());
+                        Map<String, Object> shared = new HashMap<>(e.attributes());
+                        shared.remove(WorkRemarks.EXPORT_KEY);
+                        oeuvre.mergeAttributes(shared);
                     }
-                    oeuvre.marquerSaisis(liste(e.champsSaisis()));
+                    oeuvre.marquerSaisis(liste(e.champsSaisis()).stream()
+                            .filter(key -> !WorkRemarks.EXPORT_KEY.equals(key)).toList());
                     for (ExportDocument.VariantExport v : liste(e.variants())) {
                         if (v.label() == null || v.label().isBlank()) {
                             continue;
@@ -382,6 +388,30 @@ public class ImportService {
                     followedWorkRepository.save(FollowedWork.follow(entityId, f.followedAt()));
                 }
                 cumul.cree("followedWorks");
+            }
+        }
+
+        /** The remark of the file is the account's own; one already written here stays. */
+        private void remarks() {
+            cumul.section("remarks", "Mes remarques");
+            UUID owner = utilisateurCourant.proprietaire();
+            Map<UUID, String> already = workRemarks.of(owner);
+            for (ExportDocument.EntityExport e : liste(doc.entities())) {
+                UUID entityId = oeuvreId(e.id());
+                if (entityId == null || e.attributes() == null
+                        || !(e.attributes().get(WorkRemarks.EXPORT_KEY) instanceof String text) || text.isBlank()) {
+                    continue;
+                }
+                if (already.containsKey(entityId)) {
+                    cumul.rattache("remarks", nonVide(e.title(), "?"), "remarque déjà écrite");
+                    continue;
+                }
+                if (ecrire) {
+                    // The work may have been created by JPA in this import; the remark is written in SQL.
+                    entityManager.flush();
+                    workRemarks.save(owner, entityId, text);
+                }
+                cumul.cree("remarks");
             }
         }
 

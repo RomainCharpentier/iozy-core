@@ -2,6 +2,7 @@ import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { mergeEntityAttributes, removeEntityAttribute } from '@/common/api/entities'
+import { saveRemark } from '@/common/api/works'
 import { setEditionTotal } from '@/common/api/editionTotal'
 import { createEdition, updateEdition } from '@/common/api/purchaseAnalysis'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -30,8 +31,9 @@ import type { MangaEditionDto } from '@/common/types/purchaseAnalysis'
  * (Batch 130). `saisi(cle)` makes this mark visible next to the field.
  *
  * <h2>The remarks too</h2>
- * "Mes remarques" is an attribute like any other (`note`): it joins the
- * same draft, and loses its own buttons.
+ * "Mes remarques" joins the same draft under the key `note`, and loses its own
+ * buttons. It is private to the account: the page puts it among the attributes
+ * it gives here, and it leaves by its own route, never with them.
  */
 export interface BrouillonAttributs {
   /** What is in the field right now. */
@@ -275,6 +277,11 @@ export function useBrouillonInspecteur({
       for (const cle of cles) {
         const suivante = (attributs[cle] ?? '').trim()
         if (suivante === texteDe(attributes[cle])) continue
+        if (cle === 'note') {
+          await saveRemark(entityId, suivante)
+          queryClient.setQueryData(queryKeys.works.remark(entityId), suivante)
+          continue
+        }
         if (suivante === '') {
           if (cle in attributes) retraits.push(cle)
         } else {

@@ -1,5 +1,5 @@
 import { ResumeOeuvre } from './ResumeOeuvre'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { getEntity, mergeEntityAttributes, mergeVariantAttributes, quickAdd, renameEntity } from '@/common/api/entities'
@@ -75,7 +75,7 @@ import { animerEntreeFiche } from './entreeFiche'
 import { plageDeTomes } from './etages'
 import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import type { CollectorStatus, QuickAddResponse, WorkElementDto } from '@/common/types/api'
-import { fetchWork, listExclusions, ownWorkElement, setCollectorStatus } from '@/common/api/works'
+import { fetchRemark, fetchWork, listExclusions, ownWorkElement, setCollectorStatus } from '@/common/api/works'
 import { setEditionTotal } from '@/common/api/editionTotal'
 import { Jaquette } from '@/common/components/Jaquette'
 import { GrilleElements } from './GrilleElements'
@@ -128,7 +128,6 @@ import { ConsoleExemplaire } from './ConsoleExemplaire'
 /** Default values with a STABLE identity: passed to the inspector draft
  *  while the work is not loaded, a fresh `{}` or `[]` at
  *  each render would restart its reset effect in a loop. */
-const VIDE: Record<string, unknown> = {}
 const AUCUN: string[] = []
 /** The internals that a manga can fill in even when absent (see useBrouillonInspecteur). */
 const CLES_SOURCE_MANGA = CLES_SOURCE.map((c) => c.cle)
@@ -620,10 +619,13 @@ export function EntityDetailPage() {
   // Before the guards below, like any Hook: the page renders nothing as long as
   // the work is not there, and the draft resets as soon as it
   // arrives (see useBrouillonInspecteur).
+  const remarqueQuery = useQuery({ queryKey: queryKeys.works.remark(entityId), queryFn: () => fetchRemark(entityId), enabled: !estInvite })
+  const remarques = remarqueQuery.data ?? ''
+  const attributsEtRemarque = useMemo(() => ({ ...entity?.attributes, note: remarques }), [entity?.attributes, remarques])
   const brouillon = useBrouillonInspecteur({
     entityId,
     entityTitle: entity?.title ?? '',
-    attributes: entity?.attributes ?? VIDE,
+    attributes: attributsEtRemarque,
     champsSaisis: entity?.champsSaisis ?? AUCUN,
     customFieldKeys: entityType?.customFieldKeys ?? AUCUN,
     clesSourceProposees: isManga ? CLES_SOURCE_MANGA : AUCUN,
@@ -658,7 +660,6 @@ export function EntityDetailPage() {
   // The heart of the top band only applies to a work that is owned as a
   // single piece. For a manga, the series is a GROUP: we do not want
   // "Naruto", we want volume 47 - and it is the grid that says it.
-  const remarques = typeof entity.attributes.note === 'string' ? entity.attributes.note : ''
   // While reading, the PERSONAL column only shows what exists: five stacked
   // "Aucune" / "Pas encore" lines said five times that nothing was there
   // (UI review of 2026-10-13). Edit mode still shows every readout.
@@ -1327,6 +1328,9 @@ export function EntityDetailPage() {
                     rows={3}
                     placeholder="Ce que tu veux retenir sur cette œuvre…"
                     aria-label="Mes remarques"
+                    maxLength={10_000}
+                    // Not read yet: typing here would replace it unseen.
+                    disabled={!remarqueQuery.isSuccess}
                     className="champ w-full"
                   />
                 ) : remarques ? (

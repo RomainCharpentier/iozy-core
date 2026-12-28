@@ -40,6 +40,11 @@ describe('etatScan', () => {
     expect(lire(1, 'Hokage', ['h1'])).toBe('DANS_TA_LISTE')
     // In the edition the page counts, a wish without an edition name is a wish too.
     expect(lire(3, 'Kana', ['k3'])).toBe('DANS_TA_LISTE')
+    // A box set without a number says nothing of the edition the page counts.
+    const avecCoffret = { elements: [...enKana.elements, tome(0, { key: 'coffret', number: null, state: 'OWNED', variantId: 'c' })] } as WorkDto
+    const seulKana = [{ ...kana, sourceEditions: ['Kana'] }, editions[1]]
+    const coffret = { id: 'c', label: 'Coffret', attributes: {} } as unknown as VariantDto
+    expect(etatScan(avecCoffret, 2, 'Kana', seulKana, [tomes[0], coffret])).toBe('DANS_TA_LISTE')
     // An edition the work does not have: the name of a provider, not a second set of volumes.
     expect(lire(1, 'Kana Eds')).toBe('A_TOI')
   })

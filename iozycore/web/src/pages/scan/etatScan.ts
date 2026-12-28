@@ -31,7 +31,8 @@ export function etatScan(
   const cle = (source: string) => source.trim().toLowerCase()
   const groupe = nom ? editions.find((e) => e.sourceEditions.some((source) => cle(source) === nom)) : undefined
   const duGroupe = (tome: VariantDto) => !!groupe?.sourceEditions.some((source) => cle(source) === cle(editionDe(tome)))
-  const listes = new Set(oeuvre?.elements.map((e) => e.variantId))
+  // An unnumbered volume (a box set) is listed whatever its edition.
+  const listes = new Set(oeuvre?.elements.filter((e) => e.number !== null).map((e) => e.variantId))
   const autreEdition = tomes.some((tome) => listes.has(tome.id) && !duGroupe(tome))
   if (groupe && volumeNumber !== undefined && autreEdition) {
     if (groupe.ownedVolumeNumbers.includes(volumeNumber)) return 'A_TOI'

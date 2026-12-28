@@ -249,6 +249,17 @@ describe('the to-buy page', () => {
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o2')
   })
 
+  it('keeps what was not added chosen when the server refuses one', async () => {
+    api.acquireElement.mockRejectedValue(new Error('non'))
+    afficher()
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Frieren, tome\u00a011' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Choisir Catan : Marins' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je les ai' }))
+
+    await waitFor(() => expect(messages.at(-1)?.texte).toMatch(/^Impossible d'ajouter/))
+    expect(await screen.findByRole('region', { name: 'Ce que tu as choisi' })).toHaveTextContent('2 choisis')
+  })
+
   it('asks no price after "Je l’ai": the server notes the one it knows', async () => {
     api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'catan', variantId: null, wishRemoved: true })
     afficher()

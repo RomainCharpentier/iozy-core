@@ -4622,3 +4622,8 @@ Une sauvegarde qui contient deux extensions du même nom (les promos de jeux) re
 ## Lot 490 : la vraie raison d'un refus
 
 Supprimer une catégorie fournie avec l'app répondait « encore utilisée par des œuvres ». Le message du serveur s'affiche.
+
+
+## Lot 491 : ce qui n'a pas été ajouté reste choisi
+
+« Je les ai » sur plusieurs tomes s'arrête au premier refus, et vidait quand même toute la sélection.

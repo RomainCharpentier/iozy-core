@@ -192,7 +192,7 @@ export function ListeManques() {
           total={totalChoisi}
           enCours={jeLesAi.isPending}
           onVider={vider}
-          onJeLesAi={() => jeLesAi.mutate(choisies, { onSuccess: vider })}
+          onJeLesAi={() => jeLesAi.mutate(choisies, { onSuccess: ({ echec }) => !echec && vider() })}
         />
       )}
 

@@ -4577,3 +4577,8 @@ Avec la série entière dans les envies, « Corriger » proposait 43 pour une é
 ## Lot 481 : le classement rapide ne saute personne
 
 Déposer une autre jaquette sur un rang pendant « Classer rapidement » faisait passer l'œuvre demandée sans la classer.
+
+
+## Lot 482 : un vieil ISBN dans le catalogue
+
+Un ISBN à 10 chiffres saisi dans le catalogue est lu comme un EAN-13, comme sur la page Scan. `isbn.ts` passe dans `common/lib`.

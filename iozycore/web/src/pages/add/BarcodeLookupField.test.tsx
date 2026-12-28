@@ -40,6 +40,14 @@ describe('BarcodeLookupField', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('La recherche a échoué')
   })
 
+  it('asks for the EAN-13 of an old ISBN, the form an installation learns', async () => {
+    vi.mocked(lookupBarcode).mockResolvedValue(null)
+    searchFor('2-7234-8852-7')
+
+    await screen.findByText(/Aucune correspondance/)
+    expect(lookupBarcode).toHaveBeenCalledWith('manga', '9782723488525')
+  })
+
   it('keeps a 404 as "nothing found", not an error', async () => {
     vi.mocked(lookupBarcode).mockResolvedValue(null)
     searchFor('9782723492607')

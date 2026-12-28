@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Loader2, ScanBarcode } from 'lucide-react'
 import { lookupBarcode } from '@/common/api/metadata'
 import { ApiError } from '@/common/api/client'
+import { toEan13 } from '@/common/lib/isbn'
 import type { MetadataCandidateDto } from '@/common/types/api'
 
 interface BarcodeLookupFieldProps {
@@ -23,7 +24,7 @@ export function BarcodeLookupField({ entityTypeId, onFound }: BarcodeLookupField
   const [notFound, setNotFound] = useState(false)
 
   const mutation = useMutation({
-    mutationFn: () => lookupBarcode(entityTypeId, barcode.trim()),
+    mutationFn: () => lookupBarcode(entityTypeId, toEan13(barcode.trim())),
     onSuccess: (candidate) => {
       setNotFound(candidate === null)
       if (candidate) onFound(candidate)

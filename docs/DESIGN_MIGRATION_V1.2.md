@@ -4607,3 +4607,8 @@ Une série dont le seul tome manquant est écarté, ou une série en pause, n'ap
 ## Lot 487 : le rayon d'une catégorie n'est plus vide
 
 « À compléter » choisi pour les mangas vidait la page des jeux, sans bouton pour en sortir.
+
+
+## Lot 488 : deux exemplaires, la date la plus récente
+
+« Récents » prenait la date du dernier exemplaire reçu du serveur, pas la plus récente.

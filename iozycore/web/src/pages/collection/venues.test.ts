@@ -37,6 +37,15 @@ describe('indexerVenues', () => {
     expect(venues.parOeuvre.get('hades')).toBe('2026-04-01')
   })
 
+  it('two copies of one object: the latest counts, whatever the order received', () => {
+    const copies = [
+      possession({ entityId: 'hades', acquiseLe: '2026-04-01' }),
+      possession({ entityId: 'hades', acquiseLe: '2024-04-01' }),
+    ]
+    expect(indexerVenues(copies, []).parOeuvre.get('hades')).toBe('2026-04-01')
+    expect(indexerVenues(copies.reverse(), []).parOeuvre.get('hades')).toBe('2026-04-01')
+  })
+
   it('the ownership wins over the wish for the same object', () => {
     const venues = indexerVenues(
       [possession({ entityId: 'berserk', variantId: 'tome-1', acquiseLe: '2026-03-01' })],

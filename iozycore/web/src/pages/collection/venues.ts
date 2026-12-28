@@ -26,8 +26,8 @@ export function indexerVenues(ownerships: OwnershipResponse[], envies: WishlistE
   const parOeuvre = new Map<string, string>()
   for (const o of ownerships) {
     if (o.status !== 'OWNED') continue
-    if (o.variantId) parTome.set(o.variantId, o.acquiredAt)
-    else parOeuvre.set(o.entityId, o.acquiredAt)
+    const [venues, id] = o.variantId ? [parTome, o.variantId] : [parOeuvre, o.entityId]
+    if (o.acquiredAt > (venues.get(id) ?? '')) venues.set(id, o.acquiredAt)
   }
   // `has` first: an ownership, when it exists, tells better than the wish
   // since when the object is here.

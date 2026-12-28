@@ -4417,3 +4417,8 @@ Un jeu acheté seul disparaissait de « Ma collection » dès qu'une de ses exte
 ## Lot 450 : l'accueil suit
 
 Une œuvre commencée et finie le même jour ne reste plus « En cours ». Tant que les expériences ne sont pas lues, l'accueil ne dit ni « Pas encore lu » ni « Jamais joué ».
+
+
+## Lot 451 : les filtres survivent au retour
+
+Le tag et « Incomplètes / Complètes » vivent dans l'adresse (`?tag=…&etat=…`), à côté de `q`. Ouvrir une œuvre puis revenir les garde.

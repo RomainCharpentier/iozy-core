@@ -9,6 +9,7 @@ import type { EntityResponse, TagDto } from '@/common/types/api'
 // Stable reference: `?? []` would build a new array at each render, and
 // the memoizations that depend on it would be recomputed for nothing.
 const AUCUN_TAG: TagDto[] = []
+const STATUS_OF: Record<string, CompletionFilter> = { incomplete: 'INCOMPLETE', complete: 'COMPLETE' }
 
 /**
  * The collection filters, in a single place.
@@ -39,19 +40,22 @@ const AUCUN_TAG: TagDto[] = []
  */
 export function useFiltresCollection() {
   const [ouverts, setOuverts] = useState(false)
-  const [status, setStatus] = useState<CompletionFilter>('ALL')
-  const [tagId, setTagId] = useState<string | null>(null)
 
-  // What is typed in the field (A-26.3), in the address: see ChampFiltre.
+  // The filters live in the address: opening a work and coming back finds them
+  // again. What is typed in the field too (A-26.3): see ChampFiltre.
   const [parametres, setParametres] = useSearchParams()
   const texte = parametres.get('q')?.trim() ?? ''
-  const definirTexte = useCallback(
-    (suivant: string) =>
+  const status = STATUS_OF[parametres.get('etat') ?? ''] ?? 'ALL'
+  const tagId = parametres.get('tag')
+  const ecrire = useCallback(
+    (valeurs: Record<string, string | null>) =>
       setParametres(
         (avant) => {
           const apres = new URLSearchParams(avant)
-          if (suivant.trim()) apres.set('q', suivant)
-          else apres.delete('q')
+          for (const [cle, valeur] of Object.entries(valeurs)) {
+            if (valeur) apres.set(cle, valeur)
+            else apres.delete(cle)
+          }
           return apres
         },
         { replace: true },
@@ -72,27 +76,22 @@ export function useFiltresCollection() {
     [tagId],
   )
 
-  const reinitialiser = useCallback(() => {
-    setStatus('ALL')
-    setTagId(null)
-  }, [])
-
   return useMemo(
     () => ({
       ouverts,
       ouvrir: () => setOuverts(true),
       fermer: () => setOuverts(false),
       status,
-      definirStatus: setStatus,
+      definirStatus: (suivant: CompletionFilter) => ecrire({ etat: suivant === 'ALL' ? null : suivant.toLowerCase() }),
       tags,
       tagId,
-      definirTag: setTagId,
+      definirTag: (suivant: string | null) => ecrire({ tag: suivant }),
       nombreActifs,
       porteLeTag,
       texte,
-      definirTexte,
-      reinitialiser,
+      definirTexte: (suivant: string) => ecrire({ q: suivant.trim() ? suivant : null }),
+      reinitialiser: () => ecrire({ etat: null, tag: null }),
     }),
-    [ouverts, status, tags, tagId, nombreActifs, porteLeTag, texte, definirTexte, reinitialiser],
+    [ouverts, status, tags, tagId, nombreActifs, porteLeTag, texte, ecrire],
   )
 }

@@ -4532,3 +4532,8 @@ Annuler une précommande suit de nouveau l'œuvre qui l'était. Remettre des env
 ## Lot 472 : un appareil partagé
 
 Si un autre compte se connecte dans un autre onglet, celui qui reste ouvert oublie ce qu'il gardait du premier. Une déconnexion que le serveur n'a pas confirmée le dit, avec « Réessayer ».
+
+
+## Lot 473 : un favori retrouve sa place
+
+Retirer un favori puis « Annuler » le remettait en dernier. Il revient devant celui qui le suivait.

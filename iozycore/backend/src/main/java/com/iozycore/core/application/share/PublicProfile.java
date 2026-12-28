@@ -89,10 +89,11 @@ public class PublicProfile {
     }
 
     /**
+     * @param next the favorite it goes before (an undo), or {@code null}: last
      * @throws NotFoundException     no such work in the catalog
      * @throws IllegalStateException the favorites are full
      */
-    public void addFavorite(UUID entityId) {
+    public void addFavorite(UUID entityId, UUID next) {
         entities.findById(entityId).orElseThrow(() -> new NotFoundException("Cette œuvre n'existe plus."));
         UUID owner = utilisateurCourant.proprietaire();
         List<UUID> chosen = favorites.of(owner);
@@ -100,7 +101,8 @@ public class PublicProfile {
         if (chosen.size() >= FavoriteWorks.MAX) {
             throw new IllegalStateException("tu as déjà " + FavoriteWorks.MAX + " favoris, c'est le maximum.");
         }
-        favorites.add(owner, entityId);
+        if (next == null) favorites.add(owner, entityId);
+        else favorites.addBefore(owner, entityId, next);
     }
 
     public void removeFavorite(UUID entityId) {

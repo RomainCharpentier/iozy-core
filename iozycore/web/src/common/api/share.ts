@@ -1,4 +1,4 @@
-import { del, get, put, request } from './client'
+import { buildQuery, del, get, put, request } from './client'
 import type { SharedSpaceDto } from '@/common/types/share'
 
 /**
@@ -20,8 +20,9 @@ export function listFavorites(): Promise<string[]> {
   return get<string[]>('/share/profile/favorites')
 }
 
-export function addFavorite(entityId: string): Promise<void> {
-  return put<void>(`/share/profile/favorites/${entityId}`)
+/** Last, or just before another favorite. */
+export function addFavorite(entityId: string, before?: string): Promise<void> {
+  return put<void>(`/share/profile/favorites/${entityId}${buildQuery({ before })}`)
 }
 
 export function removeFavorite(entityId: string): Promise<void> {

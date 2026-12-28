@@ -39,7 +39,7 @@ export function useFavoris({ enabled = true }: { enabled?: boolean } = {}) {
 
   const ajouter = useMutation({
     ...SCOPE,
-    mutationFn: ({ entityId }: { entityId: string; silencieux?: boolean }) => addFavorite(entityId),
+    mutationFn: ({ entityId, avant }: { entityId: string; silencieux?: boolean; avant?: string }) => addFavorite(entityId, avant),
     onSettled: rafraichir,
     onSuccess: (_rien, { entityId, silencieux }) => {
       if (silencieux) return
@@ -58,12 +58,13 @@ export function useFavoris({ enabled = true }: { enabled?: boolean } = {}) {
 
   const retirer = useMutation({
     ...SCOPE,
-    mutationFn: ({ entityId }: { entityId: string; silencieux?: boolean }) => removeFavorite(entityId),
+    /** `avant`: the favorite that followed it, so that undoing gives it its place back. */
+    mutationFn: ({ entityId }: { entityId: string; silencieux?: boolean; avant?: string }) => removeFavorite(entityId),
     onSettled: rafraichir,
-    onSuccess: (_rien, { entityId, silencieux }) => {
+    onSuccess: (_rien, { entityId, silencieux, avant }) => {
       // `silencieux` = this removal IS the cancellation of an add: no loop of messages.
       if (silencieux) return
-      toast('Retirée des favoris', { label: 'Annuler', onAction: () => ajouter.mutate({ entityId, silencieux: true }) })
+      toast('Retirée des favoris', { label: 'Annuler', onAction: () => ajouter.mutate({ entityId, silencieux: true, avant }) })
     },
     onError: (error) => toast(`Impossible de retirer ce favori : ${error.message}`),
   })
@@ -75,8 +76,9 @@ export function useFavoris({ enabled = true }: { enabled?: boolean } = {}) {
     estFavori: (entityId: string) => favoris.includes(entityId),
     async basculer(entityId: string, { silencieux }: { silencieux?: boolean } = {}) {
       if (favoris.includes(entityId)) {
+        const avant = favoris[favoris.indexOf(entityId) + 1]
         await appliquer((ids) => ids.filter((id) => id !== entityId))
-        retirer.mutate({ entityId, silencieux })
+        retirer.mutate({ entityId, silencieux, avant })
       } else {
         await appliquer((ids) => [...ids, entityId])
         ajouter.mutate({ entityId, silencieux })

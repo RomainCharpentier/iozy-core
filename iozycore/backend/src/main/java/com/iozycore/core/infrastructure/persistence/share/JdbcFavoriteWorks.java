@@ -29,6 +29,13 @@ public class JdbcFavoriteWorks implements FavoriteWorks {
     }
 
     @Override
+    public void addBefore(UUID ownerId, UUID entityId, UUID next) {
+        jdbc.update("INSERT INTO favorite_work (owner_id, entity_id, created_at) VALUES (?, ?, COALESCE("
+                + "(SELECT created_at - interval '1 microsecond' FROM favorite_work WHERE owner_id = ? AND entity_id = ?), "
+                + "clock_timestamp())) ON CONFLICT DO NOTHING", ownerId, entityId, ownerId, next);
+    }
+
+    @Override
     public void remove(UUID ownerId, UUID entityId) {
         jdbc.update("DELETE FROM favorite_work WHERE owner_id = ? AND entity_id = ?", ownerId, entityId);
     }

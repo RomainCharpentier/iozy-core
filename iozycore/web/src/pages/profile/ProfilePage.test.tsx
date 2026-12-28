@@ -114,7 +114,7 @@ describe('the profile', () => {
 
       await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Œuvre 5' })).toBeEnabled())
       await userEvent.click(within(dialog).getByRole('button', { name: 'Œuvre 5' }))
-      await waitFor(() => expect(partage.addFavorite).toHaveBeenCalledWith('o5'))
+      await waitFor(() => expect(partage.addFavorite).toHaveBeenCalledWith('o5', undefined))
       await userEvent.click(within(dialog).getByRole('button', { name: 'Œuvre 0' }))
       await waitFor(() => expect(partage.removeFavorite).toHaveBeenCalledWith('o0'))
     })

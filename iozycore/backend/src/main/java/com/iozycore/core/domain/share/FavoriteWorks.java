@@ -14,5 +14,8 @@ public interface FavoriteWorks {
 
     void add(UUID ownerId, UUID entityId);
 
+    /** Puts a work back just before another favorite; last when that one is no longer there. */
+    void addBefore(UUID ownerId, UUID entityId, UUID next);
+
     void remove(UUID ownerId, UUID entityId);
 }

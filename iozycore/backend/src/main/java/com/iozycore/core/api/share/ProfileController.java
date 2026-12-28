@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -84,11 +85,11 @@ public class ProfileController {
         return publicProfile.favoriteIds();
     }
 
-    @Operation(summary = "Put a work in the favorites. 404 when the work does not exist, 409 when there are already 10")
+    @Operation(summary = "Put a work in the favorites, last or just before another one. 404 when the work does not exist, 409 when there are already 10")
     @PutMapping("/favorites/{entityId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void addFavorite(@PathVariable UUID entityId) {
-        publicProfile.addFavorite(entityId);
+    public void addFavorite(@PathVariable UUID entityId, @RequestParam(required = false) UUID before) {
+        publicProfile.addFavorite(entityId, before);
     }
 
     @Operation(summary = "Take a work out of the favorites")

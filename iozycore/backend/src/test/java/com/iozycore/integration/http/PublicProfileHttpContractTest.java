@@ -277,6 +277,24 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_favorite_put_back_takes_its_place_again() throws Exception {
+        Entity naruto = owned("Naruto");
+        Entity monster = owned("Monster");
+        entityManager.flush();
+        for (Entity favorite : List.of(naruto, monster)) {
+            mockMvc.perform(put("/api/share/profile/favorites/{id}", favorite.id())).andExpect(status().isNoContent());
+        }
+        mockMvc.perform(delete("/api/share/profile/favorites/{id}", naruto.id())).andExpect(status().isNoContent());
+
+        mockMvc.perform(put("/api/share/profile/favorites/{id}", naruto.id()).param("before", monster.id().toString()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/share/profile/favorites"))
+                .andExpect(jsonPath("$[0]").value(naruto.id().toString()))
+                .andExpect(jsonPath("$[1]").value(monster.id().toString()));
+    }
+
+    @Test
     void the_favorites_stop_at_ten_until_one_leaves() throws Exception {
         List<Entity> works = new java.util.ArrayList<>();
         for (int i = 0; i < 11; i++) works.add(work("Favori " + i));

@@ -4422,3 +4422,8 @@ Une œuvre commencée et finie le même jour ne reste plus « En cours ». Tant 
 ## Lot 451 : les filtres survivent au retour
 
 Le tag et « Incomplètes / Complètes » vivent dans l'adresse (`?tag=…&etat=…`), à côté de `q`. Ouvrir une œuvre puis revenir les garde.
+
+
+## Lot 452 : un catalogue en panne n'est pas vide
+
+Quand les œuvres ou les exemplaires ne se lisent pas, le Catalogue disait « Aucune œuvre », ou montrait comme manquant ce qu'on possède. Il le dit maintenant, avec « Réessayer ».

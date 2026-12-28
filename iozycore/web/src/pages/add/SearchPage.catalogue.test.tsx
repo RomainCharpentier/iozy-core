@@ -81,6 +81,26 @@ beforeEach(() => {
   metadata.seriesSansTomesConnues.mockResolvedValue([])
 })
 
+describe('a catalogue that could not be read', () => {
+  it.each([
+    ['the works', () => api.searchEntities.mockRejectedValueOnce(new Error('Le serveur ne répond pas'))],
+    ['the copies', () => api.listAllOwnerships.mockRejectedValueOnce(new Error('Le serveur ne répond pas'))],
+  ])('says so when %s are missing, counts nothing, and can try again', async (_what, fail) => {
+    auth.estInvite = false
+    api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Berserk', typeId: MANGA.id, tomes: [tome(1)] })])
+    api.listAllOwnerships.mockResolvedValue([possession({ entityId: 'berserk', variantId: 'tome-1' })])
+    fail()
+    rendre()
+
+    expect(await screen.findByText(/Le serveur ne répond pas/)).toBeInTheDocument()
+    expect(screen.queryByText(/œuvre/)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByText('1 œuvre · 1 possédée')).toBeInTheDocument()
+    expect(screen.queryByText(/Le serveur ne répond pas/)).not.toBeInTheDocument()
+  })
+})
+
 describe('the barcode scan', () => {
   it('is offered under Manga, and only there', async () => {
     auth.estInvite = false

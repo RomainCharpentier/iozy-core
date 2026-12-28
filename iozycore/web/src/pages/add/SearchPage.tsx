@@ -423,6 +423,7 @@ function SearchPageContenu() {
   const catalogueVide =
     !searchEnabled &&
     debouncedTitle === title &&
+    !ownershipsQuery.isLoadingError &&
     localMatchQuery.isSuccess &&
     !localMatchQuery.isFetching &&
     localMatches.length === 0
@@ -485,6 +486,8 @@ function SearchPageContenu() {
   // skeleton takes the place of the shelves rather than a wrong state.
   const catalogueEnChargement =
     localMatchQuery.isLoading || entityTypesQuery.isLoading || (!estInvite && ownershipsQuery.isLoading)
+  // Not read is not empty: no count, no "missing" on what one owns.
+  const lecturesEnEchec = [localMatchQuery, ownershipsQuery].filter((requete) => requete.isLoadingError)
   const possedees = localMatches.filter((entity) => entityIdsPossedes.has(entity.id)).length
   // Every wished work, owned or not: the same count as the Envies filter of Collection and the profile.
   const voulues = localMatches.filter((entity) => idsEnEnvies.has(entity.id)).length
@@ -538,7 +541,9 @@ function SearchPageContenu() {
         sousTitre={
           catalogueEnChargement
             ? 'Chargement…'
-            : phraseDuCompte(localMatches.length, estInvite ? null : { possedees, voulues })
+            : lecturesEnEchec.length > 0
+              ? undefined
+              : phraseDuCompte(localMatches.length, estInvite ? null : { possedees, voulues })
         }
         action={
           !estInvite ? (
@@ -654,7 +659,15 @@ function SearchPageContenu() {
           collection (lot 198). With a title typed, the same tiles under
           "Déjà dans IozyCore", against the external suggestions that follow -
           the eyebrow only makes sense against them. */}
-      {!catalogueEnChargement && localMatches.length > 0 && (
+      {lecturesEnEchec.length > 0 && (
+        <div className="flex flex-col items-start gap-3">
+          <ErrorBanner message={`Le catalogue n'a pas pu être chargé : ${lecturesEnEchec[0].error?.message}`} />
+          <button type="button" onClick={() => lecturesEnEchec.forEach((requete) => void requete.refetch())} className="btn-secondaire">
+            Réessayer
+          </button>
+        </div>
+      )}
+      {!catalogueEnChargement && lecturesEnEchec.length === 0 && localMatches.length > 0 && (
         <div className={`flex flex-col ${titreCherche ? 'gap-2' : 'gap-10'}`}>
           {titreCherche && (
             <span className="text-textDim surtitre">Déjà dans IozyCore</span>

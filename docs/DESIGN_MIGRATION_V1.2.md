@@ -4587,3 +4587,8 @@ Un ISBN à 10 chiffres saisi dans le catalogue est lu comme un EAN-13, comme sur
 ## Lot 483 : le scan lit l'édition scannée
 
 « Pas chez toi » pouvait s'afficher pour un tome possédé dans une autre édition que celle comptée par la page, et l'inverse. Quand l'œuvre a l'édition scannée, c'est elle qui répond.
+
+
+## Lot 484 : la palette lit ce qui est tapé
+
+« frieren 1 » puis « 4 » et Entrée très vite ajoutait le tome 1.

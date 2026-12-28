@@ -156,6 +156,21 @@ describe('the palette', () => {
     expect(onFermer).toHaveBeenCalled()
   })
 
+  it('runs what is typed now, not the volume of the text before', async () => {
+    works.fetchWork.mockResolvedValue({ entityId: 'e3', elements: [tomeDe(1, 'MISSING'), tomeDe(14, 'MISSING')] })
+    purchases.acquireElement.mockResolvedValue({ ownershipId: 'o', entityId: 'e3', variantId: null, wishRemoved: false })
+    afficher()
+    await screen.findByText('3 œuvres chez toi')
+    const champ = screen.getByRole('combobox')
+    fireEvent.change(champ, { target: { value: 'frieren 1' } })
+    await screen.findByRole('option', { name: 'Ajouter le tome 1 de Frieren à ta collection' })
+
+    fireEvent.change(champ, { target: { value: 'frieren 14' } })
+    fireEvent.keyDown(champ, { key: 'Enter' })
+
+    await waitFor(() => expect(purchases.acquireElement).toHaveBeenCalledExactlyOnceWith('e3', 'volume-14'))
+  })
+
   it('says I have the volume instead of offering to add it', async () => {
     works.fetchWork.mockResolvedValue({ entityId: 'e3', elements: [tomeDe(13, 'OWNED')] })
     afficher()

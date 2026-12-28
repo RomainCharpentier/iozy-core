@@ -115,7 +115,8 @@ export function Palette({ onFermer }: { onFermer: () => void }) {
   })
 
   // "frieren 14": the work I have whose title is typed, and its volume 14.
-  const tomeLu = lireTome(recherche)
+  // Read from the text itself: Enter must never run the volume of the text before.
+  const tomeLu = lireTome(texte.trim())
   const candidat = tomeLu ? searchPocketCopy(oeuvres.data ?? [], tomeLu.titre)[0] : undefined
   const detail = useQuery({
     queryKey: queryKeys.works.detail(candidat?.entityId ?? ''),

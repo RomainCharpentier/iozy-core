@@ -4552,3 +4552,8 @@ Deux exemplaires du même tome comptaient pour un seul dans la valeur, et pour d
 ## Lot 476 : l'édition d'une autre œuvre
 
 Supprimer un tome d'une œuvre homonyme (ou d'une œuvre renommée depuis) essayait d'effacer l'édition de l'autre, et la suppression échouait.
+
+
+## Lot 477 : un tome ajouté n'est plus effacé
+
+Une œuvre enregistrée depuis une copie plus ancienne (la jaquette du tome 5, en arrière-plan) effaçait un tome ajouté entre-temps. L'enregistrement ne supprime plus que ce que cette copie a elle-même retiré (`Entity.removedVariantIds`).

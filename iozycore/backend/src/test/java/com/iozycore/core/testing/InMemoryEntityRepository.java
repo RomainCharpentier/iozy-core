@@ -8,16 +8,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 
 /** Shared in-memory double of {@link EntityRepository}, for application tests without Spring. */
 public class InMemoryEntityRepository implements EntityRepository {
 
     private final Map<UUID, Entity> store = new LinkedHashMap<>();
 
+    /** What is stored, when another request writes at the same time. */
+    public UnaryOperator<Entity> onSave = UnaryOperator.identity();
+
     @Override
     public Entity save(Entity entity) {
-        store.put(entity.id(), entity);
-        return entity;
+        Entity stored = onSave.apply(entity);
+        store.put(entity.id(), stored);
+        return stored;
     }
 
     @Override

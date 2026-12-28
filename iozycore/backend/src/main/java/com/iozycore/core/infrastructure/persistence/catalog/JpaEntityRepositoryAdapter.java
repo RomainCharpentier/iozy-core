@@ -42,16 +42,12 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
         // even if it is reinserted with the same id right after (observed: adding
         // a 2nd volume to a series that already has an Ownership on its 1st volume
         // raised a DataIntegrityViolationException). So we only delete
-        // the variants that really disappeared from the Entity, and we upsert
+        // the variants this copy took out - one it does not know was added by
+        // another request since it was read -, and we upsert
         // (save) the rest - an id already known to Postgres becomes an
         // update, an unknown id an insert (same mechanism as EntityJpaEntity
         // above).
-        List<VariantJpaEntity> existingVariants = variantJpaRepository.findByEntityId(entity.id());
-        Set<UUID> currentVariantIds = entity.variants().stream().map(Variant::id).collect(Collectors.toSet());
-        List<VariantJpaEntity> removedVariants = existingVariants.stream()
-                .filter(variant -> !currentVariantIds.contains(variant.getId()))
-                .collect(Collectors.toList());
-        variantJpaRepository.deleteAll(removedVariants);
+        variantJpaRepository.deleteAllById(entity.removedVariantIds());
         variantJpaRepository.saveAll(EntityMapper.toJpaVariants(entity));
 
         return EntityMapper.toDomain(saved, variantJpaRepository.findByEntityId(entity.id()));

@@ -83,14 +83,15 @@ public class VariantDeletionService {
                 .orElseThrow(() -> new NotFoundException("Élément introuvable."));
 
         entity.removeVariant(variantId);
-        entityRepository.save(entity);
+        // As stored: a volume another request added meanwhile keeps the work and its edition alive.
+        Entity left = entityRepository.save(entity);
 
         // What each universe does afterwards - manga deletes the reference
         // edition that became orphan (see VariantDeletionHook, Batch 133).
         for (VariantDeletionHook hook : hooks) {
-            hook.apresSuppression(entity, tomeSupprime, variantId);
+            hook.apresSuppression(left, tomeSupprime, variantId);
         }
-        cascadeDeleteEmptySeries(entity);
+        cascadeDeleteEmptySeries(left);
     }
 
     /**

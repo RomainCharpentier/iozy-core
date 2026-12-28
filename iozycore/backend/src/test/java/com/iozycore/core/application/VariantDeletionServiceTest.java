@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
 import java.util.UUID;
@@ -141,6 +142,23 @@ class VariantDeletionServiceTest {
 
         assertThat(entityRepository.findById(entity.id()).orElseThrow().variants())
                 .extracting(Variant::id).containsExactly(tome2.id());
+    }
+
+    @Test
+    void a_volume_added_meanwhile_keeps_the_work() {
+        Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Death Note");
+        Variant tome1 = entity.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        entityRepository.save(entity);
+        entityRepository.onSave = saved -> {
+            Entity stored = Entity.reconstitute(saved.id(), saved.entityTypeId(), saved.title(), Map.of(), saved.variants(), Set.of());
+            stored.addVariant("Tome 2", Map.of("volumeNumber", 2));
+            return stored;
+        };
+
+        service.delete(entity.id(), tome1.id());
+
+        assertThat(entityRepository.findById(entity.id()).orElseThrow().variants())
+                .extracting(Variant::label).containsExactly("Tome 2");
     }
 
     @Test

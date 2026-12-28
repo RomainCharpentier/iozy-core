@@ -208,6 +208,23 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void saving_an_older_copy_of_a_work_keeps_the_volumes_added_since() {
+        // The cover of volume 5 is saved in the background while volume 12 is wished.
+        Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Naruto " + UUID.randomUUID());
+        Variant five = entity.addVariant("Tome 5", Map.of("volumeNumber", 5));
+        entityRepository.save(entity);
+        Entity older = entityRepository.findById(entity.id()).orElseThrow();
+        Entity newer = entityRepository.findById(entity.id()).orElseThrow();
+        newer.addVariant("Tome 12", Map.of("volumeNumber", 12));
+        entityRepository.save(newer);
+
+        older.mergeVariantAttributes(five.id(), Map.of("coverImageUrl", "https://img/5.jpg"));
+        Entity saved = entityRepository.save(older);
+
+        assertThat(saved.variants()).extracting(Variant::label).containsExactlyInAnyOrder("Tome 5", "Tome 12");
+    }
+
+    @Test
     void a_variant_referenced_by_a_real_ownership_row_cannot_be_deleted() {
         // Real round-trip: without the application guard, the FK constraint
         // ownership.variant_id (V1__init_schema.sql, without ON DELETE) would reject
@@ -243,23 +260,6 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void a_manga_edition_with_a_real_market_observation_survives_losing_its_last_tome() {
-        // Proof by the real FK constraint (market_price_observation.manga_edition_id):
-        // without catching DataIntegrityViolationException in VariantDeletionService,
-        // this call would throw a raw SQL error instead of simply keeping
-        // the Edition as reference data.
-        Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Sanctuary " + UUID.randomUUID());
-        Variant variant = entity.addVariant("Tome 1", Map.of("volumeNumber", 1));
-        entityRepository.save(entity); // the Series must exist before an Edition can reference it (FK)
-        MangaEdition edition = mangaEditionRepository.save(MangaEdition.create(entity.id(), entity.title(),
-                "Perfect Edition", EditionTier.PERFECT, "Glénat", 6, null, false, false, null));
-        entity.linkVariantToEdition(variant.id(), edition.id());
-        entityRepository.save(entity);
-        marketPriceObservationRepository.save(MarketPriceObservation.record_(edition.id(), null,
-                new BigDecimal("150"), ListingPlatform.VINTED, null, LocalDate.now(), "Lot Vinted"));
-
-        variantDeletionService.delete(entity.id(), variant.id()); // throws nothing
-    @Test
     void deleting_a_volume_leaves_the_edition_of_another_work_alone() {
         Entity owner = Entity.create(EntityTypeFixtures.MANGA.id(), "Renamed " + UUID.randomUUID());
         Variant theirs = owner.addVariant("Tome 1", Map.of("volumeNumber", 1));
@@ -280,6 +280,23 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
         assertThat(mangaEditionRepository.findById(edition.id())).isPresent();
     }
 
+    @Test
+    void a_manga_edition_with_a_real_market_observation_survives_losing_its_last_tome() {
+        // Proof by the real FK constraint (market_price_observation.manga_edition_id):
+        // without catching DataIntegrityViolationException in VariantDeletionService,
+        // this call would throw a raw SQL error instead of simply keeping
+        // the Edition as reference data.
+        Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Sanctuary " + UUID.randomUUID());
+        Variant variant = entity.addVariant("Tome 1", Map.of("volumeNumber", 1));
+        entityRepository.save(entity); // the Series must exist before an Edition can reference it (FK)
+        MangaEdition edition = mangaEditionRepository.save(MangaEdition.create(entity.id(), entity.title(),
+                "Perfect Edition", EditionTier.PERFECT, "Glénat", 6, null, false, false, null));
+        entity.linkVariantToEdition(variant.id(), edition.id());
+        entityRepository.save(entity);
+        marketPriceObservationRepository.save(MarketPriceObservation.record_(edition.id(), null,
+                new BigDecimal("150"), ListingPlatform.VINTED, null, LocalDate.now(), "Lot Vinted"));
+
+        variantDeletionService.delete(entity.id(), variant.id()); // throws nothing
 
         assertThat(mangaEditionRepository.findById(edition.id())).isPresent(); // kept
         Entity reloaded = entityRepository.findById(entity.id()).orElseThrow();

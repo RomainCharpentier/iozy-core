@@ -27,6 +27,8 @@ public class Entity {
     private String title;
     private final Map<String, Object> attributes = new HashMap<>();
     private final List<Variant> variants = new ArrayList<>();
+    /** What this copy took out: a volume that is only absent may have been added by someone else since. */
+    private final Set<UUID> removedVariantIds = new HashSet<>();
     private final Set<UUID> tagIds = new HashSet<>();
     /** The keys of {@link #attributes} typed by hand (Batch 130) - see {@link #saisirAttributs}. */
     private final Set<String> champsSaisis = new HashSet<>();
@@ -219,6 +221,11 @@ public class Entity {
         if (!removed) {
             throw new IllegalArgumentException("Élément introuvable.");
         }
+        removedVariantIds.add(variantId);
+    }
+
+    public Set<UUID> removedVariantIds() {
+        return Set.copyOf(removedVariantIds);
     }
 
     public void addTag(UUID tagId) {

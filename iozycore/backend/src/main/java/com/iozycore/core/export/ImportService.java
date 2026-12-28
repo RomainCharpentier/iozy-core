@@ -646,19 +646,32 @@ public class ImportService {
             }
         }
 
+        /** "variant-{id}" names the volume of the file: the import gave it another id. Null when it was not imported. */
+        private String elementKeyHere(String key) {
+            if (key == null || !key.startsWith("variant-")) {
+                return key;
+            }
+            try {
+                UUID volume = tomes.get(UUID.fromString(key.substring("variant-".length())));
+                return volume == null ? null : "variant-" + volume;
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+
         private void excludedElements() {
             cumul.section("excludedElements", "Éléments écartés");
             for (ExportDocument.ExcludedElementExport x : liste(doc.excludedElements())) {
                 String sujet = nonVide(x.entityTitle(), "?") + " · " + nonVide(x.label(), "?");
                 UUID entityId = oeuvreId(x.entityId());
-                if (entityId == null || x.elementKey() == null || x.elementKey().isBlank()
-                        || x.elementKey().length() > 120) {
+                String elementKey = elementKeyHere(x.elementKey());
+                if (entityId == null || elementKey == null || elementKey.isBlank() || elementKey.length() > 120) {
                     cumul.ignore("excludedElements", sujet, entityId == null ? "œuvre non importée" : "élément inconnu");
                     continue;
                 }
                 boolean existe = !oeuvresACreer.contains(x.entityId())
                         && elementExclusionRepository.findByEntityId(entityId).stream()
-                        .anyMatch(e -> e.elementKey().equals(x.elementKey()));
+                        .anyMatch(e -> e.elementKey().equals(elementKey));
                 if (existe) {
                     cumul.rattache("excludedElements", sujet, "déjà écarté");
                     continue;
@@ -666,7 +679,7 @@ public class ImportService {
                 if (ecrire) {
                     // The work may have been created by JPA in this import; the exclusion is written in SQL.
                     entityManager.flush();
-                    elementExclusionRepository.save(new WorkElementExclusion(entityId, x.elementKey(), x.label()));
+                    elementExclusionRepository.save(new WorkElementExclusion(entityId, elementKey, x.label()));
                 }
                 cumul.cree("excludedElements");
             }

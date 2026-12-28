@@ -17,6 +17,7 @@ import com.iozycore.manga.domain.deals.WeightLevel;
 import com.iozycore.manga.domain.EditionTier;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
+import com.iozycore.manga.domain.TotalSource;
 import com.iozycore.manga.domain.followededition.FollowedEdition;
 import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import lombok.RequiredArgsConstructor;
@@ -83,7 +84,7 @@ public class MangaTransfer implements TransferModule {
                 .map(e -> new ExportDocument.MangaEditionExport(e.id(), e.entityId(), e.seriesTitle(), e.editionName(),
                         e.tier() == null ? null : e.tier().name(), e.publisher(), e.totalVolumes(),
                         e.retailPriceNewPerVolume(), e.outOfPrint(), e.betterEditionAnnounced(), e.betterEditionNote(),
-                        e.languageCode()))
+                        e.languageCode(), e.totalSource() == null ? null : e.totalSource().name(), e.frenchRunFinished()))
                 .toList();
 
         Map<UUID, MangaEdition> editionsById = mangaEditionRepository.findAll().stream()
@@ -160,7 +161,8 @@ public class MangaTransfer implements TransferModule {
             Instant maintenant = Instant.now();
             MangaEdition creee = new MangaEdition(UUID.randomUUID(), entityId, ed.seriesTitle(), ed.editionName(),
                     tier, ed.publisher(), ed.totalVolumes(), ed.retailPriceNewPerVolume(), ed.outOfPrint(),
-                    ed.betterEditionAnnounced(), ed.betterEditionNote(), ed.languageCode(), maintenant, maintenant);
+                    ed.betterEditionAnnounced(), ed.betterEditionNote(), ed.languageCode(), maintenant, maintenant,
+                    ImportContexte.enumOuNull(TotalSource.class, ed.totalSource()), ed.frenchRunFinished(), null);
             if (ctx.ecrire) {
                 creee = mangaEditionRepository.save(creee);
             }

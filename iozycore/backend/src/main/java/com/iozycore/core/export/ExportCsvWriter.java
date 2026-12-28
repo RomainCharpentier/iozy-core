@@ -90,12 +90,12 @@ public class ExportCsvWriter {
         files.put("editions.csv", writeCsv(
                 List.of("id", "entityId", "seriesTitle", "editionName", "tier", "publisher", "totalVolumes",
                         "retailPriceNewPerVolume", "outOfPrint", "betterEditionAnnounced", "betterEditionNote",
-                        "languageCode"),
+                        "languageCode", "totalSource", "frenchRunFinished"),
                 document.editions(),
                 e -> List.of(str(e.id()), str(e.entityId()), str(e.seriesTitle()), str(e.editionName()),
                         str(e.tier()), str(e.publisher()), str(e.totalVolumes()), str(e.retailPriceNewPerVolume()),
                         str(e.outOfPrint()), str(e.betterEditionAnnounced()), str(e.betterEditionNote()),
-                        str(e.languageCode()))));
+                        str(e.languageCode()), str(e.totalSource()), str(e.frenchRunFinished()))));
 
         files.put("general-rankings.csv", writeCsv(
                 List.of("entityId", "entityTitle", "rank"),

@@ -48,6 +48,7 @@ import com.iozycore.core.listing.ListingPlatform;
 import com.iozycore.manga.domain.EditionTier;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.MangaEditionRepository;
+import com.iozycore.manga.domain.TotalSource;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.MarketPriceObservation;
 import com.iozycore.manga.domain.deals.MarketPriceObservationRepository;
@@ -205,6 +206,42 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         // A second import of the same file adds nothing.
         importService.appliquer(before, true);
         assertThat(comparable(download())).isEqualTo(comparable(before));
+    }
+
+    /** Read as typed by hand, a total found by a source would never be read again. */
+    @Test
+    void a_total_found_by_a_source_is_not_given_back_as_typed_by_hand() throws Exception {
+        fillTheAccount();
+        editions.save(editions.findBySeriesAndEdition("Vinland" + mark, "Kurokawa").orElseThrow()
+                .withProviderTotal(27, true, Instant.now()));
+        ExportDocument file = download();
+        accountData.effacerToutCeQuiAppartientA(alice);
+        emptyTheCatalog();
+
+        importService.appliquer(file, true);
+
+        assertThat(editions.findBySeriesAndEdition("Vinland" + mark, "Kurokawa").orElseThrow()).satisfies(e -> {
+            assertThat(e.totalSource()).isEqualTo(TotalSource.PROVIDER);
+            assertThat(e.frenchRunFinished()).isTrue();
+        });
+    }
+
+    /** The key of a volume without a number holds its id, and an import gives it a new one. */
+    @Test
+    void an_excluded_volume_without_a_number_stays_excluded() throws Exception {
+        Entity work = Entity.create(EntityTypeFixtures.MANGA.id(), "Artbook" + mark);
+        Variant book = work.addVariant("Artbook", Map.of());
+        works.save(work);
+        exclusions.save(new WorkElementExclusion(work.id(), "variant-" + book.id(), "Artbook"));
+        ExportDocument file = download();
+        accountData.effacerToutCeQuiAppartientA(alice);
+        emptyTheCatalog();
+
+        importService.appliquer(file, true);
+
+        Entity restored = works.findByTypeAndTitle(EntityTypeFixtures.MANGA.id(), "Artbook" + mark).orElseThrow();
+        assertThat(exclusions.findByEntityId(restored.id())).extracting(WorkElementExclusion::elementKey)
+                .containsExactly("variant-" + restored.variants().get(0).id());
     }
 
     @Test

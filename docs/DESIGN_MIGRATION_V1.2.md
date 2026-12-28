@@ -4452,3 +4452,8 @@ Dans l'analyse d'une annonce, un second lien gardait le titre, le prix et les ph
 ## Lot 449 : annuler rend les envies
 
 « J'ai le tome 7 » retire l'envie du tome 7, mais « Annuler » ne la rendait pas. `quick-add` dit maintenant quel exemplaire il a créé et s'il a fermé une envie, comme « Je l'ai » dans « Mes manques » : la fiche partage la même annulation. À l'inverse, annuler « Vouloir ces tomes » ne supprime plus les envies d'avant. Sans liste d'envies lisible, pas d'« Annuler ».
+
+
+## Lot 456 : une restauration ne fige plus les totaux
+
+L'export oubliait d'où vient le total d'une édition : restauré, il passait pour saisi à la main et ne se mettait plus à jour. Un élément écarté sans numéro reste écarté après une restauration.

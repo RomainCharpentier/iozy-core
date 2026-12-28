@@ -102,7 +102,9 @@ public record ExportDocument(
     public record MangaEditionExport(UUID id, UUID entityId, String seriesTitle, String editionName, String tier,
                                       String publisher, Integer totalVolumes, BigDecimal retailPriceNewPerVolume,
                                       boolean outOfPrint, boolean betterEditionAnnounced, String betterEditionNote,
-                                      String languageCode) {
+                                      String languageCode,
+                                      // Null in older exports: the total then counts as typed by hand.
+                                      String totalSource, boolean frenchRunFinished) {
     }
 
     /** General ranking of a work (S-F scale), outside a named Tier List. */

@@ -4502,3 +4502,8 @@ Comme une invitation, un lien de nouveau mot de passe meurt si l'administrateur 
 ## Lot 466 : une étagère avec une série sans date
 
 Une fiche de source sans année faisait échouer tout l'import d'une photo d'étagère. Ce que la source ne sait pas est ignoré.
+
+
+## Lot 467 : réimporter BoardGameGeek
+
+Un second import ajoutait un exemplaire de chaque jeu déjà possédé. Il ne complète plus que ce qui manque, et « déjà présent » veut dire « déjà dans ta collection ».

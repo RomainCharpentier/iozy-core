@@ -56,7 +56,8 @@ class BggCollectionImportServiceTest {
                 new BggCollectionItem("13", "Catan", "1995")
         ));
         InMemoryEntityRepository entityRepository = new InMemoryEntityRepository();
-        QuickAddService quickAddService = new QuickAddService(entityRepository, new InMemoryOwnershipRepository(),
+        InMemoryOwnershipRepository copies = new InMemoryOwnershipRepository();
+        QuickAddService quickAddService = new QuickAddService(entityRepository, copies,
                 new CatalogEntityResolver(entityRepository),
                 new TomeResolver(entityRepository, List.of(), List.of(new MangaEditionLinker(new InMemoryMangaEditionRepository()))), new InMemoryWishlistEntryRepository(), event -> {
         });
@@ -69,6 +70,7 @@ class BggCollectionImportServiceTest {
         assertThat(second.matchedExisting()).isEqualTo(1);
         assertThat(second.created()).isEqualTo(0);
         assertThat(entityRepository.count()).isEqualTo(1); // still only one Catan in the Catalog
+        assertThat(copies.findAll()).hasSize(1); // and one box on the shelf
     }
 
     @Test

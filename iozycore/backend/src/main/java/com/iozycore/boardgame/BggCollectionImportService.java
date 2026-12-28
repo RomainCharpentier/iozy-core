@@ -58,13 +58,10 @@ public class BggCollectionImportService {
             try {
                 Map<String, Object> attributes = attributesOf(item);
 
-                QuickAddService.QuickAddResult result = quickAddService.addNewEntityWithOwnership(
-                        boardGameTypeId, item.title(), OwnershipCondition.USED, attributes);
-
-                if (result.matchedExistingEntity()) {
-                    matchedExisting++;
-                } else {
+                if (quickAddService.addWorkOnce(boardGameTypeId, item.title(), OwnershipCondition.USED, attributes)) {
                     created++;
+                } else {
+                    matchedExisting++;
                 }
             } catch (Exception e) {
                 // A game that fails to import (empty title, etc.) must not

@@ -147,6 +147,24 @@ public class QuickAddService {
                 volumeImageUrl, purchasePrice, acquiredAt, null);
     }
 
+    /**
+     * Adds a work as a whole, unless this account already has a copy of it: an
+     * import run again completes the collection, it does not double it.
+     *
+     * @return true when a copy was added
+     */
+    @Transactional
+    public boolean addWorkOnce(UUID entityTypeId, String title, OwnershipCondition condition,
+                               Map<String, Object> prefilledAttributes) {
+        Entity work = catalogEntityResolver.resolveOrCreate(entityTypeId, title, prefilledAttributes).entity();
+        if (ownershipRepository.findByEntityId(work.id()).stream()
+                .anyMatch(copy -> copy.isActive() && copy.variantId().isEmpty())) {
+            return false;
+        }
+        addNewEntityWithOwnership(entityTypeId, title, condition, prefilledAttributes);
+        return true;
+    }
+
     /** Full variant with the console of this copy, when its owner said it. */
     public QuickAddResult addNewEntityWithOwnership(UUID entityTypeId, String title, OwnershipCondition condition,
                                                       Map<String, Object> prefilledAttributes,

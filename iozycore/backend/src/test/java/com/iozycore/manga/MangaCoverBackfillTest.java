@@ -141,6 +141,18 @@ class MangaCoverBackfillTest {
     }
 
     @Test
+    void with_every_volume_source_off_no_run_is_spent_on_a_series_that_misses_nothing() {
+        Entity complete = serie("One Piece", "Eiichiro Oda");
+        tome(complete, 1, "Glénat", "https://ok/1.jpg");
+        entities.save(complete);
+        MangaCoverBackfill off = new MangaCoverBackfill(new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA
+                .withDisabledSources(java.util.Set.of("BNF", "GOOGLE_BOOKS", "OPEN_LIBRARY"))), entities, tomeSearchService,
+                new RelatedSeriesService(List.of()), checks, cache, true, 10, Duration.ZERO);
+
+        assertThat(off.run().seriesSearched()).isZero();
+    }
+
+    @Test
     void stops_at_the_first_silent_provider_after_keeping_what_it_got_and_bounds_a_run() {
         Entity a = serie("A", "Auteur A");
         Variant a1 = tome(a, 1, "Kana", null);

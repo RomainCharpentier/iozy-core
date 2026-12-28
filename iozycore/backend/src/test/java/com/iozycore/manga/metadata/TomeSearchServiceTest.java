@@ -569,6 +569,24 @@ class TomeSearchServiceTest {
     }
 
     @Test
+    void a_box_set_stored_by_an_older_chain_never_takes_the_place_of_the_volume() {
+        EntityType withoutGoogle = MANGA.withDisabledSources(java.util.Set.of("GOOGLE_BOOKS"));
+        FakeVolumeSearchCacheRepository durableStorage = new FakeVolumeSearchCacheRepository();
+        durableStorage.storeRow(MANGA.id(), "one piece", "oda",
+                List.of(new VolumeCandidate("Glénat", 1, "https://bnf/box", "Coffret 1", "box", 2021, "2021")),
+                java.time.Instant.now(), TomeSearchService.CHAIN_VERSION - 1);
+        VolumeCandidate real = new VolumeCandidate("Glénat", 1, "https://bnf/one", "Romance dawn", "one", 2013, "2013");
+        TomeSearchService service = new TomeSearchService(List.of(new FakeVolumeSearchProvider(List.of(real))), durableStorage);
+
+        assertThat(service.searchVolumes(withoutGoogle, "One Piece", "Oda", true, List.of()).volumes())
+                .singleElement().satisfies(v -> {
+                    assertThat(v.imageUrl()).isEqualTo("https://bnf/one");
+                    assertThat(v.isbn()).isEqualTo("one");
+                    assertThat(v.annee()).isEqualTo(2013);
+                });
+    }
+
+    @Test
     void with_one_volume_source_off_the_others_add_to_what_it_knew() {
         EntityType withoutGoogle = MANGA.withDisabledSources(java.util.Set.of("GOOGLE_BOOKS"));
         for (boolean nightly : new boolean[]{true, false}) {

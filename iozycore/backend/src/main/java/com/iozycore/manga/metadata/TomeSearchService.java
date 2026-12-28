@@ -108,7 +108,7 @@ public class TomeSearchService {
                 && stored.fetchedAt().isAfter(Instant.now().minus(DURABLE_EXPIRY)));
     }
 
-    private static boolean nobodyToAsk(EntityType entityType) {
+    public static boolean nobodyToAsk(EntityType entityType) {
         return entityType.disabledSources().containsAll(MangaSources.VOLUME_CODES);
     }
 
@@ -126,8 +126,20 @@ public class TomeSearchService {
             return answered;
         }
         return volumeSearchCacheRepository.find(entityType.id(), normalizedTitle, normalizedAuthor)
-                .map(stored -> finaliser(mergeVolumes(answered, stored.volumes())))
+                .map(stored -> finaliser(mergeVolumes(answered, completing(stored, answered))))
                 .orElse(answered);
+    }
+
+    /** An older chain took a box set for a volume: its row never replaces the cover, the ISBN or the year of an answer. */
+    private static List<VolumeCandidate> completing(StoredVolumeSearch stored, List<VolumeCandidate> answered) {
+        if (stored.chainVersion() == CHAIN_VERSION) {
+            return stored.volumes();
+        }
+        Set<String> keys = answered.stream().map(TomeSearchService::volumeKey).collect(Collectors.toSet());
+        return stored.volumes().stream()
+                .map(v -> !keys.contains(volumeKey(v)) ? v
+                        : new VolumeCandidate(v.edition(), v.volumeNumber(), null, v.title(), null, null, v.releaseDate()))
+                .toList();
     }
 
     /**

@@ -152,7 +152,7 @@ public class MangaCoverBackfill {
         for (Entity entity : entityRepository.findAllByType(type.id())) {
             List<Variant> missing = volumesWithoutCover(entity);
             String author = authorOf(entity);
-            boolean neverSearched = !author.isBlank() && !searchedKeys.contains(StoredVolumeSearch.key(
+            boolean neverSearched = !author.isBlank() && !TomeSearchService.nobodyToAsk(type) && !searchedKeys.contains(StoredVolumeSearch.key(
                     TexteRecherche.normaliser(entity.title()), TexteRecherche.normaliser(author)));
             if (missing.isEmpty() && !neverSearched) {
                 continue;

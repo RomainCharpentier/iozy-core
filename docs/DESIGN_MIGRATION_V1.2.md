@@ -4472,3 +4472,8 @@ Fusionner deux fiches voulues par la même personne gardait une seule envie et p
 ## Lot 459 : une information vide se refuse
 
 Envoyer une valeur nulle dans une correction donnait une erreur 500 ; c'est un refus clair (400).
+
+
+## Lot 461 : l'envie va à la bonne édition
+
+Sur une série à plusieurs éditions, la grille du haut compte une édition et l'étagère du bas peut en montrer une autre : le cœur de la grille visait celle du bas. Chaque geste vise maintenant l'édition qu'il montre.

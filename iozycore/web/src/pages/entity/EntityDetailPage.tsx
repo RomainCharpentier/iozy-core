@@ -770,10 +770,10 @@ export function EntityDetailPage() {
   /** Undoing an add: the copies were just created, so nothing is lost with them. */
   const annulerAjout = (ajouts: QuickAddResponse[]) => annulationAcquisition(ajouts, queryClient, toast, () => toast('Ajout annulé'))
 
-  function basculerEnvieDuTome(numero: number) {
-    const tuile = tuiles.find((t) => t.volumeNumber === numero)
+  function basculerEnvieDuTome(numero: number, groupe = groupeActif) {
+    const tuile = entity && groupe && buildTiles(groupe, entity.variants).find((t) => t.volumeNumber === numero)
     const entree = tuile?.variant ? wishlist.entryForVariant(tuile.variant.id) : undefined
-    const cible = { entityId, volumeNumber: numero, edition: groupeActif?.editionName || undefined }
+    const cible = { entityId, volumeNumber: numero, edition: groupe?.editionName || undefined }
     if (entree) wishlist.remove(entree.id, cible)
     else wishlist.add(cible)
   }
@@ -958,8 +958,16 @@ export function EntityDetailPage() {
                   onJeLAi={jeLAi}
                   onRetirer={estInvite ? undefined : retirer}
                   peutRetirer={(element) => copiesARetirer(element, ownerships).length > 0}
-                  onVoir={compteParEditions ? (element) => ouvrirTome(element.number!) : undefined}
-                  onJeLeVeux={compteParEditions && !estInvite ? (element) => basculerEnvieDuTome(element.number!) : undefined}
+                  onVoir={
+                    compteParEditions
+                      ? (element) => {
+                          // The panel reads the edition on display: this volume is one of the counted edition.
+                          setEditionAffichee(editionDuTotal?.editionName ?? null)
+                          ouvrirTome(element.number!)
+                        }
+                      : undefined
+                  }
+                  onJeLeVeux={compteParEditions && !estInvite ? (element) => basculerEnvieDuTome(element.number!, editionDuTotal ?? undefined) : undefined}
                   immobile={work.collectorStatus !== 'ONGOING'}
                   consultation={estInvite}
                   enCours={elementsEnCours}
@@ -1231,7 +1239,7 @@ export function EntityDetailPage() {
               )
             }}
             tomesVoulus={tomesVoulus}
-            onBasculerEnvie={basculerEnvieDuTome}
+            onBasculerEnvie={(numero) => basculerEnvieDuTome(numero)}
             onJeLesVeux={(numeros) =>
               wishlist.addMany(numeros.map((numero) => ({ entityId, volumeNumber: numero, edition: groupeActif?.editionName || undefined })))
             }

@@ -1,7 +1,7 @@
 package com.iozycore.manga.infrastructure.deals.gemini;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.manga.domain.deals.AiEditionAdvisor;
 import com.iozycore.manga.domain.deals.ConfidenceLevel;
 import com.iozycore.manga.domain.deals.EditionSuggestion;
@@ -51,7 +51,7 @@ public class GeminiEditionAdvisor implements AiEditionAdvisor {
     static final AiCachePolicy CACHE = AiCachePolicy.shared("EDITION_SHEET", 1, Duration.ofDays(90));
 
     private final GeminiClient gemini;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public GeminiEditionAdvisor(GeminiClient gemini) {
         this.gemini = gemini;
@@ -82,8 +82,8 @@ public class GeminiEditionAdvisor implements AiEditionAdvisor {
         }
 
         JsonNode json = objectMapper.readTree(content);
-        ConfidenceLevel confidence = parseEnum(ConfidenceLevel.class, json.path("confidence").asText(null), ConfidenceLevel.LOW);
-        EditionTier tier = parseEnum(EditionTier.class, json.path("editionTier").asText(null), null);
+        ConfidenceLevel confidence = parseEnum(ConfidenceLevel.class, json.path("confidence").asString(null), ConfidenceLevel.LOW);
+        EditionTier tier = parseEnum(EditionTier.class, json.path("editionTier").asString(null), null);
 
         return Optional.of(new EditionSuggestion(
                 tier,
@@ -99,7 +99,7 @@ public class GeminiEditionAdvisor implements AiEditionAdvisor {
 
     private static String textOrNull(JsonNode node, String field) {
         JsonNode value = node.path(field);
-        return value.isNull() || value.isMissingNode() ? null : value.asText(null);
+        return value.isNull() || value.isMissingNode() ? null : value.asString(null);
     }
 
     private static Integer intOrNull(JsonNode node, String field) {

@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.myanimelist;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
@@ -109,12 +109,12 @@ public class MyAnimeListMetadataProvider implements MetadataProvider {
 
         for (JsonNode item : data) {
             JsonNode node = item.path("node");
-            String malId = node.path("id").asText();
-            String defaultTitle = node.path("title").asText();
+            String malId = node.path("id").asString("");
+            String defaultTitle = node.path("title").asString("");
             JsonNode mainPicture = node.path("main_picture");
-            String imageUrl = mainPicture.path("large").asText(null);
+            String imageUrl = mainPicture.path("large").asString(null);
             if (imageUrl == null) {
-                imageUrl = mainPicture.path("medium").asText(null);
+                imageUrl = mainPicture.path("medium").asString(null);
             }
 
             Map<String, Object> attributes = new HashMap<>();
@@ -122,8 +122,8 @@ public class MyAnimeListMetadataProvider implements MetadataProvider {
             JsonNode authors = node.path("authors");
             if (authors.isArray() && !authors.isEmpty()) {
                 JsonNode authorNode = authors.get(0).path("node");
-                String firstName = authorNode.path("first_name").asText("");
-                String lastName = authorNode.path("last_name").asText("");
+                String firstName = authorNode.path("first_name").asString("");
+                String lastName = authorNode.path("last_name").asString("");
                 String fullName = (firstName + " " + lastName).trim();
                 if (!fullName.isEmpty()) {
                     attributes.put("mangaka", fullName);
@@ -131,9 +131,9 @@ public class MyAnimeListMetadataProvider implements MetadataProvider {
             }
             JsonNode serialization = node.path("serialization");
             if (serialization.isArray() && !serialization.isEmpty()) {
-                attributes.put("publisher", serialization.get(0).path("node").path("name").asText(null));
+                attributes.put("publisher", serialization.get(0).path("node").path("name").asString(null));
             }
-            attributes.put("seriesStatus", node.path("status").asText(null));
+            attributes.put("seriesStatus", node.path("status").asString(null));
             // 0 at MAL v2 means "not yet determined" (ongoing series or
             // final count unknown) - never stored in this case (see Ma
             // collection on the web side: "total inconnu" rather than a false 0).
@@ -146,8 +146,8 @@ public class MyAnimeListMetadataProvider implements MetadataProvider {
             // "Naruto") - type + year of first publication allow
             // the user to tell them apart in the list of suggestions
             // (see QuickAddPage/QuickAddView).
-            attributes.put("mediaType", node.path("media_type").asText(null));
-            attributes.put("startYear", extractYear(node.path("start_date").asText(null)));
+            attributes.put("mediaType", node.path("media_type").asString(null));
+            attributes.put("startYear", extractYear(node.path("start_date").asString(null)));
             // The MAL "title" (defaultTitle) is often the romaji/Japanese (e.g.
             // "Shingeki no Kyojin"), not very readable to recognize the work.
             // None of our sources knows a real French title (e.g.
@@ -156,7 +156,7 @@ public class MyAnimeListMetadataProvider implements MetadataProvider {
             // French publishers sometimes taking it as is. The original
             // romaji is kept as an attribute ("originalTitle") so as not to
             // lose the info, without polluting the main display.
-            String titleEnglish = node.path("alternative_titles").path("en").asText(null);
+            String titleEnglish = node.path("alternative_titles").path("en").asString(null);
             String title = defaultTitle;
             if (titleEnglish != null && !titleEnglish.isBlank() && !titleEnglish.equalsIgnoreCase(defaultTitle)) {
                 title = titleEnglish;
@@ -176,7 +176,7 @@ public class MyAnimeListMetadataProvider implements MetadataProvider {
             // alternative_titles (requested for "en" above), no additional
             // call. Always useful as a visual landmark next to the kept
             // title (see candidateDisplayTitle on the web/iOS side).
-            String titleJapanese = node.path("alternative_titles").path("ja").asText(null);
+            String titleJapanese = node.path("alternative_titles").path("ja").asString(null);
             if (titleJapanese != null && !titleJapanese.isBlank()) {
                 attributes.put("titleJapanese", titleJapanese);
             }

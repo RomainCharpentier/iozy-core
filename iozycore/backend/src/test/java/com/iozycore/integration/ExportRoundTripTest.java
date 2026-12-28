@@ -1,9 +1,9 @@
 package com.iozycore.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.iozycore.core.application.admin.DonneesParProprietaire;
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.application.share.AvatarImage;
@@ -384,7 +384,7 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
     private JsonNode normalized(JsonNode node) {
         if (node instanceof ObjectNode object) {
             object.remove(Set.of("id", "entityId", "variantId", "mangaEditionId", "sourceEntityId", "targetEntityId"));
-            object.fieldNames().forEachRemaining(name -> normalized(object.get(name)));
+            object.propertyNames().forEach(name -> normalized(object.get(name)));
         } else if (node instanceof ArrayNode array) {
             List<JsonNode> items = new ArrayList<>();
             array.forEach(item -> items.add(normalized(item)));

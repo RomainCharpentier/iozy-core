@@ -125,7 +125,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.assessment").exists())
                 .andReturn().getResponse().getContentAsString();
 
-        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());
+        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asString());
         assertThat(analysisRepository.findById(id)).isPresent();
     }
 
@@ -308,7 +308,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         String corps = mockMvc.perform(post(BASE + "/analyze").contentType("application/json")
                         .content(analyseDe(edition.seriesTitle(), "70", 1, 2)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());
+        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asString());
 
         mockMvc.perform(get(BASE + "/history"))
                 .andExpect(status().isOk())
@@ -337,7 +337,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         String analysis = mockMvc.perform(post(BASE + "/analyze").contentType("application/json")
                         .content(analyseDe(edition.seriesTitle(), "20", 1, 2, 3, 4)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        String id = objectMapper.readTree(analysis).get("id").asText();
+        String id = objectMapper.readTree(analysis).get("id").asString();
 
         mockMvc.perform(post(BASE + "/history/{id}/buy", id))
                 .andExpect(status().isCreated())
@@ -368,7 +368,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
         String analysis = mockMvc.perform(post(BASE + "/analyze").contentType("application/json").content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
 
-        mockMvc.perform(post(BASE + "/history/{id}/buy", objectMapper.readTree(analysis).get("id").asText()))
+        mockMvc.perform(post(BASE + "/history/{id}/buy", objectMapper.readTree(analysis).get("id").asString()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.length()").value(2));
 
@@ -394,7 +394,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
                                 + "\"editionName\":\"Standard\",\"includedVolumes\":"
                                 + "[1,2,3,4,5,6,7,8,9,10,11,12,13,14]}]}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());
+        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asString());
         assertThat(observationRepository.findByEditionId(edition.id())).isNotEmpty();
 
         mockMvc.perform(delete(BASE + "/history/{id}", id)).andExpect(status().isNoContent());
@@ -595,7 +595,7 @@ class PurchaseAnalysisHttpContractTest extends HttpContractTestBase {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.retailPriceNewPerVolume").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());
+        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asString());
         mockMvc.perform(patch(BASE + "/editions/{id}", id).with(user(IDENTITE_ADMIN)).contentType("application/json")
                         .content("{\"retailPriceNewPerVolume\":25.0}"))
                 .andExpect(status().isOk())

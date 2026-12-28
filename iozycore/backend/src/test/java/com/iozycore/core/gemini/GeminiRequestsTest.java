@@ -244,14 +244,20 @@ class GeminiRequestsTest {
 
     @Test
     void a_thinking_level_goes_into_the_generation_config_and_none_keeps_the_model_default() throws Exception {
-        var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var objectMapper = new tools.jackson.databind.ObjectMapper();
 
         var low = objectMapper.readTree(GeminiRequests.requestBody(objectMapper, "p", java.util.List.of(), "low"));
         var none = objectMapper.readTree(GeminiRequests.requestBody(objectMapper, "p", java.util.List.of(), null));
 
-        assertThat(low.path("generationConfig").path("thinkingConfig").path("thinkingLevel").asText()).isEqualTo("low");
+        assertThat(low.path("generationConfig").path("thinkingConfig").path("thinkingLevel").asString()).isEqualTo("low");
         assertThat(none.path("generationConfig").has("thinkingConfig")).isFalse();
-        assertThat(none.path("generationConfig").path("responseMimeType").asText())
+        assertThat(none.path("generationConfig").path("responseMimeType").asString())
                 .isEqualTo("application/json");
+    }
+
+    @Test
+    void an_answer_followed_by_extra_text_is_still_read() {
+        assertThat(GeminiRequests.ANSWER_MAPPER.readTree("{\"valide\":true}\n```").path("valide").asBoolean(false)).isTrue();
+        assertThat(GeminiRequests.ANSWER_MAPPER.readTree("{\"valide\":true}}").path("valide").asBoolean(false)).isTrue();
     }
 }

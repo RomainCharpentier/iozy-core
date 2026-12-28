@@ -1,8 +1,8 @@
 package com.iozycore.core.listing.vinted;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.listing.ShippingEstimateKind;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -254,8 +254,8 @@ final class VintedPageParser {
         List<String> urls = new ArrayList<>();
         for (JsonNode photo : photos) {
             JsonNode url = photo.path("url");
-            if (url.isTextual() && url.asText().startsWith("https://")) {
-                urls.add(url.asText());
+            if (url.isString() && url.asString().startsWith("https://")) {
+                urls.add(url.asString());
             }
             if (urls.size() >= maxImages) {
                 break;

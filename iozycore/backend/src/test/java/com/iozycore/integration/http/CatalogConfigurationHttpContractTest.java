@@ -109,7 +109,7 @@ class CatalogConfigurationHttpContractTest extends HttpContractTestBase {
                 // A type created here has none.
                 .andReturn().getResponse().getContentAsString();
 
-        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asText());
+        UUID id = UUID.fromString(objectMapper.readTree(corps).get("id").asString());
         mockMvc.perform(get("/api/entity-types"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id=='" + id + "')]").exists());

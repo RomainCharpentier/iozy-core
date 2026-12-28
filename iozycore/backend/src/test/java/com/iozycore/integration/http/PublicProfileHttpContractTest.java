@@ -1,6 +1,6 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
@@ -91,7 +91,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 
@@ -208,18 +208,18 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         JsonNode page = page(IDENTITE_DE_TEST.pseudo());
 
         assertThat(page.get("now")).hasSize(1);
-        assertThat(page.get("now").get(0).get("title").asText()).isEqualTo(frieren.title());
-        assertThat(page.get("now").get(0).get("date").asText()).isEqualTo("2025-07-03");
+        assertThat(page.get("now").get(0).get("title").asString()).isEqualTo(frieren.title());
+        assertThat(page.get("now").get(0).get("date").asString()).isEqualTo("2025-07-03");
         JsonNode recent = page.get("recent");
-        assertThat(recent.get(recent.size() - 1).get("title").asText()).isEqualTo(akira.title());
+        assertThat(recent.get(recent.size() - 1).get("title").asString()).isEqualTo(akira.title());
         assertThat(page.get("copies").asInt()).isEqualTo(3);
-        assertThat(page.get("memberSince").asText()).matches("\\d{4}-\\d{2}");
+        assertThat(page.get("memberSince").asString()).matches("\\d{4}-\\d{2}");
         JsonNode general = page.get("tierLists").get(0);
-        assertThat(general.get("name").asText()).isEqualTo("Manga");
-        assertThat(general.get("rows").get(0).get("rank").asText()).isEqualTo("S");
-        assertThat(general.get("rows").get(0).get("works").get(0).get("title").asText()).isEqualTo(frieren.title());
+        assertThat(general.get("name").asString()).isEqualTo("Manga");
+        assertThat(general.get("rows").get(0).get("rank").asString()).isEqualTo("S");
+        assertThat(general.get("rows").get(0).get("works").get(0).get("title").asString()).isEqualTo(frieren.title());
         JsonNode custom = page.get("tierLists").get(1);
-        assertThat(custom.get("name").asText()).isEqualTo("Seinen");
+        assertThat(custom.get("name").asString()).isEqualTo("Seinen");
         assertThat(custom.get("rows")).hasSize(1);
         assertThat(custom.toString()).contains(monster.title()).doesNotContain(akira.title());
         // The rating and the comment of an experience stay private.
@@ -271,7 +271,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.length()").value(2));
         JsonNode favorites = page(IDENTITE_DE_TEST.pseudo()).get("favorites");
         assertThat(favorites).hasSize(2);
-        assertThat(favorites.get(0).get("title").asText()).isEqualTo(monster.title());
+        assertThat(favorites.get(0).get("title").asString()).isEqualTo(monster.title());
         assertThat(fieldNames(favorites.get(0))).containsExactlyInAnyOrder("entityId", "title", "coverImageUrl");
         mockMvc.perform(put("/api/share/profile/favorites/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
     }

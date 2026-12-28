@@ -6,11 +6,15 @@ name: Dependency audit
 # It runs when a manifest or a lockfile changes, and once a week, because new
 # advisories appear for packages that did not change.
 on:
-  pull_request:
-    paths:
+  push:
+    branches: [main]
+    paths: &manifests
       - "iozycore/web/package.json"
       - "iozycore/web/package-lock.json"
+      - "iozycore/backend/pom.xml"
       - ".github/workflows/dependency-audit.yml"
+  pull_request:
+    paths: *manifests
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -41,3 +45,23 @@ jobs:
       # npm audit reads the lockfile only: no install needed.
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+  server:
+    name: Server audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The packaged jar, not the pom: it holds exactly the libraries that run.
+      - name: Build the server
+        run: |
+          docker build --target build -t server-build iozycore/backend
+          mkdir jar
+          docker run --rm -v "$PWD/jar:/out" server-build sh -c 'cp target/*.jar /out/'
+
+      # Pinned by digest: a tag can be moved to another image.
+      - name: Audit the packaged libraries
+        run: >
+          docker run --rm -v "$PWD/jar:/jar:ro"
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          rootfs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress /jar

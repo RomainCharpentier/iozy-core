@@ -1,7 +1,8 @@
 package com.iozycore.core.application.work;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.iozycore.core.gemini.GeminiRequests;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.work.WorkElement;
@@ -71,7 +72,7 @@ public class WorkStoryService {
     private final WorkReadModel works;
     private final EntityTypeRepository entityTypes;
     private final GeminiClient gemini;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public WorkStoryService(WorkReadModel works, EntityTypeRepository entityTypes, GeminiClient gemini) {
         this.works = works;
@@ -102,11 +103,11 @@ public class WorkStoryService {
      * others: the prompt asks the model to say it rather than to guess.
      */
     static Story read(JsonNode answer, Integer upTo) {
-        String summary = clean(answer.path("resume").asText(""));
+        String summary = clean(answer.path("resume").asString(""));
         if (!answer.path("connue").asBoolean(false) || summary.isEmpty()) {
             return new Story(null, null, null, true, "Pas de résumé fiable pour cette œuvre.", null);
         }
-        String reminder = clean(answer.path("jusquIci").asText(""));
+        String reminder = clean(answer.path("jusquIci").asString(""));
         return new Story(summary, reminder.isEmpty() ? null : reminder, reminder.isEmpty() ? null : upTo, true, null,
                 null);
     }

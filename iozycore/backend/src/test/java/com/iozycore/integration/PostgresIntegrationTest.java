@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * One single PostgreSQL, one single Spring context, for <b>the whole</b>
@@ -62,8 +62,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @Import(ComptePourLesTests.class)
 public abstract class PostgresIntegrationTest {
 
-    protected static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16-alpine")
+    protected static final PostgreSQLContainer POSTGRES =
+            new PostgreSQLContainer("postgres:16-alpine")
                     .withDatabaseName("iozycore_test")
                     .withUsername("iozycore")
                     .withPassword("iozycore");

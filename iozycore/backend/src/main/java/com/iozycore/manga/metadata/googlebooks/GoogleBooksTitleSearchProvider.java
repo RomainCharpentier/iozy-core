@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.googlebooks;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
@@ -148,15 +148,15 @@ public class GoogleBooksTitleSearchProvider implements MetadataProvider {
         Set<String> seenTitles = new HashSet<>();
 
         for (JsonNode item : root.path("items")) {
-            String id = item.path("id").asText(null);
+            String id = item.path("id").asString(null);
             JsonNode volumeInfo = item.path("volumeInfo");
-            if (!"fr".equals(volumeInfo.path("language").asText(null))) {
+            if (!"fr".equals(volumeInfo.path("language").asString(null))) {
                 continue; // langRestrict is a preference, not a guarantee - we check again
             }
-            if ("MATURE".equals(volumeInfo.path("maturityRating").asText(null))) {
+            if ("MATURE".equals(volumeInfo.path("maturityRating").asString(null))) {
                 continue; // no adult work among the suggestions (2026-12-11)
             }
-            String rawTitle = volumeInfo.path("title").asText(null);
+            String rawTitle = volumeInfo.path("title").asString(null);
             if (id == null || rawTitle == null || rawTitle.isBlank()) {
                 continue;
             }
@@ -173,7 +173,7 @@ public class GoogleBooksTitleSearchProvider implements MetadataProvider {
             // following valid occurrence from passing (bug seen: a
             // "Tome 2" record without publisher "consumed" the series before a "T01" record
             // with publisher "Pika" had its chance).
-            String publisher = volumeInfo.path("publisher").asText(null);
+            String publisher = volumeInfo.path("publisher").asString(null);
             if (!isKnownMangaPublisher(publisher) || !seenTitles.add(title.toLowerCase())) {
                 continue;
             }
@@ -181,11 +181,11 @@ public class GoogleBooksTitleSearchProvider implements MetadataProvider {
             Map<String, Object> attributes = new HashMap<>();
             JsonNode authors = volumeInfo.path("authors");
             if (authors.isArray() && !authors.isEmpty()) {
-                attributes.put("mangaka", authors.get(0).asText(null));
+                attributes.put("mangaka", authors.get(0).asString(null));
             }
             attributes.put("publisher", publisher);
 
-            String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asText(null);
+            String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asString(null);
             if (imageUrl != null) {
                 imageUrl = imageUrl.replaceFirst("^http://", "https://").replace("&edge=curl", ""); // no drawn page curl
             }

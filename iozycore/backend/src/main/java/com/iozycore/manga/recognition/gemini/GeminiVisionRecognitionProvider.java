@@ -1,7 +1,7 @@
 package com.iozycore.manga.recognition.gemini;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.gemini.AiAnswer;
 import com.iozycore.core.gemini.AiCachePolicy;
 import com.iozycore.core.gemini.GeminiClient;
@@ -99,7 +99,7 @@ public class GeminiVisionRecognitionProvider implements ImageRecognitionProvider
     static final AiCachePolicy CACHE = AiCachePolicy.perAccount("SHELF_PHOTOS", 1, Duration.ofDays(30));
 
     private final GeminiClient gemini;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public GeminiVisionRecognitionProvider(GeminiClient gemini) {
         this.gemini = gemini;
@@ -252,7 +252,7 @@ public class GeminiVisionRecognitionProvider implements ImageRecognitionProvider
         if (valeur.isMissingNode() || valeur.isNull()) {
             return null;
         }
-        String brut = valeur.asText(null);
+        String brut = valeur.asString(null);
         return brut == null || brut.isBlank() || "null".equalsIgnoreCase(brut.trim()) ? null : brut.trim();
     }
 

@@ -8,7 +8,7 @@
 //   - domain exceptions (409/400) -> { "error": "message" }
 //   - ResponseStatusException (404, some 400) -> goes through the default
 //     Spring formatter, which does NOT include the detailed message of the controller
-//     as long as server.error.include-message=always is not set
+//     as long as spring.web.error.include-message=always is not set
 //     (this is not the case in application.yml) - so these errors
 //     come back with a generic text ("Not Found"), not the precise message.
 // We try body.error first, otherwise we fall back on statusText.
@@ -57,7 +57,7 @@ async function extractErrorMessage(response: Response): Promise<string> {
     const enveloppeSpring = body && 'timestamp' in body && 'status' in body
     // Spring envelope: "error" only carries the status phrase, but
     // "message" carries the reason written by the controller when there is one
-    // (server.error.include-message: always). Spring puts "No message
+    // (spring.web.error.include-message: always). Spring puts "No message
     // available" there when there is none - to ignore, the translated fallback
     // says things better.
     if (enveloppeSpring) {

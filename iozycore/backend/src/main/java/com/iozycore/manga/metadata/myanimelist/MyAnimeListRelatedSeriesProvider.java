@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.myanimelist;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.RelatedSeriesProvider;
 import lombok.extern.slf4j.Slf4j;
@@ -103,11 +103,11 @@ public class MyAnimeListRelatedSeriesProvider implements RelatedSeriesProvider {
         JsonNode root = objectMapper.readTree(body);
         List<String> titles = new ArrayList<>();
         for (JsonNode relation : root.path("related_manga")) {
-            String relationType = relation.path("relation_type").asText("");
+            String relationType = relation.path("relation_type").asString("");
             if (!DISTINCT_SERIES_RELATIONS.contains(relationType)) {
                 continue;
             }
-            String title = relation.path("node").path("title").asText(null);
+            String title = relation.path("node").path("title").asString(null);
             if (title != null && !title.isBlank()) {
                 titles.add(title);
             }

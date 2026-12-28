@@ -1,6 +1,6 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.application.QuickAddService;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
@@ -70,7 +70,7 @@ class PurchaseHttpContractTest extends HttpContractTestBase {
                         .content(json(Map.of("entityTypeId", EntityTypeFixtures.BOARD_GAME.id(), "title", title))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        String entityId = objectMapper.readTree(created).get("entityId").asText();
+        String entityId = objectMapper.readTree(created).get("entityId").asString();
 
         String list = mockMvc.perform(get("/api/purchases/to-buy"))
                 .andExpect(status().isOk())
@@ -144,7 +144,7 @@ class PurchaseHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.ownedCount").value(2))
                 .andExpect(jsonPath("$.elements[1].state").value("OWNED"));
         // The copy it names is the expansion: "Annuler" deletes that one.
-        UUID copy = UUID.fromString(objectMapper.readTree(acquired).get("ownershipId").asText());
+        UUID copy = UUID.fromString(objectMapper.readTree(acquired).get("ownershipId").asString());
         org.assertj.core.api.Assertions.assertThat(ownershipRepository.findById(copy).orElseThrow().variantId()).isPresent();
     }
 

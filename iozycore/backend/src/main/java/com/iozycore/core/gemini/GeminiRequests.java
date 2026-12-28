@@ -1,7 +1,9 @@
 package com.iozycore.core.gemini;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,6 +23,13 @@ import java.util.Map;
  * where the generated text lives in the response) is written once.
  */
 public final class GeminiRequests {
+
+    /**
+     * Reads what the model wrote. It sometimes adds a brace or a code fence after a good
+     * JSON answer: the rest is ignored, where Jackson 3 refuses it by default.
+     */
+    public static final ObjectMapper ANSWER_MAPPER = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
 
     /**
      * Free-tier-eligible as of 2026-08-13 (ai.google.dev/pricing) - kept here rather than in
@@ -210,7 +219,7 @@ public final class GeminiRequests {
     public static String extractText(ObjectMapper objectMapper, String generateContentResponseBody) throws Exception {
         JsonNode root = objectMapper.readTree(generateContentResponseBody);
         JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
-        return textNode.isMissingNode() || textNode.isNull() ? null : textNode.asText(null);
+        return textNode.isMissingNode() || textNode.isNull() ? null : textNode.asString(null);
     }
 
     /** Truncated for logging - never let a verbose error body flood the logs. */

@@ -140,6 +140,11 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:iozycore}
     username: ${DB_USER:iozycore}
     password: ${DB_PASSWORD:changeme}
+  jackson:
+    deserialization:
+      # Jackson 3 refuses a missing number or boolean. Old backups, stored analyses and
+      # requests leave some out: they read as 0 or false, as they always did.
+      fail-on-null-for-primitives: false
   jpa:
     hibernate:
       ddl-auto: validate   # the schema is driven by Flyway, never by Hibernate
@@ -147,6 +152,17 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  web:
+    error:
+      # The explicit refusals thrown by the controllers (ResponseStatusException)
+      # carry a message written FOR the user - "Impossible de supprimer
+      # cette édition : 3 tome(s) y sont encore rattachés". Without this setting,
+      # Spring does not pass it on: the client only received the HTTP status
+      # phrase ("Conflict", "Not Found") and so showed generic English
+      # in place of the reason (seen during verification, Batch 26).
+      # Self-hosted personal application: no unwanted exposure,
+      # these messages are written precisely to be read.
+      include-message: always
   servlet:
     multipart:
       # Aligned with RecognitionImageLimits (3 MB per photo, 12 MB in total).
@@ -168,12 +184,15 @@ server:
   # request reaches the application in clear text: without reading the
   # `X-Forwarded-*` headers, it thinks it is on HTTP and refuses to set a
   # `Secure` session cookie. Nobody would stay logged in, with no error anywhere.
-  # `native` (Tomcat's RemoteIpValve), not `framework`: the client address is
+  # `web-server` (Tomcat's RemoteIpValve), not `framework`: the client address is
   # read from the RIGHT of `X-Forwarded-For`, past the proxies of the private
   # network (nginx, a NAS reverse proxy). `framework` took the LEFT end, which
   # the client writes itself: changing it at each try walked around the
   # sign-in brake (see PorteSurUnVraiServeurTest).
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        strategy: web-server
   servlet:
     session:
       cookie:
@@ -191,16 +210,6 @@ server:
       # logging in again, without leaving a phone lying on a table open
       # forever.
       timeout: 8h
-  error:
-    # The explicit refusals thrown by the controllers (ResponseStatusException)
-    # carry a message written FOR the user - "Impossible de supprimer
-    # cette édition : 3 tome(s) y sont encore rattachés". Without this setting,
-    # Spring does not pass it on: the client only received the HTTP status
-    # phrase ("Conflict", "Not Found") and so showed generic English
-    # in place of the reason (seen during verification, Batch 26).
-    # Self-hosted personal application: no unwanted exposure,
-    # these messages are written precisely to be read.
-    include-message: always
 
 auth:
   # Invite code required to create an account AFTER the first one (the first one

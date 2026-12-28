@@ -1,7 +1,7 @@
 package com.iozycore.manga.infrastructure.deals.gemini;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.manga.domain.deals.AiMarketPriceAdvisor;
 import com.iozycore.manga.domain.deals.AiPriceEstimate;
 import com.iozycore.manga.domain.deals.Condition;
@@ -38,7 +38,7 @@ public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
             raisonnablement certain plutôt que de deviner - une valeur absente est bien plus utile qu'une valeur fausse ici.""";
 
     private final GeminiClient gemini;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public GeminiMarketPriceAdvisor(GeminiClient gemini) {
         this.gemini = gemini;
@@ -68,9 +68,9 @@ public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
 
         JsonNode json = objectMapper.readTree(content);
         JsonNode priceNode = json.path("pricePerVolume");
-        ConfidenceLevel confidence = parseEnum(json.path("confidence").asText(null), ConfidenceLevel.LOW);
+        ConfidenceLevel confidence = parseEnum(json.path("confidence").asString(null), ConfidenceLevel.LOW);
         String rationale = json.path("rationale").isMissingNode() || json.path("rationale").isNull()
-                ? null : json.path("rationale").asText(null);
+                ? null : json.path("rationale").asString(null);
 
         if (priceNode.isNull() || priceNode.isMissingNode() || !priceNode.isNumber()) {
             // Never guess: no usable price announced by the model -> no number, and

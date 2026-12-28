@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.jikan;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
@@ -95,21 +95,21 @@ public class JikanMetadataProvider implements MetadataProvider {
             if (isAdult(item)) {
                 continue;
             }
-            String malId = item.path("mal_id").asText();
-            String defaultTitle = item.path("title").asText();
-            String imageUrl = item.path("images").path("jpg").path("image_url").asText(null);
+            String malId = item.path("mal_id").asString("");
+            String defaultTitle = item.path("title").asString("");
+            String imageUrl = item.path("images").path("jpg").path("image_url").asString(null);
 
             Map<String, Object> attributes = new HashMap<>();
             attributes.put("malId", malId);
             JsonNode authors = item.path("authors");
             if (authors.isArray() && !authors.isEmpty()) {
-                attributes.put("mangaka", authors.get(0).path("name").asText(null));
+                attributes.put("mangaka", authors.get(0).path("name").asString(null));
             }
             JsonNode serializations = item.path("serializations");
             if (serializations.isArray() && !serializations.isEmpty()) {
-                attributes.put("publisher", serializations.get(0).path("name").asText(null));
+                attributes.put("publisher", serializations.get(0).path("name").asString(null));
             }
-            attributes.put("seriesStatus", item.path("status").asText(null));
+            attributes.put("seriesStatus", item.path("status").asString(null));
             // Absent (null)/0 for a series still ongoing or whose final
             // count is not yet known to MAL - never stored in this case
             // (see Ma collection on the web side: "total inconnu" rather than a false 0).
@@ -121,8 +121,8 @@ public class JikanMetadataProvider implements MetadataProvider {
             // (e.g. the manga "Naruto" and a pilot one-shot also titled "Naruto") -
             // type + year of first publication allow the user to
             // tell them apart in the list of suggestions (see QuickAddPage/QuickAddView).
-            attributes.put("mediaType", item.path("type").asText(null));
-            attributes.put("startYear", extractYear(item.path("published").path("from").asText(null)));
+            attributes.put("mediaType", item.path("type").asString(null));
+            attributes.put("startYear", extractYear(item.path("published").path("from").asString(null)));
 
             // The MAL/Jikan "title" (defaultTitle) is often the romaji/Japanese
             // (e.g. "Shingeki no Kyojin"), not very readable to recognize
@@ -132,7 +132,7 @@ public class JikanMetadataProvider implements MetadataProvider {
             // French publishers sometimes taking it as is. The original
             // romaji is kept as an attribute ("originalTitle") so as not to
             // lose the info, without polluting the main display.
-            String titleEnglish = item.path("title_english").asText(null);
+            String titleEnglish = item.path("title_english").asString(null);
             String title = defaultTitle;
             if (titleEnglish != null && !titleEnglish.isBlank() && !titleEnglish.equalsIgnoreCase(defaultTitle)) {
                 title = titleEnglish;
@@ -151,7 +151,7 @@ public class JikanMetadataProvider implements MetadataProvider {
             // Native Japanese title (e.g. "進撃の巨人") - always useful as a
             // visual landmark next to the kept title (see candidateDisplayTitle on the
             // web/iOS side), whether or not it already served above.
-            String titleJapanese = item.path("title_japanese").asText(null);
+            String titleJapanese = item.path("title_japanese").asString(null);
             if (titleJapanese != null && !titleJapanese.isBlank()) {
                 attributes.put("titleJapanese", titleJapanese);
             }
@@ -165,7 +165,7 @@ public class JikanMetadataProvider implements MetadataProvider {
     private static boolean isAdult(JsonNode item) {
         for (String field : List.of("genres", "explicit_genres")) {
             for (JsonNode genre : item.path(field)) {
-                String name = genre.path("name").asText("");
+                String name = genre.path("name").asString("");
                 if (name.equals("Hentai") || name.equals("Erotica")) {
                     return true;
                 }

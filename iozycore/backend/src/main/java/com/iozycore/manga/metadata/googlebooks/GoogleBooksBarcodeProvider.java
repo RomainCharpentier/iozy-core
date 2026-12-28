@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.googlebooks;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.BarcodeMetadataProvider;
 import com.iozycore.core.metadata.MetadataCandidate;
@@ -113,14 +113,14 @@ public class GoogleBooksBarcodeProvider implements BarcodeMetadataProvider {
         }
 
         JsonNode volumeInfo = root.path("items").path(0).path("volumeInfo");
-        String title = volumeInfo.path("title").asText(null);
+        String title = volumeInfo.path("title").asString(null);
         if (title == null) {
             return Optional.empty();
         }
 
         // Google Books cover URLs are returned as http:// - we
         // force https to avoid any mixed content problem on the web side.
-        String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asText(null);
+        String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asString(null);
         if (imageUrl != null) {
             imageUrl = imageUrl.replaceFirst("^http://", "https://").replace("&edge=curl", ""); // no drawn page curl
         }
@@ -128,9 +128,9 @@ public class GoogleBooksBarcodeProvider implements BarcodeMetadataProvider {
         Map<String, Object> attributes = new HashMap<>();
         JsonNode authors = volumeInfo.path("authors");
         if (authors.isArray() && !authors.isEmpty()) {
-            attributes.put("mangaka", authors.get(0).asText(null));
+            attributes.put("mangaka", authors.get(0).asString(null));
         }
-        String publisher = volumeInfo.path("publisher").asText(null);
+        String publisher = volumeInfo.path("publisher").asString(null);
         List<String> publishers = publisher == null ? List.of() : List.of(publisher);
 
         // The title names the volume, not the series (see IsbnBookTitle).

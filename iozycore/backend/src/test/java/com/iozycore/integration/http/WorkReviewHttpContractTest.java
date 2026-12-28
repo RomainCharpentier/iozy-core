@@ -1,7 +1,7 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +31,7 @@ class WorkReviewHttpContractTest extends HttpContractTestBase {
         String answer = mockMvc.perform(post("/api/entities/quick-add").contentType(APPLICATION_JSON).content(json(body)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         JsonNode node = new ObjectMapper().readTree(answer);
-        return node.get("entityId").asText();
+        return node.get("entityId").asString();
     }
 
     @Test

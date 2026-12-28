@@ -1,7 +1,7 @@
 package com.iozycore.videogame.igdb;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.videogame.franchise.Franchise;
 import com.iozycore.videogame.franchise.FranchiseGame;
@@ -157,9 +157,9 @@ public class IgdbFranchiseFetcher implements FranchiseSource {
 
     private static void readGroups(JsonNode groups, Map<String, String> into) {
         for (JsonNode group : groups) {
-            String id = group.path("id").asText("");
+            String id = group.path("id").asString("");
             if (id.matches("\\d+")) {
-                into.putIfAbsent(id, group.path("name").asText("").isBlank() ? null : group.path("name").asText());
+                into.putIfAbsent(id, group.path("name").asString("").isBlank() ? null : group.path("name").asString());
             }
         }
     }
@@ -168,14 +168,14 @@ public class IgdbFranchiseFetcher implements FranchiseSource {
         JsonNode root = answer(body);
         List<FranchiseGame> games = new ArrayList<>();
         for (JsonNode game : root) {
-            String id = game.path("id").asText("");
-            String name = game.path("name").asText("").trim();
+            String id = game.path("id").asString("");
+            String name = game.path("name").asString("").trim();
             if (id.isEmpty() || name.isEmpty() || !kept(game)) {
                 continue;
             }
             List<String> platforms = new ArrayList<>();
             for (JsonNode platform : game.path("platforms")) {
-                String platformName = platform.path("name").asText("").trim();
+                String platformName = platform.path("name").asString("").trim();
                 if (!platformName.isEmpty()) {
                     platforms.add(platformName);
                 }
@@ -184,7 +184,7 @@ public class IgdbFranchiseFetcher implements FranchiseSource {
                     ? Instant.ofEpochSecond(game.path("first_release_date").asLong())
                     .atZone(ZoneOffset.UTC).toLocalDate().toString()
                     : null;
-            games.add(new FranchiseGame(id, name, coverUrl(game.path("cover").path("url").asText(null)),
+            games.add(new FranchiseGame(id, name, coverUrl(game.path("cover").path("url").asString(null)),
                     platforms, releaseDate));
         }
         return games.stream().collect(Collectors.toMap(FranchiseGame::igdbId, g -> g, (a, b) -> a,

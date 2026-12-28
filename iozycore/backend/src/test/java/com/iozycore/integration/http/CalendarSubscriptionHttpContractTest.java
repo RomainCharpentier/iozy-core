@@ -1,6 +1,6 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.application.QuickAddService;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
@@ -46,11 +46,11 @@ class CalendarSubscriptionHttpContractTest extends HttpContractTestBase {
         JsonNode first = subscribe();
         JsonNode second = subscribe();
 
-        String token = first.get("token").asText();
+        String token = first.get("token").asString();
         assertThat(token).hasSize(43).matches("[A-Za-z0-9_-]+");
-        assertThat(first.get("feedPath").asText()).isEqualTo("/api/public/calendar/" + token + ".ics");
+        assertThat(first.get("feedPath").asString()).isEqualTo("/api/public/calendar/" + token + ".ics");
         assertThat(first.get("createdAt").isNull()).isFalse();
-        assertThat(second.get("token").asText()).isEqualTo(token);
+        assertThat(second.get("token").asString()).isEqualTo(token);
     }
 
     @Test
@@ -59,7 +59,7 @@ class CalendarSubscriptionHttpContractTest extends HttpContractTestBase {
         String title = "Ark Nova " + UUID.randomUUID();
         quickAddService.addNewEntityWithOwnership(EntityTypeFixtures.BOARD_GAME.id(), title, OwnershipCondition.NEW,
                 Map.of("releaseDate", day.toString()));
-        String feedPath = subscribe().get("feedPath").asText();
+        String feedPath = subscribe().get("feedPath").asString();
 
         MockHttpServletResponse response = mockMvc.perform(get(feedPath))
                 .andExpect(status().isOk())
@@ -76,7 +76,7 @@ class CalendarSubscriptionHttpContractTest extends HttpContractTestBase {
 
     @Test
     void an_unchanged_feed_answers_304_to_an_app_that_already_has_it() throws Exception {
-        String feedPath = subscribe().get("feedPath").asText();
+        String feedPath = subscribe().get("feedPath").asString();
         String etag = mockMvc.perform(get(feedPath)).andReturn().getResponse().getHeader("ETag");
 
         mockMvc.perform(get(feedPath).header("If-None-Match", etag)).andExpect(status().isNotModified());
@@ -85,13 +85,13 @@ class CalendarSubscriptionHttpContractTest extends HttpContractTestBase {
     @Test
     void a_revoked_link_answers_404_and_the_next_one_is_new() throws Exception {
         JsonNode first = subscribe();
-        String feedPath = first.get("feedPath").asText();
+        String feedPath = first.get("feedPath").asString();
         mockMvc.perform(get(feedPath)).andExpect(status().isOk());
 
         mockMvc.perform(delete("/api/calendar/subscription")).andExpect(status().isNoContent());
 
         mockMvc.perform(get(feedPath)).andExpect(status().isNotFound());
-        assertThat(subscribe().get("token").asText()).isNotEqualTo(first.get("token").asText());
+        assertThat(subscribe().get("token").asString()).isNotEqualTo(first.get("token").asString());
     }
 
     @Test

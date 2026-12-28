@@ -1,6 +1,6 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
@@ -105,7 +105,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
     private List<String> linesOf(AppUserDetailsService.Principal reader) throws Exception {
         List<String> lines = new ArrayList<>();
         for (JsonNode item : objectMapper.readTree(wallOf(reader))) {
-            lines.add(item.get("title").asText() + " " + item.get("kind").asText()
+            lines.add(item.get("title").asString() + " " + item.get("kind").asString()
                     + (item.get("rating").isNull() ? "" : " " + item.get("rating").asInt()));
         }
         return lines;
@@ -130,7 +130,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         shares(lea, true);
         JsonNode wall = objectMapper.readTree(wall());
         assertThat(lines()).containsExactly("Hers ADDED");
-        assertThat(wall.get(0).get("who").get("pseudo").asText()).isEqualTo(lea.pseudo());
+        assertThat(wall.get(0).get("who").get("pseudo").asString()).isEqualTo(lea.pseudo());
 
         shares(lea, false);
         assertThat(lines()).isEmpty();
@@ -164,7 +164,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
         lived(lea.id(), work, null, "READ", 9, 0);
 
         assertThat(lines()).containsExactly("Pluto FINISHED 9");
-        assertThat(objectMapper.readTree(wall()).get(0).fieldNames()).toIterable().containsExactlyInAnyOrder(
+        assertThat(objectMapper.readTree(wall()).get(0).propertyNames()).containsExactlyInAnyOrder(
                 "who", "entityId", "title", "coverImageUrl", "kind", "rating", "comment", "day");
         assertThat(objectMapper.readTree(wall()).get(0).get("comment").isNull()).isTrue();
         assertThat(wall()).doesNotContain("just for me");
@@ -212,7 +212,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
     private String record(UUID work, String rest) throws Exception {
         return objectMapper.readTree(mockMvc.perform(post("/api/experiences").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"entityId\":\"" + work + "\",\"experienceType\":\"READ\",\"occurredAt\":\"2026-01-02\"," + rest + "}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asString();
     }
 
     private JsonNode rewrite(String id, String body) throws Exception {
@@ -239,11 +239,11 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
 
         JsonNode seen = commentsSeenBy(lea, pluto);
         assertThat(seen).hasSize(1);
-        assertThat(seen.get(0).get("who").get("pseudo").asText()).isEqualTo(IDENTITE_DE_TEST.pseudo());
-        assertThat(seen.get(0).get("comment").asText()).isEqualTo("A masterpiece");
+        assertThat(seen.get(0).get("who").get("pseudo").asString()).isEqualTo(IDENTITE_DE_TEST.pseudo());
+        assertThat(seen.get(0).get("comment").asString()).isEqualTo("A masterpiece");
         assertThat(seen.get(0).get("rating").asInt()).isEqualTo(9);
         // What the author ticked, and no more: neither the kind of experience nor its day.
-        assertThat(seen.get(0).fieldNames()).toIterable().containsExactlyInAnyOrder("who", "variantId", "rating", "comment");
+        assertThat(seen.get(0).propertyNames()).containsExactlyInAnyOrder("who", "variantId", "rating", "comment");
         assertThat(commentsSeenBy(lea, work("Monster"))).isEmpty();
         assertThat(commentsSeenBy(stranger, pluto)).isEmpty();
         assertThat(commentsSeenBy(waiting, pluto)).isEmpty();

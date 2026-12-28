@@ -276,6 +276,33 @@ class PurchaseAnalysisPersistenceIntegrationTest extends PostgresIntegrationTest
     }
 
     @Test
+    void an_analysis_written_by_an_older_server_is_still_read() {
+        MangaEdition edition = mangaEditionRepository.save(MangaEdition.create("Dorohedoro " + UUID.randomUUID(),
+                "Standard", EditionTier.STANDARD, "Soleil", 23, new BigDecimal("8"), false, false, null));
+        PurchaseAnalysis analysis = purchaseAnalysisService.analyze(new AnalyzeListingCommand(
+                ListingPlatform.VINTED, null, "Lot Dorohedoro", null, new BigDecimal("10"), BigDecimal.ZERO,
+                ShippingEstimateKind.FREE, BigDecimal.ZERO, Condition.VERY_GOOD, false,
+                List.of(new AnalyzeListingItemCommand(edition.seriesTitle(), edition.editionName(), Set.of(1, 2), null)),
+                List.of()));
+        entityManager.flush();
+        // What Jackson 2 wrote before Spring Boot 4: a time as seconds, a date as an array.
+        // And a count that did not exist yet: absent, not zero.
+        entityManager.createNativeQuery("""
+                UPDATE purchase_analysis SET result_payload = jsonb_set(jsonb_set(
+                    result_payload #- '{assessment,referenceExaminedCount}',
+                    '{requestedAt}', '1780000000.123456789'),
+                    '{assessment,referenceMostRecentObservation}', '[2026,8,20]') WHERE id = :id
+                """).setParameter("id", analysis.id()).executeUpdate();
+        entityManager.clear();
+
+        PurchaseAnalysis reloaded = purchaseAnalysisService.findAnalysisById(analysis.id()).orElseThrow();
+
+        assertThat(reloaded.requestedAt()).isEqualTo(java.time.Instant.ofEpochSecond(1780000000L, 123456789));
+        assertThat(reloaded.assessment().referenceExaminedCount()).isZero();
+        assertThat(reloaded.assessment().referenceMostRecentObservation()).isEqualTo(LocalDate.of(2026, 8, 20));
+    }
+
+    @Test
     void un_port_saisi_a_la_main_se_relit_toujours_comme_une_estimation() {
         // The historical read must never promote an entry into a firm
         // price: "5.90 € estimated" today, "5.90 € estimated" in a year.

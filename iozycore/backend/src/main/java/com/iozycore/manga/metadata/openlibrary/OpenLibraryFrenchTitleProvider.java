@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.openlibrary;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.FrenchTitleMatch;
 import com.iozycore.manga.metadata.FrenchTitleProvider;
@@ -227,7 +227,7 @@ public class OpenLibraryFrenchTitleProvider implements FrenchTitleProvider {
         // almost always has one in the first 5 results.
         String firstResultWithoutTomeNumber = null;
         for (JsonNode doc : root.path("docs")) {
-            String rawTitle = doc.path("title").asText(null);
+            String rawTitle = doc.path("title").asString(null);
             if (rawTitle == null || rawTitle.isBlank()) {
                 continue;
             }

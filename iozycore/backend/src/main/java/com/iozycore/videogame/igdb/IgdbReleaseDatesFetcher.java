@@ -1,7 +1,7 @@
 package com.iozycore.videogame.igdb;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.insights.ReleaseDate;
 import com.iozycore.core.metadata.TtlCache;
 import lombok.RequiredArgsConstructor;
@@ -135,7 +135,7 @@ public class IgdbReleaseDatesFetcher implements IgdbReleaseDates {
         JsonNode root = objectMapper.readTree(body);
         Map<String, Optional<ReleaseDate>> dates = new HashMap<>();
         for (JsonNode game : root) {
-            String id = game.path("id").asText(null);
+            String id = game.path("id").asString(null);
             if (id == null) {
                 continue;
             }
@@ -166,7 +166,7 @@ public class IgdbReleaseDatesFetcher implements IgdbReleaseDates {
 
     /** The precision is read in {@code human}, the date in {@code date} (Unix seconds, midnight UTC). */
     private static Optional<ReleaseDate> dateOf(JsonNode release) {
-        String human = release.path("human").asText("");
+        String human = release.path("human").asString("");
         if (!release.path("date").isNumber()) {
             return Optional.empty();
         }

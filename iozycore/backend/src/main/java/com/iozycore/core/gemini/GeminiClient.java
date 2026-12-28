@@ -1,6 +1,6 @@
 package com.iozycore.core.gemini;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.shared.DefaultOwner;
 import com.iozycore.core.infrastructure.multitenance.ProprietaireCourant;
 import org.slf4j.Logger;

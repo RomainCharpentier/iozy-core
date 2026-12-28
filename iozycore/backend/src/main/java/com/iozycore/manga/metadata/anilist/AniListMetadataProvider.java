@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.anilist;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
@@ -148,7 +148,7 @@ public class AniListMetadataProvider implements MetadataProvider {
         List<JsonNode> works = new ArrayList<>();
         for (JsonNode edge : objectMapper.readTree(body).path("data").path("Page").path("staff").path(0)
                 .path("staffMedia").path("edges")) {
-            String role = edge.path("staffRole").asText("");
+            String role = edge.path("staffRole").asString("");
             if (role.startsWith("Story") || role.startsWith("Art")) {
                 works.add(edge.path("node"));
             }
@@ -159,7 +159,7 @@ public class AniListMetadataProvider implements MetadataProvider {
     private static List<MetadataCandidate> candidates(Iterable<JsonNode> works) {
         List<MetadataCandidate> candidates = new ArrayList<>();
         for (JsonNode media : works) {
-            String id = media.path("id").asText(null);
+            String id = media.path("id").asString(null);
             JsonNode titles = media.path("title");
             String romaji = lisible(texte(titles, "romaji"));
             String english = lisible(texte(titles, "english"));
@@ -172,7 +172,7 @@ public class AniListMetadataProvider implements MetadataProvider {
             // that reads a candidate - subtitle of the list, French title
             // resolution, volume search - finds them in their place.
             Map<String, Object> attrs = new LinkedHashMap<>();
-            attrs.put("mediaType", libelleFormat(media.path("format").asText(null)));
+            attrs.put("mediaType", libelleFormat(media.path("format").asString(null)));
             attrs.put("titleRomaji", title);
             if (english != null) {
                 attrs.put("titleEnglish", english);
@@ -185,7 +185,7 @@ public class AniListMetadataProvider implements MetadataProvider {
             if (media.path("startDate").path("year").isNumber()) {
                 attrs.put("startYear", String.valueOf(media.path("startDate").path("year").asInt()));
             }
-            String status = media.path("status").asText(null);
+            String status = media.path("status").asString(null);
             if (status != null) {
                 attrs.put("seriesStatus", status);
             }
@@ -193,7 +193,7 @@ public class AniListMetadataProvider implements MetadataProvider {
                 attrs.put("totalVolumes", media.path("volumes").asInt());
             }
             if (media.path("idMal").isNumber()) {
-                attrs.put("malId", media.path("idMal").asText());
+                attrs.put("malId", media.path("idMal").asString());
             }
             String mangaka = mangaka(media.path("staff").path("edges"));
             if (mangaka != null) {
@@ -214,9 +214,9 @@ public class AniListMetadataProvider implements MetadataProvider {
         String[] priorites = {"Story & Art", "Story", "Art", "Illustration"};
         for (String role : priorites) {
             for (JsonNode edge : edges) {
-                String r = edge.path("role").asText("");
+                String r = edge.path("role").asString("");
                 if (r.startsWith(role)) {
-                    String nom = edge.path("node").path("name").path("full").asText(null);
+                    String nom = edge.path("node").path("name").path("full").asString(null);
                     if (nom != null && !nom.isBlank()) {
                         return nom;
                     }
@@ -265,7 +265,7 @@ public class AniListMetadataProvider implements MetadataProvider {
     }
 
     private static String texte(JsonNode node, String champ) {
-        String v = node.path(champ).asText(null);
+        String v = node.path(champ).asString(null);
         return v == null || v.isBlank() ? null : v;
     }
 }

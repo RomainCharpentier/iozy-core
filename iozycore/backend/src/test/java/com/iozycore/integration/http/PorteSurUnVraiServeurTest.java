@@ -2,15 +2,13 @@ package com.iozycore.integration.http;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -48,8 +46,8 @@ class PorteSurUnVraiServeurTest {
     // class cannot inherit from it (it needs its own webEnvironment,
     // and above all NO @Transactional - the server answers in another thread).
     @SuppressWarnings("resource")
-    private static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16-alpine").withReuse(true);
+    private static final PostgreSQLContainer POSTGRES =
+            new PostgreSQLContainer("postgres:16-alpine").withReuse(true);
 
     static {
         POSTGRES.start();
@@ -62,40 +60,39 @@ class PorteSurUnVraiServeurTest {
         registre.add("spring.datasource.password", POSTGRES::getPassword);
     }
 
-    @Autowired
-    private TestRestTemplate http;
-
     @LocalServerPort
     private int port;
 
+    private RestTestClient.ResponseSpec read(String path) {
+        return RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build().get().uri(path).exchange();
+    }
+
     @Test
     void une_page_publique_inconnue_rend_404_a_un_visiteur_anonyme_et_non_401() {
-        ResponseEntity<String> reponse = http.getForEntity("/api/public/profiles/pseudo-qui-n-existe-pas", String.class);
+        RestTestClient.ResponseSpec reponse = read("/api/public/profiles/pseudo-qui-n-existe-pas");
 
         // A 401 here would mean "create an account to see this page" - which
         // empties of its meaning the only feature planned for people
         // who will never have one.
-        assertThat(reponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        reponse.expectStatus().isNotFound();
     }
 
     @Test
     void an_old_share_link_answers_404_to_an_anonymous_visitor() {
         // The secret links are gone (2026-12-11): one already sent must stop working.
-        ResponseEntity<String> reponse = http.getForEntity("/api/public/share/un-ancien-jeton", String.class);
+        RestTestClient.ResponseSpec reponse = read("/api/public/share/un-ancien-jeton");
 
-        assertThat(reponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        reponse.expectStatus().isNotFound();
     }
 
     @Test
     void une_collection_reste_fermee_a_qui_n_a_pas_de_compte() {
-        assertThat(http.getForEntity("/api/entities/search", String.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        read("/api/entities/search").expectStatus().isUnauthorized();
     }
 
     @Test
     void l_etat_de_l_instance_reste_lisible_sans_compte() {
-        assertThat(http.getForEntity("/api/auth/etat", String.class).getStatusCode())
-                .isEqualTo(HttpStatus.OK);
+        read("/api/auth/etat").expectStatus().isOk();
     }
 
     /**
@@ -108,29 +105,40 @@ class PorteSurUnVraiServeurTest {
      */
     @Test
     void the_sign_in_brake_ignores_an_address_written_by_the_client() throws Exception {
-        ResponseEntity<String> etat = http.getForEntity("/api/auth/etat", String.class);
-        String xsrf = etat.getHeaders().get(HttpHeaders.SET_COOKIE).stream()
-                .filter(cookie -> cookie.startsWith("XSRF-TOKEN="))
-                .map(cookie -> cookie.substring("XSRF-TOKEN=".length(), cookie.indexOf(';')))
-                .findFirst().orElseThrow();
-
-        // java.net.http and not TestRestTemplate: the JDK client behind the latter
-        // throws on a 401 answer to a POST instead of returning it.
-        HttpClient client = HttpClient.newHttpClient();
         int last = 0;
         for (int attempt = 0; attempt < 6; attempt++) {
-            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/auth/login"))
-                    .header("Content-Type", "application/json")
-                    .header("Cookie", "XSRF-TOKEN=" + xsrf)
-                    .header("X-XSRF-TOKEN", xsrf)
-                    // What nginx sends: a forged address from the client, then the real one.
-                    .header("X-Forwarded-For", "198.51.100." + attempt + ", 203.0.113.77")
-                    .POST(HttpRequest.BodyPublishers.ofString(
-                            "{\"email\":\"personne@exemple.test\",\"motDePasse\":\"pas-le-bon\"}"))
-                    .build();
-            last = client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            // What nginx sends: a forged address from the client, then the real one.
+            last = signInWithAWrongPassword("198.51.100." + attempt + ", 203.0.113.77").statusCode();
         }
 
         assertThat(last).isEqualTo(HttpStatus.TOO_MANY_REQUESTS.value());
+    }
+
+    /** The setting that lets the reason through is renamed by Spring now and then, without a word. */
+    @Test
+    void a_refusal_carries_the_sentence_written_for_the_reader() throws Exception {
+        HttpResponse<String> refusal = signInWithAWrongPassword("203.0.113.78");
+
+        assertThat(refusal.statusCode()).isEqualTo(HttpStatus.UNAUTHORIZED.value());
+        assertThat(refusal.body()).contains("Adresse ou mot de passe incorrect.");
+    }
+
+    // java.net.http and not RestTestClient: the JDK client behind the latter
+    // throws on a 401 answer to a POST instead of returning it.
+    private HttpResponse<String> signInWithAWrongPassword(String forwardedFor) throws Exception {
+        String xsrf = read("/api/auth/etat").returnResult(String.class).getResponseHeaders()
+                .get(HttpHeaders.SET_COOKIE).stream()
+                .filter(cookie -> cookie.startsWith("XSRF-TOKEN="))
+                .map(cookie -> cookie.substring("XSRF-TOKEN=".length(), cookie.indexOf(';')))
+                .findFirst().orElseThrow();
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/auth/login"))
+                .header("Content-Type", "application/json")
+                .header("Cookie", "XSRF-TOKEN=" + xsrf)
+                .header("X-XSRF-TOKEN", xsrf)
+                .header("X-Forwarded-For", forwardedFor)
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"email\":\"personne@exemple.test\",\"motDePasse\":\"pas-le-bon\"}"))
+                .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
     }
 }

@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.googlebooks;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.FrenchTitleMatch;
 import com.iozycore.manga.metadata.FrenchTitleProvider;
@@ -203,10 +203,10 @@ public class GoogleBooksFrenchTitleProvider implements FrenchTitleProvider {
             JsonNode volumeInfo = item.path("volumeInfo");
             // langRestrict is a preference on Google's side, not an absolute guarantee -
             // we check the declared language of the volume again before trusting the title.
-            if (!"fr".equals(volumeInfo.path("language").asText(null))) {
+            if (!"fr".equals(volumeInfo.path("language").asString(null))) {
                 continue;
             }
-            String title = volumeInfo.path("title").asText(null);
+            String title = volumeInfo.path("title").asString(null);
             if (title == null || title.isBlank()) {
                 continue;
             }

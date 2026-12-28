@@ -1,6 +1,6 @@
 package com.iozycore.core.testing;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.gemini.GeminiRequests;
 import com.iozycore.core.gemini.GeminiTransport;
 

@@ -4674,3 +4674,16 @@ Sur l'accueil, la raison sous chaque idée était coupée à deux lignes.
 ## Lot 500 : « Je l'offre » retiré
 
 À la demande du propriétaire (2026-12-28), un ami ne peut plus dire quelle envie il offre : bouton, routes `/api/friends/{pseudo}/gifts` et code retirés. Les envies d'un ami se lisent toujours. La table `gift_reservation` (V60) reste, sans lecteur : la supprimer effacerait des données.
+
+
+## Lot 501 : Spring Boot 4
+
+Le serveur passe de Spring Boot 3.5.16 à 4.2.1 : la 3.5 ne reçoit plus de correctif gratuit. Rien ne change à l'écran. Les cinq versions forcées à la main dans le `pom.xml` sont retirées, celles de Boot sont plus récentes.
+
+Trois pièges :
+
+- Jackson 3 refuse un nombre ou un booléen absent. `spring.jackson.deserialization.fail-on-null-for-primitives: false` rend l'ancienne lecture ; sans lui, une ancienne sauvegarde ne se restaure plus.
+- Jackson 3 refuse aussi du texte après le JSON. Les réponses de Gemini passent par `GeminiRequests.ANSWER_MAPPER`, qui l'accepte.
+- `server.error.include-message` s'appelle `spring.web.error.include-message`. L'ancien nom est ignoré en silence : tous les refus perdaient leur phrase. `PorteSurUnVraiServeurTest` le garde.
+
+L'audit des dépendances couvre maintenant le serveur (Trivy, sur le jar construit) et part à chaque poussée sur `main` qui change une dépendance.

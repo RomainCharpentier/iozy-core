@@ -149,7 +149,7 @@ public class SecurityConfig {
      *
      * <h2>The body is written here, in full</h2>
      * {@code sendError} would have returned the Spring error page, whose
-     * detailed message is silenced as long as {@code server.error.include-message}
+     * detailed message is silenced as long as {@code spring.web.error.include-message}
      * is not set - which it is not here. The visitor would have read
      * "Accès refusé", the generic fallback of the client, instead of the only
      * useful thing: it is the visit that is read-only, they did not
@@ -320,8 +320,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(AppUserDetailsService comptes, PasswordEncoder encodeur) {
-        DaoAuthenticationProvider fournisseur = new DaoAuthenticationProvider();
-        fournisseur.setUserDetailsService(comptes);
+        DaoAuthenticationProvider fournisseur = new DaoAuthenticationProvider(comptes);
         fournisseur.setPasswordEncoder(encodeur);
         // Without it, an unknown address fails faster than a wrong
         // password: the response time would tell an attacker which addresses

@@ -1,6 +1,6 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
@@ -51,7 +51,7 @@ class FriendsHttpContractTest extends HttpContractTestBase {
 
     private static String pseudos(JsonNode list) {
         StringBuilder all = new StringBuilder();
-        list.forEach(friend -> all.append(friend.get("pseudo").asText()).append(' '));
+        list.forEach(friend -> all.append(friend.get("pseudo").asString()).append(' '));
         return all.toString().trim();
     }
 

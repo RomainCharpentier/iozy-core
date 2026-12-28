@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.googlebooks;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.QuotaExceededException;
 import com.iozycore.core.metadata.SourceUnavailableException;
@@ -378,10 +378,10 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
 
         for (JsonNode item : root.path("items")) {
             JsonNode volumeInfo = item.path("volumeInfo");
-            if (!"fr".equals(volumeInfo.path("language").asText(null))) {
+            if (!"fr".equals(volumeInfo.path("language").asString(null))) {
                 continue; // langRestrict is a preference, not a guarantee - we check again
             }
-            String title = volumeInfo.path("title").asText(null);
+            String title = volumeInfo.path("title").asString(null);
             if (title == null || title.isBlank() || CHAPTER_KEYWORD.matcher(title).find()
                     || RANGE_KEYWORD.matcher(title).find()) {
                 continue;
@@ -462,10 +462,10 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
                 continue; // box set, artbook... without a usable number and not just the bare title
             }
 
-            String publisher = volumeInfo.path("publisher").asText(null);
+            String publisher = volumeInfo.path("publisher").asString(null);
             String edition = extractEdition(trimmedTitle, editionStart, seriesTitle, publisher);
 
-            String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asText(null);
+            String imageUrl = volumeInfo.path("imageLinks").path("thumbnail").asString(null);
             if (imageUrl != null) {
                 imageUrl = imageUrl.replaceFirst("^http://", "https://").replace("&edge=curl", ""); // no drawn page curl
             }
@@ -482,8 +482,8 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
     /** The ISBN-13 among the identifiers of the record, or null. */
     private static String isbn13(JsonNode volumeInfo) {
         for (JsonNode id : volumeInfo.path("industryIdentifiers")) {
-            if ("ISBN_13".equals(id.path("type").asText(""))) {
-                return id.path("identifier").asText(null);
+            if ("ISBN_13".equals(id.path("type").asString(""))) {
+                return id.path("identifier").asString(null);
             }
         }
         return null;
@@ -496,7 +496,7 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
      * form is ignored: better no date than a date read wrong.
      */
     private static String releaseDate(JsonNode volumeInfo) {
-        String date = volumeInfo.path("publishedDate").asText(null);
+        String date = volumeInfo.path("publishedDate").asString(null);
         if (date == null) {
             return null;
         }
@@ -506,7 +506,7 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
 
     /** "2009", "2010-02-04": the first four digits, or null. */
     private static Integer annee(JsonNode volumeInfo) {
-        String date = volumeInfo.path("publishedDate").asText(null);
+        String date = volumeInfo.path("publishedDate").asString(null);
         if (date == null || date.length() < 4) {
             return null;
         }
@@ -735,7 +735,7 @@ public class GoogleBooksVolumeSearchProvider implements VolumeSearchProvider {
             return false;
         }
         for (JsonNode authorNode : authorsNode) {
-            if (!Collections.disjoint(expectedWords, significantWords(authorNode.asText("")))) {
+            if (!Collections.disjoint(expectedWords, significantWords(authorNode.asString("")))) {
                 return false; // at least one name/word in common with a listed author -> not a mismatch
             }
         }

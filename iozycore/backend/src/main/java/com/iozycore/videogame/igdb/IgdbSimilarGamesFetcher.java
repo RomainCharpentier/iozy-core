@@ -1,7 +1,7 @@
 package com.iozycore.videogame.igdb;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import lombok.RequiredArgsConstructor;
@@ -82,12 +82,12 @@ public class IgdbSimilarGamesFetcher {
         // (the source game), whose similar_games is the array we are interested in.
         for (JsonNode game : root) {
             for (JsonNode similar : game.path("similar_games")) {
-                String similarId = similar.path("id").asText();
-                String title = similar.path("name").asText();
+                String similarId = similar.path("id").asString("");
+                String title = similar.path("name").asString("");
                 if (title.isBlank()) {
                     continue;
                 }
-                String imageUrl = normalizeCoverUrl(similar.path("cover").path("url").asText(null));
+                String imageUrl = normalizeCoverUrl(similar.path("cover").path("url").asString(null));
                 candidates.add(new MetadataCandidate("IGDB", similarId, title, imageUrl, Map.of("igdbId", similarId)));
             }
         }

@@ -1,13 +1,13 @@
 package com.iozycore.integration.http;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.application.admin.GestionDesComptes;
 import com.iozycore.integration.PostgresIntegrationTest;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -262,7 +262,7 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
         // principal, and it is the one that used to survive the deletion of the account.
         MockHttpSession session = connecter();
         String id = objectMapper.readTree(mockMvc.perform(get("/api/auth/me").session(session))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("id").asText();
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("id").asString();
 
         // Deleted by someone else: an administrator does not delete
         // themselves (see GestionDesComptes), and the route itself has its own
@@ -285,7 +285,7 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
     void changing_the_password_asks_for_the_current_one_and_closes_the_other_sessions() throws Exception {
         MockHttpSession here = connecter();
         String email = objectMapper.readTree(mockMvc.perform(get("/api/auth/me").session(here))
-                .andReturn().getResponse().getContentAsString()).get("email").asText();
+                .andReturn().getResponse().getContentAsString()).get("email").asString();
         MockHttpSession elsewhere = signIn(email, "un-mot-de-passe");
 
         mockMvc.perform(put("/api/auth/password").session(here).with(csrf()).contentType("application/json")
@@ -319,7 +319,7 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
                         post("/api/admin/comptes/" + forgetful.id() + "/reset-link").session(administrator).with(csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.expiresAt").isNotEmpty())
-                .andReturn().getResponse().getContentAsString()).get("token").asText();
+                .andReturn().getResponse().getContentAsString()).get("token").asString();
         String body = json(Map.of("token", token, "newPassword", "un-tout-nouveau"));
 
         // Opened during a visit: the only write, with leaving, that a visit may do.
@@ -444,7 +444,7 @@ class AuthHttpContractTest extends PostgresIntegrationTest {
     private String invite(MockHttpSession administrator) throws Exception {
         return objectMapper.readTree(mockMvc.perform(post("/api/admin/comptes/invitations")
                         .session(administrator).with(csrf()))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("token").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("token").asString();
     }
 
     @Test

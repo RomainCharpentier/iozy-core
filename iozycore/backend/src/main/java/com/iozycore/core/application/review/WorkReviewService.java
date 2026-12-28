@@ -1,7 +1,8 @@
 package com.iozycore.core.application.review;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.iozycore.core.gemini.GeminiRequests;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -59,7 +60,7 @@ public class WorkReviewService {
     private final EntityRepository entities;
     private final EntityTypeRepository entityTypes;
     private final GeminiClient gemini;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
     private volatile Instant pausedUntil = Instant.MIN;
 
     /** @param doubt why the model doubts; null while it has not answered */
@@ -162,10 +163,10 @@ public class WorkReviewService {
         if (!answer.path("valide").isBoolean()) {
             return Optional.empty();
         }
-        if (answer.path("valide").asBoolean()) {
+        if (answer.path("valide").asBoolean(false)) {
             return Optional.of(new Verdict(true, null));
         }
-        String doubt = answer.path("doute").isTextual() ? answer.path("doute").asText().trim() : "";
+        String doubt = answer.path("doute").isString() ? answer.path("doute").asString().trim() : "";
         if (doubt.isEmpty()) {
             doubt = "L'IA ne connaît pas ce titre.";
         }

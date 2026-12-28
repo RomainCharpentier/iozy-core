@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.openlibrary;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.BarcodeMetadataProvider;
 import com.iozycore.core.metadata.MetadataCandidate;
@@ -17,7 +17,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -91,28 +90,27 @@ public class OpenLibraryBarcodeProvider implements BarcodeMetadataProvider {
 
     Optional<MetadataCandidate> parse(String body, String isbn) throws Exception {
         JsonNode root = objectMapper.readTree(body);
-        Iterator<String> fieldNames = root.fieldNames();
-        if (!fieldNames.hasNext()) {
+        if (root.isEmpty()) {
             return Optional.empty(); // ISBN unknown to Open Library
         }
 
-        JsonNode book = root.elements().next();
-        String title = book.path("title").asText(null);
+        JsonNode book = root.values().iterator().next();
+        String title = book.path("title").asString(null);
         if (title == null) {
             return Optional.empty();
         }
 
-        String imageUrl = book.path("cover").path("medium").asText(null);
+        String imageUrl = book.path("cover").path("medium").asString(null);
 
         Map<String, Object> attributes = new HashMap<>();
         JsonNode authors = book.path("authors");
         if (authors.isArray() && !authors.isEmpty()) {
-            attributes.put("mangaka", authors.get(0).path("name").asText(null));
+            attributes.put("mangaka", authors.get(0).path("name").asString(null));
         }
         // All the names, in order: the first one is often a collection label
         // ("Shônen Manga"), the publisher comes after (see IsbnBookTitle).
         List<String> publishers = new ArrayList<>();
-        book.path("publishers").forEach(p -> publishers.add(p.path("name").asText(null)));
+        book.path("publishers").forEach(p -> publishers.add(p.path("name").asString(null)));
 
         return Optional.of(IsbnBookTitle.candidate("OPEN_LIBRARY", isbn, title, imageUrl, attributes, publishers));
     }

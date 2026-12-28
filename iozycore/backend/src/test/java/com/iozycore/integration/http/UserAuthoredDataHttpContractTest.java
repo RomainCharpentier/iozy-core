@@ -387,7 +387,7 @@ class UserAuthoredDataHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.entityId").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
 
-        UUID entityId = UUID.fromString(objectMapper.readTree(corps).get("entityId").asText());
+        UUID entityId = UUID.fromString(objectMapper.readTree(corps).get("entityId").asString());
         assertThat(entityRepository.findById(entityId)).isPresent();
         assertThat(ownershipRepository.findByEntityId(entityId)).isEmpty();
     }

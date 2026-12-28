@@ -1,7 +1,7 @@
 package com.iozycore.videogame.igdb;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
@@ -140,9 +140,9 @@ public class IgdbMetadataProvider implements MetadataProvider {
         List<MetadataCandidate> candidates = new ArrayList<>();
 
         for (JsonNode item : root) {
-            String igdbId = item.path("id").asText();
-            String title = item.path("name").asText();
-            String imageUrl = normalizeCoverUrl(item.path("cover").path("url").asText(null));
+            String igdbId = item.path("id").asString("");
+            String title = item.path("name").asString("");
+            String imageUrl = normalizeCoverUrl(item.path("cover").path("url").asString(null));
 
             Map<String, Object> attributes = new HashMap<>();
             attributes.put("igdbId", igdbId);
@@ -163,7 +163,7 @@ public class IgdbMetadataProvider implements MetadataProvider {
     private void putPlatformsAndCompanies(JsonNode item, Map<String, Object> attributes) {
         List<String> platforms = new ArrayList<>();
         for (JsonNode platform : item.path("platforms")) {
-            String name = platform.path("name").asText("").trim();
+            String name = platform.path("name").asString("").trim();
             if (!name.isEmpty()) {
                 platforms.add(name);
             }
@@ -174,7 +174,7 @@ public class IgdbMetadataProvider implements MetadataProvider {
         }
         JsonNode companies = item.path("involved_companies");
         String developer = companyWithRole(companies, "developer");
-        String anyCompany = companies.isEmpty() ? null : companies.get(0).path("company").path("name").asText(null);
+        String anyCompany = companies.isEmpty() ? null : companies.get(0).path("company").path("name").asString(null);
         String studio = developer != null ? developer : anyCompany;
         if (studio != null) {
             attributes.put("studio", studio);
@@ -188,7 +188,7 @@ public class IgdbMetadataProvider implements MetadataProvider {
     private static String companyWithRole(JsonNode companies, String role) {
         for (JsonNode company : companies) {
             if (company.path(role).asBoolean(false)) {
-                String name = company.path("company").path("name").asText("").trim();
+                String name = company.path("company").path("name").asString("").trim();
                 if (!name.isEmpty()) {
                     return name;
                 }

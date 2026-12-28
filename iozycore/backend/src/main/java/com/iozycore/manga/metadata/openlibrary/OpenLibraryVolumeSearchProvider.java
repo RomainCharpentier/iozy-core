@@ -1,8 +1,8 @@
 package com.iozycore.manga.metadata.openlibrary;
 
 import com.iozycore.manga.metadata.MangaSources;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.manga.metadata.VolumeCandidate;
@@ -142,7 +142,7 @@ public class OpenLibraryVolumeSearchProvider implements VolumeSearchProvider {
         List<VolumeCandidate> candidates = new ArrayList<>();
         String serieNormalisee = normaliser(seriesTitle);
         for (JsonNode doc : objectMapper.readTree(body).path("docs")) {
-            String titre = doc.path("title").asText(null);
+            String titre = doc.path("title").asString(null);
             if (titre == null || titre.isBlank()) {
                 continue;
             }
@@ -181,7 +181,7 @@ public class OpenLibraryVolumeSearchProvider implements VolumeSearchProvider {
             if (!estIsbnFrancophone(isbn)) {
                 continue;
             }
-            String coverId = doc.path("cover_i").isNumber() ? doc.path("cover_i").asText() : null;
+            String coverId = doc.path("cover_i").isNumber() ? doc.path("cover_i").asString() : null;
             Integer annee = doc.path("first_publish_year").isNumber() ? doc.path("first_publish_year").asInt() : null;
             candidates.add(new VolumeCandidate(
                     editeur.trim(),
@@ -223,7 +223,7 @@ public class OpenLibraryVolumeSearchProvider implements VolumeSearchProvider {
     }
 
     private static String premier(JsonNode tableau) {
-        return tableau.isArray() && !tableau.isEmpty() ? tableau.get(0).asText(null) : null;
+        return tableau.isArray() && !tableau.isEmpty() ? tableau.get(0).asString(null) : null;
     }
 
     /** Case, accents and punctuation folded - same rule as the title comparison of the BnF. */

@@ -1,7 +1,8 @@
 package com.iozycore.core.application.home;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.iozycore.core.gemini.GeminiRequests;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 import com.iozycore.core.application.insights.DiscoverySource;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -54,7 +55,7 @@ public class GuideService {
     private final GeminiClient gemini;
     private final List<DiscoverySource> discoveries;
     private final Clock clock;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public GuideService(WorkReadModel works, EntityTypeRepository entityTypes, MetadataSearchService search,
                         MetadataDetailsService details, GeminiClient gemini,
@@ -178,20 +179,20 @@ public class GuideService {
         proposed.forEach(ordered::add);
         Map<JsonNode, Integer> rank = new java.util.IdentityHashMap<>();
         for (JsonNode item : ordered) {
-            rank.put(item, rankInType.merge(normalized(item.path("type").asText("")), 1, Integer::sum));
+            rank.put(item, rankInType.merge(normalized(item.path("type").asString("")), 1, Integer::sum));
         }
         ordered.sort(Comparator.comparingInt(rank::get));
         for (JsonNode item : ordered) {
             if (kept.size() >= KEPT) {
                 break;
             }
-            String title = item.path("titre").asText("").trim();
+            String title = item.path("titre").asString("").trim();
             String wanted = normalized(title);
             EntityType type = usedTypes.stream()
-                    .filter(candidate -> normalized(candidate.label()).equals(normalized(item.path("type").asText(""))))
+                    .filter(candidate -> normalized(candidate.label()).equals(normalized(item.path("type").asString(""))))
                     .findFirst().orElse(null);
             if (type == null || wanted.length() < 2 || ownedTitles.contains(wanted)
-                    || !citesAWork(item.path("pourquoi").asText(""), ownedTitles) || !seen.add(wanted)) {
+                    || !citesAWork(item.path("pourquoi").asString(""), ownedTitles) || !seen.add(wanted)) {
                 continue;
             }
             try {
@@ -203,7 +204,7 @@ public class GuideService {
                 found.stream().filter(candidate -> normalized(candidate.title()).equals(wanted)).findFirst()
                         .or(() -> found.stream().filter(candidate -> sameWork(wanted, normalized(candidate.title()))).findFirst())
                         .ifPresent(candidate -> kept.add(new Recommendation(candidate.title(), type.id(),
-                                cover(type, candidate), clean(item.path("pourquoi").asText("")))));
+                                cover(type, candidate), clean(item.path("pourquoi").asString("")))));
             } catch (RuntimeException e) {
                 // A silent source: this title cannot be confirmed, so it is not shown.
                 log.warn("Could not confirm the recommendation '{}': {}", title, e.getMessage());

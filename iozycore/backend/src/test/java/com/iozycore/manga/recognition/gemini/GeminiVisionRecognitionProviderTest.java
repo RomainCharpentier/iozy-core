@@ -1,6 +1,6 @@
 package com.iozycore.manga.recognition.gemini;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.iozycore.manga.recognition.RecognitionResult;
 import com.iozycore.manga.recognition.RecognizedBox;
 import com.iozycore.manga.recognition.RecognizedItem;

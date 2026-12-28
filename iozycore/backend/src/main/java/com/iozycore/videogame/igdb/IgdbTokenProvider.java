@@ -1,7 +1,7 @@
 package com.iozycore.videogame.igdb;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -79,7 +79,7 @@ public class IgdbTokenProvider {
             }
 
             JsonNode root = objectMapper.readTree(response.body());
-            String accessToken = root.path("access_token").asText(null);
+            String accessToken = root.path("access_token").asString(null);
             long expiresIn = root.path("expires_in").asLong(0);
             if (accessToken == null || accessToken.isBlank()) {
                 throw new IgdbUnavailableException("Réponse Twitch sans access_token exploitable");

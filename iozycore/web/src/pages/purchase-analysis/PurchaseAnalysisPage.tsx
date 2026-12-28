@@ -135,6 +135,10 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
   // pre-fill has no right to touch (see appliquerPreview).
   const [saisisParUtilisateur, setSaisisParUtilisateur] = useState<Set<string>>(new Set())
 
+  /** The listing read last: what it filled in leaves when another link is read. */
+  const [dernierePreview, setDernierePreview] = useState<ListingPreviewDto | null>(null)
+  const [annoncesRemplacees, setAnnoncesRemplacees] = useState(0)
+
   function marquerSaisi(champ: string) {
     setSaisisParUtilisateur((prev) => (prev.has(champ) ? prev : new Set(prev).add(champ)))
   }
@@ -150,49 +154,48 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
    */
   function appliquerPreview(preview: ListingPreviewDto): { conserves: string[] } {
     const conserves: string[] = []
-    const appliquer = (champ: string, libelle: string, valeurActuelle: string, valeurLue: string,
-                        appliquerValeur: (v: string) => void) => {
-      if (!valeurLue) return
+    const avant = dernierePreview
+    // True when the field now holds what this listing says.
+    const appliquer = (champ: string, libelle: string, valeurActuelle: string, lue: string | number | null,
+                        lueAvant: string | number | null | undefined, appliquerValeur: (v: string) => void): boolean => {
+      const valeurLue = lue === null ? '' : String(lue)
+      // What the listing pasted before said is not true of this one, even when this one says nothing.
+      const vientDeLaPrecedente = avant !== null && valeurActuelle === String(lueAvant ?? '')
+      if (!valeurLue && !vientDeLaPrecedente) return false
       // The words of a share ("Regarde cet article…") give way to the listing itself.
       const vientDuPartage = valeurActuelle === shared[champ as keyof typeof shared]
-      const dejaRempli = valeurActuelle.trim().length > 0 && !vientDuPartage
+      const dejaRempli = valeurActuelle.trim().length > 0 && !vientDuPartage && !vientDeLaPrecedente
       if (dejaRempli || saisisParUtilisateur.has(champ)) {
-        if (valeurActuelle.trim() !== valeurLue.trim()) conserves.push(libelle)
-        return
+        if (valeurLue && valeurActuelle.trim() !== valeurLue.trim()) conserves.push(libelle)
+        return false
       }
       appliquerValeur(valeurLue)
+      return true
     }
 
-    if (preview.title) appliquer('rawTitle', 'le titre', rawTitle, preview.title, setRawTitle)
-    if (preview.price !== null) {
-      appliquer('askingPrice', 'le prix', askingPrice, String(preview.price), setAskingPrice)
-    }
-    if (preview.description) {
-      appliquer('description', 'la description', description, preview.description, setDescription)
-    }
+    appliquer('rawTitle', 'le titre', rawTitle, preview.title, avant?.title, setRawTitle)
+    appliquer('askingPrice', 'le prix', askingPrice, preview.price, avant?.price, setAskingPrice)
+    appliquer('description', 'la description', description, preview.description, avant?.description, setDescription)
     // The fees are announced by the listing itself: leaving them to be entered
     // while they are readable made the real cost wrong by default (0 €),
     // and so the verdict too favourable.
-    if (preview.shippingFee !== null) {
-      appliquer('shippingFee', 'les frais de port', shippingFee, String(preview.shippingFee), setShippingFee)
-      // The nature follows the amount: without it, "à partir de 2,83 €" would
-      // be read as a firm rate.
-      if (!saisisParUtilisateur.has('shippingFee') && !shippingFee.trim()) {
-        setShippingKind(preview.shippingKind)
-      }
+    // The nature follows the amount: without it, "à partir de 2,83 €" would
+    // be read as a firm rate.
+    if (appliquer('shippingFee', 'les frais de port', shippingFee, preview.shippingFee, avant?.shippingFee, setShippingFee)) {
+      setShippingKind(preview.shippingFee === null ? 'UNKNOWN' : preview.shippingKind)
     }
-    if (preview.buyerProtectionFee !== null) {
-      appliquer('buyerProtectionFee', 'la protection acheteur', buyerProtectionFee,
-        String(preview.buyerProtectionFee), setBuyerProtectionFee)
-    }
+    appliquer('buyerProtectionFee', 'la protection acheteur', buyerProtectionFee, preview.buyerProtectionFee,
+      avant?.buyerProtectionFee, setBuyerProtectionFee)
     // The photos never replace a selection in progress: they are added
-    // to what is already there, without duplicates.
-    if (preview.imageUrls.length > 0) {
-      setPhotoUrls((prev) => Array.from(new Set([...prev, ...preview.imageUrls])))
-    }
+    // to what is already there, without duplicates. Those of the listing before leave with it.
+    setPhotoUrls((prev) =>
+      Array.from(new Set([...prev.filter((photo) => !avant?.imageUrls.includes(photo)), ...preview.imageUrls])),
+    )
+    setDernierePreview(preview)
+    if (avant && !(avant.externalId && avant.externalId === preview.externalId)) setAnnoncesRemplacees((n) => n + 1)
     // The platform follows the detected source as long as the user has not
     // chosen it themselves - it is an observed fact, not an assumption.
-    if (preview.source !== 'OTHER' && !saisisParUtilisateur.has('platform')) {
+    if ((preview.source !== 'OTHER' || avant) && !saisisParUtilisateur.has('platform')) {
       setPlatform(preview.source)
     }
     if (preview.url) setUrl(preview.url)
@@ -406,6 +409,11 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
     setDescription('')
     setPhotoUrls([])
     setShippingKind('UNKNOWN')
+    setPlatform('VINTED')
+    setCondition('VERY_GOOD')
+    setConditionAppliesToContainer(false)
+    setExternalListingId('')
+    setDernierePreview(null)
     setSaisisParUtilisateur(new Set())
     setAskingPrice('')
     setShippingFee('')
@@ -725,6 +733,8 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
           <LotContentList items={items} ligneEnCours={ligneEnCours} onRemove={removeItem} />
 
           <ListingDetectionPanel
+            // Another listing: what the photos of the one before showed is not in it.
+            key={annoncesRemplacees}
             title={rawTitle}
             description={description}
             imageUrls={photoUrls}

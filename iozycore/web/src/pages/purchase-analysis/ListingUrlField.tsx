@@ -70,19 +70,18 @@ export function ListingUrlField({
   /** Receives what was read; the caller decides what to do with it, field by field. */
   onResolved: (preview: ListingPreviewDto) => { conserves: string[] }
 }) {
-  // What was read, per URL. The same link can be "pasted" several times
-  // (typing, re-render, return to the field): a listing is read once per URL,
-  // and the screen derives its preview from the URL of the moment - an
-  // emptied or edited field shows nothing, with no reset in an effect.
-  const [readings, setReadings] = useState<ReadonlyMap<string, { preview: ListingPreviewDto; conserves: string[] }>>(
-    () => new Map(),
-  )
+  // What was read, and for which link. The same link can be "pasted" several
+  // times (typing, re-render, return to the field): it is read once, and the
+  // screen derives its preview from the URL of the moment - an emptied or
+  // edited field shows nothing, with no reset in an effect. Only the LAST
+  // reading counts: the fields now hold it, so an older link is read again.
+  const [lastReading, setLastReading] = useState<{ link: string; preview: ListingPreviewDto; conserves: string[] } | null>(null)
 
   const source = detecterSource(url)
   const toResolve = url.trim()
   const urlPlausible = toResolve.length > 0 && estUneUrlPlausible(toResolve)
   const lienInvalide = toResolve.length > 0 && !urlPlausible
-  const reading = urlPlausible ? readings.get(toResolve) : undefined
+  const reading = urlPlausible && lastReading?.link === toResolve ? lastReading : undefined
   const preview = reading?.preview ?? null
   const conserves = reading?.conserves ?? []
 
@@ -96,7 +95,8 @@ export function ListingUrlField({
       // appliquerPreview already guards each field one by one: passing it an empty
       // read fills nothing else.
       const { conserves: kept } = onResolved(resultat)
-      setReadings((before) => new Map(before).set(link, { preview: resultat, conserves: kept }))
+      // The form now holds the short address the source gave: it is this listing, not another one to read.
+      setLastReading({ link: resultat.url ?? link, preview: resultat, conserves: kept })
     },
   })
 

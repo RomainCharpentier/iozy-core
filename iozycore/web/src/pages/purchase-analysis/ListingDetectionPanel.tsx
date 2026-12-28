@@ -118,7 +118,9 @@ export function ListingDetectionPanel({
         imageUrls: avecPhotos && imageUrls.length > 0 ? imageUrls : undefined,
         entityTypeCode: 'MANGA',
       }),
-    onSuccess: (reponse) => setResultat(reponse),
+    // Reading the text again never throws away what the photos showed: that took an engine call.
+    onSuccess: (reponse, avecPhotos) => 
+      setResultat((avant) => (!avecPhotos && avant?.items.some((item) => item.sources.some((s) => s !== 'TEXT')) ? avant : reponse)),
   })
 
   /**

@@ -13,7 +13,9 @@ const { api } = vi.hoisted(() => ({
 }))
 vi.mock('@/common/api/purchaseAnalysis', () => api)
 // Out of the subject: each one reads the server on its own.
-vi.mock('./PurchaseAnalysisResultCard', () => ({ PurchaseAnalysisResultCard: () => null }))
+vi.mock('./PurchaseAnalysisResultCard', () => ({
+  PurchaseAnalysisResultCard: ({ onReset }: { onReset: () => void }) => <button onClick={onReset}>Nouvelle analyse</button>,
+}))
 vi.mock('./ListingDetectionPanel', () => ({ ListingDetectionPanel: () => null }))
 vi.mock('./EditionStatusRow', () => ({
   EditionStatusRow: ({ value, onChange }: { value: string; onChange: (name: string) => void }) => (
@@ -104,6 +106,84 @@ describe('running a saved analysis again', () => {
   it('leaves an unknown shipping empty, and keeps a free one at zero', () => {
     expect(prefillFromListing({ ...listing, shippingKind: 'UNKNOWN', shippingFee: 0 }).shippingFee).toBe('')
     expect(prefillFromListing({ ...listing, shippingKind: 'FREE', shippingFee: 0 }).shippingFee).toBe('0')
+  })
+})
+
+describe('a second listing', () => {
+  const read = (id: string, patch: Partial<ListingPreviewDto>): ListingPreviewDto => ({
+    status: 'SUCCESS', source: 'VINTED', url: null, externalId: id, title: null, description: null,
+    price: null, currency: 'EUR', shippingFee: null, shippingKind: 'UNKNOWN', buyerProtectionFee: null,
+    imageUrls: [], retrievedAt: null, retrievedFields: ['TITLE'], ...patch,
+  })
+  const paste = (link: string) => fireEvent.change(screen.getByLabelText(/Lien de l'annonce/), { target: { value: link } })
+  const long = { timeout: 3000 }
+
+  beforeEach(() => {
+    api.resolveListing.mockImplementation((link: string) =>
+      Promise.resolve(
+        link.endsWith('/1')
+          ? read('1', { title: 'Lot Pluto', price: 12, shippingFee: 3, shippingKind: 'FIXED' as never, imageUrls: ['https://images.test/pluto.jpg'] })
+          : read('2', { title: 'Lot Monster', price: 20, imageUrls: ['https://images.test/monster.jpg'] }),
+      ),
+    )
+  })
+
+  async function analyse() {
+    fireEvent.change(screen.getByLabelText('Série'), { target: { value: 'Monster' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Édition/ }))
+    fireEvent.change(screen.getByLabelText(/^Tomes/), { target: { value: '1' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Analyser ce lot' }))
+    await waitFor(() => expect(api.analyzeListing).toHaveBeenCalled())
+    return api.analyzeListing.mock.lastCall![0]
+  }
+
+  it('takes the place of the first one, price and photos included', async () => {
+    open('/purchase-analysis')
+    paste('https://www.vinted.fr/items/1')
+    expect(await screen.findByRole('heading', { name: 'Lot Pluto' }, long)).toBeInTheDocument()
+    paste('https://www.vinted.fr/items/2')
+    expect(await screen.findByRole('heading', { name: 'Lot Monster' }, long)).toBeInTheDocument()
+
+    expect(await analyse()).toMatchObject({
+      rawTitle: 'Lot Monster', shippingFee: undefined, shippingKind: 'UNKNOWN',
+      photoUrls: ['https://images.test/monster.jpg'], externalListingId: '2',
+    })
+  })
+
+  it('is not the same listing under its short address: read once, and kept', async () => {
+    api.resolveListing.mockResolvedValueOnce(read('1', { title: 'Lot Pluto', price: 12, url: 'https://www.vinted.fr/items/1-pluto' }))
+    open('/purchase-analysis')
+    paste('https://www.vinted.fr/items/1?ref=mail')
+    await screen.findByRole('heading', { name: 'Lot Pluto' }, long)
+    expect(screen.getByLabelText(/Lien de l'annonce/)).toHaveValue('https://www.vinted.fr/items/1-pluto')
+    await new Promise((done) => setTimeout(done, 900))
+
+    expect(api.resolveListing).toHaveBeenCalledOnce()
+  })
+
+  it('gives the first one back when its link is pasted again', async () => {
+    open('/purchase-analysis')
+    paste('https://www.vinted.fr/items/1')
+    await screen.findByRole('heading', { name: 'Lot Pluto' }, long)
+    paste('https://www.vinted.fr/items/2')
+    await screen.findByRole('heading', { name: 'Lot Monster' }, long)
+    paste('https://www.vinted.fr/items/1')
+    expect(await screen.findByRole('heading', { name: 'Lot Pluto' }, long)).toBeInTheDocument()
+  })
+
+  it('starts from nothing after "Nouvelle analyse"', async () => {
+    api.analyzeListing.mockResolvedValueOnce({})
+    api.getAnalysisById.mockResolvedValue({ id: 'a-1', requestedAt: listing.requestedAt, listing })
+    open('/purchase-analysis/history/a-1')
+    fireEvent.click(await screen.findByRole('link', { name: "Refaire l'analyse" }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Analyser ce lot' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle analyse' }))
+    paste('https://www.vinted.fr/items/2')
+    await screen.findByRole('heading', { name: 'Lot Monster' }, long)
+
+    expect(await analyse()).toMatchObject({
+      platform: 'VINTED', condition: 'VERY_GOOD', conditionAppliesToContainer: false, askingPrice: 20,
+    })
   })
 })
 

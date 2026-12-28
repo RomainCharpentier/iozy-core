@@ -4652,3 +4652,10 @@ Relancer l'import BoardGameGeek remettait dans la collection un jeu marqué vend
 ## Lot 496 : l'édition suit le nouveau titre
 
 Après avoir renommé « X » en « Y », une nouvelle œuvre « X » recevait l'édition de l'ancienne. L'édition de référence prend maintenant le nouveau titre ; V64 aligne celles déjà renommées.
+
+
+## Lot 497 : les vrais tomes de One Piece
+
+La BnF numérote aussi les coffrets : « One piece. 1 » (2021) en contient douze. Une notice de plusieurs volumes n'est plus un tome. Quand un tome a plusieurs tirages, la jaquette est celle du dernier : la BnF n'a presque pas d'images d'avant 2007. Le stock des recherches se relit (`CHAIN_VERSION` 2).
+
+Le total reste inconnu quand les tomes n'ont pas d'édition : c'est l'édition qui porte le total.

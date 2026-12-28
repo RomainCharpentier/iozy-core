@@ -2,6 +2,7 @@ package com.iozycore.manga.infrastructure.metadata;
 
 import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.StoredVolumeSearchKey;
+import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,7 @@ public class JpaVolumeSearchCacheRepositoryAdapter implements VolumeSearchCacheR
     @Override
     public List<StoredVolumeSearchKey> findKeysByEntityTypeId(UUID entityTypeId) {
         return jpaRepository.findAllByEntityTypeId(entityTypeId).stream()
+                .filter(row -> row.getChainVersion() == TomeSearchService.CHAIN_VERSION)
                 .map(row -> new StoredVolumeSearchKey(row.getSeriesTitle(), row.getAuthor(), row.getFetchedAt()))
                 .toList();
     }

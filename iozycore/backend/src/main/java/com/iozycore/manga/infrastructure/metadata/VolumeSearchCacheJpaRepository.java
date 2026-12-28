@@ -24,5 +24,7 @@ public interface VolumeSearchCacheJpaRepository extends JpaRepository<VolumeSear
         String getAuthor();
 
         Instant getFetchedAt();
+
+        int getChainVersion();
     }
 }

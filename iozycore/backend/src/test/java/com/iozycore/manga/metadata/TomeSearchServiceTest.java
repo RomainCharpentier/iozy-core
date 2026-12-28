@@ -17,6 +17,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** The volumes and editions of a manga - tests taken out of MetadataSearchServiceTest in Batch 132. */
 class TomeSearchServiceTest {
 
+    @Test
+    void a_volume_shows_the_cover_of_its_latest_printing() {
+        List<VolumeCandidate> found = TomeSearchService.finaliser(List.of(
+                new VolumeCandidate("Glénat", 7, "old", "T7", "2-7234-3622-5", 2001, "2001"),
+                new VolumeCandidate("Glénat", 7, "new", "T7", "978-2-7234-8994-2", 2013, "2013"),
+                new VolumeCandidate("Glénat", 7, "middle", "T7", "978-2-7234-6000-3", 2008, "2008")));
+
+        assertThat(found).singleElement().satisfies(volume -> {
+            assertThat(volume.imageUrl()).isEqualTo("new");
+            assertThat(volume.releaseDate()).isEqualTo("2001");
+        });
+    }
+
     private static final EntityType MANGA = new EntityType(UUID.randomUUID(), "MANGA", "Manga", Set.of(), Set.of());
 
     @Test
@@ -544,9 +557,9 @@ class TomeSearchServiceTest {
         EntityType off = MANGA.withDisabledSources(java.util.Set.of("BNF", "GOOGLE_BOOKS", "OPEN_LIBRARY"));
         FakeVolumeSearchCacheRepository durableStorage = new FakeVolumeSearchCacheRepository();
         TomeSearchService service = new TomeSearchService(List.of(), durableStorage);
-        durableStorage.storeFetchedAt(MANGA.id(), "naruto", "kishimoto",
+        durableStorage.storeRow(MANGA.id(), "naruto", "kishimoto",
                 List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1")),
-                java.time.Instant.now().minus(java.time.Duration.ofDays(90)));
+                java.time.Instant.now().minus(java.time.Duration.ofDays(90)), TomeSearchService.CHAIN_VERSION - 1);
 
         assertThat(service.refreshUnlessUnavailable(off, "Naruto", "Kishimoto", List.of(), null))
                 .isEqualTo(TomeSearchService.CalendarRefresh.SILENT);
@@ -560,10 +573,10 @@ class TomeSearchServiceTest {
         EntityType withoutGoogle = MANGA.withDisabledSources(java.util.Set.of("GOOGLE_BOOKS"));
         for (boolean nightly : new boolean[]{true, false}) {
             FakeVolumeSearchCacheRepository durableStorage = new FakeVolumeSearchCacheRepository();
-            durableStorage.storeFetchedAt(MANGA.id(), "naruto", "kishimoto",
+            durableStorage.storeRow(MANGA.id(), "naruto", "kishimoto",
                     List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1", null, null, "2027-03-05"),
                             new VolumeCandidate("Kana", 2, null, "Naruto - Tome 2")),
-                    java.time.Instant.now().minus(java.time.Duration.ofDays(90)));
+                    java.time.Instant.now().minus(java.time.Duration.ofDays(90)), TomeSearchService.CHAIN_VERSION - 1);
             TomeSearchService service = new TomeSearchService(List.of(new FakeVolumeSearchProvider(
                     List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1", null, null, "2027"),
                             new VolumeCandidate("Kana", 3, null, "Naruto - Tome 3")))), durableStorage);

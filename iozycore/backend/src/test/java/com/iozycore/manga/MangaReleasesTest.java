@@ -13,6 +13,7 @@ import com.iozycore.manga.domain.followededition.FollowedEdition;
 import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.StoredVolumeSearchKey;
+import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
 import org.junit.jupiter.api.Test;
@@ -230,7 +231,8 @@ class MangaReleasesTest {
 
         void store(String normalizedTitle, String normalizedAuthor, VolumeCandidate... volumes) {
             store.put(StoredVolumeSearch.key(normalizedTitle, normalizedAuthor),
-                    new StoredVolumeSearch(normalizedTitle, normalizedAuthor, List.of(volumes), Instant.now(), 1));
+                    new StoredVolumeSearch(normalizedTitle, normalizedAuthor, List.of(volumes), Instant.now(),
+                    TomeSearchService.CHAIN_VERSION));
         }
 
         void storeRow(String normalizedTitle, String normalizedAuthor, Instant fetchedAt, int chainVersion,

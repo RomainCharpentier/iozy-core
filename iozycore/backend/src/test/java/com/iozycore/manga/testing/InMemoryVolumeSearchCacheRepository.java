@@ -2,6 +2,7 @@ package com.iozycore.manga.testing;
 
 import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.StoredVolumeSearchKey;
+import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
 
@@ -20,7 +21,8 @@ public class InMemoryVolumeSearchCacheRepository implements VolumeSearchCacheRep
 
     public void store(String normalizedTitle, String normalizedAuthor, VolumeCandidate... volumes) {
         store.put(StoredVolumeSearch.key(normalizedTitle, normalizedAuthor),
-                new StoredVolumeSearch(normalizedTitle, normalizedAuthor, List.of(volumes), Instant.now(), 1));
+                new StoredVolumeSearch(normalizedTitle, normalizedAuthor, List.of(volumes), Instant.now(),
+                        TomeSearchService.CHAIN_VERSION));
     }
 
     @Override
@@ -48,6 +50,7 @@ public class InMemoryVolumeSearchCacheRepository implements VolumeSearchCacheRep
     @Override
     public List<StoredVolumeSearchKey> findKeysByEntityTypeId(UUID entityTypeId) {
         return store.values().stream()
+                .filter(stored -> stored.chainVersion() == TomeSearchService.CHAIN_VERSION)
                 .map(stored -> new StoredVolumeSearchKey(stored.seriesTitle(), stored.author(), stored.fetchedAt()))
                 .toList();
     }

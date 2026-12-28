@@ -43,6 +43,7 @@ public interface VolumeSearchCacheRepository {
      */
     List<StoredVolumeSearch> findAllByEntityTypeIdAndSeriesTitleIn(UUID entityTypeId, Collection<String> seriesTitles);
 
-    /** The stored keys of this type and their freshness, without the volumes - to choose what to read again at night (batch 146). */
+    /** The stored keys of this type and their freshness, without the volumes - to choose what to read again at night
+     *  (batch 146). A row written by an older chain is left out: it has to be read again. */
     List<StoredVolumeSearchKey> findKeysByEntityTypeId(UUID entityTypeId);
 }

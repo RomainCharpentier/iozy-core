@@ -96,6 +96,8 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     // "T. 7", "7" - the MARC field 200$h usually contains just the
     // number, but we stay tolerant of a possible prefix.
     private static final Pattern VOLUME_NUMBER = Pattern.compile("(\\d+)");
+    /** 215$a of a box set: "12 vol.", where a volume says "187 p." or "1 vol. (192 p.)". */
+    private static final Pattern SEVERAL_VOLUMES = Pattern.compile("^\\s*(?:[2-9]|\\d{2,})\\s+vol\\b");
     private static final Pattern ANNEE = Pattern.compile("(1[89]\\d{2}|20\\d{2})");
 
     private final HttpClient httpClient = HttpClient.newBuilder()
@@ -333,6 +335,10 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // verte") and which came out as "Hachette jeunesse" 15 and 11
             // volumes next to Kana and Glénat. Mangacollec does not count them.
             if (estUnRomanJeunesse(record)) {
+                continue;
+            }
+            if (isBoxSet(record)) {
+                // "One piece. 1" (2021) is a box of the first twelve volumes: its number is not a volume's.
                 continue;
             }
             // Case-insensitive comparison (checked manually: the
@@ -614,6 +620,12 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             }
         }
         return false;
+    }
+
+    private static boolean isBoxSet(Element record) {
+        Element physical = firstDatafield(record, "215");
+        String extent = physical == null ? null : subfield(physical, "a");
+        return extent != null && SEVERAL_VOLUMES.matcher(extent).find();
     }
 
     private static List<Element> datafields(Element record, String tag) {

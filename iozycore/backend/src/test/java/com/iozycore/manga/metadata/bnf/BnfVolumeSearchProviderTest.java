@@ -349,6 +349,20 @@ class BnfVolumeSearchProviderTest {
         assertThat(result).extracting(VolumeCandidate::title).noneMatch(titre -> titre.contains("Konoha"));
     }
 
+    @Test
+    void a_box_set_never_takes_the_place_of_a_volume() throws Exception {
+        // Read on 2026-12-28: "One piece. 1" (2021, 82,80 EUR) holds the first twelve volumes.
+        String box = tome("One piece", null, "1").replace("<mxc:datafield tag=\"214\"", """
+                <mxc:datafield tag="215" ind1=" " ind2=" "><mxc:subfield code="a">12 vol.</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="214\"""");
+        String volume = tome("One piece", null, "2").replace("<mxc:datafield tag=\"214\"", """
+                <mxc:datafield tag="215" ind1=" " ind2=" "><mxc:subfield code="a">1 vol. (208 p.)</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="214\"""");
+
+        assertThat(new BnfVolumeSearchProvider().parse(plusieursNotices(box, volume), "One Piece"))
+                .extracting(VolumeCandidate::volumeNumber).containsExactly(2);
+    }
+
     private static String tome(String serie, String sousTitre, String numero) {
         return """
                 <srw:record>

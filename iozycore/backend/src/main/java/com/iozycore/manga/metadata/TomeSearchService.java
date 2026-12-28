@@ -63,8 +63,9 @@ public class TomeSearchService {
      * stored wrong (an edition missed, a volume misfiled): every row of an older
      * version is then read again when its series is opened, without a migration.
      * 1 = the chain in place when V37 was written (rows older than V37 have 0).
+     * 2 = no box set among the volumes, the cover of the latest printing.
      */
-    static final int CHAIN_VERSION = 1;
+    public static final int CHAIN_VERSION = 2;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly
@@ -101,10 +102,10 @@ public class TomeSearchService {
                 .map(StoredVolumeSearch::volumes);
     }
 
-    /** With every volume source switched off, nothing will ever replace the row: it does not expire. */
+    /** With every volume source switched off, nothing will ever replace the row: it does not expire, whatever the chain that wrote it. */
     public static boolean isFresh(StoredVolumeSearch stored, EntityType entityType) {
-        return stored.chainVersion() == CHAIN_VERSION
-                && (nobodyToAsk(entityType) || stored.fetchedAt().isAfter(Instant.now().minus(DURABLE_EXPIRY)));
+        return nobodyToAsk(entityType) || (stored.chainVersion() == CHAIN_VERSION
+                && stored.fetchedAt().isAfter(Instant.now().minus(DURABLE_EXPIRY)));
     }
 
     private static boolean nobodyToAsk(EntityType entityType) {
@@ -125,7 +126,6 @@ public class TomeSearchService {
             return answered;
         }
         return volumeSearchCacheRepository.find(entityType.id(), normalizedTitle, normalizedAuthor)
-                .filter(stored -> stored.chainVersion() == CHAIN_VERSION)
                 .map(stored -> finaliser(mergeVolumes(answered, stored.volumes())))
                 .orElse(answered);
     }
@@ -497,18 +497,21 @@ public class TomeSearchService {
         return new ArrayList<>(byKey.values());
     }
 
-    /** The first one met keeps its fields; only a missing cover is taken from the second -
+    /** The first one met keeps its fields; the cover is the one of the latest printing (the BnF gives an
+     *  address for every record, but has no image behind most of those from before 2007) -
      *  and the most precise release date of the two, wherever it comes from (batch 146): the BnF comes
      *  first and only dates to the year, Google Books knows the day. */
     private static VolumeCandidate fusionnerTome(VolumeCandidate existing, VolumeCandidate replacement) {
         String releaseDate = VolumeCandidate.mostPreciseReleaseDate(existing.releaseDate(), replacement.releaseDate());
-        if (existing.imageUrl() != null || replacement.imageUrl() == null) {
+        boolean laterPrinting = existing.annee() != null && replacement.annee() != null
+                && replacement.annee() > existing.annee();
+        if (replacement.imageUrl() == null || (existing.imageUrl() != null && !laterPrinting)) {
             return java.util.Objects.equals(releaseDate, existing.releaseDate()) ? existing
                     : new VolumeCandidate(existing.edition(), existing.volumeNumber(), existing.imageUrl(), existing.title(),
                             existing.isbn(), existing.annee(), releaseDate);
         }
         return new VolumeCandidate(existing.edition(), existing.volumeNumber(), replacement.imageUrl(), existing.title(),
-                null, null, releaseDate);
+                laterPrinting ? replacement.isbn() : null, laterPrinting ? replacement.annee() : null, releaseDate);
     }
 
     /**

@@ -130,6 +130,17 @@ class MangaCoverBackfillTest {
     }
 
     @Test
+    void searches_again_a_series_whose_stored_result_comes_from_an_older_chain() {
+        Entity complete = serie("One Piece", "Eiichiro Oda");
+        tome(complete, 1, "Glénat", "https://ok/1.jpg");
+        entities.save(complete);
+        cache.save(EntityTypeFixtures.MANGA.id(), "one piece", "eiichiro oda", List.of(), TomeSearchService.CHAIN_VERSION - 1,
+                java.time.Instant.now());
+
+        assertThat(backfill(10).run().seriesSearched()).isEqualTo(1);
+    }
+
+    @Test
     void stops_at_the_first_silent_provider_after_keeping_what_it_got_and_bounds_a_run() {
         Entity a = serie("A", "Auteur A");
         Variant a1 = tome(a, 1, "Kana", null);

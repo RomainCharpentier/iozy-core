@@ -303,7 +303,8 @@ class MangaReleaseRefreshTest {
         private final Map<String, StoredVolumeSearch> store = new HashMap<>();
 
         void store(String title, String author, Instant fetchedAt, VolumeCandidate... volumes) {
-            store.put(StoredVolumeSearch.key(title, author), new StoredVolumeSearch(title, author, List.of(volumes), fetchedAt, 1));
+            store.put(StoredVolumeSearch.key(title, author), new StoredVolumeSearch(title, author, List.of(volumes), fetchedAt,
+                    TomeSearchService.CHAIN_VERSION));
         }
 
         /** The hundreds of seconds of the stored instant - enough to say "now" without freezing the clock of save(). */

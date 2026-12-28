@@ -527,6 +527,9 @@ export function EntityDetailPage() {
   const entity = entityQuery.data ?? null
   const ownerships = ownershipsQuery.data ?? []
   const experiences = experiencesQuery.data ?? []
+  /** Owned, then wished, then neither: which of two pages of one volume a tile stands for. */
+  const detention = (variantId: string) =>
+    ownerships.some((o) => o.variantId === variantId && o.status === 'OWNED') ? 2 : wishlist.variantsVoulus.has(variantId) ? 1 : 0
   const entityType = entityTypesQuery.data?.find((t) => t.id === entity?.entityTypeId)
   const isManga = entityType?.code === 'MANGA'
   const couvertureUrl = entity ? coverImageUrlFrom(entity.attributes) : null
@@ -639,7 +642,7 @@ export function EntityDetailPage() {
   if (!entity) return null
 
   const totalTomes = groupeActif?.totalVolumes ?? null
-  const tuiles = groupeActif ? buildTiles(groupeActif, entity.variants) : []
+  const tuiles = groupeActif ? buildTiles(groupeActif, entity.variants, detention) : []
 
   const auteur = creatorFrom(entity.attributes)
   const ongoing = isSeriesOngoing(entity.attributes)
@@ -771,7 +774,7 @@ export function EntityDetailPage() {
   const annulerAjout = (ajouts: QuickAddResponse[]) => annulationAcquisition(ajouts, queryClient, toast, () => toast('Ajout annulé'))
 
   function basculerEnvieDuTome(numero: number, groupe = groupeActif) {
-    const tuile = entity && groupe && buildTiles(groupe, entity.variants).find((t) => t.volumeNumber === numero)
+    const tuile = entity && groupe && buildTiles(groupe, entity.variants, detention).find((t) => t.volumeNumber === numero)
     const entree = tuile?.variant ? wishlist.entryForVariant(tuile.variant.id) : undefined
     const cible = { entityId, volumeNumber: numero, edition: groupe?.editionName || undefined }
     if (entree) wishlist.remove(entree.id, cible)

@@ -4537,3 +4537,8 @@ Si un autre compte se connecte dans un autre onglet, celui qui reste ouvert oubl
 ## Lot 473 : un favori retrouve sa place
 
 Retirer un favori puis « Annuler » le remettait en dernier. Il revient devant celui qui le suivait.
+
+
+## Lot 474 : un tome catalogué deux fois
+
+Le même numéro peut exister avec et sans nom d'édition. La page prenait l'un ou l'autre au hasard, donc un tome possédé pouvait s'afficher manquant. Celui qu'on possède compte d'abord, puis celui qu'on veut.

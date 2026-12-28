@@ -43,6 +43,14 @@ describe('buildTiles', () => {
     expect(tuiles.at(-1)?.status).toBe('owned')
   })
 
+  it('attaches the volume of the edition when the same number is also catalogued without one', () => {
+    const groupe = { ...edition({ nom: 'Kana', possedes: [3], total: 3 }), sourceEditions: ['Kana', ''] }
+    const kana = { ...tome(3, { edition: 'Kana' }), id: 'kana' }
+
+    expect(buildTiles(groupe, [kana, tome(3)], (id) => Number(id === 'kana')).at(-1)?.variant?.id).toBe('kana')
+    expect(buildTiles(groupe, [tome(3), kana], (id) => Number(id === 'tome-3')).at(-1)?.variant?.id).toBe('tome-3')
+  })
+
   it('attaches to each tile the volume that matches it in the edition of the group', () => {
     const groupe = edition({ nom: 'Glénat', possedes: [1], catalogues: [1, 2], total: 2 })
     const tomes = [tome(1, { edition: 'Glénat' }), tome(2, { edition: 'Glénat' })]

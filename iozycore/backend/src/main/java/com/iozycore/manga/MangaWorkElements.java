@@ -158,7 +158,9 @@ public class MangaWorkElements implements WorkElementsSource {
         for (Variant variant : series.variants()) {
             Integer number = DefaultWorkElements.numberOf(variant.attributes());
             if (number != null && sourceEditions.contains(editionOf(variant))) {
-                variantByNumber.putIfAbsent(number, variant);
+                // The same number can be catalogued twice (with an edition, and without): owned first, then wished.
+                variantByNumber.merge(number, variant, (kept, other) -> holding(other, activeOwnerships, wishes)
+                        > holding(kept, activeOwnerships, wishes) ? other : kept);
             }
         }
         Map<Integer, ReleaseEntry> releaseByNumber = new HashMap<>();
@@ -238,6 +240,10 @@ public class MangaWorkElements implements WorkElementsSource {
         elements.addAll(unnumbered);
         return Optional.of(new WorkElements(series.id(), elements,
                 total == null ? null : total + unnumbered.size()));
+    }
+
+    private static int holding(Variant variant, List<Ownership> activeOwnerships, List<WishlistEntry> wishes) {
+        return isHeld(variant, activeOwnerships, List.of()) ? 2 : isHeld(variant, List.of(), wishes) ? 1 : 0;
     }
 
     private static boolean isHeld(Variant variant, List<Ownership> activeOwnerships, List<WishlistEntry> wishes) {

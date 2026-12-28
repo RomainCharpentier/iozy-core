@@ -33,7 +33,7 @@ export interface TomeTile {
  * makes a volume put in the wishes just now (and therefore cataloged just now, see
  * TomeResolver) carry its state at once instead of falling back to a purely
  * deduced tile, with no identity to attach the wish to. */
-export function buildTiles(group: EditionProgressDto, variants: VariantDto[]): TomeTile[] {
+export function buildTiles(group: EditionProgressDto, variants: VariantDto[], holding: (variantId: string) => number = () => 0): TomeTile[] {
   const owned = group.ownedVolumeNumbers
   const totalVolumes = group.totalVolumes
   const variantsByNumber = new Map<number, VariantDto>()
@@ -43,7 +43,10 @@ export function buildTiles(group: EditionProgressDto, variants: VariantDto[]): T
   const sourceSet = new Set(group.sourceEditions)
   for (const variant of variants) {
     const num = numeroDe(variant)
-    if (num !== null && sourceSet.has(editionDe(variant))) variantsByNumber.set(num, variant)
+    if (num === null || !sourceSet.has(editionDe(variant))) continue
+    // The same number can be catalogued twice (with an edition, and without): the most held one counts.
+    const kept = variantsByNumber.get(num)
+    if (!kept || holding(variant.id) > holding(kept.id)) variantsByNumber.set(num, variant)
   }
   const ownedSet = new Set(owned)
 

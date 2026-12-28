@@ -74,6 +74,21 @@ class MangaWorkElementsTest {
     }
 
     @Test
+    void a_volume_catalogued_twice_is_the_owned_one() {
+        Entity serie = Entity.create(EntityTypeFixtures.MANGA.id(), "Akira");
+        serie.addVariant("Tome 3", Map.of("volumeNumber", 3));
+        Variant kana = serie.addVariant("Tome 3 — Kana", Map.of("edition", "Kana", "volumeNumber", 3));
+        entities.save(serie);
+        Ownership copy = Ownership.acquire(serie.id(), kana.id(), OwnershipCondition.NEW, TODAY, null);
+
+        WorkElement three = elementsOf(serie, List.of(copy), List.of(), List.of()).elements().stream()
+                .filter(e -> Integer.valueOf(3).equals(e.number())).findFirst().orElseThrow();
+
+        assertThat(three.state()).isEqualTo(WorkElement.State.OWNED);
+        assertThat(three.ownershipId()).isEqualTo(copy.id());
+    }
+
+    @Test
     void without_a_total_the_total_stays_unknown_and_only_known_numbers_are_listed() {
         Entity serie = Entity.create(EntityTypeFixtures.MANGA.id(), "Sans total");
         Variant one = serie.addVariant("Tome 1", Map.of("edition", "Kana", "volumeNumber", 1));

@@ -352,6 +352,19 @@ describe('the one-by-one validation', () => {
     expect(screen.queryByRole('button', { name: 'Rien de coché à ajouter' })).not.toBeInTheDocument()
   })
 
+  it('picks no edition for a series whose editions were never looked up', async () => {
+    const without = (serie: string) => {
+      const read = nouvelle(serie, 1)
+      return { ...read, item: { ...read.item, editionHint: null } }
+    }
+    api.analyserLEtagere.mockResolvedValue({ ...LECTURE, items: [without('Bleach'), without('Berserk')] })
+    const user = await envoyerUnePhoto()
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Édition' })).toHaveValue('Édition standard'))
+    await auRecapitulatif(user)
+
+    expect(screen.getAllByRole('combobox', { name: /Édition/ }).map((liste) => (liste as HTMLSelectElement).value)).toEqual(['Édition standard', ''])
+  })
+
   it('keeps the way out of the excerpt closed while its add is on its way', async () => {
     api.importerDepuisLEtagere.mockReturnValueOnce(new Promise(() => {}))
     const user = await envoyerUnePhoto()

@@ -4592,3 +4592,8 @@ Un ISBN à 10 chiffres saisi dans le catalogue est lu comme un EAN-13, comme sur
 ## Lot 484 : la palette lit ce qui est tapé
 
 « frieren 1 » puis « 4 » et Entrée très vite ajoutait le tome 1.
+
+
+## Lot 485 : pas d'édition choisie sans avoir cherché
+
+À l'import photo, aller droit au récapitulatif écrivait « Édition standard » pour des séries dont les éditions n'avaient jamais été cherchées. Il faut maintenant la choisir.

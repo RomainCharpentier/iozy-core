@@ -21,7 +21,7 @@ export interface ChoixPossibles {
   proposees: string[]
   /** The sources are being asked: the list may still grow. */
   enRecherche: boolean
-  /** The pick when there is exactly one choice and the list is complete; otherwise nothing. */
+  /** The pick when there is exactly one choice and the sources were asked; otherwise nothing. */
   parDefaut: string
 }
 
@@ -85,6 +85,8 @@ export function useEditionsDesSeries({
     const reconnues = distincts([...serie.editionOptions.map((option) => option.editionName), ...trouvees])
     const connues = reconnues.length > 0 ? reconnues : distincts(serie.editionLue ? [serie.editionLue] : [])
     const proposees = connues.length > 0 || enRecherche ? connues : [EDITION_PAR_DEFAUT]
-    return { proposees, enRecherche, parDefaut: !enRecherche && proposees.length === 1 ? proposees[0] : '' }
+    // Never asked is not "none found": the standard edition is then a choice, not the pick.
+    const jamaisCherchee = connues.length === 0 && recherche?.isPending === true
+    return { proposees, enRecherche, parDefaut: !enRecherche && !jamaisCherchee && proposees.length === 1 ? proposees[0] : '' }
   }
 }

@@ -198,7 +198,8 @@ export function ScanPage() {
         : candidate.attributes
       const result = await quickAdd({
         entityTypeId: pending.entityTypeId,
-        title: candidate.title,
+        // The work the menu showed: the server only folds case and accents, "×" would make a second one.
+        title: pending.existingEntity?.title ?? candidate.title,
         // Scanning and adding takes one click: the condition is no longer asked
         // in advance (user decision of 2026-08-27), it is fixed on
         // the copy from the detail page (see OwnershipDetails).

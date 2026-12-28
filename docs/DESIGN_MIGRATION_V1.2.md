@@ -4427,3 +4427,8 @@ Le tag et « Incomplètes / Complètes » vivent dans l'adresse (`?tag=…&etat=
 ## Lot 452 : un catalogue en panne n'est pas vide
 
 Quand les œuvres ou les exemplaires ne se lisent pas, le Catalogue disait « Aucune œuvre », ou montrait comme manquant ce qu'on possède. Il le dit maintenant, avec « Réessayer ».
+
+
+## Lot 453 : un scan rejoint son œuvre
+
+Le menu du scan reconnaissait « Hunter × Hunter » pour « Hunter x Hunter », mais l'ajout envoyait le second titre et créait une deuxième fiche. Il envoie celui de l'œuvre montrée.

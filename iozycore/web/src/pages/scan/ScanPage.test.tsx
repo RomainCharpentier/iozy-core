@@ -115,6 +115,20 @@ describe('a scanned volume', () => {
   })
 })
 
+describe('a scanned volume of a known work', () => {
+  it('joins the work the menu shows, whatever the sign in its title', async () => {
+    metadata.lookupBarcode.mockResolvedValue({
+      source: 'GOOGLE_BOOKS', externalId: 'x', title: 'Hunter x Hunter', imageUrl: null, attributes: {}, volume: { number: 1, edition: null },
+    })
+    api.searchEntities.mockResolvedValue([{ id: 'hxh', title: 'Hunter × Hunter' }])
+    oeuvres.fetchWork.mockResolvedValue({ entityId: 'hxh', elements: [] })
+    await scanned()
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’achète' }))
+
+    expect(api.quickAdd).toHaveBeenCalledWith(expect.objectContaining({ title: 'Hunter × Hunter', volumeNumber: 1 }))
+  })
+})
+
 describe('a scan in a shop', () => {
   it('says first where the volume stands: not here when IozyCore does not know the work', async () => {
     rendre()

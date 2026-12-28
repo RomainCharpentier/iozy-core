@@ -151,13 +151,15 @@ export function usePropositionTomes({
           byHand,
         })
         identifiant = resultat.entityId
+        // Saved: a second try after a failure must not add a second copy.
+        setSelection((prev) => new Set([...prev].filter((cle) => cle !== volumeKey(candidat))))
       }
       return identifiant
     },
+    // No condition on `entityId`: the add may have just CREATED
+    // the work, in which case the progress of the whole collection also changes.
+    // Not on a failure: reading the work again can replace this screen, and the selection with it.
     onSuccess: (identifiant) => {
-      setSelection(new Set())
-      // No condition on `entityId`: the add may have just CREATED
-      // the work, in which case the progress of the whole collection also changes.
       invaliderApresPossession(queryClient)
       if (identifiant) onAjoute?.(identifiant)
     },

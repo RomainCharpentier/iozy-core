@@ -4432,3 +4432,8 @@ Quand les œuvres ou les exemplaires ne se lisent pas, le Catalogue disait « Au
 ## Lot 453 : un scan rejoint son œuvre
 
 Le menu du scan reconnaissait « Hunter × Hunter » pour « Hunter x Hunter », mais l'ajout envoyait le second titre et créait une deuxième fiche. Il envoie celui de l'œuvre montrée.
+
+
+## Lot 454 : ajouter des tomes sans doublon
+
+Après une panne au milieu d'un ajout, « Ajouter » renvoyait tout et doublait les tomes déjà enregistrés. Chaque tome quitte la liste une fois écrit. Les numéros 0 et 1,5 sont refusés.

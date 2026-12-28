@@ -69,3 +69,28 @@ it('asks the volume of a manga typed by hand, and never offers those of a namesa
   )
   expect(metadata.searchVolumes).not.toHaveBeenCalled()
 })
+
+it('sends again only the volumes that were not saved', async () => {
+  open(MANGA.id, 'Doubt')
+  const number = await screen.findByLabelText('Tome n°')
+  await userEvent.type(number, '3')
+  await userEvent.click(screen.getByRole('button', { name: 'Ajouter ce tome à la liste' }))
+  await userEvent.type(number, '4')
+  entities.quickAdd.mockResolvedValueOnce({ entityId: 'x' }).mockRejectedValueOnce(new Error('Le serveur ne répond pas'))
+  // The first volume created the work: reading it now would leave for its page, with the rest of the list lost.
+  entities.searchEntities.mockResolvedValue([{ id: 'x', entityTypeId: MANGA.id, title: 'Doubt' }])
+  await userEvent.click(screen.getByRole('button', { name: 'Ajouter 2 tomes' }))
+  await screen.findByText('Le serveur ne répond pas')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+  await waitFor(() => expect(entities.quickAdd.mock.calls.map(([v]) => v.volumeNumber)).toEqual([3, 4, 4]))
+})
+
+it.each(['0', '1.5'])('refuses the volume number %s and says why', async (typed) => {
+  open(MANGA.id, 'Doubt')
+  await userEvent.type(await screen.findByLabelText('Tome n°'), typed)
+
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
+  expect(screen.getByRole('alert')).toHaveTextContent('Un numéro entier, à partir de 1')
+})

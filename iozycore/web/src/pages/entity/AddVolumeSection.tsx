@@ -66,17 +66,18 @@ export function AddVolumeSection({
   const [edition, setEdition] = useState('')
   const [manualVolumes, setManualVolumes] = useState<ManualVolume[]>([])
 
+  const typed = Number(volumeNumber.trim())
+  const invalide = volumeNumber.trim() !== '' && (!Number.isInteger(typed) || typed <= 0)
   const totalVolumesToAdd = manualVolumes.length + (volumeNumber.trim() ? 1 : 0)
 
   const addMutation = useMutation({
     mutationFn: async () => {
       const items = [...manualVolumes]
-      const trimmedVolumeNumber = volumeNumber.trim()
-      if (trimmedVolumeNumber) {
-        items.push({ volumeNumber: Number(trimmedVolumeNumber), edition: edition.trim() })
-      }
-      if (items.length === 0) return { addedCount: 0, alreadyOwnedCount: 0 }
-
+      if (volumeNumber.trim()) items.push({ volumeNumber: typed, edition: edition.trim() })
+      // The whole batch waits in the list, and each volume leaves it once saved:
+      // after a failure, "Ajouter" sends only what is left.
+      setManualVolumes(items)
+      setVolumeNumber('')
 
       let addedCount = 0
       let alreadyOwnedCount = 0
@@ -97,25 +98,24 @@ export function AddVolumeSection({
           byHand,
         })
         identifiant = result.entityId
+        setManualVolumes((prev) => prev.filter((v) => v !== item))
         if (result.matchedExistingVariant) alreadyOwnedCount++
         else addedCount++
       }
       return { addedCount, alreadyOwnedCount, entityId: identifiant }
     },
+    // Not on a failure: reading the work again can replace this form, and what is left to send with it.
     onSuccess: (resultat) => {
       invaliderApresPossession(queryClient)
       if (resultat.entityId) onAjoute?.(resultat.entityId)
-      setVolumeNumber('')
       setEdition('')
-      setManualVolumes([])
       onFermer()
     },
   })
 
   function queueManualVolume() {
-    const parsed = Number(volumeNumber.trim())
-    if (!volumeNumber.trim() || !Number.isInteger(parsed) || parsed <= 0) return
-    setManualVolumes((prev) => [...prev, { volumeNumber: parsed, edition: edition.trim() }])
+    if (!volumeNumber.trim() || invalide) return
+    setManualVolumes((prev) => [...prev, { volumeNumber: typed, edition: edition.trim() }])
     setVolumeNumber('')
   }
 
@@ -146,6 +146,7 @@ export function AddVolumeSection({
             value={volumeNumber}
             onChange={(e) => setVolumeNumber(e.target.value)}
             placeholder="ex: 12"
+            aria-invalid={invalide}
             className="champ"
           />
         </div>
@@ -165,7 +166,7 @@ export function AddVolumeSection({
         <button
           type="button"
           onClick={queueManualVolume}
-          disabled={!volumeNumber.trim()}
+          disabled={!volumeNumber.trim() || invalide}
           title="Ajouter ce tome à la liste"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface2 text-textPrimary disabled:opacity-50"
         >
@@ -195,13 +196,19 @@ export function AddVolumeSection({
         </ul>
       )}
 
+      {invalide && (
+        <p role="alert" className="text-xs text-danger">
+          Un numéro entier, à partir de 1
+        </p>
+      )}
+
       {addMutation.isError && <ErrorBanner message={addMutation.error.message} />}
 
       <div className="flex gap-2">
         <button
           type="button"
           onClick={() => addMutation.mutate()}
-          disabled={totalVolumesToAdd === 0 || addMutation.isPending}
+          disabled={totalVolumesToAdd === 0 || invalide || addMutation.isPending}
           className="btn-primaire"
         >
           {addMutation.isPending
@@ -214,9 +221,12 @@ export function AddVolumeSection({
           type="button"
           onClick={() => {
             onFermer()
+            // Given up after a failure: the volumes saved before it are shown now.
+            if (addMutation.isError) invaliderApresPossession(queryClient)
+            addMutation.reset()
             setVolumeNumber('')
             setEdition('')
-                  setManualVolumes([])
+            setManualVolumes([])
           }}
           className="rounded-lg px-4 py-2 text-sm text-textDim"
         >

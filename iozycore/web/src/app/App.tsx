@@ -84,6 +84,7 @@ const EditionsPage = page(() => import('@/pages/editions/EditionsPage'), 'Editio
 const EntityTypesPage = page(() => import('@/pages/entity-types/EntityTypesPage'), 'EntityTypesPage')
 const ImportPage = page(() => import('@/pages/profile/import/ImportPage'), 'ImportPage')
 const SharedSpacePage = page(() => import('@/pages/share/SharedSpacePage'), 'SharedSpacePage')
+const MemberProfile = page(() => import('@/pages/share/SharedSpacePage'), 'MemberProfile')
 
 /**
  * EntityTypeFormPage takes a prop: `lazy` returns a component, not an
@@ -220,10 +221,10 @@ function PorteDeVisite({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-/** The public page /u/:pseudo lives outside AppShell (see SharedSpacePage):
- * someone who opens it has no
- * account and must never see the private tab bar nor be able to
- * navigate in it. All the rest of the app stays in AppShell, unchanged.
+/** Without an account, the public page /u/:pseudo lives outside AppShell (see
+ * SharedSpacePage): whoever opens it must never see the private tab bar nor be
+ * able to navigate in it. Signed in, it is a page of the app like the others
+ * (owner, 2026-12-29).
  *
  * <p><b>Pages are loaded on demand</b> from this file. Everything
  * used to go in a single 580 KB bundle: someone who opened "Ma
@@ -240,7 +241,7 @@ export default function App() {
   // The authentication gate replaces the whole screen WITHOUT changing the URL: the
   // title must therefore follow both, otherwise the tab keeps "IozyCore" once
   // the collection is shown.
-  const { compte } = useAuth()
+  const { compte, enCoursDeVerification } = useAuth()
   useDocumentTitleFromHeading(`${pathname}|${compte ? 'connecte' : 'anonyme'}`)
   // Placed here for the same reason: App covers both routing branches,
   // including the public share page that lives outside the shell.
@@ -257,14 +258,20 @@ export default function App() {
             </CoversThroughServer.Provider>
           }
         />
-        <Route
-          path="/u/:pseudo"
-          element={
-            <CoversThroughServer.Provider value={false}>
-              <SharedSpacePage />
-            </CoversThroughServer.Provider>
-          }
-        />
+        {!compte && (
+          <Route
+            path="/u/:pseudo"
+            element={
+              enCoursDeVerification ? (
+                <EnAttente />
+              ) : (
+                <CoversThroughServer.Provider value={false}>
+                  <SharedSpacePage />
+                </CoversThroughServer.Provider>
+              )
+            }
+          />
+        )}
         {/* Outside the door: whoever opens it cannot sign in. */}
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/invitation" element={<InvitationPage />} />
@@ -301,6 +308,7 @@ export default function App() {
                   {/* "Partager" left on 2026-12-11: the public page is set on Profil. */}
                   <Route path="/share" element={<Navigate to="/profile" replace />} />
                   <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/u/:pseudo" element={<MemberProfile />} />
                   <Route path="/import-bgg" element={<ImportBggPage />} />
                   <Route path="/administration" element={<AdministrationPage />} />
                   <Route path="/administration/comptes" element={<ComptesPage />} />

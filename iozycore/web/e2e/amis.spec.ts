@@ -49,6 +49,7 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   await expect(page.getByRole('region', { name: 'Amis', exact: true }).getByRole('link', { name: new RegExp(pseudo) })).toBeVisible()
   await lui.page.goto(`/u/${COMPTE.pseudo}`)
   await expect(lui.page.getByRole('button', { name: 'Retirer de mes amis' })).toBeVisible()
+  await expect(lui.page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible()
 
   // --- What he adds shows on the wall of the suite's account once he opens his activity, not before
   const work = `Mur ${suffixe}`

@@ -4764,3 +4764,9 @@ Maquette validée par le propriétaire (2026-12-29) après une dizaine d'essais.
 - Qui voit quoi : le propriétaire voit tout sur Profil. Un visiteur voit les ajouts, ce qui est en cours, et les notes si le compte les montre. Un ami voit en plus les avis ouverts aux amis, avec leur note.
 
 Perdu : l'édition (« Kurokawa ») sous les jaquettes du profil ; elle reste sur la fiche.
+
+## Lot 510 : le profil d'un ami garde la barre
+
+Constat du propriétaire (2026-12-29) : cliquer sur un ami faisait disparaître la barre de menu. `/u/pseudo` vivait hors de l'app, pour les visiteurs sans compte. Avec un compte (ou en visite), c'est maintenant une page de l'app comme les autres ; sans session, elle reste nue.
+
+Les amis du profil sont nommés : « 1 ami » ou « 6 amis » devant les photos, avec les pseudos jusqu'à quatre amis. Des photos seules ne disaient pas ce qu'elles étaient.

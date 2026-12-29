@@ -62,6 +62,8 @@ describe('friends', () => {
 
     const liste = await screen.findByRole('region', { name: 'Amis' })
     expect(within(liste).getByRole('link', { name: /lea/ })).toHaveAttribute('href', '/u/lea')
+    expect(within(liste).getByRole('heading', { name: '1 ami' })).toBeInTheDocument()
+    expect(within(liste).getByText('lea')).toBeInTheDocument()
   })
 
   it('lets a signed-in visitor ask to be friends', async () => {

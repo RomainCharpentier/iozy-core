@@ -13,7 +13,8 @@ import { jaquetteDeFond } from '@/common/lib/espacePartage'
 
 /**
  * The public page of an account, at /u/pseudo, seen by someone who has no
- * account.
+ * account. Someone signed in reads the same content inside the app: see
+ * {@link MemberProfile}.
  *
  * **Strictly read-only.** Deliberately outside the private AppShell: no
  * private navigation, no avatar, no deep link to the application. What the
@@ -32,12 +33,15 @@ export function SharedSpacePage() {
   return (
     <PleinCadreProvider>
       <FondPleinCadre />
-      <Contenu />
+      <div className="relative mx-auto min-h-screen w-full max-w-[1600px] px-4 py-8 sm:px-8">
+        <MemberProfile />
+      </div>
     </PleinCadreProvider>
   )
 }
 
-function Contenu() {
+/** The page itself: the shell of the app, or the bare page above, gives the frame and the backdrop. */
+export function MemberProfile() {
   const { pseudo } = useParams<{ pseudo?: string }>()
   // A signed-in visitor opens the page of a work from its cover; the catalog is shared, the page shows their own data.
   const { compte } = useAuth()
@@ -60,7 +64,7 @@ function Contenu() {
         : 'Impossible de charger cette page pour le moment.'
       : null
   return (
-    <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px] flex-col gap-5 px-4 py-8 sm:px-8">
+    <div className="flex min-w-0 flex-col gap-5">
       {pseudo && profil.isLoading && (
         <>
           <h1 className="font-display text-4xl font-bold [overflow-wrap:anywhere] text-textPrimary">{pseudo}</h1>

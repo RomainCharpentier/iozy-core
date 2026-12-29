@@ -114,7 +114,7 @@ est sur le rayon d'une catégorie.
 **Statut** : `COMPLET`
 
 ### 03. Ouvrir le rayon d'un type
-**Point de départ** : Collection ▸ le nom d'une catégorie (« Tout voir » en étagères)
+**Point de départ** : Collection ▸ le nom d'une catégorie
 **Résultat** : `/collection/:entityTypeId`, la même salle avec toutes les œuvres de ce type,
 par titre (ou par console et éditeur), avec les mêmes affichages, les filtres, l'état de la
 collection, les tags, les outils du type et un retour « Collection ».

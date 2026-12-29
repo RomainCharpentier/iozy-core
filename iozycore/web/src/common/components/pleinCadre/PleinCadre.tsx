@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { Contexte } from './usePleinCadre'
 import { useTheme } from '@/common/lib/theme'
 import { TERRACOTTA, deriverTeintes, enRgb } from '@/common/lib/teinte/derivation'
@@ -29,9 +29,10 @@ import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 const VARIABLES = ['--teinte-sombre', '--teinte-vive', '--teinte-encre', '--teinte-voile-part'] as const
 
 export function PleinCadreProvider({ children }: { children: ReactNode }) {
-  const [url, declarer] = useState<string | null>(null)
+  const [{ url, fondSeul }, setMoment] = useState<{ url: string | null; fondSeul: boolean }>({ url: null, fondSeul: false })
+  const declarer = useCallback((suivante: string | null, seul = false) => setMoment({ url: suivante, fondSeul: seul }), [])
   const { theme } = useTheme()
-  const couleurs = useTeinteJaquette(url)
+  const couleurs = useTeinteJaquette(fondSeul ? null : url)
   const { principale, connue, repli } = couleurs
   const [r, g, b] = principale
 
@@ -68,7 +69,7 @@ export function PleinCadreProvider({ children }: { children: ReactNode }) {
   // terracotta chosen, there is nothing to explain.
   const valeur = useMemo(
     () => ({ url, declarer, repli: connue && accent === 'AUTO' ? repli : null }),
-    [url, connue, repli, accent],
+    [url, declarer, connue, repli, accent],
   )
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>
 }

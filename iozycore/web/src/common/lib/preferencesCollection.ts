@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react'
  * lib/titleLanguage, whose pattern this module follows).
  */
 export type FiltreCollection = 'tout' | 'completer' | 'suivies' | 'envies'
-/** How Ma collection is drawn: large covers, shelves with spines, small covers, or a list. */
+/** How Ma collection is drawn: shelves with spines, large covers, small covers, or a list. */
 export type AffichageCollection = 'jaquettes' | 'etageres' | 'compact' | 'lignes'
 
 interface PreferencesCollection {
@@ -23,21 +23,22 @@ interface PreferencesCollection {
 }
 
 const CLE = 'iozycore.preferencesCollection'
-/** Stored under a new name with the large covers (lot 507): in the old `affichage`, the shelves were the default, not a choice. */
-const CLE_AFFICHAGE = 'vue'
+/** Renamed when the default changes (lot 508): `vue` was written with any setting, so its large covers were the default, not a choice. */
+const CLE_AFFICHAGE = 'disposition'
+const ANCIENS_CHOIX = ['compact', 'lignes']
 
-const DEFAUT: PreferencesCollection = { filtre: 'tout', affichage: 'jaquettes', tri: 'titre' }
+const DEFAUT: PreferencesCollection = { filtre: 'tout', affichage: 'etageres', tri: 'titre' }
 
 const FILTRES: FiltreCollection[] = ['tout', 'completer', 'suivies', 'envies']
-const AFFICHAGES: AffichageCollection[] = ['jaquettes', 'etageres', 'compact', 'lignes']
+const AFFICHAGES: AffichageCollection[] = ['etageres', 'jaquettes', 'compact', 'lignes']
 
 /** Validates field by field rather than as a block: a setting added later
  *  must not make the others fall back to their default. */
 function lire(): PreferencesCollection {
   try {
-    const brut = JSON.parse(localStorage.getItem(CLE) ?? 'null') as (Partial<PreferencesCollection> & { [CLE_AFFICHAGE]?: string }) | null
+    const brut = JSON.parse(localStorage.getItem(CLE) ?? 'null') as (Partial<PreferencesCollection> & { [CLE_AFFICHAGE]?: string; vue?: string }) | null
     if (!brut || typeof brut !== 'object') return DEFAUT
-    const vue = brut[CLE_AFFICHAGE] ?? (brut.affichage === 'etageres' ? undefined : brut.affichage)
+    const vue = brut[CLE_AFFICHAGE] ?? [brut.vue ?? brut.affichage].find((v) => v && ANCIENS_CHOIX.includes(v))
     return {
       filtre: FILTRES.includes(brut.filtre as FiltreCollection) ? (brut.filtre as FiltreCollection) : DEFAUT.filtre,
       affichage: AFFICHAGES.includes(vue as AffichageCollection) ? (vue as AffichageCollection) : DEFAUT.affichage,

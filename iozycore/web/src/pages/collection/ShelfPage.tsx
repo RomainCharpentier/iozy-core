@@ -19,7 +19,8 @@ import {
   correspondAuFiltre,
   ordonnerLesTypes,
 } from './shelfTiles'
-import { indexerVenues, plusRecentes } from './venues'
+import { couvertureDuMoment, indexerVenues } from './venues'
+import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { AjouterAutrement } from '@/common/components/AjouterAutrement'
 import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { useObjetsCollection } from './useObjetsCollection'
@@ -37,8 +38,6 @@ import { useDonneesCollection } from './useDonneesCollection'
 import { useFiltresCollection } from './useFiltresCollection'
 import { SqueletteGrille } from '@/common/components/Squelette'
 
-/** A room shows what moved last, about one screen: everything is one click away, on its shelf page. */
-const OEUVRES_PAR_SALLE = 10
 const RETOUR_COLLECTION = { to: '/collection', libelle: 'Collection' }
 
 const OUTIL = 'relative flex size-13 shrink-0 items-center justify-center rounded-full bg-surface hover:bg-surface2'
@@ -54,9 +53,9 @@ function messageVide(filtre: FiltreCollection, filtresActifs: boolean): string {
 
 /**
  * My collection (owner's mockup, 2026-12-29): one large field, the categories,
- * and every work in covers of one size. The other ways to look at it (shelves,
- * compact, list, ranking) are one click away; the shelves show the ten works
- * that moved last, and lead to the page of the category.
+ * how many objects one has, and every work on full-width shelves, with its
+ * volumes from the back. The other ways to look at it (covers of one size,
+ * compact, list, ranking) are one click away.
  *
  * <p>Nothing here assumes a universe: the order of the categories comes from the
  * data (see ordonnerLesTypes); with one category, there is nothing to choose
@@ -97,7 +96,6 @@ export function ShelfPage() {
       ),
     [allEntities, etats],
   )
-  const unSeulType = titresParType.size <= 1
   const presentes = useMemo(() => ordonnerLesTypes(entityTypes, titresParType).filter((t) => titresParType.has(t.id)), [entityTypes, titresParType])
   // In the address: opening a work and coming back finds it again. A category left empty chooses nothing.
   const categorie = presentes.find((t) => t.id === parametres.get('categorie'))?.id ?? null
@@ -111,6 +109,16 @@ export function ShelfPage() {
       },
       { replace: true },
     )
+
+  const [objetsPossedes, titresPossedes] = useMemo(() => {
+    const ici = new Set(allEntities.filter((e) => !categorie || e.entityTypeId === categorie).map((e) => e.id))
+    const possedes = ownerships.filter((o) => o.status === 'OWNED' && ici.has(o.entityId))
+    return [possedes.length, new Set(possedes.map((o) => o.entityId)).size]
+  }, [allEntities, ownerships, categorie])
+  usePleinCadre(
+    useMemo(() => couvertureDuMoment(allEntities.filter((e) => !categorie || e.entityTypeId === categorie), venues), [allEntities, categorie, venues]),
+    { fondSeul: true },
+  )
 
   /** The works that THIS filter keeps. The tag applies to all: it is set on the
    *  work, owned or not. */
@@ -159,16 +167,9 @@ export function ShelfPage() {
   const salles = useMemo(
     () =>
       ordonnerLesTypes(entityTypes, titresParType)
-        .map((entityType) => {
-          const duType = triees.filter((e) => e.entityTypeId === entityType.id)
-          return {
-            entityType,
-            nombre: duType.length,
-            objets: (enJaquettes ? duType : plusRecentes(duType, venues, OEUVRES_PAR_SALLE)).map(objetDe),
-          }
-        })
-        .filter((salle) => salle.nombre > 0),
-    [entityTypes, titresParType, triees, venues, objetDe, enJaquettes],
+        .map((entityType) => ({ entityType, objets: triees.filter((e) => e.entityTypeId === entityType.id).map(objetDe) }))
+        .filter((salle) => salle.objets.length > 0),
+    [entityTypes, titresParType, triees, objetDe],
   )
 
   /**
@@ -296,6 +297,17 @@ export function ShelfPage() {
         </div>
       )}
 
+      {!isLoading && !donnees.ownershipsFailed && objetsPossedes > 0 && (
+        <p className="mt-1 -mb-3 flex flex-wrap items-center gap-x-5.5 gap-y-2">
+          <span className="font-display text-[clamp(3.5rem,5.8vw,5.25rem)] leading-[0.8] font-bold tracking-[-0.06em] text-accentText tabular-nums">{objetsPossedes}</span>{' '}
+          <span className="font-semibold lg:text-[1.0625rem]">
+            {objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection{' '}
+            <span className="block text-sm font-normal text-textDim">
+              {titresPossedes} {titresPossedes > 1 ? 'titres' : 'titre'}
+            </span>
+          </span>
+        </p>
+      )}
       {isLoading && <SqueletteGrille />}
 
       {!isLoading && donnees.listeChargee && affiches === 0 && (
@@ -333,14 +345,13 @@ export function ShelfPage() {
         {enJaquettes && salles.map(({ entityType, objets }) => (
           <GrilleJaquettes key={entityType.id} entityType={entityType} objets={objets} nommee texte={filtres.texte} onOuvrir={ouvrir} />
         ))}
-        {!enListe && !enJaquettes && salles.map(({ entityType, objets, nombre }) => (
+        {!enListe && !enJaquettes && salles.map(({ entityType, objets }) => (
           <SalleCollection
             key={entityType.id}
             entityType={entityType}
             objets={objets}
             affichage={preferences.affichage}
-            nommee={!unSeulType}
-            lienRayon={nombre}
+            nommee
             texte={filtres.texte}
             onOuvrir={ouvrir}
           />

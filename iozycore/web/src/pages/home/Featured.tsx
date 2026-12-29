@@ -10,6 +10,9 @@ import { featuredCover } from './formes'
 /** The buttons of the home page are one size above the rest: they are what one comes for. */
 const LARGE = 'min-h-12.5 px-5.5 text-base'
 
+/** How the server words an idea that comes from readers, not from the AI (MangaDiscovery). */
+const READERS = 'Conseillé par les lecteurs de'
+
 /** One idea, large: what it is, the works it comes from, and the three answers one can give. */
 export function Featured({
   reco,
@@ -51,7 +54,7 @@ export function Featured({
         </h1>
         {reco.from.length > 0 ? (
           <>
-            <p className="mt-6 font-semibold text-textDim">Parce que tu as</p>
+            <p className="mt-6 font-semibold text-textDim">{reco.why.startsWith(READERS) ? READERS : 'Parce que tu as'}</p>
             <div className="mt-3 flex items-center gap-5">
               <ul className="flex shrink-0 gap-5">
                 {reco.from.map((work) => (

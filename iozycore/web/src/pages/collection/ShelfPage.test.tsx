@@ -87,9 +87,6 @@ async function filtrerSur(nomDuTag: string) {
   await userEvent.click(await screen.findByRole('radio', { name: nomDuTag }))
 }
 
-/** The shelves with spines, chosen on an earlier visit. */
-const surLesEtageres = () => localStorage.setItem('iozycore.preferencesCollection', JSON.stringify({ vue: 'etageres' }))
-
 /** A second category next to the mangas, with the data the page reads. */
 const JEU = typeDeCollection('VIDEO_GAME', 'Jeu vidéo')
 const HADES = oeuvre({ titre: 'Hades', typeId: JEU.id })
@@ -153,6 +150,7 @@ describe('the rooms', () => {
     })
     apiExperiences.listAllExperiences.mockResolvedValue([{ id: 'x', entityId: BERSERK.id, variantId: null, occurredAt: '2026-01-02', rating: 8, comment: null }])
     render(<ShelfPage />, { wrapper: enrobage })
+    await userEvent.click(screen.getByRole('radio', { name: 'Jaquettes' }))
 
     const grille = within(screen.getByRole('region', { name: 'Manga' }))
     expect(await grille.findByRole('button', { name: /Berserk.*8 sur 10/ })).toHaveTextContent('1 sur 16 · 8')
@@ -212,24 +210,34 @@ describe('the rooms', () => {
     expect(screen.getByRole('link', { name: 'Manga' })).toHaveAttribute('href', `/collection/${MANGA.id}`)
   })
 
-  it('shows about ten works per shelf, and says how many its page holds', () => {
-    surLesEtageres()
-    const jeux = Array.from({ length: 14 }, (_, i) => oeuvre({ titre: `Jeu ${String(i).padStart(2, '0')}`, typeId: JEU.id }))
+  it('shows every work on the shelves, with its count and my rating, what is not mine last', async () => {
+    const voulue = oeuvre({ titre: 'Akira', typeId: MANGA.id })
+    const mangas = Array.from({ length: 14 }, (_, i) => oeuvre({ titre: `Manga ${String(i).padStart(2, '0')}`, typeId: MANGA.id }))
     donnees.useDonneesCollection.mockReturnValue({
       ...donnees.useDonneesCollection(),
-      entities: jeux,
-      entityTypes: [JEU],
-      ownerships: jeux.map((jeu, i) =>
-        possession({ entityId: jeu.id, acquiseLe: i === 13 ? '2026-11-01' : '2026-01-01' }),
-      ),
-      owned: new Set<string>(),
+      entities: [voulue, BERSERK, ...mangas],
+      ownerships: [possession({ entityId: BERSERK.id, variantId: 'tome-1' }), ...mangas.map((m) => possession({ entityId: m.id }))],
+      oeuvresVoulues: new Set([voulue.id]),
+      progression: progressionDe(BERSERK, edition({ possedes: [1], total: 16 })),
     })
+    apiExperiences.listAllExperiences.mockResolvedValue([{ id: 'x', entityId: BERSERK.id, variantId: null, occurredAt: '2026-01-02', rating: 8, comment: null }])
     render(<ShelfPage />, { wrapper: enrobage })
 
-    expect(screen.getAllByRole('button', { name: /^Jeu \d+/ })).toHaveLength(10)
-    // The last one arrived: alphabetically last, and there all the same.
-    expect(screen.getByRole('button', { name: /^Jeu 13/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /^Tout voir/ })).toHaveTextContent('14')
+    expect(screen.getByRole('radio', { name: 'Étagères' })).toBeChecked()
+    expect(await screen.findByRole('button', { name: /Berserk.*8 sur 10/ })).toHaveTextContent('1 sur 16 · 8')
+    const titres = within(screen.getByRole('region', { name: 'Manga' })).getAllByRole('button').map((b) => b.title)
+    expect(titres).toHaveLength(16)
+    expect(titres.at(-1)).toBe('Akira')
+    expect(screen.getByRole('button', { name: 'Akira, Dans tes envies' })).toBeInTheDocument()
+  })
+
+  it('says large how many objects one has, and follows the category', async () => {
+    avecLesJeux()
+    render(<ShelfPage />, { wrapper: enrobage })
+    expect(screen.getByText('objets dans ta collection', { exact: false }).closest('p')).toHaveTextContent('5 objets dans ta collection 5 titres')
+
+    await userEvent.click(within(screen.getByRole('group', { name: 'Catégorie' })).getByRole('button', { name: 'Manga' }))
+    expect(screen.getByText('objets dans ta collection', { exact: false }).closest('p')).toHaveTextContent('2 objets dans ta collection 2 titres')
   })
 
   it('offers no way to choose another order', () => {
@@ -378,8 +386,6 @@ describe('the figures', () => {
 })
 
 describe('the arrangement of the video games', () => {
-  beforeEach(surLesEtageres)
-
   it('names the console of the copy and the publisher of the work', () => {
     const zelda = { ...oeuvre({ titre: 'Zelda', typeId: JEU.id }), attributes: { publisher: 'Nintendo', platforms: 'PC, Nintendo Switch' } }
     donnees.useDonneesCollection.mockReturnValue({

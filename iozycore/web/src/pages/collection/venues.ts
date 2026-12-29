@@ -1,8 +1,8 @@
+import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import type { EntityResponse, OwnershipResponse, WishlistEntryResponse } from '@/common/types/api'
 
 /**
- * "Since when" each object is here - what the "Récents
- * d'abord" sort is based on.
+ * "Since when" each object is here: what the backdrop of the collection reads.
  *
  * <h2>Two dates, one single question</h2>
  * An owned volume came on its acquisition date, a wished volume on the date of
@@ -10,10 +10,6 @@ import type { EntityResponse, OwnershipResponse, WishlistEntryResponse } from '@
  * of view of the screen: when did this object enter my collection, in the broad
  * sense? Hence a single index, and the ownership wins when both
  * exist - having comes after wanting.
- *
- * <p>Extracted from ShelfPage because the category view needs it too:
- * it offered "Récents d'abord" without being able to honor it, for lack of these dates.
- * A control that does nothing is worse than no control.
  */
 interface Venues {
   parTome: Map<string, string>
@@ -58,11 +54,19 @@ function derniereVenue(entity: EntityResponse, venues: Venues): string {
 }
 
 /**
- * What moved last: the works of a room of My collection. A date has no hour, so the
- * works of one day stand by title - the same order at every opening.
+ * The cover the collection wears as its backdrop: the one of the work that
+ * moved last. The entities are the whole shared catalogue: a work with no
+ * arrival date is not in this collection, so it never lends its cover. The
+ * works of one day stand by title: the same cover at every opening.
  */
-export function plusRecentes(entities: EntityResponse[], venues: Venues, nombre: number): EntityResponse[] {
-  return [...entities]
-    .sort((a, b) => derniereVenue(b, venues).localeCompare(derniereVenue(a, venues)) || a.title.localeCompare(b.title, 'fr'))
-    .slice(0, nombre)
+export function couvertureDuMoment(entities: EntityResponse[], venues: Venues): string | null {
+  let choix: { venue: string; titre: string; url: string } | null = null
+  for (const entity of entities) {
+    const venue = derniereVenue(entity, venues)
+    const url = venue && coverImageUrlFrom(entity.attributes)
+    if (!url) continue
+    const ordre = choix ? venue.localeCompare(choix.venue) || choix.titre.localeCompare(entity.title, 'fr') : 1
+    if (ordre > 0) choix = { venue, titre: entity.title, url }
+  }
+  return choix?.url ?? null
 }

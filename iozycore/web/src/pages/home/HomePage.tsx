@@ -4,6 +4,7 @@ import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { Squelette } from '@/common/components/Squelette'
 import { Couverture } from '@/common/components/Tuile'
+import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
@@ -51,6 +52,7 @@ export function HomePage() {
   const picked = shown.find((r) => workKey(r) === chosen)
   const featured: Reco | undefined = picked ?? shown[0]
   const newcomer = mine.length < NEWCOMER
+  usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
 
   // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
   const page = useRef<HTMLElement>(null)

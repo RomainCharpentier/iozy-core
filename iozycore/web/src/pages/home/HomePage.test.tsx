@@ -104,7 +104,7 @@ it('puts one idea large, with its author, its reason and my rating of the work i
   const large = await featured()
   expect(within(large).getByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
   expect(within(large).getByText('Manga · Takehiko Inoue')).toBeInTheDocument()
-  expect(within(large).getByText('Parce que tu as').nextSibling).toHaveTextContent(/Berserk$/)
+  expect(within(large).getByText('Conseillé par les lecteurs de').nextSibling).toHaveTextContent(/Berserk$/)
   expect(within(large).getByRole('link', { name: 'Berserk, 9 sur 10' })).toHaveAttribute('href', '/entity/id-Berserk')
 })
 
@@ -126,7 +126,10 @@ it('keeps one category when asked', async () => {
   open()
   await featured()
   fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
-  expect(within(await featured()).getByRole('heading', { name: 'Azul' })).toBeInTheDocument()
+  const large = within(await featured())
+  expect(large.getByRole('heading', { name: 'Azul' })).toBeInTheDocument()
+  // This idea does not come from readers: the page does not say so.
+  expect(large.getByText('Parce que tu as')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Pluto/ })).not.toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'En cours' })).not.toBeInTheDocument()
 })

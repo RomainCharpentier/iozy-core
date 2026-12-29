@@ -4742,3 +4742,14 @@ Constat du propriétaire (2026-12-29) : le lot 506 avait pris les fonctions de l
 - Une idée venue des lecteurs nomme jusqu'à trois œuvres aimées, au lieu d'une.
 
 Pas repris : dans la maquette, cliquer une œuvre possédée ouvre la barre pour changer ses tomes et sa note ; ici, on arrive toujours sur sa fiche. La fiche, « Mes manques », le profil et le Catalogue gardent leur dessin.
+
+## Lot 508 : les étagères reviennent, en pleine largeur
+
+Choix du propriétaire (2026-12-29) entre trois mélanges de l'ancienne et de la nouvelle page Collection : les étagères.
+
+- Collection s'ouvre sur « Étagères » : toutes les œuvres, sur toute la largeur, les tomes vus de dos, le nombre et la note dessous. Le total des objets est en grand au-dessus et suit la catégorie choisie. Les jaquettes d'une seule taille restent à un clic.
+- La vue est gardée sous un nouveau nom (`disposition`) : `vue` retenait « jaquettes » sans que personne l'ait choisi. Compact et Liste, choisis à la main, sont repris.
+- Les salles montrent tout : « Tout voir » a disparu, le nom de la catégorie mène à sa page. Jeux vidéo et jeux de société restent rangés par console et par éditeur.
+- La couleur d'une jaquette revient en fond sur Collection (la dernière œuvre arrivée) et sur l'accueil (l'idée en grand), sans changer la couleur des boutons (`usePleinCadre(url, { fondSeul: true })`). En sombre, l'image est assombrie pour garder un contraste AA même sur une jaquette blanche ou jaune.
+- Le voile de la barre du haut n'apparaît qu'une fois la page défilée.
+- L'accueil dit « Conseillé par les lecteurs de » quand c'est vrai (AniList), sinon « Parce que tu as ».

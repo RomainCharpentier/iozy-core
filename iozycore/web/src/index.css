@@ -676,19 +676,6 @@ html:active-view-transition * {
   margin-bottom: 44px;
   padding: 0;
 }
-.salle-tete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-bottom: 10px;
-}
-.salle-titre {
-  font-size: var(--text-bloc);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-}
 /* A shelf far from the screen is not rendered: 300 series cost what the screen
    shows. The margins give the shadows and the lift of an object room, because
    this containment also clips. */
@@ -699,7 +686,7 @@ html:active-view-transition * {
   margin: -12px calc(var(--marge-salle) * -1) 14px;
   padding: 12px var(--marge-salle) 0;
   content-visibility: auto;
-  contain-intrinsic-size: auto calc(var(--h) + var(--tete, 0px) + 60px);
+  contain-intrinsic-size: auto calc(var(--h) + var(--tete, 0px) + 72px);
 }
 .salles-en-mouvement .salle-rangee {
   content-visibility: visible;
@@ -982,6 +969,11 @@ html:active-view-transition * {
   object-fit: cover;
   filter: blur(48px) saturate(1.5);
   animation: banniere-entree 0.9s ease-out;
+}
+
+/* In dark the cover is dimmed, so that the dim text keeps AA even over a white one. */
+:root[data-theme='dark'] .fond-plein-cadre__image {
+  filter: blur(48px) brightness(0.46) saturate(3);
 }
 
 .fond-plein-cadre__voile {

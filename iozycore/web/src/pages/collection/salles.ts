@@ -29,7 +29,7 @@ export function mesuresDeLaSalle(affichage: AffichageCollection, largeur: number
   if (affichage === 'compact') {
     return telephone ? { hauteur: 84, dos: 0, dosMax: 0, ecart: 8 } : { hauteur: 108, dos: 0, dosMax: 0, ecart: 10 }
   }
-  return telephone ? { hauteur: 128, dos: 9, dosMax: 8, ecart: 14 } : { hauteur: 190, dos: 13, dosMax: 12, ecart: 24 }
+  return telephone ? { hauteur: 128, dos: 9, dosMax: 8, ecart: 14 } : { hauteur: 200, dos: 13, dosMax: 12, ecart: 30 }
 }
 
 /** The ratio of a cover format, from the Tailwind class that carries it (see UNIVERSE_ASPECTS). */
@@ -127,7 +127,7 @@ export function largeurObjet(ratio: number, nombreDeDos: number, mesures: Mesure
 }
 
 /** The most that spreading a shelf may add between two of its objects, in pixels. */
-const ETIREMENT_MAX = 48
+const ETIREMENT_MAX = 50
 
 export interface Rangee<T> {
   objets: T[]

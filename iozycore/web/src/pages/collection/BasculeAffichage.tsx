@@ -2,9 +2,9 @@ import { Grid3x3, LayoutGrid, Library, List, Trophy, type LucideIcon } from 'luc
 import type { AffichageCollection } from '@/common/lib/preferencesCollection'
 
 const AFFICHAGES: { cle: AffichageCollection; libelle: string; icone: LucideIcon }[] = [
+  { cle: 'etageres', libelle: 'Étagères', icone: Library },
   { cle: 'jaquettes', libelle: 'Jaquettes', icone: LayoutGrid },
   { cle: 'compact', libelle: 'Compact', icone: Grid3x3 },
-  { cle: 'etageres', libelle: 'Étagères', icone: Library },
   { cle: 'lignes', libelle: 'Liste', icone: List },
 ]
 

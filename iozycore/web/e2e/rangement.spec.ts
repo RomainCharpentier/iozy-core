@@ -26,7 +26,6 @@ test('say the console of a game on its detail page, then find it on its shelf', 
 
   // --- Not said yet: the game waits, nothing is guessed
   await page.goto('/collection')
-  await page.getByRole('radio', { name: 'Étagères' }).click()
   const salle = page.getByRole('region', { name: 'Jeu vidéo' })
   await expect(salle.getByRole('heading', { name: 'Console à préciser' })).toBeVisible()
 
@@ -54,8 +53,8 @@ test('say the console of a game on its detail page, then find it on its shelf', 
   await expect(page).toHaveURL(/\/collection$/)
   await expect(salle.getByRole('button', { name: new RegExp(titre) })).toBeVisible()
 
-  // --- "Tout voir" opens the same room, and the way back names it
-  await salle.getByRole('link', { name: /^Tout voir/ }).click()
+  // --- Its name opens the page of the category, and the way back names it
+  await salle.getByRole('link', { name: 'Jeu vidéo' }).click()
   await expect(page).toHaveURL(/collection/)
   await expect(page.getByRole('heading', { name: 'Console B' })).toBeVisible()
   await page.getByRole('button', { name: new RegExp(titre) }).click()

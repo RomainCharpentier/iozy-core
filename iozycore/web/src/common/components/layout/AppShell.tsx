@@ -4,6 +4,7 @@ import { BandeauVisite } from './BandeauVisite'
 import { BarreDuHaut } from './BarreDuHaut'
 import { BarreOnglets } from './BarreOnglets'
 import { EnTeteMobile } from './EnTeteMobile'
+import { VoileDuHaut } from './VoileDuHaut'
 import { PiedDePage } from './PiedDePage'
 import { FondPleinCadre, PleinCadreProvider } from '@/common/components/pleinCadre/PleinCadre'
 import { useRefusDeVisite } from '@/common/hooks/useRefusDeVisite'
@@ -146,9 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <PleinCadreProvider>
     <div className="min-h-screen">
       <FondPleinCadre />
-      {/* A veil behind the bars: what scrolls under them fades out instead of
-          showing through, and the bar texts stay readable over any cover. */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-background from-55% via-background/85 via-75% to-transparent lg:h-28" />
+      <VoileDuHaut />
       <BarreDuHaut />
       <EnTeteMobile />
       {/* Below the headers and outside `<main>`: it is information about the

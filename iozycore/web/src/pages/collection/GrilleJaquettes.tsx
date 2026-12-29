@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { listAllExperiences } from '@/common/api/experiences'
 import { Tuile } from '@/common/components/Tuile'
 import { ratingsOf } from '@/common/lib/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { EntityTypeDto } from '@/common/types/api'
 import type { ObjetSalle } from './SalleCollection'
+import { TitreSalle } from './TitreSalle'
 
 /**
  * One category in large covers of one size (owner's mockup, 2026-12-29): all of
@@ -29,23 +29,11 @@ export function GrilleJaquettes({
   onOuvrir: (entityId: string, jaquette: HTMLElement | null) => void
 }) {
   const notes = ratingsOf(useQuery({ queryKey: queryKeys.allExperiences, queryFn: listAllExperiences }).data ?? [])
-  const possedes = objets.filter((o) => o.possede).length
-  const autres = objets.length - possedes
   const ordre = [...objets].sort((a, b) => Number(b.possede) - Number(a.possede))
 
   return (
     <section aria-label={entityType.label} className="mt-9 first:mt-0">
-      {nommee && (
-        <div className="mb-3 flex items-baseline gap-3">
-          <h2 className="font-display text-2xl font-bold tracking-[-0.04em] lg:text-[1.625rem]">
-            <Link to={`/collection/${entityType.id}${texte ? `?q=${encodeURIComponent(texte)}` : ''}`} className="inline-flex min-h-11 items-center hover:underline">
-              {entityType.label}
-            </Link>
-          </h2>
-          <span className="text-lg font-semibold text-textDim tabular-nums">{possedes || ''}</span>
-          {autres > 0 && <span className="text-sm text-textDim">{autres} pas encore à toi</span>}
-        </div>
-      )}
+      {nommee && <TitreSalle entityType={entityType} objets={objets} texte={texte} />}
       <ul data-rangee="" className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5">
         {ordre.map(({ tuile, compte, possede, envie }) => {
           const note = notes.get(tuile.entityId)

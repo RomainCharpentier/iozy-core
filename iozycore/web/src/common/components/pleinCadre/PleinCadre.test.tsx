@@ -6,14 +6,14 @@
  */
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NOTE_CORS, NotePleinCadre, PleinCadreProvider } from './PleinCadre'
+import { FondPleinCadre, NOTE_CORS, NotePleinCadre, PleinCadreProvider } from './PleinCadre'
 import { usePleinCadre } from './usePleinCadre'
 import { deriverTeintes, enRgb, TERRACOTTA } from '@/common/lib/teinte/derivation'
 import { setTheme } from '@/common/lib/theme'
 import { setAccent } from '@/common/lib/accent'
 
-function Page({ url }: { url: string | null }) {
-  usePleinCadre(url)
+function Page({ url, fondSeul }: { url: string | null; fondSeul?: boolean }) {
+  usePleinCadre(url, { fondSeul })
   return <NotePleinCadre />
 }
 
@@ -55,6 +55,21 @@ describe('the plein cadre shell', () => {
       </PleinCadreProvider>,
     )
     expect(await screen.findByText(NOTE_CORS)).toBeInTheDocument()
+  })
+
+  it('keeps the brand accent when the cover only colours the backdrop, and still shows that cover', async () => {
+    imagesSansCors()
+    setTheme('dark')
+    const { container } = render(
+      <PleinCadreProvider>
+        <FondPleinCadre />
+        <Page url="https://hote-ferme.example/fond.jpg" fondSeul />
+      </PleinCadreProvider>,
+    )
+    await waitFor(() => expect(document.documentElement.style.getPropertyValue('--teinte-vive')).toBe(enRgb(deriverTeintes(TERRACOTTA, 'dark').vive)))
+    expect(container.querySelector('.fond-plein-cadre__image')).toHaveAttribute('src', expect.stringContaining('fond.jpg'))
+    await new Promise((fin) => setTimeout(fin, 20))
+    expect(screen.queryByText(NOTE_CORS)).not.toBeInTheDocument()
   })
 
   it('keeps the terracotta whatever the cover when the profile chose it (lot 218), without a CORS note', async () => {

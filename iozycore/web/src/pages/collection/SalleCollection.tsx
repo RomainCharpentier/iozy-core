@@ -1,7 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ChevronRight, Heart } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Heart } from 'lucide-react'
+import { listAllExperiences } from '@/common/api/experiences'
 import { Jaquette } from '@/common/components/Jaquette'
+import { ratingsOf } from '@/common/lib/experiences'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { gradientFor } from '@/common/theme/gradient'
 import type { AffichageCollection } from '@/common/lib/preferencesCollection'
@@ -21,6 +24,7 @@ import {
   type SegmentPiste,
 } from './salles'
 import type { ShelfTile } from './shelfTiles'
+import { TitreSalle } from './TitreSalle'
 
 /** One work on its shelf. */
 export interface ObjetSalle {
@@ -41,10 +45,11 @@ export interface ObjetSalle {
   editeur: string | null
 }
 
-type ObjetPlace = Omit<ObjetSalle, 'dosPour'> & { dos: DosSalle[] }
+type ObjetPlace = Omit<ObjetSalle, 'dosPour'> & { dos: DosSalle[]; note: number | undefined }
 
 /**
- * One category of My collection: its color, its name and its shelves.
+ * One category of My collection: its color, its name and its shelves. What is
+ * only wished or followed comes after what is owned.
  *
  * <h2>Shelves, computed from the real width</h2>
  * A shelf holds what fits and spreads over the width, so that a simple
@@ -61,22 +66,20 @@ export function SalleCollection({
   objets,
   affichage,
   nommee,
-  lienRayon,
   texte = '',
   onOuvrir,
 }: {
   entityType: EntityTypeDto
   objets: ObjetSalle[]
   affichage: AffichageCollection
-  /** With a single category owned, the name of the room would only repeat the page. */
+  /** The page of a category already says its name. */
   nommee: boolean
-  /** How many works its shelf page holds. Absent: this IS the shelf page. */
-  lienRayon?: number
-  /** What is typed in the filter: the shelf page opens on the same works. */
+  /** What is typed in the filter: the page of the category keeps it. */
   texte?: string
   onOuvrir: (entityId: string, jaquette: HTMLElement | null) => void
 }) {
   const visual = getEntityTypeVisual(entityType)
+  const experiences = useQuery({ queryKey: queryKeys.allExperiences, queryFn: listAllExperiences }).data
   const contenu = useRef<HTMLDivElement>(null)
   const [largeur, setLargeur] = useState(0)
 
@@ -94,14 +97,15 @@ export function SalleCollection({
 
   const ratio = ratioDeLAspect(visual.aspectClassName)
   const mesures = useMemo(() => mesuresDeLaSalle(affichage, largeur), [affichage, largeur])
-  const sections = useMemo(
-    () =>
-      rangerLaSalle(
-        entityType.code,
-        objets.map((objet): ObjetPlace => ({ ...objet, dos: objet.dosPour(mesures.dosMax) })),
-      ),
-    [entityType.code, objets, mesures.dosMax],
-  )
+  const sections = useMemo(() => {
+    const notes = ratingsOf(experiences ?? [])
+    return rangerLaSalle(
+      entityType.code,
+      [...objets]
+        .sort((a, b) => Number(b.possede) - Number(a.possede))
+        .map((objet): ObjetPlace => ({ ...objet, dos: objet.dosPour(mesures.dosMax), note: notes.get(objet.tuile.entityId) })),
+    )
+  }, [entityType.code, objets, mesures.dosMax, experiences])
 
   return (
     <section
@@ -110,19 +114,7 @@ export function SalleCollection({
       className="salle"
       style={{ '--u': visual.color } as React.CSSProperties}
     >
-      <div className="salle-tete empty:hidden">
-        {nommee && <h2 className="salle-titre font-display font-semibold text-textPrimary">{entityType.label}</h2>}
-        {lienRayon !== undefined && (
-          <Link
-            to={`/collection/${entityType.id}${texte && `?q=${encodeURIComponent(texte)}`}`}
-            className="ml-auto flex min-h-11 items-center gap-1 text-sm font-semibold whitespace-nowrap text-textDim hover:text-textPrimary"
-          >
-            Tout voir
-            {lienRayon > objets.length && <span className="font-normal text-faint">{lienRayon}</span>}
-            <ChevronRight size={15} />
-          </Link>
-        )}
-      </div>
+      {nommee && <TitreSalle entityType={entityType} objets={objets} texte={texte} />}
       <div ref={contenu} className="salle-consoles">
         {sections.map((section) => (
           <SectionEtageres
@@ -271,7 +263,7 @@ function Objet({
   affichage: AffichageCollection
   onOuvrir: (entityId: string, jaquette: HTMLElement | null) => void
 }) {
-  const { tuile, envie, dos, piste, aDesTomes } = objet
+  const { tuile, compte, note, possede, envie, dos, piste, aDesTomes } = objet
   const face = useRef<HTMLSpanElement>(null)
   const compact = affichage === 'compact'
   return (
@@ -280,7 +272,7 @@ function Objet({
       data-oeuvre={tuile.entityId}
       onClick={() => onOuvrir(tuile.entityId, face.current)}
       title={tuile.title}
-      aria-label={[tuile.title, tuile.subtitle, tuile.signal].filter(Boolean).join(', ')}
+      aria-label={[tuile.title, possede ? tuile.subtitle : compte, tuile.signal !== compte && tuile.signal, note !== undefined && `${note} sur 10`].filter(Boolean).join(', ')}
       className={`salle-objet ${envie ? 'salle-objet-envie' : ''}`}
       style={{ width: largeurObjet(ratio, dos.length, mesures) }}
     >
@@ -311,8 +303,15 @@ function Objet({
       )}
       {!compact && (
         <span className="mt-[18px] block min-w-0">
-          <b className="line-clamp-2 text-secondaire leading-tight font-semibold text-textPrimary">{tuile.title}</b>
-          {tuile.signal && <small className="block truncate text-xs font-semibold text-accentText">{tuile.signal}</small>}
+          <b className="line-clamp-2 text-sm leading-tight font-semibold text-textPrimary lg:text-[0.9375rem]">{tuile.title}</b>
+          {(compte || note !== undefined) && (
+            <small className="mt-0.5 block truncate text-sm text-textDim">
+              {compte}
+              {compte && note !== undefined && ' · '}
+              {note !== undefined && <span className="font-bold text-accentText">{note}</span>}
+            </small>
+          )}
+          {tuile.signal && tuile.signal !== compte && <small className="block truncate text-xs font-semibold text-accentText">{tuile.signal}</small>}
         </span>
       )}
       {envie && (

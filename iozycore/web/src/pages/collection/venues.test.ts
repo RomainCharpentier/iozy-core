@@ -15,7 +15,7 @@
  * </ul>
  */
 import { describe, expect, it } from 'vitest'
-import { indexerVenues, plusRecentes } from './venues'
+import { couvertureDuMoment, indexerVenues } from './venues'
 import { oeuvre, possession, tome } from '@/test/fixtures'
 import type { WishlistEntryResponse } from '@/common/types/api'
 
@@ -71,42 +71,32 @@ describe('indexerVenues', () => {
   })
 })
 
-describe('plusRecentes', () => {
-  const berserk = oeuvre({ titre: 'Berserk', tomes: [tome(1), tome(2)] })
-  const pluto = oeuvre({ titre: 'Pluto', tomes: [tome(3)] })
+describe('couvertureDuMoment', () => {
+  const vinland = oeuvre({ titre: 'Vinland Saga', tomes: [tome(1), tome(4)], jaquette: 'https://covers.example/vinland.jpg' })
+  const sansJaquette = oeuvre({ titre: 'Zelda', tomes: [tome(2)] })
+  const frieren = oeuvre({ titre: 'Frieren', tomes: [tome(3)], jaquette: 'https://covers.example/frieren.jpg' })
+  const venue = (oeuvreId: string, numero: number, jour: string) => possession({ entityId: oeuvreId, variantId: `tome-${numero}`, acquiseLe: jour })
 
-  it('brings an old series up when a volume has just been added to it', () => {
-    // This is THE case that tells "more recent" from "older": Berserk
-    // was started two years ago, but its volume 2 arrived yesterday.
-    const venues = indexerVenues(
-      [
-        possession({ entityId: berserk.id, variantId: 'tome-1', acquiseLe: '2024-01-01' }),
-        possession({ entityId: berserk.id, variantId: 'tome-2', acquiseLe: '2026-08-28' }),
-        possession({ entityId: pluto.id, variantId: 'tome-3', acquiseLe: '2026-06-01' }),
-      ],
-      [],
-    )
+  it('wears the cover of the work that moved last: an old series with a new volume', () => {
+    const venues = indexerVenues([venue(vinland.id, 1, '2024-01-01'), venue(vinland.id, 4, '2026-11-02'), venue(frieren.id, 3, '2026-11-01')], [])
 
-    expect(plusRecentes([pluto, berserk], venues, 10).map((e) => e.title)).toEqual(['Berserk', 'Pluto'])
+    expect(couvertureDuMoment([frieren, vinland], venues)).toBe('https://covers.example/vinland.jpg')
   })
 
-  it('keeps only what is asked, the most recent', () => {
-    const venues = indexerVenues([possession({ entityId: pluto.id, variantId: 'tome-3' })], [])
+  it('takes the first by title among the works of one day, whatever the order received', () => {
+    const venues = indexerVenues([venue(vinland.id, 1, '2026-11-01'), venue(frieren.id, 3, '2026-11-01')], [])
 
-    expect(plusRecentes([berserk, pluto], venues, 1).map((e) => e.title)).toEqual(['Pluto'])
+    expect(couvertureDuMoment([vinland, frieren], venues)).toBe('https://covers.example/frieren.jpg')
+    expect(couvertureDuMoment([frieren, vinland], venues)).toBe('https://covers.example/frieren.jpg')
   })
 
-  it('stands the works of one day by title: the same order at every opening', () => {
-    expect(plusRecentes([pluto, berserk], indexerVenues([], []), 10).map((e) => e.title)).toEqual(['Berserk', 'Pluto'])
+  it('passes over a work without a cover, to the next one that has one', () => {
+    const venues = indexerVenues([venue(vinland.id, 1, '2026-01-01'), venue(sansJaquette.id, 2, '2026-11-01')], [])
+
+    expect(couvertureDuMoment([vinland, sansJaquette], venues)).toBe('https://covers.example/vinland.jpg')
   })
 
-  it('does not modify the list it is given', () => {
-    // The entities come from the React Query cache: sorting them in place
-    // would reorder the data shared by all the screens.
-    const liste = [pluto, berserk]
-
-    plusRecentes(liste, indexerVenues([], []), 10)
-
-    expect(liste.map((e) => e.title)).toEqual(['Pluto', 'Berserk'])
+  it('never wears the cover of a catalogue work that is not in the collection', () => {
+    expect(couvertureDuMoment([vinland, frieren], indexerVenues([], []))).toBeNull()
   })
 })

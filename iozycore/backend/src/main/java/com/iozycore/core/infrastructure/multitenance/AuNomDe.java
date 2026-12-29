@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  * lines concerned.
  *
  * <pre>{@code
- * return AuNomDe.executer(account.id(), () -> sharedSpaceQuery.current());
+ * return AuNomDe.executer(account.id(), () -> sharedSpaceQuery.current(ratings));
  * }</pre>
  *
  * <p>The restore is guaranteed ({@code finally} block), even if the

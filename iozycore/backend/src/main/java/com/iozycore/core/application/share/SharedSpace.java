@@ -13,8 +13,8 @@ import java.util.UUID;
  * No id but the one of the work in the shared catalog ({@code entityId}): a
  * signed-in visitor opens its page from a cover (owner, 2026-12-12), and that
  * page shows the VISITOR's own data. No id of an ownership, a volume or a wish,
- * no deep link into the collection of the owner. No price paid, no estimated value, no rating
- * or personal comment, no tag, no relationship, no purchase
+ * no deep link into the collection of the owner. No price paid, no estimated value, no
+ * personal comment, no rating unless the owner chose to show them (2026-12-29, off by default), no tag, no relationship, no purchase
  * analysis, no recorded price, no e-mail.
  *
  * <p>Shown since 2026-12-12, at the owner's request: the date a work arrived
@@ -50,10 +50,11 @@ public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistIt
     public record SharedMoment(UUID entityId, String title, String coverImageUrl, LocalDate date) {
     }
 
-    /** A Tier List with its ranked rows only, best first. */
+    /** A Tier List with its ranked rows only, best first. With the ratings shown, one per universe bears its label. */
     public record SharedTierList(String name, List<SharedTierRow> rows) {
     }
 
+    /** {@code rank}: a letter, S to F, or a rating, "10" to "0". */
     public record SharedTierRow(String rank, List<SharedFavorite> works) {
     }
 

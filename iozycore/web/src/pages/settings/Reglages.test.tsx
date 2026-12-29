@@ -27,7 +27,7 @@ const auth = vi.hoisted(() => ({ useAuth: vi.fn() }))
 vi.mock('@/common/hooks/useAuth', () => auth)
 const api = vi.hoisted(() => ({ modifierCompte: vi.fn(), changePassword: vi.fn(), changeEmail: vi.fn() }))
 vi.mock('@/common/api/auth', () => api)
-const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), getActivitySharing: vi.fn(), setActivitySharing: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
+const partage = vi.hoisted(() => ({ getProfileVisibility: vi.fn(), setProfileVisibility: vi.fn(), getActivitySharing: vi.fn(), setActivitySharing: vi.fn(), getRatingsSharing: vi.fn(), setRatingsSharing: vi.fn(), setAvatar: vi.fn(), removeAvatar: vi.fn() }))
 vi.mock('@/common/api/share', () => partage)
 
 const deletion = { mutate: vi.fn(), reset: vi.fn(), isPending: false, isError: false }
@@ -71,6 +71,8 @@ beforeEach(() => {
   partage.setProfileVisibility.mockImplementation(async (open: boolean) => ({ open }))
   partage.getActivitySharing.mockResolvedValue({ shared: false })
   partage.setActivitySharing.mockImplementation(async (shared: boolean) => ({ shared }))
+  partage.getRatingsSharing.mockResolvedValue({ shared: false })
+  partage.setRatingsSharing.mockImplementation(async (shared: boolean) => ({ shared }))
 })
 
 afterEach(() => {
@@ -107,11 +109,25 @@ describe('what friends see', () => {
   it('is nothing until it is opened, in one choice', async () => {
     afficher()
 
-    expect(await screen.findByRole('radio', { name: 'Juste moi' })).toBeChecked()
-    await userEvent.click(screen.getByRole('radio', { name: 'Mes amis' }))
+    const amis = within(await screen.findByRole('radiogroup', { name: 'Ajouts et notes' }))
+    expect(amis.getByRole('radio', { name: 'Juste moi' })).toBeChecked()
+    await userEvent.click(amis.getByRole('radio', { name: 'Mes amis' }))
 
     expect(partage.setActivitySharing.mock.calls[0][0]).toBe(true)
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Mes amis' })).toBeChecked())
+    expect(partage.setRatingsSharing).not.toHaveBeenCalled()
+  })
+
+  it('keeps the ratings off the public page until it is said', async () => {
+    afficher()
+
+    const notes = within(await screen.findByRole('radiogroup', { name: 'Classement par notes' }))
+    expect(notes.getByRole('radio', { name: 'Juste moi' })).toBeChecked()
+    await userEvent.click(notes.getByRole('radio', { name: 'Sur mon profil' }))
+
+    expect(partage.setRatingsSharing.mock.calls[0][0]).toBe(true)
+    await waitFor(() => expect(notes.getByRole('radio', { name: 'Sur mon profil' })).toBeChecked())
+    expect(partage.setActivitySharing).not.toHaveBeenCalled()
   })
 })
 

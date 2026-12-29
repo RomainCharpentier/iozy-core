@@ -9,7 +9,7 @@ import { setAccent, useAccent } from '@/common/lib/accent'
 import { useEtatEnregistrement } from '@/common/lib/preferencesCompte'
 import { useTheme, type PreferenceTheme } from '@/common/lib/theme'
 import { useTitleComposition } from '@/common/lib/titleLanguage'
-import { getActivitySharing, getProfileVisibility, setActivitySharing, setProfileVisibility } from '@/common/api/share'
+import { getActivitySharing, getProfileVisibility, getRatingsSharing, setActivitySharing, setProfileVisibility, setRatingsSharing } from '@/common/api/share'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { BoutonCopier } from '@/common/components/BoutonCopier'
 import { ChangeEmail } from './ChangeEmail'
@@ -58,7 +58,22 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
           <ChangePassword email={compte.email} />
         </Ligne>
         <LignePagePublique pseudo={compte.pseudo} avatarVersion={compte.avatarVersion ?? null} />
-        <LigneActivite />
+        <LignePartage
+          titre="Ajouts et notes"
+          nom="activite"
+          ouvert="Mes amis"
+          cle={queryKeys.activitySharing}
+          lire={getActivitySharing}
+          ecrire={setActivitySharing}
+        />
+        <LignePartage
+          titre="Classement par notes"
+          nom="notes"
+          ouvert="Sur mon profil"
+          cle={queryKeys.ratingsSharing}
+          lire={getRatingsSharing}
+          ecrire={setRatingsSharing}
+        />
         <LigneCouleur />
         <LigneApparence />
         <LigneTitres ouvrir={ouvrirTitres} />
@@ -147,27 +162,49 @@ function LignePagePublique({ pseudo, avatarVersion }: { pseudo: string; avatarVe
   )
 }
 
-/** What friends see on the wall of their home page: nothing until this says so (owner, 2026-12-16). */
-function LigneActivite() {
+/**
+ * What others see, closed until this says so: friends, the wall of their home page
+ * (owner, 2026-12-16); any visitor, the ratings on the public page (2026-12-29).
+ */
+function LignePartage({
+  titre,
+  nom,
+  ouvert,
+  cle,
+  lire,
+  ecrire,
+}: {
+  titre: string
+  nom: string
+  /** The name of the open choice: who sees it, or where. */
+  ouvert: string
+  cle: readonly string[]
+  lire: () => Promise<{ shared: boolean }>
+  ecrire: (shared: boolean) => Promise<{ shared: boolean }>
+}) {
   const queryClient = useQueryClient()
-  const partage = useQuery({ queryKey: queryKeys.activitySharing, queryFn: getActivitySharing })
+  const partage = useQuery({ queryKey: cle, queryFn: lire })
   const changer = useMutation({
-    mutationFn: setActivitySharing,
-    onSuccess: (etat) => queryClient.setQueryData(queryKeys.activitySharing, etat),
+    mutationFn: ecrire,
+    onSuccess: (etat) => {
+      queryClient.setQueryData(cle, etat)
+      queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
+      queryClient.invalidateQueries({ queryKey: ['share', 'profile'] })
+    },
   })
   const erreur = partage.error ?? changer.error
   return (
-    <Ligne titre="Ajouts et notes" idTitre="ligne-activite">
+    <Ligne titre={titre} idTitre={`ligne-${nom}`}>
       {partage.data && (
-        <Pastilles<'amis' | 'moi'>
-          nom="activite"
-          idTitre="ligne-activite"
-          valeur={partage.data.shared ? 'amis' : 'moi'}
+        <Pastilles<'ouvert' | 'moi'>
+          nom={nom}
+          idTitre={`ligne-${nom}`}
+          valeur={partage.data.shared ? 'ouvert' : 'moi'}
           options={[
             { valeur: 'moi', libelle: 'Juste moi' },
-            { valeur: 'amis', libelle: 'Mes amis' },
+            { valeur: 'ouvert', libelle: ouvert },
           ]}
-          onChoix={(choix) => changer.mutate(choix === 'amis')}
+          onChoix={(choix) => changer.mutate(choix === 'ouvert')}
         />
       )}
       {erreur && (

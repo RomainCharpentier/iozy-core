@@ -44,7 +44,7 @@ BEGIN
             'entity_rank', 'followed_edition', 'followed_work', 'collector_preferences', 'share_settings',
             'share_pin', 'gift_link', 'purchase_analysis', 'market_price_observation', 'work_collector_status',
             'work_element_exclusion', 'calendar_subscription', 'purchase_budget', 'account_preferences',
-            'ai_response_cache', 'private_profile', 'shared_activity', 'favorite_work', 'account_avatar',
+            'ai_response_cache', 'private_profile', 'shared_activity', 'public_ratings', 'favorite_work', 'account_avatar',
             'friendship'] LOOP
         EXECUTE format('DELETE FROM %I WHERE owner_id::text LIKE ''dddddddd-%%''', t);
     END LOOP;

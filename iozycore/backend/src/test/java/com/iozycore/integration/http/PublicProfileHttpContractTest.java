@@ -23,6 +23,7 @@ import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -222,6 +223,49 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(custom.toString()).contains(monster.title()).doesNotContain(akira.title());
         // The rating and the comment of an experience stay private.
         assertThat(page.toString()).doesNotContain("Superbe").doesNotContain("rating");
+    }
+
+    @Test
+    void the_ratings_show_only_when_the_owner_says_so_and_never_the_comment() throws Exception {
+        Entity frieren = owned("Frieren");
+        experiences.save(Experience.record_(frieren.id(), null, "READ", LocalDate.of(2025, 1, 4), 9, "Superbe, à relire"));
+        // A later reading that says nothing does not hide the rating; the one of a volume is not the work's.
+        experiences.save(Experience.record_(frieren.id(), null, "IN_PROGRESS", LocalDate.of(2025, 7, 3), null, null));
+        Entity monster = owned("Monster");
+        experiences.save(Experience.record_(monster.id(), null, "READ", LocalDate.of(2024, 6, 1), 10, null));
+        // Rated and not owned: the page only shows what is really owned.
+        Entity wished = work("Akira");
+        experiences.save(Experience.record_(wished.id(), null, "READ", LocalDate.of(2024, 6, 1), 3, null));
+        entityManager.flush();
+        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("tierLists")).isEmpty();
+        assertThat(ratingsShown()).isFalse();
+
+        showRatings(true);
+
+        assertThat(ratingsShown()).isTrue();
+        JsonNode page = page(IDENTITE_DE_TEST.pseudo());
+        assertThat(page.get("tierLists")).hasSize(1);
+        JsonNode manga = page.get("tierLists").get(0);
+        assertThat(manga.get("name").asString()).isEqualTo("Manga");
+        assertThat(manga.get("rows")).hasSize(2);
+        assertThat(manga.get("rows").get(0).get("rank").asString()).isEqualTo("10");
+        assertThat(manga.get("rows").get(0).get("works").get(0).get("title").asString()).isEqualTo(monster.title());
+        assertThat(manga.get("rows").get(1).get("rank").asString()).isEqualTo("9");
+        assertThat(manga.toString()).doesNotContain(wished.title());
+        assertThat(page.toString()).doesNotContain("Superbe");
+
+        showRatings(false);
+        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("tierLists")).isEmpty();
+    }
+
+    private void showRatings(boolean shared) throws Exception {
+        mockMvc.perform(put("/api/share/profile/ratings").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"shared\":" + shared + "}")).andExpect(status().isOk());
+    }
+
+    private boolean ratingsShown() throws Exception {
+        return objectMapper.readTree(mockMvc.perform(get("/api/share/profile/ratings")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("shared").asBoolean();
     }
 
     @Test

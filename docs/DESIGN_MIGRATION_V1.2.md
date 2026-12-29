@@ -4705,3 +4705,7 @@ Choix du propriétaire (2026-12-29) parmi trois styles. La page prend les couleu
 - Les lettres S à F du classement général ne se voient plus nulle part : fiche, Liste (colonne « Note »), profil. Elles restent dans la table `entity_rank`, l'export et les routes `/api/tier-lists/general`, sans écran : les effacer serait une perte.
 - Les listes nommées (« Mes classements ») gardent leurs rangs.
 - Le profil public ne montre pas ce classement : il est ouvert par défaut, et une note est privée.
+
+## Lot 504 : le classement par notes sur le profil
+
+À la demande du propriétaire (2026-12-29). Réglages ▸ « Classement par notes » : « Juste moi » (au départ, pour tous) ou « Sur mon profil ». Ouvert, `/u/<pseudo>` montre un classement par catégorie, notes en tête de rangée, pour ce qui est possédé ; jamais l'avis. Le choix est dans `public_ratings` (V65) et n'est pas dans l'export : une restauration ailleurs repart fermée.

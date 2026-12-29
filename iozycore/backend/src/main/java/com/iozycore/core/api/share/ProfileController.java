@@ -44,6 +44,9 @@ public class ProfileController {
     public record ActivitySharingDto(boolean shared) {
     }
 
+    public record RatingsSharingDto(boolean shared) {
+    }
+
     public record AvatarDto(long avatarVersion) {
     }
 
@@ -71,6 +74,19 @@ public class ProfileController {
     public ActivitySharingDto changeActivitySharing(@RequestBody ActivitySharingDto request) {
         activity.setShared(request.shared());
         return activitySharing();
+    }
+
+    @Operation(summary = "Whether the public page ranks the works by their ratings - false unless its owner said so")
+    @GetMapping("/ratings")
+    public RatingsSharingDto ratingsSharing() {
+        return new RatingsSharingDto(publicProfile.showsRatings());
+    }
+
+    @Operation(summary = "Show the ratings on the public page, to any visitor, or stop")
+    @PutMapping("/ratings")
+    public RatingsSharingDto changeRatingsSharing(@RequestBody RatingsSharingDto request) {
+        publicProfile.setShowsRatings(request.shared());
+        return ratingsSharing();
     }
 
     @Operation(summary = "The public page of the signed-in account as a visitor sees it, even closed or empty")

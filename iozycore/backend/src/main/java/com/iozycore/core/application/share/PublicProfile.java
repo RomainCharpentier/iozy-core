@@ -117,6 +117,14 @@ public class PublicProfile {
         visibility.setPublic(utilisateurCourant.proprietaire(), open);
     }
 
+    public boolean showsRatings() {
+        return visibility.showsRatings(utilisateurCourant.proprietaire());
+    }
+
+    public void setShowsRatings(boolean shown) {
+        visibility.setShowsRatings(utilisateurCourant.proprietaire(), shown);
+    }
+
     private Optional<UUID> openAccount(String pseudo) {
         return accounts.findByPseudo(pseudo)
                 .filter(account -> visibility.isPublic(account.id()))
@@ -124,7 +132,8 @@ public class PublicProfile {
     }
 
     private SharedSpace spaceOf(UUID ownerId) {
-        SharedSpace space = readOnBehalfOf.run(ownerId, sharedSpaceQuery::current);
+        boolean ratings = visibility.showsRatings(ownerId);
+        SharedSpace space = readOnBehalfOf.run(ownerId, () -> sharedSpaceQuery.current(ratings));
         // The month only: the day and the hour say nothing a visitor needs.
         YearMonth memberSince = accounts.findById(ownerId)
                 .map(account -> YearMonth.from(account.createdAt().atZone(ZoneOffset.UTC)))

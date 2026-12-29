@@ -31,7 +31,7 @@ class SharedSpaceQueryTest {
 
     @Test
     void nothing_owned_nor_wished_gives_two_empty_lists_never_null() {
-        SharedSpace space = query.current();
+        SharedSpace space = query.current(false);
 
         assertThat(space.collection()).isNotNull().isEmpty();
         assertThat(space.wishlist()).isNotNull().isEmpty();
@@ -45,7 +45,7 @@ class SharedSpaceQueryTest {
         wishes.save(WishlistEntry.add(akira.id(), LocalDate.now()));
         wishes.save(WishlistEntry.add(UUID.randomUUID(), LocalDate.now()));
 
-        SharedSpace space = query.current();
+        SharedSpace space = query.current(false);
 
         assertThat(space.wishlist()).extracting(SharedSpace.SharedWishlistItem::title)
                 .containsExactly("akira", "Zetman");

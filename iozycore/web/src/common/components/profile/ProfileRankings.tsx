@@ -1,7 +1,23 @@
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { TierBadge } from '@/common/components/TierBadge'
 import type { SharedTierListDto } from '@/common/types/share'
+import { RANKS, type Rank } from '@/common/types/tierList'
 import { ProfileCover } from './ProfileCover'
+
+const estRang = (rank: string): rank is Rank => (RANKS as string[]).includes(rank)
+
+/** The head of a row: the letter of a list, or the rating that ranks a category. */
+function TeteDeRangee({ rank, petite = false }: { rank: string; petite?: boolean }) {
+  if (estRang(rank))
+    return petite ? <TierBadge rank={rank} size="compact" className="!h-11 !w-7 !rounded" /> : <TierBadge rank={rank} size="rangee" />
+  return (
+    <span
+      className={`flex items-center justify-center font-display font-bold text-textPrimary tabular-nums ${petite ? 'h-11 w-7 text-lg' : 'h-full w-full text-4xl lg:text-6xl'}`}
+    >
+      {rank}
+    </span>
+  )
+}
 
 /** The rankings side by side, small; or one of them in full, with a way to the others. */
 export function ProfileRankings({
@@ -35,7 +51,7 @@ export function ProfileRankings({
                 {list.rows.slice(0, 3).map((row) => (
                   <span key={row.rank} className="flex h-11 items-center gap-1 overflow-hidden">
                     <span data-vol={`rang-${i}-${row.rank}`} className="shrink-0">
-                      <TierBadge rank={row.rank} size="compact" className="!h-11 !w-7 !rounded" />
+                      <TeteDeRangee rank={row.rank} petite />
                     </span>
                     {row.works.slice(0, 8).map((work) => (
                       <ProfileCover
@@ -80,9 +96,9 @@ export function ProfileRankings({
       )}
       <ol aria-label={list.name}>
         {list.rows.map((row) => (
-          <li key={row.rank} aria-label={`Rang ${row.rank}`} className="mb-1 flex min-h-24 gap-4 lg:min-h-31">
+          <li key={row.rank} aria-label={estRang(row.rank) ? `Rang ${row.rank}` : `Noté ${row.rank}`} className="mb-1 flex min-h-24 gap-4 lg:min-h-31">
             <span data-vol={`rang-${open}-${row.rank}`} className="w-14 shrink-0 lg:w-21">
-              <TierBadge rank={row.rank} size="rangee" />
+              <TeteDeRangee rank={row.rank} />
             </span>
             <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5 border-b border-line py-2">
               {row.works.map((work) => (

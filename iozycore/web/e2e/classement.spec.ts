@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { serieAvecEdition, TYPE_MANGA } from './amorcage'
+import { COMPTE } from './compte'
 
 /**
  * <b>My ratings make the ranking (owner, 2026-12-29).</b>
@@ -34,6 +35,23 @@ test('the Classement view of Collection rates an owned work with two clicks', as
   await expect(page).toHaveURL(new RegExp(`/collection\\?vue=classement&categorie=${TYPE_MANGA}$`))
   await expect(page.getByRole('button', { name: `${titre}, noté 8` })).toBeVisible()
 
+  // --- The ratings reach the public page only once the account says so.
+  await page.goto(`/u/${COMPTE.pseudo}`)
+  await expect(page.getByRole('heading', { level: 1, name: COMPTE.pseudo })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Classement Manga' })).toHaveCount(0)
+  const choix = page.getByRole('radiogroup', { name: 'Classement par notes' })
+  await page.goto('/settings')
+  // A drawn pill covers the real button: a click on its word is what a person does.
+  await choix.getByText('Sur mon profil').click()
+  await expect(choix.getByRole('radio', { name: 'Sur mon profil' })).toBeChecked()
+  await page.goto(`/u/${COMPTE.pseudo}`)
+  await page.getByRole('button', { name: 'Classement Manga' }).click()
+  await expect(page.getByRole('listitem', { name: 'Noté 8' }).getByRole('link', { name: `${titre} : ouvrir la fiche` })).toBeVisible()
+  await page.goto('/settings')
+  await choix.getByText('Juste moi').click()
+  await expect(choix.getByRole('radio', { name: 'Juste moi' })).toBeChecked()
+
+  await page.goto('/collection?vue=classement')
   await page.getByRole('radio', { name: 'Étagères' }).click()
   await expect(page).toHaveURL(/\/collection$/)
 })

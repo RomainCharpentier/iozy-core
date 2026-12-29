@@ -66,3 +66,12 @@ export function getActivitySharing(): Promise<{ shared: boolean }> {
 export function setActivitySharing(shared: boolean): Promise<{ shared: boolean }> {
   return put<{ shared: boolean }>('/share/profile/activity', { shared })
 }
+
+/** Whether any visitor of the public page sees the ratings: off until the account says so. */
+export function getRatingsSharing(): Promise<{ shared: boolean }> {
+  return get<{ shared: boolean }>('/share/profile/ratings')
+}
+
+export function setRatingsSharing(shared: boolean): Promise<{ shared: boolean }> {
+  return put<{ shared: boolean }>('/share/profile/ratings', { shared })
+}

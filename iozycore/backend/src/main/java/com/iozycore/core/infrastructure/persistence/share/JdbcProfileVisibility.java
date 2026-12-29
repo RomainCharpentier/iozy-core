@@ -22,6 +22,21 @@ public class JdbcProfileVisibility implements ProfileVisibility {
     }
 
     @Override
+    public boolean showsRatings(UUID ownerId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM public_ratings WHERE owner_id = ?)", Boolean.class, ownerId));
+    }
+
+    @Override
+    public void setShowsRatings(UUID ownerId, boolean shown) {
+        if (shown) {
+            jdbc.update("INSERT INTO public_ratings (owner_id) VALUES (?) ON CONFLICT (owner_id) DO NOTHING", ownerId);
+        } else {
+            jdbc.update("DELETE FROM public_ratings WHERE owner_id = ?", ownerId);
+        }
+    }
+
+    @Override
     public boolean showsSomething(UUID ownerId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM ownership WHERE owner_id = ? AND status = 'OWNED') "

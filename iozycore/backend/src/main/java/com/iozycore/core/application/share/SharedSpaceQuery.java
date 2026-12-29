@@ -50,6 +50,12 @@ public class SharedSpaceQuery {
     private static final String IN_PROGRESS = "IN_PROGRESS";
     /** The newest arrivals only: a page, not the history of the collection. */
     static final int RECENT_COUNT = 8;
+    private static final List<Integer> BEST_RATING_FIRST = List.of(10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
+    /** The one that carries my review comes first; the id settles a tie, as text like on the web. */
+    private static final Comparator<Experience> CARRIES_MY_REVIEW = Comparator
+            .comparing((Experience experience) -> !saysSomething(experience))
+            .thenComparing(Experience::occurredAt, Comparator.reverseOrder())
+            .thenComparing(experience -> experience.id().toString());
 
     private final EntityRepository entityRepository;
     private final EntityTypeRepository entityTypeRepository;
@@ -60,13 +66,17 @@ public class SharedSpaceQuery {
     private final TierListRepository tierListRepository;
     private final TierListItemRepository tierListItemRepository;
 
-    /** Everything of the current owner that a visitor may read; favorites, photo and account age come after. */
-    public SharedSpace current() {
+    /**
+     * Everything of the current owner that a visitor may read; favorites, photo and account age come after.
+     *
+     * @param ratings the owner shows how they rate what they own
+     */
+    public SharedSpace current(boolean ratings) {
         Map<UUID, Entity> works = allWorks();
         List<Ownership> active = ownershipRepository.findAll().stream().filter(Ownership::isActive).toList();
         Set<UUID> owned = active.stream().map(Ownership::entityId).collect(Collectors.toSet());
         return new SharedSpace(sharedCollection(owned), sharedWishlist(works), List.of(), null, null,
-                active.size(), inProgress(works), recentArrivals(active, works), tierLists(works), List.of());
+                active.size(), inProgress(works), recentArrivals(active, works), tierLists(ratings ? ratingsOf(owned) : Map.of(), works), List.of());
     }
 
     /** The works whose last experience says "in progress", the latest started first. */
@@ -97,13 +107,19 @@ public class SharedSpaceQuery {
     }
 
     /**
-     * The lists the owner made; ranked works only. The ranking of a universe is
-     * made of the ratings since 2026-12-29, and a rating is private.
+     * The ranking of each universe, made of the ratings when they are shown (none
+     * given otherwise), then the lists the owner made; ranked works only.
      */
-    private List<SharedTierList> tierLists(Map<UUID, Entity> works) {
+    private List<SharedTierList> tierLists(Map<UUID, Integer> ratings, Map<UUID, Entity> works) {
         List<SharedTierList> lists = new ArrayList<>();
+        List<EntityType> types = entityTypeRepository.findAll();
+        for (EntityType type : types) {
+            Map<UUID, Integer> ofType = new HashMap<>(ratings);
+            ofType.keySet().removeIf(id -> !works.containsKey(id) || !type.id().equals(works.get(id).entityTypeId()));
+            addIfRanked(lists, type.label(), ofType, BEST_RATING_FIRST, works);
+        }
         List<TierList> custom = new ArrayList<>();
-        entityTypeRepository.findAll().forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
+        types.forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
         custom.addAll(tierListRepository.findAllUniversesLists());
         // shortcut: one query per list on an open path; fine for a personal instance, batch it if lists grow to hundreds.
         for (TierList list : custom) {
@@ -111,23 +127,41 @@ public class SharedSpaceQuery {
             for (TierListItem item : tierListItemRepository.findByTierListId(list.id())) {
                 item.rank().ifPresent(rank -> ranks.put(item.entityId(), rank));
             }
-            addIfRanked(lists, list.name(), ranks, works);
+            addIfRanked(lists, list.name(), ranks, List.of(Rank.values()), works);
         }
         return lists;
     }
 
-    private static void addIfRanked(List<SharedTierList> lists, String name, Map<UUID, Rank> ranks,
-                                    Map<UUID, Entity> works) {
+    /**
+     * The rating each work shows on its page, by the rule of the web (myReviewOf): the
+     * latest experience of the WHOLE work that says something, or else the latest.
+     */
+    private Map<UUID, Integer> ratingsOf(Set<UUID> owned) {
+        Map<UUID, Experience> mine = experienceRepository.findAll().stream()
+                .filter(experience -> experience.variantId().isEmpty() && owned.contains(experience.entityId()))
+                .collect(Collectors.toMap(Experience::entityId, Function.identity(),
+                        (a, b) -> CARRIES_MY_REVIEW.compare(a, b) <= 0 ? a : b));
+        Map<UUID, Integer> ratings = new HashMap<>();
+        mine.forEach((id, experience) -> experience.rating().ifPresent(rating -> ratings.put(id, rating)));
+        return ratings;
+    }
+
+    private static boolean saysSomething(Experience experience) {
+        return experience.rating().isPresent() || (experience.comment() != null && !experience.comment().isEmpty());
+    }
+
+    private static <R> void addIfRanked(List<SharedTierList> lists, String name, Map<UUID, R> ranks,
+                                        List<R> bestFirst, Map<UUID, Entity> works) {
         List<SharedTierRow> rows = new ArrayList<>();
-        for (Rank rank : Rank.values()) {
+        for (R rank : bestFirst) {
             List<SharedFavorite> ranked = ranks.entrySet().stream()
-                    .filter(entry -> entry.getValue() == rank)
+                    .filter(entry -> entry.getValue().equals(rank))
                     .map(entry -> works.get(entry.getKey()))
                     .filter(Objects::nonNull)
                     .sorted(Comparator.comparing(Entity::title, String.CASE_INSENSITIVE_ORDER))
                     .map(work -> new SharedFavorite(work.id(), work.title(), coverOf(work)))
                     .toList();
-            if (!ranked.isEmpty()) rows.add(new SharedTierRow(rank.name(), ranked));
+            if (!ranked.isEmpty()) rows.add(new SharedTierRow(rank.toString(), ranked));
         }
         if (!rows.isEmpty()) lists.add(new SharedTierList(name, rows));
     }

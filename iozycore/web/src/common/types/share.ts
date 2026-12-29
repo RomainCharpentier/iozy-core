@@ -1,8 +1,6 @@
-import type { Rank } from '@/common/types/tierList'
-
 /** Mirror of SharedSpace on the backend side - see its javadoc for the list of what
  * is DELIBERATELY absent from the public view (identifiers, prices, estimated
- * value, notes, tags, relations, analyses). */
+ * value, comments, tags, relations, analyses; ratings unless the owner shows them). */
 
 export interface SharedCollectionItemDto {
   /** The work in the shared catalog: its page, for a signed-in visitor. */
@@ -50,7 +48,8 @@ export interface SharedMomentDto {
 
 export interface SharedTierListDto {
   name: string
-  rows: { rank: Rank; works: SharedFavoriteDto[] }[]
+  /** `rank`: a letter, S to F, or a rating, "10" to "0". */
+  rows: { rank: string; works: SharedFavoriteDto[] }[]
 }
 
 /** Another account as one sees it: its pseudo and its photo (null: none). */

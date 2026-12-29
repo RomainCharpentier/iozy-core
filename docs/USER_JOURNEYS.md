@@ -902,7 +902,7 @@ ce classement » (avec confirmation) ; retirer une œuvre depuis la barre des ra
 
 ### 50. Partager ses Tier Lists
 Pas de partage à part : les listes nommées sont une partie du profil public (voir
-53). Le classement par notes n'y est pas : une note est privée.
+53). Le classement par notes n'y est que si le compte l'a choisi dans ses réglages.
 
 ---
 
@@ -932,7 +932,8 @@ retombe sur la même fiche (`CatalogEntityResolver`) ; deux ajouts font une envi
 ### 53. Partager son espace — collection, envies, ou les deux
 **Point de départ** : Réglages ▸ « Mon profil » : Public ou Privé, « Copier l'adresse ».
 **Résultat** : `/u/<pseudo>` montre la photo, les favoris, la collection, les envies
-et les classements nommés, sans compte. Jamais de prix, de note, de tag ni d'analyse.
+et les classements nommés, sans compte. Les notes aussi, si le compte l'a choisi dans
+Réglages ▸ « Classement par notes ». Jamais de prix, d'avis, de tag ni d'analyse.
 **Branches** : pseudo inconnu ou page fermée → le même 404.
 **Écrans** : `SharedSpacePage`, `Reglages`
 **Backend** : `GET /public/profiles/{pseudo}`, `/share/profile`

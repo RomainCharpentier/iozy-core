@@ -14,8 +14,8 @@ import type { ExperienceResponse, VariantDto } from '@/common/types/api'
 
 /**
  * What I rated or wrote about the work, then what friends opened (owner,
- * 2026-12-16): nothing at all while there is none. Mine are written and
- * changed in the panel.
+ * 2026-12-16): nothing at all while there is none. My review of the
+ * whole work is above (see MonAvis); these are the others, changed in the panel.
  */
 export function NotesFiche({
   entityId,

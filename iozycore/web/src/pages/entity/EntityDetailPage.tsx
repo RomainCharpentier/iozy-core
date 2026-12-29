@@ -28,7 +28,7 @@ import { useFavoris } from '@/common/hooks/useFavoris'
 import { gradientFor } from '@/common/theme/gradient'
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
-import { libelleExperienceType, libelleSectionExperiences } from '@/common/lib/experiences'
+import { libelleExperienceType, libelleSectionExperiences, myReviewOf } from '@/common/lib/experiences'
 import { buildTiles } from './tomeTiles'
 import { variantLabel } from '@/common/lib/attributsTome'
 import type { OwnershipResponse, VariantDto } from '@/common/types/api'
@@ -37,7 +37,7 @@ import { usePropositionTomes } from './usePropositionTomes'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { TierBadge } from '@/common/components/TierBadge'
-import { BoutonEnviesHero, BoutonFavoriHero, BoutonSuivreHero } from './FicheHero'
+import { BoutonEnviesHero } from './FicheHero'
 import { CartesEditions, type EditionAffichee } from './CartesEditions'
 import { GrilleTomes, type FiltreTomes } from './GrilleTomes'
 import { ChampInspecteur, ColonneSource, InspecteurFiche, RangeeDateDeSortie, RangeeInspecteur, ReleveInspecteur } from './InspecteurFiche'
@@ -48,14 +48,13 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { AddVolumeSection } from './AddVolumeSection'
 import { TierSummarySection } from './TierSummarySection'
 import { TagsSection } from './TagsSection'
-import { ExperienceForm } from './ExperienceForm'
 import { ExperiencesSection } from './ExperiencesSection'
 import { RelationshipsSection } from './RelationshipsSection'
 import { DeleteEntitySection } from './DeleteEntitySection'
 import { Carte } from '@/common/components/Carte'
 import { retourDepuis } from '@/common/lib/retour'
 import { useToast } from '@/common/lib/toast'
-import { ArrowLeft, CircleHelp, Euro, MessageSquare, PanelRight, Pencil, RefreshCw, Scale } from 'lucide-react'
+import { ArrowLeft, CircleHelp, Euro, MoreHorizontal, Pencil, RefreshCw, Scale, Star } from 'lucide-react'
 import {
   invalidateAfterCollectorStatus,
   invalidateAfterFollowedEdition,
@@ -70,6 +69,7 @@ import { otherThan } from '@/common/lib/formats'
 import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import { FaitsFiche } from './FaitsFiche'
 import { BasFiche } from './BasFiche'
+import { MonAvis } from './MonAvis'
 import { NotesFiche } from './NotesFiche'
 import { animerEntreeFiche } from './entreeFiche'
 import { plageDeTomes } from './etages'
@@ -101,8 +101,8 @@ import { ConsoleExemplaire } from './ConsoleExemplaire'
  *
  * <h2>What I have, what I miss</h2>
  * The page reads the work from the works read model (GET /works/{id}): the
- * cover fills the screen, blurred, and the sharp cover lies on top of it; the
- * count in very large figures, a ring in the vivid tone, what is missing, the
+ * cover tints the whole screen and stands sharp beside the title, my rating
+ * and my review; then the count, what is missing, the
  * next release, and the grid of the elements - volumes, games of a licence,
  * expansions of a box, variants of a custom type, or the work itself. The shape
  * of an element is the one its type declares; a custom type left as created
@@ -172,8 +172,6 @@ export function EntityDetailPage() {
   const [coverUrlInput, setCoverUrlInput] = useState('')
   const [voletOuvert, setVoletOuvert] = useState(false)
   const refBoutonVolet = useRef<HTMLButtonElement>(null)
-  // The work being rated, not a yes or no: the page stays when one goes to another work.
-  const [noterPour, setNoterPour] = useState<string | null>(null)
   const fermerVolet = useCallback(() => setVoletOuvert(false), [])
   // The page of one volume (owner, 2026-12-10): a popup beside the volume, with
   // its own address, so the back button closes it and a link opens it.
@@ -703,6 +701,7 @@ export function EntityDetailPage() {
     setModeEdition(false)
   }
   const jaquettesManquantes = variantsMissingCover(entity).length
+  const reviewOnPage = !estInvite && !!entityType?.allowedExperienceTypes.length
   const dansEnvies = !!wishlist.entryFor(entityId)
   const suivie = suivis.estSuivie(entityId)
   const possedee = ownerships.some((o) => o.status === 'OWNED')
@@ -839,10 +838,8 @@ export function EntityDetailPage() {
 
   return (
     <>
-      {/* Lot 227, "les tomes d'abord": one column. The title and a small sleeve open the
-          page, then the count, then every volume across the whole width - what one
-          comes for - and what the work is about under them. */}
-      <div className="flex min-w-0 flex-col gap-6">
+      <div data-fiche-ambiance="" className="flex min-w-0 flex-col gap-6">
+        <div className="flex items-center justify-between gap-3">
           {/* Always there: an app installed in full screen has no Back button. A
               received link or a reload has no origin: the natural parent, then. */}
           <button
@@ -861,33 +858,35 @@ export function EntityDetailPage() {
             {retour?.libelle ?? (estInvite ? 'Catalogue' : 'Ma collection')}
           </button>
 
-          <div className="flex items-end justify-between gap-6 lg:gap-12">
-            <div className="flex min-w-0 flex-col gap-4">
-              {kicker && (
-                <p className="iozy-teinte text-vive surtitre">{kicker}</p>
-              )}
-              <h1 className="font-display text-[clamp(3rem,8vw,8rem)] leading-[0.86] font-bold tracking-[-0.055em] break-words text-textPrimary [text-shadow:0_6px_40px_rgb(0_0_0/0.25)] [text-wrap:balance]">
-                {entity.title}
-              </h1>
-              {work?.toCheck && (compte?.admin ? (
-                <Link
-                  to="/administration/a-verifier"
-                  className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-warning hover:underline"
-                >
-                  <CircleHelp size={15} />
-                  À vérifier
-                </Link>
-              ) : (
-                <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-warning">
-                  <CircleHelp size={15} />
-                  À vérifier
-                </span>
-              ))}
-            </div>
-            {/* The sharp cover, a sleeve beside the title: square corners, as every image. */}
+          <div className="flex items-center gap-2">
+            {/* An owned work cannot be wanted (the server refuses it). It stays
+                while a wish from before that rule remains, so that it can be removed. */}
+            {!estInvite && !compteParEditions && (!possedee || dansEnvies) && (
+              <BoutonEnviesHero dedans={dansEnvies} onBasculer={() => void basculerEnvies()} disabled={wishlist.isPending} />
+            )}
+            <button
+              ref={refBoutonVolet}
+              type="button"
+              aria-label="Notes, tags et outils"
+              title="Notes, tags et outils"
+              aria-expanded={voletOuvert}
+              onClick={() => {
+                fermerTome()
+                setVoletOuvert((ouvert) => !ouvert)
+              }}
+              className="flex size-11 items-center justify-center rounded-full text-textPrimary hover:bg-verre"
+            >
+              <MoreHorizontal size={22} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+          {/* "L'ambiance" (owner, 2026-12-29): the cover, and beside it the title, my
+              rating and my review. The colours of the page come from the cover (index.css). */}
+          <div className="grid items-start gap-x-14 gap-y-6 md:grid-cols-[clamp(220px,28vw,360px)_minmax(0,1fr)]">
             <figure
               ref={refJaquette}
-              className={`relative w-[104px] shrink-0 overflow-hidden shadow-[0_30px_70px_rgb(0_0_0/0.45)] md:w-[180px] ${forme ?? ''}`}
+              className={`relative w-[44vw] max-w-[220px] overflow-hidden rounded-xl shadow-[0_30px_70px_rgb(0_0_0/0.45)] md:w-full md:max-w-none ${forme ?? ''}`}
             >
               <Jaquette
                 src={couvertureUrl}
@@ -902,9 +901,34 @@ export function EntityDetailPage() {
                 }
               />
             </figure>
+            <div className="flex min-w-0 flex-col gap-7">
+              <div className="flex min-w-0 flex-col gap-2">
+                {kicker && <p className="text-secondaire font-medium text-textDim">{kicker}</p>}
+                <h1 className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] font-bold tracking-[-0.045em] break-words text-textPrimary [text-wrap:balance]">
+                  {entity.title}
+                </h1>
+                {work?.toCheck && (compte?.admin ? (
+                  <Link
+                    to="/administration/a-verifier"
+                    className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-warning hover:underline"
+                  >
+                    <CircleHelp size={15} />
+                    À vérifier
+                  </Link>
+                ) : (
+                  <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-warning">
+                    <CircleHelp size={15} />
+                    À vérifier
+                  </span>
+                ))}
+              </div>
+              {reviewOnPage && experiencesQuery.data && (
+                <MonAvis key={entityId} entityId={entityId} types={entityType!.allowedExperienceTypes} experiences={experiences} />
+              )}
+              {!avecTomes && <ResumeOeuvre entityId={entityId} />}
+              {!avecTomes && faitsAffiches.length > 0 && <FaitsFiche faits={faitsAffiches} />}
+            </div>
           </div>
-
-          {!avecTomes && faitsAffiches.length > 0 && <FaitsFiche faits={faitsAffiches} />}
 
           {workQuery.isError ? (
             <ErrorBanner message={workQuery.error.message} />
@@ -989,63 +1013,10 @@ export function EntityDetailPage() {
 
           {proposition.section}
 
-          <div className="flex flex-wrap items-center gap-2">
-            {!estInvite && !!entityType?.allowedExperienceTypes.length && (
-              <button
-                type="button"
-                aria-expanded={noterPour === entityId}
-                onClick={() => setNoterPour((ouvert) => (ouvert === entityId ? null : entityId))}
-                className="btn-primaire"
-              >
-                <MessageSquare size={16} aria-hidden="true" />
-                Noter
-              </button>
-            )}
-            <button
-              ref={refBoutonVolet}
-              type="button"
-              aria-expanded={voletOuvert}
-              onClick={() => {
-                fermerTome()
-                setVoletOuvert((ouvert) => !ouvert)
-              }}
-              className="iozy-verre flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-textPrimary"
-            >
-              <PanelRight size={16} aria-hidden="true" />
-              Notes, tags et outils
-            </button>
-            {!estInvite && (
-              <BoutonSuivreHero suivie={suivie} onBasculer={() => suivis.basculer(entityId)} disabled={suivis.isPending} />
-            )}
-            {!estInvite && (
-              <BoutonFavoriHero
-                favori={favoris.estFavori(entityId)}
-                onBasculer={() => favoris.basculer(entityId)}
-                disabled={favoris.isPending}
-              />
-            )}
-            {/* An owned work cannot be wanted (the server refuses it). It stays
-                while a wish from before that rule remains, so that it can be removed. */}
-            {!estInvite && !compteParEditions && (!possedee || dansEnvies) && (
-              <BoutonEnviesHero dedans={dansEnvies} onBasculer={() => void basculerEnvies()} disabled={wishlist.isPending} />
-            )}
-          </div>
-
-          {!estInvite && (
-            <ExperienceForm
-              key={entityId}
-              open={noterPour === entityId}
-              entityId={entityId}
-              allowedExperienceTypes={entityType?.allowedExperienceTypes ?? []}
-              variants={entity.variants}
-              onSaved={() => setNoterPour(null)}
-            />
-          )}
-
           {/* On the page, not in the panel: nobody would look for them there. */}
-          {!estInvite && <NotesFiche entityId={entityId} experiences={experiences} variants={entity.variants} />}
+          {!estInvite && <NotesFiche entityId={entityId} experiences={reviewOnPage ? experiences.filter((e) => e !== myReviewOf(experiences)) : experiences} variants={entity.variants} />}
 
-          {id && <ResumeOeuvre entityId={id} />}
+          {avecTomes && <ResumeOeuvre entityId={entityId} />}
       </div>
 
       {groupeActif && tomeOuvert !== null && (
@@ -1095,6 +1066,25 @@ export function EntityDetailPage() {
             >
               <Pencil size={14} />
               {modeEdition ? 'Terminer' : 'Éditer'}
+            </button>
+          )}
+          {!estInvite && (
+            <button
+              type="button"
+              aria-pressed={favoris.estFavori(entityId)}
+              disabled={favoris.isPending}
+              onClick={() => favoris.basculer(entityId)}
+              className="btn-secondaire"
+            >
+              <Star size={14} fill={favoris.estFavori(entityId) ? 'currentColor' : 'none'} aria-hidden="true" />
+              {favoris.estFavori(entityId) ? 'Retirer des favoris' : 'Mettre en favori'}
+            </button>
+          )}
+          {/* The release calendar already holds every work owned or wanted: following is
+              no longer offered, only undone where it was asked before (owner, 2026-12-29). */}
+          {!estInvite && suivie && (
+            <button type="button" disabled={suivis.isPending} onClick={() => suivis.basculer(entityId)} className="btn-secondaire">
+              Ne plus suivre
             </button>
           )}
           {groupeActif && !estInvite && (

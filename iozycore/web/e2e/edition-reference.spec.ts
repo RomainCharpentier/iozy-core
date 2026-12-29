@@ -45,7 +45,7 @@ test('type the total of an edition, see "X / Y" appear, then clear it', async ({
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
 
   // --- After: the progress exists, on the same screen, without a reload, and says its source
-  await expect(page.getByText('2 / 18')).toBeVisible()
+  await expect(page.getByText('2 sur 18', { exact: true })).toBeVisible()
   await expect(page.getByText('Il t’en manque 16')).toBeVisible()
 
   // --- A known total leaves the page: it is said, and corrected, in the side panel
@@ -79,5 +79,5 @@ test('type the total of an edition, see "X / Y" appear, then clear it', async ({
   await page.getByRole('button', { name: 'Effacer le total' }).click()
   await page.getByRole('button', { name: 'Fermer le volet' }).click()
   await expect(page.getByText('total inconnu', { exact: true })).toBeVisible()
-  await expect(page.getByText('2 / 18')).toHaveCount(0)
+  await expect(page.getByText('2 sur 18', { exact: true })).toHaveCount(0)
 })

@@ -46,7 +46,7 @@ test('"titre 3" then Ctrl + Enter adds the volume 3, and Annuler takes it back',
   const { entityId } = await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 6, tomePossede: 1 })
 
   await page.goto(`/entity/${entityId}`)
-  await expect(page.getByText('1 / 6')).toBeVisible()
+  await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
   await page.keyboard.press('Control+k')
   await page.getByRole('combobox').fill(`phare ${suffixe} 3`)
   const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
@@ -54,9 +54,9 @@ test('"titre 3" then Ctrl + Enter adds the volume 3, and Annuler takes it back',
   await page.keyboard.press('Control+Enter')
 
   await expect(palette).toBeHidden()
-  await expect(page.getByText('2 / 6')).toBeVisible()
+  await expect(page.getByText('2 sur 6', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Annuler' }).click()
-  await expect(page.getByText('1 / 6')).toBeVisible()
+  await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
 })
 
 test('on a phone, the search tab opens the palette full screen, with the scan at hand', async ({ page }) => {

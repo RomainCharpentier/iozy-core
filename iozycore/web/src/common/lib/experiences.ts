@@ -1,3 +1,5 @@
+import type { ExperienceResponse } from '@/common/types/api'
+
 /**
  * Experiences, said in French.
  *
@@ -54,4 +56,13 @@ export function libelleSectionExperiences(codes: string[]): string {
   if (majuscules.includes('LISTENED')) return 'Écoutes'
   if (majuscules.includes('PLAYED') || majuscules.includes('FINISHED')) return 'Parties'
   return 'Expériences'
+}
+
+/**
+ * The one experience that carries my rating and my review of the WHOLE work: the
+ * latest that says something, or else the latest. Those of one volume are read apart.
+ */
+export function myReviewOf(experiences: ExperienceResponse[]): ExperienceResponse | undefined {
+  const whole = experiences.filter((e) => !e.variantId).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id))
+  return whole.find((e) => e.rating !== null || e.comment) ?? whole[0]
 }

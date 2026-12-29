@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import type { CollectorStatus, WorkDto } from '@/common/types/api'
-import { compteDesExtensions, estObjetUnique, LIBELLES_STATUT, phraseDesManques, phraseDuCompte, phraseProchaineSortie } from './elementsOeuvre'
+import { compteDesExtensions, estObjetUnique, phraseDesManques, phraseDuCompte, phraseProchaineSortie } from './elementsOeuvre'
 
 /**
- * The glass panel of the entity page (lot 213, mock-up "A · plein cadre"):
- * the count in very large figures, the ring in the vivid tone, what is
- * missing, the next release, then the grid of the elements.
+ * What I have of the work: one line - the count, what is missing, the next
+ * release, the switch - then the grid of the elements.
  *
  * <h2>A total nobody knows</h2>
  * The count then stands alone, with "total inconnu" - never a guessed
@@ -41,7 +40,7 @@ export function PanneauOeuvre({
   const unique = estObjetUnique(work, terminee)
   const extensions = compteDesExtensions(work)
   const prochaineSortie = work.nextRelease && (
-    <p className="text-secondaire font-medium">
+    <p className="text-secondaire font-medium text-textPrimary">
       <span className="font-bold">Prochaine sortie : </span>
       {phraseProchaineSortie(work.nextRelease)}
     </p>
@@ -51,20 +50,15 @@ export function PanneauOeuvre({
       {unique ? (
         prochaineSortie
       ) : extensions && !consultation ? (
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="aplat flex w-full flex-wrap items-baseline gap-x-5 gap-y-1 px-6 py-4 sm:w-auto">
-            <p className="font-display text-[clamp(3.5rem,6vw,5rem)] leading-[0.85] font-bold tracking-[-0.06em] tabular-nums">
-              {extensions.chezToi}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
+              {extensions.chezToi} {extensions.chezToi > 1 ? 'extensions chez toi' : 'extension chez toi'}
             </p>
-            <div className="flex flex-col">
-              <p className="text-section font-bold">
-                {extensions.chezToi > 1 ? 'extensions chez toi' : 'extension chez toi'}
-              </p>
-              {extensions.existantes !== null && <p className="text-secondaire font-medium">Il en existe {extensions.existantes}</p>}
-              {prochaineSortie}
-            </div>
+            {extensions.existantes !== null && <p className="text-secondaire font-medium text-textDim">Il en existe {extensions.existantes}</p>}
+            {prochaineSortie}
           </div>
-          {statut && <div className="flex flex-wrap items-center gap-3">{statut}</div>}
+          {statut}
         </div>
       ) : consultation ? (
         <p className="font-display text-bloc font-bold text-textPrimary">
@@ -72,23 +66,17 @@ export function PanneauOeuvre({
         </p>
       ) : (
         <>
-          {/* Lot 227, "les tomes d'abord": the count is the one flat block of the page, a
-              band in the cover colour - the figure, then what is missing. The status and
-              the shelving gesture sit on the same line, the volumes right under it. */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            {/* Full width on a phone: shrink-wrapped, it stopped a few pixels short of the gutter. */}
-            <div className="aplat flex w-full flex-wrap items-baseline gap-x-5 gap-y-1 px-6 py-4 sm:w-auto">
-              <p className="font-display text-[clamp(3.5rem,6vw,5rem)] leading-[0.85] font-bold tracking-[-0.06em] tabular-nums">
-                {/* "1 / 6" is read "1 slash 6": the figures are for the eye, the phrase for the ear. */}
-                <span aria-hidden="true">{totalConnu ? `${work.ownedCount} / ${work.totalCount}` : `${work.ownedCount}`}</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <p className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary tabular-nums">
+                {/* The figures are for the eye, the phrase for the ear. */}
+                <span aria-hidden="true">{totalConnu ? `${work.ownedCount} sur ${work.totalCount}` : `${work.ownedCount}`}</span>
                 <span className="sr-only">{phraseDuCompte(work)}</span>
               </p>
-              <div className="flex flex-col">
-                {manques && <p className="text-section font-bold">{manques}</p>}
-                {prochaineSortie}
-              </div>
+              {manques && <p className="text-secondaire font-medium text-textDim">{manques}</p>}
+              {prochaineSortie}
             </div>
-            {statut && <div className="flex flex-wrap items-center gap-3">{statut}</div>}
+            {statut}
           </div>
           {total}
         </>
@@ -192,7 +180,7 @@ export function TotalOeuvre({
   )
 }
 
-/** Does the collector complete this work? Yes / later / no: whether its gaps count as missing. */
+/** "Je la complète": whether the gaps of this work count as missing. Off is "Telle quelle"; a pause is set from "Mes manques". */
 export function StatutCollection({
   statut,
   onChoisir,
@@ -202,28 +190,20 @@ export function StatutCollection({
   onChoisir: (statut: CollectorStatus) => void
   enCours: boolean
 }) {
-  const ordre: CollectorStatus[] = ['ONGOING', 'PAUSED', 'DROPPED']
+  const actif = statut === 'ONGOING'
   return (
-    <div role="radiogroup" aria-label="Je complète cette série ?" className="flex flex-wrap items-center gap-2">
-      <span className="text-secondaire font-semibold text-textDim">Je complète cette série ?</span>
-      {ordre.map((choix) => {
-        const actif = choix === statut
-        return (
-          <button
-            key={choix}
-            type="button"
-            role="radio"
-            aria-checked={actif}
-            disabled={enCours}
-            onClick={() => !actif && onChoisir(choix)}
-            className={`iozy-teinte min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-60 ${
-              actif ? 'bg-vive text-encreVive' : 'iozy-verre text-textPrimary'
-            }`}
-          >
-            {LIBELLES_STATUT[choix]}
-          </button>
-        )
-      })}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={actif}
+      disabled={enCours}
+      onClick={() => onChoisir(actif ? 'DROPPED' : 'ONGOING')}
+      className="flex min-h-11 items-center gap-3 text-secondaire font-semibold text-textPrimary disabled:opacity-60"
+    >
+      Je la complète
+      <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-1 transition-colors ${actif ? 'bg-textPrimary' : 'bg-textDim/50'}`}>
+        <span className={`size-5 rounded-full bg-background transition-transform motion-reduce:transition-none ${actif ? 'translate-x-5' : ''}`} />
+      </span>
+    </button>
   )
 }

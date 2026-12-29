@@ -70,15 +70,15 @@ describe('the panel of a work', () => {
   it('shows the count over the known total and what is missing', () => {
     const work = oeuvre()
     render(<PanneauOeuvre work={work} consultation={false} total={null} grille={grille(work)} />)
-    expect(screen.getByText('1 / 6')).toBeInTheDocument()
+    expect(screen.getByText('1 sur 6')).toBeInTheDocument()
     expect(screen.getByText('Il t’en manque 5')).toBeInTheDocument()
   })
 
-  it('says the count in words for a screen reader, never "1 slash 6"', () => {
+  it('says the count in words for a screen reader, not in bare figures', () => {
     const work = oeuvre()
     render(<PanneauOeuvre work={work} consultation={false} total={null} grille={grille(work)} />)
     expect(screen.getByText('1 possédé sur 6')).toBeInTheDocument()
-    expect(screen.getByText('1 / 6')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('1 sur 6')).toHaveAttribute('aria-hidden', 'true')
   })
 
 
@@ -94,7 +94,7 @@ describe('the panel of a work', () => {
     )
     expect(screen.getByText('1', { selector: 'p > span' })).toBeInTheDocument()
     expect(screen.getByText('1 possédé, total inconnu')).toBeInTheDocument()
-    expect(screen.queryByText(/\d+ \/ \d+/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\d+ sur \d+/)).not.toBeInTheDocument()
     expect(screen.getByText('total inconnu')).toBeInTheDocument()
   })
 
@@ -107,22 +107,22 @@ describe('the panel of a work', () => {
     expect(screen.getByRole('button', { name: "Tome 2 : je l'ai" })).toBeInTheDocument()
   })
 
-  it('counts nothing on a work that is a single object, not even "1 / 1" (A-20)', () => {
+  it('counts nothing on a work that is a single object, not even "1 sur 1" (A-20)', () => {
     const jeu: WorkElementDto = { ...tome(1, 'OWNED'), key: 'work', label: 'Hades', number: null }
     const autour: WorkElementDto = { ...tome(2, 'MISSING'), key: 'variant-h2', label: 'Hades II', optional: true, countedAsMissing: false }
     const work = oeuvre({ ownedCount: 1, totalCount: 1, missingCount: 0, elements: [jeu, autour] })
     render(<PanneauOeuvre work={work} consultation={false} total={<p>1 tome</p>} grille={grille(work)} />)
-    expect(screen.queryByText(/\d+ \/ \d+|possédé|Complet|1 tome/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\d+ sur \d+|possédé|Complet|1 tome/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Hades' })).toBeInTheDocument()
   })
 
   it('counts nothing on a finished series of one volume, but keeps the count while it goes on (A-20)', () => {
     const work = oeuvre({ ownedCount: 1, totalCount: 1, missingCount: 0, elements: [tome(1, 'OWNED')] })
     const { rerender } = render(<PanneauOeuvre work={work} terminee consultation={false} total={null} grille={grille(work)} />)
-    expect(screen.queryByText(/\d+ \/ \d+|possédé|Complet/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\d+ sur \d+|possédé|Complet/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tome 1' })).toBeInTheDocument()
     rerender(<PanneauOeuvre work={work} consultation={false} total={null} grille={grille(work)} />)
-    expect(screen.getByText('1 / 1')).toBeInTheDocument()
+    expect(screen.getByText('1 sur 1')).toBeInTheDocument()
   })
 
   it('counts the expansions of a game, never "complete" nor a fraction (A-20)', () => {
@@ -136,9 +136,9 @@ describe('the panel of a work', () => {
       elementsSource: { provider: 'BGG', fallback: false, note: null, groupName: null, scope: null },
     })
     const { unmount } = render(<PanneauOeuvre work={work} consultation={false} total={null} grille={grille(work)} />)
-    expect(screen.getByText('extensions chez toi')).toBeInTheDocument()
+    expect(screen.getByText('2 extensions chez toi')).toBeInTheDocument()
     expect(screen.getByText('Il en existe 3')).toBeInTheDocument()
-    expect(screen.queryByText(/\d+ \/ \d+|Complet|manque/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\d+ sur \d+|Complet|manque/)).not.toBeInTheDocument()
     unmount()
     // Not read on BoardGameGeek: how many exist is not known, so it is not said.
     render(<PanneauOeuvre work={{ ...work, elementsSource: { ...work.elementsSource!, fallback: true } }} consultation={false} total={null} grille={grille(work)} />)
@@ -309,12 +309,15 @@ describe('the total of an edition', () => {
 })
 
 describe('the collector status', () => {
-  it('names the three choices and sends the one picked', () => {
+  it('is one switch: on, the gaps count; off, the series stays as it is', () => {
     const onChoisir = vi.fn()
-    render(<StatutCollection statut="ONGOING" enCours={false} onChoisir={onChoisir} />)
-    expect(screen.getByRole('radiogroup', { name: 'Je complète cette série ?' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Oui' })).toBeChecked()
-    fireEvent.click(screen.getByRole('radio', { name: 'Non, je m’arrête là' }))
-    expect(onChoisir).toHaveBeenCalledWith('DROPPED')
+    const { rerender } = render(<StatutCollection statut="ONGOING" enCours={false} onChoisir={onChoisir} />)
+    expect(screen.getByRole('switch', { name: 'Je la complète' })).toBeChecked()
+    fireEvent.click(screen.getByRole('switch'))
+    expect(onChoisir).toHaveBeenLastCalledWith('DROPPED')
+    rerender(<StatutCollection statut="PAUSED" enCours={false} onChoisir={onChoisir} />)
+    expect(screen.getByRole('switch')).not.toBeChecked()
+    fireEvent.click(screen.getByRole('switch'))
+    expect(onChoisir).toHaveBeenLastCalledWith('ONGOING')
   })
 })

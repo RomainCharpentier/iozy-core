@@ -260,9 +260,9 @@ lien avec les éditions (rattachement par identifiant).
 **Statut** : `COMPLET`
 
 ### 25. Tags, expériences et relations
-**Noter** : « Noter » sur la fiche ouvre le formulaire sur la page : type, note de 0
-à 10 (facultative), commentaire, tome concerné. Les notes se relisent dans « Notes et
-commentaires ».
+**Noter** : la ligne de 1 à 10 sous le titre, enregistrée au clic ; un second clic
+retire la note. « Écrire un avis… » s'écrit en dessous. Une autre lecture, ou la note
+d'un tome, se saisit dans le volet et se relit dans « Notes et commentaires ».
 **Corriger** : le volet « Notes, tags et outils ». Une expérience change de note et de
 commentaire, pas de type ni de date ; une relation change de type. Les suppressions
 proposent « Annuler ».
@@ -272,7 +272,7 @@ proposent « Annuler ».
 (Administration ▸ Tags), car ils décrivent l'œuvre commune.
 **Branches** : type d'expérience non autorisé pour la catégorie, œuvre inexistante,
 note hors de 0-10 → 400.
-**Écrans** : `NotesFiche`, `ExperiencesSection`, `ExperienceRow`, `RelationshipsSection`,
+**Écrans** : `MonAvis`, `NotesFiche`, `ExperiencesSection`, `ExperienceRow`, `RelationshipsSection`,
 `RelationshipRow`, `TagsSection`, `TagsPage`
 **Backend** : `/experiences`, `/relationships`, `/tags`
 **Statut** : `COMPLET`
@@ -797,8 +797,8 @@ en est, sa date, d'où vient la date, « Je l'ai précommandé » (avec « Annul
 **Statut** : `COMPLET`
 
 ### 45. Suivre une œuvre
-**Point de départ** : la fiche d'une œuvre, bouton « Suivre cette œuvre » à
-côté du cœur des envies ; sur un manga, suivre une édition (badge SUIVIE) suit
+**Point de départ** : l'étagère du volet de la fiche. L'œuvre seule ne se suit
+plus depuis la fiche (lot 502) ; sur un manga, suivre une édition (badge SUIVIE) suit
 aussi la série.
 **Résultat** : la pastille **Suivie** sous le titre, l'œuvre dans Collection
 sous le filtre **Suivies**, et ses sorties au calendrier (voir 44). Un seul
@@ -806,9 +806,9 @@ sous le filtre **Suivies**, et ses sorties au calendrier (voir 44). Un seul
 sur l'œuvre entière, ou l'acquérir d'une pièce, retire le suivi. Un tome ne
 change rien à l'état de sa série - acheter le tome 12 d'une série suivie,
 c'est ce que suivre veut dire.
-**Branches** : « Ne plus suivre » depuis le même bouton, avec « Annuler »
+**Branches** : « Ne plus suivre » depuis le volet de la fiche, avec « Annuler »
 dans le message ; une visite ne voit pas le bouton.
-**Écrans** : `FicheHero` (`BoutonSuivreHero`), `BarreVues`, `ReleasesPage`
+**Écrans** : `EntityDetailPage`, `CartesEditions`, `BarreVues`, `ReleasesPage`
 **Backend** : `PUT/DELETE/GET /followed-works`, `WorkFollowing` (la règle
 « un état à la fois »), table `followed_work` (V35)
 **Statut** : `COMPLET`

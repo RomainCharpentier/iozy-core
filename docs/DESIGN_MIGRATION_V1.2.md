@@ -4687,3 +4687,13 @@ Trois pièges :
 - `server.error.include-message` s'appelle `spring.web.error.include-message`. L'ancien nom est ignoré en silence : tous les refus perdaient leur phrase. `PorteSurUnVraiServeurTest` le garde.
 
 L'audit des dépendances couvre maintenant le serveur (Trivy, sur le jar construit) et part à chaque poussée sur `main` qui change une dépendance.
+
+
+## Lot 502 : la fiche « ambiance »
+
+Choix du propriétaire (2026-12-29) parmi trois styles. La page prend les couleurs de la jaquette sur toute sa hauteur, en sombre comme en clair.
+
+- La note sur 10 est une ligne fine sous le titre, enregistrée au clic. L'avis s'écrit en dessous, sur place (`MonAvis`). Les deux portent sur l'œuvre entière et corrigent toujours la même expérience (`myReviewOf`) ; une relecture ou un tome se note dans le volet.
+- « Je complète cette série ? » et ses trois réponses deviennent l'interrupteur « Je la complète ». Éteint, la série est « telle quelle » ; la pause reste dans « Mes manques ».
+- La rangée de boutons disparaît. Le volet s'ouvre par « … » en haut à droite, et le favori y est.
+- « Suivre » n'est plus proposé : le calendrier contient déjà tout ce qu'on possède ou veut. Une œuvre déjà suivie peut encore ne plus l'être, depuis le volet.

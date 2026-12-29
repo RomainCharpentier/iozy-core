@@ -12,7 +12,7 @@ import { RatingPicker } from './RatingPicker'
 import { ShareWithFriends } from './ShareWithFriends'
 
 /**
- * Rates or comments a work: from "Noter" on the page, and from the list of
+ * Rates or comments a work or one of its volumes, from the list of
  * experiences. Closed, it keeps what was typed; a new work needs a new `key`.
  */
 export function ExperienceForm({

@@ -1028,6 +1028,36 @@ html:active-view-transition * {
   }
 }
 
+/* The page of a work (owner, 2026-12-29): the colours of its cover hold the whole
+   screen. In dark the cover is dimmed before the veil, so that text keeps AA
+   even over a white one; the faintest text role would not, so it is raised. */
+[data-fiche-ambiance] {
+  --iozy-text-faint: var(--iozy-text-dim);
+}
+
+:root:has([data-fiche-ambiance]) .fond-plein-cadre {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+:root[data-theme='dark']:has([data-fiche-ambiance]) .fond-plein-cadre {
+  & .fond-plein-cadre__image {
+    filter: blur(60px) saturate(1.8) brightness(0.45);
+  }
+
+  & .fond-plein-cadre__voile {
+    background: color-mix(in srgb, var(--color-background) 48%, transparent);
+  }
+}
+
+/* In light the tone of the cover is the darkest the page gets: pale enough for the dim text. */
+:root:not([data-theme='dark']):has([data-fiche-ambiance]) .fond-plein-cadre:has(.fond-plein-cadre__image) .fond-plein-cadre__aurore {
+  background: color-mix(in srgb, var(--color-background) 85%, var(--color-accent));
+}
+
 @keyframes banniere-entree {
   from {
     opacity: 0;

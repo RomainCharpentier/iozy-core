@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { Heart, Pencil, Scale, CalendarCheck, CalendarPlus, Star } from 'lucide-react'
+import { Heart, Pencil, Scale } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { CLASSE_BANDE_PLEINE_LARGEUR, CLASSE_CONTENU_BANDE } from '@/common/components/layout/AppShell'
 import { tonDe } from '@/common/lib/teinte/useTeinteJaquette'
@@ -38,7 +38,6 @@ export function FicheHero({
   onCouverture,
   onEvaluer,
   actionEnvies,
-  actionSuivre,
   etat = null,
   modeEdition = false,
   onBasculerMode,
@@ -68,8 +67,6 @@ export function FicheHero({
   /** null for a type without the notion of a listing to evaluate, and when adding. */
   onEvaluer?: (() => void) | null
   actionEnvies?: ReactNode
-  /** The "Suivre" button (see BoutonSuivreHero); absent when visiting. */
-  actionSuivre?: ReactNode
   /** What the work is for the collection - Followed, Owned, In my wishes:
    *  one state at a time; null when it is none of these. */
   etat?: { libelle: string; couleur: string } | null
@@ -180,7 +177,7 @@ export function FicheHero({
               )}
             </div>
 
-            {(onEvaluer || actionEnvies || actionSuivre || onBasculerMode) && (
+            {(onEvaluer || actionEnvies || onBasculerMode) && (
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               {onBasculerMode && (
                 <button
@@ -211,7 +208,6 @@ export function FicheHero({
                 </button>
               )}
               {actionEnvies}
-              {actionSuivre}
             </div>
             )}
           </div>
@@ -252,65 +248,6 @@ export function BoutonEnviesHero({
       }`}
     >
       <Heart size={17} className={dedans ? 'fill-current' : undefined} />
-    </button>
-  )
-}
-
-/** The "Suivre" button of the hero: same shape as the wishes button, a
- *  calendar as icon - following means waiting for releases. The accessible
- *  name carries the ACTION; the state is read in the pill of the title. */
-/** The star: the work goes first on the profile, which is the public page (2026-12-11). */
-export function BoutonFavoriHero({
-  favori,
-  onBasculer,
-  disabled,
-}: {
-  favori: boolean
-  onBasculer: () => void
-  disabled?: boolean
-}) {
-  const libelle = favori ? 'Retirer des favoris' : 'Mettre en favori'
-  return (
-    <button
-      type="button"
-      onClick={onBasculer}
-      disabled={disabled}
-      aria-label={libelle}
-      aria-pressed={favori}
-      title={libelle}
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
-        favori ? 'bg-accentTint text-accentText' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
-      }`}
-    >
-      <Star size={16} fill={favori ? 'currentColor' : 'none'} />
-    </button>
-  )
-}
-
-export function BoutonSuivreHero({
-  suivie,
-  onBasculer,
-  disabled,
-}: {
-  suivie: boolean
-  onBasculer: () => void
-  disabled?: boolean
-}) {
-  const libelle = suivie ? 'Ne plus suivre cette œuvre' : 'Suivre cette œuvre'
-  return (
-    <button
-      type="button"
-      onClick={onBasculer}
-      disabled={disabled}
-      aria-label={libelle}
-      aria-pressed={suivie}
-      title={libelle}
-      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-secondaire font-semibold transition-colors disabled:opacity-50 ${
-        suivie ? 'bg-accentTint text-accentText' : 'bg-surface text-textPrimary shadow-token-sm hover:text-accentText'
-      }`}
-    >
-      {suivie ? <CalendarCheck size={14} /> : <CalendarPlus size={14} />}
-      {suivie ? 'Suivie' : 'Suivre'}
     </button>
   )
 }

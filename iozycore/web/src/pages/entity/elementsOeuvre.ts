@@ -1,5 +1,4 @@
 import type {
-  CollectorStatus,
   EditionProgressDto,
   OwnershipResponse,
   WorkDto,
@@ -55,13 +54,6 @@ export function possedableEnUnClic(element: WorkElementDto): boolean {
   return element.variantId !== null || element.number === null
 }
 
-/** The intention of the collector, in the first person (A-19.3): never a reproach. */
-export const LIBELLES_STATUT: Record<CollectorStatus, string> = {
-  ONGOING: 'Oui',
-  PAUSED: 'Plus tard',
-  DROPPED: 'Non, je m’arrête là',
-}
-
 /**
  * The line under the count: how many are missing, "Complet", or nothing.
  * The same sentence whatever the status (owner, 2026-12-10): the answer picked
@@ -91,7 +83,7 @@ export function estObjetUnique(work: WorkDto, terminee: boolean): boolean {
 }
 
 /**
- * Is "Je complète cette série ?" worth asking: something is missing, or a status is
+ * Is the switch "Je la complète" worth showing: something is missing, or a status is
  * set and can be taken back (owner, 2026-12-10). Not on a single object, nor on a game
  * (only games have a source of derived elements, A-20), unless a chosen status is to be undone.
  */

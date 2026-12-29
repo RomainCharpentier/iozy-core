@@ -44,7 +44,7 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
   }
 
   return (
-    <section aria-label="Résumé de l’œuvre" aria-busy={histoire.isPending} className="grid gap-x-14 gap-y-6 pt-4 md:grid-cols-2">
+    <section aria-label="Résumé de l’œuvre" aria-busy={histoire.isPending} className={`grid gap-x-14 gap-y-6 pt-4 ${histoire.data?.soFar ? 'md:grid-cols-2' : ''}`}>
       {histoire.isPending ? (
         <p className="text-corps text-textDim">Rédaction du résumé…</p>
       ) : histoire.isError ? (
@@ -65,7 +65,7 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
               <p className="mt-2 max-w-[70ch] text-corps text-textDim">{histoire.data.soFar}</p>
             </div>
           )}
-          <p className="text-mention text-faint md:col-span-2">
+          <p className="text-mention text-faint md:col-span-full">
             {histoire.data.cachedAt ? `Écrit par une IA le ${dateDeRedaction(histoire.data.cachedAt)}` : 'Écrit par une IA'} : le texte
             peut contenir des erreurs, surtout sur le découpage par tome.
           </p>

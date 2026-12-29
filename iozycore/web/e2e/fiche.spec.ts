@@ -32,7 +32,7 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()
 
   // --- The count, and what is missing: the total comes from the edition, never guessed.
-  await expect(page.getByText('1 / 6')).toBeVisible()
+  await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
   // Read aloud in words, not "1 slash 6".
   await expect(page.getByText('1 possédé sur 6')).toBeAttached()
   await expect(page.getByText('Il t’en manque 5')).toBeVisible()
@@ -45,7 +45,7 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   // The count followed - this is the link that breaks silently when a cache
   // invalidation is missing: the volume changes state, the counter does not.
   await expect(page.getByRole('button', { name: 'Tome 2', exact: true })).toBeVisible()
-  await expect(page.getByText('2 / 6')).toBeVisible()
+  await expect(page.getByText('2 sur 6', { exact: true })).toBeVisible()
   await expect(page.getByText('Il t’en manque 4')).toBeVisible()
 
   // --- Removing takes two clicks on the arc, in place, and no dialog.
@@ -54,11 +54,11 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await page.getByRole('button', { name: 'Retirer Tome 2' }).click()
   await page.getByRole('button', { name: 'Confirmer le retrait du tome 2' }).click()
   await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
-  await expect(page.getByText('1 / 6')).toBeVisible()
+  await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
   // --- "Annuler" puts the same copy back
   await page.getByRole('button', { name: 'Annuler' }).click()
   await expect(page.getByRole('button', { name: 'Tome 2', exact: true })).toBeVisible()
-  await expect(page.getByText('2 / 6')).toBeVisible()
+  await expect(page.getByText('2 sur 6', { exact: true })).toBeVisible()
 
   // --- And Ma collection knows it too, without a manual reload
   await page.goto('/collection')
@@ -77,24 +77,24 @@ test('a paused series keeps its gaps drawn, no longer counts them, and asks on a
   await page.goto(`/entity/${entityId}`)
   await expect(page.getByText('Il t’en manque 3')).toBeVisible()
 
-  await page.getByRole('radio', { name: 'Plus tard', exact: true }).click()
-  // The chosen answer says the status; the text stays the same (owner, 2026-12-10).
-  await expect(page.getByRole('radio', { name: 'Plus tard', exact: true })).toBeChecked()
+  await page.getByRole('switch', { name: 'Je la complète' }).click()
+  // The switch says the status; the text stays the same (owner, 2026-12-10).
+  await expect(page.getByRole('switch', { name: 'Je la complète' })).not.toBeChecked()
   await expect(page.getByText('Il t’en manque 3')).toBeVisible()
   // Still drawn, still a click away.
   await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
 
   // The status is the collector's word, kept by the server.
   await page.reload()
-  await expect(page.getByRole('radio', { name: 'Plus tard', exact: true })).toBeChecked()
+  await expect(page.getByRole('switch', { name: 'Je la complète' })).not.toBeChecked()
 
-  // A volume added to a paused series: the message asks, it does not decide (A-19.5).
+  // A volume added to a series left as it is: the message asks, it does not decide (A-19.5).
   await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
   await page.getByRole('button', { name: "J'ai le tome 2" }).click()
   await expect(page.getByText(`Tome 2 ajouté. Tu complètes ${titre} ?`)).toBeVisible()
-  await expect(page.getByRole('radio', { name: 'Plus tard', exact: true })).toBeChecked()
+  await expect(page.getByRole('switch', { name: 'Je la complète' })).not.toBeChecked()
   await page.getByRole('button', { name: 'Oui, je la complète' }).click()
-  await expect(page.getByRole('radio', { name: 'Oui', exact: true })).toBeChecked()
+  await expect(page.getByRole('switch', { name: 'Je la complète' })).toBeChecked()
   await expect(page.getByText('Il t’en manque 2')).toBeVisible()
 })
 

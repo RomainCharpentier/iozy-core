@@ -349,8 +349,7 @@ côté de la grille, **tout ce qui vient dans l'année**, mois par mois.
 **envie** - un seul à la fois. Suivre retire l'envie de l'œuvre ; vouloir
 l'œuvre entière, ou la posséder d'une pièce, retire le suivi. Un tome, lui,
 ne change rien à l'état de sa série : acheter le tome 12 d'une série suivie,
-c'est exactement ce que suivre veut dire. Le bouton « Suivre » est sur chaque
-fiche ; pour un manga, suivre une édition suit aussi la série. Ma collection
+c'est exactement ce que suivre veut dire. Pour un manga, suivre une édition suit aussi la série. Ma collection
 filtre sur **Suivies** comme sur Possédés et Envies.
 
 | Catégorie | D'où vient la date |

@@ -1,6 +1,7 @@
 package com.iozycore.core.application.share;
 
 import com.iozycore.core.application.insights.SeriesProgressGateway;
+import com.iozycore.core.application.share.SharedSpace.Reader;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
@@ -31,7 +32,7 @@ class SharedSpaceQueryTest {
 
     @Test
     void nothing_owned_nor_wished_gives_two_empty_lists_never_null() {
-        SharedSpace space = query.current(false);
+        SharedSpace space = query.current(Reader.VISITOR, false);
 
         assertThat(space.collection()).isNotNull().isEmpty();
         assertThat(space.wishlist()).isNotNull().isEmpty();
@@ -45,7 +46,7 @@ class SharedSpaceQueryTest {
         wishes.save(WishlistEntry.add(akira.id(), LocalDate.now()));
         wishes.save(WishlistEntry.add(UUID.randomUUID(), LocalDate.now()));
 
-        SharedSpace space = query.current(false);
+        SharedSpace space = query.current(Reader.VISITOR, false);
 
         assertThat(space.wishlist()).extracting(SharedSpace.SharedWishlistItem::title)
                 .containsExactly("akira", "Zetman");

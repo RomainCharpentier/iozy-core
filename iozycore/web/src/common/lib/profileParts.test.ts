@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SharedSpaceDto } from '@/common/types/share'
-import { allParts, OTHERS, partsOf, worksCount } from './profileParts'
+import { ALL, allParts, listOf, OTHERS, partsOf, sorted, sortIn, sortsOf, WISHES, worksCount } from './profileParts'
 
 const akira = { entityId: 'akira', title: 'Akira', coverImageUrl: null, editions: [], ownedVolumeCount: 2, totalVolumes: 6 }
 const espace: SharedSpaceDto = {
@@ -13,8 +13,9 @@ const espace: SharedSpaceDto = {
   wishlist: [],
   memberSince: null,
   copies: 1,
-  now: [],
-  recent: [],
+  activity: [],
+  newestFirst: [],
+  ratings: {},
   tierLists: [{ name: 'Manga', rows: [{ rank: 'S', works: [akira] }] }],
   friends: [],
 }
@@ -24,15 +25,8 @@ describe('the parts of a profile', () => {
     expect(partsOf(espace).map((p) => [p.label, p.count])).toEqual([
       ['Vinyles', 2],
       ['Manga', 1],
-      ['Classements', 1],
     ])
     expect(worksCount(espace)).toBe(3)
-  })
-
-  it('have the color of their category, the one chosen by its owner first', () => {
-    const [vinyles, manga] = partsOf(espace)
-    expect(manga.color).toBe('var(--color-universeManga)')
-    expect(vinyles.color).toBe('var(--color-universeViolet)')
   })
 
   it('gather the smaller categories past the fifth, unless only one would be left', () => {
@@ -55,5 +49,43 @@ describe('the parts of a profile', () => {
   it('never share a key, even with the same name', () => {
     const twice = partsOf({ ...espace, collection: [espace.collection[0], espace.collection[0]] })
     expect(new Set(twice.map((p) => p.key)).size).toBe(twice.length)
+  })
+})
+
+describe('the orders of the works', () => {
+  const work = (title: string) => ({ ...akira, entityId: title, title })
+  const works = [work('Berserk'), work('Akira'), work('Dorohedoro')]
+  const data: SharedSpaceDto = {
+    ...espace,
+    collection: [{ label: 'Manga', code: 'MANGA', colorKey: null, items: works }],
+    newestFirst: ['Dorohedoro', 'Berserk'],
+    ratings: { Berserk: 9, Akira: 10 },
+    tierLists: [{ name: 'Seinen', rows: [{ rank: 'S', works: [work('Berserk')] }] }],
+  }
+  const titles = (sort: string) => sorted(data, works, sort).map((w) => w.title)
+
+  it('put what has no rating and no date at the end', () => {
+    expect(titles('note')).toEqual(['Akira', 'Berserk', 'Dorohedoro'])
+    expect(titles('recents')).toEqual(['Dorohedoro', 'Berserk', 'Akira'])
+    expect(titles('titre')).toEqual(['Akira', 'Berserk', 'Dorohedoro'])
+  })
+
+  it('offer the ratings only when there are some, and a list only where it ranks something', () => {
+    expect(sortsOf(data, works, ALL).map((s) => s.label)).toEqual(['Récents', 'Note', 'Titre', 'Seinen'])
+    expect(sortsOf({ ...data, ratings: {} }, [work('Akira')], 'manga').map((s) => s.label)).toEqual(['Récents', 'Titre'])
+    expect(sortsOf(data, [], WISHES).map((s) => s.label)).toEqual(['Récents', 'Titre'])
+  })
+
+  it('fall back to the ratings, then to the first order, when the one asked is not there', () => {
+    expect(sortIn(sortsOf(data, works, ALL), 'liste-7')).toBe('note')
+    expect(sortIn(sortsOf(data, [], WISHES), 'note')).toBe('recents')
+    expect(listOf(data, 'liste-0')?.name).toBe('Seinen')
+    expect(listOf(data, 'note')).toBeNull()
+  })
+
+  it('put the last wish first', () => {
+    const wish = (title: string, addedAt: string) => ({ entityId: title, title, coverImageUrl: null, addedAt })
+    const wishes = [wish('Azul', '2026-01-02'), wish('Pluto', '2026-11-01')]
+    expect(sorted(data, wishes, 'recents').map((w) => w.title)).toEqual(['Pluto', 'Azul'])
   })
 })

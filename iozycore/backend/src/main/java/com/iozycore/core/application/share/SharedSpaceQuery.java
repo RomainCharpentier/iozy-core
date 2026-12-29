@@ -3,7 +3,9 @@ package com.iozycore.core.application.share;
 import com.iozycore.core.application.insights.SeriesProgressGateway;
 import com.iozycore.core.application.share.SharedSpace.SharedCollectionItem;
 import com.iozycore.core.application.share.SharedSpace.SharedFavorite;
-import com.iozycore.core.application.share.SharedSpace.SharedMoment;
+import com.iozycore.core.application.share.SharedSpace.NewsKind;
+import com.iozycore.core.application.share.SharedSpace.Reader;
+import com.iozycore.core.application.share.SharedSpace.SharedNews;
 import com.iozycore.core.application.share.SharedSpace.SharedTierList;
 import com.iozycore.core.application.share.SharedSpace.SharedTierRow;
 import com.iozycore.core.application.share.SharedSpace.SharedUniverse;
@@ -49,9 +51,10 @@ public class SharedSpaceQuery {
 
     private static final String COVER_IMAGE_URL = "coverImageUrl";
     private static final String IN_PROGRESS = "IN_PROGRESS";
-    /** The newest arrivals only: a page, not the history of the collection. */
-    static final int RECENT_COUNT = 8;
-    private static final List<Integer> BEST_RATING_FIRST = List.of(10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
+    /** What a page shows, not the history of the account. */
+    static final int NEWS = 9;
+    /** An import is hundreds of works in one day: it must not push everything else out. */
+    static final int NEWS_ADDED = 4;
 
     private final EntityRepository entityRepository;
     private final EntityTypeRepository entityTypeRepository;
@@ -63,81 +66,133 @@ public class SharedSpaceQuery {
     private final TierListItemRepository tierListItemRepository;
 
     /**
-     * Everything of the current owner that a visitor may read; favorites, photo and account age come after.
+     * Everything of the current owner that this reader may see; favorites, photo and account age come after.
      *
-     * @param ratings the owner shows how they rate what they own
+     * @param ratingsOpen the owner shows to anyone how they rate what they own
      */
-    public SharedSpace current(boolean ratings) {
+    public SharedSpace current(Reader reader, boolean ratingsOpen) {
         Map<UUID, Entity> works = allWorks();
         List<Ownership> active = ownershipRepository.findAll().stream().filter(Ownership::isActive).toList();
         Set<UUID> owned = active.stream().map(Ownership::entityId).collect(Collectors.toSet());
+        List<Experience> experiences = experienceRepository.findAll();
+        Map<UUID, Integer> ratings = ratingsOpen || reader == Reader.OWNER ? MyRatings.of(experiences) : new HashMap<>();
+        ratings.keySet().retainAll(owned);
+        Map<UUID, LocalDate> arrivals = arrivals(active);
         return new SharedSpace(sharedCollection(owned), sharedWishlist(works), List.of(), null, null,
-                active.size(), inProgress(works), recentArrivals(active, works), tierLists(ratings ? ratingsOf(owned) : Map.of(), works), List.of());
+                active.size(), activity(arrivals, reader == Reader.OWNER ? mine(experiences) : opened(experiences, ratings, reader), works),
+                List.copyOf(arrivals.keySet()), ratings, tierLists(works), List.of());
     }
 
-    /** The works whose last experience says "in progress", the latest started first. */
-    private List<SharedMoment> inProgress(Map<UUID, Entity> works) {
-        Map<UUID, Experience> last = experienceRepository.findAll().stream()
-                .collect(Collectors.toMap(Experience::entityId, Function.identity(),
-                        (a, b) -> a.occurredAt().isAfter(b.occurredAt()) ? a : b));
-        return last.values().stream()
-                .filter(experience -> IN_PROGRESS.equalsIgnoreCase(experience.experienceType()))
-                .sorted(Comparator.comparing(Experience::occurredAt).reversed())
-                .map(experience -> moment(works.get(experience.entityId()), experience.occurredAt()))
-                .flatMap(Optional::stream)
+    /** What happened to a work, before its title and its cover are read. */
+    private record Fact(UUID entityId, NewsKind kind, Integer rating, String comment, LocalDate day) {
+    }
+
+    /** The latest first: the newest arrivals, then what was started, finished, rated or commented. */
+    private static List<SharedNews> activity(Map<UUID, LocalDate> arrivals, List<Fact> lived, Map<UUID, Entity> works) {
+        // One line per work and kind: a book read twice is said once.
+        Map<List<Object>, Fact> latest = new HashMap<>();
+        for (Fact fact : lived) {
+            latest.merge(List.of(fact.entityId(), fact.kind()), fact, (a, b) -> a.day().isBefore(b.day()) ? b : a);
+        }
+        List<Fact> facts = new ArrayList<>(latest.values());
+        arrivals.entrySet().stream().limit(NEWS_ADDED)
+                .forEach(entry -> facts.add(new Fact(entry.getKey(), NewsKind.ADDED, null, null, entry.getValue())));
+        return facts.stream()
+                .filter(fact -> works.containsKey(fact.entityId()))
+                .sorted(Comparator.comparing(Fact::day).reversed()
+                        .thenComparing(fact -> works.get(fact.entityId()).title(), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Fact::kind))
+                .limit(NEWS)
+                .map(fact -> {
+                    Entity work = works.get(fact.entityId());
+                    return new SharedNews(work.id(), work.title(), coverOf(work), fact.kind(), fact.rating(), fact.comment(), fact.day());
+                })
                 .toList();
     }
 
-    /** One line per work, at the date of its newest copy: a series bought tome by tome comes once. */
-    private List<SharedMoment> recentArrivals(List<Ownership> active, Map<UUID, Entity> works) {
+    /** Everything the owner wrote on whole works; a volume read is not a news. */
+    private static List<Fact> mine(List<Experience> experiences) {
+        return experiences.stream()
+                .filter(experience -> experience.variantId().isEmpty())
+                .map(experience -> new Fact(experience.entityId(), kindOf(experience), experience.rating().orElse(null),
+                        written(experience), experience.occurredAt()))
+                .toList();
+    }
+
+    private static NewsKind kindOf(Experience experience) {
+        return switch (experience.experienceType().toUpperCase(Locale.ROOT)) {
+            case IN_PROGRESS -> NewsKind.STARTED;
+            case "ABANDONED" -> NewsKind.DROPPED;
+            case "FINISHED" -> NewsKind.FINISHED;
+            default -> {
+                if (experience.rating().isPresent()) yield NewsKind.RATED;
+                if (written(experience) != null) yield NewsKind.COMMENTED;
+                yield "PLAYED".equalsIgnoreCase(experience.experienceType()) ? NewsKind.PLAYED : NewsKind.FINISHED;
+            }
+        };
+    }
+
+    private static String written(Experience experience) {
+        return experience.comment() == null || experience.comment().isBlank() ? null : experience.comment();
+    }
+
+    /**
+     * What someone else may read: what is in progress now, the ratings when they are
+     * shown, and for a friend the comments opened to friends, their rating with them.
+     * Nothing else says an experience exists.
+     */
+    private static List<Fact> opened(List<Experience> experiences, Map<UUID, Integer> ratings, Reader reader) {
+        List<Fact> facts = new ArrayList<>();
+        experiences.stream()
+                .collect(Collectors.toMap(Experience::entityId, Function.identity(),
+                        (a, b) -> a.occurredAt().isAfter(b.occurredAt()) ? a : b))
+                .values().stream()
+                .filter(experience -> IN_PROGRESS.equalsIgnoreCase(experience.experienceType()))
+                .forEach(experience -> facts.add(new Fact(experience.entityId(), NewsKind.STARTED, null, null, experience.occurredAt())));
+        MyRatings.reviews(experiences).forEach((work, review) -> {
+            String comment = reader == Reader.FRIEND && review.isShared() ? written(review) : null;
+            Integer rating = comment != null ? review.rating().orElse(null) : ratings.get(work);
+            if (rating != null || comment != null) {
+                facts.add(new Fact(work, rating != null ? NewsKind.RATED : NewsKind.COMMENTED, rating, comment, review.occurredAt()));
+            }
+        });
+        return facts;
+    }
+
+    /** The day of the newest copy of each work, the latest first; a work without a date is left out. */
+    private static Map<UUID, LocalDate> arrivals(List<Ownership> active) {
         Map<UUID, LocalDate> newest = active.stream()
                 .filter(ownership -> ownership.acquiredAt() != null)
                 .collect(Collectors.toMap(Ownership::entityId, Ownership::acquiredAt,
                         (a, b) -> a.isAfter(b) ? a : b));
-        return newest.entrySet().stream()
+        Map<UUID, LocalDate> ordered = new LinkedHashMap<>();
+        newest.entrySet().stream()
                 .sorted(Map.Entry.<UUID, LocalDate>comparingByValue().reversed())
-                .map(entry -> moment(works.get(entry.getKey()), entry.getValue()))
-                .flatMap(Optional::stream)
-                .limit(RECENT_COUNT)
-                .toList();
+                .forEach(entry -> ordered.put(entry.getKey(), entry.getValue()));
+        return ordered;
     }
 
-    /**
-     * The ranking of each universe, made of the ratings when they are shown (none
-     * given otherwise), then the lists the owner made; ranked works only.
-     */
-    private List<SharedTierList> tierLists(Map<UUID, Integer> ratings, Map<UUID, Entity> works) {
-        List<SharedTierList> lists = new ArrayList<>();
-        List<EntityType> types = entityTypeRepository.findAll();
-        for (EntityType type : types) {
-            Map<UUID, Integer> ofType = new HashMap<>(ratings);
-            ofType.keySet().removeIf(id -> !works.containsKey(id) || !type.id().equals(works.get(id).entityTypeId()));
-            addIfRanked(lists, type.label(), ofType, BEST_RATING_FIRST, works);
-        }
+    /** The lists the owner made; ranked works only. */
+    private List<SharedTierList> tierLists(Map<UUID, Entity> works) {
         List<TierList> custom = new ArrayList<>();
-        types.forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
+        entityTypeRepository.findAll().forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
         custom.addAll(tierListRepository.findAllUniversesLists());
+        List<SharedTierList> lists = new ArrayList<>();
         // shortcut: one query per list on an open path; fine for a personal instance, batch it if lists grow to hundreds.
         for (TierList list : custom) {
             Map<UUID, Rank> ranks = new HashMap<>();
             for (TierListItem item : tierListItemRepository.findByTierListId(list.id())) {
                 item.rank().ifPresent(rank -> ranks.put(item.entityId(), rank));
             }
-            addIfRanked(lists, list.name(), ranks, List.of(Rank.values()), works);
+            addIfRanked(lists, list.name(), ranks, works);
         }
         return lists;
     }
 
-    private Map<UUID, Integer> ratingsOf(Set<UUID> owned) {
-        Map<UUID, Integer> ratings = MyRatings.of(experienceRepository.findAll());
-        ratings.keySet().retainAll(owned);
-        return ratings;
-    }
-
-    private static <R> void addIfRanked(List<SharedTierList> lists, String name, Map<UUID, R> ranks,
-                                        List<R> bestFirst, Map<UUID, Entity> works) {
+    private static void addIfRanked(List<SharedTierList> lists, String name, Map<UUID, Rank> ranks,
+                                    Map<UUID, Entity> works) {
         List<SharedTierRow> rows = new ArrayList<>();
-        for (R rank : bestFirst) {
+        for (Rank rank : Rank.values()) {
             List<SharedFavorite> ranked = ranks.entrySet().stream()
                     .filter(entry -> entry.getValue().equals(rank))
                     .map(entry -> works.get(entry.getKey()))
@@ -148,10 +203,6 @@ public class SharedSpaceQuery {
             if (!ranked.isEmpty()) rows.add(new SharedTierRow(rank.toString(), ranked));
         }
         if (!rows.isEmpty()) lists.add(new SharedTierList(name, rows));
-    }
-
-    private static Optional<SharedMoment> moment(Entity work, LocalDate date) {
-        return Optional.ofNullable(work).map(w -> new SharedMoment(w.id(), w.title(), coverOf(w), date));
     }
 
     /** The favorite works, in the given order; a work gone from the catalog is left out. */

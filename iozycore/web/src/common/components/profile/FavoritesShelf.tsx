@@ -9,7 +9,7 @@ import { ProfileCover } from './ProfileCover'
  */
 export function FavoritesShelf({ works, linked }: { works: SharedFavoriteDto[]; linked: boolean }) {
   return (
-    <ul className="defilement-discret -mr-4 flex gap-3 overflow-x-auto pr-4 lg:mr-0 lg:overflow-visible lg:pr-0">
+    <ul className="defilement-discret -mr-4 flex gap-3 overflow-x-auto pr-4 lg:mr-0 lg:justify-center lg:gap-4.5 lg:overflow-visible lg:pr-0">
       {works.map((work) => (
         <Favorite key={work.entityId} work={work} linked={linked} />
       ))}

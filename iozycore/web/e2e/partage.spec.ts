@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { COMPTE } from './compte'
 
 /**
@@ -52,15 +52,13 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(pageVisiteur.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0)
   // Without an account there is no page of the work to open: the covers stay still.
   await expect(pageVisiteur.getByRole('link', { name: /ouvrir la fiche/ })).toHaveCount(0)
-  // A category opens in place, at the same address; "Tout" brings the page back. The last button
-  // of its name is its panel, or its line among "Autres catégories" when the account has many.
+  // A category shows its works in place, at the same address; a small one is among "Autres catégories".
   const menu = pageVisiteur.getByRole('group', { name: 'Parties du profil' })
-  await pageVisiteur.getByRole('button', { name: univers }).last().click()
+  await openCategory(pageVisiteur, univers)
   await expect(pageVisiteur.getByRole('region', { name: univers }).getByText(oeuvre).first()).toBeVisible()
-  await expect(pageVisiteur.getByRole('heading', { name: 'Favoris' })).toHaveCount(0)
   await expect(pageVisiteur).toHaveURL(new RegExp(`/u/${COMPTE.pseudo}$`))
-  await menu.getByRole('button', { name: 'Tout' }).click()
-  await expect(pageVisiteur.getByRole('heading', { name: 'Favoris' })).toBeVisible()
+  await menu.getByRole('button', { name: 'Collection' }).click()
+  await expect(pageVisiteur.getByRole('region', { name: 'Collection' })).toBeVisible()
   await expect(pageVisiteur.getByRole('button', { name: 'Choisir mes favoris' })).toHaveCount(0)
 
   // --- The favorites are chosen on the profile, from the covers
@@ -76,14 +74,13 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(page.getByRole('region', { name: 'Favoris' }).getByText(oeuvre).first()).toBeVisible()
 
   // --- Signed in, a cover of the profile opens the page of the work
-  await page.getByRole('button', { name: univers }).last().click()
-  await expect(page.getByRole('heading', { name: 'Favoris' })).toHaveCount(0)
-  await page.getByRole('link', { name: `${oeuvre} : ouvrir la fiche` }).click()
+  await openCategory(page, univers)
+  await page.getByRole('region', { name: univers }).getByRole('link', { name: `${oeuvre} : ouvrir la fiche` }).click()
   await expect(page).toHaveURL(/\/entity\/[0-9a-f-]+$/)
   await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()
   // Back on the profile, the category is still the open one.
   await page.goBack()
-  await expect(page.getByRole('button', { name: univers, expanded: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: univers })).toBeVisible()
   await page.goto('/settings')
 
   // --- "Fermée" closes it at once
@@ -102,3 +99,12 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await expect(page.getByRole('radio', { name: 'Public' })).toBeChecked()
   await visiteur.close()
 })
+
+/** By its own figure, or by its line in the index of the others when the account has many. */
+async function openCategory(page: Page, name: string) {
+  const menu = page.getByRole('group', { name: 'Parties du profil' })
+  await expect(menu).toBeVisible()
+  const others = menu.getByRole('button', { name: 'Autres catégories' })
+  if ((await menu.getByRole('button', { name }).count()) === 0) await others.click()
+  await page.getByRole('button', { name }).last().click()
+}

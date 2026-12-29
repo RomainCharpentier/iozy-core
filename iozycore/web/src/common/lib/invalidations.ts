@@ -167,7 +167,7 @@ export function invaliderApresExperience(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ['experiences'] })
   // The averages, the statistics and the yearly review are counted on it.
   queryClient.invalidateQueries({ queryKey: ['insights'] })
-  // "En ce moment" on the profile, and what friends see.
+  // The activity on the profile, and what friends see.
   queryClient.invalidateQueries({ queryKey: queryKeys.mySpace })
   queryClient.invalidateQueries({ queryKey: queryKeys.friendsActivity })
 }

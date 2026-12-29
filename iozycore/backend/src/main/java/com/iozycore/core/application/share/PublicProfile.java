@@ -2,6 +2,7 @@ package com.iozycore.core.application.share;
 
 import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.application.auth.UtilisateurCourant;
+import com.iozycore.core.application.share.SharedSpace.Reader;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.share.AccountAvatar;
 import com.iozycore.core.domain.share.FavoriteWorks;
@@ -22,7 +23,7 @@ import java.util.UUID;
  * default, its owner can close it. It shows the photo, the favorite works, the
  * works really owned and the wishes. Since 2026-12-11 it is the only way to
  * share (no secret link, no gift list), and it IS the profile: the owner sees
- * the same page on Profil, even closed.
+ * the same page on Profil, even closed, with all their own ratings and comments.
  */
 @Service
 @RequiredArgsConstructor
@@ -43,13 +44,13 @@ public class PublicProfile {
         // The visitor has no account: the isolation cannot come from the session.
         // It comes from the PSEUDO, which names the owner whose data is read.
         return openAccount(pseudo)
-                .map(this::spaceOf)
+                .map(owner -> spaceOf(owner, readerOf(owner)))
                 .filter(space -> !space.showsNothing());
     }
 
-    /** The page of the signed-in account as a visitor sees it - even closed, even empty. */
+    /** The page of the signed-in account for itself - even closed, even empty. */
     public SharedSpace mine() {
-        return spaceOf(utilisateurCourant.proprietaire());
+        return spaceOf(utilisateurCourant.proprietaire(), Reader.OWNER);
     }
 
     /** The photo of an open page; empty when there is none or the page is closed. */
@@ -131,9 +132,14 @@ public class PublicProfile {
                 .map(account -> account.id());
     }
 
-    private SharedSpace spaceOf(UUID ownerId) {
+    /** The owner on their own public address reads what anyone reads: it is how they check it. */
+    private Reader readerOf(UUID ownerId) {
+        return utilisateurCourant.id().filter(reader -> friends.are(reader, ownerId)).isPresent() ? Reader.FRIEND : Reader.VISITOR;
+    }
+
+    private SharedSpace spaceOf(UUID ownerId, Reader reader) {
         boolean ratings = visibility.showsRatings(ownerId);
-        SharedSpace space = readOnBehalfOf.run(ownerId, () -> sharedSpaceQuery.current(ratings));
+        SharedSpace space = readOnBehalfOf.run(ownerId, () -> sharedSpaceQuery.current(reader, ratings));
         // The month only: the day and the hour say nothing a visitor needs.
         YearMonth memberSince = accounts.findById(ownerId)
                 .map(account -> YearMonth.from(account.createdAt().atZone(ZoneOffset.UTC)))

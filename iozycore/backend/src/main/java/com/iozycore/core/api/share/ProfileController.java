@@ -76,7 +76,7 @@ public class ProfileController {
         return activitySharing();
     }
 
-    @Operation(summary = "Whether the public page ranks the works by their ratings - false unless its owner said so")
+    @Operation(summary = "Whether the public page shows the ratings - false unless its owner said so")
     @GetMapping("/ratings")
     public RatingsSharingDto ratingsSharing() {
         return new RatingsSharingDto(publicProfile.showsRatings());
@@ -89,7 +89,7 @@ public class ProfileController {
         return ratingsSharing();
     }
 
-    @Operation(summary = "The public page of the signed-in account as a visitor sees it, even closed or empty")
+    @Operation(summary = "The profile of the signed-in account, even closed or empty: its public page, with all its own ratings and comments")
     @GetMapping("/space")
     public SharedSpace space() {
         return publicProfile.mine();

@@ -24,14 +24,18 @@ public final class MyRatings {
     private MyRatings() {
     }
 
-    /** By work id. A work without a rating is not in the map. */
-    public static Map<UUID, Integer> of(Collection<Experience> experiences) {
-        Map<UUID, Experience> mine = experiences.stream()
+    /** By work id: the experience whose rating and comment the work shows. */
+    public static Map<UUID, Experience> reviews(Collection<Experience> experiences) {
+        return experiences.stream()
                 .filter(experience -> experience.variantId().isEmpty())
                 .collect(Collectors.toMap(Experience::entityId, Function.identity(),
                         (a, b) -> CARRIES_MY_REVIEW.compare(a, b) <= 0 ? a : b));
+    }
+
+    /** By work id. A work without a rating is not in the map. */
+    public static Map<UUID, Integer> of(Collection<Experience> experiences) {
         Map<UUID, Integer> ratings = new HashMap<>();
-        mine.forEach((id, experience) -> experience.rating().ifPresent(rating -> ratings.put(id, rating)));
+        reviews(experiences).forEach((id, experience) -> experience.rating().ifPresent(rating -> ratings.put(id, rating)));
         return ratings;
     }
 

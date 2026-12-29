@@ -41,8 +41,9 @@ const profil: SharedSpaceDto = {
   wishlist: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: null, addedAt: '2026-11-01' }],
   memberSince: '2025-07',
   copies: 4,
-  now: [{ entityId: 'elden', title: 'Elden Ring', coverImageUrl: null, date: '2025-07-03' }],
-  recent: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null, date: '2026-12-03' }],
+  activity: [{ entityId: 'elden', title: 'Elden Ring', coverImageUrl: null, kind: 'STARTED', rating: null, comment: null, day: '2025-07-03' }],
+  newestFirst: ['akira'],
+  ratings: {},
   tierLists: [{ name: 'Seinen', rows: [{ rank: 'S', works: [{ entityId: 'akira', title: 'Akira', coverImageUrl: null }] }] }],
   friends: [{ pseudo: 'lea', avatarVersion: null }],
 }
@@ -120,30 +121,27 @@ describe('SharedSpacePage', () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
-    expect(await screen.findByText('1 œuvre, 4 exemplaires, depuis juillet 2025')).toBeInTheDocument()
+    expect(await screen.findByText('4 exemplaires, depuis juillet 2025')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'camille' })).toBeInTheDocument()
     expect(document.querySelector('img')?.getAttribute('src')).toBe('/api/public/profiles/camille/avatar?v=1765400000000')
     expect(getPublicProfile).toHaveBeenCalledWith('camille')
   })
 
-  it('opens each part in place from its figure, and "Tout" brings the page back', async () => {
+  it('shows the works of each figure in place, below the same person', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
     ouvrir()
 
     const menu = await screen.findByRole('group', { name: 'Parties du profil' })
-    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 Tout', '1 Manga', '1 Envies', '1 Classements'])
-    expect(within(menu).getByRole('button', { name: '1 Tout' })).toHaveAttribute('aria-pressed', 'true')
-
-    await userEvent.click(within(menu).getByRole('button', { name: '1 Manga' }))
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 Collection', '1 Manga', '1 Envies'])
+    expect(within(menu).getByRole('button', { name: '1 Collection' })).toHaveAttribute('aria-pressed', 'true')
     // The progress in words, never "4/6".
     expect(screen.getByText('4 tomes sur 6')).toBeInTheDocument()
-    expect(within(menu).getByRole('button', { name: '1 Manga' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByRole('region', { name: 'Favoris' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Envies' })).not.toBeInTheDocument()
 
-    await userEvent.click(within(menu).getByRole('button', { name: '1 Tout' }))
+    await userEvent.click(within(menu).getByRole('button', { name: '1 Envies' }))
+    expect(within(screen.getByRole('region', { name: 'Envies' })).getByText('Pluto', { selector: 'p' })).toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: '1 Envies' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('region', { name: 'Collection' })).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Favoris' })).toBeInTheDocument()
-    expect(screen.queryByText('4 tomes sur 6')).not.toBeInTheDocument()
   })
 
   it('keeps each category with its own works, the fullest first', async () => {
@@ -156,7 +154,7 @@ describe('SharedSpacePage', () => {
     ouvrir()
 
     const menu = await screen.findByRole('group', { name: 'Parties du profil' })
-    expect(within(menu).getAllByRole('button').slice(0, 3).map((b) => b.textContent)).toEqual(['3 Tout', '2 Timbres', '1 Manga'])
+    expect(within(menu).getAllByRole('button').slice(0, 3).map((b) => b.textContent)).toEqual(['3 Collection', '2 Timbres', '1 Manga'])
     await userEvent.click(within(menu).getByRole('button', { name: '2 Timbres' }))
     expect(screen.getByText('Cérès', { selector: 'p' })).toBeInTheDocument()
     expect(screen.queryByText(serie.title, { selector: 'p' })).not.toBeInTheDocument()
@@ -173,7 +171,8 @@ describe('SharedSpacePage', () => {
     vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, collection })
     ouvrir()
 
-    const others = await screen.findByRole('region', { name: 'Autres catégories' })
+    await userEvent.click(await screen.findByRole('button', { name: /Autres catégories/ }))
+    const others = screen.getByRole('region', { name: 'Autres catégories' })
     expect(within(others).getAllByRole('listitem')).toHaveLength(3)
     await userEvent.click(within(others).getByRole('button', { name: 'Catégorie 7 1' }))
 
@@ -182,49 +181,77 @@ describe('SharedSpacePage', () => {
     const menu = screen.getByRole('group', { name: 'Parties du profil' })
     expect(within(menu).getByRole('button', { pressed: true })).toHaveTextContent('Autres catégories')
     // The clicked line is gone: the keyboard goes on from the panel it opened.
-    expect(screen.getByRole('button', { name: 'Catégorie 7 1', expanded: true })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Catégorie 7', expanded: true })).toHaveFocus()
   })
 
-  it('opens and closes a part from its own title', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue(profil)
-    ouvrir()
-
-    const envies = await screen.findByRole('region', { name: 'Envies' })
-    await userEvent.click(within(envies).getByRole('button', { name: 'Envies 1' }))
-    expect(screen.getByText('Pluto', { selector: 'p' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Manga' })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Envies 1', expanded: true }))
-    expect(screen.getByRole('region', { name: 'Manga' })).toBeInTheDocument()
-  })
-
-  it('shows the rankings small, and the chosen one whole', async () => {
+  it('sorts by rating when the ratings are shown, and says each one', async () => {
+    const serie = profil.collection[0].items[0]
+    const items = ['Akira', 'Blame', 'Cobra'].map((title) => ({ ...serie, entityId: title, title }))
     vi.mocked(getPublicProfile).mockResolvedValue({
       ...profil,
-      tierLists: [...profil.tierLists, { name: 'Jeux', rows: [{ rank: 'A', works: [{ entityId: 'elden', title: 'Elden Ring', coverImageUrl: null }] }] }],
+      collection: [{ ...profil.collection[0], items }],
+      ratings: { Blame: 9, Cobra: 7 },
     })
     ouvrir()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Classement Jeux' }))
-    expect(within(screen.getByRole('listitem', { name: 'Rang A' })).getByText('Elden Ring', { selector: '.sr-only' })).toBeInTheDocument()
+    const order = () => within(screen.getByRole('list', { name: 'Collection' })).getAllByRole('listitem').map((li) => li.querySelector('p')?.textContent)
+    const tris = await screen.findByRole('group', { name: 'Trier' })
+    expect(within(tris).getByRole('button', { name: 'Note' })).toHaveAttribute('aria-pressed', 'true')
+    expect(order()).toEqual(['Blame', 'Cobra', 'Akira'])
+    expect(screen.getByText('Noté', { exact: false, selector: 'li:first-child .sr-only' })).toBeInTheDocument()
 
-    await userEvent.click(within(screen.getByRole('group', { name: 'Classements' })).getByRole('button', { name: 'Seinen' }))
-    expect(screen.getByRole('listitem', { name: 'Rang S' })).toBeInTheDocument()
-    expect(screen.queryByRole('listitem', { name: 'Rang A' })).not.toBeInTheDocument()
+    await userEvent.click(within(tris).getByRole('button', { name: 'Titre' }))
+    expect(order()).toEqual(['Akira', 'Blame', 'Cobra'])
+  })
+
+  it('orders the works by a list of the owner, letter by letter', async () => {
+    const serie = profil.collection[0].items[0]
+    vi.mocked(getPublicProfile).mockResolvedValue({
+      ...profil,
+      collection: [{ ...profil.collection[0], items: [serie, { ...serie, entityId: 'blame', title: 'Blame' }] }],
+    })
+    ouvrir()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Seinen' }))
+    expect(within(screen.getByRole('listitem', { name: 'Rang S' })).getByText('Akira', { selector: '.sr-only' })).toBeInTheDocument()
+  })
+
+  it('says what the account did, with the rating and the words when they came', async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({
+      ...profil,
+      activity: [{ entityId: 'pluto', title: 'Pluto', coverImageUrl: null, kind: 'RATED', rating: 9, comment: 'À relire.', day: '2025-11-01' }, ...profil.activity],
+    })
+    ouvrir()
+
+    const [note, debut] = within(await screen.findByRole('region', { name: 'Activité' })).getAllByRole('listitem')
+    expect(note).toHaveTextContent('A noté Pluto 1 nov. 2025À relire. Noté 9')
+    expect(debut).toHaveTextContent('A commencé Elden Ring 3 juil. 2025')
+  })
+
+  it('shows a first page of a large collection, then all of it', async () => {
+    const serie = profil.collection[0].items[0]
+    const items = Array.from({ length: 80 }, (_, i) => ({ ...serie, entityId: `o${i}`, title: `Œuvre ${i}` }))
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, collection: [{ ...profil.collection[0], items }] })
+    ouvrir()
+
+    const liste = await screen.findByRole('list', { name: 'Collection' })
+    expect(within(liste).getAllByRole('listitem')).toHaveLength(30)
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 80' }))
+    expect(within(liste).getAllByRole('listitem')).toHaveLength(80)
   })
 
   it('finds the open part again when one comes back from a work', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue(profil)
-    ouvrir({ pathname: '/u/camille', state: { profil: { key: 'envies', ranking: 0 } } })
+    ouvrir({ pathname: '/u/camille', state: { profil: { key: 'envies', sort: '' } } })
 
     expect(await screen.findByText('Pluto', { selector: 'p' })).toBeInTheDocument()
   })
 
   it('shows everything when the part kept open is gone', async () => {
     vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, wishlist: [] })
-    ouvrir({ pathname: '/u/camille', state: { profil: { key: 'envies', ranking: 0 } } })
+    ouvrir({ pathname: '/u/camille', state: { profil: { key: 'envies', sort: '' } } })
 
-    expect(await screen.findByRole('region', { name: 'Favoris' })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Manga' })).toBeInTheDocument()
   })
 
   it('never offers a visitor to choose the favorites', async () => {
@@ -242,7 +269,6 @@ describe('SharedSpacePage', () => {
 
     const liens = await screen.findAllByRole('link', { name: 'Akira : ouvrir la fiche' })
     for (const lien of liens) expect(lien).toHaveAttribute('href', '/entity/akira')
-    expect(screen.getByRole('link', { name: 'Pluto : ouvrir la fiche' })).toHaveAttribute('href', '/entity/pluto')
   })
 
   it('leaves the covers still for a visitor without an account: there is no page to open', async () => {
@@ -253,31 +279,8 @@ describe('SharedSpacePage', () => {
     expect(screen.queryByRole('link', { name: /ouvrir la fiche/ })).not.toBeInTheDocument()
   })
 
-  it('gives a taste of each part, in order', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, recent: [] })
-    ouvrir()
-
-    await screen.findByRole('region', { name: 'Favoris' })
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())).toEqual([
-      'Favoris',
-      'Manga 1',
-      'Envies 1',
-      'Classements 1',
-      'En ce moment',
-      'Amis',
-    ])
-  })
-
-  it('does not repeat as the newest a collection they cover whole', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue(profil)
-    ouvrir()
-
-    await screen.findByRole('region', { name: 'Favoris' })
-    expect(screen.queryByRole('region', { name: 'Derniers ajouts' })).not.toBeInTheDocument()
-  })
-
   it('makes a page of a few works, without a menu that would repeat them', async () => {
-    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites: [], wishlist: [], tierLists: [], now: [], friends: [] })
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profil, favorites: [], wishlist: [], tierLists: [], activity: [], friends: [] })
     ouvrir()
 
     expect(await screen.findByRole('list', { name: 'Manga' })).toBeInTheDocument()

@@ -34,6 +34,12 @@ export function moisDe(iso: string): string {
   return MOIS.format(new Date(annee, mois - 1, 1))
 }
 
+/** "14 déc.", with its year when it is not this one. */
+export function jourDe(iso: string): string {
+  const year = Number(iso.slice(0, 4)) === new Date().getFullYear() ? undefined : 'numeric'
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year, timeZone: 'UTC' })
+}
+
 /** The cover of the backdrop: the first cover shown. */
 export function jaquetteDeFond(data: SharedSpaceDto | undefined): string | null {
   if (!data) return null

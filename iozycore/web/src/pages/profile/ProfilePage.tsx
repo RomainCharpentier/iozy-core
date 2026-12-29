@@ -12,8 +12,8 @@ import { Squelette } from '@/common/components/Squelette'
 import { ChoixFavoris } from './ChoixFavoris'
 
 /**
- * Profil is the public page as anyone sees it (owner, 2026-12-12). Two things
- * on it are for its owner alone: the first gesture of an empty profile, and
+ * Profil is the public page (owner, 2026-12-12). For its owner alone: all their
+ * ratings and comments (2026-12-29), the first gesture of an empty profile, and
  * the choice of the favorites (2026-12-15). The photo and the visibility live
  * in Réglages, the figures and the rankings in the tools of Ma collection.
  */

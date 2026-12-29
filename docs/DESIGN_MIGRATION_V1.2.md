@@ -4753,3 +4753,14 @@ Choix du propriétaire (2026-12-29) entre trois mélanges de l'ancienne et de la
 - La couleur d'une jaquette revient en fond sur Collection (la dernière œuvre arrivée) et sur l'accueil (l'idée en grand), sans changer la couleur des boutons (`usePleinCadre(url, { fondSeul: true })`). En sombre, l'image est assombrie pour garder un contraste AA même sur une jaquette blanche ou jaune.
 - Le voile de la barre du haut n'apparaît qu'une fois la page défilée.
 - L'accueil dit « Conseillé par les lecteurs de » quand c'est vrai (AniList), sinon « Parce que tu as ».
+
+## Lot 509 : le profil, la personne d'abord
+
+Maquette validée par le propriétaire (2026-12-29) après une dizaine d'essais.
+
+- La photo ronde, le nom et les amis au centre, les favoris dessous. La page entière prend la teinte du premier favori ; les boutons et les pastilles gardent le turquoise.
+- « Activité » remplace « En ce moment » et « Derniers ajouts » : a ajouté, commencé, terminé, abandonné, noté, commenté, avec la note et l'avis. Au plus quatre ajouts sur neuf lignes, pour qu'un import ne cache pas le reste. Sur téléphone, les trois dernières, avant les onglets.
+- Les chiffres sont des onglets. Les classements sont devenus des tris : Récents, Note, Titre, puis les listes faites à la main. Au-delà de 30 œuvres, « Voir les N ».
+- Qui voit quoi : le propriétaire voit tout sur Profil. Un visiteur voit les ajouts, ce qui est en cours, et les notes si le compte les montre. Un ami voit en plus les avis ouverts aux amis, avec leur note.
+
+Perdu : l'édition (« Kurokawa ») sous les jaquettes du profil ; elle reste sur la fiche.

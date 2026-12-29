@@ -95,6 +95,11 @@ public class Friends {
                 .toList();
     }
 
+    /** Whether two accounts are friends: asked and accepted. */
+    boolean are(UUID one, UUID other) {
+        return friendships.between(one, other).filter(Link::accepted).isPresent();
+    }
+
     /** The friends shown on a public page: accepted links only, toward pages that answer (open and not empty). */
     public List<Friend> publicFriendsOf(UUID owner) {
         return friendsOf(owner, friendships.of(owner),

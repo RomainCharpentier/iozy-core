@@ -30,11 +30,11 @@ export function ProfileCover({
       src={work.coverImageUrl}
       loading={loading}
       onShape={onShape}
-      className={`rounded bg-surface2 object-cover ${imageClassName}`}
+      className={`rounded-lg bg-surface2 object-cover shadow-[0_18px_34px_-14px_rgb(0_0_0/0.7)] ${imageClassName}`}
       repli={
         <span
           aria-hidden="true"
-          className="flex aspect-[2/3] h-full items-center justify-center overflow-hidden rounded bg-surface2 px-1.5 text-center text-xs text-textDim"
+          className="flex aspect-[2/3] h-full items-center justify-center overflow-hidden rounded-lg bg-surface2 px-1.5 text-center text-xs text-textDim"
         >
           <span className="line-clamp-4">{work.title}</span>
         </span>

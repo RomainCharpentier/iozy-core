@@ -907,33 +907,6 @@ html:active-view-transition * {
   }
 }
 
-/* The parts of the profile, in the hue of their category (--u), all as light
-   as one another: mixed with the cream, the indigo and the green went grey. */
-.panneau-partie,
-.pastille-partie {
-  background: oklch(from var(--u) 0.905 0.036 h);
-}
-[data-theme='dark'] :is(.panneau-partie, .pastille-partie) {
-  background: oklch(from var(--u) 0.28 0.042 h);
-}
-.pastille-partie {
-  color: var(--color-textPrimary);
-  transition: background-color 200ms;
-}
-.pastille-partie:hover {
-  background: oklch(from var(--u) 0.86 0.055 h);
-}
-[data-theme='dark'] .pastille-partie:hover {
-  background: oklch(from var(--u) 0.35 0.055 h);
-}
-.pastille-partie__nombre {
-  color: color-mix(in srgb, var(--u) 82%, var(--color-textPrimary));
-}
-.pastille-partie[aria-pressed='true'],
-.pastille-partie[aria-pressed='true'] .pastille-partie__nombre {
-  color: var(--color-background);
-}
-
 @media (min-width: 768px) {
   .salle {
     /* No wider than the page gutter (1.5rem from md): the shelf bleeds into it,
@@ -1029,6 +1002,56 @@ html:active-view-transition * {
 /* In light the tone of the cover is the darkest the page gets: pale enough for the dim text. */
 :root:not([data-theme='dark']):has([data-fiche-ambiance]) .fond-plein-cadre:has(.fond-plein-cadre__image) .fond-plein-cadre__aurore {
   background: color-mix(in srgb, var(--color-background) 85%, var(--color-accent));
+}
+
+/* The profile (owner, 2026-12-29: "trop noir"): the page is painted in the hue of its
+   first favorite from top to bottom, and the cover lights its top. The hue keeps one
+   lightness, dark enough for the dim text whatever the cover. The accent stays the one
+   of the brand: the tone of the cover would vanish on a page of the same hue. */
+[data-profil-ambiance] {
+  --iozy-text-faint: var(--iozy-text-dim);
+}
+
+:root:has([data-profil-ambiance]) {
+  & body {
+    --teinte-vive: var(--iozy-accent-text);
+    --teinte-encre: var(--iozy-accent-ink);
+  }
+
+  & .fond-plein-cadre {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* The background itself: the veil of the top bar and a page without a cover follow it. */
+:root:has([data-profil-ambiance]) {
+  --iozy-bg: oklch(from var(--teinte-vive) 0.9 min(c, 0.045) h);
+}
+
+:root[data-theme='dark']:has([data-profil-ambiance]) {
+  --iozy-bg: oklch(from var(--teinte-vive) 0.28 min(calc(c * 1.6), 0.13) h);
+}
+
+:root[data-theme='dark']:has([data-profil-ambiance]) .fond-plein-cadre {
+  & .fond-plein-cadre__image {
+    filter: blur(70px) saturate(1.7) brightness(0.5);
+  }
+
+  & .fond-plein-cadre__voile {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--iozy-bg) 40%, transparent) 30%,
+      color-mix(in srgb, var(--iozy-bg) 85%, transparent) 80%
+    );
+  }
+}
+
+:root:not([data-theme='dark']):has([data-profil-ambiance]) .fond-plein-cadre:has(.fond-plein-cadre__image) .fond-plein-cadre__aurore {
+  background: var(--color-background);
 }
 
 @keyframes banniere-entree {

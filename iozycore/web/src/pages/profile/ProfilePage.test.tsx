@@ -1,5 +1,5 @@
 /**
- * <b>Profil is the public page as anyone sees it (2026-12-12).</b>
+ * <b>Profil is the public page (2026-12-12).</b>
  *
  * <p>The favorites first, then the collection and the wishes: what a visitor
  * of /u/pseudo sees. For its owner alone: the first gesture of an empty
@@ -32,8 +32,9 @@ const espace: SharedSpaceDto = {
   wishlist: [],
   memberSince: null,
   copies: 2,
-  now: [],
-  recent: [],
+  activity: [],
+  newestFirst: [],
+  ratings: {},
   tierLists: [],
   friends: [],
   avatarVersion: null,
@@ -66,7 +67,7 @@ describe('the profile', () => {
     expect(await screen.findByRole('heading', { name: /^Favoris/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'romain' })).toBeInTheDocument()
     expect(screen.getAllByText('Mononoke').length).toBeGreaterThan(0)
-    expect(screen.getByRole('region', { name: 'Manga' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Manga' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /pseudo/i })).not.toBeInTheDocument()
   })
 

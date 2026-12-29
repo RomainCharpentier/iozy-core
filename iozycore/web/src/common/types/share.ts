@@ -1,6 +1,9 @@
+import type { Rank } from './tierList'
+
 /** Mirror of SharedSpace on the backend side - see its javadoc for the list of what
  * is DELIBERATELY absent from the public view (identifiers, prices, estimated
- * value, comments, tags, relations, analyses; ratings unless the owner shows them). */
+ * value, tags, relations, analyses; ratings unless the owner shows them; comments
+ * unless they are open to the friend who reads). */
 
 export interface SharedCollectionItemDto {
   /** The work in the shared catalog: its page, for a signed-in visitor. */
@@ -37,19 +40,22 @@ export interface SharedFavoriteDto {
   coverImageUrl: string | null
 }
 
-/** What a visitor of /u/pseudo receives: the favorites, the collection (owned works only) and the wishes. */
-/** A work with one date: since when it is in progress, or when it arrived. */
-export interface SharedMomentDto {
+/** What the account did with a work, one day. */
+export interface SharedNewsDto {
   entityId: string
   title: string
   coverImageUrl: string | null
-  date: string
+  kind: 'ADDED' | 'STARTED' | 'PLAYED' | 'FINISHED' | 'DROPPED' | 'RATED' | 'COMMENTED'
+  /** null: none, or not for the one who reads. */
+  rating: number | null
+  comment: string | null
+  /** "2026-12-16". */
+  day: string
 }
 
 export interface SharedTierListDto {
   name: string
-  /** `rank`: a letter, S to F, or a rating, "10" to "0". */
-  rows: { rank: string; works: SharedFavoriteDto[] }[]
+  rows: { rank: Rank; works: SharedFavoriteDto[] }[]
 }
 
 /** Another account as one sees it: its pseudo and its photo (null: none). */
@@ -87,6 +93,7 @@ export interface ActivityTileDto {
   day: string
 }
 
+/** What a reader of /u/pseudo receives, and the owner on Profil: the server already kept what is private. */
 export interface SharedSpaceDto {
   favorites: SharedFavoriteDto[]
   collection: SharedUniverseDto[]
@@ -96,8 +103,12 @@ export interface SharedSpaceDto {
   /** "2025-07": the month the account was created. */
   memberSince: string | null
   copies: number
-  now: SharedMomentDto[]
-  recent: SharedMomentDto[]
+  /** The latest first. */
+  activity: SharedNewsDto[]
+  /** The owned works, the last arrived first; one without a date is left out. */
+  newestFirst: string[]
+  /** By work id; empty when the owner keeps them. */
+  ratings: Record<string, number>
   tierLists: SharedTierListDto[]
   /** Accepted friends whose page is open. */
   friends: FriendDto[]

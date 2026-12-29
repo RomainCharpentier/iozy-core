@@ -138,7 +138,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
 
         // avatarVersion is null without a photo.
         assertThat(fieldNames(page)).containsExactlyInAnyOrder("collection", "wishlist", "favorites", "avatarVersion",
-                "memberSince", "copies", "now", "recent", "tierLists", "friends");
+                "memberSince", "copies", "activity", "newestFirst", "ratings", "tierLists", "friends");
         JsonNode universe = page.get("collection").get(0);
         assertThat(fieldNames(universe)).containsExactlyInAnyOrder("label", "code", "colorKey", "items");
         assertThat(fieldNames(universe.get("items").get(0))).containsExactlyInAnyOrder(
@@ -208,11 +208,13 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
 
         JsonNode page = page(IDENTITE_DE_TEST.pseudo());
 
-        assertThat(page.get("now")).hasSize(1);
-        assertThat(page.get("now").get(0).get("title").asString()).isEqualTo(frieren.title());
-        assertThat(page.get("now").get(0).get("date").asString()).isEqualTo("2025-07-03");
-        JsonNode recent = page.get("recent");
-        assertThat(recent.get(recent.size() - 1).get("title").asString()).isEqualTo(akira.title());
+        assertThat(news(page)).containsExactlyInAnyOrder("ADDED " + frieren.title(), "ADDED " + monster.title(),
+                "STARTED " + frieren.title(), "ADDED " + akira.title());
+        JsonNode started = page.get("activity").get(2);
+        assertThat(started.get("kind").asString()).isEqualTo("STARTED");
+        assertThat(started.get("day").asString()).isEqualTo("2025-07-03");
+        assertThat(page.get("newestFirst")).hasSize(3);
+        assertThat(page.get("newestFirst").get(2).asString()).isEqualTo(akira.id().toString());
         assertThat(page.get("copies").asInt()).isEqualTo(3);
         assertThat(page.get("memberSince").asString()).matches("\\d{4}-\\d{2}");
         // Only the lists the owner made: the ranking of a universe is made of the ratings, and they are private.
@@ -222,7 +224,8 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(custom.get("rows")).hasSize(1);
         assertThat(custom.toString()).contains(monster.title()).doesNotContain(akira.title());
         // The rating and the comment of an experience stay private.
-        assertThat(page.toString()).doesNotContain("Superbe").doesNotContain("rating");
+        assertThat(page.toString()).doesNotContain("Superbe").doesNotContain("\"rating\":9");
+        assertThat(page.get("ratings")).isEmpty();
     }
 
     @Test
@@ -237,25 +240,47 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         Entity wished = work("Akira");
         experiences.save(Experience.record_(wished.id(), null, "READ", LocalDate.of(2024, 6, 1), 3, null));
         entityManager.flush();
-        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("tierLists")).isEmpty();
+        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("ratings")).isEmpty();
         assertThat(ratingsShown()).isFalse();
 
         showRatings(true);
 
         assertThat(ratingsShown()).isTrue();
         JsonNode page = page(IDENTITE_DE_TEST.pseudo());
-        assertThat(page.get("tierLists")).hasSize(1);
-        JsonNode manga = page.get("tierLists").get(0);
-        assertThat(manga.get("name").asString()).isEqualTo("Manga");
-        assertThat(manga.get("rows")).hasSize(2);
-        assertThat(manga.get("rows").get(0).get("rank").asString()).isEqualTo("10");
-        assertThat(manga.get("rows").get(0).get("works").get(0).get("title").asString()).isEqualTo(monster.title());
-        assertThat(manga.get("rows").get(1).get("rank").asString()).isEqualTo("9");
-        assertThat(manga.toString()).doesNotContain(wished.title());
+        assertThat(page.get("ratings")).hasSize(2);
+        assertThat(page.get("ratings").get(monster.id().toString()).asInt()).isEqualTo(10);
+        assertThat(page.get("ratings").get(frieren.id().toString()).asInt()).isEqualTo(9);
+        assertThat(news(page)).contains("RATED " + monster.title(), "RATED " + frieren.title());
+        assertThat(page.toString()).doesNotContain(wished.title());
         assertThat(page.toString()).doesNotContain("Superbe");
 
         showRatings(false);
-        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("tierLists")).isEmpty();
+        assertThat(page(IDENTITE_DE_TEST.pseudo()).get("ratings")).isEmpty();
+    }
+
+    @Test
+    void the_owner_reads_all_their_activity_and_a_visitor_none_of_the_private_one() throws Exception {
+        Entity celeste = owned("Celeste");
+        experiences.save(Experience.record_(celeste.id(), null, "FINISHED", LocalDate.of(2025, 7, 13), 8, "Dur mais beau"));
+        Entity period = owned("Blue Period");
+        experiences.save(Experience.record_(period.id(), null, "ABANDONED", LocalDate.of(2025, 7, 1), 5, null));
+        entityManager.flush();
+
+        JsonNode mine = objectMapper.readTree(mockMvc.perform(get("/api/share/profile/space")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(news(mine)).contains("FINISHED " + celeste.title(), "DROPPED " + period.title());
+        assertThat(mine.toString()).contains("Dur mais beau");
+        assertThat(mine.get("ratings")).hasSize(2);
+
+        JsonNode page = page(IDENTITE_DE_TEST.pseudo());
+        assertThat(news(page)).containsExactlyInAnyOrder("ADDED " + celeste.title(), "ADDED " + period.title());
+        assertThat(page.toString()).doesNotContain("Dur mais beau");
+    }
+
+    private static List<String> news(JsonNode page) {
+        List<String> news = new ArrayList<>();
+        page.get("activity").forEach(n -> news.add(n.get("kind").asString() + " " + n.get("title").asString()));
+        return news;
     }
 
     private void showRatings(boolean shared) throws Exception {
@@ -284,7 +309,7 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(json)
                 .doesNotContain("249.99")
                 .doesNotContain("Cadeau de ma soeur")
-                // The day it arrived is public since 2026-12-12 ("recent"); the field that stores it never is.
+                // The day it arrived is public since 2026-12-12 ("activity"); the field that stores it never is.
                 .contains("2024-03-14")
                 .doesNotContain(ownership.id().toString())
                 .doesNotContain("purchasePrice")

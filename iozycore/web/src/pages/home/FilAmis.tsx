@@ -7,6 +7,7 @@ import { publicAvatarAddress } from '@/common/api/share'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { Jaquette } from '@/common/components/Jaquette'
 import { colorVarFor, UNIVERSE_PALETTE } from '@/common/lib/entityTypeVisuals'
+import { jourDe } from '@/common/lib/espacePartage'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { gradientFor } from '@/common/theme/gradient'
 import type { ActivityTileDto, FriendDto } from '@/common/types/share'
@@ -15,12 +16,6 @@ import { usePli } from './usePli'
 
 const TITLE = 'Tes amis'
 const VERB = { ADDED: 'a ajouté', RATED: 'a noté', FINISHED: 'a terminé' }
-
-/** "14 déc.", with its year when it is not this one. */
-function dayOf(iso: string): string {
-  const year = Number(iso.slice(0, 4)) === new Date().getFullYear() ? undefined : 'numeric'
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year, timeZone: 'UTC' })
-}
 
 /** One colour per friend, so that a face without a photo is told apart. */
 function friendColors(tiles: ActivityTileDto[]): Map<string, string> {
@@ -105,7 +100,7 @@ export function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]
                   <span className="flex items-center gap-2 text-[0.9375rem] text-textDim">
                     <Face who={tile.who} color={colors.get(tile.who.pseudo)} />
                     <span className="min-w-0 truncate">
-                      {tile.who.pseudo} {tile.kind === 'RATED' && tile.rating === null ? 'a commenté' : VERB[tile.kind]} · <time dateTime={tile.day}>{dayOf(tile.day)}</time>
+                      {tile.who.pseudo} {tile.kind === 'RATED' && tile.rating === null ? 'a commenté' : VERB[tile.kind]} · <time dateTime={tile.day}>{jourDe(tile.day)}</time>
                     </span>{' '}
                     {tile.rating !== null && (
                       <span className="ml-auto shrink-0 font-display text-[1.375rem] leading-none font-bold text-accentText">

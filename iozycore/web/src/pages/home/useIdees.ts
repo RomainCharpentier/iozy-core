@@ -1,68 +1,117 @@
-import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { fetchRecommendations, type RecommendationsDto } from '@/common/api/home'
+import { useMemo, useRef } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { dismissIdea, fetchRecommendations, takeIdeaBack, type RecommendationsDto } from '@/common/api/home'
 import { useAuth } from '@/common/hooks/useAuth'
 import { queryKeys } from '@/common/lib/queryKeys'
-import type { Idee } from './scene'
+import { useToast } from '@/common/lib/toast'
+import type { Idee } from './composeHome'
 
-const CLE = 'iozycore.recommandations.v3'
+const CLE = 'iozycore.recommandations.v4'
+
+interface Gardees {
+  jour: string
+  compte: string | null
+  works: number
+  donnees: RecommendationsDto
+}
 
 /**
  * The ideas kept for the day in this browser: asking again costs a model call and several searches.
  * They belong to one account: their reasons name its works, so another account drops them.
  */
-function duJour(compteId: string | null): RecommendationsDto | undefined {
+function duJour(compteId: string | null, works: number | undefined): RecommendationsDto | undefined {
   try {
-    const lu = JSON.parse(window.localStorage.getItem(CLE) ?? 'null') as
-      | { jour: string; compte?: string | null; donnees: RecommendationsDto }
-      | null
+    const lu = JSON.parse(window.localStorage.getItem(CLE) ?? 'null') as Gardees | null
     if (lu && lu.compte !== compteId) {
       window.localStorage.removeItem(CLE)
       return undefined
     }
-    return lu && lu.jour === new Date().toDateString() && lu.donnees.items.length > 0 ? lu.donnees : undefined
+    return lu && lu.jour === new Date().toDateString() && lu.works === works && lu.donnees.items.length > 0 ? lu.donnees : undefined
   } catch {
     return undefined
   }
 }
 
-function garder(compteId: string | null, donnees: RecommendationsDto): void {
+function garder(compte: string | null, works: number, donnees: RecommendationsDto): void {
   try {
-    window.localStorage.setItem(CLE, JSON.stringify({ jour: new Date().toDateString(), compte: compteId, donnees }))
+    window.localStorage.setItem(CLE, JSON.stringify({ jour: new Date().toDateString(), compte, works, donnees } satisfies Gardees))
   } catch {
     // No storage (private window): the ideas are simply asked again next time.
   }
 }
 
 /**
- * The ideas "pour toi": works the account does not own and may like (a model
- * proposes them, a catalog source confirms each one; without the model, the
- * sources propose by themselves). Slow the first time of
- * the day (30 to 45 s), then instant. The wall shows them as they arrive and
- * never waits for them. When none come, `absence` says why (the server's note,
- * or a failed request), so the waiting tiles do not just vanish without a word.
+ * The ideas "pour toi": works the account does not own and may like (the readers
+ * or a model propose them, a catalog source confirms each one). Slow the first
+ * time of the day when games are owned (30 to 45 s), then instant. When none
+ * come, `absence` says why (the server's note, or a failed request).
+ *
+ * @param works how many works are owned, up to the few that change everything:
+ *   the first ones ask for new ideas at once, the next ones wait for tomorrow.
+ *   undefined while it is not known.
  */
-export function useIdees() {
+export function useIdees(works: number | undefined) {
   const { estInvite, compte } = useAuth()
   const compteId = compte?.id ?? null
+  const queryClient = useQueryClient()
+  const toast = useToast()
+  const key = [...queryKeys.home.recommendations, compteId, works]
+  // A list asked before a "Pas pour moi" can arrive after it.
+  const dismissed = useRef(new Set<string>())
   const idees = useQuery({
-    queryKey: [...queryKeys.home.recommendations, compteId],
+    queryKey: key,
     queryFn: async () => {
-      const donnees = await fetchRecommendations()
-      if (donnees.items.length > 0) garder(compteId, donnees)
+      const answer = await fetchRecommendations()
+      const donnees = { ...answer, items: answer.items.filter((i) => !dismissed.current.has(`${compteId} ${i.title}`)) }
+      if (donnees.items.length > 0) garder(compteId, works!, donnees)
       return donnees
     },
-    initialData: () => duJour(compteId),
+    initialData: () => duJour(compteId, works),
+    // The ideas of one work less stay on screen while the new ones come, for the same account only.
+    placeholderData: (before, query) => (query?.queryKey[2] === compteId ? before : undefined),
     staleTime: Infinity,
     retry: false,
-    enabled: !estInvite,
+    enabled: !estInvite && !!works,
   })
-  // The same array while the data does not change: the wall is composed again only when it must.
   const items = idees.data?.items
-  const liste = useMemo<Idee[]>(
-    () => (items ?? []).map((i) => ({ title: i.title, imageUrl: i.imageUrl, entityTypeId: i.entityTypeId, why: i.why })),
-    [items],
-  )
+  // The same array while the data does not change: the page is composed again only when it must.
+  const liste = useMemo<Idee[]>(() => (works ? (items ?? []) : []), [items, works])
+
+  function change(update: (items: Idee[]) => Idee[]) {
+    const now = queryClient.getQueryData<RecommendationsDto>(key) ?? idees.data
+    if (!now) return
+    // The lists kept for another number of works too.
+    queryClient.setQueriesData<RecommendationsDto>({ queryKey: [...queryKeys.home.recommendations, compteId] }, (kept) => kept && { ...kept, items: update(kept.items) })
+    const next = { ...now, items: update(now.items) }
+    queryClient.setQueryData(key, next)
+    garder(compteId, works!, next)
+  }
+
+  /** "Pas pour moi": gone at once, and the server does not propose it again. */
+  function dismiss(idea: Idee) {
+    const at = Math.max(liste.indexOf(idea), 0)
+    const mark = `${compteId} ${idea.title}`
+    dismissed.current.add(mark)
+    const putBack = () => {
+      dismissed.current.delete(mark)
+      change((all) => (all.some((i) => i.title === idea.title) ? all : [...all.slice(0, at), idea, ...all.slice(at)]))
+    }
+    change((all) => all.filter((i) => i.title !== idea.title))
+    const written = dismissIdea(idea.title)
+    written.catch((error: Error) => {
+      putBack()
+      toast(`Impossible de l’écarter : ${error.message}`)
+    })
+    toast(`${idea.title} : écarté`, {
+      label: 'Annuler',
+      onAction: async () => {
+        await written
+        await takeIdeaBack(idea.title)
+        putBack()
+      },
+    })
+  }
+
   const absence = idees.isFetching
     ? null
     : idees.isError
@@ -77,5 +126,6 @@ export function useIdees() {
     absence,
     enEchec: idees.isError,
     reessayer: () => void idees.refetch(),
+    dismiss,
   }
 }

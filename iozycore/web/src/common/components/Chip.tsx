@@ -29,7 +29,7 @@ export function Chip({ label, isActive = false, onClick, count }: ChipProps) {
     // thumb, and a missed filter costs extra taps. The display variant
     // (a tag, an edition) is not a target and would stay needlessly tall.
     return (
-      <button type="button" onClick={onClick} className={`min-h-11 ${className}`}>
+      <button type="button" aria-pressed={isActive} onClick={onClick} className={`min-h-11 ${className}`}>
         {content}
       </button>
     )

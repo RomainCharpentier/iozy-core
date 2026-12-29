@@ -64,6 +64,7 @@ public class JdbcDonneesParProprietaire implements DonneesParProprietaire {
             "private_profile",
             "shared_activity",
             "public_ratings",
+            "dismissed_idea",
             "favorite_work",
             "account_avatar",
             // The links this account asked; the ones it was asked go by the foreign key on friend_id.

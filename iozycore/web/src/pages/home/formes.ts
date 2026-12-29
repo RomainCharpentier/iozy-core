@@ -34,8 +34,7 @@ export function rowsOf<T>(items: T[], ratio: (item: T) => number, wall: number, 
   return rows.filter((r) => r.length > 0)
 }
 
-/** The year to look back on: from December, the one that ends; until mid-January, the one that just ended. */
-export function yearToReview(now: Date): number | null {
-  if (now.getMonth() === 11) return now.getFullYear()
-  return now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() - 1 : null
+/** The size of the cover of the featured idea, and of its place while it is searched. */
+export function featuredCover(aspect: string): string {
+  return `${aspect === 'aspect-square' ? 'h-44 sm:h-72 lg:h-[19rem]' : 'h-56 sm:h-80 lg:h-[25rem]'} shadow-2xl`
 }

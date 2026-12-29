@@ -28,7 +28,7 @@ test('send a photo, and the avatar shows it; the pseudo stays', async ({ browser
   await page.getByLabel('Pseudo').fill(pseudo)
   await page.getByLabel('Code d’invitation').fill(CODE_INVITATION)
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page.getByRole('heading', { name: /Ta première jaquette/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Qu’est-ce que tu as/ })).toBeVisible()
 
   // By the avatar, as a person would.
   const avatar = page.getByRole('link', { name: `Mon profil — ${pseudo}` }).first()

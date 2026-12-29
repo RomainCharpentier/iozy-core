@@ -16,7 +16,7 @@ téléphone, plus la recherche :
 
 | Destination | Route | Couvre aussi |
 |---|---|---|
-| **Accueil** | `/` | `/friends`, `/year/:year` |
+| **Accueil** | `/` | `/friends` |
 | **Collection** | `/collection` | `/collection/:type`, `/entity/:id`, `/tier-lists/:id` |
 | **Mes manques** | `/to-buy` | la frise des sorties (`?vue=frise`), l'analyse d'annonce |
 
@@ -42,9 +42,35 @@ Collection), `/wishlist` (Collection filtrée), `/discover`, `/suggestions`,
 
 ## 2. Parcours — Ma collection
 
-### 00. Arriver dans une installation déjà peuplée
-**Point de départ** : l'accueil d'un compte sans rien, ou Catalogue ▸ « Cocher
-ce que j'ai ».
+### 00. Dire ce qu'on a (moins de trois œuvres)
+**Point de départ** : l'accueil d'un compte neuf, « Qu'est-ce que tu as chez toi ? ».
+**Étapes** : un titre dans le champ (catalogue et sources ensemble), une jaquette
+connue, « Scanner » ou « Photographier » → la barre du bas : tomes 1 à n, note sur
+10 si on veut → « Ajouter ». Puis « Et quoi d'autre ? », avec des idées dès la
+première œuvre.
+**Branches** : rien n'est écrit avant « Ajouter » ; « Annuler » reprend les tomes et
+la note, et rend l'envie ; ce qu'on a déjà n'est pas proposé ; titre inconnu →
+« Ajouter à la main ». Un compte de visite arrive au Catalogue, pas ici.
+**Écrans** : `Newcomer`, `RegisterBar`
+**Backend** : `GET /entities/search`, `GET /metadata/search`, `POST /shelf-import/apply`,
+`POST /entities/quick-add`, `POST /experiences`
+**Statut** : `COMPLET`
+
+### 00 bis. Trouver quoi découvrir (trois œuvres et plus)
+**Point de départ** : l'accueil.
+**Résultat** : une idée en grand, avec les œuvres possédées qui l'expliquent et leur
+note ; dessous « Aussi pour toi », « En cours », une rangée par œuvre aimée, « Ta
+collection ». Une jaquette d'une rangée d'idées passe en grand.
+**Étapes** : « Je l'ai » (la barre de 00), « Je le veux » (le tome 1 d'une série) ou
+« Pas pour moi » (jamais reproposé, avec « Annuler »).
+**Branches** : avec plusieurs catégories, des boutons en gardent une ; sans idée, une
+ligne dit pourquoi.
+**Écrans** : `HomePage`, `Featured`, `RegisterBar`
+**Backend** : `GET /home/recommendations`, `PUT` et `DELETE /home/dismissed-ideas`
+**Statut** : `COMPLET`
+
+### 00 ter. Cocher ce que l'installation connaît
+**Point de départ** : Catalogue ▸ « Cocher ce que j'ai ».
 **Étapes** : cocher des jaquettes dans « Déjà dans le catalogue » → pour les
 séries, « Quels tomes ? » (« Jusqu'au tome … », « Les N », ou un par un) →
 « Je les ai ».
@@ -962,12 +988,11 @@ favoris (dix au plus, choisis ici ou par l'étoile d'une fiche), amis.
 **Statut** : `COMPLET`
 
 ### 56. Générer le bilan annuel
-**Point de départ** : l'Accueil du 1er décembre au 15 janvier ; toute l'année, les
-chiffres de Collection.
+**Point de départ** : les chiffres de Collection.
 **Résultat** : `/year/:year` : les objets arrivés, les nouveaux titres, la note
 moyenne, les trois préférés, le mur des jaquettes. « Enregistrer l'image » en fait un
 fichier, dans le navigateur ; rien n'est publié.
-**Écrans** : `YearPage`, `YearBand`
+**Écrans** : `YearPage`
 **Backend** : `GET /insights/yearly-recap`
 **Statut** : `COMPLET`
 
@@ -1200,7 +1225,7 @@ Pas de corbeille ni de journal (N-10). Un tome mal numéroté se retire et se ra
 
 ```text
 IozyCore
-├── Accueil  (/)                     → 00 Premiers pas · 53 bis Amis (/friends) · 56 Bilan (/year/:year)
+├── Accueil  (/)                     → 00 Dire ce qu'on a · 00 bis Découvrir · 53 bis Amis (/friends)
 ├── Collection  (/collection)        → 01 à 05 · 51 Envies · 45 à 49 Classement
 │   └── Fiche (/entity/:id)          → 08 à 26 · 45 Suivre
 ├── Mes manques  (/to-buy)           → 13 « Je l'ai » · 51 Envies

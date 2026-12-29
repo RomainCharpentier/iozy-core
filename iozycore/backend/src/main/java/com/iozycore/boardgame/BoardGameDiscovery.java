@@ -77,7 +77,8 @@ public class BoardGameDiscovery implements DiscoverySource {
                 .limit(MAX_HOT_GAMES_EXAMINED)
                 .forEach(hot -> thing(hot.externalId()).ifPresent(thing -> traitsByOwnedTitle.entrySet().stream()
                         .map(owned -> new Close(
-                                new DiscoveryCandidate(hot.title(), thing.imageUrl(), "Proche de " + owned.getKey()),
+                                new DiscoveryCandidate(hot.title(), thing.imageUrl(), "Proche de " + owned.getKey(),
+                                        Map.of("bggId", hot.externalId())),
                                 owned.getValue().stream().filter(thing.categoriesAndMechanics()::contains).count()))
                         .max(Comparator.comparingLong(Close::shared))
                         .filter(closest -> closest.shared() >= MIN_SHARED)

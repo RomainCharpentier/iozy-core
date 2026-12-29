@@ -1,75 +1,310 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { oeuvre, possession, tome, typeDeCollection } from '@/test/fixtures'
+import { ToastProvider } from '@/common/components/Toast'
 import { HomePage } from './HomePage'
 
-const home = vi.hoisted(() => ({ useAccueil: vi.fn() }))
-vi.mock('./useAccueil', () => home)
+const api = vi.hoisted(() => ({
+  listWorks: vi.fn(),
+  listAllExperiences: vi.fn(),
+  recordExperience: vi.fn(),
+  deleteExperience: vi.fn(),
+  listEntityTypes: vi.fn(),
+  fetchRecommendations: vi.fn(),
+  dismissIdea: vi.fn(),
+  takeIdeaBack: vi.fn(),
+  searchEntities: vi.fn(),
+  quickAdd: vi.fn(),
+  searchMetadata: vi.fn(),
+  fetchFrenchTitle: vi.fn(),
+  detailsOeuvre: vi.fn(),
+  listAllOwnerships: vi.fn(),
+  listOwnerships: vi.fn(),
+  deleteOwnership: vi.fn(),
+  importerDepuisLEtagere: vi.fn(),
+  listWishlist: vi.fn(),
+  addToWishlist: vi.fn(),
+  removeFromWishlist: vi.fn(),
+}))
+vi.mock('@/common/api/works', () => api)
+vi.mock('@/common/api/experiences', () => api)
+vi.mock('@/common/api/entityTypes', () => api)
+vi.mock('@/common/api/home', () => api)
+vi.mock('@/common/api/entities', () => api)
+vi.mock('@/common/api/metadata', () => api)
+vi.mock('@/common/api/ownerships', () => api)
+vi.mock('@/common/api/shelfImport', () => api)
+vi.mock('@/common/api/wishlist', () => api)
+vi.mock('@/common/api/purchases', () => ({}))
 vi.mock('./DemandesAmis', () => ({ DemandesAmis: () => null }))
 vi.mock('./FilAmis', () => ({ FilAmis: () => <section aria-label="Chez tes amis" /> }))
-vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ compte: null }) }))
+vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: false, compte: { id: 'camille', invite: false } }) }))
 vi.mock('@/common/components/pleinCadre/usePleinCadre', () => ({ usePleinCadre: () => undefined }))
 
-const thing = (titre: string) => ({ cle: titre, titre, sousTitre: '', couverture: null, entityTypeId: null, lien: '/entity/a' })
+const MANGA = { ...typeDeCollection('MANGA', 'Manga'), allowedExperienceTypes: ['IN_PROGRESS', 'READ'], hasMetadataProvider: true }
+const GAME = { ...typeDeCollection('BOARD_GAME', 'Jeu de société'), allowedExperienceTypes: ['PLAYED'], hasMetadataProvider: true }
 
-function open(over: object) {
-  home.useAccueil.mockReturnValue({
-    accueil: { scenes: [], aPrendre: [thing('Monster, tome 10')], idees: [], collection: [], possedees: 1 },
-    types: [],
-    total: null,
-    ideesEnCours: false,
-    ideesSansIA: false,
-    ideesAbsentes: null,
-    ideesEnEchec: false,
-    ...over,
+const work = (title: string, type = MANGA, ownedCount = 1) => ({
+  entityId: `id-${title}`,
+  entityTypeId: type.id,
+  title,
+  coverImageUrl: null,
+  ownedCount,
+  totalCount: null,
+  lastMovedAt: '2026-01-01T10:00:00Z',
+})
+const idea = (title: string, why: string, type = MANGA, attributes = {}) => ({ title, why, imageUrl: 'https://x/c.jpg', entityTypeId: type.id, attributes })
+const EXPERT = [work('Berserk'), work('Monster'), work('Catan', GAME)]
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  localStorage.clear()
+  window.scrollTo = vi.fn() as never
+  api.listEntityTypes.mockResolvedValue([MANGA, GAME])
+  api.listWorks.mockResolvedValue(EXPERT)
+  api.listAllExperiences.mockResolvedValue([
+    { id: 'e', entityId: 'id-Berserk', variantId: null, experienceType: 'IN_PROGRESS', occurredAt: '2026-12-01', rating: 9, comment: null, shared: false },
+  ])
+  api.fetchRecommendations.mockResolvedValue({
+    items: [
+      idea('Vagabond', 'Conseillé par les lecteurs de Berserk', MANGA, { mangaka: 'Takehiko Inoue', totalVolumes: 37, malId: '656' }),
+      idea('Azul', 'Proche de Catan', GAME),
+      idea('Pluto', 'Conseillé par les lecteurs de Monster'),
+    ],
+    ai: true,
+    note: null,
   })
-  return render(
-    <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>
+  api.listWishlist.mockResolvedValue([])
+  api.searchEntities.mockResolvedValue([])
+  api.listAllOwnerships.mockResolvedValue([])
+  api.searchMetadata.mockResolvedValue([])
+  api.dismissIdea.mockResolvedValue(undefined)
+  api.recordExperience.mockResolvedValue({ id: 'rated' })
+  api.deleteExperience.mockResolvedValue(undefined)
+  api.deleteOwnership.mockResolvedValue(undefined)
+})
+
+function open() {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <ToastProvider>
+        <MemoryRouter>
+          <HomePage />
+        </MemoryRouter>
+      </ToastProvider>
     </QueryClientProvider>,
   )
 }
+const featured = () => screen.findByRole('region', { name: 'Pour toi' })
 
-it('keeps no empty band for ideas that will not come, but still says why', () => {
-  open({ ideesAbsentes: 'L’IA ne répond pas.', ideesEnEchec: true })
-  expect(screen.queryByRole('region', { name: 'Des idées' })).not.toBeInTheDocument()
-  expect(screen.getByText(/L’IA ne répond pas\./)).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+it('puts one idea large, with its author, its reason and my rating of the work it comes from', async () => {
+  open()
+  const large = await featured()
+  expect(within(large).getByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
+  expect(within(large).getByText('Manga · Takehiko Inoue')).toBeInTheDocument()
+  expect(within(large).getByText('Conseillé par les lecteurs de Berserk')).toBeInTheDocument()
+  expect(within(large).getByRole('link', { name: 'Berserk, 9 sur 10' })).toHaveAttribute('href', '/entity/id-Berserk')
 })
 
-it('keeps the place of the ideas while they are searched', () => {
-  open({ ideesEnCours: true })
-  expect(screen.getByRole('region', { name: 'Des idées' })).toHaveTextContent('Recherche d’idées…')
+it('never mixes the ideas, what is mine, and what is of my friends', async () => {
+  open()
+  await featured()
+  expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Ton accueil', 'Pour toi', 'Aussi pour toi', 'En cours', 'Ta collection', 'Chez tes amis'])
 })
 
-it('says when the ideas come without the AI', () => {
-  const ideas = { scenes: [], aPrendre: [], idees: [thing('Pluto')], collection: [], possedees: 1 }
-  const first = open({ accueil: ideas })
-  expect(screen.getByRole('region', { name: 'Des idées' })).not.toHaveTextContent('sans IA')
-  first.unmount()
-
-  open({ accueil: ideas, ideesSansIA: true })
-  expect(screen.getByRole('region', { name: 'Des idées' })).toHaveTextContent('sans IA')
+it('shows large the idea chosen in the row, and moves the focus to it', async () => {
+  open()
+  await featured()
+  fireEvent.click(screen.getByRole('button', { name: /Pluto/ }))
+  const title = within(await featured()).getByRole('heading', { name: 'Pluto' })
+  await waitFor(() => expect(title).toHaveFocus())
 })
 
-it('never mixes what is mine, what is of my friends, and the ideas', () => {
-  open({ accueil: { scenes: [], aPrendre: [thing('Monster, tome 10')], idees: [thing('Pluto')], collection: [thing('Berserk')], possedees: 1 } })
-  const bands = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'))
-  expect(bands).toEqual(['Ton accueil', 'Des idées', 'À prendre', 'Ta collection', 'Chez tes amis'])
+it('keeps one category when asked', async () => {
+  open()
+  await featured()
+  fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
+  expect(within(await featured()).getByRole('heading', { name: 'Azul' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Pluto/ })).not.toBeInTheDocument()
+  expect(within(screen.getByRole('region', { name: 'Ta collection' })).getAllByRole('link').map((l) => l.textContent)).toEqual(['Tout voir →', 'CatanCatan'])
 })
 
-it('folds a part, and finds it folded at the next visit', () => {
-  const first = open({})
-  fireEvent.click(screen.getByRole('button', { name: 'À prendre' }))
-  expect(screen.queryByRole('link', { name: /Monster/ })).not.toBeInTheDocument()
-  first.unmount()
+it('"Pas pour moi" goes to the next idea', async () => {
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Pas pour moi' }))
+  expect(await screen.findByRole('heading', { name: 'Azul' })).toBeInTheDocument()
+  expect(api.dismissIdea).toHaveBeenCalledWith('Vagabond')
+})
 
-  open({})
-  const title = screen.getByRole('button', { name: 'À prendre' })
-  expect(title).toHaveAttribute('aria-expanded', 'false')
-  fireEvent.click(title)
-  expect(screen.getByRole('link', { name: /Monster/ })).toBeInTheDocument()
+it('"Je le veux" wishes the first volume of a series, and a game as a whole', async () => {
+  api.addToWishlist.mockResolvedValue({ id: 'w', entityId: 'v', variantId: 'v1' })
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Je le veux' }))
+  await waitFor(() => expect(api.addToWishlist).toHaveBeenCalledWith(expect.objectContaining({ title: 'Vagabond', entityTypeId: MANGA.id, volumeNumber: 1 })))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
+  const button = within(await featured()).getByRole('button', { name: 'Je le veux' })
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+  await waitFor(() => expect(api.addToWishlist).toHaveBeenCalledTimes(2))
+  expect(api.addToWishlist.mock.lastCall![0]).not.toHaveProperty('volumeNumber')
+})
+
+it('"Je l’ai" registers the volumes and the rating in one gesture, and "Annuler" takes all of it back', async () => {
+  api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'v' }], added: 3, alreadyOwned: 0, seriesCreated: 1 })
+  api.listOwnerships.mockResolvedValue([1, 2, 3].map((n) => possession({ entityId: 'v', variantId: `v${n}` })))
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Je l’ai' }))
+  const bar = within(screen.getByRole('dialog', { name: 'Vagabond' }))
+  expect(bar.getByRole('button', { name: 'Tous, 37' })).toBeInTheDocument()
+  fireEvent.click(bar.getByRole('button', { name: 'Un tome de plus' }))
+  fireEvent.click(bar.getByRole('button', { name: 'Un tome de plus' }))
+  expect(bar.getByLabelText('Tomes 1 à')).toHaveValue('3')
+  fireEvent.click(bar.getByRole('button', { name: '8' }))
+  expect(api.importerDepuisLEtagere).not.toHaveBeenCalled()
+  fireEvent.click(bar.getByRole('button', { name: 'Ajouter' }))
+
+  expect(await screen.findByText('Vagabond ajouté')).toBeInTheDocument()
+  const items = api.importerDepuisLEtagere.mock.lastCall![0]
+  expect(items.map((i: { volumeNumber: number }) => i.volumeNumber)).toEqual([1, 2, 3])
+  expect(items[0]).toMatchObject({ seriesTitle: 'Vagabond', attributes: { malId: '656' }, coverImageUrl: 'https://x/c.jpg' })
+  expect(api.recordExperience).toHaveBeenCalledWith(expect.objectContaining({ entityId: 'v', experienceType: 'READ', rating: 8 }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+  await waitFor(() => expect(api.deleteExperience).toHaveBeenCalledWith('rated'))
+  expect(api.deleteOwnership.mock.calls.flat()).toEqual(['possession-v1', 'possession-v2', 'possession-v3'])
+})
+
+it('offers no "Annuler" when other copies of the work are there, and never removes them', async () => {
+  api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'v' }], added: 1, alreadyOwned: 0, seriesCreated: 0 })
+  api.listOwnerships.mockResolvedValue([1, 9].map((n) => possession({ entityId: 'v', variantId: `v${n}` })))
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Je l’ai' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+  expect(await screen.findByText('Vagabond ajouté')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
+})
+
+it('keeps the bar and what was chosen when the server refuses', async () => {
+  api.importerDepuisLEtagere.mockRejectedValue(new Error('hors ligne'))
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Je l’ai' }))
+  fireEvent.click(screen.getByRole('button', { name: '8' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Vagabond n’a pas été ajouté : hors ligne')
+  expect(screen.getByRole('button', { name: '8' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('says why there is no idea, and keeps my collection', async () => {
+  api.fetchRecommendations.mockResolvedValue({ items: [], ai: false, note: 'L’IA ne répond pas.' })
+  open()
+  expect(await screen.findByText(/L’IA ne répond pas\./)).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Aussi pour toi' })).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Ta collection' })).toBeInTheDocument()
+})
+
+it('folds a part, and finds it folded at the next visit', async () => {
+  open()
+  fireEvent.click(await screen.findByRole('button', { name: 'En cours' }))
+  expect(screen.getByRole('button', { name: 'En cours' })).toHaveAttribute('aria-expanded', 'false')
+  expect(JSON.parse(localStorage.getItem('iozycore.accueil.plis')!)).toEqual(['En cours'])
+})
+
+// ------------------------------------------ A new account
+
+it('asks a new account what it has, among what the installation knows', async () => {
+  api.listWorks.mockResolvedValue([])
+  api.searchEntities.mockResolvedValue([{ ...oeuvre({ titre: 'Frieren', typeId: MANGA.id, tomes: [tome(1, { edition: 'Ki-oon' })] }), attributes: { totalVolumes: 4 } }, oeuvre({ titre: 'Azul', typeId: GAME.id })])
+  api.quickAdd.mockResolvedValue({ entityId: 'azul', variantId: null, ownershipId: 'o', wishRemoved: false })
+  open()
+  expect(await screen.findByRole('heading', { name: 'Qu’est-ce que tu as chez toi ?' })).toBeInTheDocument()
+  expect(api.fetchRecommendations).not.toHaveBeenCalled()
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Frieren' }))
+  expect(within(screen.getByRole('dialog', { name: 'Frieren' })).getByRole('button', { name: 'Tous, 4' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Azul' }))
+  const bar = within(screen.getByRole('dialog', { name: 'Azul' }))
+  expect(bar.queryByLabelText('Tomes 1 à')).not.toBeInTheDocument()
+  fireEvent.click(bar.getByRole('button', { name: 'Ajouter' }))
+  await waitFor(() => expect(api.quickAdd).toHaveBeenCalledWith(expect.objectContaining({ title: 'Azul', entityTypeId: GAME.id })))
+  expect(api.recordExperience).not.toHaveBeenCalled()
+})
+
+it('finds a title at the sources too, once, and leads elsewhere when nobody knows it', async () => {
+  api.listWorks.mockResolvedValue([])
+  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Azul', typeId: GAME.id })])
+  api.searchMetadata.mockImplementation((typeId: string, q: string) =>
+    Promise.resolve(typeId === GAME.id && q === 'azul' ? ['Azul', 'Azul Mini'].map((title) => ({ source: 'BGG', externalId: title, title, imageUrl: null, attributes: { bggId: title } })) : []),
+  )
+  open()
+  const search = await screen.findByLabelText('Chercher ce que tu as')
+  fireEvent.change(search, { target: { value: 'azul' } })
+  expect(await screen.findByRole('button', { name: /Azul Mini/ })).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: /^Azul/ })).toHaveLength(2)
+
+  fireEvent.change(search, { target: { value: 'zzzz' } })
+  expect(await screen.findByRole('link', { name: 'Ajouter à la main' })).toHaveAttribute('href', '/add?q=zzzz')
+})
+
+it('shows the French title of a manga found at a source', async () => {
+  api.listWorks.mockResolvedValue([])
+  api.searchMetadata.mockImplementation((typeId: string) =>
+    Promise.resolve(typeId === MANGA.id ? [{ source: 'ANILIST', externalId: '1', title: 'Sousou no Frieren', imageUrl: null, attributes: { malId: '126287' } }] : []),
+  )
+  api.fetchFrenchTitle.mockResolvedValue('Frieren')
+  open()
+  fireEvent.change(await screen.findByLabelText('Chercher ce que tu as'), { target: { value: 'frieren' } })
+  expect(await screen.findByRole('button', { name: /^Frieren/ })).toBeInTheDocument()
+})
+
+it('gives ideas from the first work, each one a click away from being registered', async () => {
+  api.listWorks.mockResolvedValue([work('Berserk')])
+  open()
+  expect(await screen.findByRole('heading', { name: 'Et quoi d’autre ?' })).toBeInTheDocument()
+  const row = await screen.findByRole('region', { name: 'Tu as mis 9 à Berserk' })
+  fireEvent.click(within(row).getByRole('button', { name: /Vagabond/ }))
+  expect(screen.getByRole('dialog', { name: 'Vagabond' })).toBeInTheDocument()
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('gives the focus back to the cover last chosen, and keeps the same title in two categories apart', async () => {
+  api.listWorks.mockResolvedValue([work('Naruto')])
+  api.fetchRecommendations.mockResolvedValue({ items: [], ai: true, note: null })
+  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Naruto', typeId: GAME.id }), oeuvre({ titre: 'Azul', typeId: GAME.id })])
+  open()
+  fireEvent.change(await screen.findByLabelText('Chercher ce que tu as'), { target: { value: 'naruto' } })
+  const game = await screen.findByRole('button', { name: /^Naruto/ })
+  game.focus()
+  fireEvent.click(game)
+  expect(screen.getByRole('dialog', { name: 'Naruto' })).toHaveFocus()
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  expect(game).toHaveFocus()
+})
+
+it('says the volumes are added even when they cannot be read back, without "Annuler"', async () => {
+  api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'v' }], added: 1, alreadyOwned: 0, seriesCreated: 1 })
+  api.listOwnerships.mockRejectedValue(new Error('hors ligne'))
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Je l’ai' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+  expect(await screen.findByText('Vagabond ajouté')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
+})
+
+it('moves the focus to the full page when the third work arrives', async () => {
+  api.listWorks.mockResolvedValue(EXPERT.slice(0, 2))
+  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Azul', typeId: GAME.id })])
+  api.quickAdd.mockImplementation(async () => {
+    api.listWorks.mockResolvedValue([...EXPERT.slice(0, 2), work('Azul', GAME)])
+    return { entityId: 'azul', variantId: null, ownershipId: 'o', wishRemoved: false }
+  })
+  open()
+  fireEvent.click(await screen.findByRole('button', { name: 'Azul' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+  const title = within(await featured()).getByRole('heading')
+  await waitFor(() => expect(title).toHaveFocus())
 })

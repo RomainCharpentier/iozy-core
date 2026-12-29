@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ratioOf, rowsOf, yearToReview } from './formes'
+import { ratioOf, rowsOf } from './formes'
 
 it('reads the width of a cover from its shape', () => {
   expect(ratioOf('aspect-[2/3]')).toBeCloseTo(0.667, 2)
@@ -21,11 +21,4 @@ it('makes smaller rows, not a longer wall, when the year was busy', () => {
   expect(height).toBeLessThan(1.15)
   expect(rowsOf([], () => 1, 1)).toEqual([])
   expect(rowsOf([1], (r) => r, 1, 0.25)).toEqual([[1]])
-})
-
-it('looks back on the year from December to mid-January', () => {
-  expect(yearToReview(new Date(2026, 10, 30))).toBeNull()
-  expect(yearToReview(new Date(2026, 11, 1))).toBe(2026)
-  expect(yearToReview(new Date(2027, 0, 15))).toBe(2026)
-  expect(yearToReview(new Date(2027, 0, 16))).toBeNull()
 })

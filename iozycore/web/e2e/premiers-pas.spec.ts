@@ -3,8 +3,8 @@ import { nouveauCompte } from './compte'
 import { jetonCsrf } from './amorcage'
 
 /**
- * A new account fills its wall from what the installation already knows
- * (N-15): nothing is written before "Je les ai", and what is owned is not
+ * A new account says what it has from what the installation already knows
+ * (lot 506): nothing is written before "Ajouter", and what is owned is not
  * offered again.
  */
 test('a new account ticks what it has in the catalogue', async ({ page, browser }) => {
@@ -24,13 +24,28 @@ test('a new account ticks what it has in the catalogue', async ({ page, browser 
 
   const { contexte, page: theirs } = await nouveauCompte(browser, pseudo)
   try {
-    const known = theirs.getByRole('region', { name: 'Déjà dans le catalogue' })
+    const known = theirs.getByRole('list', { name: 'Titres connus' })
     await known.getByRole('button', { name: first }).click()
+    const bar = theirs.getByRole('dialog', { name: first })
+    await bar.getByRole('button', { name: '8' }).click()
     expect(await (await theirs.request.get('/api/ownerships')).json()).toEqual([])
-    await theirs.getByRole('region', { name: 'Ta sélection' }).getByRole('button', { name: 'Je les ai' }).click()
+    await bar.getByRole('button', { name: 'Ajouter' }).click()
 
-    await expect(theirs.getByText('1 objet dans ta collection')).toBeVisible()
-    await expect(theirs.getByRole('region', { name: 'Ta collection' }).getByRole('link', { name: first })).toBeVisible()
+    await expect(theirs.getByText(`${first} ajouté`)).toBeVisible()
+    await expect(theirs.getByRole('heading', { name: 'Et quoi d’autre ?' })).toBeVisible()
+    await expect(theirs.getByRole('link', { name: `${first}, 8 sur 10` })).toBeVisible()
+
+    // --- "Annuler" takes back the work and its rating
+    await theirs.getByRole('button', { name: 'Annuler' }).click()
+    await expect(theirs.getByRole('heading', { name: 'Qu’est-ce que tu as chez toi ?' })).toBeVisible()
+    await expect.poll(async () => (await theirs.request.get('/api/experiences')).json()).toEqual([])
+    expect(await (await theirs.request.get('/api/ownerships')).json()).toEqual([])
+
+    // --- Found by its title this time
+    await theirs.getByLabel('Chercher ce que tu as').fill(first)
+    await theirs.getByRole('list', { name: 'Titres trouvés' }).getByRole('button', { name: first }).click()
+    await theirs.getByRole('dialog', { name: first }).getByRole('button', { name: 'Ajouter' }).click()
+    await expect(theirs.getByRole('link', { name: first, exact: true })).toBeVisible()
 
     // --- The same tool later, from the Catalogue: only what is left
     await theirs.goto('/add')

@@ -3,11 +3,13 @@ package com.iozycore.core.application.home;
 import com.iozycore.core.gemini.GeminiRequests;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.JsonNode;
+import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.application.insights.DiscoverySource;
 import com.iozycore.core.application.insights.OwnedWorks;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
+import com.iozycore.core.domain.insights.DismissedIdeas;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataDetailsService;
 import com.iozycore.core.metadata.MetadataSearchService;
@@ -60,12 +62,14 @@ public class GuideService {
     private final GeminiClient gemini;
     private final OwnedWorks ownedWorks;
     private final List<DiscoverySource> discoveries;
+    private final DismissedIdeas dismissed;
+    private final UtilisateurCourant currentUser;
     private final Clock clock;
     private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public GuideService(WorkReadModel works, EntityTypeRepository entityTypes, MetadataSearchService search,
                         MetadataDetailsService details, GeminiClient gemini, OwnedWorks ownedWorks,
-                        List<DiscoverySource> discoveries) {
+                        List<DiscoverySource> discoveries, DismissedIdeas dismissed, UtilisateurCourant currentUser) {
         this.works = works;
         this.entityTypes = entityTypes;
         this.search = search;
@@ -73,13 +77,16 @@ public class GuideService {
         this.gemini = gemini;
         this.ownedWorks = ownedWorks;
         this.discoveries = discoveries;
+        this.dismissed = dismissed;
+        this.currentUser = currentUser;
         this.clock = Clock.system(ZONE);
     }
 
-    // The wall of the home page gives ideas about a third of its tiles: eight kept, asked with a
-    // margin because the catalog sources drop the titles they cannot confirm.
+    // Asked with a margin, because the catalog sources drop the titles they cannot confirm.
     static final int ASKED = 14;
-    static final int KEPT = 8;
+    static final int CONFIRMED = 8;
+    /** The home page shows one, a row, then rows by liked work; "Pas pour moi" also uses them up. */
+    static final int KEPT = 40;
 
     /** One day for this account; a change in its collection changes the question, so it asks again. */
     static final AiCachePolicy CACHE = AiCachePolicy.perAccount("HOME_IDEAS", 2, Duration.ofDays(1));
@@ -103,8 +110,12 @@ public class GuideService {
             %s
             """;
 
-    /** One recommended work: found in the catalog sources, with the reason the model gave. */
-    public record Recommendation(String title, UUID entityTypeId, String imageUrl, String why) {
+    /**
+     * One recommended work: found in the catalog sources, with the reason the model gave. The
+     * attributes are those of the source, so that "Je l'ai" creates a full page without a search.
+     */
+    public record Recommendation(String title, UUID entityTypeId, String imageUrl, String why,
+                                 Map<String, Object> attributes) {
     }
 
     /** The recommendations, false when they only stand in for a silent model, and why the list may be empty. */
@@ -133,6 +144,8 @@ public class GuideService {
         Set<UUID> knownIds = known.stream().map(WorkView::entityId).collect(Collectors.toSet());
         usedTypes.stream().flatMap(type -> ownedWorks.withIds(type.id(), knownIds).stream())
                 .forEach(work -> knownTitles.addAll(clues(work.title(), work.attributes())));
+        List<String> refused = dismissed.of(currentUser.proprietaire());
+        refused.stream().map(GuideService::normalized).filter(title -> !title.isEmpty()).forEach(knownTitles::add);
         Map<UUID, List<Recommendation>> led = new HashMap<>();
         for (EntityType type : usedTypes) {
             List<Recommendation> ideas = ideasOf(type, DiscoverySource::leads, knownTitles);
@@ -159,7 +172,8 @@ public class GuideService {
                 .collect(Collectors.joining("\n"));
         String wished = known.stream().filter(work -> work.ownedCount() == 0 && work.wishedCount() > 0)
                 .map(WorkView::title).collect(Collectors.joining(", "));
-        String collection = wished.isEmpty() ? lines : lines + "\nDÉJÀ DANS SES ENVIES (à ne pas proposer) : " + wished;
+        String collection = lines + (wished.isEmpty() ? "" : "\nDÉJÀ DANS SES ENVIES (à ne pas proposer) : " + wished)
+                + (refused.isEmpty() ? "" : "\nÉCARTÉES (à ne pas proposer) : " + String.join(", ", refused));
         AiAnswer<JsonNode> answer = gemini.ask(CACHE, RECOMMEND.formatted(ASKED, labels, collection),
                 text -> Optional.of(objectMapper.readTree(text).path("recommandations")).filter(ideas -> !ideas.isEmpty()));
         if (!answer.hasValue()) {
@@ -176,6 +190,18 @@ public class GuideService {
         Map<UUID, List<Recommendation>> all = new HashMap<>(led);
         all.putAll(kept.stream().collect(Collectors.groupingBy(Recommendation::entityTypeId)));
         return new Recommendations(mixed(usedTypes, all), true, null);
+    }
+
+    /** "Pas pour moi": this title is not proposed again. */
+    public void dismiss(String title) {
+        if (title == null || title.isBlank() || title.length() > DismissedIdeas.MAX_TITLE) {
+            throw new IllegalArgumentException("Il faut le titre de l'idée à écarter.");
+        }
+        dismissed.add(currentUser.proprietaire(), title);
+    }
+
+    public void takeBack(String title) {
+        dismissed.remove(currentUser.proprietaire(), title);
     }
 
     /**
@@ -195,8 +221,11 @@ public class GuideService {
         Set<String> seen = new HashSet<>(knownTitles);
         return discoveries.stream().filter(source -> source.supports(type)).filter(wanted)
                 .flatMap(source -> source.discover(type).stream())
+                // In any language: the shown title changes when the shared catalog learns the French one.
+                .filter(candidate -> spellings(candidate.title(), candidate.attributes()).stream().noneMatch(knownTitles::contains))
                 .filter(candidate -> seen.add(normalized(candidate.title())))
-                .map(candidate -> new Recommendation(candidate.title(), type.id(), candidate.imageUrl(), candidate.reason()))
+                .map(candidate -> new Recommendation(candidate.title(), type.id(), candidate.imageUrl(),
+                        candidate.reason(), candidate.attributes()))
                 .toList();
     }
 
@@ -230,7 +259,7 @@ public class GuideService {
         }
         ordered.sort(Comparator.comparingInt(rank::get));
         for (JsonNode item : ordered) {
-            if (kept.size() >= KEPT) {
+            if (kept.size() >= CONFIRMED) {
                 break;
             }
             String title = item.path("titre").asString("").trim();
@@ -253,7 +282,8 @@ public class GuideService {
                 exact.or(() -> found.stream().filter(candidate -> hasSubtitle(wanted, candidate.title())).findFirst())
                         .filter(candidate -> clues(candidate.title(), candidate.attributes()).stream().noneMatch(ownedTitles::contains))
                         .ifPresent(candidate -> kept.add(new Recommendation(exact.isPresent() ? title : candidate.title(), type.id(),
-                                cover(type, candidate), clean(item.path("pourquoi").asString("")))));
+                                cover(type, candidate), clean(item.path("pourquoi").asString("")),
+                                candidate.attributes() == null ? Map.of() : candidate.attributes())));
             } catch (RuntimeException e) {
                 // A silent source: this title cannot be confirmed, so it is not shown.
                 log.warn("Could not confirm the recommendation '{}': {}", title, e.getMessage());

@@ -57,7 +57,7 @@ public class VideoGameDiscovery implements DiscoverySource {
                         .filter(similar -> seen.add(TexteRecherche.normaliser(similar.title())))
                         .limit(MAX_PER_OWNED_GAME)
                         .forEach(similar -> suggestions.add(new DiscoveryCandidate(
-                                similar.title(), similar.imageUrl(), "Proche de " + game.title()))));
+                                similar.title(), similar.imageUrl(), "Proche de " + game.title(), similar.attributes()))));
         return suggestions;
     }
 

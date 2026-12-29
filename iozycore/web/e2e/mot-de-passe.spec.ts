@@ -8,7 +8,7 @@ import { CODE_INVITATION } from './compte'
 test('change a password, then forget it and come back with a link', async ({ page, browser }) => {
   const pseudo = `oubli${String(Date.now()).slice(-6)}`
   const device = async () => (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage()
-  const home = (p: typeof page) => p.getByRole('heading', { name: /Ta première jaquette/ })
+  const home = (p: typeof page) => p.getByRole('heading', { name: /Qu’est-ce que tu as/ })
   const signIn = async (p: typeof page, password: string) => {
     await p.goto('/')
     await p.getByLabel('Adresse e-mail').fill(`${pseudo}@iozycore.test`)

@@ -32,7 +32,7 @@ setup('create the first account of this instance', async ({ page }) => {
 
   // Creating logs in with the same gesture: we arrive in the application, not
   // on a login screen that would ask again for what we just typed.
-  await expect(page.getByRole('heading', { name: /Ta première jaquette/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Qu’est-ce que tu as/ })).toBeVisible()
 
   // And the header says in whose name: the avatar carries the initials of the
   // username, not those of the application.

@@ -116,7 +116,7 @@ public class MangaDiscovery implements DiscoverySource {
                 .sorted(Comparator.comparing(turn::get))
                 .map(pick -> new DiscoveryCandidate(
                         catalogTitles.getOrDefault(Objects.toString(pick.work.attributes().get("malId"), "-"), shownTitle(pick.work)),
-                        pick.work.imageUrl(), "Conseillé par les lecteurs de " + pick.reason.title()))
+                        pick.work.imageUrl(), "Conseillé par les lecteurs de " + pick.reason.title(), pick.work.attributes()))
                 .toList();
     }
 
@@ -144,7 +144,7 @@ public class MangaDiscovery implements DiscoverySource {
                         .forEach(candidate -> {
                             titles(candidate.title(), candidate.attributes()).forEach(seen::add);
                             suggestions.add(new DiscoveryCandidate(shownTitle(candidate), candidate.imageUrl(),
-                                    "Du même auteur que " + entry.getValue().title()));
+                                    "Du même auteur que " + entry.getValue().title(), candidate.attributes()));
                         }));
         return suggestions;
     }

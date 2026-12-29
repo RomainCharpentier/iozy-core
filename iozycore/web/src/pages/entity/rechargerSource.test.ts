@@ -17,7 +17,8 @@
  * lying.
  */
 import { describe, expect, it } from 'vitest'
-import { attributsARecharger, avecDetails, candidatCorrespondant, identifiantsSource } from './rechargerSource'
+import { avecDetails, identifiantsSource } from '@/common/lib/sourceDetails'
+import { attributsARecharger, candidatCorrespondant } from './rechargerSource'
 import type { MetadataCandidateDto } from '@/common/types/api'
 
 function candidat(title: string, attributes: Record<string, unknown> = {}, imageUrl: string | null = null): MetadataCandidateDto {

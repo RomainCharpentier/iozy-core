@@ -1,5 +1,6 @@
 package com.iozycore.core.application.home;
 
+import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.insights.DiscoverySource;
 import com.iozycore.core.application.insights.OwnedWorks;
@@ -19,6 +20,7 @@ import com.iozycore.core.metadata.MetadataSearchService;
 import com.iozycore.core.metadata.catalog.CatalogSearchService;
 import com.iozycore.core.testing.GeminiClients;
 import com.iozycore.core.testing.InMemoryAiResponseCache;
+import com.iozycore.core.testing.InMemoryDismissedIdeas;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryEntityTypeRepository;
 import com.iozycore.core.testing.InMemoryExperienceRepository;
@@ -188,6 +190,61 @@ class GuideServiceTest {
         assertThat(gemini.sends()).isZero();
     }
 
+    // ------------------------------------------ "Pas pour moi"
+
+    @Test
+    void a_dismissed_idea_is_not_proposed_again_until_it_is_taken_back() {
+        GuideService guide = guideOwningMonster(new ScriptedGeminiTransport(),
+                leading(source(EntityTypeFixtures.MANGA, "Pluto", "Happy")));
+
+        guide.dismiss("PLUTO!");
+        assertThat(guide.recommend().items()).extracting(GuideService.Recommendation::title).containsExactly("Happy");
+
+        guide.takeBack("PLUTO!");
+        assertThat(guide.recommend().items()).extracting(GuideService.Recommendation::title).containsExactly("Pluto", "Happy");
+    }
+
+    @Test
+    void a_dismissed_idea_stays_away_when_it_is_shown_under_another_title() {
+        GuideService guide = guideOwningMonster(new ScriptedGeminiTransport(), leading(new DiscoverySource() {
+            @Override
+            public boolean supports(EntityType type) {
+                return type.id().equals(EntityTypeFixtures.MANGA.id());
+            }
+
+            @Override
+            public List<DiscoveryCandidate> discover(EntityType type) {
+                return List.of(new DiscoveryCandidate("L'Attaque des Titans", null, "Comme Monster",
+                        Map.of("titleEnglish", "Attack on Titan")));
+            }
+        }));
+
+        guide.dismiss("Attack on Titan");
+
+        assertThat(guide.recommend().items()).isEmpty();
+    }
+
+    @Test
+    void the_model_reads_what_was_dismissed_and_cannot_bring_it_back() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer("""
+                {"recommandations": [
+                  {"titre": "Happy", "type": "Manga", "pourquoi": "Comme Monster."},
+                  {"titre": "Pluto", "type": "Manga", "pourquoi": "Comme Monster."}]}"""));
+        GuideService guide = guideOwningMonster(gemini, 9, List.of("Pluto", "Happy"), null);
+        guide.dismiss("Happy");
+
+        assertThat(guide.recommend().items()).extracting(GuideService.Recommendation::title).containsExactly("Pluto");
+        assertThat(gemini.prompts()).singleElement().asString().contains("ÉCARTÉES (à ne pas proposer) : Happy");
+    }
+
+    @Test
+    void an_idea_carries_what_its_source_says_of_it() {
+        GuideService guide = guideOwningMonster(new ScriptedGeminiTransport(), leading(source(EntityTypeFixtures.MANGA, "Pluto")));
+
+        assertThat(guide.recommend().items()).singleElement()
+                .satisfies(idea -> assertThat(idea.attributes()).containsEntry("malId", "Pluto"));
+    }
+
     private static DiscoverySource leading(DiscoverySource source) {
         return new DiscoverySource() {
             @Override
@@ -238,7 +295,8 @@ class GuideServiceTest {
         UUID owner = UUID.randomUUID();
         return new GuideService(works, types, search(entities, searchFinds), null,
                 GeminiClients.scripted(gemini, new InMemoryAiResponseCache(), () -> owner, Clock.systemUTC()),
-                new OwnedWorks(entities, ownerships, experiences), List.of(sources));
+                new OwnedWorks(entities, ownerships, experiences), List.of(sources),
+                new InMemoryDismissedIdeas(), new UtilisateurCourant());
     }
 
     private static MetadataSearchService search(InMemoryEntityRepository entities, List<String> finds) {
@@ -257,7 +315,7 @@ class GuideServiceTest {
     }
 
     private static GuideService guide(DiscoverySource... sources) {
-        return new GuideService(null, null, null, null, null, null, List.of(sources));
+        return new GuideService(null, null, null, null, null, null, List.of(sources), null, null);
     }
 
     private static DiscoverySource source(EntityType covered, String... titles) {
@@ -269,7 +327,7 @@ class GuideServiceTest {
 
             @Override
             public List<DiscoveryCandidate> discover(EntityType type) {
-                return Stream.of(titles).map(title -> new DiscoveryCandidate(title, null, "Proche de Go")).toList();
+                return Stream.of(titles).map(title -> new DiscoveryCandidate(title, null, "Proche de Go", Map.of("malId", title))).toList();
             }
         };
     }

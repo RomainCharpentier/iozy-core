@@ -4719,3 +4719,13 @@ Constat du propriétaire (2026-12-29) : l'app sert à enregistrer sa collection 
 - Les notes comptent partout (`OwnedWorks.likedOfType`) : les mieux notées d'abord, rien à partir d'une œuvre notée 4 ou moins. Elles partent donc chez Gemini avec les titres.
 - Mangas : les recommandations votées par les lecteurs d'AniList, en une seule requête (0,4 s contre 30 à 45 s), une par œuvre aimée à tour de rôle. Gemini n'est demandé que pour les autres catégories, ou si AniList se tait.
 - La règle « ma note » du serveur est dans `MyRatings`, partagée avec le profil public.
+
+## Lot 506 : l'accueil propose et enregistre
+
+À la demande du propriétaire (2026-12-29), d'après la cinquième maquette : l'accueil sert à trouver des recos et à enregistrer sa collection.
+
+- Dès trois œuvres : une idée en grand, avec les œuvres qui l'expliquent et leur note, et trois réponses (« Je l'ai », « Je le veux », « Pas pour moi »). Avant : « Qu'est-ce que tu as chez toi ? ».
+- Une seule barre enregistre une œuvre : tomes 1 à n, note, « Ajouter ». « Annuler » n'est offert que si les exemplaires trouvés sont exactement ceux qu'on vient d'ajouter.
+- « Pas pour moi » vaut pour toujours (`dismissed_idea`, V66), sous tous les titres de l'œuvre. Ces titres partent aussi chez Gemini, pour qu'il ne les redonne pas. Ils ne sont pas dans l'export du compte.
+- Les idées portent les attributs de leur source : l'auteur s'affiche, et une œuvre ajoutée depuis une idée a sa fiche remplie.
+- Sortis de l'accueil : « À prendre » (reste dans Mes manques) et « Ton année » (reste dans les chiffres de Collection).

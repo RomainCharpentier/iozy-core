@@ -1,10 +1,9 @@
-/** The year page: only known figures, the wall, what one preferred, the other years; and its band on the home page. */
+/** The year page: only known figures, the wall, what one preferred, the other years. */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { YearlyRecapDto } from '@/common/types/api'
-import { YearBand } from './YearBand'
 import { YearPage } from './YearPage'
 
 const api = vi.hoisted(() => ({ getYearlyRecap: vi.fn() }))
@@ -36,7 +35,6 @@ function open(at: string) {
       <MemoryRouter initialEntries={[at]}>
         <Routes>
           <Route path="/year/:year" element={<YearPage />} />
-          <Route path="/" element={<YearBand actif aspectDe={() => 'aspect-[2/3]'} />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -69,17 +67,4 @@ it('gives no average nobody gave, no picture of an empty year, and no year to co
   expect(screen.queryByText(/★/)).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Enregistrer l’image' })).not.toBeInTheDocument()
   expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['2025'])
-})
-
-it('comes to the home page in December, and not in spring', async () => {
-  api.getYearlyRecap.mockResolvedValue({ ...recap, year: 2026 })
-  const december = open('/')
-  expect(await screen.findByRole('region', { name: 'Ton année 2026' })).toHaveTextContent('13 objets')
-  expect(screen.getByRole('link', { name: 'Tout voir →' })).toHaveAttribute('href', '/year/2026')
-  december.unmount()
-
-  vi.clearAllMocks()
-  vi.setSystemTime(new Date(2027, 3, 1))
-  open('/')
-  expect(api.getYearlyRecap).not.toHaveBeenCalled()
 })

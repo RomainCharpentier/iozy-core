@@ -1,54 +1,69 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { recordExperience } from '@/common/api/experiences'
+import { useEffect, useRef, useState } from 'react'
+import { Chip } from '@/common/components/Chip'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
-import { PickFromCatalogue } from '@/common/components/pickFromCatalogue/PickFromCatalogue'
 import { Squelette } from '@/common/components/Squelette'
-import { useJeLAi } from '@/common/hooks/useJeLAi'
-import { queryKeys } from '@/common/lib/queryKeys'
-import { isoLocal } from '@/common/lib/releaseDate'
-import { invaliderApresExperience } from '@/common/lib/invalidations'
-import { useToast } from '@/common/lib/toast'
-import { stripAround, type ChezToi, type Scene } from './scene'
-import { useAccueil } from './useAccueil'
-import { Bande } from './Bande'
-import { Couverture, Rangee } from './Couvertures'
-import { DemandesAmis } from './DemandesAmis'
-import { FilAmis } from './FilAmis'
-import { aspectDe, type AspectDe } from './formes'
-import { YearBand } from './YearBand'
 import { useAuth } from '@/common/hooks/useAuth'
+import { useWishlist } from '@/common/hooks/useWishlist'
+import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
+import { collecteParTome } from '@/common/lib/typeDeCollection'
+import { Bande } from './Bande'
+import { NEWCOMER, rowsByWork, rowTitle, workKey, type Objet, type Reco } from './composeHome'
+import { Rangee } from './Couvertures'
+import { DemandesAmis } from './DemandesAmis'
+import { Featured } from './Featured'
+import { FilAmis } from './FilAmis'
+import { aspectDe, featuredCover } from './formes'
+import { Newcomer } from './Newcomer'
+import { RegisterBar } from './RegisterBar'
+import { useAccueil } from './useAccueil'
+import type { ToRegister } from './useRegister'
+
+const ROW = 8
+/** Rows of ideas by liked work: more would push the collection out of reach. */
+const MAX_ROWS = 2
 
 /**
- * The home page, "la scène" (lot 258): one thing at a time, its cover lending
- * its colours to the page, the one gesture that goes with it, and the queue of
- * the next scenes. Choosing one shows it; only its button writes. Under it, rows
- * that fill the width: the ideas, what to take next, my collection. The friends
- * have their own column and never mix with the rest (lot 373). Every part folds.
+ * The home page (lot 506): what to discover, from what one has. One idea
+ * large, with its three answers; under it the other ideas, what one is reading
+ * and the last arrivals. With almost nothing owned, it first asks what one has.
+ * The friends keep their own column and never mix with the rest.
  */
 export function HomePage() {
   const a = useAccueil()
   const { compte } = useAuth()
   // A visit account writes nothing: no friend to answer, no activity.
   const membre = !!compte && !compte.invite
-  const demandes = (
-    <ErrorBoundary part="Demandes d’amis">
-      <DemandesAmis actif={membre} />
-    </ErrorBoundary>
-  )
-  const amis = (
-    <ErrorBoundary part="Chez tes amis">
-      <FilAmis actif={membre} />
-    </ErrorBoundary>
-  )
-  const [choisie, setChoisie] = useState(0)
-  const { scenes } = a.accueil
-  const scene = scenes[Math.min(choisie, Math.max(scenes.length - 1, 0))] as Scene | undefined
-  usePleinCadre(scene?.couverture ?? a.accueil.collection[0]?.couverture)
-  const aspect = aspectDe(a.types)
+  const wishlist = useWishlist()
+  const [typeId, setTypeId] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<string | null>(null)
+  /** The cover or button that opened the bar: the focus goes back there. */
+  const opener = useRef<HTMLElement | null>(null)
+  const [registering, setRegistering] = useState<ToRegister | null>(null)
+
+  const { mine, recos, reading, collection } = a.home
+  const usedTypes = a.types.filter((t) => mine.some((m) => m.entityTypeId === t.id))
+  // The last work of a category can go while it is chosen.
+  const filter = usedTypes.length > 1 && usedTypes.some((t) => t.id === typeId) ? typeId : null
+  const ofType = (x: { entityTypeId: string | null }) => !filter || x.entityTypeId === filter
+  const shown = recos.filter(ofType)
+  const picked = shown.find((r) => workKey(r) === chosen)
+  const featured: Reco | undefined = picked ?? shown[0]
+  const newcomer = mine.length < NEWCOMER
+  usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture))
+
+  // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
+  const page = useRef<HTMLElement>(null)
+  const before = useRef<number>(undefined)
+  const count = a.chargement ? undefined : mine.length
+  useEffect(() => {
+    if (before.current !== undefined && before.current < NEWCOMER && count !== undefined && count > before.current) {
+      page.current?.querySelector('h1')?.focus({ preventScroll: true })
+      window.scrollTo({ top: 0 })
+    }
+    before.current = count
+  }, [count])
 
   if (a.erreur) {
     return (
@@ -68,234 +83,144 @@ export function HomePage() {
       </div>
     )
   }
-  if (a.accueil.possedees === 0 && a.accueil.aPrendre.length === 0) {
-    return (
-      <div className="flex flex-col gap-10">
-        {demandes}
-        <AccueilVide />
-        {membre && <PickFromCatalogue title="Déjà dans le catalogue" />}
-        {amis}
-      </div>
-    )
+
+  const aspect = aspectDe(a.types)
+  const typeOf = (reco: Reco) => a.types.find((t) => t.id === reco.entityTypeId)
+
+  function openBar(work: ToRegister) {
+    opener.current = document.activeElement as HTMLElement | null
+    setRegistering(work)
   }
+  function closeBar() {
+    setRegistering(null)
+    if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+  }
+  function register(reco: Reco) {
+    const type = typeOf(reco)
+    if (type) openBar({ title: reco.title, type, cover: reco.imageUrl, attributes: reco.attributes })
+  }
+  function want(reco: Reco) {
+    wishlist.add({
+      entityTypeId: reco.entityTypeId,
+      title: reco.title,
+      attributes: { ...reco.attributes, [COVER_IMAGE_ATTRIBUTE_KEY]: reco.imageUrl },
+      // A series is wished by its volumes: the first one starts it.
+      ...(collecteParTome(typeOf(reco)?.code) && { volumeNumber: 1 }),
+    })
+  }
+  function feature(key: string) {
+    setChosen(key)
+    window.scrollTo({ top: 0 })
+  }
+  const asCover = (reco: Reco, sousTitre: string): Objet => ({
+    cle: workKey(reco),
+    titre: reco.title,
+    sousTitre,
+    couverture: reco.imageUrl,
+    entityTypeId: reco.entityTypeId,
+    lien: '',
+  })
+
+  const others = shown.filter((r) => r !== featured)
+  const byWork = newcomer ? rowsByWork(recos, 1) : rowsByWork(others.slice(ROW), 3).slice(0, MAX_ROWS)
+  const rows = byWork.map(({ work, recos: ideas }) => (
+    <Bande key={work.entityId} titre={rowTitle(work)}>
+      <Rangee
+        objets={ideas.map((r) => asCover(r, ''))}
+        aspectDe={aspect}
+        onPick={(key) => (newcomer ? register(recos.find((r) => workKey(r) === key)!) : feature(key))}
+      />
+    </Bande>
+  ))
 
   return (
-    <section aria-label="Ton accueil" className="flex flex-col gap-10 xl:flex-row xl:gap-12">
+    <section ref={page} aria-label="Ton accueil" className={`flex flex-col gap-10 xl:flex-row xl:gap-12 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
       <div className="flex min-w-0 flex-1 flex-col gap-10">
-        {demandes}
-        {scene && (
-          <ScenePrincipale
-            scene={scene}
-            aspect={aspect(scene.entityTypeId)}
-            rang={scenes.indexOf(scene)}
-            choisir={setChoisie}
-            file={scenes}
-            aspectDe={aspect}
-          />
-        )}
-
-        {/* The ideas take about a minute the first time of the day: their band keeps its place meanwhile.
-            When none come, one line says why, not an empty band. */}
-        {(a.accueil.idees.length > 0 || a.ideesEnCours) && (
-          <Bande titre="Des idées" detail={a.accueil.idees.length > 0 && a.ideesSansIA && 'sans IA'}>
-            {a.accueil.idees.length > 0 ? (
-              <Rangee objets={a.accueil.idees} aspectDe={aspect} raisonEntiere />
-            ) : (
-              <p className="text-sm text-textDim" aria-live="polite">
-                Recherche d’idées…
-              </p>
-            )}
-          </Bande>
-        )}
-
-        <ErrorBoundary part="Ton année">
-          <YearBand actif={membre} aspectDe={aspect} />
+        <ErrorBoundary part="Demandes d’amis">
+          <DemandesAmis actif={membre} />
         </ErrorBoundary>
+        {newcomer ? (
+          <Newcomer mine={mine} types={a.types} aspectDe={aspect} onPick={openBar} />
+        ) : (
+          <div className="flex flex-col gap-6">
+            {usedTypes.length > 1 && (
+              <div role="group" aria-label="Catégorie" className="defilement-discret flex gap-2 overflow-x-auto p-0.5">
+                {[null, ...usedTypes].map((t) => (
+                  <Chip key={t?.id ?? 'all'} label={t?.label ?? 'Tout'} isActive={filter === (t?.id ?? null)} onClick={() => setTypeId(t?.id ?? null)} />
+                ))}
+              </div>
+            )}
+            {featured ? (
+              <Featured
+                reco={featured}
+                type={typeOf(featured)}
+                aspectDe={aspect}
+                focus={!!picked}
+                busy={wishlist.isPending}
+                onHave={() => register(featured)}
+                onWant={() => want(featured)}
+                onDismiss={() => a.ideas.dismiss(featured)}
+              />
+            ) : (
+              <h1 tabIndex={-1} className="sr-only">Accueil</h1>
+            )}
+          </div>
+        )}
 
-        {a.accueil.aPrendre.length > 0 && (
-          <Bande titre="À prendre" lien={{ vers: '/to-buy', texte: 'Mes manques' }}>
-            <Rangee objets={a.accueil.aPrendre} aspectDe={aspect} />
+        {/* The first ideas of the day can take a minute: they keep their place meanwhile. */}
+        {recos.length === 0 && a.ideas.enCours && (
+          <div className="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
+            {!newcomer && <div className={`squelette aspect-[2/3] ${featuredCover('')}`} />}
+            <p className="text-textDim" aria-live="polite">
+              Recherche d’idées…
+            </p>
+          </div>
+        )}
+        {!newcomer && others.length > 0 && (
+          <Bande titre="Aussi pour toi" detail={a.ideas.sansIA && 'sans IA'}>
+            <Rangee
+              objets={others.slice(0, ROW).map((r) => asCover(r, r.from.length > 0 ? `Comme ${r.from[0].title}` : r.why))}
+              aspectDe={aspect}
+              onPick={feature}
+            />
+          </Bande>
+        )}
+        {newcomer && rows}
+        {!newcomer && reading.some(ofType) && (
+          <Bande titre="En cours">
+            <Rangee objets={reading.filter(ofType).slice(0, ROW)} aspectDe={aspect} />
+          </Bande>
+        )}
+        {!newcomer && rows}
+        {!newcomer && (
+          <Bande titre="Ta collection" lien={{ vers: '/collection', texte: 'Tout voir' }}>
+            <Rangee objets={collection.filter(ofType).slice(0, ROW)} aspectDe={aspect} />
           </Bande>
         )}
 
-        {a.accueil.collection.length > 0 && (
-          <Bande
-            titre="Ta collection"
-            detail={a.total != null && `${a.total} ${a.total > 1 ? 'objets' : 'objet'}`}
-            lien={{ vers: '/collection', texte: 'Tout voir' }}
-          >
-            <Rangee objets={a.accueil.collection} aspectDe={aspect} />
-          </Bande>
-        )}
-
-        {a.ideesAbsentes && a.accueil.idees.length === 0 && (
+        {a.ideas.absence && recos.length === 0 && (
           <p className="flex flex-wrap items-center gap-2 text-xs text-textDim" aria-live="polite">
-            Idées · {a.ideesAbsentes}
-            {a.ideesEnEchec && (
-              <button type="button" onClick={a.reessayerIdees} className="btn-discret">
+            Idées · {a.ideas.absence}
+            {a.ideas.enEchec && (
+              <button type="button" onClick={a.ideas.reessayer} className="btn-discret">
                 Réessayer
               </button>
             )}
           </p>
         )}
-        {a.incomplet && <p className="text-xs text-textDim">Tes lectures, tes parties ou tes tomes n’ont pas pu être chargés : l’accueil en dit moins.</p>}
+        {a.incomplet && <p className="text-xs text-textDim">Tes notes et tes lectures n’ont pas pu être chargées : l’accueil en dit moins.</p>}
       </div>
-      {amis}
-    </section>
-  )
-}
-
-function ScenePrincipale({
-  scene,
-  aspect,
-  rang,
-  choisir,
-  file,
-  aspectDe,
-}: {
-  scene: Scene
-  aspect: string
-  rang: number
-  choisir: (i: number) => void
-  file: Scene[]
-  aspectDe: AspectDe
-}) {
-  const queryClient = useQueryClient()
-  const toast = useToast()
-  const jeLAi = useJeLAi()
-  const vecu = useMutation({
-    mutationFn: (x: { entityId: string; experienceType: string }) =>
-      recordExperience({ entityId: x.entityId, experienceType: x.experienceType, occurredAt: isoLocal(new Date()) }),
-    onSuccess: () => {
-      toast(`${scene.titre} : noté pour aujourd’hui`)
-      invaliderApresExperience(queryClient)
-    },
-    onError: (error) => toast(`Impossible de le noter : ${error.message}`),
-  })
-  const action = scene.action
-  const enCours = jeLAi.isPending || vecu.isPending
-
-  function agir() {
-    if (!action) return
-    if (action.type === 'jeLAi')
-      jeLAi.mutate(action.ligne, { onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.works.pocket }) })
-    else vecu.mutate(action)
-  }
-
-  return (
-    <section aria-label={`À la une : ${scene.titre}`} className="grid items-start gap-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
-      <Link to={`/entity/${scene.entityId}`} aria-label={`Ouvrir ${scene.titre}`} className="shrink-0">
-        <Couverture
-          objet={scene}
-          aspect={aspect}
-          className={`${aspect === 'aspect-square' ? 'h-40 sm:h-72 lg:h-[19rem]' : 'h-48 sm:h-80 lg:h-[25rem]'} shadow-2xl`}
+      <ErrorBoundary part="Chez tes amis">
+        <FilAmis actif={membre} />
+      </ErrorBoundary>
+      {registering && (
+        <RegisterBar
+          key={`${registering.type.id} ${registering.title}`}
+          work={registering}
+          onClose={closeBar}
+          onAdded={closeBar}
         />
-      </Link>
-
-      <div className="flex min-w-0 flex-col lg:pt-4">
-        <p className="text-textDim surtitre">
-          {scene.etiquette}
-          {file.length > 1 && ` · ${rang + 1} sur ${file.length}`}
-        </p>
-        <h1 className="mt-2 font-display text-5xl leading-[0.9] font-bold tracking-[-0.04em] break-words lg:text-6xl 2xl:text-[5rem]">{scene.titre}</h1>
-        {scene.phrase && <p className="mt-3 max-w-[34ch] text-lg">{scene.phrase}</p>}
-        <div className="mt-5 flex flex-wrap gap-2.5">
-          {action && (
-            <button type="button" onClick={agir} disabled={enCours} className="btn-primaire">
-              {action.libelle}
-            </button>
-          )}
-          <Link to={`/entity/${scene.entityId}`} className="btn-secondaire">
-            Ouvrir la fiche
-          </Link>
-        </div>
-        {scene.chezToi && <ChezToiBloc chezToi={scene.chezToi} />}
-        {file.length > 1 && (
-          <nav aria-label="Ensuite" className="mt-6">
-            <ul className="flex flex-wrap gap-2.5">
-              {file.map((s, i) => (
-                <li key={s.cle}>
-                  <button
-                    type="button"
-                    onClick={() => choisir(i)}
-                    aria-pressed={i === rang}
-                    aria-label={`${s.titre}, ${s.resume}`}
-                    title={`${s.titre}, ${s.resume}`}
-                    className={`block rounded ring-offset-2 ring-offset-background ${i === rang ? 'ring-3 ring-accent' : 'hover:ring-2 hover:ring-lineStrong'}`}
-                  >
-                    <Couverture objet={s} aspect={aspectDe(s.entityTypeId)} className="h-16 lg:h-20" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </div>
+      )}
     </section>
-  )
-}
-
-/** What one has of the work: its numbered elements and the empty place of the next, or what one lived. */
-function ChezToiBloc({ chezToi }: { chezToi: ChezToi }) {
-  if (chezToi.type === 'faits') {
-    return (
-      <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
-        {chezToi.faits.map((f) => (
-          <div key={f.petit} className="flex flex-col-reverse">
-            <dt className="text-xs text-textDim">{f.petit}</dt>
-            <dd className="font-display text-xl font-bold">{f.grand}</dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
-  const { before, shown, after } = stripAround(chezToi.numeros, chezToi.prochain)
-  return (
-    <div className="mt-6">
-      <p className="mb-2 text-textDim surtitre">{chezToi.titre}</p>
-      <ol className="flex flex-wrap items-end gap-1.5" aria-label={chezToi.titre}>
-        {before > 0 && <li className="self-center pr-1 text-sm text-textDim">+{before}</li>}
-        {shown.map((n) =>
-          n === chezToi.prochain ? (
-            <li
-              key={n}
-              aria-label={`Le prochain : ${n}`}
-              className="flex h-14 w-10 items-end justify-center rounded-sm border-2 border-dashed border-accent pb-1 font-display text-sm font-bold text-accent"
-            >
-              {n}
-            </li>
-          ) : (
-            <li key={n} className="flex h-14 w-10 items-end justify-center rounded-sm bg-surface pb-1 font-display text-sm font-bold">
-              {n}
-            </li>
-          ),
-        )}
-        {after > 0 && <li className="self-center pl-1 text-sm text-textDim">+{after}</li>}
-      </ol>
-    </div>
-  )
-}
-
-/** A new account: three ways to put the first cover there. */
-function AccueilVide() {
-  return (
-    <div className="flex flex-col justify-between gap-6 bg-surface p-8 lg:flex-row lg:items-end">
-      <h1 className="font-display text-5xl leading-[0.95] font-bold tracking-[-0.04em] text-textPrimary">
-        Ta première jaquette
-        <br />
-        ira ici.
-      </h1>
-      <div className="flex flex-wrap gap-2.5">
-        <Link to="/add" className="btn-primaire">
-          Chercher un titre
-        </Link>
-        <Link to="/scan" className="btn-secondaire">
-          Scanner un code
-        </Link>
-        <Link to="/import-photo" className="btn-secondaire">
-          Photographier mon étagère
-        </Link>
-      </div>
-    </div>
   )
 }

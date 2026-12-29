@@ -34,7 +34,7 @@ export type WishlistTarget =
   | { entityId: string; variantId: string }
   | { entityId: string; volumeNumber: number; edition?: string }
   | { entityId: string }
-  | { entityTypeId: string; title: string; attributes?: Record<string, unknown> }
+  | { entityTypeId: string; title: string; attributes?: Record<string, unknown>; volumeNumber?: number }
 
 export function addToWishlist(target: WishlistTarget): Promise<WishlistEntryResponse> {
   return post<WishlistEntryResponse>('/wishlist', target)

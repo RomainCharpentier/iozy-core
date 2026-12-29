@@ -91,6 +91,7 @@ public class AniListMetadataProvider implements MetadataProvider {
                       startDate { year }
                       title { romaji english native }
                       coverImage { large }
+                      staff(perPage: 3) { edges { role node { name { full } } } }
                     } }
                   }
                 }

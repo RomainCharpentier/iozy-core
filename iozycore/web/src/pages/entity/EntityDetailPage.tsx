@@ -839,7 +839,7 @@ export function EntityDetailPage() {
           <button
             type="button"
             onClick={() => {
-              const vers = retour ?? (estInvite ? { to: '/add', libelle: 'Catalogue' } : { to: '/collection', libelle: 'Ma collection' })
+              const vers = retour ?? (estInvite ? { to: '/add', libelle: 'Catalogue' } : { to: '/collection', libelle: 'Collection' })
               naviguerAvecVol(
                 vers.depuisOeuvre ? refJaquette.current : null,
                 () => navigate(vers.to, { state: { position: vers.position } }),
@@ -849,7 +849,7 @@ export function EntityDetailPage() {
             className="relative z-[1] flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-textDim hover:text-textPrimary"
           >
             <ArrowLeft size={15} />
-            {retour?.libelle ?? (estInvite ? 'Catalogue' : 'Ma collection')}
+            {retour?.libelle ?? (estInvite ? 'Catalogue' : 'Collection')}
           </button>
 
           <div className="flex items-center gap-2">

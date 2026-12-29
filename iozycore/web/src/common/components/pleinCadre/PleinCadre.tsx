@@ -76,9 +76,11 @@ export function PleinCadreProvider({ children }: { children: ReactNode }) {
 /** The full-screen backdrop: the blurred cover under its veil. Decorative: a cover that does not load leaves the veil alone. */
 export function FondPleinCadre() {
   const { url } = useContext(Contexte)
+  // A page without a cover of its own is plain: the covers on it carry the colour.
+  if (!url) return null
   return (
     <div aria-hidden="true" className="fond-plein-cadre">
-      {url && <Jaquette key={url} src={url} className="fond-plein-cadre__image" repli={null} loading="eager" />}
+      <Jaquette key={url} src={url} className="fond-plein-cadre__image" repli={null} loading="eager" />
       <div className="fond-plein-cadre__voile" />
       <div className="fond-plein-cadre__aurore" />
     </div>

@@ -29,7 +29,7 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   expect((await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: `Chez lui ${suffixe}`, condition: 'NEW' } })).ok()).toBe(true)
 
   // --- He finds the suite's account by its pseudo, from the search, and asks from its page
-  await lui.page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  await lui.page.keyboard.press('Control+k')
   await lui.page.getByRole('combobox', { name: 'Chercher ou ajouter' }).fill(COMPTE.pseudo)
   await lui.page.getByRole('combobox', { name: 'Chercher ou ajouter' }).press('Enter')
   await lui.page.getByRole('region', { name: 'Membres' }).getByRole('link', { name: COMPTE.pseudo }).click()
@@ -54,7 +54,7 @@ test('ask from a page, accept from the home page, and both profiles list each ot
   const work = `Mur ${suffixe}`
   const added = await lui.page.request.post('/api/entities/quick-add', { headers: sesEntetes, data: { entityTypeId, title: work, condition: 'NEW' } })
   expect(added.ok()).toBe(true)
-  const tuile = page.getByRole('link', { name: new RegExp(`^${pseudo} a ajouté .*${work}`) })
+  const tuile = page.getByRole('link', { name: new RegExp(`^${work} ${pseudo} a ajouté `) })
   const wallIsRead = () => page.waitForResponse((r) => r.url().endsWith('/api/friends/activity') && r.ok())
   let read = wallIsRead()
   await page.goto('/')

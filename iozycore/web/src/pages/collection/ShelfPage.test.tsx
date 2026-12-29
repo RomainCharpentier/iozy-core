@@ -87,6 +87,9 @@ async function filtrerSur(nomDuTag: string) {
   await userEvent.click(await screen.findByRole('radio', { name: nomDuTag }))
 }
 
+/** The shelves with spines, chosen on an earlier visit. */
+const surLesEtageres = () => localStorage.setItem('iozycore.preferencesCollection', JSON.stringify({ vue: 'etageres' }))
+
 /** A second category next to the mangas, with the data the page reads. */
 const JEU = typeDeCollection('VIDEO_GAME', 'Jeu vidéo')
 const HADES = oeuvre({ titre: 'Hades', typeId: JEU.id })
@@ -140,23 +143,47 @@ describe('the rooms', () => {
     expect(screen.queryByRole('radio', { name: /À compléter/ })).not.toBeInTheDocument()
   })
 
+  it('shows the volumes and my rating under each cover, what is not mine last', async () => {
+    const voulue = oeuvre({ titre: 'Akira', typeId: MANGA.id })
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      entities: [VAGABOND, BERSERK, voulue],
+      oeuvresVoulues: new Set([voulue.id]),
+      progression: progressionDe(BERSERK, edition({ possedes: [1], total: 16 })),
+    })
+    apiExperiences.listAllExperiences.mockResolvedValue([{ id: 'x', entityId: BERSERK.id, variantId: null, occurredAt: '2026-01-02', rating: 8, comment: null }])
+    render(<ShelfPage />, { wrapper: enrobage })
+
+    const grille = within(screen.getByRole('region', { name: 'Manga' }))
+    expect(await grille.findByRole('button', { name: /Berserk.*8 sur 10/ })).toHaveTextContent('1 sur 16 · 8')
+    expect(grille.getAllByRole('button').map((b) => b.title)).toEqual(['Berserk', 'Vagabond', 'Akira'])
+    expect(grille.getByRole('button', { name: /Akira/ })).toHaveTextContent('Dans tes envies')
+    // The page of a work comes back to the cover it left.
+    expect(grille.getByRole('button', { name: /Akira/ }).querySelector('[data-face]')).not.toBeNull()
+  })
+
+  it('keeps one category when asked', async () => {
+    avecLesJeux()
+    render(<ShelfPage />, { wrapper: enrobage })
+    await userEvent.click(within(screen.getByRole('group', { name: 'Catégorie' })).getByRole('button', { name: 'Manga' }))
+
+    expect(screen.queryByRole('region', { name: 'Jeu vidéo' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Berserk/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^Tout\s*2$/ })).toBeInTheDocument()
+  })
+
   it('opens one room per category, the fullest first, each with its name', () => {
     avecLesJeux()
     render(<ShelfPage />, { wrapper: enrobage })
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Jeu vidéo', 'Manga'])
-    // Two indexes, one per width (the poster column on a desktop, the sticky bar on a
-    // phone, the other hidden by CSS): both name each room with its count.
-    const index = screen.getAllByRole('navigation', { name: 'Catégories' })
-    expect(index).toHaveLength(2)
-    for (const nav of index) expect(nav).toHaveTextContent(/Jeu vidéo\s*3|3\s*Jeu vidéo/)
+    expect(within(screen.getByRole('group', { name: 'Catégorie' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Tout', 'Jeu vidéo', 'Manga'])
   })
 
-  it('with one category, says neither its name nor a bar: the page already is that room', () => {
+  it('with one category, offers no choice of category', () => {
     render(<ShelfPage />, { wrapper: enrobage })
 
-    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Catégories' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Catégorie' })).not.toBeInTheDocument()
   })
 
   it('keeps a work in a decided place: by title', () => {
@@ -182,10 +209,11 @@ describe('the rooms', () => {
   it('leaves the tools of a category within reach', () => {
     render(<ShelfPage />, { wrapper: enrobage })
 
-    expect(screen.getByRole('link', { name: /^Tout voir/ })).toHaveAttribute('href', `/collection/${MANGA.id}`)
+    expect(screen.getByRole('link', { name: 'Manga' })).toHaveAttribute('href', `/collection/${MANGA.id}`)
   })
 
-  it('shows about ten works per room, and says how many its shelf page holds', () => {
+  it('shows about ten works per shelf, and says how many its page holds', () => {
+    surLesEtageres()
     const jeux = Array.from({ length: 14 }, (_, i) => oeuvre({ titre: `Jeu ${String(i).padStart(2, '0')}`, typeId: JEU.id }))
     donnees.useDonneesCollection.mockReturnValue({
       ...donnees.useDonneesCollection(),
@@ -301,9 +329,10 @@ describe('the filter typed', () => {
     const champ = screen.getByRole('textbox', { name: 'Filtrer ma collection' })
 
     await userEvent.type(champ, 'miura glenat')
+    expect(screen.getByRole('link', { name: 'Chercher « miura glenat » ailleurs' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Berserk/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Vagabond/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Tout voir/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Manga' })).toHaveAttribute(
       'href',
       expect.stringMatching(/\?q=miura%20glenat$/),
     )
@@ -349,6 +378,8 @@ describe('the figures', () => {
 })
 
 describe('the arrangement of the video games', () => {
+  beforeEach(surLesEtageres)
+
   it('names the console of the copy and the publisher of the work', () => {
     const zelda = { ...oeuvre({ titre: 'Zelda', typeId: JEU.id }), attributes: { publisher: 'Nintendo', platforms: 'PC, Nintendo Switch' } }
     donnees.useDonneesCollection.mockReturnValue({
@@ -412,7 +443,9 @@ describe('"À compléter"', () => {
     })
     render(<ShelfPage />, { wrapper: enrobage })
 
-    expect(screen.getByText('2 titres · 1 pas encore à toi')).toBeInTheDocument()
+    const region = screen.getByRole('region', { name: 'Manga' })
+    expect(within(region).getByText('2')).toBeInTheDocument()
+    expect(within(region).getByText('1 pas encore à toi')).toBeInTheDocument()
   })
 
   it('keeps only the owned series that lack a volume', async () => {

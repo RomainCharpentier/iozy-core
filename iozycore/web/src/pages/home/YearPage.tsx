@@ -11,7 +11,7 @@ import { useNow } from '@/common/hooks/useNow'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
 import type { YearFavoriteDto, YearWorkDto } from '@/common/types/api'
-import { Couverture } from './Couvertures'
+import { Couverture } from '@/common/components/Tuile'
 import { aspectDe, ratioOf, rowsOf, type AspectDe } from './formes'
 import { yearFigures, yearImage } from './yearImage'
 

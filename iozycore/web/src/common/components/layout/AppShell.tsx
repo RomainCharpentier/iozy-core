@@ -33,7 +33,7 @@ const NAV_BREAKPOINT_PX = 1024
  * screenshot of the detail page of a work shows the content packed to the left and the
  * right side blank on three rows in a row - the row of volumes stops at
  * half width, the Assistant too, and the hero keeps a hole in its middle. A
- * detail page simply has nothing to fill 1600px: its identity block
+ * detail page simply has nothing to fill 1840px: its identity block
  * caps at 792px and its actions at 420px, which is 1244px of real content.
  * Wider outer margins rather than inner holes - the former
  * read as a layout, the latter as a defect. */
@@ -47,10 +47,10 @@ type ContentWidth = 'wide' | 'detail' | 'medium' | 'outil'
  * Vite server that re-scans on the fly, but would break at build). Each
  * variant must therefore appear here word for word. Desktop = `min(100% -
  * 48px, Npx)` centered (never literally a fixed Npx - a window at 1200px
- * with a wide=1600px container must take up ~1152px, not overflow); mobile
+ * with a wide=1840px container must take up ~1152px, not overflow); mobile
  * = full width + 16px of fixed margin (see the requested layout rework). */
 const CONTAINER_CLASS: Record<ContentWidth, string> = {
-  wide: 'grid grid-cols-[1fr_min(100%_-_2rem,1600px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,1600px)_1fr] [--largeur-page:1600px]',
+  wide: 'grid grid-cols-[1fr_min(100%_-_2rem,1840px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,1840px)_1fr] [--largeur-page:1840px]',
   detail: 'grid grid-cols-[1fr_min(100%_-_2rem,1320px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,1320px)_1fr] [--largeur-page:1320px]',
   medium: 'grid grid-cols-[1fr_min(100%_-_2rem,960px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,960px)_1fr] [--largeur-page:960px]',
   // The tool template (lot 225): a 760 px column, the title at 48 px, no box.
@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <FondPleinCadre />
       {/* A veil behind the bars: what scrolls under them fades out instead of
           showing through, and the bar texts stay readable over any cover. */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-background from-55% via-background/85 to-transparent lg:h-28" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-background from-55% via-background/85 via-75% to-transparent lg:h-28" />
       <BarreDuHaut />
       <EnTeteMobile />
       {/* Below the headers and outside `<main>`: it is information about the

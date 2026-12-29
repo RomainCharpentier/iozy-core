@@ -11,8 +11,8 @@ import { useAuth } from '@/common/hooks/useAuth'
 
 /**
  * The top bar of the "plein cadre" redesign (lot 210), from 1024 px: it floats
- * over the blurred cover in three pieces of glass, like the validated
- * prototype - the capsule of the brand and the destinations, the
+ * at the top in three flat pieces, like the prototype
+ * validated on 2026-12-29 - the capsule of the brand and the destinations, the
  * "Chercher ou ajouter" field, and the shortcuts with the avatar. The same
  * classes (charte `.iozy-barre`) draw the bar of IozyTest.
  *
@@ -44,7 +44,7 @@ export function BarreDuHaut() {
         <Brand />
       </div>
       {destinations.length > 0 && (
-        <div className="iozy-verre iozy-barre__pilule iozy-teinte shrink-0 !pl-2">
+        <div className="iozy-barre__pilule shrink-0 bg-surface !px-1">
           <nav className="iozy-barre__nav" aria-label="Navigation principale">
             {destinations.map((item) => (
               <LienNav key={item.cle} item={item} active={item.activeWhen(pathname)} className="iozy-barre__lien iozy-teinte">
@@ -64,13 +64,11 @@ export function BarreDuHaut() {
           aria-keyshortcuts="Control+K"
           onClick={() => setPalette(true)}
           // It gives way first: at a fixed 300 px it pushed the profile off a 1,024 px screen.
-          className="iozy-verre iozy-recherche iozy-teinte min-w-0 max-w-[340px] max-xl:gap-2 flex-[99] cursor-text text-left"
+          // A page with its own large field shows only that one; Ctrl K still opens this.
+          className="iozy-recherche min-w-0 max-w-[420px] flex-[99] cursor-text bg-surface text-left hover:bg-surface2 [body:has([data-champ-de-page])_&]:hidden"
         >
           <Search size={18} aria-hidden="true" className="shrink-0" />
           <span className="min-w-0 flex-1 truncate max-xl:text-sm">Chercher ou ajouter</span>
-          <kbd aria-hidden="true" className="mr-2 rounded-md max-xl:hidden border border-textDim/40 px-1.5 py-0.5 text-xs">
-            Ctrl K
-          </kbd>
         </button>
       )}
       {palette && <Palette onFermer={() => setPalette(false)} />}

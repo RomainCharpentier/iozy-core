@@ -15,11 +15,11 @@ export function FriendsPage() {
   return (
     <div className="flex flex-col gap-5">
       <LienRetour parDefaut={{ to: '/', libelle: 'Accueil' }} />
-      <EnTeteSection niveau={1} titre="Chez tes amis" />
+      <EnTeteSection niveau={1} titre="Tes amis" />
       {news.isError && <ErrorBanner message={`L’activité de tes amis n’a pas pu être chargée : ${news.error.message}`} />}
       {news.isLoading && <Squelette lignes={6} />}
       {news.data?.length === 0 && <EtatVide icone={Users} titre="Rien pour l’instant" />}
-      {news.data && <FriendNews tiles={news.data} />}
+      {news.data && <FriendNews tiles={news.data} className="lg:grid-cols-2 2xl:grid-cols-3" />}
     </div>
   )
 }

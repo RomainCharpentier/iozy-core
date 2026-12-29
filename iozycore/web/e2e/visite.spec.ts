@@ -43,9 +43,9 @@ test('visit without an account: the catalog, nothing personal, and no write', as
   await expect(pageVisiteur).toHaveURL(/\/add$/)
   await expect(pageVisiteur.getByText('Mode visiteur')).toBeVisible()
   await expect(pageVisiteur.getByRole('heading', { name: 'Catalogue' })).toBeVisible()
-  // Neither "Ma collection", nor the add entries: we do not show a door that
+  // Neither "Collection", nor the add entries: we do not show a door that
   // bounces back (see lib/accesInvite).
-  await expect(pageVisiteur.getByRole('link', { name: 'Ma collection' })).toHaveCount(0)
+  await expect(pageVisiteur.getByRole('link', { name: 'Collection', exact: true })).toHaveCount(0)
   await expect(pageVisiteur.getByRole('link', { name: 'Scanner' })).toHaveCount(0)
 
   // The work is there - it is the catalog - but with no ownership badge:

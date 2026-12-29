@@ -7,12 +7,15 @@ import { usePli } from './usePli'
 /** One part of the home page: its title, which folds it, where it leads, and its covers. */
 export function Bande({
   titre,
+  entete,
   detail,
   lien,
   pli,
   children,
 }: {
   titre: string
+  /** The title drawn with more than words: a cover, a rating in colour. */
+  entete?: ReactNode
   detail?: ReactNode
   lien?: { vers: string; texte: string }
   /** When something around the part depends on it too. */
@@ -24,10 +27,10 @@ export function Bande({
   return (
     <section aria-label={titre} className="min-w-0">
       <div className="flex min-h-11 items-center gap-3">
-        <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
-          <button type="button" aria-expanded={!plie} onClick={basculer} className="flex min-h-11 items-center gap-2 text-left">
-            {titre}
-            <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-textDim transition-transform motion-reduce:transition-none ${plie ? '-rotate-90' : ''}`} />
+        <h2 className="font-display text-2xl font-bold tracking-[-0.04em] lg:text-[1.625rem] text-textPrimary">
+          <button type="button" aria-expanded={!plie} onClick={basculer} className="group flex min-h-11 items-center gap-2 text-left">
+            {entete ?? titre}
+            <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-textDim transition motion-reduce:transition-none ${plie ? '-rotate-90' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`} />
           </button>
         </h2>
         {detail && <span className={`text-sm text-textDim ${lien ? 'max-sm:hidden' : ''}`}>{detail}</span>}

@@ -1,13 +1,13 @@
 import { useCallback, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listWorks } from '@/common/api/works'
-import { numeroDe } from '@/common/lib/attributsTome'
+import { formatTomeCount, numeroDe } from '@/common/lib/attributsTome'
 import { consolesDeLOeuvre, nomDeConsole } from '@/common/lib/consoles'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { holdsWords } from '@/common/lib/pocketCopy'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { FiltreCollection } from '@/common/lib/preferencesCollection'
-import type { EntityResponse } from '@/common/types/api'
+import type { EditionProgressDto, EntityResponse } from '@/common/types/api'
 import type { ObjetSalle } from './SalleCollection'
 import { dosDeLOeuvre, pisteDeLOeuvre, tomesManquants } from './salles'
 import { buildShelfTile, editionRepresentative, etatDeLOeuvre } from './shelfTiles'
@@ -18,6 +18,15 @@ function consolesPour(entity: EntityResponse, desExemplaires: Set<string> | unde
   if (desExemplaires && desExemplaires.size > 0) return [...desExemplaires]
   const connues = consolesDeLOeuvre(entity.attributes)
   return connues.length === 1 ? [nomDeConsole(connues[0])] : []
+}
+
+/** Under a large cover: "6 sur 16", "10 tomes", or why a work I do not own is there. */
+function compteDe(entity: EntityResponse, edition: EditionProgressDto | null, etat: ReturnType<typeof etatDeLOeuvre> | undefined, signal: string | undefined): string {
+  if (!etat?.possede) return etat?.voulu ? (signal ?? 'Dans tes envies') : 'Suivie'
+  if (entity.variants.every((v) => numeroDe(v) === null)) return ''
+  const possedes = edition?.ownedVolumeNumbers.length ?? 0
+  if (possedes === 0) return ''
+  return edition?.totalVolumes ? `${possedes} sur ${edition.totalVolumes}` : formatTomeCount(possedes)
 }
 
 /**
@@ -66,13 +75,16 @@ export function useObjetsCollection(donnees: ReturnType<typeof useDonneesCollect
       const edition = editionRepresentative(entity, progression)
       const tomesVoulusIci =
         entity.variants.filter((v) => tomesVoulus.has(v.id)).length + (oeuvresVoulues.has(entity.id) ? 1 : 0)
+      const tuile = buildShelfTile(entity, progression, {
+        possede: etat?.possede ?? false,
+        suivi: etat?.suivi ?? false,
+        tomesVoulus: tomesVoulusIci,
+        prioritaire: filtre === 'envies',
+      })
       return {
-        tuile: buildShelfTile(entity, progression, {
-          possede: etat?.possede ?? false,
-          suivi: etat?.suivi ?? false,
-          tomesVoulus: tomesVoulusIci,
-          prioritaire: filtre === 'envies',
-        }),
+        tuile,
+        compte: compteDe(entity, edition, etat, tuile.signal),
+        possede: etat?.possede ?? false,
         envie: !etat?.possede && Boolean(etat?.voulu),
         aDesTomes: entity.variants.some((v) => numeroDe(v) !== null),
         dosPour: (dosMax) => dosDeLOeuvre(entity, edition, tomesVoulus, dosMax),

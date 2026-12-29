@@ -36,7 +36,6 @@ export function BarreVues({
   onFiltre,
   comptes,
   avecCompleter = true,
-  pleineLargeur = false,
 }: {
   filtre: FiltreCollection
   onFiltre: (filtre: FiltreCollection) => void
@@ -49,14 +48,12 @@ export function BarreVues({
   comptes: Record<FiltreCollection, number> | null
   /** "À compléter" only speaks to what has volumes: a collection of games never sees it. */
   avecCompleter?: boolean
-  /** In a narrow column (the poster of Collection, lot 226): the four share the width at every size. */
-  pleineLargeur?: boolean
 }) {
   return (
     <div
       role="radiogroup"
       aria-label="Filtrer ma collection"
-      className={`flex w-full items-center gap-1 rounded-full bg-softBtn p-1 ${pleineLargeur ? '' : 'sm:w-auto'}`}
+      className="flex w-full items-center gap-1 rounded-full bg-surface p-1 sm:w-auto"
     >
       {FILTRES.filter(({ cle }) => avecCompleter || cle !== 'completer').map(({ cle, libelle }) => {
         const actif = cle === filtre
@@ -67,14 +64,14 @@ export function BarreVues({
             role="radio"
             aria-checked={actif}
             onClick={() => onFiltre(cle)}
-            className={`flex min-h-11 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 max-[400px]:px-1 text-mention whitespace-nowrap transition-colors ${pleineLargeur ? '' : 'sm:flex-none sm:gap-1.5 sm:px-3.5 sm:text-secondaire'} ${
-              actif ? 'bg-surface font-semibold text-textPrimary shadow-token-sm' : 'text-faint hover:text-textPrimary'
+            className={`flex min-h-11 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 max-[400px]:px-1 text-mention whitespace-nowrap transition-colors sm:flex-none sm:gap-1.5 sm:px-3.5 sm:text-secondaire ${
+              actif ? 'bg-surface2 font-semibold text-textPrimary' : 'text-textDim hover:text-textPrimary'
             }`}
           >
             {cle === 'envies' && <Heart size={13} className={`max-[379px]:hidden ${actif ? 'fill-current' : ''}`} />}
             {cle === 'suivies' && <CalendarCheck size={13} className="max-[379px]:hidden" />}
             {libelle}
-            {comptes && <span className={actif ? 'text-textDim' : 'text-faint'}>{comptes[cle]}</span>}
+            {comptes && <span className="text-textDim">{comptes[cle]}</span>}
           </button>
         )
       })}

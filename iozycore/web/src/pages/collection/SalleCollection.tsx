@@ -25,6 +25,9 @@ import type { ShelfTile } from './shelfTiles'
 /** One work on its shelf. */
 export interface ObjetSalle {
   tuile: ShelfTile
+  /** What is written under a large cover: how many volumes, or why it is there without being mine. */
+  compte: string
+  possede: boolean
   /** Wanted and not owned: a faded cover and a heart. A work that is only followed has neither. */
   envie: boolean
   /** Decides the empty bar of the compact view. */

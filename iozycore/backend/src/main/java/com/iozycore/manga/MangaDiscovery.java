@@ -38,6 +38,8 @@ public class MangaDiscovery implements DiscoverySource {
     /** Fewer votes than this is the advice of a few people only. */
     private static final int MIN_VOTES = 15;
     private static final int MAX_WORKS_ASKED = 50;
+    /** The works named in a reason. */
+    private static final int MAX_REASONS = 3;
     private static final int MAX_AUTHORS = 4;
     private static final int MAX_PER_AUTHOR = 2;
     /** Below this, an owned title ("Go") sits inside many others by chance. */
@@ -66,12 +68,11 @@ public class MangaDiscovery implements DiscoverySource {
         return true;
     }
 
-    /** One recommended work, with the liked work that recommends it most. */
+    /** One recommended work, with the liked works that recommend it. */
     private static final class Pick {
         private final MetadataCandidate work;
         private double score;
-        private double bestShare;
-        private Entity reason;
+        private final Map<Entity, Double> shares = new HashMap<>();
 
         private Pick(MetadataCandidate work) {
             this.work = work;
@@ -79,10 +80,15 @@ public class MangaDiscovery implements DiscoverySource {
 
         private void add(double share, Entity from) {
             score += share;
-            if (share > bestShare) {
-                bestShare = share;
-                reason = from;
-            }
+            shares.merge(from, share, Double::sum);
+        }
+
+        /** The liked works that recommend it, the one that weighs most first. */
+        private List<Entity> reasons() {
+            return shares.entrySet().stream()
+                    .sorted(Map.Entry.<Entity, Double>comparingByValue().reversed()
+                            .thenComparing(entry -> entry.getKey().title()))
+                    .limit(MAX_REASONS).map(Map.Entry::getKey).toList();
         }
     }
 
@@ -111,13 +117,20 @@ public class MangaDiscovery implements DiscoverySource {
         Map<Entity, Integer> given = new HashMap<>();
         List<Pick> best = picks.values().stream()
                 .sorted(Comparator.comparingDouble((Pick pick) -> pick.score).reversed()).toList();
-        best.forEach(pick -> turn.put(pick, given.merge(pick.reason, 1, Integer::sum)));
+        best.forEach(pick -> turn.put(pick, given.merge(pick.reasons().getFirst(), 1, Integer::sum)));
         return best.stream()
                 .sorted(Comparator.comparing(turn::get))
                 .map(pick -> new DiscoveryCandidate(
                         catalogTitles.getOrDefault(Objects.toString(pick.work.attributes().get("malId"), "-"), shownTitle(pick.work)),
-                        pick.work.imageUrl(), "Conseillé par les lecteurs de " + pick.reason.title(), pick.work.attributes()))
+                        pick.work.imageUrl(), "Conseillé par les lecteurs de " + listed(pick.reasons()), pick.work.attributes()))
                 .toList();
+    }
+
+    /** "Berserk", "Berserk et Monster", "Berserk, Monster et Pluto". */
+    private static String listed(List<Entity> works) {
+        List<String> titles = works.stream().map(Entity::title).toList();
+        int last = titles.size() - 1;
+        return last == 0 ? titles.getFirst() : String.join(", ", titles.subList(0, last)) + " et " + titles.get(last);
     }
 
     private static String malId(Entity work) {

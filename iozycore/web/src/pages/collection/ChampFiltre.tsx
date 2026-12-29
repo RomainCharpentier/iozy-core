@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ListFilter, Search, SearchX, X } from 'lucide-react'
+import { Search, SearchX, X } from 'lucide-react'
 import { EtatVide } from '@/common/components/EtatVide'
 
 /**
@@ -24,8 +24,8 @@ export function ChampFiltre({ texte, onTexte }: { texte: string; onTexte: (texte
   }
 
   return (
-    <div role="search" className="iozy-verre iozy-recherche" style={{ width: '100%' }}>
-      <ListFilter size={18} aria-hidden="true" className="shrink-0" />
+    <div role="search" className="iozy-recherche h-15.5! w-full! min-w-0 max-w-[38.75rem] bg-surface pl-5!">
+      <Search size={20} aria-hidden="true" className="shrink-0" />
       <input
         ref={champ}
         type="text"
@@ -34,7 +34,8 @@ export function ChampFiltre({ texte, onTexte }: { texte: string; onTexte: (texte
         onKeyDown={(event) => {
           if (event.key === 'Escape') effacer()
         }}
-        placeholder="Filtrer ma collection"
+        placeholder="Un titre, un auteur"
+        className="text-xl!"
         aria-label="Filtrer ma collection"
         autoComplete="off"
         spellCheck={false}
@@ -54,18 +55,17 @@ export function ChampFiltre({ texte, onTexte }: { texte: string; onTexte: (texte
   )
 }
 
+/** The same text, looked for beyond my collection. */
+export function ChercherAilleurs({ texte, className }: { texte: string; className: string }) {
+  return (
+    <Link to={`/add?q=${encodeURIComponent(texte)}`} className={className}>
+      <Search size={16} aria-hidden="true" />
+      Chercher « {texte} » ailleurs
+    </Link>
+  )
+}
+
 /** Nothing under this text: look for it elsewhere, with the text already typed. */
 export function RienPourCeTexte({ texte }: { texte: string }) {
-  return (
-    <EtatVide
-      icone={SearchX}
-      titre={`Rien pour « ${texte} ».`}
-      action={
-        <Link to={`/add?q=${encodeURIComponent(texte)}`} className="btn-primaire">
-          <Search size={16} aria-hidden="true" />
-          Chercher « {texte} » ailleurs
-        </Link>
-      }
-    />
-  )
+  return <EtatVide icone={SearchX} titre={`Rien pour « ${texte} ».`} action={<ChercherAilleurs texte={texte} className="btn-primaire" />} />
 }

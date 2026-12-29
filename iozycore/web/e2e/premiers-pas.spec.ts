@@ -20,7 +20,7 @@ test('a new account ticks what it has in the catalogue', async ({ page, browser 
   const { id: entityTypeId } = (await type.json()) as { id: string }
   const [first, second] = [`Totoro ${suffix}`, `Kiki ${suffix}`]
   for (const title of [first, second])
-    expect((await page.request.post('/api/entities/quick-add', { headers, data: { entityTypeId, title, condition: 'NEW' } })).ok()).toBe(true)
+    expect((await page.request.post('/api/entities/quick-add', { headers, data: { entityTypeId, title, condition: 'NEW', attributes: { coverImageUrl: 'https://covers.example/x.jpg' } } })).ok()).toBe(true)
 
   const { contexte, page: theirs } = await nouveauCompte(browser, pseudo)
   try {

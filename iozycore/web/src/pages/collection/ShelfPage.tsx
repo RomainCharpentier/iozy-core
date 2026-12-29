@@ -3,14 +3,14 @@ import { BarChart3, CalendarCheck, Heart, Layers, Library, SlidersHorizontal, X 
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { numeroDe } from '@/common/lib/attributsTome'
-import { BarreCategories } from './BarreCategories'
 import { CollectionFilters } from './CollectionFilters'
 import { BarreVues } from './BarreVues'
-import { ChampFiltre, RienPourCeTexte } from './ChampFiltre'
+import { ChampFiltre, ChercherAilleurs, RienPourCeTexte } from './ChampFiltre'
 import { ChiffresCollection } from './ChiffresCollection'
 import { AplatClassement, CategoriesClassement, ListesClassement } from './AfficheClassement'
 import { ClassementCollection } from './ClassementCollection'
 import { BasculeAffichage } from './BasculeAffichage'
+import { GrilleJaquettes } from './GrilleJaquettes'
 import { deplacer, sortirLesDos } from './mouvement'
 import { LignesCollection } from './LignesCollection'
 import { SalleCollection } from './SalleCollection'
@@ -19,8 +19,9 @@ import {
   correspondAuFiltre,
   ordonnerLesTypes,
 } from './shelfTiles'
-import { couvertureDuMoment, indexerVenues, plusRecentes } from './venues'
-import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
+import { indexerVenues, plusRecentes } from './venues'
+import { AjouterAutrement } from '@/common/components/AjouterAutrement'
+import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { useObjetsCollection } from './useObjetsCollection'
 import { useOuvrirOeuvre } from './useOuvrirOeuvre'
 import {
@@ -30,28 +31,17 @@ import {
 } from '@/common/lib/preferencesCollection'
 
 import { useAuth } from '@/common/hooks/useAuth'
-import { useNow } from '@/common/hooks/useNow'
-import { isoLocal } from '@/common/lib/releaseDate'
-import { AplatChiffre, PageAffiche } from '@/common/components/PageAffiche'
+import { PageAffiche } from '@/common/components/PageAffiche'
 import { EtatVide } from '@/common/components/EtatVide'
 import { useDonneesCollection } from './useDonneesCollection'
 import { useFiltresCollection } from './useFiltresCollection'
-import { SqueletteRail } from '@/common/components/Squelette'
-
-/**
- * What the subtitle counts, depending on what is being looked at. A count must
- * name the thing counted: under "Envies", "12 titres possédés" would be wrong.
- */
-const LIBELLES_DECOMPTE: Record<FiltreCollection, (n: number) => string> = {
-  tout: (n) => `titre${n > 1 ? 's' : ''}`,
-  completer: (n) => `titre${n > 1 ? 's' : ''} à compléter`,
-  suivies: (n) => `titre${n > 1 ? 's' : ''} suivi${n > 1 ? 's' : ''}`,
-  envies: (n) => `titre${n > 1 ? 's' : ''} avec une envie en cours`,
-}
+import { SqueletteGrille } from '@/common/components/Squelette'
 
 /** A room shows what moved last, about one screen: everything is one click away, on its shelf page. */
 const OEUVRES_PAR_SALLE = 10
-const RETOUR_COLLECTION = { to: '/collection', libelle: 'Ma collection' }
+const RETOUR_COLLECTION = { to: '/collection', libelle: 'Collection' }
+
+const OUTIL = 'relative flex size-13 shrink-0 items-center justify-center rounded-full bg-surface hover:bg-surface2'
 
 /** An empty screen names what is empty; the button under it is the way out. */
 function messageVide(filtre: FiltreCollection, filtresActifs: boolean): string {
@@ -63,15 +53,14 @@ function messageVide(filtre: FiltreCollection, filtresActifs: boolean): string {
 }
 
 /**
- * My collection: one room per category, showing the ten works that moved last
- * (batch 206). "Tout voir" opens its shelf page, in the same style, with everything
- * and the tools of the category.
+ * My collection (owner's mockup, 2026-12-29): one large field, the categories,
+ * and every work in covers of one size. The other ways to look at it (shelves,
+ * compact, list, ranking) are one click away; the shelves show the ten works
+ * that moved last, and lead to the page of the category.
  *
- * <h2>The core screen (batch 136)</h2>
- * This page works for any collection: nothing that it shows assumes a
- * universe. The order of the rooms comes from the data (see ordonnerLesTypes),
- * and the page adapts to what the account owns: one category, no room name and
- * no category bar; no series, no "À compléter".
+ * <p>Nothing here assumes a universe: the order of the categories comes from the
+ * data (see ordonnerLesTypes); with one category, there is nothing to choose
+ * between, and with no series, no "À compléter".
  */
 export function ShelfPage() {
   const { compte } = useAuth()
@@ -95,19 +84,45 @@ export function ShelfPage() {
   const { entities: allEntities, entityTypes, ownerships, wishlist } = donnees
   const { etats, manquants, objetDe, contient } = useObjetsCollection(donnees, preferences.filtre)
   const venues = useMemo(() => indexerVenues(ownerships, wishlist.entries), [ownerships, wishlist.entries])
-  // The collection wears the cover of the work that moved last (lot 210).
-  usePleinCadre(useMemo(() => couvertureDuMoment(allEntities, venues), [allEntities, venues]))
+
+  // The order of the rooms is computed on the WHOLE collection, before any filter,
+  // the tag included: a filter must not move a room, nor take its name away.
+  const titresParType = useMemo(
+    () =>
+      compterLesTitresParType(
+        allEntities.filter((e) => {
+          const etat = etats.get(e.id)
+          return etat ? correspondAuFiltre(etat, 'tout') : false
+        }),
+      ),
+    [allEntities, etats],
+  )
+  const unSeulType = titresParType.size <= 1
+  const presentes = useMemo(() => ordonnerLesTypes(entityTypes, titresParType).filter((t) => titresParType.has(t.id)), [entityTypes, titresParType])
+  // In the address: opening a work and coming back finds it again. A category left empty chooses nothing.
+  const categorie = presentes.find((t) => t.id === parametres.get('categorie'))?.id ?? null
+  const choisirCategorie = (typeId: string | null) =>
+    setParametres(
+      (avant) => {
+        const apres = new URLSearchParams(avant)
+        if (typeId) apres.set('categorie', typeId)
+        else apres.delete('categorie')
+        return apres
+      },
+      { replace: true },
+    )
 
   /** The works that THIS filter keeps. The tag applies to all: it is set on the
    *  work, owned or not. */
   const retenuesPour = useCallback(
     (filtre: FiltreCollection) =>
       allEntities.filter((e) => {
+        if (categorie && e.entityTypeId !== categorie) return false
         const etat = etats.get(e.id)
         if (!etat || !correspondAuFiltre(etat, filtre, (manquants.get(e.id) ?? 0) > 0)) return false
         return filtres.porteLeTag(e) && contient(e, filtres.texte)
       }),
-    [allEntities, etats, manquants, filtres, contient],
+    [allEntities, etats, manquants, filtres, contient, categorie],
   )
 
   const comptes = useMemo(
@@ -128,22 +143,18 @@ export function ShelfPage() {
   )
   const filtre: FiltreCollection = preferences.filtre === 'completer' && !avecCompleter ? 'tout' : preferences.filtre
 
-  const triees = useMemo(() => retenuesPour(filtre), [retenuesPour, filtre])
-
-  // The order of the rooms is computed on the WHOLE collection, before any filter,
-  // the tag included: a filter must not move a room, nor take its name away.
-  const titresParType = useMemo(
+  // By title; "À compléter" starts with the shortest list, as on the page of a category.
+  const triees = useMemo(
     () =>
-      compterLesTitresParType(
-        allEntities.filter((e) => {
-          const etat = etats.get(e.id)
-          return etat ? correspondAuFiltre(etat, 'tout') : false
-        }),
+      retenuesPour(filtre).sort(
+        (a, b) =>
+          (filtre === 'completer' ? (manquants.get(a.id) ?? 0) - (manquants.get(b.id) ?? 0) : 0) ||
+          a.title.localeCompare(b.title, 'fr', { numeric: true }),
       ),
-    [allEntities, etats],
+    [retenuesPour, filtre, manquants],
   )
-  const unSeulType = titresParType.size <= 1
   const enListe = preferences.affichage === 'lignes'
+  const enJaquettes = preferences.affichage === 'jaquettes'
 
   const salles = useMemo(
     () =>
@@ -153,18 +164,12 @@ export function ShelfPage() {
           return {
             entityType,
             nombre: duType.length,
-            objets: plusRecentes(duType, venues, OEUVRES_PAR_SALLE).map(objetDe),
+            objets: (enJaquettes ? duType : plusRecentes(duType, venues, OEUVRES_PAR_SALLE)).map(objetDe),
           }
         })
         .filter((salle) => salle.nombre > 0),
-    [entityTypes, titresParType, triees, venues, objetDe],
+    [entityTypes, titresParType, triees, venues, objetDe, enJaquettes],
   )
-
-  const now = useNow()
-  const addedThisMonthCount = useMemo(() => {
-    const currentMonth = isoLocal(now).slice(0, 7) // "YYYY-MM"
-    return ownerships.filter((o) => o.status === 'OWNED' && o.acquiredAt.startsWith(currentMonth)).length
-  }, [ownerships, now])
 
   /**
    * True only when EVERYTHING that a number depends on has arrived.
@@ -175,9 +180,6 @@ export function ShelfPage() {
    */
   const isLoading = donnees.chargement
   const affiches = triees.length
-  const possedesAffiches = useMemo(() => triees.filter((e) => etats.get(e.id)?.possede).length, [triees, etats])
-  // The figure of the page: the copies the collector holds, whatever the view.
-  const objetsPossedes = useMemo(() => ownerships.filter((o) => o.status === 'OWNED').length, [ownerships])
   const vide = messageVide(filtre, filtres.nombreActifs > 0)
 
   const ouvrir = useOuvrirOeuvre({
@@ -196,158 +198,108 @@ export function ShelfPage() {
       setParametres((avant) => {
         const apres = new URLSearchParams(avant)
         apres.delete('vue')
-        apres.delete('categorie')
         return apres
       })
     if (suivant === preferences.affichage) return
     deplacer(zone.current, () => preferences.definir({ affichage: suivant }), sortirLesDos)
   }
 
+  const bascule = (
+    <BasculeAffichage
+      affichage={preferences.affichage}
+      onChoisir={choisirAffichage}
+      classement={classement}
+      onClassement={() =>
+        setParametres((avant) => {
+          const apres = new URLSearchParams(avant)
+          apres.set('vue', 'classement')
+          return apres
+        })
+      }
+    />
+  )
+  const erreurs = donnees.erreurs.map((message) => <ErrorBanner key={message} message={message} />)
+
+  if (classement)
+    return (
+      <PageAffiche
+        affiche={
+          <>
+            <AplatClassement />
+            <CategoriesClassement />
+            <ListesClassement className="hidden lg:flex" />
+            <div className="flex">{bascule}</div>
+          </>
+        }
+      >
+        {erreurs}
+        <ClassementCollection />
+        <ListesClassement className="mt-8 flex lg:hidden" />
+      </PageAffiche>
+    )
+
   return (
-    <>
-    <PageAffiche
-      affiche={
-        <>
-        {/* The figure of the page (lot 226): how many things the collection holds, in its
-            one flat block; what the current view counts follows, under it. */}
-        {classement ? <AplatClassement /> : (
-        <AplatChiffre
-          titre="Ma collection"
-          action={
-            <div className="flex">
-            {/* Here and not only under Administration: a category is one room of this
-                screen, so this is where one sees that one is missing. */}
-            {compte?.admin === true && (
-              <Link
-                to="/types"
-                state={{ retour: RETOUR_COLLECTION }}
-                aria-label="Catégories"
-                title="Catégories"
-                className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/10"
-              >
-                <Layers size={20} />
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={basculerChiffres}
-              aria-expanded={chiffres}
-              aria-label={chiffres ? 'Fermer les chiffres' : 'Les chiffres'}
-              className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/10"
-            >
-              {chiffres ? <X size={20} /> : <BarChart3 size={20} />}
-            </button>
-            </div>
-          }
-          chiffre={isLoading ? '…' : donnees.ownershipsFailed ? '–' : objetsPossedes}
-          legende={
-            isLoading ? 'Chargement...' : donnees.ownershipsFailed ? 'Collection indisponible' : objetsPossedes === 0 ? 'Aucun objet dans ta collection' : `${objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection`
-          }
-        >
-          <p className="text-secondaire font-medium opacity-80">
-            {!isLoading && !donnees.ownershipsFailed ? (
-              <>
-                {filtre === 'tout' && possedesAffiches < affiches ? (
-                  // "Tout" also shows the works only wished or followed: they are not counted as titles of the collection.
-                  <>
-                    {possedesAffiches} {LIBELLES_DECOMPTE.tout(possedesAffiches)} · {affiches - possedesAffiches} pas encore à toi
-                  </>
-                ) : (
-                  <>
-                    {affiches} {LIBELLES_DECOMPTE[filtre](affiches)}
-                  </>
-                )}
-                {filtre !== 'envies' &&
-                  addedThisMonthCount > 0 &&
-                  ` · ${addedThisMonthCount} ajout${addedThisMonthCount > 1 ? 's' : ''} ce mois`}
-              </>
-            ) : (
-              // Takes the same line so that nothing jumps when the real
-              // count arrives.
-              ' '
-            )}
-          </p>
-        </AplatChiffre>
-        )}
+    <div data-champ-de-page="" className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+        <h1 className="mr-4 font-display text-[clamp(2.5rem,3.6vw,3.5rem)] leading-none font-bold tracking-[-0.04em] max-sm:w-full">Collection</h1>
+        <div className="min-w-0 max-w-[38.75rem] flex-auto max-sm:w-full">
+          <ChampFiltre texte={filtres.texte} onTexte={filtres.definirTexte} />
+        </div>
+        <AjouterAutrement />
+      </div>
 
-        {classement && <CategoriesClassement />}
-        {classement && <ListesClassement className="hidden lg:flex" />}
-        {!classement && chiffres && <ChiffresCollection />}
-        {/* The index scrolls to the rooms: the list view has none. */}
-        {!classement && !chiffres && !enListe && !unSeulType && salles.length > 1 && (
-          <div className="hidden lg:block">
-            <BarreCategories colonne salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
-          </div>
-        )}
-
-        <div className="@container flex flex-wrap items-center gap-2">
-          {/* What is owned is ranked: the filters of the shelves say nothing there. */}
-          {!classement && (
-            <BarreVues
-              filtre={filtre}
-              onFiltre={choisirFiltre}
-              comptes={!isLoading && !donnees.ownershipsFailed ? comptes : null}
-              avecCompleter={avecCompleter}
-              pleineLargeur
-            />
-          )}
-          <BasculeAffichage
-            affichage={preferences.affichage}
-            onChoisir={choisirAffichage}
-            classement={classement}
-            onClassement={() =>
-              setParametres((avant) => {
-                const apres = new URLSearchParams(avant)
-                apres.set('vue', 'classement')
-                return apres
-              })
-            }
+      <div className="flex flex-wrap items-center gap-3">
+        <ChoixCategorie types={presentes} choisi={categorie} onChoisir={choisirCategorie} />
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full lg:ml-auto">
+          <BarreVues
+            filtre={filtre}
+            onFiltre={choisirFiltre}
+            comptes={!isLoading && !donnees.ownershipsFailed ? comptes : null}
+            avecCompleter={avecCompleter}
           />
+          {bascule}
           {/* Without any tag there is nothing to filter on: no button at all. */}
-          {!classement && filtres.tags.length > 0 && (
-            <button
-              type="button"
-              onClick={filtres.ouvrir}
-              aria-expanded={filtres.ouverts}
-              title="Filtres"
-              // In a narrow row (a phone, the 400 px column of the desktop) the word hides, still read aloud:
-              // with it, the "…" fell alone on the next row.
-              className={`flex min-h-11 items-center gap-2 relative rounded-full border px-3 text-sm font-semibold transition-colors @sm:px-3.5 ${
-                filtres.nombreActifs > 0
-                  ? 'border-transparent bg-accentTint text-accentText'
-                  : 'border-line bg-surface text-textPrimary shadow-token-sm hover:bg-rowHover'
-              }`}
-            >
-              <SlidersHorizontal size={15} aria-hidden="true" />
-              <span className="@max-md:sr-only">Filtres</span>
+          {filtres.tags.length > 0 && (
+            <button type="button" onClick={filtres.ouvrir} aria-expanded={filtres.ouverts} aria-label="Filtres" title="Filtres" className={OUTIL}>
+              <SlidersHorizontal size={18} aria-hidden="true" />
               {filtres.nombreActifs > 0 && (
-                <span className="flex h-[19px] min-w-[19px] @max-md:absolute @max-md:-top-1 @max-md:-right-1 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-accentInk">
+                <span className="absolute -top-1 -right-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-accentInk">
                   {filtres.nombreActifs}
                 </span>
               )}
             </button>
           )}
+          <button
+            type="button"
+            onClick={basculerChiffres}
+            aria-expanded={chiffres}
+            aria-label={chiffres ? 'Fermer les chiffres' : 'Les chiffres'}
+            title={chiffres ? 'Fermer les chiffres' : 'Les chiffres'}
+            className={OUTIL}
+          >
+            {chiffres ? <X size={18} /> : <BarChart3 size={18} />}
+          </button>
+          {/* Here and not only under Administration: this is where one sees that a category is missing. */}
+          {compte?.admin === true && (
+            <Link to="/types" state={{ retour: RETOUR_COLLECTION }} aria-label="Catégories" title="Catégories" className={OUTIL}>
+              <Layers size={18} />
+            </Link>
+          )}
         </div>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-1">
-      {donnees.erreurs.map((message) => (
-        <ErrorBanner key={message} message={message} />
-      ))}
+      </div>
 
-      {!classement && titresParType.size > 0 && <ChampFiltre texte={filtres.texte} onTexte={filtres.definirTexte} />}
-
-      {!classement && isLoading && (
-        <div className="mt-6 flex flex-col gap-2">
-          <SqueletteRail />
-          <SqueletteRail tuiles={3} />
+      {erreurs}
+      {donnees.ownershipsFailed && !isLoading && <p className="text-textDim">Collection indisponible</p>}
+      {chiffres && (
+        <div className="max-w-3xl">
+          <ChiffresCollection />
         </div>
       )}
 
-      {!classement && !isLoading && donnees.listeChargee && affiches === 0 && (
-        <div className="mt-6">
-          {filtres.texte !== '' ? <RienPourCeTexte texte={filtres.texte} /> : (
+      {isLoading && <SqueletteGrille />}
+
+      {!isLoading && donnees.listeChargee && affiches === 0 && (
+        filtres.texte !== '' ? <RienPourCeTexte texte={filtres.texte} /> : (
           <EtatVide
             icone={
               filtres.nombreActifs > 0
@@ -371,25 +323,17 @@ export function ShelfPage() {
               ) : undefined
             }
           />
-          )}
-        </div>
+        )
       )}
 
-      {classement && <ClassementCollection />}
-      {classement && <ListesClassement className="mt-8 flex lg:hidden" />}
-
-      {/* On a phone the poster has no room for the index: the rooms keep their sticky bar. */}
-      {!classement && !enListe && !unSeulType && salles.length > 1 && (
-        <div className="lg:hidden">
-          <BarreCategories salles={salles.map((s) => ({ entityType: s.entityType, nombre: s.nombre }))} />
-        </div>
-      )}
-
-      <div ref={zone} data-affichage={preferences.affichage} className="mt-3 flex flex-col">
-        {!classement && enListe && !isLoading && affiches > 0 && (
+      <div ref={zone} data-affichage={preferences.affichage} className="flex flex-col">
+        {enListe && !isLoading && affiches > 0 && (
           <LignesCollection oeuvres={triees} donnees={donnees} objetDe={objetDe} onOuvrir={ouvrir} />
         )}
-        {!classement && !enListe && salles.map(({ entityType, objets, nombre }) => (
+        {enJaquettes && salles.map(({ entityType, objets }) => (
+          <GrilleJaquettes key={entityType.id} entityType={entityType} objets={objets} nommee texte={filtres.texte} onOuvrir={ouvrir} />
+        ))}
+        {!enListe && !enJaquettes && salles.map(({ entityType, objets, nombre }) => (
           <SalleCollection
             key={entityType.id}
             entityType={entityType}
@@ -402,8 +346,8 @@ export function ShelfPage() {
           />
         ))}
       </div>
-      </div>
-    </PageAffiche>
+
+      {filtres.texte !== '' && affiches > 0 && <ChercherAilleurs texte={filtres.texte} className="btn-plat min-h-11 self-start px-4.5" />}
 
       <CollectionFilters
         open={filtres.ouverts}
@@ -414,7 +358,6 @@ export function ShelfPage() {
         onTagChange={filtres.definirTag}
         onReset={filtres.reinitialiser}
       />
-
-    </>
+    </div>
   )
 }

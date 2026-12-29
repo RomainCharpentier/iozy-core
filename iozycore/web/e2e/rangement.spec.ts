@@ -26,6 +26,7 @@ test('say the console of a game on its detail page, then find it on its shelf', 
 
   // --- Not said yet: the game waits, nothing is guessed
   await page.goto('/collection')
+  await page.getByRole('radio', { name: 'Étagères' }).click()
   const salle = page.getByRole('region', { name: 'Jeu vidéo' })
   await expect(salle.getByRole('heading', { name: 'Console à préciser' })).toBeVisible()
 
@@ -49,7 +50,7 @@ test('say the console of a game on its detail page, then find it on its shelf', 
   // --- The detail page always has its way back: an installed app has no Back button
   await salle.getByRole('button', { name: new RegExp(titre) }).click()
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()
-  await page.getByRole('button', { name: 'Ma collection' }).click()
+  await page.getByRole('button', { name: 'Collection' }).click()
   await expect(page).toHaveURL(/\/collection$/)
   await expect(salle.getByRole('button', { name: new RegExp(titre) })).toBeVisible()
 
@@ -64,5 +65,5 @@ test('say the console of a game on its detail page, then find it on its shelf', 
 
   // --- Even without an origin: a received link, a reload
   await page.goto(`/entity/${entityId}`)
-  await expect(page.getByRole('button', { name: 'Ma collection' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Collection' })).toBeVisible()
 })

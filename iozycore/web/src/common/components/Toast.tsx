@@ -57,14 +57,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {toast && (
         <div
-          // Above the thumb bar on mobile (see BarreOnglets), at the bottom
-          // left on desktop where nothing hides this area.
-          className="entree-douce fixed inset-x-4 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] z-[60] flex items-center gap-3 rounded-xl bg-surface2 p-3 shadow-token-elevated ring-1 ring-line lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[360px]"
+          // Above the thumb bar on mobile (see BarreOnglets), at the bottom on desktop.
+          className="entree-douce fixed inset-x-4 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] z-[60] mx-auto flex w-fit max-w-[38rem] items-center gap-2 rounded-[2.125rem] bg-textPrimary p-2 pl-6 text-background shadow-token-elevated lg:bottom-5.5"
           data-toast=""
           role="status"
           aria-live="polite"
         >
-          <span className="min-w-0 flex-1 text-sm text-textPrimary">{toast.message}</span>
+          <span className={`min-w-0 flex-1 font-semibold ${toast.actions.length > 0 ? '' : 'py-2.5 pr-4'}`}>{toast.message}</span>
           {toast.actions.map((action) => (
             <button
               key={action.label}
@@ -73,7 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               // 44 px like everywhere else. This button never shows up in
               // an automatic sweep - the toast is only in the DOM for
               // a few seconds - and it still carried py-1.5, which is 34 px.
-              className="flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-semibold text-accentText underline"
+              className="flex min-h-12.5 shrink-0 items-center rounded-full bg-background px-5.5 font-semibold text-textPrimary"
             >
               {action.label}
             </button>

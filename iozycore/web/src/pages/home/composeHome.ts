@@ -58,7 +58,7 @@ export interface Home {
 
 /** Below this many works, the page first asks what one has. */
 export const NEWCOMER = 3
-const ROW = 8
+const ROW = 12
 const MAX_CITED = 3
 
 export function composeHome({ works, experiences, ideas, types }: { works: WorkProgressDto[]; experiences: ExperienceResponse[]; ideas: Idee[]; types: EntityTypeDto[] }): Home {

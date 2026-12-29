@@ -4729,3 +4729,16 @@ Constat du propriétaire (2026-12-29) : l'app sert à enregistrer sa collection 
 - « Pas pour moi » vaut pour toujours (`dismissed_idea`, V66), sous tous les titres de l'œuvre. Ces titres partent aussi chez Gemini, pour qu'il ne les redonne pas. Ils ne sont pas dans l'export du compte.
 - Les idées portent les attributs de leur source : l'auteur s'affiche, et une œuvre ajoutée depuis une idée a sa fiche remplie.
 - Sortis de l'accueil : « À prendre » (reste dans Mes manques) et « Ton année » (reste dans les chiffres de Collection).
+
+## Lot 507 : l'apparence de la maquette
+
+Constat du propriétaire (2026-12-29) : le lot 506 avait pris les fonctions de la maquette, pas son apparence. L'accueil, la barre du haut et Collection la reprennent maintenant.
+
+- Les jaquettes ont toutes la même taille (`Tuile`), en rangées sur l'accueil et en grille sur Collection. Fond uni, pièces plates sans verre, choix en crème, contenu jusqu'à 1 840 px de large.
+- Collection s'ouvre sur « Jaquettes » : tout, par catégorie puis par titre, avec les tomes et la note. Étagères, Compact, Liste et Classement restent, en symboles. La vue est gardée dans un nouveau champ (`vue`) : l'ancien réglage « étagères » n'était pas un choix mais la valeur de départ.
+- Le fil s'appelle « Tes amis » et réunit par œuvre ce que chacun en dit.
+- « Ta collection » n'est sur l'accueil que sans aucune idée.
+- Le champ de la barre du haut s'efface quand la page porte déjà le sien ; Ctrl+K marche partout.
+- Une idée venue des lecteurs nomme jusqu'à trois œuvres aimées, au lieu d'une.
+
+Pas repris : dans la maquette, cliquer une œuvre possédée ouvre la barre pour changer ses tomes et sa note ; ici, on arrive toujours sur sa fiche. La fiche, « Mes manques », le profil et le Catalogue gardent leur dessin.

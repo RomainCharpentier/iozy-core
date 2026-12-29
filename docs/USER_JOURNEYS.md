@@ -59,8 +59,8 @@ la note, et rend l'envie ; ce qu'on a déjà n'est pas proposé ; titre inconnu 
 ### 00 bis. Trouver quoi découvrir (trois œuvres et plus)
 **Point de départ** : l'accueil.
 **Résultat** : une idée en grand, avec les œuvres possédées qui l'expliquent et leur
-note ; dessous « Aussi pour toi », « En cours », une rangée par œuvre aimée, « Ta
-collection ». Une jaquette d'une rangée d'idées passe en grand.
+note ; dessous « Aussi pour toi », « En cours », une rangée par œuvre aimée. Sans
+aucune idée, « Ta collection » prend la place. Une jaquette d'une rangée d'idées passe en grand.
 **Étapes** : « Je l'ai » (la barre de 00), « Je le veux » (le tome 1 d'une série) ou
 « Pas pour moi » (jamais reproposé, avec « Annuler »).
 **Branches** : avec plusieurs catégories, des boutons en gardent une ; sans idée, une
@@ -85,15 +85,16 @@ ne voit pas cette liste.
 
 ### 01. Consulter sa collection
 **Point de départ** : Collection (`/collection`)
-**Résultat** : une salle par catégorie possédée, la plus fournie d'abord. Chaque
-salle montre les 10 œuvres arrivées le plus récemment, sur des étagères : jeux
-vidéo par console puis éditeur, jeux de société par éditeur, le reste par titre.
-Le reste est sur le rayon. Avec plusieurs catégories, une barre mène à chaque salle.
-**Vues** : Étagères, Compact, Liste (un tableau qui se trie : chez toi, état,
+**Résultat** : toutes les œuvres en jaquettes d'une même taille, par catégorie (la
+plus fournie d'abord) puis par titre, avec les tomes possédés et la note. Ce qui est
+seulement voulu ou suivi vient après. Avec plusieurs catégories, des boutons en
+gardent une (`?categorie=`). « Scanner » et « Photographier » sont à côté du champ.
+**Vues** : Jaquettes, Compact et Étagères (les 10 œuvres arrivées le plus récemment ;
+jeux vidéo par console puis éditeur, jeux de société par éditeur), Liste (un tableau qui se trie : chez toi, état,
 détail, note, entré le) ou Classement (voir 47), dans la même page.
 **Branches** : collection vide → « Rien ici pour l'instant » ; un type sans
 possession active n'a pas de salle.
-**Écrans** : `ShelfPage`, `SalleCollection`, `LignesCollection`, `BasculeAffichage`
+**Écrans** : `ShelfPage`, `GrilleJaquettes`, `SalleCollection`, `LignesCollection`, `BasculeAffichage`
 **Backend** : `GET /entities/search`, `GET /ownerships`, `GET /entity-types`,
 `GET /insights/progress`
 **Statut** : `COMPLET`
@@ -106,17 +107,17 @@ catégorie), ou choisir un tag dans « Filtres ».
 **Résultat** : les œuvres retenues glissent à leur place. Le texte est dans
 l'adresse (`?q=`). « À compléter » garde les séries à qui il manque un tome, celles
 à qui il en manque le moins d'abord.
-**Branches** : un texte sans résultat propose de chercher ailleurs ; un total
+**Branches** : un texte propose toujours de chercher ailleurs ; un total
 inconnu ne compte que les trous entre les tomes possédés. Complètes / Incomplètes
 est sur le rayon d'une catégorie.
 **Écrans** : `BarreVues`, `ChampFiltre`, `CollectionFilters`
 **Statut** : `COMPLET`
 
 ### 03. Ouvrir le rayon d'un type
-**Point de départ** : une salle de Collection ▸ « Tout voir »
+**Point de départ** : Collection ▸ le nom d'une catégorie (« Tout voir » en étagères)
 **Résultat** : `/collection/:entityTypeId`, la même salle avec toutes les œuvres de ce type,
 par titre (ou par console et éditeur), avec les mêmes affichages, les filtres, l'état de la
-collection, les tags, les outils du type et un retour « Ma collection ».
+collection, les tags, les outils du type et un retour « Collection ».
 « Compléter les éditeurs » y remplit, pour les jeux, ce que la source sait de l'éditeur
 et des consoles, sans toucher à ce qui a été saisi.
 **Écrans** : `CategoryPage`, `SalleCollection`, `RattrapageEditeurs`
@@ -172,7 +173,7 @@ alors défiler jusqu'au tome.
 ## 3. Parcours — Fiche d'une œuvre
 
 **Retour** (lot 204) : la fiche a toujours son lien retour, qui nomme l'écran d'origine,
-« Ma collection » sans origine connue, « Catalogue » pour un visiteur.
+« Collection » sans origine connue, « Catalogue » pour un visiteur.
 
 ### 08. Consulter la progression d'une édition
 **Résultat** : la forme suit l'objet. Une série dit « X / Y » et ce qui manque ; un
@@ -968,7 +969,7 @@ Réglages ▸ « Classement par notes ». Jamais de prix, d'avis, de tag ni d'an
 ### 53 bis. Les amis
 **Demander** : la page d'un membre ▸ le bouton d'ami, ou son pseudo cherché au
 Catalogue. L'autre accepte ; chacun peut défaire le lien.
-**Voir** : l'Accueil (« Chez tes amis ») et `/friends` montrent ce qu'un ami ajoute,
+**Voir** : l'Accueil (« Tes amis ») et `/friends` montrent ce qu'un ami ajoute,
 note ou termine, s'il l'a ouvert dans Réglages ▸ « Ajouts et notes ». Un commentaire
 s'ouvre un par un, en notant, et se lit sur la fiche.
 **Écrans** : `BoutonAmi`, `MembresTrouves`, `FilAmis`, `FriendsPage`

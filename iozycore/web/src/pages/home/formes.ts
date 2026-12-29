@@ -36,5 +36,5 @@ export function rowsOf<T>(items: T[], ratio: (item: T) => number, wall: number, 
 
 /** The size of the cover of the featured idea, and of its place while it is searched. */
 export function featuredCover(aspect: string): string {
-  return `${aspect === 'aspect-square' ? 'h-44 sm:h-72 lg:h-[19rem]' : 'h-56 sm:h-80 lg:h-[25rem]'} shadow-2xl`
+  return `${aspect === 'aspect-square' ? 'h-56 sm:h-72 lg:h-[21rem]' : 'h-72 sm:h-80 lg:h-[min(46vh,27rem)]'} rounded-xl shadow-2xl`
 }

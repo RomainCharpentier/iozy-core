@@ -39,7 +39,7 @@ vi.mock('@/common/api/shelfImport', () => api)
 vi.mock('@/common/api/wishlist', () => api)
 vi.mock('@/common/api/purchases', () => ({}))
 vi.mock('./DemandesAmis', () => ({ DemandesAmis: () => null }))
-vi.mock('./FilAmis', () => ({ FilAmis: () => <section aria-label="Chez tes amis" /> }))
+vi.mock('./FilAmis', () => ({ FilAmis: () => <section aria-label="Tes amis" /> }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: false, compte: { id: 'camille', invite: false } }) }))
 vi.mock('@/common/components/pleinCadre/usePleinCadre', () => ({ usePleinCadre: () => undefined }))
 
@@ -104,14 +104,14 @@ it('puts one idea large, with its author, its reason and my rating of the work i
   const large = await featured()
   expect(within(large).getByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
   expect(within(large).getByText('Manga · Takehiko Inoue')).toBeInTheDocument()
-  expect(within(large).getByText('Conseillé par les lecteurs de Berserk')).toBeInTheDocument()
+  expect(within(large).getByText('Parce que tu as').nextSibling).toHaveTextContent(/Berserk$/)
   expect(within(large).getByRole('link', { name: 'Berserk, 9 sur 10' })).toHaveAttribute('href', '/entity/id-Berserk')
 })
 
 it('never mixes the ideas, what is mine, and what is of my friends', async () => {
   open()
   await featured()
-  expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Ton accueil', 'Pour toi', 'Aussi pour toi', 'En cours', 'Ta collection', 'Chez tes amis'])
+  expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Ton accueil', 'Pour toi', 'Aussi pour toi', 'En cours', 'Tes amis'])
 })
 
 it('shows large the idea chosen in the row, and moves the focus to it', async () => {
@@ -128,7 +128,15 @@ it('keeps one category when asked', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
   expect(within(await featured()).getByRole('heading', { name: 'Azul' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Pluto/ })).not.toBeInTheDocument()
-  expect(within(screen.getByRole('region', { name: 'Ta collection' })).getAllByRole('link').map((l) => l.textContent)).toEqual(['Tout voir →', 'CatanCatan'])
+  expect(screen.queryByRole('region', { name: 'En cours' })).not.toBeInTheDocument()
+})
+
+it('shows what is mine in a category that has no idea', async () => {
+  api.fetchRecommendations.mockResolvedValue({ items: [idea('Vagabond', 'Conseillé par les lecteurs de Berserk')], ai: true, note: null })
+  open()
+  await featured()
+  fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
+  expect(within(screen.getByRole('region', { name: 'Ta collection' })).getByRole('link', { name: /Catan/ })).toBeInTheDocument()
 })
 
 it('"Pas pour moi" goes to the next idea', async () => {

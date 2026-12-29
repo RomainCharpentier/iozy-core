@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Chip } from '@/common/components/Chip'
+import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
-import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { Squelette } from '@/common/components/Squelette'
+import { Couverture } from '@/common/components/Tuile'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { Bande } from './Bande'
-import { NEWCOMER, rowsByWork, rowTitle, workKey, type Objet, type Reco } from './composeHome'
+import { NEWCOMER, rowsByWork, rowTitle, workKey, type Mine, type Objet, type Reco } from './composeHome'
 import { Rangee } from './Couvertures'
 import { DemandesAmis } from './DemandesAmis'
 import { Featured } from './Featured'
@@ -20,9 +20,9 @@ import { RegisterBar } from './RegisterBar'
 import { useAccueil } from './useAccueil'
 import type { ToRegister } from './useRegister'
 
-const ROW = 8
+const ROW = 12
 /** Rows of ideas by liked work: more would push the collection out of reach. */
-const MAX_ROWS = 2
+const MAX_ROWS = 4
 
 /**
  * The home page (lot 506): what to discover, from what one has. One idea
@@ -51,7 +51,6 @@ export function HomePage() {
   const picked = shown.find((r) => workKey(r) === chosen)
   const featured: Reco | undefined = picked ?? shown[0]
   const newcomer = mine.length < NEWCOMER
-  usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture))
 
   // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
   const page = useRef<HTMLElement>(null)
@@ -124,32 +123,25 @@ export function HomePage() {
   const others = shown.filter((r) => r !== featured)
   const byWork = newcomer ? rowsByWork(recos, 1) : rowsByWork(others.slice(ROW), 3).slice(0, MAX_ROWS)
   const rows = byWork.map(({ work, recos: ideas }) => (
-    <Bande key={work.entityId} titre={rowTitle(work)}>
+    <Bande key={work.entityId} titre={rowTitle(work)} entete={<RowTitle work={work} />}>
       <Rangee
         objets={ideas.map((r) => asCover(r, ''))}
-        aspectDe={aspect}
         onPick={(key) => (newcomer ? register(recos.find((r) => workKey(r) === key)!) : feature(key))}
       />
     </Bande>
   ))
 
   return (
-    <section ref={page} aria-label="Ton accueil" className={`flex flex-col gap-10 xl:flex-row xl:gap-12 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
-      <div className="flex min-w-0 flex-1 flex-col gap-10">
+    <section ref={page} aria-label="Ton accueil" className={`flex flex-col gap-10 xl:flex-row xl:gap-14 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-11">
         <ErrorBoundary part="Demandes d’amis">
           <DemandesAmis actif={membre} />
         </ErrorBoundary>
         {newcomer ? (
-          <Newcomer mine={mine} types={a.types} aspectDe={aspect} onPick={openBar} />
+          <Newcomer mine={mine} types={a.types} onPick={openBar} />
         ) : (
           <div className="flex flex-col gap-6">
-            {usedTypes.length > 1 && (
-              <div role="group" aria-label="Catégorie" className="defilement-discret flex gap-2 overflow-x-auto p-0.5">
-                {[null, ...usedTypes].map((t) => (
-                  <Chip key={t?.id ?? 'all'} label={t?.label ?? 'Tout'} isActive={filter === (t?.id ?? null)} onClick={() => setTypeId(t?.id ?? null)} />
-                ))}
-              </div>
-            )}
+            <ChoixCategorie types={usedTypes} choisi={filter} onChoisir={setTypeId} />
             {featured ? (
               <Featured
                 reco={featured}
@@ -180,7 +172,6 @@ export function HomePage() {
           <Bande titre="Aussi pour toi" detail={a.ideas.sansIA && 'sans IA'}>
             <Rangee
               objets={others.slice(0, ROW).map((r) => asCover(r, r.from.length > 0 ? `Comme ${r.from[0].title}` : r.why))}
-              aspectDe={aspect}
               onPick={feature}
             />
           </Bande>
@@ -188,13 +179,14 @@ export function HomePage() {
         {newcomer && rows}
         {!newcomer && reading.some(ofType) && (
           <Bande titre="En cours">
-            <Rangee objets={reading.filter(ofType).slice(0, ROW)} aspectDe={aspect} />
+            <Rangee objets={reading.filter(ofType).slice(0, ROW)} />
           </Bande>
         )}
         {!newcomer && rows}
-        {!newcomer && (
+        {/* Without an idea to show, the page still opens on something of mine. */}
+        {!newcomer && !featured && (
           <Bande titre="Ta collection" lien={{ vers: '/collection', texte: 'Tout voir' }}>
-            <Rangee objets={collection.filter(ofType).slice(0, ROW)} aspectDe={aspect} />
+            <Rangee objets={collection.filter(ofType).slice(0, ROW)} />
           </Bande>
         )}
 
@@ -210,7 +202,7 @@ export function HomePage() {
         )}
         {a.incomplet && <p className="text-xs text-textDim">Tes notes et tes lectures n’ont pas pu être chargées : l’accueil en dit moins.</p>}
       </div>
-      <ErrorBoundary part="Chez tes amis">
+      <ErrorBoundary part="Tes amis">
         <FilAmis actif={membre} />
       </ErrorBoundary>
       {registering && (
@@ -222,5 +214,23 @@ export function HomePage() {
         />
       )}
     </section>
+  )
+}
+
+/** "Tu as mis 9 à Berserk", with the cover of the work and the rating in colour. */
+function RowTitle({ work }: { work: Mine }) {
+  return (
+    <>
+      <Couverture objet={{ titre: '', couverture: work.cover }} aspect="aspect-[7/10]" className="mr-1.5 h-12 shrink-0" />
+      <span>
+        {work.rating !== null ? (
+          <>
+            Tu as mis <span className="text-accentText">{work.rating}</span> à {work.title}
+          </>
+        ) : (
+          rowTitle(work)
+        )}
+      </span>
+    </>
   )
 }

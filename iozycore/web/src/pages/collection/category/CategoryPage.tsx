@@ -14,6 +14,7 @@ import {
 } from '@/common/lib/preferencesCollection'
 import { BarreVues } from '@/pages/collection/BarreVues'
 import { ChampFiltre, RienPourCeTexte } from '@/pages/collection/ChampFiltre'
+import { GrilleJaquettes } from '@/pages/collection/GrilleJaquettes'
 import { LignesCollection } from '@/pages/collection/LignesCollection'
 import { BasculeAffichage } from '@/pages/collection/BasculeAffichage'
 import { CollectionFilters } from '@/pages/collection/CollectionFilters'
@@ -95,7 +96,7 @@ export function CategoryPage() {
 
   const { search } = useLocation()
   const retour = useMemo(
-    () => ({ to: `/collection/${entityTypeId}${search}`, libelle: entityType?.label ?? 'Ma collection' }),
+    () => ({ to: `/collection/${entityTypeId}${search}`, libelle: entityType?.label ?? 'Collection' }),
     [entityTypeId, entityType?.label, search],
   )
   const ouvrir = useOuvrirOeuvre({ entities: allEntities, retour, zone, pret: !isLoading && objets.length > 0 })
@@ -111,7 +112,7 @@ export function CategoryPage() {
     <div className="flex flex-col gap-4">
       {/* The common back link: 44 px high, the destination named by whoever opened
           the screen (see lib/retour), otherwise the natural parent. */}
-      <LienRetour parDefaut={{ to: '/collection', libelle: 'Ma collection' }} />
+      <LienRetour parDefaut={{ to: '/collection', libelle: 'Collection' }} />
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <GrandTitre
@@ -198,7 +199,10 @@ export function CategoryPage() {
             onOuvrir={ouvrir}
           />
         )}
-        {entityType && objets.length > 0 && preferences.affichage !== 'lignes' && (
+        {entityType && objets.length > 0 && preferences.affichage === 'jaquettes' && (
+          <GrilleJaquettes entityType={entityType} objets={objets} nommee={false} onOuvrir={ouvrir} />
+        )}
+        {entityType && objets.length > 0 && (preferences.affichage === 'etageres' || preferences.affichage === 'compact') && (
           <SalleCollection
             entityType={entityType}
             objets={objets}

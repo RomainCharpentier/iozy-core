@@ -24,25 +24,6 @@ export function Squelette({ lignes = 3, className = '' }: { lignes?: number; cla
   )
 }
 
-/** A home rail while waiting: its header, then tiles in cover format. */
-export function SqueletteRail({ tuiles = 4 }: { tuiles?: number }) {
-  return (
-    <div role="status" className="flex flex-col gap-3 py-2">
-      <span className="sr-only">Chargement…</span>
-      <div aria-hidden="true" className="squelette h-5 w-32" />
-      <div aria-hidden="true" className="flex gap-3 overflow-hidden">
-        {Array.from({ length: tuiles }, (_, i) => (
-          <div key={i} className="w-[130px] shrink-0 sm:w-[150px]">
-            <div className="squelette aspect-[2/3] w-full rounded-2xl" />
-            <div className="squelette mt-2 h-3.5 w-4/5" />
-            <div className="squelette mt-1.5 h-3 w-1/2" />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /** A grid of tiles while waiting (shelf, volumes). `className` replaces the
  *  grid when the screen lays its tiles out differently (the catalogue, lot
  *  198): the skeleton must take the exact place of what is coming. */

@@ -7,13 +7,14 @@ import { doneFirst } from '@/common/lib/experiences'
 import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
-import { Couverture } from './Couvertures'
+import { Couverture } from '@/common/components/Tuile'
 import { detailsQuery, useRegister, type ToRegister } from './useRegister'
 
 /** What the server takes in one import. */
 const MAX_VOLUMES = 500
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-const ROUND = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface2 text-textPrimary hover:bg-surface disabled:opacity-40'
+const RAISED = 'bg-textPrimary/12'
+const ROUND = `flex size-11.5 shrink-0 items-center justify-center rounded-full ${RAISED} hover:bg-textPrimary/20 disabled:opacity-40`
 
 /** The one place to register a work: how many volumes, what one thinks of it. Give it the work as key. */
 export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onClose: () => void; onAdded: () => void }) {
@@ -46,7 +47,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
         event.preventDefault()
         if (valid && !register.isPending) register.mutate({ work: { ...work, cover }, volumes: count, rating }, { onSuccess: onAdded })
       }}
-      className="barre-verre fixed inset-x-3 bottom-24 z-40 flex flex-col gap-3 rounded-3xl p-3 shadow-token-elevated ring-1 ring-ligneVerre outline-none lg:inset-x-8 lg:bottom-8 2xl:mx-auto 2xl:max-w-[100rem]"
+      className="entree-douce fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-[85rem] flex-col gap-3 rounded-[1.375rem] bg-surface2 p-4 shadow-2xl outline-none lg:inset-x-8 lg:bottom-5.5"
     >
       {register.error && (
         <div role="alert">
@@ -55,12 +56,12 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
       )}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 xl:flex-nowrap">
         <div className="flex min-w-0 flex-1 basis-60 items-center gap-4">
-          <Couverture objet={{ titre: '', couverture: cover }} aspect={declaredAspectClassName(work.type) ?? 'aspect-[2/3]'} className="h-16 shrink-0 xl:h-20" />
-          <p className="line-clamp-2 min-w-0 font-display text-xl font-bold">{work.title}</p>
+          <Couverture objet={{ titre: '', couverture: cover }} aspect={declaredAspectClassName(work.type) ?? 'aspect-[2/3]'} className="h-16 shrink-0 rounded-md xl:h-[5.125rem]" />
+          <p className="line-clamp-2 min-w-0 font-display text-xl leading-tight font-bold tracking-[-0.03em] xl:text-2xl">{work.title}</p>
         </div>
         {byVolume && (
           <div className="flex items-center gap-2">
-            <label htmlFor="last-volume" className="text-sm font-semibold whitespace-nowrap">
+            <label htmlFor="last-volume" className="font-semibold whitespace-nowrap">
               Tomes 1 à
             </label>
             <button type="button" onClick={() => step(-1)} disabled={valid && count <= 1} aria-label="Un tome de moins" className={ROUND}>
@@ -73,13 +74,13 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
               value={volumes}
               onChange={(event) => setVolumes(event.target.value.replace(/\D/g, ''))}
               aria-invalid={!valid}
-              className="h-11 w-14 rounded-xl bg-transparent text-center font-display text-2xl font-bold tabular-nums"
+              className="h-11.5 w-15.5 rounded-xl bg-transparent text-center font-display text-3xl font-bold tabular-nums"
             />
             <button type="button" onClick={() => step(1)} aria-label="Un tome de plus" className={ROUND}>
               <Plus size={18} aria-hidden="true" />
             </button>
             {total !== undefined && total > 1 && (
-              <button type="button" aria-pressed={count === total} onClick={() => setVolumes(String(total))} className="btn-discret">
+              <button type="button" aria-pressed={count === total} onClick={() => setVolumes(String(total))} className={`h-11.5 rounded-full px-4 font-semibold ${count === total ? 'bg-textPrimary text-background' : RAISED}`}>
                 Tous, {total}
               </button>
             )}
@@ -90,14 +91,14 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
             <span aria-hidden="true" className="text-sm font-semibold">
               Note
             </span>
-            <div className="flex flex-1 overflow-hidden rounded-full bg-surface2">
+            <div className="flex flex-1 overflow-hidden rounded-full bg-textPrimary/12">
               {RATINGS.map((n) => (
                 <button
                   key={n}
                   type="button"
                   aria-pressed={rating === n}
                   onClick={() => setRating(rating === n ? null : n)}
-                  className={`h-11 min-w-0 flex-1 font-display text-base font-bold tabular-nums sm:w-10 sm:flex-none ${rating === n ? 'bg-vive text-encreVive' : 'text-textPrimary hover:bg-surface'}`}
+                  className={`h-11.5 min-w-0 flex-1 font-display text-lg font-bold tabular-nums sm:w-10 sm:flex-none ${rating === n ? 'bg-vive text-encreVive' : 'hover:bg-textPrimary/12'}`}
                 >
                   {n}
                 </button>
@@ -106,7 +107,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
           </div>
         )}
         <div className="flex flex-1 items-center gap-1 xl:flex-none">
-          <button type="submit" disabled={!valid || register.isPending} className="btn-primaire flex-1 px-6">
+          <button type="submit" disabled={!valid || register.isPending} className="btn-primaire min-h-12.5 flex-1 px-6 text-base">
             {register.isPending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
             Ajouter
           </button>

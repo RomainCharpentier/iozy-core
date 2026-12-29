@@ -430,6 +430,11 @@ button, a, input, textarea, select {
   @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-verre px-4 text-sm font-semibold whitespace-nowrap text-textPrimary ring-1 ring-ligneVerre shadow-token-sm backdrop-blur-xl backdrop-saturate-150 transition duration-150 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 
+/* A button without an outline: on a plain background, its colour is enough. */
+@utility btn-plat {
+  @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-surface font-semibold whitespace-nowrap text-textPrimary transition select-none hover:bg-surface2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+
 /* The discreet button: text, nothing around it - for "Annuler", action links. */
 @utility btn-discret {
   @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-textDim transition duration-150 select-none hover:text-textPrimary active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
@@ -870,36 +875,6 @@ html:active-view-transition * {
 [data-affichage='compact'] .salle-titre {
   font-size: var(--text-section);
 }
-.salle-barre {
-  position: sticky;
-  top: 56px;
-  z-index: 5;
-  display: flex;
-  gap: 4px;
-  margin-top: 8px;
-  padding: 8px 0;
-  overflow-x: auto;
-  background: var(--color-background);
-}
-.salle-categorie {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  color: var(--color-textDim);
-  font-family: var(--font-display);
-  font-size: var(--text-secondaire);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color 250ms, color 250ms;
-}
-.salle-categorie[aria-current='true'] {
-  color: var(--color-textPrimary);
-  background: color-mix(in srgb, var(--u) 22%, var(--color-surface));
-}
 ::view-transition-group(vol-jaquette) {
   z-index: 3;
   animation-duration: 420ms;
@@ -982,9 +957,6 @@ html:active-view-transition * {
     padding-bottom: 12px;
     border-radius: 24px;
   }
-  .salle-barre {
-    top: 64px;
-  }
 }
 
 /* The banner of the work (AniList-like): the cover of the moment, blurred,
@@ -998,7 +970,6 @@ html:active-view-transition * {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%);
   mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
 }

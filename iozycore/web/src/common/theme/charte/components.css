@@ -352,7 +352,7 @@
   top: 18px;
   gap: 18px;
   height: 60px;
-  width: min(100% - 64px, 1600px);
+  width: min(100% - 48px, 1840px);
   margin: 18px auto 0;
   padding: 0;
   border: 0;
@@ -401,9 +401,9 @@
   display: inline-flex;
   align-items: center;
   height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--iozy-radius-pill);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--iozy-text);

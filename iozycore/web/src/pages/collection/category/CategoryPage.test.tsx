@@ -52,10 +52,11 @@ beforeEach(() => {
 })
 
 describe('the shelf page of a category', () => {
-  it('shows every work, in the arrangement of the room', () => {
+  it('shows every work in covers, then in the arrangement of the room', async () => {
     render(<CategoryPage />, { wrapper: enrobage })
 
     expect(screen.getAllByRole('button', { name: /^Jeu \d+/ })).toHaveLength(14)
+    await userEvent.click(screen.getByRole('radio', { name: 'Étagères' }))
     expect(screen.getByRole('heading', { name: 'Console à préciser' })).toBeInTheDocument()
   })
 

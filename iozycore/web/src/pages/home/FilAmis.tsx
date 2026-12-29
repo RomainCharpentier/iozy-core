@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronLeft, Star } from 'lucide-react'
+import { ChevronDown, ChevronLeft } from 'lucide-react'
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { getFriendsActivity } from '@/common/api/friends'
 import { publicAvatarAddress } from '@/common/api/share'
@@ -12,7 +13,7 @@ import type { ActivityTileDto, FriendDto } from '@/common/types/share'
 import { Bande } from './Bande'
 import { usePli } from './usePli'
 
-const TITLE = 'Chez tes amis'
+const TITLE = 'Tes amis'
 const VERB = { ADDED: 'a ajouté', RATED: 'a noté', FINISHED: 'a terminé' }
 
 /** "14 déc.", with its year when it is not this one. */
@@ -72,7 +73,7 @@ export function FilAmis({ actif }: { actif: boolean }) {
     )
   }
   return (
-    <div className="min-w-0 xl:w-[22rem] xl:shrink-0 2xl:w-[26rem]">
+    <div className="min-w-0 xl:w-[20.625rem] xl:shrink-0">
       <Bande titre={TITLE} lien={{ vers: '/friends', texte: 'Tout voir' }} pli={pli}>
         <FriendNews tiles={tiles} className="md:max-xl:grid-cols-2" />
       </Bande>
@@ -80,38 +81,42 @@ export function FilAmis({ actif }: { actif: boolean }) {
   )
 }
 
-/** The news themselves, the newest first: in the column, and on their own page. */
+/** The news by work, the newest first: what each friend did with it, and thought of it. */
 export function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]; className?: string }) {
   const colors = friendColors(tiles)
+  const byWork = new Map<string, ActivityTileDto[]>()
+  for (const tile of tiles) byWork.set(tile.entityId, [...(byWork.get(tile.entityId) ?? []), tile])
+  const works = [...byWork.values()]
   return (
-    <ul className={`grid gap-1.5 ${className}`}>
-      {tiles.map((tile) => (
-        <li key={`${tile.who.pseudo}:${tile.entityId}`} className="min-w-0">
-          <Link to={`/entity/${tile.entityId}`} className="flex h-full gap-4 rounded-xl bg-surface p-3 hover:bg-surface2">
-            <span className="h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-md" style={{ background: gradientFor(tile.title) }}>
-              <Jaquette src={tile.coverImageUrl} className="h-full w-full object-cover" repli={null} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-sm text-textDim">
-                <Face who={tile.who} color={colors.get(tile.who.pseudo)} />
-                <span className="min-w-0 truncate">
-                  <span className="font-semibold text-textPrimary">{tile.who.pseudo}</span>{' '}
-                  {tile.kind === 'RATED' && tile.rating === null ? 'a commenté' : VERB[tile.kind]}
-                </span>{' '}
-                <time dateTime={tile.day} className="ml-auto shrink-0 text-xs">
-                  {dayOf(tile.day)}
-                </time>
-              </span>{' '}
-              <span className="mt-1.5 flex items-start justify-between gap-2">
-                <span className="line-clamp-2 font-display text-lg leading-tight font-bold">{tile.title}</span>{' '}
-                {tile.rating !== null && (
-                  <span className="flex shrink-0 items-center gap-1 font-display font-bold text-warning">
-                    <Star size={14} fill="currentColor" aria-hidden="true" />
-                    {tile.rating} <span className="sr-only">sur 10</span>
-                  </span>
-                )}
-              </span>{' '}
-              {tile.comment && <span className="mt-1 line-clamp-3 text-sm">{tile.comment}</span>}
+    <ul className={`grid gap-x-10 ${className}`}>
+      {works.map((news) => (
+        <li key={news[0].entityId} className="min-w-0 border-t border-line">
+          <Link to={`/entity/${news[0].entityId}`} className="group grid grid-cols-[3.375rem_minmax(0,1fr)] gap-3.5 py-4">
+            <span className="h-[4.75rem] overflow-hidden rounded-md" style={{ background: gradientFor(news[0].title) }}>
+              <Jaquette src={news[0].coverImageUrl} className="h-full w-full object-cover" repli={null} />
+            </span>{' '}
+            <span className="min-w-0">
+              <span className="line-clamp-2 leading-tight font-semibold group-hover:underline">{news[0].title}</span>
+              {/* The spaces keep the words apart for a screen reader. */}
+              {news.map((tile) => (
+                <Fragment key={tile.who.pseudo}>
+                {' '}
+                <span className="mt-2 block">
+                  <span className="flex items-center gap-2 text-[0.9375rem] text-textDim">
+                    <Face who={tile.who} color={colors.get(tile.who.pseudo)} />
+                    <span className="min-w-0 truncate">
+                      {tile.who.pseudo} {tile.kind === 'RATED' && tile.rating === null ? 'a commenté' : VERB[tile.kind]} · <time dateTime={tile.day}>{dayOf(tile.day)}</time>
+                    </span>{' '}
+                    {tile.rating !== null && (
+                      <span className="ml-auto shrink-0 font-display text-[1.375rem] leading-none font-bold text-accentText">
+                        {tile.rating} <span className="sr-only">sur 10</span>
+                      </span>
+                    )}
+                  </span>{' '}
+                  {tile.comment && <span className="mt-0.5 line-clamp-3">{tile.comment}</span>}
+                </span>
+                </Fragment>
+              ))}
             </span>
           </Link>
         </li>

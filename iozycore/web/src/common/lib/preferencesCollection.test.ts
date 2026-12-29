@@ -27,14 +27,14 @@ beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 describe('the reading', () => {
-  it('opens on "all / shelves" when nothing was ever chosen', () => {
+  it('opens on "all / covers" when nothing was ever chosen', () => {
     const { result } = renderHook(() => usePreferencesCollection())
 
-    expect(result.current).toMatchObject({ filtre: 'tout', affichage: 'etageres' })
+    expect(result.current).toMatchObject({ filtre: 'tout', affichage: 'jaquettes' })
   })
 
   it('reads back what was chosen', () => {
-    localStorage.setItem(CLE, JSON.stringify({ filtre: 'envies', affichage: 'compact' }))
+    localStorage.setItem(CLE, JSON.stringify({ filtre: 'envies', vue: 'compact' }))
 
     const { result } = renderHook(() => usePreferencesCollection())
 
@@ -44,11 +44,27 @@ describe('the reading', () => {
   it('does not let a corrupted field carry the others away', () => {
     // The case of a setting renamed between two versions: "grille" no longer
     // exists, but the chosen filter and sort are still valid.
-    localStorage.setItem(CLE, JSON.stringify({ filtre: 'completer', affichage: 'grille' }))
+    localStorage.setItem(CLE, JSON.stringify({ filtre: 'completer', vue: 'grille' }))
 
     const { result } = renderHook(() => usePreferencesCollection())
 
-    expect(result.current).toMatchObject({ filtre: 'completer', affichage: 'etageres' })
+    expect(result.current).toMatchObject({ filtre: 'completer', affichage: 'jaquettes' })
+  })
+
+  it('opens on the covers for who only ever had the old default', () => {
+    localStorage.setItem(CLE, JSON.stringify({ filtre: 'suivies', affichage: 'etageres' }))
+
+    const { result } = renderHook(() => usePreferencesCollection())
+
+    expect(result.current).toMatchObject({ filtre: 'suivies', affichage: 'jaquettes' })
+  })
+
+  it('keeps a view that was chosen by hand under the old name', () => {
+    localStorage.setItem(CLE, JSON.stringify({ filtre: 'tout', affichage: 'lignes' }))
+
+    const { result } = renderHook(() => usePreferencesCollection())
+
+    expect(result.current.affichage).toBe('lignes')
   })
 
   it('survives a content that is not even JSON', () => {
@@ -56,7 +72,7 @@ describe('the reading', () => {
 
     const { result } = renderHook(() => usePreferencesCollection())
 
-    expect(result.current).toMatchObject({ filtre: 'tout', affichage: 'etageres' })
+    expect(result.current).toMatchObject({ filtre: 'tout', affichage: 'jaquettes' })
   })
 
   it('survives a valid JSON that is not an object', () => {
@@ -73,7 +89,7 @@ describe('the writing', () => {
     definirPreferencesCollection({ filtre: 'envies' })
     definirPreferencesCollection({ affichage: 'compact' })
 
-    expect(lireBrut()).toMatchObject({ filtre: 'envies', affichage: 'compact' })
+    expect(lireBrut()).toMatchObject({ filtre: 'envies', vue: 'compact' })
   })
 
   it('updates the screens that are already open, without a reload', () => {

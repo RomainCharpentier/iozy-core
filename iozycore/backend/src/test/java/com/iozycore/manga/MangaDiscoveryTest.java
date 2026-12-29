@@ -107,7 +107,9 @@ class MangaDiscoveryTest {
         read("Monster", "1");
         aniList.picks = List.of(pick("1", "Pluto", 300), pick("1", "Vagabond", 100), pick("2", "Vagabond", 100));
 
-        assertThat(discover()).extracting(DiscoveryCandidate::title).containsExactly("Vagabond", "Pluto");
+        assertThat(discover()).extracting(DiscoveryCandidate::title, DiscoveryCandidate::reason).containsExactly(
+                org.assertj.core.groups.Tuple.tuple("Vagabond", "Conseillé par les lecteurs de Berserk et Monster"),
+                org.assertj.core.groups.Tuple.tuple("Pluto", "Conseillé par les lecteurs de Monster"));
     }
 
     @Test

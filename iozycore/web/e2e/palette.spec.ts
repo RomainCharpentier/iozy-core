@@ -26,7 +26,7 @@ test('Ctrl K finds an owned work and Enter opens it', async ({ page }) => {
   expect(ajout.ok()).toBeTruthy()
 
   await page.goto('/collection')
-  await expect(page.getByRole('heading', { name: 'Ma collection' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Collection' })).toBeVisible()
   await page.keyboard.press('Control+k')
   const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
   await expect(palette).toBeVisible()

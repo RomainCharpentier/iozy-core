@@ -12,8 +12,8 @@ import { useEffect, useState } from 'react'
  * lib/titleLanguage, whose pattern this module follows).
  */
 export type FiltreCollection = 'tout' | 'completer' | 'suivies' | 'envies'
-/** How the rooms of Ma collection are drawn: shelves with spines, or small covers. */
-export type AffichageCollection = 'etageres' | 'compact' | 'lignes'
+/** How Ma collection is drawn: large covers, shelves with spines, small covers, or a list. */
+export type AffichageCollection = 'jaquettes' | 'etageres' | 'compact' | 'lignes'
 
 interface PreferencesCollection {
   filtre: FiltreCollection
@@ -23,23 +23,24 @@ interface PreferencesCollection {
 }
 
 const CLE = 'iozycore.preferencesCollection'
+/** Stored under a new name with the large covers (lot 507): in the old `affichage`, the shelves were the default, not a choice. */
+const CLE_AFFICHAGE = 'vue'
 
-const DEFAUT: PreferencesCollection = { filtre: 'tout', affichage: 'etageres', tri: 'titre' }
+const DEFAUT: PreferencesCollection = { filtre: 'tout', affichage: 'jaquettes', tri: 'titre' }
 
 const FILTRES: FiltreCollection[] = ['tout', 'completer', 'suivies', 'envies']
-const AFFICHAGES: AffichageCollection[] = ['etageres', 'compact', 'lignes']
+const AFFICHAGES: AffichageCollection[] = ['jaquettes', 'etageres', 'compact', 'lignes']
 
 /** Validates field by field rather than as a block: a setting added later
  *  must not make the others fall back to their default. */
 function lire(): PreferencesCollection {
   try {
-    const brut = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Partial<PreferencesCollection> | null
+    const brut = JSON.parse(localStorage.getItem(CLE) ?? 'null') as (Partial<PreferencesCollection> & { [CLE_AFFICHAGE]?: string }) | null
     if (!brut || typeof brut !== 'object') return DEFAUT
+    const vue = brut[CLE_AFFICHAGE] ?? (brut.affichage === 'etageres' ? undefined : brut.affichage)
     return {
       filtre: FILTRES.includes(brut.filtre as FiltreCollection) ? (brut.filtre as FiltreCollection) : DEFAUT.filtre,
-      affichage: AFFICHAGES.includes(brut.affichage as AffichageCollection)
-        ? (brut.affichage as AffichageCollection)
-        : DEFAUT.affichage,
+      affichage: AFFICHAGES.includes(vue as AffichageCollection) ? (vue as AffichageCollection) : DEFAUT.affichage,
       tri: typeof brut.tri === 'string' ? brut.tri : DEFAUT.tri,
     }
   } catch {
@@ -47,9 +48,9 @@ function lire(): PreferencesCollection {
   }
 }
 
-function ecrire(preferences: PreferencesCollection): void {
+function ecrire({ affichage, ...autres }: PreferencesCollection): void {
   try {
-    localStorage.setItem(CLE, JSON.stringify(preferences))
+    localStorage.setItem(CLE, JSON.stringify({ ...autres, [CLE_AFFICHAGE]: affichage }))
   } catch {
     // Private browsing, storage refused: the page stays usable, it simply
     // forgets the choice at the next opening.

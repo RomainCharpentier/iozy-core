@@ -48,9 +48,9 @@ it('says who did what, when, and what they thought of it', async () => {
     tile({ entityId: 'e3', title: 'Catan', kind: 'RATED', comment: 'Encore', day: '2019-03-02' }),
   ])
   open()
-  expect(await screen.findByRole('link', { name: /^lea a terminé 14 déc\. Pluto 9 sur 10 Dingue$/ })).toHaveAttribute('href', '/entity/e2')
-  expect(screen.getByRole('link', { name: /^lea a ajouté 14 déc\. Berserk$/ })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /^lea a commenté 2 mars 2019 Catan Encore$/ })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: /^Pluto lea a terminé · 14 déc\. 9 sur 10 Dingue$/ })).toHaveAttribute('href', '/entity/e2')
+  expect(screen.getByRole('link', { name: /^Berserk lea a ajouté · 14 déc\.$/ })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /^Catan lea a commenté · 2 mars 2019 Encore$/ })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Tout voir →' })).toHaveAttribute('href', '/friends')
   expect(api.getFriendsActivity).toHaveBeenCalledWith()
 })
@@ -58,9 +58,9 @@ it('says who did what, when, and what they thought of it', async () => {
 it('folds to a strip and opens again', async () => {
   api.getFriendsActivity.mockResolvedValue([tile()])
   open()
-  fireEvent.click(await screen.findByRole('button', { name: 'Chez tes amis' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Tes amis' }))
   expect(screen.queryByRole('link')).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Chez tes amis', expanded: false }))
+  fireEvent.click(screen.getByRole('button', { name: 'Tes amis', expanded: false }))
   expect(screen.getByRole('link', { name: /Berserk/ })).toBeInTheDocument()
 })
 
@@ -91,4 +91,11 @@ it('gives a work without a cover the gradient of its title, not a grey hole', as
   open()
   const link = (await screen.findByText('Skull')).closest('a')!
   expect(link.querySelector('span')).toHaveStyle({ background: gradientFor('Skull') })
+})
+
+it('puts what several friends say of one work together', async () => {
+  api.getFriendsActivity.mockResolvedValue([tile({ kind: 'RATED', rating: 9 }), tile({ entityId: 'e2', title: 'Pluto' }), tile({ who: { pseudo: 'sam', avatarVersion: null }, kind: 'RATED', rating: 6 })])
+  open()
+  expect(await screen.findByRole('link', { name: /^Berserk lea .* 9 sur 10 sam .* 6 sur 10$/ })).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: /Berserk|Pluto/ })).toHaveLength(2)
 })

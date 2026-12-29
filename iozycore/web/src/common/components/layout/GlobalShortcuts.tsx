@@ -6,10 +6,10 @@ import { BoutonSortie } from '@/common/components/BoutonSortie'
 import { BoutonTheme } from '@/common/components/BoutonTheme'
 import { useAuth } from '@/common/hooks/useAuth'
 
-/** The theme, administration and exit buttons share one glass capsule. */
-const GROUPE = 'iozy-verre flex h-[52px] items-center gap-0.5 rounded-full px-1'
+/** The theme, administration and exit buttons, side by side. */
+const GROUPE = 'flex h-[52px] items-center gap-0.5'
 // On a phone the buttons touch: with the gaps of the desktop, the header was 367 px for 343 at 375 px.
-const GROUPE_COMPACT = 'iozy-verre flex h-[52px] items-center rounded-full px-1'
+const GROUPE_COMPACT = 'flex h-[52px] items-center'
 
 /**
  * The two header accesses: <b>administration</b>, and the profile.
@@ -161,7 +161,7 @@ export function GlobalShortcuts({ compact = false }: { compact?: boolean }) {
         title={intitule}
         aria-label={intitule}
         aria-current={pathname === '/profile' ? 'page' : undefined}
-        className={`iozy-verre iozy-avatar iozy-teinte overflow-hidden ${compact ? '!h-11 !w-11 !text-sm' : ''}`}
+        className={`iozy-avatar iozy-teinte overflow-hidden ${compact ? '!h-11 !w-11 !text-sm' : ''}`}
       >
         <AvatarCompte pseudo={compte?.pseudo ?? ''} src={myAvatarAddress(compte?.avatarVersion)} />
       </Link>

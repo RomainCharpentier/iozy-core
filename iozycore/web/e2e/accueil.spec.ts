@@ -58,7 +58,7 @@ test('a new home asks what one has, then shows the collection from the third wor
     const collection = accueil.getByRole('region', { name: 'Ta collection' })
     await expect(collection.getByRole('link', { name: `${titre} 2` })).toBeVisible()
     await expect(accueil.getByText(/^Idées · /)).toBeVisible()
-    await collection.getByRole('link', { name: '3 sur 4' }).click()
+    await collection.getByRole('link', { name: /3 sur 4/ }).click()
     await expect(accueil).toHaveURL(/\/entity\/[0-9a-f-]{36}$/)
     await expect(accueil.getByRole('heading', { name: titre })).toBeVisible()
   } finally {

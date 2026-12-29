@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
+import { Couverture } from '@/common/components/Tuile'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import type { EntityTypeDto } from '@/common/types/api'
 import type { Mine, Reco } from './composeHome'
-import { Couverture } from './Couvertures'
 import { featuredCover } from './formes'
+
+/** The buttons of the home page are one size above the rest: they are what one comes for. */
+const LARGE = 'min-h-12.5 px-5.5 text-base'
 
 /** One idea, large: what it is, the works it comes from, and the three answers one can give. */
 export function Featured({
@@ -34,39 +37,49 @@ export function Featured({
   }, [focus, reco.title])
 
   return (
-    <section aria-label="Pour toi" className="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
+    <section aria-label="Pour toi" className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-11">
       <Couverture objet={{ titre: reco.title, couverture: reco.imageUrl }} aspect={aspectDe(reco.entityTypeId)} className={featuredCover(aspectDe(reco.entityTypeId))} />
       <div className="flex min-w-0 flex-col">
+        <p className="font-semibold text-textDim">{[type?.label, creatorFrom(reco.attributes)].filter(Boolean).join(' · ')}</p>
         <h1
           ref={heading}
           tabIndex={-1}
           aria-live="polite"
-          className="font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-balance break-words outline-none lg:text-6xl 2xl:text-[5rem]"
+          className="mt-2 font-display text-[clamp(2.375rem,4.2vw,4.625rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance break-words outline-none"
         >
           {reco.title}
         </h1>
-        <p className="mt-3 text-textDim">{[type?.label, creatorFrom(reco.attributes)].filter(Boolean).join(' · ')}</p>
-        <div className="mt-6 flex items-center gap-4">
-          {reco.from.length > 0 && (
-            <ul className="flex shrink-0 gap-3">
-              {reco.from.map((work) => (
-                <li key={work.entityId}>
-                  <Owned work={work} aspect={aspectDe(work.entityTypeId)} />
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="max-w-[44ch] text-pretty">{reco.why}</p>
-        </div>
+        {reco.from.length > 0 ? (
+          <>
+            <p className="mt-6 font-semibold text-textDim">Parce que tu as</p>
+            <div className="mt-3 flex items-center gap-5">
+              <ul className="flex shrink-0 gap-5">
+                {reco.from.map((work) => (
+                  <li key={work.entityId}>
+                    <Owned work={work} />
+                  </li>
+                ))}
+              </ul>
+              <p className="font-display text-lg leading-tight font-bold tracking-[-0.03em] lg:text-[1.375rem]">
+                {reco.from
+                  .slice(0, 2)
+                  .map((work) => work.title)
+                  .join(' et ')}
+              </p>
+            </div>
+          </>
+        ) : (
+          <p className="mt-6 max-w-[44ch] text-pretty">{reco.why}</p>
+        )}
         <div className="mt-7 flex flex-wrap gap-2.5">
-          <button type="button" onClick={onHave} className="btn-primaire px-6">
+          <button type="button" onClick={onHave} className={`btn-primaire ${LARGE}`}>
             Je l’ai
           </button>
-          <button type="button" onClick={onWant} disabled={busy} className="btn-secondaire">
-            <Heart size={16} aria-hidden="true" />
+          <button type="button" onClick={onWant} disabled={busy} className={`btn-plat ${LARGE}`}>
+            <Heart size={20} aria-hidden="true" />
             Je le veux
           </button>
-          <button type="button" onClick={onDismiss} className="btn-discret">
+          <button type="button" onClick={onDismiss} className={`btn-discret ${LARGE}`}>
             Pas pour moi
           </button>
         </div>
@@ -76,7 +89,7 @@ export function Featured({
 }
 
 /** A work one has, small, with one's rating on its corner. */
-export function Owned({ work, aspect }: { work: Mine; aspect: string }) {
+export function Owned({ work }: { work: Mine }) {
   return (
     <Link
       to={`/entity/${work.entityId}`}
@@ -84,7 +97,7 @@ export function Owned({ work, aspect }: { work: Mine; aspect: string }) {
       aria-label={work.rating !== null ? `${work.title}, ${work.rating} sur 10` : work.title}
       className="relative block"
     >
-      <Couverture objet={{ titre: '', couverture: work.cover }} aspect={aspect} className="h-16" />
+      <Couverture objet={{ titre: '', couverture: work.cover }} aspect="aspect-[7/10]" className="h-[4.625rem] rounded-md" />
       {work.rating !== null && (
         <span aria-hidden="true" className="absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full bg-vive font-display text-sm font-bold text-encreVive tabular-nums">
           {work.rating}

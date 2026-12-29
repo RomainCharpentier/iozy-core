@@ -1,53 +1,62 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Jaquette } from '@/common/components/Jaquette'
-import { ratioOf, type AspectDe } from './formes'
+import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
+import { Tuile } from '@/common/components/Tuile'
 import type { Objet } from './composeHome'
 
-export function Couverture({ objet, aspect, className }: { objet: { titre: string; couverture: string | null | undefined; secours?: string | null }; aspect: string; className: string }) {
+/** Covers of one size, whatever the shape of the work, in a row that scrolls. */
+export function Rangee({ objets, onPick }: { objets: Objet[]; /** Instead of opening the page of the work. */ onPick?: (cle: string) => void }) {
+  const row = useRef<HTMLUListElement>(null)
+  const [more, setMore] = useState({ before: false, after: false })
+  const measure = () => {
+    const el = row.current
+    if (el) setMore({ before: el.scrollLeft > 4, after: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+  }
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [objets.length])
+  const move = (way: 1 | -1) => row.current?.scrollBy({ left: way * row.current.clientWidth * 0.8, behavior: 'smooth' })
+
   return (
-    <div className={`${aspect} ${className} overflow-hidden rounded bg-surface`}>
-      <Jaquette
-        src={objet.couverture}
-        secours={objet.secours}
-        className="h-full w-full object-cover"
-        repli={<span className="flex h-full items-end p-2 text-xs font-semibold text-textDim">{objet.titre}</span>}
-      />
+    <div className="relative">
+      <ul
+        ref={row}
+        onScroll={measure}
+        className="-my-1.5 flex snap-x scroll-px-1.5 gap-3.5 overflow-x-auto py-1.5 [scrollbar-width:none] lg:gap-5 [&::-webkit-scrollbar]:hidden"
+      >
+        {objets.map((o) => (
+          <li key={o.cle} className="w-[7.375rem] shrink-0 snap-start lg:w-[9.875rem]">
+            {onPick ? (
+              <button type="button" onClick={() => onPick(o.cle)} title={o.titre} className="group block w-full text-left">
+                <Tuile objet={o} />
+              </button>
+            ) : (
+              <Link to={o.lien} title={o.titre} className="group block">
+                <Tuile objet={o} />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+      {/* A mouse has no sideways gesture; the keyboard reaches the covers themselves. */}
+      {more.before && <Arrow icon={ChevronLeft} onClick={() => move(-1)} className="left-2" />}
+      {more.after && <Arrow icon={ChevronRight} onClick={() => move(1)} className="right-2" />}
     </div>
   )
 }
 
-/** Covers of one height that fill the row, each as wide as its shape asks. On a phone, the row scrolls. */
-export function Rangee({ objets, aspectDe, onPick }: { objets: Objet[]; aspectDe: AspectDe; /** Instead of opening the page of the work. */ onPick?: (cle: string) => void }) {
+function Arrow({ icon: Icon, onClick, className }: { icon: LucideIcon; onClick: () => void; className: string }) {
   return (
-    <ul className="defilement-discret flex gap-3 overflow-x-auto pb-1 lg:gap-3.5 lg:overflow-visible">
-      {objets.map((o) => (
-        <li
-          key={o.cle}
-          style={{ '--r': ratioOf(aspectDe(o.entityTypeId)) } as CSSProperties}
-          className="w-[calc(var(--r)*9rem)] shrink-0 lg:w-auto lg:max-w-[calc(var(--r)*15rem)] lg:min-w-0 lg:shrink lg:grow-(--r) lg:basis-0"
-        >
-          {onPick ? (
-            <button type="button" onClick={() => onPick(o.cle)} title={o.titre} className="block w-full text-left active:scale-[0.98]">
-              <Tuile objet={o} aspect={aspectDe(o.entityTypeId)} />
-            </button>
-          ) : (
-            <Link to={o.lien} title={o.titre} className="block">
-              <Tuile objet={o} aspect={aspectDe(o.entityTypeId)} />
-            </Link>
-          )}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Tuile({ objet, aspect }: { objet: Objet; aspect: string }) {
-  return (
-    <>
-      <Couverture objet={objet} aspect={aspect} className="w-full" />
-      <span className="mt-1.5 line-clamp-2 text-xs font-semibold">{objet.titre}</span>
-      {objet.sousTitre && <span className="line-clamp-2 text-xs text-textDim">{objet.sousTitre}</span>}
-    </>
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      onClick={onClick}
+      className={`absolute top-[5.6rem] hidden size-12 items-center justify-center rounded-full bg-textPrimary text-background shadow-token-elevated lg:flex ${className}`}
+    >
+      <Icon size={22} />
+    </button>
   )
 }

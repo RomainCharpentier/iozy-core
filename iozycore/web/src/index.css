@@ -974,34 +974,19 @@ html:active-view-transition * {
   }
 }
 
-/* The page of a work (owner, 2026-12-29): the colours of its cover hold the whole
-   screen. In dark the cover is dimmed before the veil, so that text keeps AA
-   even over a white one; the faintest text role would not, so it is raised. */
+/* The page of a work (owner, 2026-12-29): its cover lights the top, then the page
+   goes on in the dark tone of that cover. The tone is derived to keep AA under every
+   text; the faintest role is raised, as it also stands over the light. */
 [data-fiche-ambiance] {
   --iozy-text-faint: var(--iozy-text-dim);
 }
 
-:root:has([data-fiche-ambiance]) .fond-plein-cadre {
-  position: fixed;
-  inset: 0;
-  height: auto;
-  mask-image: none;
-  -webkit-mask-image: none;
+:root:has([data-fiche-ambiance]) {
+  --iozy-bg: color-mix(in srgb, var(--teinte-sombre) 38%, #faf6f2);
 }
 
-:root[data-theme='dark']:has([data-fiche-ambiance]) .fond-plein-cadre {
-  & .fond-plein-cadre__image {
-    filter: blur(60px) saturate(1.8) brightness(0.45);
-  }
-
-  & .fond-plein-cadre__voile {
-    background: color-mix(in srgb, var(--color-background) 48%, transparent);
-  }
-}
-
-/* In light the tone of the cover is the darkest the page gets: pale enough for the dim text. */
-:root:not([data-theme='dark']):has([data-fiche-ambiance]) .fond-plein-cadre:has(.fond-plein-cadre__image) .fond-plein-cadre__aurore {
-  background: color-mix(in srgb, var(--color-background) 85%, var(--color-accent));
+:root[data-theme='dark']:has([data-fiche-ambiance]) {
+  --iozy-bg: color-mix(in srgb, var(--teinte-sombre) 38%, #16120f);
 }
 
 /* The profile (owner, 2026-12-29: "trop noir"): the page is painted in the hue of its
@@ -1147,48 +1132,6 @@ a.tuile:focus-visible {
   .guide__bulle,
   .fond-plein-cadre__image {
     animation: none;
-  }
-}
-
-
-
-/* The arc of actions of a volume (lot 274): three round buttons that spring
-   out of the tile along an arc. Each one gives its place in --x / --y and its
-   turn in --delai. */
-.iozy-arc-bouton {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  transform: translate(var(--x), var(--y));
-  animation: arc-sortie 280ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
-  animation-delay: var(--delai);
-  transition:
-    transform 140ms ease-out,
-    background-color 140ms,
-    color 140ms;
-}
-.iozy-arc-bouton:hover,
-.iozy-arc-bouton:focus-visible {
-  transform: translate(var(--x), var(--y)) scale(1.14);
-}
-.iozy-arc-bouton:active {
-  transform: translate(var(--x), var(--y)) scale(0.92);
-}
-
-@keyframes arc-sortie {
-  from {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.4);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .iozy-arc-bouton {
-    animation: none;
-    transition: none;
   }
 }
 

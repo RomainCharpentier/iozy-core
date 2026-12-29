@@ -17,7 +17,7 @@ test('open an owned volume, read its price, close it with back', async ({ page }
   })
   await page.goto(`/entity/${entityId}`)
 
-  // A click on an owned volume unfolds what can be done with it.
+  // A click on an owned volume chooses it; the row above the grid opens it.
   await page.getByRole('button', { name: 'Tome 2', exact: true }).click()
   await page.getByRole('button', { name: 'Voir le tome 2' }).click()
 

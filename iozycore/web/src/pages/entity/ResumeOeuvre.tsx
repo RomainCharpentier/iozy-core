@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { BookOpenText } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { fetchWorkStory } from '@/common/api/works'
 import { useAuth } from '@/common/hooks/useAuth'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -18,7 +18,7 @@ function dateDeRedaction(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export function ResumeOeuvre({ entityId }: { entityId: string }) {
+export function ResumeOeuvre({ entityId, avis, column = false }: { entityId: string; /** My rating, as the first column. */ avis?: ReactNode; /** Beside a cover: one under the other. */ column?: boolean }) {
   const { estInvite } = useAuth()
   // Open from the start since lot 227 (the detail page "les tomes d'abord"): what the
   // work is about reads under its volumes, not behind a button. The server keeps
@@ -33,7 +33,7 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
     staleTime: Infinity,
     retry: false,
   })
-  if (estInvite) return null
+  if (estInvite) return avis
 
   if (!ouvert) {
     return (
@@ -44,7 +44,8 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
   }
 
   return (
-    <section aria-label="Résumé de l’œuvre" aria-busy={histoire.isPending} className={`grid gap-x-14 gap-y-6 pt-4 ${histoire.data?.soFar ? 'md:grid-cols-2' : ''}`}>
+    <section aria-label="Résumé de l’œuvre" aria-busy={histoire.isPending} className={`grid gap-x-12 gap-y-6 ${column ? '' : avis ? (histoire.data?.soFar ? 'lg:grid-cols-[1fr_1.15fr_1.15fr]' : 'lg:grid-cols-[1fr_1.5fr]') : histoire.data?.soFar ? 'md:grid-cols-2' : ''}`}>
+      {avis}
       {histoire.isPending ? (
         <p className="text-corps text-textDim">Rédaction du résumé…</p>
       ) : histoire.isError ? (
@@ -60,12 +61,12 @@ export function ResumeOeuvre({ entityId }: { entityId: string }) {
           {histoire.data.soFar && (
             <div>
               <h2 className="font-display text-bloc font-bold tracking-[-0.03em] text-textPrimary">
-                Où j’en étais{histoire.data.upTo !== null && ` · jusqu’au tome ${histoire.data.upTo}`}
+                Où j’en étais{histoire.data.upTo !== null && <span className="text-corps font-normal tracking-normal text-textDim"> tome {histoire.data.upTo}</span>}
               </h2>
               <p className="mt-2 max-w-[70ch] text-corps text-textDim">{histoire.data.soFar}</p>
             </div>
           )}
-          <p className="text-mention text-faint md:col-span-full">
+          <p className="text-mention text-faint col-span-full">
             {histoire.data.cachedAt ? `Écrit par une IA le ${dateDeRedaction(histoire.data.cachedAt)}` : 'Écrit par une IA'} : le texte
             peut contenir des erreurs, surtout sur le découpage par tome.
           </p>

@@ -24,7 +24,6 @@ import { useErreurDuGeste } from '@/common/hooks/useErreurDuGeste'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { useOeuvresSuivies } from '@/common/hooks/useOeuvresSuivies'
 import { useFavoris } from '@/common/hooks/useFavoris'
-import { gradientFor } from '@/common/theme/gradient'
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { libelleExperienceType, libelleSectionExperiences, myReviewOf } from '@/common/lib/experiences'
@@ -36,7 +35,6 @@ import { attributsARecharger, candidatCorrespondant } from './rechargerSource'
 import { usePropositionTomes } from './usePropositionTomes'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
-import { BoutonEnviesHero } from './FicheHero'
 import { CartesEditions, type EditionAffichee } from './CartesEditions'
 import { GrilleTomes, type FiltreTomes } from './GrilleTomes'
 import { ChampInspecteur, ColonneSource, InspecteurFiche, RangeeDateDeSortie, RangeeInspecteur, ReleveInspecteur } from './InspecteurFiche'
@@ -53,7 +51,7 @@ import { DeleteEntitySection } from './DeleteEntitySection'
 import { Carte } from '@/common/components/Carte'
 import { retourDepuis } from '@/common/lib/retour'
 import { useToast } from '@/common/lib/toast'
-import { ArrowLeft, CircleHelp, Euro, MoreHorizontal, Pencil, RefreshCw, Scale, Star } from 'lucide-react'
+import { ArrowLeft, CircleHelp, Euro, Heart, MoreHorizontal, Pencil, RefreshCw, Star, Tag, Trash2 } from 'lucide-react'
 import {
   invalidateAfterCollectorStatus,
   invalidateAfterFollowedEdition,
@@ -76,9 +74,10 @@ import { RELEASE_DATE_ATTRIBUTE_KEY } from '@/common/lib/releaseDate'
 import type { CollectorStatus, QuickAddResponse, WorkElementDto } from '@/common/types/api'
 import { fetchRemark, fetchWork, listExclusions, ownWorkElement, setCollectorStatus } from '@/common/api/works'
 import { setEditionTotal } from '@/common/api/editionTotal'
-import { Jaquette } from '@/common/components/Jaquette'
-import { GrilleElements } from './GrilleElements'
-import { PanneauOeuvre, StatutCollection, TotalOeuvre } from './PanneauOeuvre'
+import { WorkBoard } from './WorkBoard'
+import { TotalOeuvre, WorkCount } from './WorkCount'
+import { RelatedWorks } from './RelatedWorks'
+import { LikedWith } from './LikedWith'
 import { VoletFiche } from './VoletFiche'
 import { AjoutDirect } from './AjoutDirect'
 import {
@@ -87,9 +86,12 @@ import {
   editionComptee,
   questionUtile,
   gesteJeLAi,
+  asNumbers,
+  layoutOf,
+  sourceIdOf,
   provenanceDuTotal,
 } from './elementsOeuvre'
-import { faitsDeLOeuvre, type Fait } from './faitsDeLOeuvre'
+import { faitsDeLOeuvre, partieDuJeu, type Fait } from './faitsDeLOeuvre'
 import { faitsDeValeur } from './valeurFiche'
 import { ContenuTome } from './ContenuTome'
 import { PopupTome } from './PopupTome'
@@ -99,19 +101,16 @@ import { ConsoleExemplaire } from './ConsoleExemplaire'
  * The single entity page, for every category (lot 213, mock-up "A · plein cadre").
  *
  * <h2>What I have, what I miss</h2>
- * The page reads the work from the works read model (GET /works/{id}): the
- * cover tints the whole screen and stands sharp beside the title, my rating
- * and my review; then the count, what is missing, the
- * next release, and the grid of the elements - volumes, games of a licence,
- * expansions of a box, variants of a custom type, or the work itself. The shape
- * of an element is the one its type declares; a custom type left as created
- * shows its whole cover. A click on what is missing: "je l'ai"; a click on what
- * is owned arms its removal, in place.
+ * The page reads the work from the works read model (GET /works/{id}): one large
+ * cover, and beside it the title, the count, what can be done and every element
+ * (see WorkBoard): volumes, expansions of a box, variants of a custom type. A work
+ * that is a single object has no grid. The shape of an element is the one its type
+ * declares; a custom type left as created shows its whole cover.
  *
  * <h2>The collector's word</h2>
- * En cours, en pause, abandonnée: paused or dropped, the gaps are still drawn
- * but no longer breathe nor count. A total nobody knows says "total inconnu",
- * and can be typed in place when the work is counted in editions.
+ * En cours, en pause, plus suivie: chosen in the side panel. The gaps are still
+ * drawn but no longer count. A total nobody knows says "total inconnu", and can be
+ * typed in place when the work is counted in editions.
  *
  * <h2>The rest lives in the side panel</h2>
  * Notes, tags, rankings, readings, editions, the inspector and its single
@@ -124,6 +123,9 @@ import { ConsoleExemplaire } from './ConsoleExemplaire'
  * FOLLOWED edition is persisted data: it decides which edition the work is
  * counted in, on this page and everywhere else.
  */
+/** A tool of the top line. */
+const OUTIL =
+  'inline-flex h-[46px] items-center justify-center gap-2 rounded-full bg-textPrimary/11 text-[0.9375rem] font-semibold whitespace-nowrap text-textPrimary transition hover:bg-textPrimary/20 disabled:opacity-50'
 /** Default values with a STABLE identity: passed to the inspector draft
  *  while the work is not loaded, a fresh `{}` or `[]` at
  *  each render would restart its reset effect in a loop. */
@@ -171,7 +173,12 @@ export function EntityDetailPage() {
   const [coverUrlInput, setCoverUrlInput] = useState('')
   const [voletOuvert, setVoletOuvert] = useState(false)
   const refBoutonVolet = useRef<HTMLButtonElement>(null)
-  const fermerVolet = useCallback(() => setVoletOuvert(false), [])
+  /** "Retirer de ma collection" was clicked once: the second click removes. */
+  const [retraitArme, setRetraitArme] = useState(false)
+  const fermerVolet = useCallback(() => {
+    setVoletOuvert(false)
+    setRetraitArme(false)
+  }, [])
   // The page of one volume (owner, 2026-12-10): a popup beside the volume, with
   // its own address, so the back button closes it and a link opens it.
   const [parametres, setParametres] = useSearchParams()
@@ -614,7 +621,7 @@ export function EntityDetailPage() {
   // arrives (see useBrouillonInspecteur).
   const remarqueQuery = useQuery({ queryKey: queryKeys.works.remark(entityId), queryFn: () => fetchRemark(entityId), enabled: !estInvite })
   const remarques = remarqueQuery.data ?? ''
-  const attributsEtRemarque = useMemo(() => ({ ...entity?.attributes, note: remarques }), [entity?.attributes, remarques])
+  const attributsEtRemarque = useMemo(() => ({ ...entityQuery.data?.attributes, note: remarques }), [entityQuery.data, remarques])
   const brouillon = useBrouillonInspecteur({
     entityId,
     entityTitle: entity?.title ?? '',
@@ -694,6 +701,7 @@ export function EntityDetailPage() {
     setSortieDemandee(false)
     setModeEdition(false)
   }
+  const layout = layoutOf(work, terminee, compteParEditions)
   const jaquettesManquantes = variantsMissingCover(entity).length
   const reviewOnPage = !estInvite && !!entityType?.allowedExperienceTypes.length
   const dansEnvies = !!wishlist.entryFor(entityId)
@@ -776,7 +784,14 @@ export function EntityDetailPage() {
   }
 
   // The kicker over the title: the category, who made it, how far the source says it is.
-  const kicker = [entityType?.label, auteur, statut?.libelle.toLowerCase(), editionUnique || annees]
+  const kicker = [
+    entityType?.label,
+    auteur,
+    statut?.libelle.toLowerCase(),
+    editionUnique || annees,
+    ...partieDuJeu(entityType?.code, entity.attributes),
+    [...new Set(exemplairesDeJeu.map((copie) => copie.platform))].filter(Boolean).join(', '),
+  ]
     .filter(Boolean)
     .join(' · ')
 
@@ -789,15 +804,19 @@ export function EntityDetailPage() {
     })
   }
 
+  /** The work read again: until then the element still looks missing, and one more click would add a second copy. */
+  const oeuvreRelue = () => queryClient.invalidateQueries({ queryKey: queryKeys.works.detail(entityId) }, { cancelRefetch: false })
+  const liberer = (cle: string) => void oeuvreRelue().finally(() => attendre(cle, false))
+
   /** "Je l'ai" on an element of the grid, by the path its data allows (see gesteJeLAi). */
   function jeLAi(element: WorkElementDto) {
     const geste = gesteJeLAi(element, compteParEditions)
     if (geste === 'numero' && element.number !== null) {
       attendre(element.key, true)
-      ajouterUnTome(element.number, editionDuTotal?.editionName, () => attendre(element.key, false))
+      ajouterUnTome(element.number, editionDuTotal?.editionName, () => liberer(element.key))
     } else if (geste === 'element') {
       attendre(element.key, true)
-      possederElement.mutate(element, { onSettled: () => attendre(element.key, false) })
+      possederElement.mutate(element, { onSettled: () => liberer(element.key) })
     } else if (geste === 'oeuvre') {
       // Several consoles: ask which one, in place. One: it is that one.
       if (consolesDeLOeuvre(entity!.attributes).length > 1) {
@@ -812,7 +831,7 @@ export function EntityDetailPage() {
     attendre(CLE_OEUVRE_ENTIERE, true)
     ajoutOeuvre.mutate(console, {
       onSuccess: () => setConsoleDemandee(false),
-      onSettled: () => attendre(CLE_OEUVRE_ENTIERE, false),
+      onSettled: () => liberer(CLE_OEUVRE_ENTIERE),
     })
   }
 
@@ -826,14 +845,75 @@ export function EntityDetailPage() {
     attendre(element.key, true)
     retraitTome.mutate(
       { retires, libelle: element.label },
-      { onSettled: () => attendre(element.key, false) },
+      { onSettled: () => liberer(element.key) },
     )
   }
 
+  /**
+   * Several volumes at once. One after the other, not all together: the first add
+   * searches the covers at the providers and fills the server cache, the next ones
+   * read it - thirty searches fired together would hit the BnF rate limit.
+   */
+  async function ajouterDesTomes(numeros: number[], edition: string | undefined) {
+    const ajoutes: number[] = []
+    const ajouts: QuickAddResponse[] = []
+    for (const numero of numeros) {
+      try {
+        ajouts.push(await ajoutTome.mutateAsync({ entityTypeId: entity!.entityTypeId, titre: entity!.title, numero, edition: edition || undefined }))
+        ajoutes.push(numero)
+      } catch {
+        break
+      }
+    }
+    if (ajoutes.length === 0) {
+      toast('Aucun tome ajouté')
+      return
+    }
+    await oeuvreRelue()
+    toast(
+      ajoutes.length === numeros.length
+        ? `Tomes ${plageDeTomes(ajoutes)} ajoutés`
+        : `Tomes ${plageDeTomes(ajoutes)} ajoutés sur ${numeros.length}`,
+      annulerAjout(ajouts),
+    )
+  }
+
+  const vouloirDesTomes = (numeros: number[], edition: string | undefined) =>
+    wishlist.addMany(numeros.map((numero) => ({ entityId, volumeNumber: numero, edition: edition || undefined })))
+
+  /** "Je le veux" on an element: a volume by its number, a variant, or another work (an expansion, a game of the licence). */
+  function basculerEnvieDe(element: WorkElementDto) {
+    if (compteParEditions && element.number !== null) return basculerEnvieDuTome(element.number, editionDuTotal ?? undefined)
+    if (element.key === CLE_OEUVRE_ENTIERE) return void basculerEnvies()
+    const autre = element.linkedEntityId
+    const cible = element.variantId
+      ? { entityId, variantId: element.variantId }
+      : element.number !== null
+        ? { entityId, volumeNumber: element.number }
+      : autre
+        ? { entityId: autre }
+        : {
+            entityTypeId: entity!.entityTypeId,
+            // "Armada" on the page of "7 Wonders" is "7 Wonders: Armada" everywhere else.
+            title: element.key.startsWith('bgg-') && !element.label.includes(entity!.title) ? `${entity!.title}: ${element.label}` : element.label,
+            attributes: { ...sourceIdOf(element), [COVER_IMAGE_ATTRIBUTE_KEY]: element.coverImageUrl },
+          }
+    const entree = element.variantId ? wishlist.entryForVariant(element.variantId) : autre ? wishlist.entryFor(autre) : undefined
+    if (entree) wishlist.remove(entree.id, cible)
+    else wishlist.add(cible)
+  }
+
+  const avis = work && reviewOnPage && experiencesQuery.data && (
+    <MonAvis key={entityId} entityId={entityId} types={entityType!.allowedExperienceTypes} experiences={experiences} />
+  )
+  // A grid of covers leaves room under the large one; a grid of numbers, or none, does not.
+  const seul = !!work && layout.pieces.length === 0
+  const avisSousJaquette = !seul && !asNumbers(layout.pieces)
+
   return (
     <>
-      <div data-fiche-ambiance="" className="flex min-w-0 flex-col gap-6">
-        <div className="flex items-center justify-between gap-3">
+      <div data-fiche-ambiance="" className="flex min-w-0 flex-col gap-7 md:gap-[38px]">
+        <div className="flex items-center justify-between gap-3 md:-mb-3.5">
           {/* Always there: an app installed in full screen has no Back button. A
               received link or a reload has no origin: the natural parent, then. */}
           <button
@@ -853,10 +933,39 @@ export function EntityDetailPage() {
           </button>
 
           <div className="flex items-center gap-2">
-            {/* An owned work cannot be wanted (the server refuses it). It stays
-                while a wish from before that rule remains, so that it can be removed. */}
-            {!estInvite && !compteParEditions && (!possedee || dansEnvies) && (
-              <BoutonEnviesHero dedans={dansEnvies} onBasculer={() => void basculerEnvies()} disabled={wishlist.isPending} />
+            {groupeActif && !estInvite && (
+              <button
+                type="button"
+                aria-label="Analyser une annonce"
+                onClick={() =>
+                  navigate('/purchase-analysis', {
+                    state: {
+                      seriesTitle: entity.title,
+                      editionName: groupeActif.editionName,
+                      // The analysis is no longer a destination of the navigation
+                      // (batch 137): it says where the user comes from, and it is here.
+                      retour: { to: `/entity/${entityId}`, libelle: entity.title },
+                    },
+                  })
+                }
+                className={`${OUTIL} max-md:w-[46px] md:px-5`}
+              >
+                <Tag size={18} aria-hidden="true" />
+                <span className="max-md:hidden">Analyser une annonce</span>
+              </button>
+            )}
+            {!estInvite && (
+              <button
+                type="button"
+                aria-label={favoris.estFavori(entityId) ? 'Retirer des favoris' : 'Mettre en favori'}
+                title={favoris.estFavori(entityId) ? 'Retirer des favoris' : 'Mettre en favori'}
+                aria-pressed={favoris.estFavori(entityId)}
+                disabled={favoris.isPending}
+                onClick={() => favoris.basculer(entityId)}
+                className={`${OUTIL} w-[46px]`}
+              >
+                <Star size={18} className={favoris.estFavori(entityId) ? 'fill-vive text-vive' : ''} aria-hidden="true" />
+              </button>
             )}
             <button
               ref={refBoutonVolet}
@@ -868,137 +977,117 @@ export function EntityDetailPage() {
                 fermerTome()
                 setVoletOuvert((ouvert) => !ouvert)
               }}
-              className="flex size-11 items-center justify-center rounded-full text-textPrimary hover:bg-verre"
+              className={`${OUTIL} w-[46px]`}
             >
-              <MoreHorizontal size={22} aria-hidden="true" />
+              <MoreHorizontal size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
 
-          {/* "L'ambiance" (owner, 2026-12-29): the cover, and beside it the title, my
-              rating and my review. The colours of the page come from the cover (index.css). */}
-          <div className="grid items-start gap-x-14 gap-y-6 md:grid-cols-[clamp(220px,28vw,360px)_minmax(0,1fr)]">
-            <figure
-              ref={refJaquette}
-              className={`relative w-[44vw] max-w-[220px] overflow-hidden rounded-xl shadow-[0_30px_70px_rgb(0_0_0/0.45)] md:w-full md:max-w-none ${forme ?? ''}`}
-            >
-              <Jaquette
-                src={couvertureUrl}
-                loading="eager"
-                className={forme ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'}
-                repli={
-                  <div
-                    className={`w-full ${forme ?? 'aspect-[2/3]'}`}
-                    style={{ background: gradientFor(entity.title) }}
-                    aria-hidden="true"
-                  />
-                }
-              />
-            </figure>
-            <div className="flex min-w-0 flex-col gap-7">
-              <div className="flex min-w-0 flex-col gap-2">
-                {kicker && <p className="text-secondaire font-medium text-textDim">{kicker}</p>}
-                <h1 className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] font-bold tracking-[-0.045em] break-words text-textPrimary [text-wrap:balance]">
-                  {entity.title}
-                </h1>
-                {work?.toCheck && (compte?.admin ? (
-                  <Link
-                    to="/administration/a-verifier"
-                    className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-warning hover:underline"
-                  >
-                    <CircleHelp size={15} />
-                    À vérifier
-                  </Link>
-                ) : (
-                  <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-warning">
-                    <CircleHelp size={15} />
-                    À vérifier
-                  </span>
-                ))}
-              </div>
-              {reviewOnPage && experiencesQuery.data && (
-                <MonAvis key={entityId} entityId={entityId} types={entityType!.allowedExperienceTypes} experiences={experiences} />
-              )}
-              {!avecTomes && <ResumeOeuvre entityId={entityId} />}
-              {!avecTomes && faitsAffiches.length > 0 && <FaitsFiche faits={faitsAffiches} />}
-            </div>
-          </div>
-
-          {workQuery.isError ? (
-            <ErrorBanner message={workQuery.error.message} />
-          ) : work ? (
-            <PanneauOeuvre
-              work={work}
-              terminee={terminee}
-              ecartes={ecartes}
-              consultation={estInvite}
-              question={
-                consoleDemandee && !estInvite ? (
-                  <AjoutDirect
-                    libelle="Je l'ai"
-                    consoles={consolesDeLOeuvre(entity.attributes)}
-                    onAjouter={(console) => ajouterOeuvre(console)}
-                    enCours={ajoutOeuvre.isPending}
-                    attente={false}
-                    erreur={null}
-                    apres={
-                      <button type="button" onClick={() => setConsoleDemandee(false)} className="btn-secondaire">
-                        Annuler
-                      </button>
+          <WorkBoard
+            key={entityId}
+            title={entity.title}
+            pieces={layout.pieces}
+            whole={layout.whole}
+            shape={forme}
+            workCover={couvertureUrl}
+            coverRef={refJaquette}
+            head={
+              <>
+                <div className="flex min-w-0 flex-col gap-1">
+                  {kicker && <p className="text-textDim">{kicker}</p>}
+                  <h1 className="font-display text-[clamp(2.375rem,5vw,4.25rem)] leading-[1.05] font-bold tracking-[-0.035em] break-words text-textPrimary [text-wrap:balance]">
+                    {entity.title}
+                  </h1>
+                  {work?.toCheck && (compte?.admin ? (
+                    <Link
+                      to="/administration/a-verifier"
+                      className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-warning hover:underline"
+                    >
+                      <CircleHelp size={15} />
+                      À vérifier
+                    </Link>
+                  ) : (
+                    <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-warning">
+                      <CircleHelp size={15} />
+                      À vérifier
+                    </span>
+                  ))}
+                </div>
+                {workQuery.isError ? (
+                  <ErrorBanner message={workQuery.error.message} />
+                ) : work ? (
+                  <WorkCount
+                    work={work}
+                    terminee={terminee}
+                    ecartes={ecartes}
+                    consultation={estInvite}
+                    copy={ownerships.find((o) => o.status === 'OWNED')}
+                    total={
+                      work.totalCount === null ? (
+                        <TotalOeuvre
+                          total={work.totalCount}
+                          provenance={provenanceDuTotal(editionDuTotal)}
+                          editable={totalEditable}
+                          enCours={totalMutation.isPending}
+                          erreur={totalMutation.isError ? totalMutation.error.message : null}
+                          onEnregistrer={(total) => totalMutation.mutateAsync(total)}
+                        />
+                      ) : null
                     }
                   />
-                ) : undefined
-              }
-              total={
-                work.totalCount === null ? (
-                <TotalOeuvre
-                    total={work.totalCount}
-                    provenance={provenanceDuTotal(editionDuTotal)}
-                    editable={totalEditable}
-                    enCours={totalMutation.isPending}
-                    erreur={totalMutation.isError ? totalMutation.error.message : null}
-                    onEnregistrer={(total) => totalMutation.mutateAsync(total)}
-                  />
-                ) : null
-              }
-              statut={
-                estInvite || !questionUtile(work, terminee) ? undefined : (
-                  <StatutCollection
-                    statut={work.collectorStatus}
-                    enCours={statutMutation.isPending}
-                    onChoisir={(statut) => statutMutation.mutate(statut)}
-                  />
-                )
-              }
-              grille={
-                <GrilleElements
-                  key={entityId}
-                  elements={work.elements}
-                  forme={forme}
-                  jaquetteOeuvre={couvertureUrl}
-                  gesteDe={(element) => gesteJeLAi(element, compteParEditions)}
-                  onJeLAi={jeLAi}
-                  onRetirer={estInvite ? undefined : retirer}
-                  peutRetirer={(element) => copiesARetirer(element, ownerships).length > 0}
-                  onVoir={
-                    compteParEditions
-                      ? (element) => {
-                          // The panel reads the edition on display: this volume is one of the counted edition.
-                          setEditionAffichee(editionDuTotal?.editionName ?? null)
-                          ouvrirTome(element.number!)
-                        }
-                      : undefined
+                ) : (
+                  <div className="h-64 animate-pulse rounded-[28px] bg-textPrimary/7" aria-hidden="true" />
+                )}
+              </>
+            }
+            aside={avisSousJaquette ? avis : undefined}
+            question={
+              consoleDemandee && !estInvite ? (
+                <AjoutDirect
+                  libelle="Je l'ai"
+                  consoles={consolesDeLOeuvre(entity.attributes)}
+                  onAjouter={(console) => ajouterOeuvre(console)}
+                  enCours={ajoutOeuvre.isPending}
+                  attente={false}
+                  erreur={null}
+                  apres={
+                    <button type="button" onClick={() => setConsoleDemandee(false)} className="btn-secondaire">
+                      Annuler
+                    </button>
                   }
-                  onJeLeVeux={compteParEditions && !estInvite ? (element) => basculerEnvieDuTome(element.number!, editionDuTotal ?? undefined) : undefined}
-                  immobile={work.collectorStatus !== 'ONGOING'}
-                  consultation={estInvite}
-                  enCours={elementsEnCours}
                 />
-              }
-            />
-          ) : (
-            <div className="iozy-verre iozy-verre--fort h-64 animate-pulse rounded-[28px]" aria-hidden="true" />
-          )}
+              ) : undefined
+            }
+            readOnly={estInvite}
+            busy={elementsEnCours}
+            gestureOf={(element) => gesteJeLAi(element, compteParEditions)}
+            onOwn={jeLAi}
+            onOwnMany={compteParEditions ? (numeros) => ajouterDesTomes(numeros, editionDuTotal?.editionName) : undefined}
+            setAside={ecartes}
+            isWanted={(element) => (element.key === CLE_OEUVRE_ENTIERE ? dansEnvies : element.state === 'WANTED')}
+            onWant={basculerEnvieDe}
+            onWantMany={(numeros) => vouloirDesTomes(numeros, editionDuTotal?.editionName)}
+            onSee={
+              compteParEditions
+                ? (element) => {
+                    // The panel reads the edition on display: this volume is one of the counted edition.
+                    setEditionAffichee(editionDuTotal?.editionName ?? null)
+                    ouvrirTome(element.number!)
+                  }
+                : undefined
+            }
+            onRemove={retirer}
+            canRemove={(element) => copiesARetirer(element, ownerships).length > 0}
+          >
+            {seul && (
+              <div className="flex max-w-[680px] flex-col gap-6 pt-1">
+                {avis}
+                <ResumeOeuvre entityId={entityId} column />
+                {!avecTomes && faitsAffiches.length > 0 && <FaitsFiche faits={faitsAffiches} />}
+              </div>
+            )}
+          </WorkBoard>
           {[ownershipsQuery, experiencesQuery, relFromQuery, relToQuery, tagsQuery].some((q) => q.isError) && (
             <ErrorBanner message="Une partie de la fiche n’a pas pu être chargée." />
           )}
@@ -1010,7 +1099,31 @@ export function EntityDetailPage() {
           {/* On the page, not in the panel: nobody would look for them there. */}
           {!estInvite && <NotesFiche entityId={entityId} experiences={reviewOnPage ? experiences.filter((e) => e !== myReviewOf(experiences)) : experiences} variants={entity.variants} />}
 
-          {avecTomes && <ResumeOeuvre entityId={entityId} />}
+          {!seul && <ResumeOeuvre entityId={entityId} avis={avisSousJaquette ? undefined : avis} />}
+          {!seul && !avecTomes && faitsAffiches.length > 0 && <FaitsFiche faits={faitsAffiches} />}
+
+          <RelatedWorks
+            title="Dans la même série"
+            note={work?.totalCount && work.totalCount > 1 && !estInvite ? `${work.ownedCount} sur ${work.totalCount}` : undefined}
+            busy={wishlist.isPending}
+            works={layout.related.map((element) => ({
+              key: element.key,
+              title: element.label,
+              cover: element.coverImageUrl,
+              to: element.linkedEntityId
+                ? `/entity/${element.linkedEntityId}`
+                : estInvite
+                  ? undefined
+                  : `/apercu?type=${encodeURIComponent(entity.entityTypeId)}&titre=${encodeURIComponent(element.label)}`,
+              state: { retour: { to: `/entity/${entityId}`, libelle: entity.title } },
+              owned: element.state === 'OWNED',
+              wanted: element.state === 'WANTED',
+              busy: elementsEnCours.has(element.key),
+              onWant: estInvite ? undefined : () => basculerEnvieDe(element),
+              onOwn: !estInvite && gesteJeLAi(element, compteParEditions) ? () => jeLAi(element) : undefined,
+            }))}
+          />
+          {!estInvite && entityType && <LikedWith key={`liked-${entityId}`} entityId={entityId} title={entity.title} type={entityType} />}
       </div>
 
       {groupeActif && tomeOuvert !== null && (
@@ -1062,43 +1175,27 @@ export function EntityDetailPage() {
               {modeEdition ? 'Terminer' : 'Éditer'}
             </button>
           )}
-          {!estInvite && (
-            <button
-              type="button"
-              aria-pressed={favoris.estFavori(entityId)}
-              disabled={favoris.isPending}
-              onClick={() => favoris.basculer(entityId)}
-              className="btn-secondaire"
-            >
-              <Star size={14} fill={favoris.estFavori(entityId) ? 'currentColor' : 'none'} aria-hidden="true" />
-              {favoris.estFavori(entityId) ? 'Retirer des favoris' : 'Mettre en favori'}
-            </button>
-          )}
+          {/* Whether the gaps of this work count, in the words of "Mes manques". */}
+          {!estInvite && work && questionUtile(work, terminee) &&
+            (work.collectorStatus === 'ONGOING' ? (
+              <>
+                <button type="button" disabled={statutMutation.isPending} onClick={() => statutMutation.mutate('PAUSED')} className="btn-secondaire">
+                  Mettre en pause
+                </button>
+                <button type="button" disabled={statutMutation.isPending} onClick={() => statutMutation.mutate('DROPPED')} className="btn-secondaire">
+                  Ne plus suivre
+                </button>
+              </>
+            ) : (
+              <button type="button" disabled={statutMutation.isPending} onClick={() => statutMutation.mutate('ONGOING')} className="btn-secondaire">
+                Je la complète
+              </button>
+            ))}
           {/* The release calendar already holds every work owned or wanted: following is
               no longer offered, only undone where it was asked before (owner, 2026-12-29). */}
           {!estInvite && suivie && (
             <button type="button" disabled={suivis.isPending} onClick={() => suivis.basculer(entityId)} className="btn-secondaire">
-              Ne plus suivre
-            </button>
-          )}
-          {groupeActif && !estInvite && (
-            <button
-              type="button"
-              onClick={() =>
-                navigate('/purchase-analysis', {
-                  state: {
-                    seriesTitle: entity.title,
-                    editionName: groupeActif.editionName,
-                    // The analysis is no longer a destination of the navigation
-                    // (batch 137): it says where the user comes from, and it is here.
-                    retour: { to: `/entity/${entityId}`, libelle: entity.title },
-                  },
-                })
-              }
-              className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondaire font-semibold whitespace-nowrap text-textPrimary shadow-token-sm transition-colors hover:text-accentText"
-            >
-              <Scale size={14} />
-              Analyser une annonce
+              Ne plus suivre les sorties
             </button>
           )}
           {!estInvite && (
@@ -1113,6 +1210,44 @@ export function EntityDetailPage() {
               Modifier la couverture
             </button>
           )}
+          {/* A work known by its variants only has no element for itself: it is wished whole from here. */}
+          {!estInvite && work && !layout.whole && !compteParEditions && !dansEnvies && !possedee && (
+            <button type="button" disabled={wishlist.isPending} onClick={() => void basculerEnvies()} className="btn-secondaire">
+              <Heart size={14} aria-hidden="true" />
+              Je le veux
+            </button>
+          )}
+          {/* A wish the page itself does not show: nothing else could take it back. */}
+          {!estInvite && dansEnvies && (possedee || !layout.whole) && (
+            <button type="button" disabled={wishlist.isPending} onClick={() => void basculerEnvies()} className="btn-secondaire">
+              <Heart size={14} className="fill-current" aria-hidden="true" />
+              Retirer de mes envies
+            </button>
+          )}
+          {!estInvite && layout.whole && copiesARetirer(layout.whole, ownerships).length > 0 &&
+            (retraitArme ? (
+              <>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => {
+                    setRetraitArme(false)
+                    retirer({ ...layout.whole!, label: entity.title })
+                  }}
+                  className="btn-danger"
+                >
+                  Confirmer le retrait
+                </button>
+                <button type="button" onClick={() => setRetraitArme(false)} className="btn-secondaire">
+                  Garder
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setRetraitArme(true)} className="btn-secondaire">
+                <Trash2 size={14} aria-hidden="true" />
+                Retirer de ma collection
+              </button>
+            ))}
         </div>
         {/* A known total is corrected here, not on the page: it is rarely wrong. */}
         {totalEditable && work && work.totalCount !== null && (
@@ -1199,37 +1334,11 @@ export function EntityDetailPage() {
             onJeLAi={(numero) =>
               ajouterUnTome(numero)
             }
-            onJeLesAi={async (numeros) => {
-              // A range picked on the shelf. One after the other, not all at
-              // once: the first add searches the covers at the providers and
-              // fills the server cache, the next ones read it - thirty
-              // searches fired together would hit the BnF rate limit. The
-              // spines fill in as the adds land.
-              const ajoutes: number[] = []
-              const ajouts: QuickAddResponse[] = []
-              for (const numero of numeros) {
-                try {
-                  ajouts.push(await ajoutTome.mutateAsync({ entityTypeId: entity.entityTypeId, titre: entity.title, numero, edition: groupeActif?.editionName || undefined }))
-                  ajoutes.push(numero)
-                } catch {
-                  break
-                }
-              }
-              if (ajoutes.length === 0) {
-                toast('Aucun tome ajouté')
-                return
-              }
-              toast(
-                ajoutes.length === numeros.length
-                  ? `Tomes ${plageDeTomes(ajoutes)} ajoutés`
-                  : `Tomes ${plageDeTomes(ajoutes)} ajoutés sur ${numeros.length}`,
-                annulerAjout(ajouts),
-              )
-            }}
+            onJeLesAi={(numeros) => ajouterDesTomes(numeros, groupeActif?.editionName)}
             tomesVoulus={tomesVoulus}
             onBasculerEnvie={(numero) => basculerEnvieDuTome(numero)}
             onJeLesVeux={(numeros) =>
-              wishlist.addMany(numeros.map((numero) => ({ entityId, volumeNumber: numero, edition: groupeActif?.editionName || undefined })))
+              vouloirDesTomes(numeros, groupeActif?.editionName)
             }
             modeEdition={modeEdition}
             onAjouterTome={() => setAjoutTomeOuvert(true)}

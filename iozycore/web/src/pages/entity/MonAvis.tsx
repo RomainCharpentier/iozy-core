@@ -93,11 +93,12 @@ export function MonAvis({ entityId, types, experiences }: { entityId: string; ty
   }
 
   return (
-    <section aria-label="Mon avis" className="flex max-w-2xl flex-col gap-4">
+    <section aria-label="Mon avis" className="flex max-w-[560px] flex-col gap-2">
       <div>
-        <p className={rating === null || rating === 0 ? 'mb-1 text-secondaire font-semibold text-textPrimary' : 'sr-only'}>
-          Ma note sur 10{rating === 0 && ' : 0'}
-        </p>
+        <h2 className="mb-1 font-display text-bloc font-bold tracking-[-0.035em] text-textPrimary">
+          Ma note{' '}
+          {!rating && <span className="text-corps font-normal tracking-normal text-textDim">sur 10{rating === 0 && ' : 0'}</span>}
+        </h2>
         {/* The margins put the first and the last dot on the edges of the text. */}
         <div role="group" aria-label="Ma note sur 10" className="mx-[calc(-5.55%+7px)] flex">
           {NOTES.map((note) => {
@@ -172,7 +173,7 @@ export function MonAvis({ entityId, types, experiences }: { entityId: string; ty
         </form>
       ) : comment ? (
         <div className="flex items-start gap-2">
-          <p className="min-w-0 flex-1 py-2 text-section break-words whitespace-pre-line text-textPrimary">
+          <p className="min-w-0 flex-1 py-2 text-lg break-words whitespace-pre-line text-textPrimary">
             {comment}
             {shared && <Users size={16} role="img" aria-label="Visible par mes amis" className="ml-2 inline align-baseline text-textDim" />}
           </p>
@@ -191,7 +192,7 @@ export function MonAvis({ entityId, types, experiences }: { entityId: string; ty
           ref={opener}
           type="button"
           onClick={() => setBrouillon({ id: mine?.id, comment: '', shared: false })}
-          className="min-h-11 border-b border-textDim/60 text-left text-section text-textDim hover:border-textPrimary hover:text-textPrimary"
+          className="min-h-11 w-fit text-left text-lg text-textDim hover:text-textPrimary"
         >
           Écrire un avis…
         </button>

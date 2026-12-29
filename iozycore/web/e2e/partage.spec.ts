@@ -30,7 +30,6 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
   await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()
   // The star puts it first on the page.
-  await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
   await page.getByRole('button', { name: 'Mettre en favori' }).click()
   await expect(page.getByRole('button', { name: 'Retirer des favoris' })).toBeVisible()
 

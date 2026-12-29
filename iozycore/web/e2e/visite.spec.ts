@@ -67,10 +67,10 @@ test('visit without an account: the catalog, nothing personal, and no write', as
   }
   await expect(pageVisiteur.getByText('3 au catalogue')).toBeVisible()
   await expect(pageVisiteur.getByText(/manquant|possédé|manque/i)).toHaveCount(0)
-  await expect(pageVisiteur.getByRole('switch', { name: 'Je la complète' })).toHaveCount(0)
+  await expect(pageVisiteur.getByRole('group', { name: 'Actions' })).toHaveCount(0)
   await expect(pageVisiteur.getByRole('region', { name: 'Mon avis' })).toHaveCount(0)
   // No gesture that a visitor could not finish: no "Je l'ai".
-  await expect(pageVisiteur.getByRole('button', { name: /je l'ai/i })).toHaveCount(0)
+  await expect(pageVisiteur.getByRole('button', { name: /^j(e l)?['’]ai/i })).toHaveCount(0)
 
   // The side panel says what the edition is, with no progress gauge, and no "Éditer".
   await pageVisiteur.getByRole('button', { name: 'Notes, tags et outils' }).click()

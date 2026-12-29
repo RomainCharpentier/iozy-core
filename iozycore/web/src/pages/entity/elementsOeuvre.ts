@@ -44,13 +44,13 @@ export function gesteJeLAi(element: WorkElementDto, compteParEditions: boolean):
 
 /**
  * What lot 211's route (POST /works/{id}/elements/{key}/own) can own: a missing
- * element backed by a catalog variant, or one its source brings (an expansion, a
+ * or wished element backed by a catalog variant, or one its source brings (an expansion, a
  * game of the licence: no number). A numbered gap with no volume in the catalog
  * gets a 409 there - the add field knows its edition - so it goes by its number.
  * The work itself has its own path (it may ask for a console first).
  */
 export function possedableEnUnClic(element: WorkElementDto): boolean {
-  if (element.state !== 'MISSING' || element.key === CLE_OEUVRE_ENTIERE) return false
+  if ((element.state !== 'MISSING' && element.state !== 'WANTED') || element.key === CLE_OEUVRE_ENTIERE) return false
   return element.variantId !== null || element.number === null
 }
 
@@ -175,4 +175,32 @@ export function copiesARetirer(element: WorkElementDto, copies: OwnershipRespons
     if (element.key === CLE_OEUVRE_ENTIERE) return !copie.variantId
     return copie.id === element.ownershipId
   })
+}
+
+/**
+ * How the page lays a work out: the work itself (`whole`), what its grid shows
+ * (`pieces`), and the other works around it (`related`: the games of a licence are
+ * works of their own, never pieces to complete).
+ */
+export function layoutOf(work: WorkDto | null, terminee: boolean, compteParEditions: boolean) {
+  const elements = work?.elements ?? []
+  const whole = compteParEditions ? null : (elements.find((e) => e.key === CLE_OEUVRE_ENTIERE) ?? null)
+  const others = elements.filter((e) => e !== whole)
+  const provider = work?.elementsSource?.provider
+  const alone = !!work && !!whole && provider !== 'BGG' && (provider === 'IGDB' || estObjetUnique(work, terminee))
+  return alone ? { whole, pieces: [], related: others } : { whole, pieces: others, related: [] }
+}
+
+/** The external id a derived element carries in its key, to wish it as a work of its own. */
+export function sourceIdOf(element: WorkElementDto): Record<string, string> {
+  const [, provider, id] = /^(igdb|bgg)-(.+)$/.exec(element.key) ?? []
+  return provider ? { [`${provider}Id`]: id } : {}
+}
+
+/** Past this many elements a cover would be too small to recognise: the grid shows numbers. */
+const MOST_COVERS = 48
+
+/** Whether the elements are drawn as numbers, their cover showing on the left only. */
+export function asNumbers(pieces: WorkElementDto[]): boolean {
+  return pieces.length > MOST_COVERS && pieces.some((e) => e.number !== null)
 }

@@ -45,22 +45,23 @@ test('a custom type shows its work with the whole cover, and the same gestures',
   // A single object has no count: never "1 / 1" (A-20).
   await expect(page.getByText(/\d+ \/ \d+/)).toHaveCount(0)
 
-  // --- The element is the work itself, in the proportions of its cover (3 to 1).
-  const element = page.getByRole('button', { name: titre, exact: true })
-  await expect(element).toBeVisible()
-  const image = element.locator('img')
+  // --- One object, no grid: its cover stands large, in its own proportions (3 to 1).
+  await expect(page.getByText('Chez toi', { exact: true })).toBeVisible()
+  const image = page.getByRole('main').locator('figure img').first()
   await expect(image).toBeVisible()
   const boite = await image.boundingBox()
   expect(boite).not.toBeNull()
   expect(boite!.width / boite!.height).toBeCloseTo(3, 1)
 
   // --- And the same two-step removal as a volume
-  await element.click()
-  await page.getByRole('button', { name: `Retirer ${titre}` }).click()
-  await expect(page.getByRole('button', { name: `${titre} : je l'ai` })).toBeVisible()
+  await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
+  await page.getByRole('button', { name: 'Retirer de ma collection' }).click()
+  await page.getByRole('button', { name: 'Confirmer le retrait' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Je l’ai', exact: true })).toBeVisible()
   await expect(page.getByText(/\d+ \/ \d+/)).toHaveCount(0)
 
   // --- A whole work comes back with "Annuler", like a volume
   await page.getByRole('button', { name: 'Annuler' }).click()
-  await expect(page.getByRole('button', { name: titre, exact: true })).toBeVisible()
+  await expect(page.getByText('Chez toi', { exact: true })).toBeVisible()
 })

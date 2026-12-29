@@ -11,8 +11,8 @@ import { jetonCsrf, serieAvecEdition } from './amorcage'
  * follows. Each of these links has its unit test; their sequence had none.
  *
  * <p>Since lot 213 the page reads the work from the works read model
- * (GET /works/{id}): the count in very large figures, and a grid where what
- * is missing breathes; a click on a volume fans out the arc of its actions.
+ * (GET /works/{id}): the count in very large figures, and a grid where a click
+ * chooses a volume; the row above the grid acts on it.
  *
  * <p>The starting state is set by the API (see `amorcage.ts`): a manga cannot
  * be added by hand without a metadata provider, and it is precisely on a
@@ -37,10 +37,10 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await expect(page.getByText('1 possédé sur 6')).toBeAttached()
   await expect(page.getByText('Il t’en manque 5')).toBeVisible()
 
-  // --- The grid: a click on a volume fans out the arc of its actions.
+  // --- The grid: a click chooses a volume, the row above it acts.
   await expect(page.getByRole('button', { name: 'Tome 1', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
-  await page.getByRole('button', { name: "J'ai le tome 2" }).click()
+  await page.getByRole('button', { name: 'J’ai le 2' }).click()
 
   // The count followed - this is the link that breaks silently when a cache
   // invalidation is missing: the volume changes state, the counter does not.
@@ -48,11 +48,11 @@ test('read the progress of an edition, then tick a missing volume', async ({ pag
   await expect(page.getByText('2 sur 6', { exact: true })).toBeVisible()
   await expect(page.getByText('Il t’en manque 4')).toBeVisible()
 
-  // --- Removing takes two clicks on the arc, in place, and no dialog.
+  // --- Removing takes two clicks, in place, and no dialog.
   await page.getByRole('button', { name: 'Tome 2', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Retirer Tome 2' }).click()
-  await page.getByRole('button', { name: 'Confirmer le retrait du tome 2' }).click()
+  await page.getByRole('button', { name: 'Retirer', exact: true }).click()
+  await page.getByRole('button', { name: 'Confirmer le retrait' }).click()
   await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
   await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
   // --- "Annuler" puts the same copy back
@@ -77,24 +77,26 @@ test('a paused series keeps its gaps drawn, no longer counts them, and asks on a
   await page.goto(`/entity/${entityId}`)
   await expect(page.getByText('Il t’en manque 3')).toBeVisible()
 
-  await page.getByRole('switch', { name: 'Je la complète' }).click()
-  // The switch says the status; the text stays the same (owner, 2026-12-10).
-  await expect(page.getByRole('switch', { name: 'Je la complète' })).not.toBeChecked()
+  await page.getByRole('button', { name: 'Notes, tags et outils' }).click()
+  await page.getByRole('button', { name: 'Mettre en pause' }).click()
+  await expect(page.getByRole('button', { name: 'Je la complète' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('en pause', { exact: true })).toBeVisible()
   await expect(page.getByText('Il t’en manque 3')).toBeVisible()
   // Still drawn, still a click away.
   await expect(page.getByRole('button', { name: 'Tome 2, manquant' })).toBeVisible()
 
   // The status is the collector's word, kept by the server.
   await page.reload()
-  await expect(page.getByRole('switch', { name: 'Je la complète' })).not.toBeChecked()
+  await expect(page.getByText('en pause', { exact: true })).toBeVisible()
 
   // A volume added to a series left as it is: the message asks, it does not decide (A-19.5).
   await page.getByRole('button', { name: 'Tome 2, manquant' }).click()
-  await page.getByRole('button', { name: "J'ai le tome 2" }).click()
+  await page.getByRole('button', { name: 'J’ai le 2' }).click()
   await expect(page.getByText(`Tome 2 ajouté. Tu complètes ${titre} ?`)).toBeVisible()
-  await expect(page.getByRole('switch', { name: 'Je la complète' })).not.toBeChecked()
+  await expect(page.getByText('en pause', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Oui, je la complète' }).click()
-  await expect(page.getByRole('switch', { name: 'Je la complète' })).toBeChecked()
+  await expect(page.getByText('en pause', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Il t’en manque 2')).toBeVisible()
 })
 
@@ -136,14 +138,14 @@ test('own a whole game on its console', async ({ page }) => {
   const seul = `Jeu seul ${Date.now()}`
   const idSeul = await jeuNonPossede(seul, 'Console A')
   await page.goto(`/entity/${idSeul}`)
-  await page.getByRole('button', { name: `${seul} : je l'ai` }).click()
+  await page.getByRole('button', { name: 'Je l’ai', exact: true }).click()
   await expect.poll(() => consoleDe(idSeul)).toBe('Console A')
 
   // --- Several: the page asks which one, in place, before adding.
   const double = `Jeu double ${Date.now()}`
   const idDouble = await jeuNonPossede(double, 'Console A, Console B')
   await page.goto(`/entity/${idDouble}`)
-  await page.getByRole('button', { name: `${double} : je l'ai` }).click()
+  await page.getByRole('button', { name: 'Je l’ai', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('radio', { name: 'Console B' }).click()
   await page.getByRole('button', { name: "Je l'ai", exact: true }).click()

@@ -4781,3 +4781,15 @@ Maquette « la prochaine » choisie par le propriétaire (2026-12-29). Une séri
 - Gardés : l'argent (déjà payé, valeur en neuf et en occasion), le prix par série, le menu « … », les séries en pause, abandonnées et les tomes écartés, le scan, le calendrier, l'analyse.
 
 Perdu : choisir des tomes de plusieurs séries d'un seul coup ; le choix se fait série par série. « 10 sur 13 » a quitté la carte ; il est dans le volet.
+
+## Lot 512 : la fiche d'une œuvre, la grande jaquette et sa grille
+
+Maquette validée par le propriétaire (2026-12-29). La fiche s'adapte au nombre d'éléments : jaquettes grandes jusqu'à 8, moyennes jusqu'à 24, petites jusqu'à 48, numéros au-delà.
+
+- À gauche, la jaquette de l'élément choisi ; le survol en montre une autre, sans rien enregistrer. À droite : le titre, le compte, puis « Tome 7 · J'ai le 7 · Je le veux ». Le prochain manquant est choisi d'avance.
+- Un clic choisit, le bouton enregistre. Plusieurs tomes d'un coup : Maj + clic, ou le bouton de choix multiple (téléphone). Sur téléphone, la rangée de boutons reste en haut pendant qu'on parcourt la grille.
+- Un objet seul (jeu, livre, affiche) : « Chez toi », la date et le prix, sans grille. Les autres jeux de la licence sont des œuvres à part, sous « Dans la même série ».
+- « Ceux qui aiment X lisent aussi » : les votes des lecteurs d'AniList pour cette œuvre (`GET /api/works/{id}/liked-with`), sans ce qui est déjà possédé, voulu ou écarté. Mangas seulement ; les autres catégories n'affichent rien.
+- « Analyser une annonce » et l'étoile sont en haut. Dans « … » : « Mettre en pause », « Ne plus suivre », « Je la complète », et le retrait d'un objet entier, en deux clics.
+
+Perdu : l'interrupteur « Je la complète » sur la page (il est dans « … ») et l'éventail d'actions autour d'un tome.

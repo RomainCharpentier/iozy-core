@@ -483,6 +483,14 @@ export type CollectorStatus = 'ONGOING' | 'PAUSED' | 'DROPPED'
  *  UPCOMING announced, not out yet. */
 export type WorkElementState = 'OWNED' | 'MISSING' | 'WANTED' | 'UPCOMING'
 
+/** A work the account may like, not in the catalog yet. */
+export interface DiscoveryCandidateDto {
+  title: string
+  imageUrl: string | null
+  reason: string
+  attributes: Record<string, unknown>
+}
+
 /** One element of a work: a volume, a game, an expansion, or the work itself (key "work"). */
 export interface WorkElementDto {
   /** Stable within the work ("volume-12", "variant-{id}", "work"). */

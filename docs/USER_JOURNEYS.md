@@ -180,7 +180,7 @@ alors défiler jusqu'au tome.
 objet unique n'a aucun compteur ; un jeu dit ses extensions possédées et combien il
 en existe, jamais « complet ».
 **Branches** : total inconnu → aucun dénominateur, **jamais un total deviné**.
-**Écrans** : `PanneauOeuvre`, `CartesEditions`
+**Écrans** : `WorkCount`, `CartesEditions`
 **Backend** : `GET /works/{id}`, `GET /purchase-analysis/completeness`
 **Statut** : `COMPLET`
 
@@ -209,7 +209,7 @@ redemande à la source.
 **Résultat** : la grille montre ce que j'ai, les trous avant mon dernier tome, puis
 les trois suivants. Le reste tient dans une tuile « 106 autres », qui déplie tout.
 Un tome voulu ne se replie jamais.
-**Écrans** : `GrilleTomes`, `GrilleVolumes`, `GrilleElements`
+**Écrans** : `WorkBoard`, `GrilleTomes`, `GrilleVolumes`
 **Statut** : `COMPLET`
 
 ### 13. Ajouter un tome manquant
@@ -219,7 +219,7 @@ Un tome voulu ne se replie jamais.
 bouton enregistre le prochain tome, la carte ouvre tout ce qui manque. La progression, Collection et Mes
 manques suivent ; le message propose « Annuler ». « Pas ce tome » l'écarte des
 manques, et se reprend.
-**Écrans** : `GrilleTomes`, `ArcActions`, `PopupTome`, `MissingCard`, `SeriesPanel`
+**Écrans** : `WorkBoard`, `GrilleTomes`, `PopupTome`, `MissingCard`, `SeriesPanel`
 **Backend** : `POST /entities/quick-add`, `POST /works/{id}/elements/{clé}/own`
 **Statut** : `COMPLET`
 

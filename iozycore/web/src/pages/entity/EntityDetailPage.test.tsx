@@ -18,7 +18,7 @@ const MISSING = {
   ownershipId: null, countedAsMissing: true, optional: false, linkedEntityId: null,
 }
 
-const server = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
+const server = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
 vi.mock('@/common/api/client', async (original) => ({ ...(await original<object>()), ...server }))
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ compte: { admin: false }, estInvite: false }) }))
 
@@ -35,6 +35,7 @@ function show(totalCount = 42) {
       lastMovedAt: null, collectorStatusChosen: true, elementsSource: null,
     }],
     ['/entities/berserk', BERSERK],
+    ['/works/berserk/liked-with', [{ title: 'Vinland Saga', imageUrl: null, reason: '', attributes: {} }]],
   ]
   server.get.mockImplementation((path: string) => Promise.resolve(answers.find(([start]) => path === start)?.[1] ?? []))
   server.post.mockResolvedValue({ id: 'w', entityId: 'berserk', variantId: 'v3', addedAt: '2026-12-28' })
@@ -56,7 +57,7 @@ it('wishes a volume of the grid in the edition the grid counts', async () => {
 
   const grid = within(await screen.findByRole('list', { name: 'Éléments de l’œuvre' }))
   await userEvent.click(grid.getByRole('button', { name: 'Tome 3, manquant' }))
-  await userEvent.click(grid.getByRole('button', { name: 'Je veux le tome 3' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Je le veux' }))
 
   await waitFor(() =>
     expect(server.post).toHaveBeenCalledWith('/wishlist', expect.objectContaining({ volumeNumber: 3, edition: 'Glénat' })),
@@ -77,7 +78,25 @@ it('looks for the cover of an added volume with the author of the work', async (
   server.post.mockResolvedValue({ entityId: 'berserk', variantId: 'v3', ownershipId: 'o3' })
   const grid = within(await screen.findByRole('list', { name: 'Éléments de l’œuvre' }))
   await userEvent.click(grid.getByRole('button', { name: 'Tome 3, manquant' }))
-  await userEvent.click(grid.getByRole('button', { name: "J'ai le tome 3" }))
+  await userEvent.click(screen.getByRole('button', { name: 'J’ai le 3' }))
 
   await waitFor(() => expect(server.get.mock.calls.some(([path]) => String(path).includes('Kentaro'))).toBe(true))
+})
+
+it('proposes what the readers of the work also like, and wishes its first volume', async () => {
+  show()
+  await userEvent.click(await screen.findByRole('button', { name: 'Je veux Vinland Saga' }))
+
+  await waitFor(() =>
+    expect(server.post).toHaveBeenCalledWith('/wishlist', expect.objectContaining({ title: 'Vinland Saga', volumeNumber: 1, entityTypeId: MANGA.id })),
+  )
+})
+
+it('puts a series on pause from the side panel', async () => {
+  show()
+  server.put.mockResolvedValue({ status: 'PAUSED' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Notes, tags et outils' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Mettre en pause' }))
+
+  await waitFor(() => expect(server.put).toHaveBeenCalledWith('/works/berserk/collector-status', { status: 'PAUSED' }))
 })

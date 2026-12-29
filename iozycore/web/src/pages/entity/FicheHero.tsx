@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { Heart, Pencil, Scale } from 'lucide-react'
+import { Pencil, Scale } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { CLASSE_BANDE_PLEINE_LARGEUR, CLASSE_CONTENU_BANDE } from '@/common/components/layout/AppShell'
 import { tonDe } from '@/common/lib/teinte/useTeinteJaquette'
@@ -218,36 +218,5 @@ export function FicheHero({
         </div>
       </div>
     </section>
-  )
-}
-
-/** The "wishes" button of the hero: a square icon on a surface, like the
- *  mockup - the label lives in the `title`/`aria-label`, the action row
- *  only has room for one full button and one icon. */
-export function BoutonEnviesHero({
-  dedans,
-  onBasculer,
-  disabled,
-}: {
-  dedans: boolean
-  onBasculer: () => void
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onBasculer}
-      disabled={disabled}
-      // There is no visible label: the accessible name must therefore carry
-      // the ACTION, not the state (same rule as WishlistToggle).
-      aria-label={dedans ? 'Retirer de mes envies' : 'Ajouter à mes envies'}
-      aria-pressed={dedans}
-      title={dedans ? 'Retirer de mes envies' : 'Ajouter à mes envies'}
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
-        dedans ? 'bg-accentTint text-accentText' : 'bg-surface text-textDim shadow-token-sm hover:text-accentText'
-      }`}
-    >
-      <Heart size={17} className={dedans ? 'fill-current' : undefined} />
-    </button>
   )
 }

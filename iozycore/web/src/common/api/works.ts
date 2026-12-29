@@ -1,5 +1,6 @@
 import { del, get, post, put } from './client'
 import type {
+  DiscoveryCandidateDto,
   ExclusionDto,
   CollectionSummaryDto,
   CollectorStatus,
@@ -88,4 +89,9 @@ export interface WorkStoryDto {
 /** The summary of a work, written by a language model on the server. Slow: ask it on demand. */
 export function fetchWorkStory(entityId: string): Promise<WorkStoryDto> {
   return get<WorkStoryDto>(`/works/${entityId}/story`)
+}
+
+/** What the readers of a work also like; empty when its universe has no such signal. Slow: it asks a provider. */
+export function fetchLikedWith(entityId: string): Promise<DiscoveryCandidateDto[]> {
+  return get<DiscoveryCandidateDto[]>(`/works/${encodeURIComponent(entityId)}/liked-with`)
 }

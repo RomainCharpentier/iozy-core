@@ -62,7 +62,7 @@ describe('the gesture on an element not owned', () => {
   })
 
   it('owns through the source only what is missing, never what is wanted or still to come', () => {
-    expect(gesteJeLAi(element({ key: 'variant-1', variantId: 'v1', state: 'WANTED' }), false)).not.toBe('element')
+    expect(gesteJeLAi(element({ key: 'variant-1', variantId: 'v1', state: 'WANTED' }), false)).toBe('element')
     expect(gesteJeLAi(element({ key: 'variant-1', variantId: 'v1', state: 'UPCOMING' }), false)).not.toBe('element')
   })
 

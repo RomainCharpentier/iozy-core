@@ -52,3 +52,11 @@ export function faitsDeLOeuvre(code: string | undefined, attributes: Record<stri
           ]
   return candidats.filter(([, valeur]) => Boolean(valeur)).map(([libelle, valeur]) => ({ libelle, valeur }))
 }
+
+/** How many play a board game, and for how long: said over its title, where a series says its edition. */
+export function partieDuJeu(code: string | undefined, attributes: Record<string, unknown>): string[] {
+  if (code !== 'BOARD_GAME') return []
+  const combien = joueurs(attributes)
+  const duree = nombre(attributes.averageDurationMinutes)
+  return [combien ? `${combien} joueurs` : '', duree ? `${duree} min` : ''].filter(Boolean)
+}

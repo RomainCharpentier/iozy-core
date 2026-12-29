@@ -43,6 +43,8 @@ export const queryKeys = {
     /** The whole copy as written on the device (useKeepPocketCopy): refreshed with the key above. */
     pocketCopy: ['pocket', 'copy'] as const,
   },
+  /** NOT under 'works': an add must not ask the provider again. */
+  likedWith: (entityId: string) => ['likedWith', entityId] as const,
   home: {
     /** The ideas of the home wall (Gemini, slow): kept for the day, never refetched on their own. */
     recommendations: ['home', 'recommendations'] as const,

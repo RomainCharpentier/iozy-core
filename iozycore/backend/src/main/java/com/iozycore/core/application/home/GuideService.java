@@ -4,6 +4,7 @@ import com.iozycore.core.gemini.GeminiRequests;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.JsonNode;
 import com.iozycore.core.application.insights.DiscoverySource;
+import com.iozycore.core.application.insights.OwnedWorks;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
@@ -26,6 +27,7 @@ import java.time.ZoneId;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -33,13 +35,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Recommendations for the home page: works the account does not own and may
- * like. A language model proposes titles from the collection; the catalog
- * sources confirm each one. When the model gives nothing (no key, quota spent),
- * the universes propose works close to the owned ones instead.
+ * like. A universe that leads (the votes of readers, for mangas) gives its own
+ * ideas. For the other types, a language model proposes titles from the
+ * collection and the catalog sources confirm each one. When the model gives
+ * nothing (no key, quota spent), all the universes propose by themselves.
  */
 @Service
 public class GuideService {
@@ -53,18 +58,20 @@ public class GuideService {
     private final MetadataSearchService search;
     private final MetadataDetailsService details;
     private final GeminiClient gemini;
+    private final OwnedWorks ownedWorks;
     private final List<DiscoverySource> discoveries;
     private final Clock clock;
     private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
 
     public GuideService(WorkReadModel works, EntityTypeRepository entityTypes, MetadataSearchService search,
-                        MetadataDetailsService details, GeminiClient gemini,
+                        MetadataDetailsService details, GeminiClient gemini, OwnedWorks ownedWorks,
                         List<DiscoverySource> discoveries) {
         this.works = works;
         this.entityTypes = entityTypes;
         this.search = search;
         this.details = details;
         this.gemini = gemini;
+        this.ownedWorks = ownedWorks;
         this.discoveries = discoveries;
         this.clock = Clock.system(ZONE);
     }
@@ -75,15 +82,16 @@ public class GuideService {
     static final int KEPT = 8;
 
     /** One day for this account; a change in its collection changes the question, so it asks again. */
-    static final AiCachePolicy CACHE = AiCachePolicy.perAccount("HOME_IDEAS", 1, Duration.ofDays(1));
+    static final AiCachePolicy CACHE = AiCachePolicy.perAccount("HOME_IDEAS", 2, Duration.ofDays(1));
 
     static final String RECOMMEND = """
             Voici la collection d'une personne. Propose %d œuvres qu'elle \
             n'a pas et qu'elle a de bonnes chances d'aimer, d'après ce qu'elle possède (ce dont elle a beaucoup \
-            de tomes compte davantage).
+            de tomes compte davantage) et surtout d'après ses notes sur 10.
             Règles impératives :
             - Uniquement des œuvres qui existent réellement et sont connues ; de préférence disponibles en français.
             - Aucune œuvre déjà dans la collection, aucune suite directe, aucun tome ou extension d'une œuvre listée.
+            - Une œuvre notée 4 ou moins ne lui a pas plu : ne propose rien qui lui ressemble, ne la cite jamais.
             - « type » reprend exactement un de ces libellés : %s. Répartis les propositions entre eux à peu près \
             comme la collection.
             - « pourquoi » est une seule phrase courte, en français, qui tutoie la personne et cite une ou deux \
@@ -99,16 +107,16 @@ public class GuideService {
     public record Recommendation(String title, UUID entityTypeId, String imageUrl, String why) {
     }
 
-    /** The recommendations, whether a model wrote them, and why the list may be empty. */
+    /** The recommendations, false when they only stand in for a silent model, and why the list may be empty. */
     public record Recommendations(List<Recommendation> items, boolean ai, String note) {
     }
 
     /**
-     * Works the account does not own and may like. The model proposes titles
-     * from the collection; each one is then looked up in the catalog sources of
-     * its type, which leave out what is already owned. A title no source knows
-     * is dropped: the model can invent a work, the sources cannot. When this
-     * leaves nothing, see {@link #withoutModel}.
+     * Works the account does not own and may like. The types whose universe
+     * leads do not need the model. For the others it proposes titles from the
+     * collection, and each one is looked up in the catalog sources of its type.
+     * A title no source knows is dropped: the model can invent a work, the
+     * sources cannot. When this leaves nothing, see {@link #withoutModel}.
      */
     public Recommendations recommend() {
         List<WorkView> known = works.works();
@@ -121,13 +129,33 @@ public class GuideService {
         List<EntityType> usedTypes = owned.stream().map(WorkView::entityTypeId).distinct()
                 .map(typesById::get).filter(java.util.Objects::nonNull).toList();
         Set<String> knownTitles = known.stream().map(work -> normalized(work.title())).collect(Collectors.toSet());
-        if (!gemini.isConfigured()) {
-            return withoutModel(usedTypes, knownTitles, "Les recommandations demandent une clé Gemini, absente ici.");
+        // Owned or wished, under every title and under the number a source gives it.
+        Set<UUID> knownIds = known.stream().map(WorkView::entityId).collect(Collectors.toSet());
+        usedTypes.stream().flatMap(type -> ownedWorks.withIds(type.id(), knownIds).stream())
+                .forEach(work -> knownTitles.addAll(clues(work.title(), work.attributes())));
+        Map<UUID, List<Recommendation>> led = new HashMap<>();
+        for (EntityType type : usedTypes) {
+            List<Recommendation> ideas = ideasOf(type, DiscoverySource::leads, knownTitles);
+            if (!ideas.isEmpty()) {
+                led.put(type.id(), ideas);
+            }
         }
-        String labels = usedTypes.stream().map(type -> "« " + type.label() + " »").collect(Collectors.joining(", "));
-        String lines = owned.stream().limit(MAX_WORKS)
+        List<EntityType> askedTypes = usedTypes.stream().filter(type -> !led.containsKey(type.id())).toList();
+        if (askedTypes.isEmpty()) {
+            return new Recommendations(mixed(usedTypes, led), true, null);
+        }
+        if (!gemini.isConfigured()) {
+            return withoutModel(usedTypes, led, knownTitles, "Les recommandations demandent une clé Gemini, absente ici.");
+        }
+        String labels = askedTypes.stream().map(type -> "« " + type.label() + " »").collect(Collectors.joining(", "));
+        Map<UUID, Integer> ratings = ownedWorks.ratings();
+        // The best rated first: past the limit, the model misses the least liked ones.
+        String lines = owned.stream()
+                .sorted(Comparator.comparingDouble((WorkView work) -> OwnedWorks.weight(ratings.get(work.entityId()))).reversed())
+                .limit(MAX_WORKS)
                 .map(work -> "- [" + label(typesById.get(work.entityTypeId())) + "] " + work.title()
-                        + " (possédés " + work.ownedCount() + ")")
+                        + " (possédés " + work.ownedCount()
+                        + (ratings.containsKey(work.entityId()) ? ", note " + ratings.get(work.entityId()) + "/10" : "") + ")")
                 .collect(Collectors.joining("\n"));
         String wished = known.stream().filter(work -> work.ownedCount() == 0 && work.wishedCount() > 0)
                 .map(WorkView::title).collect(Collectors.joining(", "));
@@ -135,29 +163,47 @@ public class GuideService {
         AiAnswer<JsonNode> answer = gemini.ask(CACHE, RECOMMEND.formatted(ASKED, labels, collection),
                 text -> Optional.of(objectMapper.readTree(text).path("recommandations")).filter(ideas -> !ideas.isEmpty()));
         if (!answer.hasValue()) {
-            return withoutModel(usedTypes, knownTitles, answer.quotaExceeded() ? DailyLimitReachedException.MESSAGE
+            return withoutModel(usedTypes, led, knownTitles, answer.quotaExceeded() ? DailyLimitReachedException.MESSAGE
                     : "L'IA ne répond pas pour l'instant : réessaie plus tard.");
         }
-        List<Recommendation> kept = verified(answer.value(), usedTypes, knownTitles);
-        return kept.isEmpty()
-                ? withoutModel(usedTypes, knownTitles, "Rien de sûr aujourd'hui : d'autres idées demain.")
-                : new Recommendations(kept, true, null);
+        Map<Boolean, Set<String>> byTaste = owned.stream().collect(Collectors.partitioningBy(
+                work -> OwnedWorks.weight(ratings.get(work.entityId())) > 0,
+                Collectors.mapping(work -> normalized(work.title()), Collectors.toSet())));
+        List<Recommendation> kept = verified(answer.value(), askedTypes, knownTitles, byTaste.get(true), byTaste.get(false));
+        if (kept.isEmpty()) {
+            return withoutModel(usedTypes, led, knownTitles, "Rien de sûr aujourd'hui : d'autres idées demain.");
+        }
+        Map<UUID, List<Recommendation>> all = new HashMap<>(led);
+        all.putAll(kept.stream().collect(Collectors.groupingBy(Recommendation::entityTypeId)));
+        return new Recommendations(mixed(usedTypes, all), true, null);
     }
 
     /**
-     * The ideas the universes give by themselves, one of each type in turn so
-     * that the list mixes the categories. The note is only for an empty list.
+     * The ideas the universes give by themselves, the ones that lead already
+     * asked. The note is only for an empty list.
      */
-    Recommendations withoutModel(List<EntityType> usedTypes, Set<String> knownTitles, String whenEmpty) {
+    Recommendations withoutModel(List<EntityType> usedTypes, Map<UUID, List<Recommendation>> led,
+                                 Set<String> knownTitles, String whenEmpty) {
+        Map<UUID, List<Recommendation>> ideas = new HashMap<>(led);
+        usedTypes.stream().filter(type -> !led.containsKey(type.id()))
+                .forEach(type -> ideas.put(type.id(), ideasOf(type, source -> !source.leads(), knownTitles)));
+        List<Recommendation> kept = mixed(usedTypes, ideas);
+        return new Recommendations(kept, false, kept.isEmpty() ? whenEmpty : null);
+    }
+
+    private List<Recommendation> ideasOf(EntityType type, Predicate<DiscoverySource> wanted, Set<String> knownTitles) {
         Set<String> seen = new HashSet<>(knownTitles);
-        List<List<Recommendation>> byType = new ArrayList<>();
-        for (EntityType type : usedTypes) {
-            byType.add(discoveries.stream().filter(source -> source.supports(type))
-                    .flatMap(source -> source.discover(type).stream())
-                    .filter(candidate -> seen.add(normalized(candidate.title())))
-                    .map(candidate -> new Recommendation(candidate.title(), type.id(), candidate.imageUrl(), candidate.reason()))
-                    .toList());
-        }
+        return discoveries.stream().filter(source -> source.supports(type)).filter(wanted)
+                .flatMap(source -> source.discover(type).stream())
+                .filter(candidate -> seen.add(normalized(candidate.title())))
+                .map(candidate -> new Recommendation(candidate.title(), type.id(), candidate.imageUrl(), candidate.reason()))
+                .toList();
+    }
+
+    /** One idea of each type in turn, so that the list mixes the categories. */
+    private static List<Recommendation> mixed(List<EntityType> usedTypes, Map<UUID, List<Recommendation>> ideasByType) {
+        List<List<Recommendation>> byType = usedTypes.stream()
+                .map(type -> ideasByType.getOrDefault(type.id(), List.of())).toList();
         List<Recommendation> kept = new ArrayList<>();
         int longest = byType.stream().mapToInt(List::size).max().orElse(0);
         for (int rank = 0; rank < longest; rank++) {
@@ -167,10 +213,11 @@ public class GuideService {
                 }
             }
         }
-        return new Recommendations(kept, false, kept.isEmpty() ? whenEmpty : null);
+        return kept;
     }
 
-    private List<Recommendation> verified(JsonNode proposed, List<EntityType> usedTypes, Set<String> ownedTitles) {
+    private List<Recommendation> verified(JsonNode proposed, List<EntityType> askedTypes, Set<String> ownedTitles,
+                                          Set<String> likedTitles, Set<String> dislikedTitles) {
         Set<String> seen = new HashSet<>();
         List<Recommendation> kept = new ArrayList<>();
         // One proposal of each type first, then the second of each: the list mixes the categories.
@@ -188,22 +235,24 @@ public class GuideService {
             }
             String title = item.path("titre").asString("").trim();
             String wanted = normalized(title);
-            EntityType type = usedTypes.stream()
+            EntityType type = askedTypes.stream()
                     .filter(candidate -> normalized(candidate.label()).equals(normalized(item.path("type").asString(""))))
                     .findFirst().orElse(null);
             if (type == null || wanted.length() < 2 || ownedTitles.contains(wanted)
-                    || !citesAWork(item.path("pourquoi").asString(""), ownedTitles) || !seen.add(wanted)) {
+                    || !citesAWork(item.path("pourquoi").asString(""), likedTitles, dislikedTitles) || !seen.add(wanted)) {
                 continue;
             }
             try {
-                List<MetadataCandidate> found = search.search(type, title).stream()
+                // With the works of the shared catalog: without them, a look-alike took the place of the real one.
+                List<MetadataCandidate> found = search.search(type, title, true).stream()
                         .filter(candidate -> candidate.volume() == null)
-                        .filter(candidate -> !ownedTitles.contains(normalized(candidate.title())))
                         .toList();
-                // The exact title first; a longer or shorter spelling only when no source has it exactly.
-                found.stream().filter(candidate -> normalized(candidate.title()).equals(wanted)).findFirst()
-                        .or(() -> found.stream().filter(candidate -> sameWork(wanted, normalized(candidate.title()))).findFirst())
-                        .ifPresent(candidate -> kept.add(new Recommendation(candidate.title(), type.id(),
+                // The exact title first, whatever its language; one with a subtitle only when no source has it exactly.
+                Optional<MetadataCandidate> exact = found.stream()
+                        .filter(candidate -> spellings(candidate.title(), candidate.attributes()).contains(wanted)).findFirst();
+                exact.or(() -> found.stream().filter(candidate -> hasSubtitle(wanted, candidate.title())).findFirst())
+                        .filter(candidate -> clues(candidate.title(), candidate.attributes()).stream().noneMatch(ownedTitles::contains))
+                        .ifPresent(candidate -> kept.add(new Recommendation(exact.isPresent() ? title : candidate.title(), type.id(),
                                 cover(type, candidate), clean(item.path("pourquoi").asString("")))));
             } catch (RuntimeException e) {
                 // A silent source: this title cannot be confirmed, so it is not shown.
@@ -236,19 +285,49 @@ public class GuideService {
                 .replaceAll("\\p{M}", "").toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 
-    /** The source title is the proposed one, or one contains the other (a subtitle, an edition). */
-    static boolean sameWork(String wanted, String found) {
-        return !found.isEmpty() && (found.equals(wanted) || found.contains(wanted) || wanted.contains(found) && found.length() >= 4);
+    private static Set<String> spellings(String title, Map<String, Object> attributes) {
+        return OwnedWorks.spellings(title, attributes).map(GuideService::normalized)
+                .filter(spelling -> !spelling.isEmpty()).collect(Collectors.toSet());
+    }
+
+    /** What says that two works are the same: a title, or the number a source gives (malId, igdbId, bggId). */
+    private static Set<String> clues(String title, Map<String, Object> attributes) {
+        Set<String> clues = new HashSet<>(spellings(title, attributes));
+        if (attributes != null) {
+            attributes.forEach((key, value) -> {
+                if (key.endsWith("Id") && value != null && !value.toString().isBlank()) {
+                    clues.add(key + " " + value);
+                }
+            });
+        }
+        return clues;
+    }
+
+    /** "The Witcher 3: Wild Hunt" is "The Witcher 3"; "Kingdom Hearts" is not "Kingdom". */
+    static boolean hasSubtitle(String wanted, String found) {
+        return normalized(found.split("\\s*[:(–—]| - ", 2)[0]).equals(wanted);
     }
 
     /**
-     * The reason names a work of the collection, as the prompt asks. A reason that
-     * names none ("Non applicable", a refusal, an empty field) says nothing true to
-     * the person, so its idea is not shown.
+     * The reason names a liked work of the collection, as the prompt asks, and no
+     * disliked one. A reason that names none ("Non applicable", a refusal, an empty
+     * field) says nothing true to the person, so its idea is not shown.
      */
-    static boolean citesAWork(String why, Set<String> collectionTitles) {
+    static boolean citesAWork(String why, Set<String> likedTitles, Set<String> dislikedTitles) {
         String text = normalized(why);
-        return collectionTitles.stream().anyMatch(title -> title.length() >= 3 && text.contains(title));
+        boolean cites = false;
+        // The longest title first, then taken out: "Boruto: Naruto Next Generations" does not name Naruto.
+        for (String title : Stream.concat(likedTitles.stream(), dislikedTitles.stream()).filter(title -> title.length() >= 3)
+                .sorted(Comparator.comparingInt(String::length).reversed()).toList()) {
+            if (text.contains(title)) {
+                if (dislikedTitles.contains(title)) {
+                    return false;
+                }
+                cites = true;
+                text = text.replace(title, " ");
+            }
+        }
+        return cites;
     }
 
     /** Plain text, one paragraph, bounded: what the screen shows as is. */

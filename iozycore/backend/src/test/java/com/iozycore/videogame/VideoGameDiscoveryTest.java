@@ -3,15 +3,18 @@ package com.iozycore.videogame;
 import com.iozycore.core.application.insights.OwnedWorks;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.testing.InMemoryEntityRepository;
+import com.iozycore.core.testing.InMemoryExperienceRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import com.iozycore.videogame.igdb.IgdbSimilarGamesFetcher;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -75,9 +78,23 @@ class VideoGameDiscoveryTest {
         sold.markSold();
         ownerships.save(sold);
 
-        new VideoGameDiscovery(new OwnedWorks(entities, ownerships), igdb).discover(EntityTypeFixtures.VIDEO_GAME);
+        new VideoGameDiscovery(new OwnedWorks(entities, ownerships, new InMemoryExperienceRepository()), igdb).discover(EntityTypeFixtures.VIDEO_GAME);
 
         assertThat(igdb.asked).containsExactly("1");
+    }
+
+    @Test
+    void starts_from_the_best_rated_games_and_never_from_a_disliked_one() {
+        game("Hollow Knight", "1");
+        Entity loved = game("Celeste", "2");
+        Entity disliked = game("Gris", "3");
+        InMemoryExperienceRepository experiences = new InMemoryExperienceRepository();
+        experiences.save(Experience.record_(loved.id(), null, "COMPLETED", LocalDate.now(), 9, null));
+        experiences.save(Experience.record_(disliked.id(), null, "COMPLETED", LocalDate.now(), 4, null));
+
+        new VideoGameDiscovery(everythingOwnedIn(entities, experiences), igdb).discover(EntityTypeFixtures.VIDEO_GAME);
+
+        assertThat(igdb.asked).containsExactly("2", "1");
     }
 
     private Entity game(String title, String igdbId) {

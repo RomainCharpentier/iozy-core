@@ -4709,3 +4709,13 @@ Choix du propriétaire (2026-12-29) parmi trois styles. La page prend les couleu
 ## Lot 504 : le classement par notes sur le profil
 
 À la demande du propriétaire (2026-12-29). Réglages ▸ « Classement par notes » : « Juste moi » (au départ, pour tous) ou « Sur mon profil ». Ouvert, `/u/<pseudo>` montre un classement par catégorie, notes en tête de rangée, pour ce qui est possédé ; jamais l'avis. Le choix est dans `public_ratings` (V65) et n'est pas dans l'export : une restauration ailleurs repart fermée.
+
+## Lot 505 : des recos justes
+
+Constat du propriétaire (2026-12-29) : l'app sert à enregistrer sa collection et à trouver des recos. Or cinq des huit idées d'un fan de mangas étaient à jeter (« Kingdom Hearts » pour « Kingdom »).
+
+- La recherche écartait tout titre du catalogue commun, même possédé par un autre compte, et un sosie prenait sa place. `GuideService` garde maintenant le vrai titre et n'écarte que ce que le compte possède ou veut, sous tous ses titres et par le numéro de la source (`malId`, `igdbId`, `bggId`).
+- Un titre plus long n'est accepté qu'avec un sous-titre (« The Witcher 3: Wild Hunt »).
+- Les notes comptent partout (`OwnedWorks.likedOfType`) : les mieux notées d'abord, rien à partir d'une œuvre notée 4 ou moins. Elles partent donc chez Gemini avec les titres.
+- Mangas : les recommandations votées par les lecteurs d'AniList, en une seule requête (0,4 s contre 30 à 45 s), une par œuvre aimée à tour de rôle. Gemini n'est demandé que pour les autres catégories, ou si AniList se tait.
+- La règle « ma note » du serveur est dans `MyRatings`, partagée avec le profil public.

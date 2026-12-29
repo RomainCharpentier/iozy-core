@@ -14,6 +14,7 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.experience.ExperienceRepository;
+import com.iozycore.core.domain.experience.MyRatings;
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
@@ -51,11 +52,6 @@ public class SharedSpaceQuery {
     /** The newest arrivals only: a page, not the history of the collection. */
     static final int RECENT_COUNT = 8;
     private static final List<Integer> BEST_RATING_FIRST = List.of(10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
-    /** The one that carries my review comes first; the id settles a tie, as text like on the web. */
-    private static final Comparator<Experience> CARRIES_MY_REVIEW = Comparator
-            .comparing((Experience experience) -> !saysSomething(experience))
-            .thenComparing(Experience::occurredAt, Comparator.reverseOrder())
-            .thenComparing(experience -> experience.id().toString());
 
     private final EntityRepository entityRepository;
     private final EntityTypeRepository entityTypeRepository;
@@ -132,22 +128,10 @@ public class SharedSpaceQuery {
         return lists;
     }
 
-    /**
-     * The rating each work shows on its page, by the rule of the web (myReviewOf): the
-     * latest experience of the WHOLE work that says something, or else the latest.
-     */
     private Map<UUID, Integer> ratingsOf(Set<UUID> owned) {
-        Map<UUID, Experience> mine = experienceRepository.findAll().stream()
-                .filter(experience -> experience.variantId().isEmpty() && owned.contains(experience.entityId()))
-                .collect(Collectors.toMap(Experience::entityId, Function.identity(),
-                        (a, b) -> CARRIES_MY_REVIEW.compare(a, b) <= 0 ? a : b));
-        Map<UUID, Integer> ratings = new HashMap<>();
-        mine.forEach((id, experience) -> experience.rating().ifPresent(rating -> ratings.put(id, rating)));
+        Map<UUID, Integer> ratings = MyRatings.of(experienceRepository.findAll());
+        ratings.keySet().retainAll(owned);
         return ratings;
-    }
-
-    private static boolean saysSomething(Experience experience) {
-        return experience.rating().isPresent() || (experience.comment() != null && !experience.comment().isEmpty());
     }
 
     private static <R> void addIfRanked(List<SharedTierList> lists, String name, Map<UUID, R> ranks,

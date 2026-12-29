@@ -24,6 +24,25 @@ class AniListMetadataProviderTest {
     }
 
     @Test
+    void what_the_readers_recommend_leaves_out_novels_animes_and_adult_works() throws Exception {
+        String body = """
+                { "data": { "Page": { "media": [ { "idMal": 2, "recommendations": { "nodes": [
+                  { "rating": 300, "mediaRecommendation": { "id": 1, "type": "MANGA", "format": "MANGA", "title": { "romaji": "Vagabond" } } },
+                  { "rating": 200, "mediaRecommendation": { "id": 2, "type": "MANGA", "format": "NOVEL", "title": { "romaji": "Novel" } } },
+                  { "rating": 200, "mediaRecommendation": { "id": 3, "type": "ANIME", "format": "TV", "title": { "romaji": "Anime" } } },
+                  { "rating": 200, "mediaRecommendation": { "id": 4, "type": "MANGA", "isAdult": true, "title": { "romaji": "Explicit" } } },
+                  { "rating": 200, "mediaRecommendation": null }
+                ] } } ] } } }
+                """;
+
+        assertThat(new AniListMetadataProvider().parseReaderPicks(body)).singleElement().satisfies(pick -> {
+            assertThat(pick.work().title()).isEqualTo("Vagabond");
+            assertThat(pick.fromMalId()).isEqualTo("2");
+            assertThat(pick.votes()).isEqualTo(300);
+        });
+    }
+
+    @Test
     void the_works_of_an_author_leave_out_what_they_only_assisted_on_or_inspired() throws Exception {
         String body = """
                 { "data": { "Page": { "staff": [ { "staffMedia": { "edges": [

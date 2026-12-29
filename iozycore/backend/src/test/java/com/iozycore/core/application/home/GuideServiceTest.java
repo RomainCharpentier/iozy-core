@@ -2,18 +2,26 @@ package com.iozycore.core.application.home;
 
 import com.iozycore.core.application.insights.CollectorIntentions;
 import com.iozycore.core.application.insights.DiscoverySource;
+import com.iozycore.core.application.insights.OwnedWorks;
 import com.iozycore.core.application.insights.ReleaseCalendarService;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.domain.experience.Experience;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
+import com.iozycore.core.domain.wishlist.WishlistEntry;
+import com.iozycore.core.metadata.MetadataCandidate;
+import com.iozycore.core.metadata.MetadataProvider;
+import com.iozycore.core.metadata.MetadataSearchService;
+import com.iozycore.core.metadata.catalog.CatalogSearchService;
 import com.iozycore.core.testing.GeminiClients;
 import com.iozycore.core.testing.InMemoryAiResponseCache;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryEntityTypeRepository;
+import com.iozycore.core.testing.InMemoryExperienceRepository;
 import com.iozycore.core.testing.InMemoryFollowedWorkRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import com.iozycore.core.testing.InMemoryWishlistEntryRepository;
@@ -25,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -39,21 +48,30 @@ class GuideServiceTest {
 
     @Test
     void keeps_a_reason_that_names_a_work_of_the_collection_whatever_its_spelling() {
-        assertThat(GuideService.citesAWork("Comme tu as adoré Monster, plonge dans ce suspense.", COLLECTION)).isTrue();
-        assertThat(GuideService.citesAWork("Si tu aimes TERRAFORMING-MARS, ce jeu est pour toi.", COLLECTION)).isTrue();
+        assertThat(GuideService.citesAWork("Comme tu as adoré Monster, plonge dans ce suspense.", COLLECTION, Set.of())).isTrue();
+        assertThat(GuideService.citesAWork("Si tu aimes TERRAFORMING-MARS, ce jeu est pour toi.", COLLECTION, Set.of())).isTrue();
     }
 
     @Test
     void drops_a_reason_that_names_nothing_of_the_collection() {
-        assertThat(GuideService.citesAWork("Non applicable, aucune œuvre similaire.", COLLECTION)).isFalse();
-        assertThat(GuideService.citesAWork("", COLLECTION)).isFalse();
-        assertThat(GuideService.citesAWork(null, COLLECTION)).isFalse();
+        assertThat(GuideService.citesAWork("Non applicable, aucune œuvre similaire.", COLLECTION, Set.of())).isFalse();
+        assertThat(GuideService.citesAWork("", COLLECTION, Set.of())).isFalse();
+        assertThat(GuideService.citesAWork(null, COLLECTION, Set.of())).isFalse();
     }
 
     @Test
     void does_not_count_a_title_too_short_to_be_named_on_purpose() {
         // "Go" sits inside many words ("gourmand", "Godzilla"): it proves nothing.
-        assertThat(GuideService.citesAWork("Un jeu gourmand en stratégie.", COLLECTION)).isFalse();
+        assertThat(GuideService.citesAWork("Un jeu gourmand en stratégie.", COLLECTION, Set.of())).isFalse();
+    }
+
+    @Test
+    void drops_a_reason_that_leans_on_a_disliked_work_even_next_to_a_liked_one() {
+        assertThat(GuideService.citesAWork("Comme Monster et Naruto.", Set.of("monster"), Set.of("naruto"))).isFalse();
+        assertThat(GuideService.citesAWork("Comme Boruto: Naruto Next Generations.", Set.of("naruto"),
+                Set.of("borutonarutonextgenerations"))).isFalse();
+        assertThat(GuideService.citesAWork("Comme Boruto: Naruto Next Generations.",
+                Set.of("borutonarutonextgenerations"), Set.of("naruto"))).isTrue();
     }
 
     // ------------------------------------------ When the model gives nothing
@@ -64,7 +82,7 @@ class GuideServiceTest {
                 source(EntityTypeFixtures.BOARD_GAME, "Cascadia"));
 
         GuideService.Recommendations ideas = guide.withoutModel(
-                List.of(EntityTypeFixtures.MANGA, EntityTypeFixtures.BOARD_GAME), COLLECTION, "Rien.");
+                List.of(EntityTypeFixtures.MANGA, EntityTypeFixtures.BOARD_GAME), Map.of(), COLLECTION, "Rien.");
 
         assertThat(ideas.items()).extracting(GuideService.Recommendation::title).containsExactly("Pluto", "Cascadia", "Happy");
         assertThat(ideas.ai()).isFalse();
@@ -73,7 +91,7 @@ class GuideServiceTest {
 
     @Test
     void without_a_model_nor_an_idea_the_note_says_why() {
-        GuideService.Recommendations ideas = guide().withoutModel(List.of(EntityTypeFixtures.MANGA), COLLECTION, "Pas de clé.");
+        GuideService.Recommendations ideas = guide().withoutModel(List.of(EntityTypeFixtures.MANGA), Map.of(), COLLECTION, "Pas de clé.");
 
         assertThat(ideas.items()).isEmpty();
         assertThat(ideas.note()).isEqualTo("Pas de clé.");
@@ -104,13 +122,113 @@ class GuideServiceTest {
         assertThat(guideOwningMonster(gemini).recommend().note()).isEqualTo("Limite du jour atteinte, reviens demain");
     }
 
-    private static GuideService guideOwningMonster(ScriptedGeminiTransport gemini, DiscoverySource... sources) {
-        InMemoryEntityRepository entities = new InMemoryEntityRepository();
-        InMemoryEntityTypeRepository types = new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA);
-        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
+    // ------------------------------------------ The right work, never one that looks like it
+
+    @Test
+    void a_work_of_the_shared_catalog_is_proposed_itself_not_a_title_that_looks_like_it() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer("""
+                {"recommandations": [
+                  {"titre": "Kingdom", "type": "Manga", "pourquoi": "Comme Monster."},
+                  {"titre": "Berserk", "type": "Manga", "pourquoi": "Comme Monster."}]}"""));
+        // Kingdom is in the catalog because another account owns it. No source has Berserk itself.
+        GuideService guide = guideOwningMonster(gemini, 9, List.of("Kingdom Hearts", "Kingdom", "Boushoku no Berserk"), "Kingdom");
+
+        assertThat(guide.recommend().items()).extracting(GuideService.Recommendation::title).containsExactly("Kingdom");
+    }
+
+    @Test
+    void a_subtitle_is_the_same_work_a_longer_name_is_not() {
+        assertThat(GuideService.hasSubtitle(GuideService.normalized("The Witcher 3"), "The Witcher 3: Wild Hunt")).isTrue();
+        assertThat(GuideService.hasSubtitle(GuideService.normalized("Kingdom"), "Kingdom Hearts")).isFalse();
+        assertThat(GuideService.hasSubtitle(GuideService.normalized("Jujutsu Kaisen"), "Jujutsu Kaisen 0: Tokyo")).isFalse();
+    }
+
+    @Test
+    void a_wished_work_is_recognised_by_its_other_title_or_by_its_number() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer("""
+                {"recommandations": [
+                  {"titre": "Attack on Titan", "type": "Manga", "pourquoi": "Comme Monster."},
+                  {"titre": "Shingeki", "type": "Manga", "pourquoi": "Comme Monster."},
+                  {"titre": "Pluto", "type": "Manga", "pourquoi": "Comme Monster."}]}"""));
         InMemoryWishlistEntryRepository wishes = new InMemoryWishlistEntryRepository();
+        InMemoryEntityRepository entities = new InMemoryEntityRepository();
+        Entity titans = Entity.create(EntityTypeFixtures.MANGA.id(), "L'Attaque des Titans");
+        titans.setAttribute("titleEnglish", "Attack on Titan");
+        titans.setAttribute("malId", "Shingeki"); // the test source uses the title as number
+        entities.save(titans);
+        wishes.save(WishlistEntry.add(titans.id(), LocalDate.now()));
+
+        GuideService guide = guideOwningMonster(gemini, 9, List.of("Attack on Titan", "Shingeki", "Pluto"), entities, wishes);
+
+        assertThat(guide.recommend().items()).extracting(GuideService.Recommendation::title).containsExactly("Pluto");
+    }
+
+    // ------------------------------------------ The ratings
+
+    @Test
+    void the_model_reads_the_ratings_and_a_reason_that_names_a_disliked_work_is_dropped() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport().then(ScriptedGeminiTransport.answer(
+                "{\"recommandations\": [{\"titre\": \"Pluto\", \"type\": \"Manga\", \"pourquoi\": \"Comme Monster.\"}]}"));
+
+        GuideService.Recommendations ideas = guideOwningMonster(gemini, 3, List.of("Pluto"), null).recommend();
+
+        assertThat(gemini.prompts()).singleElement().asString().contains("Monster (possédés 1, note 3/10)");
+        assertThat(ideas.items()).isEmpty();
+    }
+
+    @Test
+    void a_universe_that_leads_gives_its_ideas_without_asking_the_model() {
+        ScriptedGeminiTransport gemini = new ScriptedGeminiTransport();
+        DiscoverySource readers = leading(source(EntityTypeFixtures.MANGA, "Pluto", "Monster"));
+
+        GuideService.Recommendations ideas = guideOwningMonster(gemini, readers).recommend();
+
+        assertThat(ideas.items()).extracting(GuideService.Recommendation::title).containsExactly("Pluto");
+        assertThat(ideas.ai()).isTrue(); // not a fallback: the page does not say "sans IA"
+        assertThat(gemini.sends()).isZero();
+    }
+
+    private static DiscoverySource leading(DiscoverySource source) {
+        return new DiscoverySource() {
+            @Override
+            public boolean supports(EntityType type) {
+                return source.supports(type);
+            }
+
+            @Override
+            public List<DiscoveryCandidate> discover(EntityType type) {
+                return source.discover(type);
+            }
+
+            @Override
+            public boolean leads() {
+                return true;
+            }
+        };
+    }
+
+    private static GuideService guideOwningMonster(ScriptedGeminiTransport gemini, DiscoverySource... sources) {
+        return guideOwningMonster(gemini, 9, List.of(), null, sources);
+    }
+
+    private static GuideService guideOwningMonster(ScriptedGeminiTransport gemini, int ratingOfMonster, List<String> searchFinds,
+                                                   String ownedBySomeoneElse, DiscoverySource... sources) {
+        InMemoryEntityRepository entities = new InMemoryEntityRepository();
+        if (ownedBySomeoneElse != null) {
+            entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), ownedBySomeoneElse));
+        }
+        return guideOwningMonster(gemini, ratingOfMonster, searchFinds, entities, new InMemoryWishlistEntryRepository(), sources);
+    }
+
+    private static GuideService guideOwningMonster(ScriptedGeminiTransport gemini, int ratingOfMonster, List<String> searchFinds,
+                                                   InMemoryEntityRepository entities, InMemoryWishlistEntryRepository wishes,
+                                                   DiscoverySource... sources) {
+        InMemoryEntityTypeRepository types = new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA);
+        InMemoryExperienceRepository experiences = new InMemoryExperienceRepository();
+        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
         InMemoryWorkCollectorStatusRepository statuses = new InMemoryWorkCollectorStatusRepository();
         Entity monster = entities.save(Entity.create(EntityTypeFixtures.MANGA.id(), "Monster"));
+        experiences.save(Experience.record_(monster.id(), null, "READ", LocalDate.now(), ratingOfMonster, null));
         ownerships.save(Ownership.acquire(monster.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
         WorkReadModel works = new WorkReadModel(entities, types, ownerships, wishes, statuses,
                 new InMemoryWorkElementExclusionRepository(),
@@ -118,13 +236,28 @@ class GuideServiceTest {
                         CollectorIntentions.stored(statuses), List.of()),
                 List.of(), "Europe/Paris");
         UUID owner = UUID.randomUUID();
-        return new GuideService(works, types, null, null,
+        return new GuideService(works, types, search(entities, searchFinds), null,
                 GeminiClients.scripted(gemini, new InMemoryAiResponseCache(), () -> owner, Clock.systemUTC()),
-                List.of(sources));
+                new OwnedWorks(entities, ownerships, experiences), List.of(sources));
+    }
+
+    private static MetadataSearchService search(InMemoryEntityRepository entities, List<String> finds) {
+        MetadataProvider provider = new MetadataProvider() {
+            @Override
+            public boolean supports(EntityType type) {
+                return true;
+            }
+
+            @Override
+            public List<MetadataCandidate> search(String query) {
+                return finds.stream().map(title -> new MetadataCandidate("TEST", title, title, "cover", Map.of("malId", title))).toList();
+            }
+        };
+        return new MetadataSearchService(List.of(provider), List.of(), new CatalogSearchService(entities));
     }
 
     private static GuideService guide(DiscoverySource... sources) {
-        return new GuideService(null, null, null, null, null, List.of(sources));
+        return new GuideService(null, null, null, null, null, null, List.of(sources));
     }
 
     private static DiscoverySource source(EntityType covered, String... titles) {

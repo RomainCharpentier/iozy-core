@@ -5,7 +5,7 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { Idee } from './scene'
 
-const CLE = 'iozycore.recommandations.v2'
+const CLE = 'iozycore.recommandations.v3'
 
 /**
  * The ideas kept for the day in this browser: asking again costs a model call and several searches.

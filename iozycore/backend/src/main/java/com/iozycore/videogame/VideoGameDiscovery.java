@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Ideas of video games: the ones IGDB calls similar to the owned ones. Only
@@ -44,11 +45,15 @@ public class VideoGameDiscovery implements DiscoverySource {
         List<Entity> ownedGames = ownedWorks.ofType(entityType.id());
         Set<String> seen = new HashSet<>();
         ownedGames.forEach(game -> seen.add(TexteRecherche.normaliser(game.title())));
+        // A game owned under its French title is recognised by its number.
+        Set<Object> ownedIds = ownedGames.stream().map(game -> game.attributes().get("igdbId")).collect(Collectors.toSet());
         List<DiscoveryCandidate> suggestions = new ArrayList<>();
-        ownedGames.stream()
+        ownedWorks.likedOfType(entityType.id()).stream()
+                .map(OwnedWorks.Liked::work)
                 .filter(game -> game.attributes().get("igdbId") instanceof String id && !id.isBlank())
                 .limit(MAX_OWNED_GAMES_EXAMINED)
                 .forEach(game -> similarTo(game).stream()
+                        .filter(similar -> !ownedIds.contains(similar.externalId()))
                         .filter(similar -> seen.add(TexteRecherche.normaliser(similar.title())))
                         .limit(MAX_PER_OWNED_GAME)
                         .forEach(similar -> suggestions.add(new DiscoveryCandidate(

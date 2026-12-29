@@ -10,6 +10,7 @@ import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.testing.InMemoryEntityRepository;
+import com.iozycore.core.testing.InMemoryExperienceRepository;
 import com.iozycore.core.testing.InMemoryOwnershipRepository;
 import org.junit.jupiter.api.Test;
 
@@ -68,7 +69,7 @@ class BoardGameDiscoveryTest {
     void does_not_start_from_the_games_of_other_accounts() {
         game("Azul");
         BoardGameDiscovery discovery = new BoardGameDiscovery(
-                new OwnedWorks(entities, new InMemoryOwnershipRepository()),
+                new OwnedWorks(entities, new InMemoryOwnershipRepository(), new InMemoryExperienceRepository()),
                 new StubThings(Map.of("Azul", Set.of("A", "B"), "Sagrada", Set.of("A", "B"))), new StubHotList("Sagrada"));
 
         assertThat(discovery.discover(EntityTypeFixtures.BOARD_GAME)).isEmpty();

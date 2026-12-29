@@ -79,6 +79,24 @@ public class AniListMetadataProvider implements MetadataProvider {
               }
             }""";
 
+    /** Up to 50 works in ONE request: AniList allows 30 requests per minute. */
+    private static final String READERS_QUERY = """
+            query ($ids: [Int]) {
+              Page(perPage: 50) {
+                media(idMal_in: $ids, type: MANGA) {
+                  idMal
+                  recommendations(sort: [RATING_DESC], perPage: 10) {
+                    nodes { rating mediaRecommendation {
+                      id idMal type isAdult format status volumes
+                      startDate { year }
+                      title { romaji english native }
+                      coverImage { large }
+                    } }
+                  }
+                }
+              }
+            }""";
+
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
@@ -100,7 +118,7 @@ public class AniListMetadataProvider implements MetadataProvider {
     }
 
     private List<MetadataCandidate> searchOrThrow(String query) {
-        return ask(QUERY, query, this::parse);
+        return ask(QUERY, Map.of("q", query), this::parse);
     }
 
     /**
@@ -109,16 +127,30 @@ public class AniListMetadataProvider implements MetadataProvider {
      * @throws SourceUnavailableException when AniList did not answer
      */
     public List<MetadataCandidate> worksBy(String author) {
-        return ask(AUTHOR_QUERY, author, this::parseWorksOfAuthor);
+        return ask(AUTHOR_QUERY, Map.of("q", author), this::parseWorksOfAuthor);
     }
 
-    private interface Reader {
-        List<MetadataCandidate> read(String body) throws Exception;
+    /** A work the readers of another one recommend, and how many votes this advice has. */
+    public record ReaderPick(String fromMalId, MetadataCandidate work, int votes) {
     }
 
-    private List<MetadataCandidate> ask(String graphQl, String query, Reader reader) {
+    /**
+     * What the readers of these mangas recommend, novels left out.
+     *
+     * @param malIds the MyAnimeList ids of the mangas, 50 at most
+     * @throws SourceUnavailableException when AniList did not answer
+     */
+    public List<ReaderPick> pickedByReadersOf(List<Integer> malIds) {
+        return ask(READERS_QUERY, Map.of("ids", malIds), this::parseReaderPicks);
+    }
+
+    private interface Reader<T> {
+        T read(String body) throws Exception;
+    }
+
+    private <T> T ask(String graphQl, Map<String, Object> variables, Reader<T> reader) {
         try {
-            String body = objectMapper.writeValueAsString(Map.of("query", graphQl, "variables", Map.of("q", query)));
+            String body = objectMapper.writeValueAsString(Map.of("query", graphQl, "variables", variables));
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(ENDPOINT))
                     .timeout(Duration.ofSeconds(8))
@@ -128,13 +160,13 @@ public class AniListMetadataProvider implements MetadataProvider {
                     .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                throw new SourceUnavailableException("AniList answered " + response.statusCode() + " for the query '" + query + "'");
+                throw new SourceUnavailableException("AniList answered " + response.statusCode() + " for the query " + variables);
             }
             return reader.read(response.body());
         } catch (SourceUnavailableException e) {
             throw e;
         } catch (Exception e) {
-            throw new SourceUnavailableException("AniList call failed for '" + query + "': " + e.getMessage(), e);
+            throw new SourceUnavailableException("AniList call failed for " + variables + ": " + e.getMessage(), e);
         }
     }
 
@@ -154,6 +186,21 @@ public class AniListMetadataProvider implements MetadataProvider {
             }
         }
         return candidates(works);
+    }
+
+    /** Package-private for the tests. */
+    List<ReaderPick> parseReaderPicks(String body) throws Exception {
+        List<ReaderPick> picks = new ArrayList<>();
+        for (JsonNode media : objectMapper.readTree(body).path("data").path("Page").path("media")) {
+            for (JsonNode node : media.path("recommendations").path("nodes")) {
+                JsonNode work = node.path("mediaRecommendation");
+                if ("MANGA".equals(work.path("type").asString("")) && !"NOVEL".equals(work.path("format").asString(""))) {
+                    candidates(List.of(work)).forEach(candidate -> picks.add(new ReaderPick(
+                            media.path("idMal").asString(""), candidate, node.path("rating").asInt(0))));
+                }
+            }
+        }
+        return picks;
     }
 
     private static List<MetadataCandidate> candidates(Iterable<JsonNode> works) {

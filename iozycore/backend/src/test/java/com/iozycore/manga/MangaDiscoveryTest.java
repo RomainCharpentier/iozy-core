@@ -22,7 +22,7 @@ import static com.iozycore.core.testing.OwnedWorksFixtures.everythingOwnedIn;
 import static com.iozycore.core.testing.OwnedWorksFixtures.owned;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ideas of mangas: the other works of the authors this account owns. */
+/** Ideas of mangas: what the readers of the liked works recommend, or else the other works of their authors. */
 class MangaDiscoveryTest {
 
     private final InMemoryEntityRepository entities = new InMemoryEntityRepository();
@@ -82,13 +82,73 @@ class MangaDiscoveryTest {
         InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
         ownerships.save(owned(berserk));
 
-        new MangaDiscovery(new OwnedWorks(entities, ownerships), experiences, aniList).discover(EntityTypeFixtures.MANGA);
+        new MangaDiscovery(new OwnedWorks(entities, ownerships, experiences), entities, aniList).discover(EntityTypeFixtures.MANGA);
 
         assertThat(aniList.asked).containsExactly("Kentarou Miura");
     }
 
+    @Test
+    void the_readers_of_the_best_rated_works_speak_first_and_those_of_a_disliked_one_are_not_heard() {
+        rated(read("Berserk", "2"), 9);
+        read("Monster", "1");
+        rated(read("Naruto", "11"), 3);
+        aniList.picks = List.of(pick("1", "Pluto", 200), pick("2", "Vinland Saga", 200), pick("2", "Monster", 900),
+                pick("11", "Bleach", 900), pick("1", "Barely Known", 14));
+
+        assertThat(discover()).extracting(DiscoveryCandidate::title, DiscoveryCandidate::reason).containsExactly(
+                org.assertj.core.groups.Tuple.tuple("Vinland Saga", "Conseillé par les lecteurs de Berserk"),
+                org.assertj.core.groups.Tuple.tuple("Pluto", "Conseillé par les lecteurs de Monster"));
+        assertThat(aniList.asked).isEmpty();
+    }
+
+    @Test
+    void a_work_recommended_from_two_liked_ones_passes_before_a_work_recommended_once() {
+        read("Berserk", "2");
+        read("Monster", "1");
+        aniList.picks = List.of(pick("1", "Pluto", 300), pick("1", "Vagabond", 100), pick("2", "Vagabond", 100));
+
+        assertThat(discover()).extracting(DiscoveryCandidate::title).containsExactly("Vagabond", "Pluto");
+    }
+
+    @Test
+    void one_great_favorite_does_not_take_all_the_places() {
+        rated(read("Berserk", "2"), 10);
+        read("Monster", "1");
+        aniList.picks = List.of(pick("2", "Vagabond", 900), pick("2", "Claymore", 800), pick("1", "Pluto", 20));
+
+        assertThat(discover()).extracting(DiscoveryCandidate::title).containsExactly("Vagabond", "Pluto", "Claymore");
+    }
+
+    @Test
+    void a_work_of_the_shared_catalog_keeps_its_french_title() {
+        Entity monster = read("Monster", "1");
+        read("L'Attaque des Titans", "Shingeki no Kyojin"); // the stub uses the title as id
+        aniList.picks = List.of(pick("1", "Shingeki no Kyojin", 200));
+        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
+        ownerships.save(owned(monster));
+
+        assertThat(new MangaDiscovery(new OwnedWorks(entities, ownerships, experiences), entities, aniList)
+                .discover(EntityTypeFixtures.MANGA)).extracting(DiscoveryCandidate::title).containsExactly("L'Attaque des Titans");
+    }
+
+    private Entity read(String title, String malId) {
+        Entity manga = manga(title, "Author of " + title);
+        manga.setAttribute("malId", malId);
+        entities.save(manga);
+        return manga;
+    }
+
+    private void rated(Entity manga, int rating) {
+        experiences.save(Experience.record_(manga.id(), null, "READ", LocalDate.now(), rating, null));
+    }
+
+    private static AniListMetadataProvider.ReaderPick pick(String fromMalId, String title, int votes) {
+        return new AniListMetadataProvider.ReaderPick(fromMalId,
+                new MetadataCandidate("ANILIST", title, title, null, Map.of("titleRomaji", title, "malId", title)), votes);
+    }
+
     private List<DiscoveryCandidate> discover() {
-        return new MangaDiscovery(everythingOwnedIn(entities), experiences, aniList).discover(EntityTypeFixtures.MANGA);
+        return new MangaDiscovery(everythingOwnedIn(entities, experiences), entities, aniList).discover(EntityTypeFixtures.MANGA);
     }
 
     private Entity manga(String title, String author) {
@@ -105,7 +165,13 @@ class MangaDiscoveryTest {
 
     private static class StubAniList extends AniListMetadataProvider {
         Map<String, List<MetadataCandidate>> answers = Map.of();
+        List<ReaderPick> picks = List.of();
         final List<String> asked = new ArrayList<>();
+
+        @Override
+        public List<ReaderPick> pickedByReadersOf(List<Integer> malIds) {
+            return picks;
+        }
 
         @Override
         public List<MetadataCandidate> worksBy(String author) {

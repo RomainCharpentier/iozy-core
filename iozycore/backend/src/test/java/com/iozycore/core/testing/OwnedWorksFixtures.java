@@ -20,13 +20,18 @@ public final class OwnedWorksFixtures {
      * catalog they build.
      */
     public static OwnedWorks everythingOwnedIn(InMemoryEntityRepository entities) {
+        return everythingOwnedIn(entities, new InMemoryExperienceRepository());
+    }
+
+    /** The same, with the ratings of the account. */
+    public static OwnedWorks everythingOwnedIn(InMemoryEntityRepository entities, InMemoryExperienceRepository experiences) {
         InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository() {
             @Override
             public List<Ownership> findAll() {
                 return entities.all().stream().map(OwnedWorksFixtures::owned).toList();
             }
         };
-        return new OwnedWorks(entities, ownerships);
+        return new OwnedWorks(entities, ownerships, experiences);
     }
 
     /** An active ownership of this entity by the current account. */

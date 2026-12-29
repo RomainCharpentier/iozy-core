@@ -7,13 +7,18 @@ import java.util.List;
 
 /**
  * Extension point of the core: a universe proposes works close to the owned
- * ones, from a signal of its own (same author for mangas, similar games at
- * IGDB, shared mechanics for board games). The home page uses it for its ideas
- * when the language model gives none.
+ * ones, from a signal of its own (the votes of readers for mangas, similar games
+ * at IGDB, shared mechanics for board games). The home page uses it for its ideas
+ * when the language model gives none, or before it (see {@link #leads}).
  */
 public interface DiscoverySource {
 
     boolean supports(EntityType entityType);
+
+    /** Its ideas are good enough to come before the model: the model is asked only when there are none. */
+    default boolean leads() {
+        return false;
+    }
 
     /** Best first, never an owned work. Never throws: a silent source gives an empty list. */
     List<DiscoveryCandidate> discover(EntityType entityType);

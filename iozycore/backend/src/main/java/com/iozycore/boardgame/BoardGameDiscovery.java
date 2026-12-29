@@ -56,7 +56,8 @@ public class BoardGameDiscovery implements DiscoverySource {
     public List<DiscoveryCandidate> discover(EntityType entityType) {
         List<Entity> ownedGames = ownedWorks.ofType(entityType.id());
         Map<String, Set<String>> traitsByOwnedTitle = new LinkedHashMap<>();
-        ownedGames.stream()
+        ownedWorks.likedOfType(entityType.id()).stream()
+                .map(OwnedWorks.Liked::work)
                 .filter(game -> game.attributes().get("bggId") instanceof String id && !id.isBlank())
                 .limit(MAX_OWNED_GAMES_EXAMINED)
                 .forEach(game -> thing((String) game.attributes().get("bggId"))
@@ -67,8 +68,11 @@ public class BoardGameDiscovery implements DiscoverySource {
         Set<String> ownedTitles = ownedGames.stream()
                 .map(game -> TexteRecherche.normaliser(game.title()))
                 .collect(Collectors.toSet());
+        // A game owned under its French title is recognised by its number.
+        Set<Object> ownedIds = ownedGames.stream().map(game -> game.attributes().get("bggId")).collect(Collectors.toSet());
         List<Close> found = new ArrayList<>();
         hotGames().stream()
+                .filter(hot -> !ownedIds.contains(hot.externalId()))
                 .filter(hot -> !ownedTitles.contains(TexteRecherche.normaliser(hot.title())))
                 .limit(MAX_HOT_GAMES_EXAMINED)
                 .forEach(hot -> thing(hot.externalId()).ifPresent(thing -> traitsByOwnedTitle.entrySet().stream()

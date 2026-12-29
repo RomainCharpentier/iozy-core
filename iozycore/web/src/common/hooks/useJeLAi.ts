@@ -8,9 +8,13 @@ import { titreLigne } from '@/common/lib/libellesAchat'
 import { useToast } from '@/common/lib/toast'
 import type { AcquiredDto, ToBuyLineDto } from '@/common/types/api'
 
-/** The key of a line: a work brings one grouped line, and one per release ahead. */
+/**
+ * The key of a line: a work brings one grouped line, and one per release
+ * ahead. The grouped line keeps its key when its next volume is taken, so its
+ * card and its panel stay in place.
+ */
 export function cleLigne(ligne: ToBuyLineDto): string {
-  return `${ligne.entityId}:${ligne.kind}:${ligne.elements[0]?.key ?? ''}`
+  return `${ligne.entityId}:${ligne.kind}${ligne.kind === 'UPCOMING' ? `:${ligne.elements[0]?.key ?? ''}` : ''}`
 }
 
 /** The list once "Je l'ai" took the first element of one line: the rest of the line stays. */

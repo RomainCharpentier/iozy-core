@@ -1,10 +1,10 @@
 /**
- * <b>The "À acheter" page (lot 216), as it reads.</b>
+ * <b>"Mes manques", as it reads (owner's mockup, 2026-12-29).</b>
  *
  * The network is simulated, the rest is real (QueryClient, router, toast
- * context). What is checked is the text on screen: the month spent, the
- * budget or its absence, the list, "Je l'ai" that answers at once and can
- * be undone, and the empty states.
+ * context). What is checked is the text on screen: one card per series with the
+ * next volume to buy, the button that registers it and can be undone, the
+ * panel of everything a series lacks, the sums, and the empty states.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
@@ -123,14 +123,13 @@ describe('the to-buy page', () => {
     afficher()
 
     const bilan = await screen.findByRole('region', { name: 'Pour tout avoir' })
-    // Catan has no price: it is counted, never guessed, and the sum of two out of three is not the headline.
-    await waitFor(() => expect(bilan).toHaveTextContent(/3en vente · ≈ 15,90\s€ pour les 2 dont le prix est connu/))
-    expect(bilan).toHaveTextContent(/Déjà payé pour ta collection2\s340,00\s€/)
-    expect(bilan).toHaveTextContent('12 exemplaires sans prix, non comptés')
+    // Catan has no price: it is counted, never guessed.
+    await waitFor(() => expect(bilan).toHaveTextContent(/3 en vente, pas encore chez toi ≈ 15,90\s€ pour les 2 au prix connu/))
+    const valeurs = screen.getByRole('region', { name: 'Ta collection' })
+    expect(valeurs).toHaveTextContent(/2\s340,00\s€ déjà payés, 12 sans prix/)
     // What it is worth, new and second-hand, each from known prices only.
-    await waitFor(() => expect(bilan).toHaveTextContent(/Vaut en neuf≈ 2\s900,00\s€/))
-    expect(bilan).toHaveTextContent(/Vaut en occasion≈ 1\s100,00\s€/)
-    expect(bilan).toHaveTextContent('Prix connu pour 190 sur 192 en neuf, 150 en occasion')
+    await waitFor(() => expect(valeurs).toHaveTextContent(/≈ 2\s900,00\s€ en neuf, prix connu pour 190 sur 192/))
+    expect(valeurs).toHaveTextContent(/≈ 1\s100,00\s€ en occasion, prix connu pour 150 sur 192/)
     expect(screen.queryByText(/budget/i)).not.toBeInTheDocument()
   })
 
@@ -140,20 +139,42 @@ describe('the to-buy page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Mes manques' })).toBeInTheDocument()
   })
 
-  it('puts what to buy under its type: a series with a chip per missing element, a wish as one object', async () => {
+  it('shows one card per series with its next volume, and the wishes apart', async () => {
     afficher()
 
-    expect(await screen.findByRole('heading', { name: 'Mangas' })).toBeInTheDocument()
-    expect(screen.getByText('2 tomes')).toBeInTheDocument()
-    const manques = screen.getByRole('list', { name: 'Ce qui manque de Frieren' })
-    expect(manques).toHaveTextContent('T. 11T. 12')
-    expect(screen.getByRole('heading', { name: 'Jeux de société' })).toBeInTheDocument()
-    expect(screen.getByText('1 objet')).toBeInTheDocument()
-    expect(screen.getByText('Catan : Marins')).toBeInTheDocument()
-    expect(screen.getByText('dans tes envies')).toBeInTheDocument()
+    const envies = await screen.findByRole('region', { name: /^Tes envies/ })
+    expect(envies).toHaveTextContent('Catan : MarinsJeux de société')
+    const suite = screen.getByRole('region', { name: /^À continuer/ })
+    expect(suite).toHaveTextContent('FrierenTome 11puis 1 autre')
+    expect(within(suite).getByRole('button', { name: 'J’ai le 11 de Frieren' })).toBeInTheDocument()
+    // A single object opens its page; there is nothing more to choose in it.
+    expect(within(envies).getByRole('link', { name: /Catan : Marins/ })).toHaveAttribute('href', '/entity/catan')
   })
 
-  it('counts the volumes of a numbered series, never the expansions of a game', async () => {
+  it('keeps one category at a time, in the cards and in the count', async () => {
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Jeux de société' }))
+    expect(screen.queryByText('Frieren')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Pour tout avoir' })).toHaveTextContent('1 en vente')
+    // The sums of the collection are of all of it: they do not stand beside one category.
+    expect(screen.queryByRole('region', { name: 'Ta collection' })).not.toBeInTheDocument()
+  })
+
+  it('sets apart what comes later, with its date and no button', async () => {
+    api.listToBuy.mockResolvedValue([
+      { ...FRIEREN, kind: 'UPCOMING', elements: [{ ...FRIEREN.elements[0], state: 'UPCOMING', releaseDate: '2099-01-21' }] },
+    ])
+    afficher()
+
+    const futur = await screen.findByRole('region', { name: /^À paraître/ })
+    expect(futur).toHaveTextContent(/Tome 11sort le 21 janvier/)
+    expect(within(futur).queryByRole('button', { name: /^J’ai/ })).not.toBeInTheDocument()
+    // It is not on sale: not counted.
+    expect(screen.getByText('Rien')).toBeInTheDocument()
+  })
+
+  it('calls a series almost complete from half of its volumes, never a game by its expansions', async () => {
     const wonders: ToBuyLineDto = {
       ...FRIEREN,
       entityId: 'wonders',
@@ -171,26 +192,55 @@ describe('the to-buy page', () => {
     })
     oeuvres.listWorks.mockResolvedValue([
       { ...oeuvre('frieren', 10, 13, []), coverImageUrl: null, collectorStatus: 'ONGOING', missingCount: 3, nextReleaseDate: null, lastMovedAt: null },
-      { ...oeuvre('wonders', 2, 29, []), coverImageUrl: null, collectorStatus: 'ONGOING', missingCount: 27, nextReleaseDate: null, lastMovedAt: null },
+      { ...oeuvre('wonders', 28, 29, []), coverImageUrl: null, collectorStatus: 'ONGOING', missingCount: 1, nextReleaseDate: null, lastMovedAt: null },
     ])
-    oeuvres.fetchPocket.mockResolvedValue([oeuvre('frieren', 10, 13, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), oeuvre('wonders', 2, 29, [])])
+    oeuvres.fetchPocket.mockResolvedValue([oeuvre('frieren', 10, 13, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), oeuvre('wonders', 28, 29, [])])
     afficher()
 
-    expect(await screen.findByText('10 sur 13')).toBeInTheDocument()
-    expect(await screen.findByRole('list', { name: 'Ce qui manque de 7 Wonders' })).toHaveTextContent('ArmadaBabel')
-    expect(screen.queryByText('0 sur 29')).not.toBeInTheDocument()
-    // The line shows the box of the game, not the cover of its first missing expansion.
-    expect(screen.getByRole('link', { name: '7 Wonders : ouvrir la fiche' }).querySelector('img')?.getAttribute('src')).toContain('boite.jpg')
+    expect(await screen.findByRole('region', { name: /^Bientôt complètes/ })).toHaveTextContent('Frieren')
+    const suite = screen.getByRole('region', { name: /^À continuer/ })
+    expect(suite).toHaveTextContent('7 WondersArmada')
+    expect(within(suite).getByRole('button', { name: 'J’ai Armada de 7 Wonders' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Frieren/ }))
+    expect(screen.getByRole('dialog', { name: 'Ce qui manque de Frieren' })).toHaveTextContent('10 sur 13, il en manque 2')
   })
 
-  it('chooses one element alone with its chip', async () => {
+  it('registers the next volume in one click, and shows the one after', async () => {
+    api.acquireElement.mockImplementation(async () => {
+      api.listToBuy.mockResolvedValue([{ ...FRIEREN, elements: [FRIEREN.elements[1]] }, CATAN])
+      return { ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false }
+    })
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'J’ai le 11 de Frieren' }))
+    expect(await screen.findByRole('button', { name: 'J’ai le 12 de Frieren' })).toBeInTheDocument()
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('Frieren, tome\u00a011 : dans ta collection'))
+    expect(api.acquireElement).toHaveBeenCalledTimes(1)
+    expect(api.acquireElement).toHaveBeenCalledWith('frieren', 'volume-11')
+  })
+
+  it('does not register the volume after on a double click', async () => {
     api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false })
     afficher()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Tome 12, Frieren' }))
-    expect(screen.getByRole('button', { name: 'Tome 12, Frieren' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('region', { name: 'Ce que tu as choisi' })).toHaveTextContent('1 choisi')
-    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'J’ai le 11 de Frieren' }))
+    await waitFor(() => expect(messages).toHaveLength(1))
+    expect(api.acquireElement).toHaveBeenCalledTimes(1)
+  })
+
+  it('chooses one volume alone in the panel of its series', async () => {
+    api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false })
+    afficher()
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren/ }))
+    const volet = screen.getByRole('dialog', { name: 'Ce qui manque de Frieren' })
+    expect(within(volet).getByRole('link', { name: 'Frieren' })).toHaveAttribute('href', '/entity/frieren')
+    expect(within(volet).getByRole('button', { name: 'Je l’ai' })).toBeDisabled()
+    await userEvent.click(within(volet).getByRole('button', { name: 'Tome 12, Frieren' }))
+    expect(within(volet).getByRole('button', { name: 'Tome 12, Frieren' })).toHaveAttribute('aria-pressed', 'true')
+    expect(volet).toHaveTextContent('1 choisi')
+    await userEvent.click(within(volet).getByRole('button', { name: 'Je l’ai' }))
     await waitFor(() => expect(api.acquireElement).toHaveBeenCalledWith('frieren', 'volume-12'))
     expect(api.acquireElement).toHaveBeenCalledTimes(1)
   })
@@ -204,7 +254,7 @@ describe('the to-buy page', () => {
     expect(await screen.findByText(/^sorti le \d+ \p{L}+$/u)).toBeInTheDocument()
   })
 
-  it('says what the missing volumes cost, and "prix ?" when nothing is known', async () => {
+  it('says what the missing volumes cost, and nothing when no price is known', async () => {
     analyse.getNearCompleteSuggestions.mockResolvedValue([
       {
         entityId: 'frieren', seriesTitle: 'Frieren', editionName: 'Ki-oon', ownedCount: 10, totalVolumes: 12, missingCount: 2,
@@ -212,14 +262,13 @@ describe('the to-buy page', () => {
       },
     ])
     afficher()
-    // The line and its type say the same. The wish has no price, and says so.
-    expect(await screen.findByText(/^≈ 15,90\s€$/)).toBeInTheDocument()
-    expect(screen.getByText(/^2 tomes · ≈ 15,90\s€$/)).toBeInTheDocument()
-    expect(screen.getByText('prix ?')).toBeInTheDocument()
+    expect(await screen.findByText(/^puis 1 autre/)).toHaveTextContent(/^puis 1 autre · ≈ 15,90\s€ \(marché\)$/)
+    expect(screen.queryByText(/prix \?/)).not.toBeInTheDocument()
   })
 
-  it('chooses lines, then "Je les ai" takes them at once, and "Annuler" undoes all', async () => {
+  it('chooses volumes, then "Je les ai" takes them at once, and "Annuler" undoes all', async () => {
     let repondre: (valeur: unknown) => void = () => {}
+    api.listToBuy.mockResolvedValue([{ ...FRIEREN, elements: [FRIEREN.elements[0], { ...FRIEREN.elements[1], state: 'WANTED' }] }])
     api.acquireElement
       .mockResolvedValueOnce({ ownershipId: 'o1', entityId: 'frieren', variantId: null, wishRemoved: false })
       .mockReturnValueOnce(new Promise((r) => (repondre = r)))
@@ -227,44 +276,68 @@ describe('the to-buy page', () => {
     envies.addToWishlist.mockResolvedValue({})
     afficher()
 
-    // Choosing does nothing yet (A-22): the gesture is in the bar.
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Frieren, tome\u00a011' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Choisir Catan : Marins' }))
+    // Choosing does nothing yet (A-22): the gesture is at the bottom of the panel.
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tout choisir' }))
     expect(api.acquireElement).not.toHaveBeenCalled()
-    const barre = screen.getByRole('region', { name: 'Ce que tu as choisi' })
-    expect(barre).toHaveTextContent('2 choisis')
+    expect(screen.getByRole('dialog')).toHaveTextContent('2 choisis')
 
     await userEvent.click(screen.getByRole('button', { name: 'Je les ai' }))
-    // Before the server answers, both lines are gone, and the next volume shows.
-    await waitFor(() => expect(screen.queryByText('Catan : Marins')).not.toBeInTheDocument())
-    expect(screen.getByText('Frieren, tome 12')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Ce que tu as choisi' })).not.toBeInTheDocument()
+    // Before the server answers, the series is gone, and its panel with it.
+    await waitFor(() => expect(screen.queryByText('Frieren')).not.toBeInTheDocument())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
-    repondre({ ownershipId: 'o2', entityId: 'catan', variantId: null, wishRemoved: true })
+    repondre({ ownershipId: 'o2', entityId: 'frieren', variantId: null, wishRemoved: true })
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('2 ajouts dans ta collection'))
     messages.at(-1)!.actions.find((a) => a.label === 'Annuler')!.onAction()
-    await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'catan' }))
+    await waitFor(() => expect(envies.addToWishlist).toHaveBeenCalledWith({ entityId: 'frieren' }))
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o1')
     expect(possessions.deleteOwnership).toHaveBeenCalledWith('o2')
   })
 
-  it('keeps what was not added chosen when the server refuses one', async () => {
-    api.acquireElement.mockRejectedValue(new Error('non'))
+  it('registers two cards one after the other, reads the list again once, and says it once', async () => {
+    const answers: (() => void)[] = []
+    api.acquireElement.mockImplementation(
+      (entityId: string) => new Promise((resolve) => answers.push(() => resolve({ ownershipId: `o-${entityId}`, entityId, variantId: null, wishRemoved: false }))),
+    )
     afficher()
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Frieren, tome\u00a011' }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Choisir Catan : Marins' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Je les ai' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'J’ai le 11 de Frieren' }))
+    // The keyboard stays on the card: its button now names the next volume.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'J’ai le 12 de Frieren' })).toHaveFocus())
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai : Catan : Marins' }))
+    await waitFor(() => expect(screen.queryByText('Catan : Marins')).not.toBeInTheDocument())
+    expect(api.acquireElement).toHaveBeenCalledTimes(1)
+
+    const reads = api.listToBuy.mock.calls.length
+    answers[0]()
+    await waitFor(() => expect(api.acquireElement).toHaveBeenCalledTimes(2))
+    expect(api.listToBuy.mock.calls.length).toBe(reads)
+    expect(messages).toHaveLength(0)
+
+    answers[1]()
+    await waitFor(() => expect(messages.at(-1)?.texte).toBe('2 ajouts dans ta collection'))
+    expect(messages).toHaveLength(1)
+    messages[0].actions.find((a) => a.label === 'Annuler')!.onAction()
+    await waitFor(() => expect(possessions.deleteOwnership).toHaveBeenCalledWith('o-catan'))
+    expect(possessions.deleteOwnership).toHaveBeenCalledWith('o-frieren')
+  })
+
+  it('keeps what was not added chosen when the server refuses one', async () => {
+    api.acquireElement.mockImplementation(() => new Promise((_, reject) => setTimeout(() => reject(new Error('non')), 50)))
+    afficher()
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tome 11, Frieren' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
 
     await waitFor(() => expect(messages.at(-1)?.texte).toMatch(/^Impossible d'ajouter/))
-    expect(await screen.findByRole('region', { name: 'Ce que tu as choisi' })).toHaveTextContent('2 choisis')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tome 11, Frieren' })).toHaveAttribute('aria-pressed', 'true'))
   })
 
   it('asks no price after "Je l’ai": the server notes the one it knows', async () => {
     api.acquireElement.mockResolvedValue({ ownershipId: 'o1', entityId: 'catan', variantId: null, wishRemoved: true })
     afficher()
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’ai : Catan : Marins' }))
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('Catan : Marins : dans ta collection'))
     expect(messages.at(-1)!.actions.map((a) => a.label)).toEqual(['Annuler'])
   })
@@ -395,31 +468,30 @@ describe('the to-buy page', () => {
     expect(screen.getByRole('dialog', { name: 'Pas celui-ci : Catan' })).toBeInTheDocument()
   })
 
-  it('empties the choice on Escape', async () => {
+  it('closes the panel on Escape, back to its card', async () => {
     afficher()
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
-    expect(screen.getByRole('button', { name: 'Je l’ai' })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: /^Frieren/ }))
     await userEvent.keyboard('{Escape}')
-    expect(screen.queryByRole('region', { name: 'Ce que tu as choisi' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Frieren/ })).toHaveFocus()
   })
 
   it('puts the line back and says why when the server refuses', async () => {
     api.acquireElement.mockRejectedValue(new Error('Tu as déjà « Catan : Marins »'))
     afficher()
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Choisir Catan : Marins' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’ai : Catan : Marins' }))
     await waitFor(() => expect(messages.at(-1)?.texte).toBe('Impossible d\'ajouter Catan : Marins : Tu as déjà « Catan : Marins »'))
     expect(await screen.findByText('Catan : Marins')).toBeInTheDocument()
   })
 
-  it('gives a guest no round to choose', async () => {
+  it('gives a guest nothing to register', async () => {
     auth.estInvite = true
     afficher()
 
     expect(await screen.findByText('Catan : Marins')).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(J’ai|Je l’ai|Autres choix)/ })).not.toBeInTheDocument()
   })
 
   it('folds the paused series at the bottom, and "Je reprends" brings one back', async () => {
@@ -444,13 +516,12 @@ describe('the to-buy page', () => {
     let refuse: (error: Error) => void = () => {}
     api.listToBuy.mockReturnValue(new Promise((_ok, no) => { refuse = no }))
     afficher()
-    const total = await screen.findByRole('region', { name: 'Pour tout avoir' })
-    expect(within(total).queryByText('Rien')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mes manques' })).toBeInTheDocument()
+    expect(screen.queryByText(/^Rien/)).not.toBeInTheDocument()
 
     await act(async () => refuse(new Error('Serveur injoignable')))
     expect(await screen.findByText('Serveur injoignable')).toBeInTheDocument()
-    expect(within(total).queryByText('Rien')).not.toBeInTheDocument()
-    expect(within(total).queryByText('Rien en vente pour l’instant')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Rien/)).not.toBeInTheDocument()
   })
 
   it('says when there is nothing to buy and nothing bought', async () => {
@@ -462,11 +533,10 @@ describe('the to-buy page', () => {
     afficher()
 
     expect(await screen.findByText('Rien à acheter pour l’instant.')).toBeInTheDocument()
-    expect(await screen.findByText('Aucun prix noté sur tes exemplaires')).toBeInTheDocument()
     // A zero is never written in large type (A-28): the slot holds a word.
     expect(screen.getByText('Rien')).toBeInTheDocument()
     // No known value either: a dash, never "0,00 €".
-    await waitFor(() => expect(screen.getByRole('region', { name: 'Pour tout avoir' })).toHaveTextContent('Vaut en occasion—'))
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Ta collection' })).toHaveTextContent('— en occasion'))
     expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
   })
 

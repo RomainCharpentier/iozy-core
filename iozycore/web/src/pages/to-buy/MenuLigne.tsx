@@ -12,6 +12,8 @@ const CHOIX: Record<'suivi' | 'envie', { arret: Arret; titre: string }[]> = {
   envie: [{ arret: 'WISH', titre: 'Retirer de mes envies' }],
 }
 
+const MENU_WIDTH = 256
+
 /** Second-hand sites, searched by a plain link: the app reads none of them (D-03). */
 const OCCASION = [
   { site: 'Vinted', adresse: (texte: string) => `https://www.vinted.fr/catalog?search_text=${encodeURIComponent(texte)}` },
@@ -42,6 +44,8 @@ export function MenuLigne({
   onEcarter?: () => void
 }) {
   const [ouvert, setOuvert] = useState(false)
+  // Under the button, moved sideways as much as the screen asks: a card can be on either edge.
+  const [left, setLeft] = useState(0)
   const bouton = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLUListElement>(null)
 
@@ -70,13 +74,17 @@ export function MenuLigne({
         aria-haspopup="menu"
         aria-expanded={ouvert}
         aria-label={`Autres choix pour ${ligne.title}`}
-        onClick={() => setOuvert((o) => !o)}
+        onClick={(event) => {
+          const { left: x, right } = event.currentTarget.getBoundingClientRect()
+          setLeft(Math.max(8, Math.min(right, window.innerWidth - 8) - MENU_WIDTH) - x)
+          setOuvert((o) => !o)
+        }}
         className="flex size-11 items-center justify-center rounded-full text-textDim hover:text-textPrimary"
       >
         <MoreHorizontal size={18} aria-hidden="true" />
       </button>
       {ouvert && (
-        <ul ref={menu} role="menu" aria-label={`Autres choix pour ${ligne.title}`} className="absolute top-full right-0 z-30 flex w-64 flex-col rounded-2xl bg-surface p-1.5 shadow-token-elevated ring-1 ring-line">
+        <ul ref={menu} role="menu" aria-label={`Autres choix pour ${ligne.title}`} style={{ left, width: MENU_WIDTH }} className="absolute top-full z-30 flex flex-col rounded-2xl bg-surface p-1.5 shadow-token-elevated ring-1 ring-line">
           {onEcarter && (
             <li role="none">
               <button

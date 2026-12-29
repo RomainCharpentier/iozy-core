@@ -40,16 +40,11 @@ function oeuvreEntiere(ligne: ToBuyLineDto): boolean {
 /**
  * The next one, not the rest (A-19): a line that continues a series is
  * titled by the next volume it lacks, never by the whole gap ("tomes 3 à
- * 77"). The others stay one tap away ("et 2 autres"). A wish is a choice
+ * 77"). The others stay one tap away ("puis 2 autres"). A wish is a choice
  * made volume by volume: it keeps all its volumes.
  */
 export function prochain(ligne: ToBuyLineDto): ToBuyLineDto {
   return ligne.kind === 'COMPLETE' && ligne.elements.length > 1 ? { ...ligne, elements: [ligne.elements[0]] } : ligne
-}
-
-/** What comes after the next one, in a line that continues a series: what "et 2 autres" unfolds. */
-export function apresLeProchain(ligne: ToBuyLineDto): ToBuyElementDto[] {
-  return ligne.kind === 'COMPLETE' ? ligne.elements.slice(1) : []
 }
 
 /**

@@ -4,16 +4,19 @@ import { useModalA11y } from '@/common/hooks/useModalA11y'
 
 /**
  * A panel of strong glass that slides in from the right, over the page it
- * belongs to (the listing analysis over "À acheter", lot 216). Full screen
+ * belongs to (a series, or the listing analysis, over "Mes manques"). Full screen
  * under 640 px. Escape and the close button both close it, and the focus
  * goes back to what opened it.
  */
 export function PanneauLateral({
   titre,
+  fermer = 'Fermer',
   onFermer,
   children,
 }: {
   titre: string
+  /** The name of the close button. */
+  fermer?: string
   onFermer: () => void
   children: ReactNode
 }) {
@@ -34,8 +37,8 @@ export function PanneauLateral({
         aria-label={titre}
         className="entree-douce iozy-verre iozy-verre--fort relative flex h-full w-full flex-col overflow-y-auto sm:w-[560px] sm:rounded-l-3xl"
       >
-        <div className="sticky top-0 z-10 flex justify-end p-2">
-          <button type="button" onClick={onFermer} aria-label="Fermer l’analyse" className="pilule-icone h-11 w-11">
+        <div className="pointer-events-none sticky top-0 z-10 flex justify-end p-2">
+          <button type="button" onClick={onFermer} aria-label={fermer} className="pointer-events-auto pilule-icone h-11 w-11">
             <X size={18} />
           </button>
         </div>

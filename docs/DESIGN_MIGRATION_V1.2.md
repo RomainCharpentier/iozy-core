@@ -4770,3 +4770,14 @@ Perdu : l'édition (« Kurokawa ») sous les jaquettes du profil ; elle reste su
 Constat du propriétaire (2026-12-29) : cliquer sur un ami faisait disparaître la barre de menu. `/u/pseudo` vivait hors de l'app, pour les visiteurs sans compte. Avec un compte (ou en visite), c'est maintenant une page de l'app comme les autres ; sans session, elle reste nue.
 
 Les amis du profil sont nommés : « 1 ami » ou « 6 amis » devant les photos, avec les pseudos jusqu'à quatre amis. Des photos seules ne disaient pas ce qu'elles étaient.
+
+## Lot 511 : Mes manques, une carte par série
+
+Maquette « la prochaine » choisie par le propriétaire (2026-12-29). Une série se dit par le prochain tome à acheter, avec sa jaquette, et non par la liste de ses trous.
+
+- Un clic sur « J'ai le 7 » enregistre ce tome et fait passer la carte au suivant ; « Annuler » dans le message. Le second clic d'un double clic est ignoré ; plusieurs cartes cliquées de suite partent l'une après l'autre et finissent en un seul message.
+- La carte ouvre un volet avec tout ce qui manque : on choisit, puis « Je les ai ».
+- Ordre : Vient de sortir, Tes envies, Bientôt complètes (la moitié des tomes ou plus), À continuer, À paraître. La catégorie choisie vit dans l'adresse (`?categorie=`).
+- Gardés : l'argent (déjà payé, valeur en neuf et en occasion), le prix par série, le menu « … », les séries en pause, abandonnées et les tomes écartés, le scan, le calendrier, l'analyse.
+
+Perdu : choisir des tomes de plusieurs séries d'un seul coup ; le choix se fait série par série. « 10 sur 13 » a quitté la carte ; il est dans le volet.

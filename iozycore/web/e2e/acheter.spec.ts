@@ -29,17 +29,12 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   // --- The bar leads to the page, and the page lists the wish
   await page.getByRole('navigation').getByRole('link', { name: /^Mes manques/ }).first().click()
   await expect(page).toHaveURL(/\/to-buy$/)
-  await expect(page.getByRole('heading', { name: 'Pour tout avoir' })).toBeVisible()
-  const rond = page.getByRole('checkbox', { name: `Choisir ${titre}` })
-  await expect(rond).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Pour tout avoir' })).toBeVisible()
+  const jeLAi = page.getByRole('button', { name: `Je l’ai : ${titre}` })
 
-  // --- Choose, then act from the bar (A-22): the line leaves at once, and the copy exists
-  await rond.click()
-  const barre = page.getByRole('region', { name: 'Ce que tu as choisi' })
-  await expect(barre).toContainText('1 choisi')
-  await barre.getByRole('button', { name: 'Je l’ai' }).click()
-  await expect(rond).toHaveCount(0)
-  await expect(barre).toHaveCount(0)
+  // --- One click: the card leaves at once, and the copy exists
+  await jeLAi.click()
+  await expect(jeLAi).toHaveCount(0)
   await expect(page.getByText(`${titre} : dans ta collection`)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeVisible()
 
@@ -54,7 +49,7 @@ test('a wish is on the list, and "Je l\'ai" moves it to the collection', async (
   // The wish it closed is gone too: it no longer comes back on reload.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Mes manques', level: 1 })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Pour tout avoir' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Pour tout avoir' })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: `Choisir ${titre}` })).toHaveCount(0)
 })
 
@@ -74,17 +69,25 @@ test('the listing analysis opens beside the list, and closes back to it', async 
   await expect(page.getByRole('heading', { name: 'Analyser une annonce' })).toBeVisible()
 })
 
-test('a series to continue shows what it lacks, where it stands, and what it costs', async ({ page }) => {
+test('a series to continue shows its next volume, all it lacks, and what it costs', async ({ page }) => {
   // Two volumes at 9 € of reference price, with no market reading; the basis
-  // is NAMED for a screen reader (lot 223). One chip per missing volume.
+  // is NAMED for a screen reader (lot 223).
   const titre = `Pluto ${Date.now()}`
   await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 8, tomesPossedes: [1, 2, 3, 4, 5, 6], prixNeufAuTome: 9 })
 
   await page.goto('/to-buy')
-  const ligne = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `${titre} : ouvrir la fiche` }) })
-  await expect(ligne).toContainText('6 sur 8')
-  await expect(ligne.getByRole('list', { name: `Ce qui manque de ${titre}` })).toHaveText('T. 7T. 8')
-  await expect(ligne).toContainText(/≈ 18,00\s€ \(théorique\)/)
+  const ligne = page.getByRole('region', { name: /^Bientôt complètes/ }).getByRole('listitem').filter({ hasText: titre })
+  await expect(ligne).toContainText('Tome 7')
+  await expect(ligne).toContainText(/puis 1 autre · ≈ 18,00\s€ \(théorique\)/)
+
+  // --- The series opens beside the page with all it lacks
+  await ligne.getByRole('button', { name: new RegExp(`^${titre}`) }).click()
+  const volet = page.getByRole('dialog', { name: `Ce qui manque de ${titre}` })
+  await expect(volet).toContainText('6 sur 8, il en manque 2')
+  await volet.getByRole('button', { name: `Tome 8, ${titre}` }).click()
+  await expect(volet).toContainText('1 choisi')
+  await page.keyboard.press('Escape')
+  await expect(volet).toHaveCount(0)
 
   // --- The next volume is searched second-hand by a plain link, ready-filled
   await ligne.getByRole('button', { name: `Autres choix pour ${titre}` }).click()
@@ -100,7 +103,7 @@ test('a series to continue shows what it lacks, where it stands, and what it cos
   await dialogue.getByRole('button', { name: 'Écarter' }).click()
   await expect(page.getByText(`${titre} : 1 écarté`)).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: `Tome 8, ${titre}` })).toHaveCount(0)
+  await expect(ligne).toContainText('le dernier qui te manque')
   await page.getByText(/^Écartés? · /).first().click()
   await page.getByRole('button', { name: `Je reprends ${titre}, Tome 8` }).click()
   await expect(page.getByRole('button', { name: `Je reprends ${titre}, Tome 8` })).toHaveCount(0)

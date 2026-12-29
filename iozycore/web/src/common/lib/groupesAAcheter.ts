@@ -1,6 +1,5 @@
 import type { ToBuyLineDto } from '@/common/types/api'
 import { libelleJour, libelleMois, parseReleaseDate } from '@/common/lib/releaseDate'
-import { apresLeProchain } from '@/common/lib/libellesAchat'
 
 /**
  * The four reasons of "À acheter" (A-19, maquette `a-acheter.html`): what is
@@ -62,32 +61,17 @@ function quand(date: string): string {
   return parts.precision === 'DAY' ? `le ${libelleJour(date).replace(/^\S+ /, '')}` : `en ${libelleMois(date).toLocaleLowerCase('fr')}`
 }
 
-/** Why the line is there, in a few words, for its group. */
-export function raisonDeLaLigne(ligne: ToBuyLineDto, groupe: keyof GroupesAAcheter, aujourdHui: string, typeLabel?: string): string {
+/** Why the line is there or what comes after it, in a few words, for its group; empty for a wish alone. */
+export function raisonDeLaLigne(ligne: ToBuyLineDto, groupe: keyof GroupesAAcheter, aujourdHui: string): string {
   const date = dateDeLaLigne(ligne)
-  const autres = apresLeProchain(ligne).length
-  const ensuite = autres > 0 ? ` · et ${autres} ${autres > 1 ? 'autres' : 'autre'} ensuite` : ''
-  if (groupe === 'sortis') return `${date ? `sorti ${quand(date)}` : 'sorti'}${ensuite}`
+  const autres = ligne.elements.length - 1
+  const ensuite = autres > 0 ? `puis ${autres} ${autres > 1 ? 'autres' : 'autre'}` : ''
+  if (groupe === 'sortis') return `${date ? `sorti ${quand(date)}` : 'sorti'}${ensuite && ` · ${ensuite}`}`
   if (groupe === 'bientot') {
     if (!date) return 'bientôt'
     const jours = joursJusqua(date, aujourdHui)
     const dans = jours === null ? '' : jours === 0 ? ' · aujourd’hui' : jours === 1 ? ' · demain' : ` · dans ${jours} jours`
     return `sort ${quand(date)}${dans}`
   }
-  if (groupe === 'envies') {
-    const element = ligne.elements[0]
-    const precision = element && element.key !== 'work' && !/^Tome \d+$/.test(element.label) ? ` · ${element.label}` : ''
-    return `${typeLabel ?? 'dans tes envies'}${precision}`
-  }
-  return autres > 0 ? `et ${autres} ${autres > 1 ? 'autres' : 'autre'} ensuite` : 'le dernier qui te manque'
-}
-
-/**
- * How many things are on sale and not here yet: the elements of every group
- * but "bientot" (Mes manques, the count of its tab). What comes later is in
- * the Frise view, not in this number.
- */
-export function compterEnVente(lignes: ToBuyLineDto[], aujourdHui: string): number {
-  const { sortis, suite, envies } = grouperLignes(lignes, aujourdHui)
-  return [...sortis, ...suite, ...envies].reduce((total, ligne) => total + Math.max(1, ligne.elements.length), 0)
+  return ensuite || (groupe === 'suite' ? 'le dernier qui te manque' : '')
 }

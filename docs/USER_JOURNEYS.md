@@ -213,12 +213,13 @@ Un tome voulu ne se replie jamais.
 **Statut** : `COMPLET`
 
 ### 13. Ajouter un tome manquant
-**Point de départ** : fiche ▸ un tome manquant, ou Mes manques ▸ « Je l'ai »
+**Point de départ** : fiche ▸ un tome manquant, ou Mes manques ▸ « J'ai le 7 »
 **Résultat** : un geste suffit, sans formulaire ; sur l'étagère, on choisit d'abord
-(Maj pour une plage), puis « Je les ai ». La progression, Collection et Mes
+(Maj pour une plage), puis « Je les ai ». Dans Mes manques, une carte par série : son
+bouton enregistre le prochain tome, la carte ouvre tout ce qui manque. La progression, Collection et Mes
 manques suivent ; le message propose « Annuler ». « Pas ce tome » l'écarte des
 manques, et se reprend.
-**Écrans** : `GrilleTomes`, `ArcActions`, `PopupTome`, `ListeManques`
+**Écrans** : `GrilleTomes`, `ArcActions`, `PopupTome`, `MissingCard`, `SeriesPanel`
 **Backend** : `POST /entities/quick-add`, `POST /works/{id}/elements/{clé}/own`
 **Statut** : `COMPLET`
 
@@ -394,7 +395,7 @@ ne l'a pas validée.
 ## 5. Parcours — Scan
 
 ### 32. Scanner un code-barres à la caméra
-**Point de départ** : la palette ▸ Scanner, ou Mes manques ▸ « Scanner en rayon »
+**Point de départ** : la palette ▸ Scanner, ou Mes manques ▸ « Scanner »
 **Préconditions** : une caméra et son autorisation. Le lecteur est celui du
 navigateur (`BarcodeDetector`, Chrome/Edge, Android) ou, sur Safari (iPhone) et
 Firefox, celui de l'app, chargé au démarrage du scan (lot 241).
@@ -812,7 +813,7 @@ jamais été calculé.
 ## 7. Parcours — Sorties, suivre, sans réseau
 
 ### 44. Consulter les sorties
-**Point de départ** : Mes manques ▸ la frise (`/to-buy?vue=frise`).
+**Point de départ** : Mes manques ▸ « Calendrier » (`/to-buy?vue=frise`).
 **Résultat** : une frise autour d'aujourd'hui : ce qui est sorti, « Aujourd'hui »,
 ce qui sort dans l'année. Toucher une sortie la choisit et ouvre son volet : où elle
 en est, sa date, d'où vient la date, « Je l'ai précommandé » (avec « Annuler ») et

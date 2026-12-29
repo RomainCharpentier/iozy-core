@@ -37,7 +37,7 @@ describe('the groups of "À acheter"', () => {
   })
 
   it('says when it came out and how many follow', () => {
-    expect(raisonDeLaLigne(ligne('COMPLETE', ['2026-11-27', null, null]), 'sortis', AUJOURDHUI)).toBe('sorti le 27 novembre · et 2 autres ensuite')
+    expect(raisonDeLaLigne(ligne('COMPLETE', ['2026-11-27', null, null]), 'sortis', AUJOURDHUI)).toBe('sorti le 27 novembre · puis 2 autres')
   })
 
   it('says in how many days a release comes', () => {

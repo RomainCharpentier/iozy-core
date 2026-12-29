@@ -10,9 +10,11 @@ import com.iozycore.core.api.dto.WorkDtos.WorkResponse;
 import com.iozycore.core.application.review.WorkReviewService;
 import com.iozycore.core.application.work.ElementAcquisition;
 import com.iozycore.core.application.work.WorkElementOwning;
+import com.iozycore.core.application.work.WorkLikedWithService;
 import com.iozycore.core.application.work.WorkReadModel;
 import com.iozycore.core.application.work.WorkRemarkService;
 import com.iozycore.core.application.work.WorkStoryService;
+import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +42,7 @@ public class WorkController {
     private final WorkReadModel works;
     private final WorkElementOwning owning;
     private final WorkStoryService story;
+    private final WorkLikedWithService likedWith;
     private final WorkReviewService reviews;
     private final ElementAcquisition acquisition;
     private final WorkRemarkService remarks;
@@ -59,6 +62,12 @@ public class WorkController {
     @GetMapping("/{entityId}/story")
     public WorkStoryService.Story story(@PathVariable UUID entityId) {
         return story.story(entityId);
+    }
+
+    @Operation(summary = "What the people who like this work also like, best first; empty when no source of its universe knows or answers")
+    @GetMapping("/{entityId}/liked-with")
+    public List<DiscoveryCandidate> likedWith(@PathVariable UUID entityId) {
+        return likedWith.likedWith(entityId);
     }
 
     @Operation(summary = "Every work the account owns or wishes, with its counts, most recently moved first")

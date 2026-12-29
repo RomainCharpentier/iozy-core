@@ -57,10 +57,22 @@ public class MangaDiscovery implements DiscoverySource {
     @Override
     public List<DiscoveryCandidate> discover(EntityType mangaType) {
         List<OwnedWorks.Liked> liked = ownedWorks.likedOfType(mangaType.id());
-        Set<String> seen = new HashSet<>();
-        ownedWorks.ofType(mangaType.id()).forEach(work -> titles(work.title(), work.attributes()).forEach(seen::add));
+        Set<String> seen = ownedTitles(mangaType);
         List<DiscoveryCandidate> picked = pickedByReaders(mangaType, liked, seen);
         return picked.isEmpty() ? fromTheSameAuthors(liked, seen) : picked;
+    }
+
+    @Override
+    public List<DiscoveryCandidate> likedWith(EntityType mangaType, Entity work) {
+        Set<String> seen = ownedTitles(mangaType);
+        titles(work.title(), work.attributes()).forEach(seen::add);
+        return pickedByReaders(mangaType, List.of(new OwnedWorks.Liked(work, 1)), seen);
+    }
+
+    private Set<String> ownedTitles(EntityType mangaType) {
+        Set<String> seen = new HashSet<>();
+        ownedWorks.ofType(mangaType.id()).forEach(work -> titles(work.title(), work.attributes()).forEach(seen::add));
+        return seen;
     }
 
     @Override

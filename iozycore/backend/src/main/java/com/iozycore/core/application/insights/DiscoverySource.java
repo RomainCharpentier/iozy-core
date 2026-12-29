@@ -1,5 +1,6 @@
 package com.iozycore.core.application.insights;
 
+import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.insights.DiscoveryCandidate;
 
@@ -22,4 +23,9 @@ public interface DiscoverySource {
 
     /** Best first, never an owned work. Never throws: a silent source gives an empty list. */
     List<DiscoveryCandidate> discover(EntityType entityType);
+
+    /** What the people who like this one work also like, whoever owns it. Same promises as {@link #discover}; empty when the universe has no such signal. */
+    default List<DiscoveryCandidate> likedWith(EntityType entityType, Entity work) {
+        return List.of();
+    }
 }

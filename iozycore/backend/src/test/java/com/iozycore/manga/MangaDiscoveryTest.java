@@ -133,6 +133,19 @@ class MangaDiscoveryTest {
                 .discover(EntityTypeFixtures.MANGA)).extracting(DiscoveryCandidate::title).containsExactly("L'Attaque des Titans");
     }
 
+    @Test
+    void the_ideas_of_one_work_come_from_its_readers_only_even_when_nobody_owns_it() {
+        Entity monster = read("Monster", "1");
+        Entity berserk = read("Berserk", "2");
+        InMemoryOwnershipRepository ownerships = new InMemoryOwnershipRepository();
+        ownerships.save(owned(berserk));
+        aniList.picks = List.of(pick("1", "Pluto", 200), pick("1", "Berserk", 900), pick("1", "Monster: Another", 900),
+                pick("2", "Vinland Saga", 900));
+
+        assertThat(new MangaDiscovery(new OwnedWorks(entities, ownerships, experiences), entities, aniList)
+                .likedWith(EntityTypeFixtures.MANGA, monster)).extracting(DiscoveryCandidate::title).containsExactly("Pluto");
+    }
+
     private Entity read(String title, String malId) {
         Entity manga = manga(title, "Author of " + title);
         manga.setAttribute("malId", malId);

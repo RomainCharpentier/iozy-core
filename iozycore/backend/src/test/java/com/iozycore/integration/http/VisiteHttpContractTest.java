@@ -133,6 +133,7 @@ class VisiteHttpContractTest extends PostgresIntegrationTest {
                 "/api/purchase-analysis/editions/search?query=naruto",
                 // Gemini: what a work is about, and the ideas of the home screen.
                 "/api/works/" + UUID.randomUUID() + "/story",
+                "/api/works/" + UUID.randomUUID() + "/liked-with",
                 "/api/home/recommendations"}) {
             mockMvc.perform(get(route).session(visite))
                     .andExpect(status().isForbidden())

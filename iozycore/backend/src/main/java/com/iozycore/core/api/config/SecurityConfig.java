@@ -180,7 +180,9 @@ public class SecurityConfig {
         /** Same rule, for routes whose provider call sits under a work id. */
         static final List<String> OUTGOING_CALL_PATTERNS = List.of(
                 // What a work is about: Gemini, for any work of the catalog.
-                "/api/works/*/story");
+                "/api/works/*/story",
+                // What its readers also like: AniList.
+                "/api/works/*/liked-with");
 
         private static final AntPathMatcher PATHS = new AntPathMatcher();
 

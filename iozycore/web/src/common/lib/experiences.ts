@@ -66,3 +66,15 @@ export function myReviewOf(experiences: ExperienceResponse[]): ExperienceRespons
   const whole = experiences.filter((e) => !e.variantId).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id))
   return whole.find((e) => e.rating !== null || e.comment) ?? whole[0]
 }
+
+/** My rating of each work: the one its page shows. A work without one is not in the map. */
+export function ratingsOf(experiences: ExperienceResponse[]): Map<string, number> {
+  const parOeuvre = new Map<string, ExperienceResponse[]>()
+  for (const e of experiences) parOeuvre.set(e.entityId, [...(parOeuvre.get(e.entityId) ?? []), e])
+  const notes = new Map<string, number>()
+  for (const [id, siennes] of parOeuvre) {
+    const note = myReviewOf(siennes)?.rating ?? null
+    if (note !== null) notes.set(id, note)
+  }
+  return notes
+}

@@ -16,9 +16,7 @@ vi.mock('@/common/api/tags', () => ({ listTags: vi.fn().mockResolvedValue([]) })
 const donnees = vi.hoisted(() => ({ useDonneesCollection: vi.fn() }))
 vi.mock('@/pages/collection/useDonneesCollection', () => donnees)
 vi.mock('@/common/api/works', () => ({ listWorks: vi.fn().mockResolvedValue([]) }))
-vi.mock('@/common/api/tierLists', () => ({
-  getGeneralBoard: vi.fn().mockResolvedValue({ ranked: {}, unranked: [] }),
-}))
+vi.mock('@/common/api/experiences', () => ({ listAllExperiences: vi.fn().mockResolvedValue([]) }))
 
 const JEU = typeDeCollection('VIDEO_GAME', 'Jeu vidéo')
 const JEUX = Array.from({ length: 14 }, (_, i) => oeuvre({ titre: `Jeu ${String(i).padStart(2, '0')}`, typeId: JEU.id }))

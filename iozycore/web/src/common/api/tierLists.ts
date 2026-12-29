@@ -2,24 +2,12 @@ import { buildQuery, del, get, patch, post, put } from './client'
 import type {
   CreateTierListRequest,
   EntityTierSummaryDto,
-  GeneralBoardDto,
   Rank,
   TierListDetailDto,
   TierListDto,
   TierListEntryDto,
   UpdateTierListRequest,
 } from '@/common/types/tierList'
-
-// ═══ General ranking ═══
-
-export function getGeneralBoard(entityTypeId: string): Promise<GeneralBoardDto> {
-  return get<GeneralBoardDto>(`/tier-lists/general${buildQuery({ entityTypeId })}`)
-}
-
-/** `rank: null` unranks the work ("unranked"). */
-export function setGeneralRank(entityId: string, rank: Rank | null): Promise<TierListEntryDto> {
-  return put<TierListEntryDto>(`/tier-lists/general/entities/${entityId}`, { rank })
-}
 
 export function getEntityTierSummary(entityId: string): Promise<EntityTierSummaryDto> {
   return get<EntityTierSummaryDto>(`/tier-lists/entities/${entityId}/summary`)

@@ -18,10 +18,10 @@ import { Squelette } from '@/common/components/Squelette'
  * Adding works to a custom Tier List - explicit mandatory step
  * on the backend side (see TierListController.addItems: a custom Tier List never
  * implicitly contains "everything that is owned", unlike the
- * general ranking - see GeneralTierBoardPage). Candidates = owned works of
+ * ranking by ratings - see ClassementCollection). Candidates = owned works of
  * the universe of this list (same rule as ShelfPage - isOwned/ownedVariantIds)
  * and not already in the list. Desktop drawer / mobile sheet, same responsive
- * pattern as CollectionFilters/TierPicker.
+ * pattern as CollectionFilters.
  */
 export function AddTierListItemsPanel({
   tierListId,

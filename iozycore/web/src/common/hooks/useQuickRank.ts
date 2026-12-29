@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react'
-import type { TierListEntryDto } from '@/common/types/tierList'
 
 /**
- * "Classer rapidement" flow (see DS v1.1 section 50) - chains the UNRANKED
- * works one by one in the same TierPicker as the board, instead of
- * making the user reopen the picker by hand for each one. Shared by the general
- * board and a custom Tier List: only the mutation differs, the
+ * Works in a row (see DS v1.1 section 50) - chains those that wait for a rank
+ * or a rating one by one in the bar of the board, instead of
+ * making the user choose each cover by hand. Shared by the ratings of
+ * Collection and a custom Tier List: only the mutation differs, the
  * queue mechanics are identical.
  * <p>
  * The queue is a SNAPSHOT taken at the start, never the live list:
@@ -13,12 +12,12 @@ import type { TierListEntryDto } from '@/common/types/tierList'
  * under our feet - relying on it would skip every other item. The index
  * advances alone, the queue no longer moves until the exit.
  */
-export function useQuickRank() {
+export function useQuickRank<T extends { entityId: string }>() {
   // The queue and the position in it, in one state: the screen reads the
   // snapshot as it is, never a ref during a render.
-  const [run, setRun] = useState<{ queue: TierListEntryDto[]; index: number } | null>(null)
+  const [run, setRun] = useState<{ queue: T[]; index: number } | null>(null)
 
-  const start = useCallback((unranked: TierListEntryDto[]) => {
+  const start = useCallback((unranked: T[]) => {
     if (unranked.length === 0) return
     setRun({ queue: [...unranked], index: 0 })
   }, [])

@@ -598,13 +598,23 @@ button, a, input, textarea, select {
 /* A bottom sheet rises from under the thumb; the same sheet, centered on a
    wide screen, settles instead of rising - 24 px of travel there would read
    as a jump. The `md` threshold is the one where the sheets change shape
-   (see CollectionFilters, TierPicker...). */
+   (see CollectionFilters...). */
 @utility feuille-entree {
   animation: entree-feuille 280ms var(--ease-sortie) backwards;
 
   @media (width >= 48rem) {
     animation-name: entree-panneau;
     animation-duration: 220ms;
+  }
+}
+
+/* The message of the last choice sits above the bar of the next one (see BarreChoix). */
+body:has([data-barre-choix]) [data-toast] {
+  bottom: 13.5rem;
+}
+@media (min-width: 64rem) {
+  body:has([data-barre-choix]) [data-toast] {
+    bottom: 7rem;
   }
 }
 

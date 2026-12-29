@@ -30,11 +30,6 @@ export interface TierListDetailDto {
   unranked: TierListEntryDto[]
 }
 
-export interface GeneralBoardDto {
-  ranked: Partial<Record<Rank, TierListEntryDto[]>>
-  unranked: TierListEntryDto[]
-}
-
 export interface CustomRankEntryDto {
   tierListId: string
   tierListName: string
@@ -43,7 +38,6 @@ export interface CustomRankEntryDto {
 
 /** "Mes classements" on the detail page side (see EntityDetailPage/TomesGridSection). */
 export interface EntityTierSummaryDto {
-  generalRank: Rank | null
   customRanks: CustomRankEntryDto[]
 }
 

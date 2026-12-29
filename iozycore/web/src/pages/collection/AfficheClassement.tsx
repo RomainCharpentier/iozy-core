@@ -8,43 +8,46 @@ import { useClassement } from './useClassement'
 
 const LIGNE = 'flex min-h-11 w-full items-baseline gap-4 border-b border-ligneVerre py-3 text-left transition-colors'
 
-/** The flat block of the Classement view (A-26): how many titles wait for a rank. */
+/** The flat block of the Classement view (A-26): how many titles wait for a rating. */
 export function AplatClassement() {
-  const { choisi, chargement } = useClassement()
-  const { ranked, total } = choisi?.counts ?? { ranked: 0, total: 0 }
-  const reste = total - ranked
+  const { choisi, chargement, pret } = useClassement()
+  const notees = choisi?.notees ?? 0
+  const reste = choisi?.aNoter.length ?? 0
+  const total = notees + reste
   const s = (n: number) => (n > 1 ? 's' : '')
   return (
     <AplatChiffre
       titre={choisi ? `Classement · ${choisi.entityType.label}` : 'Classement'}
-      chiffre={chargement ? '…' : reste}
-      motSiZero={total > 0 ? 'Tout est classé.' : undefined}
+      chiffre={chargement ? '…' : pret ? reste : '–'}
+      motSiZero={total > 0 ? 'Tout est noté.' : undefined}
       legende={
         chargement
           ? 'Chargement...'
-          : total === 0
-            ? 'Aucun titre à classer'
-            : reste === 0
-              ? `${total} titre${s(total)} classé${s(total)}`
-              : `titre${s(reste)} à classer`
+          : !pret
+            ? 'Notes indisponibles'
+            : total === 0
+              ? 'Aucun titre à noter'
+              : reste === 0
+                ? `${total} titre${s(total)} noté${s(total)}`
+                : `titre${s(reste)} à noter`
       }
     >
       {reste > 0 && (
         <p className="text-secondaire font-medium opacity-80">
-          {ranked} classé{s(ranked)} sur {total}
+          {notees} noté{s(notees)} sur {total}
         </p>
       )}
     </AplatChiffre>
   )
 }
 
-/** The categories to rank, each with what it has ranked. */
+/** The categories, each with what it has rated. */
 export function CategoriesClassement() {
   const { univers, choisi, choisir } = useClassement()
   if (!choisi || univers.length < 2) return null
   return (
-    <nav aria-label="Catégories à classer" className="flex flex-col border-t border-ligneVerre">
-      {univers.map(({ entityType, counts }) => {
+    <nav aria-label="Catégories à noter" className="flex flex-col border-t border-ligneVerre">
+      {univers.map(({ entityType, notees, aNoter }) => {
         const courante = entityType.id === choisi.entityType.id
         return (
           <button
@@ -56,7 +59,7 @@ export function CategoriesClassement() {
           >
             <span className="text-section font-semibold">{entityType.label}</span>
             <span className="ml-auto text-secondaire text-textDim tabular-nums">
-              {counts.ranked} / {counts.total}
+              {notees} / {notees + aNoter.length}
             </span>
           </button>
         )
@@ -67,10 +70,9 @@ export function CategoriesClassement() {
 
 /** The personal lists (R8), each on its own page: in the column of the desktop, under the board on a phone. */
 export function ListesClassement({ className }: { className: string }) {
-  const { choisi, listesTransverses } = useClassement()
+  const { choisi, listes, chargement } = useClassement()
   const [creation, setCreation] = useState(false)
-  if (!choisi) return null
-  const listes = [...choisi.listes, ...listesTransverses]
+  if (chargement) return null
   return (
     <section aria-label="Mes classements" className={`flex-col ${className}`}>
       <div className="flex items-center justify-between border-b border-ligneVerre">
@@ -97,7 +99,7 @@ export function ListesClassement({ className }: { className: string }) {
       {/* A portal: the column is sticky, so a layer of its own, and the dialog would sit under the bars. */}
       {creation &&
         createPortal(
-          <CreateTierListModal entityTypeId={choisi.entityType.id} onClose={() => setCreation(false)} />,
+          <CreateTierListModal entityTypeId={choisi?.entityType.id ?? null} onClose={() => setCreation(false)} />,
           document.body,
         )}
     </section>

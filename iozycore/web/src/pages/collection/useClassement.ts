@@ -1,35 +1,36 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { listEntityTypes } from '@/common/api/entityTypes'
-import { getGeneralBoard, listTierLists } from '@/common/api/tierLists'
+import { listAllExperiences } from '@/common/api/experiences'
+import { listTierLists } from '@/common/api/tierLists'
+import { coverImageUrlFrom } from '@/common/lib/coverImage'
+import { ratingsOf } from '@/common/lib/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { boardCounts } from '@/common/lib/tierListVisuals'
-import type { EntityTypeDto } from '@/common/types/api'
 import type { TierListDto } from '@/common/types/tierList'
+import { useDonneesCollection } from './useDonneesCollection'
 
-const AUCUN_TYPE: EntityTypeDto[] = []
 const AUCUNE_LISTE: TierListDto[] = []
 
+export interface OeuvreNotee {
+  entityId: string
+  title: string
+  coverImageUrl: string | null
+  note: number | null
+}
+
 /**
- * What the Classement view shows: the general ranking of each category, the
- * personal lists, and the category being ranked (`categorie` in the address).
+ * What the Classement view shows (owner, 2026-12-29): in each category, the works
+ * by my rating, then those owned that have none; the personal lists; and the
+ * category on screen (`categorie` in the address).
  *
- * <p>The categories come from the rankings, not from the rooms of Collection:
- * the filters of the shelves ("Envies", a tag) must not take one away.
+ * <p>A work sold keeps its place: the opinion stays. The filters of the shelves
+ * ("Envies", a tag) take no category away.
  */
 export function useClassement() {
   const [parametres, setParametres] = useSearchParams()
-  const entityTypesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
-  const entityTypes = entityTypesQuery.data ?? AUCUN_TYPE
-
-  const boardQueries = useQueries({
-    queries: entityTypes.map((t) => ({
-      queryKey: queryKeys.tierLists.general(t.id),
-      queryFn: () => getGeneralBoard(t.id),
-    })),
-  })
+  const donnees = useDonneesCollection()
+  const experiences = useQuery({ queryKey: queryKeys.allExperiences, queryFn: listAllExperiences })
   const listsQueries = useQueries({
-    queries: entityTypes.map((t) => ({
+    queries: donnees.entityTypes.map((t) => ({
       queryKey: queryKeys.tierLists.custom(t.id),
       queryFn: () => listTierLists(t.id),
     })),
@@ -40,32 +41,52 @@ export function useClassement() {
     queryFn: () => listTierLists(null),
   })
 
-  const requetes = [entityTypesQuery, ...boardQueries, ...listsQueries, crossUniverseQuery]
-  const univers = entityTypes
-    .map((entityType, i) => ({
-      entityType,
-      board: boardQueries[i]?.data,
-      counts: boardCounts(boardQueries[i]?.data),
-      listes: listsQueries[i]?.data ?? AUCUNE_LISTE,
-    }))
-    .filter((u) => u.counts.total > 0 || u.listes.length > 0)
+  const requetes = [experiences, ...listsQueries, crossUniverseQuery]
   // Nothing is chosen before everything is there: the first category to answer is not the first one.
   // A failed one that is read again must not hide the board on screen.
-  const chargement = requetes.some((q) => q.isLoading && q.errorUpdateCount === 0)
+  const chargement = donnees.chargement || donnees.typesEnAttente || requetes.some((q) => q.isLoading && q.errorUpdateCount === 0)
+  // Without the ratings, everything would look not rated.
+  const pret = !chargement && donnees.typesLus && donnees.listeChargee && experiences.data !== undefined
+
+  const notes = ratingsOf(experiences.data ?? [])
+  const possedees = new Set(donnees.ownerships.filter((o) => o.status === 'OWNED').map((o) => o.entityId))
+  const univers = !pret ? [] : donnees.entityTypes
+    .map((entityType, i) => {
+      const oeuvres = donnees.entities
+        .filter((e) => e.entityTypeId === entityType.id)
+        .map((e): OeuvreNotee => ({ entityId: e.id, title: e.title, coverImageUrl: coverImageUrlFrom(e.attributes), note: notes.get(e.id) ?? null }))
+        .sort((a, b) => a.title.localeCompare(b.title, 'fr', { numeric: true }))
+      const notees = oeuvres.filter((o) => o.note !== null)
+      return {
+        entityType,
+        parNote: [...new Set(notees.map((o) => o.note!))]
+          .sort((a, b) => b - a)
+          .map((note): [number, OeuvreNotee[]] => [note, notees.filter((o) => o.note === note)]),
+        // A rating lives on an experience: a category that keeps none asks for none.
+        aNoter: entityType.allowedExperienceTypes.length > 0 ? oeuvres.filter((o) => o.note === null && possedees.has(o.entityId)) : [],
+        notees: notees.length,
+        listes: listsQueries[i]?.data ?? AUCUNE_LISTE,
+      }
+    })
+    .filter((u) => u.notees + u.aNoter.length + u.listes.length > 0)
+
+  const choisi = univers.find((u) => u.entityType.id === parametres.get('categorie')) ?? univers[0]
 
   return {
     univers,
-    choisi: chargement
-      ? undefined
-      : (univers.find((u) => u.entityType.id === parametres.get('categorie')) ?? univers[0]),
+    choisi,
     choisir: (entityTypeId: string) =>
       setParametres((avant) => {
         const apres = new URLSearchParams(avant)
         apres.set('categorie', entityTypeId)
         return apres
       }),
-    listesTransverses: crossUniverseQuery.data ?? AUCUNE_LISTE,
+    /** Those of the category, then those of all. Without a category on screen, every list stays in reach. */
+    listes: [...(choisi ? choisi.listes : listsQueries.flatMap((q) => q.data ?? AUCUNE_LISTE)), ...(crossUniverseQuery.data ?? AUCUNE_LISTE)],
     chargement,
+    /** Everything was read: nothing to show then means that there is nothing. */
+    pret,
+    /** The failures of the collection itself are said by the page (see ShelfPage). */
     erreur: requetes.find((q) => q.isError)?.error?.message ?? null,
   }
 }

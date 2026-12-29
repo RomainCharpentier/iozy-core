@@ -64,7 +64,7 @@ salle montre les 10 œuvres arrivées le plus récemment, sur des étagères : j
 vidéo par console puis éditeur, jeux de société par éditeur, le reste par titre.
 Le reste est sur le rayon. Avec plusieurs catégories, une barre mène à chaque salle.
 **Vues** : Étagères, Compact, Liste (un tableau qui se trie : chez toi, état,
-détail, rang, entré le) ou Classement (voir 47), dans la même page.
+détail, note, entré le) ou Classement (voir 47), dans la même page.
 **Branches** : collection vide → « Rien ici pour l'instant » ; un type sans
 possession active n'a pas de salle.
 **Écrans** : `ShelfPage`, `SalleCollection`, `LignesCollection`, `BasculeAffichage`
@@ -219,12 +219,12 @@ Books » (recherche ciblée sur ce seul tome, `forceRefresh`).
 pas une erreur.
 **Statut** : `COMPLET`
 
-### 21. Classer une œuvre au classement général
-**Point de départ** : fiche ▸ « Mon classement », ou Collection ▸ Classement
-**Étapes** : choisir un rang S→F (clic, ou touche S-F au clavier).
-**Branches** : « Retirer le classement » remet l'œuvre en non classée.
-**Écrans** : `TierSummarySection`, `TierPicker`
-**Backend** : `PUT /tier-lists/general/entities/{entityId}`
+### 21. Noter une œuvre
+**Point de départ** : fiche ▸ la ligne de 1 à 10, ou Collection ▸ Classement
+**Étapes** : un clic sur la note. Elle seule fait le classement (voir 45).
+**Branches** : sur la fiche, un second clic retire la note.
+**Écrans** : `MonAvis`, `ClassementCollection`
+**Backend** : `POST /experiences`, `PATCH /experiences/{id}`
 **Statut** : `COMPLET`
 
 ### 22. Interroger l'assistant de la fiche
@@ -870,30 +870,28 @@ d'erreur avec « Réessayer ».
 À l'écran, le mot est **classement** (`LEXIQUE.md`).
 
 ### 45. Ouvrir l'écran Tier Lists
-**Point de départ** : Collection ▸ Classement (`/collection?vue=classement`), ou
-fiche ▸ « Mon classement »
-**Résultat** : le classement général d'une catégorie, combien de titres restent à
-classer, puis « Mes listes ».
+**Point de départ** : Collection ▸ Classement (`/collection?vue=classement`)
+**Résultat** : les œuvres d'une catégorie rangées par note, la meilleure d'abord et
+en plus grand, puis celles à noter, puis « Mes classements ».
 **Écrans** : `ClassementCollection`, `AfficheClassement`
 **Statut** : `COMPLET`
 
 ### 46. Créer une Tier List personnalisée
-**Étapes** : « Mes listes » ▸ « + » → nom, catégorie (ou « Toutes catégories »),
+**Étapes** : « Mes classements » ▸ « + » → nom, catégorie (ou « Toutes catégories »),
 rangs actifs → « Créer le classement ».
 **Écrans** : `CreateTierListModal`
 **Statut** : `COMPLET`
 
-### 47. Classer une œuvre depuis un board
+### 47. Classer une œuvre dans une Tier List personnalisée
 **Étapes** : choisir une jaquette → la barre des rangs en bas d'écran → S à F, ou la
 touche du clavier. Au bureau, une jaquette se glisse aussi vers un rang.
-**Règle** : classer n'est pas posséder. Une œuvre classée reste au tableau même
-retirée de la collection ; seule la file « À classer » part de ce qu'on possède.
 **Écrans** : `TierBoard`, `BarreRangs`
 **Statut** : `COMPLET`
 
 ### 48. Classer rapidement une file d'œuvres
-**Étapes** : « Classer rapidement » enchaîne les œuvres non classées une par une.
-**Écrans** : `useQuickRank`, `BarreRangs`
+**Étapes** : « Noter à la suite » (Collection) enchaîne les œuvres à noter, touches 1 à
+9 puis 0 pour 10 ; « Classer rapidement » fait de même dans une liste.
+**Écrans** : `useQuickRank`, `BarreChoix`
 **Statut** : `COMPLET`
 
 ### 49. Gérer une Tier List personnalisée
@@ -903,7 +901,8 @@ ce classement » (avec confirmation) ; retirer une œuvre depuis la barre des ra
 **Statut** : `COMPLET`
 
 ### 50. Partager ses Tier Lists
-Pas de partage à part : les classements sont une partie du profil public (voir 53).
+Pas de partage à part : les listes nommées sont une partie du profil public (voir
+53). Le classement par notes n'y est pas : une note est privée.
 
 ---
 
@@ -933,7 +932,7 @@ retombe sur la même fiche (`CatalogEntityResolver`) ; deux ajouts font une envi
 ### 53. Partager son espace — collection, envies, ou les deux
 **Point de départ** : Réglages ▸ « Mon profil » : Public ou Privé, « Copier l'adresse ».
 **Résultat** : `/u/<pseudo>` montre la photo, les favoris, la collection, les envies
-et les classements, sans compte. Jamais de prix, de tag ni d'analyse.
+et les classements nommés, sans compte. Jamais de prix, de note, de tag ni d'analyse.
 **Branches** : pseudo inconnu ou page fermée → le même 404.
 **Écrans** : `SharedSpacePage`, `Reglages`
 **Backend** : `GET /public/profiles/{pseudo}`, `/share/profile`
@@ -1173,7 +1172,8 @@ menu reste (`ErrorBoundary`).
 | Retirer un exemplaire, une extension, une œuvre entière | « Annuler », qui rend la date, l'état, la note et la console |
 | Ajouter ou retirer une envie, un suivi | « Annuler » |
 | Écarter un tome, mettre une série en pause | « Je reprends » |
-| Classer une œuvre | « Retirer le classement » |
+| Noter depuis Collection | « Annuler », qui rend la note d'avant |
+| Classer dans une liste | « Retirer le classement » |
 | Expérience, relation | Modifiable ; la suppression propose « Annuler » |
 | Prix relevé | Suppression avec « Annuler », pas de modification : un fait constaté |
 | Analyse d'achat | Suppression avec confirmation, pas de modification : un résultat figé |

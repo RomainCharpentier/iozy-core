@@ -50,7 +50,7 @@ public record SharedSpace(List<SharedUniverse> collection, List<SharedWishlistIt
     public record SharedMoment(UUID entityId, String title, String coverImageUrl, LocalDate date) {
     }
 
-    /** A Tier List with its ranked rows only, best first: the general board of a universe bears its label. */
+    /** A Tier List with its ranked rows only, best first. */
     public record SharedTierList(String name, List<SharedTierRow> rows) {
     }
 

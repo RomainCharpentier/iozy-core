@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { setGeneralRank } from '@/common/api/tierLists'
 import { Carte } from '@/common/components/Carte'
 import { Chip } from '@/common/components/Chip'
-import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { useAuth } from '@/common/hooks/useAuth'
 import { libelleSectionExperiences } from '@/common/lib/experiences'
 import { mouvementReduit } from '@/common/lib/volJaquette'
-import { invalidateRankings } from '@/common/lib/invalidations'
-import { RANKS, type Rank } from '@/common/types/tierList'
 import type { ExperienceResponse, TagDto, VariantDto } from '@/common/types/api'
 import { ExperiencesSection } from './ExperiencesSection'
 import { TagsSection } from './TagsSection'
@@ -30,14 +25,12 @@ function Rubrique({ titre, children }: { titre: string; children: React.ReactNod
 }
 
 /**
- * What the owner does with the work, on the page and in one gesture: ranking it,
- * noting a reading, tagging it. These used to wait behind "Éditer", which said
+ * What the owner does with the work, on the page and in one gesture: noting a
+ * reading, tagging it. These used to wait behind "Éditer", which said
  * that they were corrections, not what a collection is for.
  */
 export function BasFiche({
   entityId,
-  rang,
-  classable,
   experiences,
   typesDExperience,
   variants,
@@ -45,16 +38,12 @@ export function BasFiche({
   tags,
 }: {
   entityId: string
-  rang: Rank | null
-  /** A wish is not ranked yet. */
-  classable: boolean
   experiences: ExperienceResponse[]
   typesDExperience: string[]
   variants: VariantDto[]
   tagIds: string[]
   tags: TagDto[]
 }) {
-  const queryClient = useQueryClient()
   // The tags belong to the shared catalogue: only an administrator sets them (see TagsSection).
   const canTag = useAuth().compte?.admin === true
   const [ouvert, setOuvert] = useState<'experiences' | 'tags' | null>(null)
@@ -63,38 +52,12 @@ export function BasFiche({
   useEffect(() => {
     if (ouvert) formulaire.current?.scrollIntoView?.({ behavior: mouvementReduit() ? 'auto' : 'smooth', block: 'nearest' })
   }, [ouvert])
-  const classer = useMutation({
-    mutationFn: (nouveau: Rank | null) => setGeneralRank(entityId, nouveau),
-    onSuccess: () => invalidateRankings(queryClient),
-  })
   const section = libelleSectionExperiences(typesDExperience)
   const presents = tags.filter((tag) => tagIds.includes(tag.id))
 
   return (
     <div className="flex flex-col gap-4 pt-[18px]">
       <div className="flex flex-wrap gap-x-10 gap-y-[18px]">
-        {classable && (
-          <Rubrique titre="Mon classement">
-            <div role="group" aria-label="Mon classement" className="flex flex-wrap gap-[5px]">
-              {RANKS.map((lettre) => (
-                <button
-                  key={lettre}
-                  type="button"
-                  aria-pressed={rang === lettre}
-                  disabled={classer.isPending}
-                  onClick={() => classer.mutate(rang === lettre ? null : lettre)}
-                  className={`h-11 w-11 rounded-[11px] border font-display text-corps font-semibold transition hover:-translate-y-[3px] disabled:opacity-60 ${
-                    rang === lettre
-                      ? 'border-accent bg-accent text-accentInk'
-                      : 'border-line bg-surface text-textPrimary'
-                  }`}
-                >
-                  {lettre}
-                </button>
-              ))}
-            </div>
-          </Rubrique>
-        )}
         <Rubrique titre={`Mes ${section.toLowerCase()}`}>
           <button
             type="button"
@@ -126,7 +89,6 @@ export function BasFiche({
           </Rubrique>
         )}
       </div>
-      {classer.isError && <ErrorBanner message={classer.error.message} />}
       {ouvert && (
         <div ref={formulaire}>
           <Carte>

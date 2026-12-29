@@ -4697,3 +4697,11 @@ Choix du propriétaire (2026-12-29) parmi trois styles. La page prend les couleu
 - « Je complète cette série ? » et ses trois réponses deviennent l'interrupteur « Je la complète ». Éteint, la série est « telle quelle » ; la pause reste dans « Mes manques ».
 - La rangée de boutons disparaît. Le volet s'ouvre par « … » en haut à droite, et le favori y est.
 - « Suivre » n'est plus proposé : le calendrier contient déjà tout ce qu'on possède ou veut. Une œuvre déjà suivie peut encore ne plus l'être, depuis le volet.
+
+## Lot 503 : les notes font le classement
+
+À la demande du propriétaire (2026-12-29) : une note sur 10 se comprend, des lettres non. Collection ▸ Classement range chaque catégorie par note, la meilleure en haut et en plus grand, puis « À noter ». Une jaquette, puis une note dans la barre du bas ; « Noter à la suite » enchaîne. La note est celle de la fiche (`myReviewOf`), et « Annuler » rend celle d'avant.
+
+- Les lettres S à F du classement général ne se voient plus nulle part : fiche, Liste (colonne « Note »), profil. Elles restent dans la table `entity_rank`, l'export et les routes `/api/tier-lists/general`, sans écran : les effacer serait une perte.
+- Les listes nommées (« Mes classements ») gardent leurs rangs.
+- Le profil public ne montre pas ce classement : il est ouvert par défaut, et une note est privée.

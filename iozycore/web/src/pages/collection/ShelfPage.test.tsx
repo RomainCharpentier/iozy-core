@@ -33,8 +33,8 @@ vi.mock('./useDonneesCollection', () => donnees)
 const apiWorks = vi.hoisted(() => ({ listWorks: vi.fn() }))
 vi.mock('@/common/api/works', () => apiWorks)
 
-const apiTierLists = vi.hoisted(() => ({ getGeneralBoard: vi.fn() }))
-vi.mock('@/common/api/tierLists', () => apiTierLists)
+const apiExperiences = vi.hoisted(() => ({ listAllExperiences: vi.fn() }))
+vi.mock('@/common/api/experiences', () => apiExperiences)
 
 const LU = tag('Lu')
 const MANGA = typeDeCollection('MANGA', 'Manga')
@@ -56,7 +56,7 @@ beforeEach(() => {
   localStorage.clear()
   apiWorks.listWorks.mockResolvedValue([])
   apiTags.listTags.mockResolvedValue([LU])
-  apiTierLists.getGeneralBoard.mockResolvedValue({ ranked: {}, unranked: [] })
+  apiExperiences.listAllExperiences.mockResolvedValue([])
   const possessions = [
     possession({ entityId: BERSERK.id, variantId: 'tome-1' }),
     possession({ entityId: VAGABOND.id, variantId: 'tome-1' }),
@@ -75,6 +75,7 @@ beforeEach(() => {
     tomesVoulus: new Set<string>(),
     wishlist: { entries: [], variantsVoulus: new Set<string>(), isLoading: false },
     chargement: false,
+    typesLus: true,
     listeChargee: true,
     erreurs: [],
   })
@@ -249,7 +250,7 @@ describe('the list view', () => {
     expect(screen.getByRole('row', { name: /Monster/ })).not.toHaveTextContent('0')
   })
 
-  it('sorts by the column chosen, then reversed, what has no rank always last', async () => {
+  it('sorts by my rating, then reversed, what has no rating always last', async () => {
     const monster = oeuvre({ titre: 'Monster', typeId: MANGA.id, tomes: [tome(1)] })
     const avant = donnees.useDonneesCollection()
     donnees.useDonneesCollection.mockReturnValue({
@@ -258,20 +259,20 @@ describe('the list view', () => {
       ownerships: [...avant.ownerships, possession({ entityId: monster.id, variantId: 'tome-1' })],
     })
     apiWorks.listWorks.mockResolvedValue([])
-    apiTierLists.getGeneralBoard.mockResolvedValue({
-      ranked: { S: [{ entityId: VAGABOND.id }], C: [{ entityId: monster.id }] },
-      unranked: [{ entityId: BERSERK.id }],
-    })
+    apiExperiences.listAllExperiences.mockResolvedValue([
+      { id: 'x1', entityId: VAGABOND.id, variantId: null, occurredAt: '2026-01-02', rating: 9, comment: null },
+      { id: 'x2', entityId: monster.id, variantId: null, occurredAt: '2026-01-02', rating: 0, comment: null },
+    ])
     render(<ShelfPage />, { wrapper: enrobage })
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
     await screen.findByRole('table')
     expect(titres()).toEqual(['Berserk', 'Monster', 'Vagabond'])
 
-    await userEvent.click(screen.getByRole('button', { name: 'Rang' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Note' }))
     expect(titres()).toEqual(['Vagabond', 'Monster', 'Berserk'])
-    await userEvent.click(screen.getByRole('button', { name: 'Rang' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Note' }))
     expect(titres()).toEqual(['Monster', 'Vagabond', 'Berserk'])
-    expect(screen.getByRole('columnheader', { name: 'Rang' })).toHaveAttribute('aria-sort', 'descending')
+    expect(screen.getByRole('columnheader', { name: 'Note' })).toHaveAttribute('aria-sort', 'ascending')
   })
 
   it('says the day the first copy came in, not the last one', async () => {

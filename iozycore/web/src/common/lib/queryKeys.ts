@@ -149,7 +149,6 @@ export const queryKeys = {
   },
   tierLists: {
     all: ['tierLists'] as const,
-    general: (entityTypeId: string) => ['tierLists', 'general', entityTypeId] as const,
     // null = the cross-cutting "all categories" lists (see TierListDto.entityTypeId) -
     // a separate family, never mixed with those of a given universe.
     custom: (entityTypeId: string | null) => ['tierLists', 'custom', entityTypeId ?? 'all-universes'] as const,

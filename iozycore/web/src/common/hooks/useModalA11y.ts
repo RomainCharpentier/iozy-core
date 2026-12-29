@@ -21,7 +21,7 @@ function focusableElements(container: HTMLElement | null): HTMLElement[] {
  * Two ways to call this hook depending on how the component already manages
  * its visibility:
  * - component always mounted, `open` prop toggles the internal display (see
- *   TierPicker/CollectionFilters): pass the real
+ *   CollectionFilters): pass the real
  *   boolean.
  * - component only mounted by the parent when open (see
  *   CreateTierListModal/AddTierListItemsPanel, `{open && <Panel .../>}`):

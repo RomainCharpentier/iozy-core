@@ -90,6 +90,9 @@ export function useDonneesCollection() {
      */
     chargement:
       entitiesQuery.isPending || ownershipsQuery.isPending || wishlist.isLoading || progressQuery.isPending,
+    /** The categories have answered: without them, a screen has no room to show, which is not "nothing". */
+    typesLus: entityTypesQuery.data !== undefined,
+    typesEnAttente: entityTypesQuery.isPending,
     /** The copies could not be read: zero would be a lie. */
     ownershipsFailed: ownershipsQuery.isLoadingError,
     /** The list has really answered - "no work" is then not an admission

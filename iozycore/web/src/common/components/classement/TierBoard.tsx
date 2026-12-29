@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
 import { TierBadge } from '@/common/components/TierBadge'
 import { RANKS, type Rank, type TierListEntryDto } from '@/common/types/tierList'
-import { Jaquette } from '@/common/components/Jaquette'
+import { TuileClassement } from './TuileClassement'
 
 /**
- * Ranking board, pure presentation, shared by the general ranking of a
- * category and a personal list: "À classer" first, then one row per rank. A
- * click chooses a cover, the parent shows its BarreRangs.
+ * The board of a personal list, pure presentation: "À classer" first, then one
+ * row per rank. A click chooses a cover, the parent shows its BarreRangs.
  *
  * <p>Drag and drop comes IN ADDITION, never instead: the HTML5 drag API
  * ignores touch, so click and keyboard are enough to do everything.
@@ -32,7 +30,6 @@ export function TierBoard({
   // Kept here rather than read from dataTransfer, which is not readable during dragover (HTML spec).
   const [draggedEntry, setDraggedEntry] = useState<TierListEntryDto | null>(null)
   // undefined = no row under the cover; null = the "À classer" row.
-  const [shapes, setShapes] = useState<Record<string, number>>({})
   const [hoveredRank, setHoveredRank] = useState<Rank | null | undefined>(undefined)
 
   // "À classer" stays even when empty: it is where a cover is dropped to lose its rank.
@@ -71,17 +68,15 @@ export function TierBoard({
             </span>
           )}
           <div className="ml-3 flex flex-wrap items-center gap-2 border-b border-ligneVerre py-2.5 lg:ml-4 lg:gap-2.5">
-            {entries.map((entry) => {
-              const choisie = entry.entityId === selectedId
-              return (
-                <button
+            {entries.map((entry) => (
+                <TuileClassement
                   key={entry.entityId}
-                  type="button"
+                  titre={entry.title}
+                  jaquette={entry.coverImageUrl}
+                  choisie={entry.entityId === selectedId}
                   onClick={() => onSelectEntry(entry)}
-                  aria-pressed={choisie}
                   // The rank is part of the name: nothing else ties the tile to its row for whoever does not see the layout.
                   aria-label={`${entry.title}, ${rank ? `rang ${rank}` : 'non classée'}`}
-                  title={entry.title}
                   draggable
                   onDragStart={(e) => {
                     setDraggedEntry(entry)
@@ -93,42 +88,12 @@ export function TierBoard({
                     setDraggedEntry(null)
                     setHoveredRank(undefined)
                   }}
-                  // One height for all, and each cover in its own shape: a square box is not cut into a book.
-                  style={{ aspectRatio: shapes[entry.entityId] ?? 2 / 3 }}
-                  className={`relative h-[72px] shrink-0 overflow-hidden rounded-[4px] transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 lg:h-[102px] ${
-                    choisie ? '-translate-y-1 ring-3 ring-vive' : ''
-                  } ${draggedEntry?.entityId === entry.entityId ? 'opacity-40' : ''}`}
-                >
-                  <Jaquette
-                    src={entry.coverImageUrl}
-                    className="h-full w-full object-cover"
-                    onShape={(ratio) => setShapes((known) => ({ ...known, [entry.entityId]: ratio }))}
-                    repli={<RepliTitre titre={entry.title} />}
-                  />
-                  {choisie && (
-                    <span className="absolute inset-0 m-auto flex h-7 w-7 items-center justify-center rounded-full bg-vive text-encreVive">
-                      <Check size={16} aria-hidden="true" />
-                    </span>
-                  )}
-                </button>
-              )
-            })}
+                  className={`h-[72px] lg:h-[102px] ${draggedEntry?.entityId === entry.entityId ? 'opacity-40' : ''}`}
+                />
+            ))}
           </div>
         </li>
       ))}
     </ul>
-  )
-}
-
-/**
- * The title of a tile without a cover. The tile is 48 px wide on a phone: a
- * long title breaks inside words when it must, and ends with an ellipsis; the
- * full title stays in the name of the button.
- */
-function RepliTitre({ titre }: { titre: string }) {
-  return (
-    <span className="flex h-full w-full items-center justify-center bg-surface2 px-0.5 text-center text-[10px] text-textDim">
-      <span className="line-clamp-5 leading-tight [overflow-wrap:anywhere]">{titre}</span>
-    </span>
   )
 }

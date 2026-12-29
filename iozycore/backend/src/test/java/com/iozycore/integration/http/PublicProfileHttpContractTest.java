@@ -214,11 +214,9 @@ class PublicProfileHttpContractTest extends HttpContractTestBase {
         assertThat(recent.get(recent.size() - 1).get("title").asString()).isEqualTo(akira.title());
         assertThat(page.get("copies").asInt()).isEqualTo(3);
         assertThat(page.get("memberSince").asString()).matches("\\d{4}-\\d{2}");
-        JsonNode general = page.get("tierLists").get(0);
-        assertThat(general.get("name").asString()).isEqualTo("Manga");
-        assertThat(general.get("rows").get(0).get("rank").asString()).isEqualTo("S");
-        assertThat(general.get("rows").get(0).get("works").get(0).get("title").asString()).isEqualTo(frieren.title());
-        JsonNode custom = page.get("tierLists").get(1);
+        // Only the lists the owner made: the ranking of a universe is made of the ratings, and they are private.
+        assertThat(page.get("tierLists")).hasSize(1);
+        JsonNode custom = page.get("tierLists").get(0);
         assertThat(custom.get("name").asString()).isEqualTo("Seinen");
         assertThat(custom.get("rows")).hasSize(1);
         assertThat(custom.toString()).contains(monster.title()).doesNotContain(akira.title());

@@ -48,7 +48,7 @@ export interface ScanCandidate {
   * today is exactly the use case. The backend then creates its catalogue
   * page, with no ownership.
   * <p>
-  * Same pattern as TierPicker: bottom sheet on mobile, centred box on
+  * Bottom sheet on mobile, centred box on
   * desktop, Escape / focus trap / focus returned to the trigger via
   * useModalA11y.
  */

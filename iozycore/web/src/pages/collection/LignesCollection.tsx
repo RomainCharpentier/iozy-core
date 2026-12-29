@@ -1,21 +1,20 @@
 import { useMemo, type MouseEvent } from 'react'
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { getGeneralBoard } from '@/common/api/tierLists'
+import { listAllExperiences } from '@/common/api/experiences'
 import { listWorks } from '@/common/api/works'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Jaquette } from '@/common/components/Jaquette'
 import { Squelette } from '@/common/components/Squelette'
-import { TierBadge } from '@/common/components/TierBadge'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
+import { ratingsOf } from '@/common/lib/experiences'
 import { formaterDateCourte } from '@/common/lib/formats'
 import { joueurs } from '@/common/lib/players'
 import { usePreferencesCollection } from '@/common/lib/preferencesCollection'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { gradientFor } from '@/common/theme/gradient'
-import { RANKS, type Rank } from '@/common/types/tierList'
 import type { EntityResponse, WorkProgressDto } from '@/common/types/api'
 import type { ObjetSalle } from './SalleCollection'
 import { editionRepresentative } from './shelfTiles'
@@ -30,7 +29,7 @@ interface Ligne {
   total: number | null
   etat: string
   detail: string
-  rang: Rank | null
+  note: number | null
   /** The day the first copy came in, "" when there is none. */
   entree: string
 }
@@ -54,15 +53,12 @@ const COLONNES: Record<
     compare: (a, b) => ordreEtat(a) - ordreEtat(b) || a.etat.localeCompare(b.etat, 'fr'),
     vide: (l) => l.etat === '',
   },
-  rang: {
-    libelle: 'Rang',
-    compare: (a, b) => (a.rang && b.rang ? RANKS.indexOf(a.rang) - RANKS.indexOf(b.rang) : 0),
-    vide: (l) => l.rang === null,
-  },
+  // The remembered sort keeps the key it had when this column held a letter.
+  rang: { libelle: 'Note', compare: (a, b) => (b.note ?? 0) - (a.note ?? 0), vide: (l) => l.note === null, descendant: true },
   entree: { libelle: 'Entré le', compare: (a, b) => b.entree.localeCompare(a.entree), vide: (l) => l.entree === '', descendant: true },
 }
 
-/** "-rang" is the column Rang, reversed. Anything unknown reads as the title. */
+/** "-rang" is the column Note, reversed. Anything unknown reads as the title. */
 function lireTri(valeur: string): { cle: Cle; inverse: boolean } {
   const inverse = valeur.startsWith('-')
   const cle = inverse ? valeur.slice(1) : valeur
@@ -78,7 +74,7 @@ function etatDe(progres: WorkProgressDto | undefined): string {
   return progres.missingCount > 0 ? 'À compléter' : 'Complet'
 }
 
-// Narrow (a phone): the cover, the title, the count, the rank. Wide: every column.
+// Narrow (a phone): the cover, the title, the count, the rating. Wide: every column.
 const GRILLE =
   'grid grid-cols-[34px_minmax(0,1fr)_76px_44px] items-center gap-x-3 @2xl:grid-cols-[34px_minmax(0,1fr)_88px_104px_116px_52px_108px]'
 const LARGE = 'hidden @2xl:block'
@@ -105,20 +101,8 @@ export function LignesCollection({
   const preferences = usePreferencesCollection()
   const { cle, inverse } = lireTri(preferences.tri)
   const progres = useQuery({ queryKey: queryKeys.works.list, queryFn: listWorks })
-  const classements = useQueries({
-    queries: entityTypes.map((t) => ({
-      queryKey: queryKeys.tierLists.general(t.id),
-      queryFn: () => getGeneralBoard(t.id),
-    })),
-    combine: (resultats) => ({
-      rangs: new Map(
-        resultats.flatMap((r) =>
-          RANKS.flatMap((rang) => (r.data?.ranked[rang] ?? []).map((e): [string, Rank] => [e.entityId, rang])),
-        ),
-      ),
-      erreur: resultats.find((r) => r.isError)?.error?.message ?? null,
-    }),
-  })
+  const experiences = useQuery({ queryKey: queryKeys.allExperiences, queryFn: listAllExperiences })
+  const notes = useMemo(() => ratingsOf(experiences.data ?? []), [experiences.data])
 
   const entrees = useMemo(() => {
     const parOeuvre = new Map<string, string>()
@@ -130,7 +114,7 @@ export function LignesCollection({
     return parOeuvre
   }, [ownerships])
 
-  if (progres.isPending) return <Squelette lignes={8} />
+  if (progres.isPending || experiences.isPending) return <Squelette lignes={8} />
   if (progres.isError) return <ErrorBanner message={progres.error.message} />
 
   const parOeuvre = new Map(progres.data.map((o) => [o.entityId, o]))
@@ -154,7 +138,7 @@ export function LignesCollection({
       detail:
         consoles.join(', ') ||
         (places ? `${places} joueur${places === '1' ? '' : 's'}` : [editeur, edition === editeur ? null : edition].filter(Boolean).join(' · ')),
-      rang: classements.rangs.get(e.id) ?? null,
+      note: notes.get(e.id) ?? null,
       entree: entrees.get(e.id) ?? '',
     }
   })
@@ -196,7 +180,7 @@ export function LignesCollection({
 
   return (
     <div className="@container">
-      {classements.erreur && <ErrorBanner message={classements.erreur} />}
+      {experiences.isError && <ErrorBanner message={experiences.error.message} />}
       <div role="table" aria-label="Ma collection">
         <div role="row" className={`${GRILLE} border-b border-lineStrong`}>
           <div role="columnheader">
@@ -252,8 +236,8 @@ export function LignesCollection({
             <div role="cell" title={l.detail} className={`truncate text-textDim ${LARGE}`}>
               {l.detail}
             </div>
-            <div role="cell" className="flex justify-center">
-              {l.rang && <TierBadge rank={l.rang} size="compact" />}
+            <div role="cell" className="text-center text-corps font-semibold tabular-nums">
+              {l.note}
             </div>
             <div role="cell" className={`text-right whitespace-nowrap text-textDim tabular-nums ${LARGE}`}>
               {l.entree && formaterDateCourte(l.entree)}

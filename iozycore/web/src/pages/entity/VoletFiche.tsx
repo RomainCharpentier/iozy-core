@@ -43,7 +43,7 @@ export function VoletFiche({
   if (!ouvert) return null
   // z-50: over the tab bar of a phone (z-40, later in the page), which would
   // otherwise hide the end of the panel, its delete zone included.
-  // Sheets opened from inside (TierPicker) go through a portal: the glass
+  // Sheets opened from inside go through a portal: the glass
   // (backdrop-filter) makes this panel the box of any fixed child.
   return (
     <aside

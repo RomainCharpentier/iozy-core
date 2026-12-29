@@ -12,7 +12,7 @@ const STATUS_OPTIONS: { value: CompletionFilter; label: string }[] = [
 
 /**
  * Desktop popover / mobile bottom sheet - same content, a single responsive
- * component (same pattern as TierPicker).
+ * component.
  *
  * <p>Two filters, both computable today: "État de la collection"
  * (same logic as Purchase suggestions / detail page completeness) and "Tag", whose

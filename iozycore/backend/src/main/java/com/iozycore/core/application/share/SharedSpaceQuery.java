@@ -17,8 +17,6 @@ import com.iozycore.core.domain.experience.ExperienceRepository;
 import com.iozycore.core.domain.insights.CollectionProgress;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
-import com.iozycore.core.domain.tierlist.EntityRank;
-import com.iozycore.core.domain.tierlist.EntityRankRepository;
 import com.iozycore.core.domain.tierlist.Rank;
 import com.iozycore.core.domain.tierlist.TierList;
 import com.iozycore.core.domain.tierlist.TierListItem;
@@ -61,7 +59,6 @@ public class SharedSpaceQuery {
     private final ExperienceRepository experienceRepository;
     private final TierListRepository tierListRepository;
     private final TierListItemRepository tierListItemRepository;
-    private final EntityRankRepository entityRankRepository;
 
     /** Everything of the current owner that a visitor may read; favorites, photo and account age come after. */
     public SharedSpace current() {
@@ -69,7 +66,7 @@ public class SharedSpaceQuery {
         List<Ownership> active = ownershipRepository.findAll().stream().filter(Ownership::isActive).toList();
         Set<UUID> owned = active.stream().map(Ownership::entityId).collect(Collectors.toSet());
         return new SharedSpace(sharedCollection(owned), sharedWishlist(works), List.of(), null, null,
-                active.size(), inProgress(works), recentArrivals(active, works), tierLists(owned, works), List.of());
+                active.size(), inProgress(works), recentArrivals(active, works), tierLists(works), List.of());
     }
 
     /** The works whose last experience says "in progress", the latest started first. */
@@ -99,22 +96,14 @@ public class SharedSpaceQuery {
                 .toList();
     }
 
-    /** The general board of each universe, then the lists of the owner; ranked works only. */
-    private List<SharedTierList> tierLists(Set<UUID> owned, Map<UUID, Entity> works) {
+    /**
+     * The lists the owner made; ranked works only. The ranking of a universe is
+     * made of the ratings since 2026-12-29, and a rating is private.
+     */
+    private List<SharedTierList> tierLists(Map<UUID, Entity> works) {
         List<SharedTierList> lists = new ArrayList<>();
-        Map<UUID, Rank> general = owned.isEmpty() ? Map.of() : entityRankRepository.findByEntityIds(owned).stream()
-                .collect(Collectors.toMap(EntityRank::entityId, EntityRank::rank, (a, b) -> a));
-        List<EntityType> types = entityTypeRepository.findAll();
-        for (EntityType type : types) {
-            Map<UUID, Rank> ofType = new HashMap<>();
-            general.forEach((id, rank) -> {
-                Entity work = works.get(id);
-                if (work != null && type.id().equals(work.entityTypeId())) ofType.put(id, rank);
-            });
-            addIfRanked(lists, type.label(), ofType, works);
-        }
         List<TierList> custom = new ArrayList<>();
-        types.forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
+        entityTypeRepository.findAll().forEach(type -> custom.addAll(tierListRepository.findByEntityTypeId(type.id())));
         custom.addAll(tierListRepository.findAllUniversesLists());
         // shortcut: one query per list on an open path; fine for a personal instance, batch it if lists grow to hundreds.
         for (TierList list : custom) {

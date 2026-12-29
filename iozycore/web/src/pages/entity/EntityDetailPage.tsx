@@ -13,7 +13,6 @@ import { listEntityTypes } from '@/common/api/entityTypes'
 import { getEntityProgress, getUnitPrices } from '@/common/api/insights'
 import { findEdition, recalculateNewPrices } from '@/common/api/purchaseAnalysis'
 import type { RecalculatedPricesDto } from '@/common/types/purchaseAnalysis'
-import { getEntityTierSummary } from '@/common/api/tierLists'
 import { followEdition, listFollowedEdition, unfollowEdition } from '@/common/api/followedEdition'
 import { isSeriesOngoing, libelleStatutSerie, statutAffiche } from './seriesInfo'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -36,7 +35,6 @@ import { attributsARecharger, avecDetails, candidatCorrespondant, identifiantsSo
 import { usePropositionTomes } from './usePropositionTomes'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
-import { TierBadge } from '@/common/components/TierBadge'
 import { BoutonEnviesHero } from './FicheHero'
 import { CartesEditions, type EditionAffichee } from './CartesEditions'
 import { GrilleTomes, type FiltreTomes } from './GrilleTomes'
@@ -213,10 +211,6 @@ export function EntityDetailPage() {
   const relFromQuery = useQuery({ queryKey: queryKeys.relationships.from(entityId), queryFn: () => relationshipsFrom(entityId) })
   const relToQuery = useQuery({ queryKey: queryKeys.relationships.to(entityId), queryFn: () => relationshipsTo(entityId) })
   const entityTypesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
-  const tierSummaryQuery = useQuery({
-    queryKey: queryKeys.tierLists.entitySummary(entityId),
-    queryFn: () => getEntityTierSummary(entityId),
-  })
   const followedQuery = useQuery({
     queryKey: queryKeys.followedEdition(entityId),
     queryFn: () => listFollowedEdition(entityId),
@@ -652,7 +646,6 @@ export function EntityDetailPage() {
   const startYear = typeof entity.attributes.startYear === 'string' ? entity.attributes.startYear : null
   const endYear = typeof entity.attributes.endYear === 'string' ? entity.attributes.endYear : null
   const annees = startYear ? (endYear ? `${startYear} → ${endYear}` : ongoing ? `Depuis ${startYear}` : startYear) : null
-  const generalRank = tierSummaryQuery.data?.generalRank ?? null
   const notes = experiences.map((e) => e.rating).filter((r): r is number => r !== null)
   const meilleureNote = notes.length > 0 ? Math.max(...notes) : null
   // The heart of the top band only applies to a work that is owned as a
@@ -1262,8 +1255,6 @@ export function EntityDetailPage() {
       {!estInvite && !modeEdition && (
         <BasFiche
           entityId={entityId}
-          rang={generalRank}
-          classable={possedee}
           experiences={experiences}
           typesDExperience={entityType?.allowedExperienceTypes ?? []}
           variants={entity.variants}
@@ -1279,21 +1270,6 @@ export function EntityDetailPage() {
           personnel={
             // In reading, ranking, readings and tags are on the page (see BasFiche).
             estInvite || (!modeEdition && meilleureNote === null && !remarques) ? undefined : <>
-              {modeEdition && (
-              <ReleveInspecteur
-                libelle="Classement">
-                {generalRank ? (
-                  <span className="flex items-center gap-2.5">
-                    <span className="text-secondaire text-textPrimary">
-                      {entityType?.label ? `${entityType.label} — général` : 'Classement général'}
-                    </span>
-                    <TierBadge rank={generalRank} size="compact" />
-                  </span>
-                ) : (
-                  <span className="text-secondaire text-faint">Non classée</span>
-                )}
-              </ReleveInspecteur>
-              )}
               {/* The rating LIVES on an experience (see Experience.rating): it is
                   the same editor that carries it, and offering two entry points
                   for the same data would amount to inventing a second one. */}
@@ -1529,14 +1505,7 @@ export function EntityDetailPage() {
           request of 2026-09-04): no more "Modifier" per readout. */}
       {modeEdition && !estInvite && (
         <div className="flex flex-col gap-4 pt-4">
-          <Carte>
-            <TierSummarySection
-              entityId={entityId}
-              entityTitle={entity.title}
-              entityTypeLabel={entityType?.label ?? null}
-              coverImageUrl={couvertureUrl}
-            />
-          </Carte>
+          <TierSummarySection entityId={entityId} />
           <Carte>
             <ExperiencesSection
               entityId={entityId}

@@ -39,7 +39,7 @@ export function CustomTierBoardPage() {
   const [renaming, setRenaming] = useState(false)
   const [nameInput, setNameInput] = useState('')
   const [addingItems, setAddingItems] = useState(false)
-  const quickRank = useQuickRank()
+  const quickRank = useQuickRank<TierListEntryDto>()
   // The "..." menu is a `role="dialog"` just like the other temporary
   // surfaces of the app (see the mockup, dlg-tiermenu) - Escape +
   // focus trap + focus returned to the "..." button (see useModalA11y, batch 9).

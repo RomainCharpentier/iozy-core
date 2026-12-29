@@ -60,6 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           // Above the thumb bar on mobile (see BarreOnglets), at the bottom
           // left on desktop where nothing hides this area.
           className="entree-douce fixed inset-x-4 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] z-[60] flex items-center gap-3 rounded-xl bg-surface2 p-3 shadow-token-elevated ring-1 ring-line lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[360px]"
+          data-toast=""
           role="status"
           aria-live="polite"
         >

@@ -44,7 +44,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
         event.preventDefault()
         if (valid && !register.isPending) register.mutate({ work: { ...work, cover }, volumes: count, rating }, { onSuccess: onAdded })
       }}
-      className="entree-douce fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-[85rem] flex-col gap-3 rounded-[1.375rem] bg-surface2 p-4 shadow-2xl outline-none lg:inset-x-8 lg:bottom-5.5"
+      className="entree-douce fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-(--largeur-page) flex-col gap-3 rounded-[1.375rem] bg-surface2 p-4 shadow-2xl outline-none lg:inset-x-8 lg:bottom-5.5"
     >
       {register.error && (
         <div role="alert">

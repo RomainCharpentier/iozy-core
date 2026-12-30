@@ -24,7 +24,7 @@ export function ToBuyPage() {
 
   if (!frise) return <ListeManques />
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <div>
         {/* Above the title, like every page one comes back from. */}
         <LienRetour parDefaut={{ to: '/to-buy', libelle: 'Mes manques' }} />

@@ -33,7 +33,7 @@ export function SharedSpacePage() {
   return (
     <PleinCadreProvider>
       <FondPleinCadre />
-      <div className="relative mx-auto min-h-screen w-full max-w-[1600px] px-4 py-8 sm:px-8">
+      <div className="relative mx-auto min-h-screen w-[min(100%-2rem,var(--largeur-page))] py-8 sm:w-[min(100%-4rem,var(--largeur-page))]">
         <MemberProfile />
       </div>
     </PleinCadreProvider>

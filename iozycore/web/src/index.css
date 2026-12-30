@@ -142,6 +142,8 @@
    category colors (entityTypeVisuals.ts, fixed) - rank is a judgment, not
    a stable identity. */
 :root {
+  /* The width of the pages and of the bar: see AppShell. */
+  --largeur-page: 1320px;
   --color-rank-s: #9c3324;
   /* rank-a/rank-b darkened compared to the DS (#c05a3c/#b8801f) for the
      same reason as --color-accent below: the badge ink is

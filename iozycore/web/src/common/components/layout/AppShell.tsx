@@ -20,43 +20,17 @@ import { useKeepPocketCopy } from '@/common/hooks/useKeepPocketCopy'
  * search field and the avatar of the glass bar do not fit in 768 px. */
 const NAV_BREAKPOINT_PX = 1024
 
-/** Three named content widths rather than scattered route tests
- * in the JSX (see the requested layout rework - "explicit notion" rather than
- * hacks). `wide` = "visual library" screens that must be able to
- * take up a significant part of a wide screen (Ma Collection, detail
- * page); `outil` = everything else (forms, Profile, the tools), a 760 px
- * column since lot 232 - it was `narrow`, 672 px - never stretched, since
- * form fields and long lists of links read worse when wide. `medium` is
- * used for "Évaluer un achat".
+/**
+ * One width for every page, the bar included (`--largeur-page`, index.css):
+ * pages that went up to 1840 px next to others at 1320 moved the edges at each
+ * click, and filled a large screen from side to side (owner, 2026-12-30).
  *
- * `detail` is the 4th value that the previous comment kept in reserve
- * "the day the need appears". It appeared, and with proof: a
- * screenshot of the detail page of a work shows the content packed to the left and the
- * right side blank on three rows in a row - the row of volumes stops at
- * half width, the Assistant too, and the hero keeps a hole in its middle. A
- * detail page simply has nothing to fill 1840px: its identity block
- * caps at 792px and its actions at 420px, which is 1244px of real content.
- * Wider outer margins rather than inner holes - the former
- * read as a layout, the latter as a defect. */
-type ContentWidth = 'wide' | 'detail' | 'medium' | 'outil'
-
-/** Complete and literal classes (never a number interpolated in a
- * template string): Tailwind scans the SOURCE CODE statically to know
- * which classes to generate - a dynamically built class
- * (`` `md:w-[...${n}px)]` ``) would never be detected and its CSS would
- * never be generated, silently (the component would work in dev through the
- * Vite server that re-scans on the fly, but would break at build). Each
- * variant must therefore appear here word for word. Desktop = `min(100% -
- * 48px, Npx)` centered (never literally a fixed Npx - a window at 1200px
- * with a wide=1840px container must take up ~1152px, not overflow); mobile
- * = full width + 16px of fixed margin (see the requested layout rework). */
-const CONTAINER_CLASS: Record<ContentWidth, string> = {
-  wide: 'grid grid-cols-[1fr_min(100%_-_2rem,1840px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,1840px)_1fr] [--largeur-page:1840px]',
-  detail: 'grid grid-cols-[1fr_min(100%_-_2rem,1320px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,1320px)_1fr] [--largeur-page:1320px]',
-  medium: 'grid grid-cols-[1fr_min(100%_-_2rem,960px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,960px)_1fr] [--largeur-page:960px]',
-  // The tool template (lot 225): a 760 px column, the title at 48 px, no box.
-  outil: 'grid grid-cols-[1fr_min(100%_-_2rem,760px)_1fr] md:grid-cols-[1fr_min(100%_-_3rem,760px)_1fr] [--largeur-page:760px]',
-}
+ * The tools (forms, settings, lists of links) keep a 760 px column in the
+ * middle: a field or a line of text reads worse when wide.
+ */
+const CONTAINER_CLASS =
+  'grid grid-cols-[1fr_min(100%_-_2rem,var(--largeur-page))_1fr] md:grid-cols-[1fr_min(100%_-_3rem,var(--largeur-page))_1fr]'
+const TOOL_CLASS = '[--largeur-page:760px]'
 
 /**
  * What a FULL-WIDTH band must carry to cross the whole screen, and
@@ -83,47 +57,17 @@ export const CLASSE_BANDE_PLEINE_LARGEUR = 'col-span-full'
  *  the exact width of the middle column, so that nothing shifts
  *  compared to the rest of the page.
  *
- *  Goes through `--largeur-page`, set just above by the same entry of
- *  CONTAINER_CLASS: without it, a band would hard-code the width of the
- *  screen for which it was written, and would shift as soon as it is
- *  reused elsewhere - which is exactly what we do by sharing it
- *  between the detail page and the add screen. */
+ *  Goes through `--largeur-page`, like the page itself: hard-coded, it
+ *  would shift on a screen of another width. */
 export const CLASSE_CONTENU_BANDE =
   'mx-auto w-[calc(100%_-_2rem)] md:w-[min(100%_-_3rem,var(--largeur-page))]'
 
-/** `/entity/:id` covers all types (Manga/Video game/Board game
- * share the same route): the width of the container is neutral for these
- * last two as long as their own layout is not reworked
- * (see EntityDetailPage - out of scope for now). */
-function contentWidthFor(pathname: string): ContentWidth {
-  // The detail page of a work has its own width - see `detail` above.
-  // `/apercu` is the same page, read from the provider: same width, otherwise
-  // the hero band would overhang a narrower column.
-  if (pathname.startsWith('/entity/') || pathname === '/apercu' || pathname.startsWith('/releases')) return 'detail'
-  // The catalogue (lot 198) lays its works out as covers, like a shelf of
-  // Ma collection: seven per row at 1,280 px, cramped in 672 px.
-  if (
-    pathname === '/' ||
-    pathname === '/add' ||
-    pathname === '/collection' ||
-    pathname === '/friends' ||
-    // The next volume of each series, as covers.
-    pathname.startsWith('/to-buy') ||
-    // The board of one list; the index of the lists is a tool screen.
-    pathname.startsWith('/tier-lists/')
-  )
-    return 'wide'
-  // "Évaluer un achat" is not a settings form: it carries a listing
-  // summary, a list of volumes in pills and grouped proposals,
-  // cramped in 672 px while the screen is empty around.
-  if (pathname.startsWith('/purchase-analysis')) return 'medium'
-  // The release calendar places a seven-column grid and, next to it,
-  // the list of everything coming during the year (batch 146): two columns that
-  // do not fit in 672 px.
-  // Profil is the public page since 2026-12-11: covers in a grid, like the shelf.
-  if (pathname === '/profile' || pathname.startsWith('/u/') || pathname.startsWith('/year/')) return 'wide'
-  // Every other screen is a tool (lot 232): the same 760 px column as the profile.
-  return 'outil'
+/** The pages made of covers, by their address; every other screen is a tool. */
+const COVER_PAGES = ['/', '/add', '/collection', '/friends', '/profile', '/apercu']
+const COVER_SECTIONS = ['/entity/', '/releases', '/to-buy', '/tier-lists/', '/u/', '/year/']
+
+function isTool(pathname: string): boolean {
+  return !COVER_PAGES.includes(pathname) && !COVER_SECTIONS.some((section) => pathname.startsWith(section))
 }
 
 /** Root layout: scrollable content + navigation, mobile (BarreOnglets,
@@ -135,7 +79,6 @@ function contentWidthFor(pathname: string): ContentWidth {
  * desktop, there is no bar to clear, hence the lower value. */
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
-  const width = contentWidthFor(pathname)
   // Here because it is the only component that wraps ALL the
   // private screens: a visit refusal must be explained wherever it comes from.
   useRefusDeVisite()
@@ -166,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           index.css) even when two addresses share the same page component
           - two detail pages in a row, for instance. A search parameter is
           not a new screen and does not remount anything. */}
-      <main key={pathname} data-grille className={`${CONTAINER_CLASS[width]} pt-6 pb-6`}>{children}</main>
+      <main key={pathname} data-grille className={`${CONTAINER_CLASS} ${isTool(pathname) ? TOOL_CLASS : ''} pt-6 pb-6`}>{children}</main>
       {/* The clearance for the thumb bar moved from `main` to this footer:
           it is now the last element of the page, and the space must
           be UNDER it - otherwise the version would be read behind the fixed bar. The

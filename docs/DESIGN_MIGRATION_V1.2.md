@@ -4833,3 +4833,12 @@ Maquette validée par le propriétaire (2026-12-30). `/friends` prend toute la l
 - Plusieurs amis sur une même œuvre restent ensemble. La colonne « Tes amis » de l'accueil ne change pas.
 
 Perdu : le titre « Tes amis » à l'écran quand il y a des nouvelles ; il reste lu par les lecteurs d'écran.
+
+## Lot 517 : une seule largeur de page
+
+Constat du propriétaire (2026-12-30) : les pages n'avaient pas la même largeur, et certaines remplissaient tout l'écran.
+
+- Les pages de jaquettes et la barre du haut s'arrêtent toutes à 1 320 px (`--largeur-page`), au lieu de 1 840, 1 320 ou 960 selon la page. Le bord gauche ne bouge plus quand on navigue.
+- Les formulaires et les réglages gardent leur colonne de 760 px, centrée ; « Analyser une annonce » les rejoint.
+
+Perdu : sur un grand écran, une rangée montre moins de jaquettes à la fois.

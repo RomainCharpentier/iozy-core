@@ -9,8 +9,9 @@ const PAGE = '/add'
 const PAUSE_MS = 400
 
 /**
- * "Chercher ou ajouter": the one search field of the app, in the top bar, and
- * on the search page itself on a phone. What is typed lives in the address
+ * The field of the search page, in the top bar and, on a phone, on the page
+ * itself. A visitor has it on every screen; an account has the {@link Palette}
+ * there. A click only puts the caret: typing leads to the page. What is typed lives in the address
  * (`/add?q=…`), so it survives a reload and a trip to a work; the page only
  * reads it there.
  */
@@ -80,8 +81,6 @@ export function ChampRecherche({ className = '' }: { className?: string }) {
         type="search"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        // The ideas and the other ways to add are on the page: a click opens it, the Tab key only passes by.
-        onClick={() => !onPage && go('')}
         placeholder={name}
         aria-label={name}
         aria-keyshortcuts="Control+K"

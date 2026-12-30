@@ -3,11 +3,8 @@ import { Link } from 'react-router-dom'
 import { ChevronRight, Coins, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { getCollectionValue } from '@/common/api/insights'
 import { listToBuy } from '@/common/api/purchases'
-import { estBienCouvert, ligneCouverture, montantEstime, phraseCouverture } from '@/common/lib/couverture'
-import { grouperLignes } from '@/common/lib/groupesAAcheter'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { isoLocal } from '@/common/lib/releaseDate'
-import type { CollectionValueDto, ToBuyLineDto } from '@/common/types/api'
+import { missingReply, valueReply } from '@/common/lib/quickReplies'
 
 /** "valeur" and "manques" typed in the search field: the figure at once, and where it comes from. */
 export function QuickReply({ text }: { text: string }) {
@@ -22,20 +19,6 @@ export function QuickReply({ text }: { text: string }) {
   if (asksValue && value.data && value.data.totalActiveOwnershipCount > 0) return <Reply icon={Coins} to="/collection?chiffres=1" {...valueReply(value.data)} />
   if (asksMissing && missing.data) return <Reply icon={ShoppingBag} to="/to-buy" title={missingReply(missing.data)} />
   return null
-}
-
-function valueReply(v: CollectionValueDto): { title: string; detail: string } {
-  const [priced, total] = [v.pricedOwnershipCount, v.totalActiveOwnershipCount]
-  return estBienCouvert(priced, total)
-    ? { title: `${montantEstime(v.totalKnownValue, priced, total)} en neuf`, detail: ligneCouverture(priced, total) }
-    : { title: 'Valeur de ta collection', detail: phraseCouverture(v.totalKnownValue, priced, total) }
-}
-
-/** The next volume of each series one continues, never the whole gap (A-19). */
-function missingReply(lines: ToBuyLineDto[]): string {
-  const { sortis, suite } = grouperLignes(lines, isoLocal(new Date()))
-  const n = new Set([...sortis, ...suite].filter((l) => l.elements[0]?.number != null).map((l) => l.entityId)).size
-  return n === 0 ? 'Aucun tome ne te manque' : n === 1 ? '1 prochain tome te manque' : `${n} prochains tomes te manquent`
 }
 
 function Reply({ icon: Icon, to, title, detail }: { icon: LucideIcon; to: string; title: string; detail?: string }) {

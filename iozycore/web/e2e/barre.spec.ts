@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
  * <b>The glass top bar of the redesign (lot 210), for real.</b>
  *
  * The four destinations of the site, and the "Chercher ou ajouter" field that
- * opens the search page: the catalog and the other ways to add. Each link is
+ * opens the floating menu: my works, the catalog and the other ways to add. Each link is
  * the kind of thing that breaks in silence: the bar keeps drawing, a screen
  * simply stops being reachable.
  */
@@ -37,17 +37,25 @@ test('the top bar leads to each intention, and the search lands on the catalog',
   await page.goto('/share')
   await expect(page).toHaveURL(/\/profile$/)
 
-  // --- The field opens the search page, and what is typed lives in its address
-  const field = page.getByRole('searchbox', { name: 'Chercher ou ajouter' })
-  await field.click()
-  await expect(page).toHaveURL(/\/add$/)
-  await field.fill('Vagabond inconnu')
-  await expect(page).toHaveURL(/\/add\?q=Vagabond\+inconnu$/)
+  // --- The field opens a menu over the screen, never a page; Escape gives the screen back
+  await page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  const menu = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
+  await expect(menu.getByRole('option', { name: 'Scanner un code-barres' })).toBeVisible()
+  await expect(page).toHaveURL(/\/profile$/)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 
-  // --- And, empty, the page offers the other ways to add
-  await field.fill('')
-  await expect(page.getByRole('link', { name: 'Scanner' })).toBeVisible()
-  await page.getByRole('link', { name: 'Photo d’étagère' }).click()
+  // --- It sends what it does not know to the search page, where one types in the bar itself
+  await page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  await page.getByRole('combobox', { name: 'Chercher ou ajouter' }).fill('Vagabond inconnu')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/add\?q=Vagabond%20inconnu$/)
+  await expect(page.getByRole('searchbox', { name: 'Chercher ou ajouter' })).toHaveValue('Vagabond inconnu')
+
+  // --- And, empty, it offers the other ways to add
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Chercher ou ajouter' }).click()
+  await page.getByRole('option', { name: 'Ajouter depuis une photo d’étagère' }).click()
   await expect(page).toHaveURL(/\/import-photo$/)
 })
 

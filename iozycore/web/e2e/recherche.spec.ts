@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 import { jetonCsrf, serieAvecEdition } from './amorcage'
 
 /**
- * <b>Ctrl K finds what I have, from any screen, without a click.</b>
+ * <b>Ctrl K finds what I have, from any screen, without a click (N-13).</b>
  *
- * <p>A work added for the test is found by its title, large, and Enter twice
- * opens its page: once to reach the answer, once to follow it.
+ * <p>A work added for the test is found by a few letters of its title, before
+ * the catalogue line, and Enter opens its page.
  */
 test('Ctrl K finds an owned work and Enter opens it', async ({ page }) => {
   const suffixe = Date.now()
@@ -28,20 +28,19 @@ test('Ctrl K finds an owned work and Enter opens it', async ({ page }) => {
   await page.goto('/collection')
   await expect(page.getByRole('heading', { name: 'Collection' })).toBeVisible()
   await page.keyboard.press('Control+k')
-  const field = page.getByRole('searchbox', { name: 'Chercher ou ajouter' })
-  await expect(field).toBeFocused()
-  await field.fill(`lanterne ${suffixe}`)
-  await page.keyboard.press('Enter')
-  const answer = page.getByRole('region', { name: titre })
-  await expect(answer.getByText('Chez toi')).toBeVisible()
-  await expect(answer.getByRole('link', { name: 'Voir la fiche' })).toBeFocused()
+  const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
+  await expect(palette).toBeVisible()
+  await page.getByRole('combobox').fill(`lanterne ${suffixe}`)
+  const options = palette.getByRole('option')
+  await expect(options.first()).toHaveText(new RegExp(titre))
+  await expect(options.last()).toHaveText(`Chercher « lanterne ${suffixe} » hors du catalogue`)
 
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/entity\//)
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()
+  await expect(palette).toBeHidden()
 })
 
-test('"titre 3" adds the volume 3 in one click, and Annuler takes it back', async ({ page }) => {
+test('"titre 3" then Ctrl + Enter adds the volume 3, and Annuler takes it back', async ({ page }) => {
   const suffixe = Date.now()
   const titre = `Phare ${suffixe}`
   const { entityId } = await serieAvecEdition(page, { titre, edition: 'Standard', totalVolumes: 6, tomePossede: 1 })
@@ -49,12 +48,15 @@ test('"titre 3" adds the volume 3 in one click, and Annuler takes it back', asyn
   await page.goto(`/entity/${entityId}`)
   await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
   await page.keyboard.press('Control+k')
-  await page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).fill(`phare ${suffixe} 3`)
-  const answer = page.getByRole('region', { name: titre })
-  await answer.getByRole('button', { name: 'J’ai le 3' }).click()
-  await expect(answer.getByText('Tu as le 3')).toBeVisible()
+  await page.getByRole('combobox').fill(`phare ${suffixe} 3`)
+  const palette = page.getByRole('dialog', { name: 'Chercher ou ajouter' })
+  await expect(palette.getByRole('option').first()).toHaveText(`Ajouter le tome 3 de ${titre} à ta collection`)
+  await page.keyboard.press('Control+Enter')
+
+  await expect(palette).toBeHidden()
+  await expect(page.getByText('2 sur 6', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Annuler' }).click()
-  await expect(answer.getByRole('button', { name: 'J’ai le 3' })).toBeVisible()
+  await expect(page.getByText('1 sur 6', { exact: true })).toBeVisible()
 })
 
 test('on a phone, the search tab opens the search ready to type, with the scan at hand', async ({ page }) => {

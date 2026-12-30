@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import type { WorkProgressDto } from '@/common/types/api'
 import { typeDeCollection } from '@/test/fixtures'
-import { bestAnswer, factsOf, readVolume, type Found } from './found'
+import { bestAnswer, factsOf, type Found } from './found'
+import { readVolume } from '@/common/lib/readVolume'
 
 const MANGA = typeDeCollection('MANGA')
 const GAME = typeDeCollection('VIDEO_GAME')

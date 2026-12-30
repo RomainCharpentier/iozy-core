@@ -13,8 +13,9 @@ import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { searchPocketCopy } from '@/common/lib/pocketCopy'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
+import { readVolume } from '@/common/lib/readVolume'
 import { workKey } from '@/common/lib/workKey'
-import { bestAnswer, fromEntity, fromSource, isExact, myWorks, onlyOnce, readVolume, type Found } from './found'
+import { bestAnswer, fromEntity, fromSource, isExact, myWorks, onlyOnce, type Found } from './found'
 
 /**
  * Everything the search page shows: the installation first, then the source of

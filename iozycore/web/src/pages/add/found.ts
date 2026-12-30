@@ -116,9 +116,3 @@ export function factsOf(work: Found): string {
   const facts = /^\d{4}$/.test(year) ? [author, year] : [sousTitreCatalogue(work.attributes)]
   return [...facts, work.total && work.total > 1 && `${work.total} tomes`].filter(Boolean).join(' · ')
 }
-
-/** "frieren 14": a title, then the number of a volume. */
-export function readVolume(text: string): { title: string; number: number } | null {
-  const read = /^(.+?)\s+(\d{1,3})$/.exec(text.trim())
-  return read ? { title: read[1], number: Number(read[2]) } : null
-}

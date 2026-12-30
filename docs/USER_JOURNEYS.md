@@ -20,9 +20,11 @@ téléphone, plus la recherche :
 | **Collection** | `/collection` | `/entity/:id`, `/tier-lists/:id` |
 | **Mes manques** | `/to-buy` | la frise des sorties (`?vue=frise`), l'analyse d'annonce |
 
-- **Chercher ou ajouter** (`/add`) : le champ de la barre (Ctrl K) et, au téléphone,
-  le bouton central. Un seul champ : ce qu'on tape vit dans l'adresse (`?q=`), et la
-  page répond (parcours 27). Vide, elle propose une idée et les autres façons
+- **Chercher ou ajouter** : sur ordinateur, le champ de la barre (Ctrl K) ouvre un menu
+  flottant par-dessus l'écran : chez toi, puis le catalogue de l'installation, puis la
+  page `/add` pour les sources externes. Au téléphone, le bouton central ouvre la page.
+  Sur la page, ce qu'on tape vit dans l'adresse (`?q=`), et elle répond (parcours 27).
+  Vide, elle propose une idée et les autres façons
   d'ajouter : scanner, photo d'étagère, cocher ce que j'ai, BoardGameGeek, analyser
   une annonce.
 - **Profil** (`/profile`) : l'avatar. **Réglages** (`/settings`) : l'engrenage.
@@ -314,7 +316,8 @@ expérience ou une édition de référence.
 
 ### 27. Rechercher une œuvre par titre
 **Point de départ** : le champ « Chercher ou ajouter », depuis n'importe quel écran
-(Ctrl K ; bouton central au téléphone).
+(Ctrl K ; bouton central au téléphone). Sur ordinateur, le menu flottant répond d'abord ;
+« Chercher … hors du catalogue » mène à la page.
 **Étapes** : taper un titre. La recherche part après une courte pause.
 **Résultat** : la meilleure réponse en grand (le titre exact, puis ce qu'on possède,
 puis ce que l'installation connaît, puis la catégorie qu'on a le plus), avec « Je
@@ -1148,7 +1151,7 @@ navigations ne coexistent jamais.
 | Parcours | Bureau | Téléphone |
 |---|---|---|
 | Navigation | Barre flottante en haut | Capsule en bas, la recherche au centre |
-| Recherche | Le champ de la barre, Ctrl K | Le bouton central ; le champ en haut de la page |
+| Recherche | Un menu flottant, depuis le champ de la barre ou Ctrl K | Le bouton central ; le champ en haut de la page |
 | Volet d'une sortie | À la place d'une colonne | Feuille |
 | Menu du scan | Boîte centrée | Feuille |
 | Classer | Clic, clavier ou glisser | Clic |

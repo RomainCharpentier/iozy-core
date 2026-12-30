@@ -4866,3 +4866,11 @@ Constat du propriétaire (2026-12-30) sur l'annonce « FR - Lot dragon ball full
 - Quota : Google le compte par modèle (20 questions par jour pour le principal). Le modèle épuisé passe la main au modèle de repli, pour les photos comme pour les textes. Le quota du jour n'est plus réessayé pour rien.
 - Titre : « FR » et « VF » ne font plus partie de la série, « Full Color » est lu comme une édition. « Renseigner les tomes » remplit aussi l'édition (`announcedEdition`).
 - Édition inconnue : l'IA estime l'édition courante au lieu de répondre « je ne sais pas ».
+
+## Lot 521 : le champ de recherche rouvre un menu flottant
+
+Constat du propriétaire (2026-12-30) : un clic sur le champ ouvrait une page, « une page c'est trop ».
+
+- Le champ de la barre et Ctrl K rouvrent la palette d'avant le lot 513, par-dessus l'écran où l'on est. Échap la ferme.
+- La page `/add` reste : « Parcourir le catalogue » et « Chercher … hors du catalogue » y mènent. Sur cette page, on tape dans la barre.
+- Téléphone inchangé : le bouton central ouvre la page. Visiteur : il garde le champ simple, dont le clic ne change plus d'écran.

@@ -52,7 +52,7 @@ public class JdbcSharedActivity implements SharedActivity {
                                              ORDER BY weight DESC, at DESC, entity_id) AS place
                 FROM latest
             )
-            SELECT placed.*, at::date AS day, e.title, e.attributes ->> 'coverImageUrl' AS cover
+            SELECT placed.*, at::date AS day, e.entity_type_id, e.title, e.attributes ->> 'coverImageUrl' AS cover
             FROM placed JOIN entity e ON e.id = placed.entity_id
             WHERE place <= :perDay
             ORDER BY day DESC, place, owner_id
@@ -79,7 +79,7 @@ public class JdbcSharedActivity implements SharedActivity {
     public List<News> latest(Collection<UUID> ownerIds, int perDay, int limit) {
         return jdbc.query(LATEST, Map.of("owners", ownerIds, "perDay", perDay, "limit", limit),
                 (row, i) -> new News(row.getObject("owner_id", UUID.class), row.getObject("entity_id", UUID.class),
-                        row.getString("title"), row.getString("cover"), Kind.valueOf(row.getString("kind")),
+                        row.getObject("entity_type_id", UUID.class), row.getString("title"), row.getString("cover"), Kind.valueOf(row.getString("kind")),
                         row.getObject("rating", Integer.class), row.getString("comment"),
                         row.getObject("day", LocalDate.class)));
     }

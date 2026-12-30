@@ -6,22 +6,15 @@ import { getFriendsActivity } from '@/common/api/friends'
 import { publicAvatarAddress } from '@/common/api/share'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { Jaquette } from '@/common/components/Jaquette'
-import { colorVarFor, UNIVERSE_PALETTE } from '@/common/lib/entityTypeVisuals'
 import { jourDe } from '@/common/lib/espacePartage'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { gradientFor } from '@/common/theme/gradient'
 import type { ActivityTileDto, FriendDto } from '@/common/types/share'
 import { Bande } from './Bande'
+import { byWork, friendColors, whatOf } from './friendNews'
 import { usePli } from './usePli'
 
 const TITLE = 'Tes amis'
-const VERB = { ADDED: 'a ajouté', RATED: 'a noté', FINISHED: 'a terminé' }
-
-/** One colour per friend, so that a face without a photo is told apart. */
-function friendColors(tiles: ActivityTileDto[]): Map<string, string> {
-  const pseudos = [...new Set(tiles.map((tile) => tile.who.pseudo))].sort()
-  return new Map(pseudos.map((pseudo, i) => [pseudo, colorVarFor(UNIVERSE_PALETTE[i % UNIVERSE_PALETTE.length].key)]))
-}
 
 /**
  * The column of the friends (owner, 2026-12-16): who did what and when, in
@@ -77,14 +70,11 @@ export function FilAmis({ actif }: { actif: boolean }) {
 }
 
 /** The news by work, the newest first: what each friend did with it, and thought of it. */
-export function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]; className?: string }) {
+function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]; className?: string }) {
   const colors = friendColors(tiles)
-  const byWork = new Map<string, ActivityTileDto[]>()
-  for (const tile of tiles) byWork.set(tile.entityId, [...(byWork.get(tile.entityId) ?? []), tile])
-  const works = [...byWork.values()]
   return (
     <ul className={`grid gap-x-10 ${className}`}>
-      {works.map((news) => (
+      {byWork(tiles).map((news) => (
         <li key={news[0].entityId} className="min-w-0 border-t border-line">
           <Link to={`/entity/${news[0].entityId}`} className="group grid grid-cols-[3.375rem_minmax(0,1fr)] gap-3.5 py-4">
             <span className="h-[4.75rem] overflow-hidden rounded-md" style={{ background: gradientFor(news[0].title) }}>
@@ -100,7 +90,7 @@ export function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]
                   <span className="flex items-center gap-2 text-[0.9375rem] text-textDim">
                     <Face who={tile.who} color={colors.get(tile.who.pseudo)} />
                     <span className="min-w-0 truncate">
-                      {tile.who.pseudo} {tile.kind === 'RATED' && tile.rating === null ? 'a commenté' : VERB[tile.kind]} · <time dateTime={tile.day}>{jourDe(tile.day)}</time>
+                      {tile.who.pseudo} {whatOf(tile)} · <time dateTime={tile.day}>{jourDe(tile.day)}</time>
                     </span>{' '}
                     {tile.rating !== null && (
                       <span className="ml-auto shrink-0 font-display text-[1.375rem] leading-none font-bold text-accentText">
@@ -120,7 +110,7 @@ export function FriendNews({ tiles, className = '' }: { tiles: ActivityTileDto[]
   )
 }
 
-function Face({ who, color }: { who: FriendDto; color: string | undefined }) {
+export function Face({ who, color }: { who: FriendDto; color: string | undefined }) {
   return (
     <span
       aria-hidden="true"

@@ -958,8 +958,9 @@ Réglages ▸ « Classement par notes ». Jamais de prix, d'avis, de tag ni d'an
 Catalogue. L'autre accepte ; chacun peut défaire le lien.
 **Voir** : l'Accueil (« Tes amis ») et `/friends` montrent ce qu'un ami ajoute,
 note ou termine, s'il l'a ouvert dans Réglages ▸ « Ajouts et notes ». Un commentaire
-s'ouvre un par un, en notant, et se lit sur la fiche.
-**Écrans** : `BoutonAmi`, `MembresTrouves`, `FilAmis`, `FriendsPage`
+s'ouvre un par un, en notant, et se lit sur la fiche. Sur `/friends`, un cœur
+ajoute l'œuvre à ses envies.
+**Écrans** : `BoutonAmi`, `MembresTrouves`, `FilAmis`, `FriendsPage`, `FriendNewsPage`
 **Backend** : `/friends`, `/home/activity`
 **Statut** : `COMPLET`
 

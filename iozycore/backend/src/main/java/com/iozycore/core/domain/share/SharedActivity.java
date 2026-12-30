@@ -20,8 +20,8 @@ public interface SharedActivity {
      * @param rating  null when the news carries none
      * @param comment null unless its author opened it to friends
      */
-    record News(UUID ownerId, UUID entityId, String title, String coverImageUrl, Kind kind, Integer rating,
-                String comment, LocalDate day) {
+    record News(UUID ownerId, UUID entityId, UUID entityTypeId, String title, String coverImageUrl, Kind kind,
+                Integer rating, String comment, LocalDate day) {
     }
 
     /**

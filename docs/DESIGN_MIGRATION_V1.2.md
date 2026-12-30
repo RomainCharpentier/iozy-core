@@ -4822,3 +4822,14 @@ Maquette validée par le propriétaire (2026-12-30). La page prend la couleur de
 
 - Une série achetée sur plusieurs mois est dans chacun, avec le nombre d'objets de ce mois.
 - Les mois se calculent dans le navigateur, avec les dates d'acquisition déjà lues par Collection. Si elles manquent, la page montre l'année entière d'un bloc et le dit.
+
+## Lot 516 : les amis, la dernière nouvelle en grand
+
+Maquette validée par le propriétaire (2026-12-30). `/friends` prend toute la largeur : la dernière nouvelle en grand (qui, quand, note, avis, « Je le veux », « Voir la fiche »), les autres en grille.
+
+- Le cœur sur une jaquette ajoute l'œuvre aux envies sans quitter la page ; une œuvre possédée porte une coche. Une série se veut par son tome 1. Rien n'est proposé tant qu'on ne sait pas ce qui est possédé.
+- « hier », « lundi », puis la date.
+- `GET /friends/activity` dit aussi la catégorie de l'œuvre (`entityTypeId`), pour savoir si c'est une série.
+- Plusieurs amis sur une même œuvre restent ensemble. La colonne « Tes amis » de l'accueil ne change pas.
+
+Perdu : le titre « Tes amis » à l'écran quand il y a des nouvelles ; il reste lu par les lecteurs d'écran.

@@ -112,6 +112,16 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_news_names_the_category_of_its_work() throws Exception {
+        AppUserDetailsService.Principal lea = friend("lea");
+        shares(lea, true);
+        owns(lea.id(), work("Pluto"), 1);
+
+        assertThat(objectMapper.readTree(wall()).get(0).get("entityTypeId").asString())
+                .isEqualTo(EntityTypeFixtures.MANGA.id().toString());
+    }
+
+    @Test
     void a_friend_is_on_the_wall_only_while_sharing_and_a_stranger_never() throws Exception {
         AppUserDetailsService.Principal lea = friend("lea");
         AppUserDetailsService.Principal stranger = account("max");
@@ -165,7 +175,7 @@ class FriendsActivityHttpContractTest extends HttpContractTestBase {
 
         assertThat(lines()).containsExactly("Pluto FINISHED 9");
         assertThat(objectMapper.readTree(wall()).get(0).propertyNames()).containsExactlyInAnyOrder(
-                "who", "entityId", "title", "coverImageUrl", "kind", "rating", "comment", "day");
+                "who", "entityId", "entityTypeId", "title", "coverImageUrl", "kind", "rating", "comment", "day");
         assertThat(objectMapper.readTree(wall()).get(0).get("comment").isNull()).isTrue();
         assertThat(wall()).doesNotContain("just for me");
     }

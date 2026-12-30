@@ -106,6 +106,7 @@ function contentWidthFor(pathname: string): ContentWidth {
     pathname === '/' ||
     pathname === '/add' ||
     pathname === '/collection' ||
+    pathname === '/friends' ||
     // The next volume of each series, as covers.
     pathname.startsWith('/to-buy') ||
     // The board of one list; the index of the lists is a tool screen.

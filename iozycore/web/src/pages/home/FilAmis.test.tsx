@@ -5,16 +5,23 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ActivityTileDto } from '@/common/types/share'
 import { gradientFor } from '@/common/theme/gradient'
+import { typeDeCollection } from '@/test/fixtures'
 import { FilAmis } from './FilAmis'
 import { FriendsPage } from './FriendsPage'
 
 const api = vi.hoisted(() => ({ getFriendsActivity: vi.fn() }))
 vi.mock('@/common/api/friends', () => api)
+const works = vi.hoisted(() => ({ listWorks: vi.fn() }))
+vi.mock('@/common/api/works', () => works)
+const wishes = vi.hoisted(() => ({ listWishlist: vi.fn(), addToWishlist: vi.fn(), removeFromWishlist: vi.fn() }))
+vi.mock('@/common/api/wishlist', () => wishes)
+vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: () => Promise.resolve([typeDeCollection('MANGA', 'Manga'), typeDeCollection('VIDEO_GAME', 'Jeu vidéo')]) }))
 
 function tile(over: Partial<ActivityTileDto> = {}): ActivityTileDto {
   return {
     who: { pseudo: 'lea', avatarVersion: null },
     entityId: 'e1',
+    entityTypeId: 'type-manga',
     title: 'Berserk',
     coverImageUrl: null,
     kind: 'ADDED',
@@ -38,6 +45,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T12:00:00Z') })
   vi.clearAllMocks()
   localStorage.clear()
+  works.listWorks.mockResolvedValue([])
+  wishes.listWishlist.mockResolvedValue([])
 })
 afterEach(() => vi.useRealTimers())
 
@@ -79,10 +88,19 @@ it('is absent without news, says when they could not be read, and asks nothing f
   expect(await screen.findByRole('status')).toHaveTextContent('L’activité de tes amis n’a pas pu être chargée.')
 })
 
-it('has a page with all of it', async () => {
-  api.getFriendsActivity.mockResolvedValue([tile()])
+it('has a page with all of it, the latest news large, and says near days in words', async () => {
+  const sam = { pseudo: 'sam', avatarVersion: null }
+  api.getFriendsActivity.mockResolvedValue([
+    tile({ kind: 'FINISHED', rating: 9, comment: 'Dingue', day: '2026-12-15' }),
+    tile({ who: sam, kind: 'RATED', rating: 6 }),
+    tile({ entityId: 'e2', title: 'Pluto', day: '2026-12-14' }),
+    tile({ entityId: 'e3', title: 'Monster', day: '2026-12-01' }),
+  ])
   open(<FriendsPage />)
-  expect(await screen.findByRole('link', { name: /Berserk/ })).toBeInTheDocument()
+  const latest = await screen.findByRole('region', { name: 'Berserk' })
+  expect(latest).toHaveTextContent(/lea a terminé · hier 9 sur 10Berserk« Dingue »SAsam a noté · lundi 6 sur 10/)
+  expect(screen.getByRole('link', { name: /^Pluto lea Pluto a ajouté · lundi$|^lea Pluto a ajouté · lundi$/ })).toHaveAttribute('href', '/entity/e2')
+  expect(screen.getByRole('link', { name: /Monster a ajouté · 1 déc\.$/ })).toBeInTheDocument()
   expect(api.getFriendsActivity).toHaveBeenCalledWith(true)
 })
 
@@ -98,4 +116,32 @@ it('puts what several friends say of one work together', async () => {
   open()
   expect(await screen.findByRole('link', { name: /^Berserk lea .* 9 sur 10 sam .* 6 sur 10$/ })).toBeInTheDocument()
   expect(screen.getAllByRole('link', { name: /Berserk|Pluto/ })).toHaveLength(2)
+})
+
+it('wishes a work from its cover: the first volume of a series, and never what is mine', async () => {
+  works.listWorks.mockResolvedValue([{ entityId: 'e3', ownedCount: 1 }])
+  wishes.addToWishlist.mockResolvedValue({ id: 'w', entityId: 'e1', variantId: 'v' })
+  api.getFriendsActivity.mockResolvedValue([
+    tile(),
+    tile({ entityId: 'e2', title: 'Hades', entityTypeId: 'type-video_game' }),
+    tile({ entityId: 'e3', title: 'Pluto' }),
+  ])
+  open(<FriendsPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Je le veux' }))
+  await vi.waitFor(() => expect(wishes.addToWishlist).toHaveBeenCalledWith({ entityId: 'e1', volumeNumber: 1 }))
+  expect(screen.getAllByRole('img', { name: 'Chez toi' })).toHaveLength(1)
+  expect(screen.queryByRole('button', { name: 'Je veux Pluto' })).not.toBeInTheDocument()
+
+  const heart = screen.getByRole('button', { name: 'Je veux Hades' })
+  await vi.waitFor(() => expect(heart).toBeEnabled())
+  fireEvent.click(heart)
+  await vi.waitFor(() => expect(wishes.addToWishlist).toHaveBeenLastCalledWith({ entityId: 'e2' }))
+})
+
+it('offers no wish while what is mine is not known', async () => {
+  works.listWorks.mockRejectedValue(new Error('503'))
+  api.getFriendsActivity.mockResolvedValue([tile(), tile({ entityId: 'e2', title: 'Hades' })])
+  open(<FriendsPage />)
+  expect(await screen.findByRole('link', { name: /Voir la fiche/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /veux/ })).not.toBeInTheDocument()
 })

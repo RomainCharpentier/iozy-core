@@ -28,7 +28,7 @@ import java.util.function.Predicate;
 public class FriendsActivity {
 
     /** One tile. {@code rating} null: none. */
-    public record Tile(Friend who, UUID entityId, String title, String coverImageUrl, Kind kind,
+    public record Tile(Friend who, UUID entityId, UUID entityTypeId, String title, String coverImageUrl, Kind kind,
                        Integer rating, String comment, LocalDate day) {
     }
 
@@ -54,7 +54,7 @@ public class FriendsActivity {
         if (people.isEmpty()) return List.of();
         return activity.latest(people.keySet(), all ? ALL : TILES_PER_FRIEND_AND_DAY, all ? ALL : TILES).stream()
                 .map((News news) -> new Tile(people.get(news.ownerId()), news.entityId(),
-                        news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.comment(),
+                        news.entityTypeId(), news.title(), news.coverImageUrl(), news.kind(), news.rating(), news.comment(),
                         news.day()))
                 .toList();
     }

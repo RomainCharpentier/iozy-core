@@ -83,6 +83,7 @@ export interface FriendCommentDto {
 export interface ActivityTileDto {
   who: FriendDto
   entityId: string
+  entityTypeId: string
   title: string
   coverImageUrl: string | null
   kind: 'ADDED' | 'RATED' | 'FINISHED'

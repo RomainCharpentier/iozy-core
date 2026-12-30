@@ -4920,3 +4920,15 @@ Constat (2026-12-30) : l'accueil proposait un titre sans dire de quoi il parle, 
 - Le propriétaire a jugé « Déjà lu » inutile le jour même. Partis avec lui : `POST /api/home/known-works`, `GET /api/home/recommendations/from`, `useIdees.know`. Restent les résumés, les faits, la préparation du matin et la règle d'`OwnedWorks` (une œuvre notée sans être possédée compte dans les goûts).
 - Quatre boutons côte à côte faisaient formulaire. Trois ronds avec leur mot dessous : « Je l'ai », « Je le veux », « Pas pour moi » (cerclé, plus discret). Choisi sur trois variantes posées sur l'écran réel.
 - Vérifié sur :8081 à 390, 1 280 et 1 920 px, en sombre et en clair, données simulées. Pas vérifié : les parcours e2e, Zen.
+
+## Lot 526 : une grille, une seule édition
+
+Constat du propriétaire (2026-12-30), sur Berserk : « tu mélanges les éditions ». Les tomes 1, 2, 6, 7, 42 et 43 portaient la jaquette Prestige ou Collector au milieu de l'édition courante.
+
+- Cause : la BnF dit « Éd. prestige » dans le champ 205, qui n'était pas lu. Ces tomes se rangeaient sous « Glénat » et prêtaient leur jaquette, plus récente. Même défaut pour Naruto (32 tomes Hokage) et Death Note.
+- `BnfVolumeSearchProvider` lit le champ 205. « Nouvelle éd. », « Éd. française » et « 2e éd. » restent l'édition courante.
+- Un nom d'édition se compare sans le mot « édition » (`VolumeCandidate.editionKey`) : « Pika Édition » est « Pika ». La « Dark édition » de Death Note est la Black Édition (même bloc d'ISBN, numéros complémentaires).
+- La fiche, le rattrapage et l'ajout ne prennent une jaquette que dans une seule édition (`TomeSearchService.ofOneEdition`, `findBestCoverMatch`) : celle du tome, ou la plus fournie si la recherche ne la connaît pas.
+- `MangaCoverBackfill` reprend les jaquettes déjà prêtées à tort. `CHAIN_VERSION` 3 fait relire chaque série.
+- Un tome sans jaquette montre son numéro, teinté s'il est possédé ; il n'emprunte plus celle de l'œuvre.
+- Vérifié sur :8081 à 390, 1 280 et 1 920 px avec les vraies jaquettes de Berserk (réponses simulées). Pas vérifié : les parcours e2e, Zen. Ni la BnF ni Google n'ont d'image pour les tomes 1, 2, 5 à 10, 13, 27, 29 et 37 de l'édition courante.

@@ -286,21 +286,22 @@ describe('the grid follows the number of elements', () => {
     expect(screen.getByRole('button', { name: 'Tome 49, manquant' })).toBeInTheDocument()
   })
 
-  it('shows the cover of a missing volume when it is known, never the one of the work', () => {
+  it('shows the cover of a volume when it is known, never the one of the work', () => {
     const work = oeuvre({ elements: [tome(1, 'OWNED'), { ...tome(2, 'MISSING'), coverImageUrl: 'https://x/2.jpg' }, tome(3, 'MISSING')] })
     render(board(work, { workCover: 'https://x/work.jpg' }))
     const sources = (name: string) => [...screen.getByRole('button', { name }).querySelectorAll('img')].map((img) => img.getAttribute('src'))
-    expect(sources('Tome 1')).toEqual(['https://x/work.jpg'])
+    expect(sources('Tome 1')).toEqual([])
     expect(sources('Tome 2, manquant')).toEqual(['https://x/2.jpg'])
     expect(sources('Tome 3, manquant')).toEqual([])
   })
 
-  it('shows the cover of the work on an owned volume whose own cover does not load', () => {
+  it('shows the number of an owned volume whose own cover does not load', () => {
     const work = oeuvre({ elements: [{ ...tome(7, 'OWNED'), coverImageUrl: 'https://x/dead.jpg' }] })
     render(board(work, { workCover: 'https://x/work.jpg' }))
-    const image = () => screen.getByRole('button', { name: 'Tome 7' }).querySelector('img')!
-    fireEvent.error(image())
-    expect(image()).toHaveAttribute('src', 'https://x/work.jpg')
+    const tile = screen.getByRole('button', { name: 'Tome 7' })
+    fireEvent.error(tile.querySelector('img')!)
+    expect(tile.querySelector('img')).toBeNull()
+    expect(tile.querySelector('[aria-hidden]')).toHaveTextContent('7')
   })
 
   it('folds a long list of optional expansions, never what is owned', () => {

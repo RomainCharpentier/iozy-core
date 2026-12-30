@@ -2,6 +2,8 @@ package com.iozycore.manga.metadata.bnf;
 
 import com.iozycore.manga.metadata.VolumeCandidate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 
@@ -88,6 +90,29 @@ class BnfVolumeSearchProviderTest {
         List<VolumeCandidate> result = provider.parse(xml, "Dragon Ball");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Éd. prestige,Édition Prestige", "Edition prestige,Édition Prestige", "collector,Édition Collector",
+            "Éd. Hokage,Édition Hokage", "Dark édition,Dark Édition", "Éd. colossale,Édition Colossale",
+            "Nouvelle éd.,Glénat", "Éd. française,Glénat", "2e éd.,Glénat", "Saison 4 - Partie 2,Glénat"})
+    void keeps_a_special_edition_apart_from_the_plain_run(String statement, String edition) throws Exception {
+        // Berserk (2026-12-30): "Éd. prestige" is only said in 205$a, and its covers ended up on the plain volumes.
+        String xml = realResponse("""
+                <mxc:datafield tag="200" ind1="1" ind2=" ">
+                  <mxc:subfield code="a">Berserk</mxc:subfield>
+                  <mxc:subfield code="h">1</mxc:subfield>
+                </mxc:datafield>
+                <mxc:datafield tag="205" ind1=" " ind2=" ">
+                  <mxc:subfield code="a">%s</mxc:subfield>
+                </mxc:datafield>
+                <mxc:datafield tag="214" ind1=" " ind2="0">
+                  <mxc:subfield code="c">Glénat</mxc:subfield>
+                </mxc:datafield>
+                """.formatted(statement));
+
+        assertThat(new BnfVolumeSearchProvider().parse(xml, "Berserk")).singleElement()
+                .extracting(VolumeCandidate::edition).isEqualTo(edition);
     }
 
     @Test

@@ -19,6 +19,7 @@ import com.iozycore.manga.domain.followededition.FollowedEdition;
 import com.iozycore.manga.domain.followededition.FollowedEditionRepository;
 import com.iozycore.manga.insights.CollectionProgressService;
 import com.iozycore.manga.metadata.StoredVolumeSearch;
+import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.manga.metadata.VolumeSearchCacheRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -58,9 +60,9 @@ import java.util.stream.Collectors;
  *
  * <h2>The cover of a volume</h2>
  * Its own when it is catalogued with one; otherwise the one the stored volume
- * search found for that number, of the same edition first (owner, 2026-12-10:
- * a row of empty slots says nothing); otherwise the one of its release. Never
- * the cover of another number. A row stored without author may be a homonym
+ * search found for that number in the same edition (owner, 2026-12-30: never two
+ * editions in one grid); otherwise the one of its release. Never the cover of
+ * another number. A row stored without author may be a homonym
  * (Batch 126): it lends no cover.
  */
 @Component
@@ -121,9 +123,9 @@ public class MangaWorkElements implements WorkElementsSource {
             return Optional.empty();
         }
         if (followedEdition != null && !followedEdition.isBlank()) {
-            String followed = TexteRecherche.normaliser(followedEdition);
+            String followed = VolumeCandidate.editionKey(followedEdition);
             Optional<EditionProgress> match = editions.stream()
-                    .filter(e -> TexteRecherche.normaliser(e.editionName()).equals(followed))
+                    .filter(e -> VolumeCandidate.editionKey(e.editionName()).equals(followed))
                     .findFirst();
             if (match.isPresent()) {
                 return match;
@@ -151,7 +153,7 @@ public class MangaWorkElements implements WorkElementsSource {
                                                     List<ReleaseEntry> releases, LocalDate today,
                                                     List<VolumeCandidate> found) {
         List<String> sourceEditions = edition == null ? List.of() : edition.sourceEditions();
-        String editionName = edition == null ? "" : TexteRecherche.normaliser(edition.editionName());
+        String editionName = edition == null ? "" : VolumeCandidate.editionKey(edition.editionName());
         Integer total = edition == null ? null : edition.totalVolumes();
 
         Map<Integer, Variant> variantByNumber = new HashMap<>();
@@ -169,7 +171,7 @@ public class MangaWorkElements implements WorkElementsSource {
                 continue;
             }
             boolean sameEdition = editionName.isEmpty()
-                    || TexteRecherche.normaliser(entry.editionName() == null ? "" : entry.editionName())
+                    || VolumeCandidate.editionKey(entry.editionName())
                     .equals(editionName);
             if (sameEdition) {
                 releaseByNumber.merge(entry.volumeNumber(), entry,
@@ -177,18 +179,11 @@ public class MangaWorkElements implements WorkElementsSource {
             }
         }
 
-        // The cover the volume search found for each number: of this edition first.
+        // The cover the volume search found for each number, in this edition only.
         Map<Integer, String> foundCoverByNumber = new HashMap<>();
-        for (VolumeCandidate candidate : found) {
-            if (candidate.imageUrl() == null || candidate.imageUrl().isBlank()) {
-                continue;
-            }
-            boolean sameEdition = TexteRecherche.normaliser(candidate.edition() == null ? "" : candidate.edition())
-                    .equals(editionName);
-            if (sameEdition) {
+        for (VolumeCandidate candidate : TomeSearchService.ofOneEdition(found, editionName)) {
+            if (candidate.imageUrl() != null && !candidate.imageUrl().isBlank()) {
                 foundCoverByNumber.put(candidate.volumeNumber(), candidate.imageUrl());
-            } else {
-                foundCoverByNumber.putIfAbsent(candidate.volumeNumber(), candidate.imageUrl());
             }
         }
 
@@ -202,6 +197,7 @@ public class MangaWorkElements implements WorkElementsSource {
             }
         }
 
+        String workCover = WorkElementsContext.coverOf(series.attributes());
         List<WorkElement> elements = new ArrayList<>();
         for (int number : numbers) {
             Variant variant = variantByNumber.get(number);
@@ -216,7 +212,8 @@ public class MangaWorkElements implements WorkElementsSource {
             String cover = variant != null && WorkElementsContext.coverOf(variant.attributes()) != null
                     ? WorkElementsContext.coverOf(variant.attributes())
                     : foundCoverByNumber.containsKey(number) ? foundCoverByNumber.get(number)
-                    : release == null ? null : release.coverImageUrl();
+                    // The calendar shows the cover of the work on a volume that has none: not here.
+                    : release == null || Objects.equals(release.coverImageUrl(), workCover) ? null : release.coverImageUrl();
             elements.add(new WorkElement("volume-" + number, "Tome " + number, number, cover,
                     WorkElement.stateOf(ownership.isPresent(), wanted, date, today), date,
                     variant == null ? null : variant.id(), ownership.map(Ownership::id).orElse(null)));

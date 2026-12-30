@@ -64,8 +64,9 @@ public class TomeSearchService {
      * version is then read again when its series is opened, without a migration.
      * 1 = the chain in place when V37 was written (rows older than V37 have 0).
      * 2 = no box set among the volumes, the cover of the latest printing.
+     * 3 = the special editions of the BnF (205$a) apart from the plain run.
      */
-    public static final int CHAIN_VERSION = 2;
+    public static final int CHAIN_VERSION = 3;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly
@@ -548,6 +549,17 @@ public class TomeSearchService {
                 .orElse(false);
     }
 
+    /**
+     * The volumes of one single edition, so that a grid never mixes covers: the edition asked, or
+     * the fullest one when the search does not know it (none given, or another name for it).
+     */
+    public static List<VolumeCandidate> ofOneEdition(List<VolumeCandidate> candidates, String edition) {
+        Map<String, List<VolumeCandidate>> byEdition = candidates.stream()
+                .collect(Collectors.groupingBy(c -> cleEdition(c.edition()), LinkedHashMap::new, Collectors.toList()));
+        List<VolumeCandidate> asked = byEdition.get(cleEdition(edition));
+        return asked != null ? asked : byEdition.values().stream().max(Comparator.comparingInt(List::size)).orElse(List.of());
+    }
+
     private static String volumeKey(VolumeCandidate candidate) {
         return candidate.key();
     }
@@ -565,7 +577,8 @@ public class TomeSearchService {
      * the displayed label.
      *
      * <p>The spelling kept is the MOST FREQUENT one - the one of the largest
-     * number of volumes -, and the first one to arrive breaks ties. Nothing is
+     * number of volumes -, and the one without the word "édition" when both
+     * exist ("Pika", not "Pika Édition"). Nothing is
      * merged or removed here: only labels are rewritten.
      */
     static List<VolumeCandidate> uniformiserLesEditions(List<VolumeCandidate> candidates) {
@@ -577,16 +590,15 @@ public class TomeSearchService {
         }
         Map<String, String> retenue = new LinkedHashMap<>();
         orthographesParEdition.forEach((cle, orthographes) -> retenue.put(cle, orthographes.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
+                .max(Comparator.comparingInt((Map.Entry<String, Integer> e) -> -TexteRecherche.normaliser(e.getKey()).length())
+                        .thenComparing(Map.Entry.comparingByValue()))
                 .map(Map.Entry::getKey)
                 .orElse(cle)));
 
         List<VolumeCandidate> uniformises = new ArrayList<>(candidates.size());
         for (VolumeCandidate candidate : candidates) {
             String edition = retenue.get(cleEdition(candidate.edition()));
-            uniformises.add(edition.equals(candidate.edition()) ? candidate
-                    : new VolumeCandidate(edition, candidate.volumeNumber(), candidate.imageUrl(), candidate.title(),
-                            null, null, candidate.releaseDate()));
+            uniformises.add(edition.equals(candidate.edition()) ? candidate : renommer(candidate, edition));
         }
         return uniformises;
     }
@@ -757,12 +769,14 @@ public class TomeSearchService {
             // 2026-09-05: ten volumes apart, 11 to 22).
             "dargaud benelux kana", "Kana",
             // A typo of the catalog, on a volume of One Piece.
-            "edition orinale", "Édition Originale");
+            "edition orinale", "Édition Originale",
+            // The Black Edition of Death Note: the BnF writes "Dark édition" on volumes 4 and 5.
+            "dark edition", "Black Édition");
 
     static List<VolumeCandidate> unifierLesEditeursRenommes(List<VolumeCandidate> candidates) {
         List<VolumeCandidate> unifies = new ArrayList<>(candidates.size());
         for (VolumeCandidate candidate : candidates) {
-            String libelle = EDITEURS_RENOMMES.get(cleEdition(candidate.edition()));
+            String libelle = EDITEURS_RENOMMES.get(TexteRecherche.normaliser(candidate.edition()));
             unifies.add(libelle == null || libelle.equals(candidate.edition()) ? candidate : renommer(candidate, libelle));
         }
         return unifies;
@@ -786,13 +800,17 @@ public class TomeSearchService {
 
     /** The ISBN blocks whose edition we know: prefix -> name, without ever keeping "Édition inconnue". */
     private static Map<String, String> editionsNommeesParPrefixe(List<VolumeCandidate> candidates) {
-        Map<String, String> parPrefixe = new LinkedHashMap<>();
+        // A publisher files its special editions in the block of its plain run: the edition with the most volumes wins.
+        Map<String, Map<String, Integer>> counts = new LinkedHashMap<>();
         for (VolumeCandidate candidate : candidates) {
             String prefixe = prefixeIsbn(candidate);
             if (prefixe != null && estNommee(candidate.edition())) {
-                parPrefixe.putIfAbsent(prefixe, candidate.edition());
+                counts.computeIfAbsent(prefixe, p -> new LinkedHashMap<>()).merge(candidate.edition(), 1, Integer::sum);
             }
         }
+        Map<String, String> parPrefixe = new LinkedHashMap<>();
+        counts.forEach((prefixe, editions) -> parPrefixe.put(prefixe, editions.entrySet().stream()
+                .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElseThrow()));
         return parPrefixe;
     }
 
@@ -853,7 +871,7 @@ public class TomeSearchService {
 
     /** Same rule as the deduplication key of a volume: case and edge spaces ignored. */
     private static String cleEdition(String edition) {
-        return edition == null ? "" : TexteRecherche.normaliser(edition);
+        return VolumeCandidate.editionKey(edition);
     }
 
     /** The first eight digits of an ISBN-13: language prefix + publisher block, which changes from one edition to another. */

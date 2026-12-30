@@ -91,7 +91,14 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
     public static String key(String edition, int volumeNumber) {
         // Accents and punctuation folded too (Batch 125): the BnF writes
         // "Kazé", Google Books "KAZE", and that was two editions.
-        return TexteRecherche.normaliser(edition) + "|" + volumeNumber;
+        return editionKey(edition) + "|" + volumeNumber;
+    }
+
+    /** The name of an edition as a key: "Pika Édition" is "Pika", the word itself tells nothing apart. */
+    public static String editionKey(String edition) {
+        String name = TexteRecherche.normaliser(edition);
+        String withoutTheWord = name.replaceAll("\\beditions?\\b", " ").replaceAll("\\s+", " ").trim();
+        return withoutTheWord.isEmpty() ? name : withoutTheWord;
     }
 
     public String key() {

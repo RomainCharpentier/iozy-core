@@ -223,10 +223,10 @@ class MangaWorkElementsTest {
         elementsOf(serie, List.of(copy), List.of(), List.of()).elements()
                 .forEach(element -> covers.put(element.number(), element.coverImageUrl()));
 
-        // Its own cover wins; then the same edition; then the number in another edition; never a guess.
+        // Its own cover wins; then the same edition; never the number in another edition.
         assertThat(covers).containsEntry(1, "https://img/own-1.jpg")
-                .containsEntry(2, "https://bnf/kana-2.jpg")
-                .containsEntry(3, "https://bnf/deluxe-3.jpg");
+                .containsEntry(2, "https://bnf/kana-2.jpg");
+        assertThat(covers.get(3)).isNull();
         assertThat(covers.get(4)).isNull();
     }
 

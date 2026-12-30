@@ -15,9 +15,9 @@ export function variantsMissingCover(entity: EntityResponse): VariantDto[] {
 /** Best match in the volume search results
  * (GET /metadata/volumes, see VolumeSelectionGrid on the Ajout rapide side -
  * same source, never a new matching algorithm) for a given Variant: same
- * volumeNumber, then same edition if the Variant has one filled in
- * (case-insensitive), otherwise the first match with a real cover. Never an
- * invented match: a volumeNumber that is absent from the search result stays
+ * volumeNumber, in one single edition: the one of the Variant, or the fullest
+ * one when the search does not know it (same rule as the backend's
+ * TomeSearchService.ofOneEdition). Never an invented match: a volumeNumber that is absent from the search result stays
  * without a cover. */
 export function findBestCoverMatch(
   candidates: VolumeCandidateDto[],
@@ -28,19 +28,15 @@ export function findBestCoverMatch(
   const volumeNumber = numeroDe(variant)
   if (volumeNumber === null) return undefined
 
-  const sameVolume = candidates.filter((c) => c.volumeNumber === volumeNumber && c.imageUrl)
-  if (sameVolume.length === 0) return undefined
-
-  // Case lowered HERE and nowhere else: we compare with the edition as an
-  // external provider announces it, where "Kana" and "KANA" are the same.
-  const edition = editionDe(variant).toLowerCase()
-  if (edition) {
-    const editionMatch = sameVolume.find((c) => c.edition.trim().toLowerCase() === edition)
-    if (editionMatch) return editionMatch
-  }
-  return sameVolume[0]
+  const byEdition = new Map<string, VolumeCandidateDto[]>()
+  for (const c of candidates) byEdition.set(editionKey(c.edition), [...(byEdition.get(editionKey(c.edition)) ?? []), c])
+  const volumes = byEdition.get(editionKey(editionDe(variant)))
+    ?? [...byEdition.values()].reduce((best, group) => (group.length > best.length ? group : best), [])
+  return volumes.find((c) => c.volumeNumber === volumeNumber && c.imageUrl)
 }
 
+/** The case, the accents and the word "édition" vary with the provider: "Pika Édition" is "Pika". */
+const editionKey = (edition: string) => edition.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s*\beditions?\b\s*/g, ' ').trim()
 
 /** What a backfill pass gave for ONE series. */
 export interface ResultatRattrapage {

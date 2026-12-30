@@ -393,6 +393,22 @@ class TomeSearchServiceTest {
     }
 
     @Test
+    void one_edition_under_two_names_stays_one_and_an_unknown_volume_joins_the_fullest_of_its_block() {
+        List<VolumeCandidate> result = TomeSearchService.finaliser(List.of(
+                new VolumeCandidate("Édition Collector", 1, null, "", "978-2-8116-0001-1", 2020),
+                new VolumeCandidate("Pika Édition", 1, "https://1", "", "978-2-8116-0002-8", 2020),
+                new VolumeCandidate("Pika Édition", 2, null, "", "978-2-8116-0003-5", 2020),
+                new VolumeCandidate("Pika", 3, null, "", "978-2-8116-0004-2", 2020),
+                new VolumeCandidate(TomeSearchService.EDITION_INCONNUE, 4, null, "", "978-2-8116-0005-9", 2020),
+                new VolumeCandidate("Dark Édition", 5, null, "", null, 2011)));
+
+        assertThat(result).extracting(VolumeCandidate::edition)
+                .containsExactlyInAnyOrder("Édition Collector", "Pika", "Pika", "Pika", "Pika", "Black Édition");
+        assertThat(TomeSearchService.ofOneEdition(result, "pika edition")).hasSize(4);
+        assertThat(TomeSearchService.ofOneEdition(result, "Hokage")).hasSize(4);
+    }
+
+    @Test
     void does_not_search_editions_by_name_when_the_series_has_only_one() {
         FakeVolumeSearchProvider provider = new FakeVolumeSearchProvider(List.of(
                 new VolumeCandidate("Kana", 1, null, "Death Note T1"), new VolumeCandidate("Kana", 2, null, "Death Note T2")));

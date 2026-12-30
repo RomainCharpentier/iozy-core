@@ -116,7 +116,7 @@ public class MangaReleases implements ReleaseSource {
             for (VolumeCandidate candidate : stored.volumes()) {
                 Optional<ReleaseDate> date = ReleaseDate.parse(candidate.releaseDate())
                         .filter(d -> d.isWithin(context.from(), context.to()));
-                if (date.isEmpty() || !editions.contains(TexteRecherche.normaliser(candidate.edition()))) {
+                if (date.isEmpty() || !editions.contains(VolumeCandidate.editionKey(candidate.edition()))) {
                     continue;
                 }
                 String key = candidate.key();
@@ -142,14 +142,14 @@ public class MangaReleases implements ReleaseSource {
                                               Map<UUID, Variant> variantsById, List<VolumeCandidate> candidates,
                                               boolean mayGuess) {
         if (followedEdition != null && !followedEdition.isBlank()) {
-            return Set.of(TexteRecherche.normaliser(followedEdition));
+            return Set.of(VolumeCandidate.editionKey(followedEdition));
         }
         Set<String> owned = new HashSet<>();
         if (ownedVariantIds != null) {
             for (UUID variantId : ownedVariantIds) {
                 Variant variant = variantsById.get(variantId);
                 if (variant != null && volumeNumberOf(variant) != null) {
-                    owned.add(TexteRecherche.normaliser(editionOf(variant)));
+                    owned.add(VolumeCandidate.editionKey(editionOf(variant)));
                 }
             }
         }
@@ -158,7 +158,7 @@ public class MangaReleases implements ReleaseSource {
         }
         Map<String, Integer> sizes = new HashMap<>();
         for (VolumeCandidate candidate : candidates) {
-            sizes.merge(TexteRecherche.normaliser(candidate.edition()), 1, Integer::sum);
+            sizes.merge(VolumeCandidate.editionKey(candidate.edition()), 1, Integer::sum);
         }
         return sizes.entrySet().stream()
                 .max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))

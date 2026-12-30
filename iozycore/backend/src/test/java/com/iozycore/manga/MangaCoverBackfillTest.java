@@ -62,16 +62,37 @@ class MangaCoverBackfillTest {
 
         MangaCoverBackfill.Result result = backfill(10).run();
 
-        assertThat(result).isEqualTo(new MangaCoverBackfill.Result(1, 2, false));
+        assertThat(result).isEqualTo(new MangaCoverBackfill.Result(1, 1, false));
         Entity saved = entities.findById(berserk.id()).orElseThrow();
         // Same number and same edition, whatever the case.
         assertThat(cover(saved, t1)).isEqualTo("https://bnf/t1.jpg");
         // A volume that already has a cover is never touched.
         assertThat(cover(saved, t2)).isEqualTo("https://deja.la/t2.jpg");
-        // No candidate of the same edition: the first one of the number with a cover.
-        assertThat(cover(saved, t3)).isEqualTo("https://bnf/deluxe-3.jpg");
+        // The number only exists in another edition: no cover rather than that one.
+        assertThat(cover(saved, t3)).isNull();
         // A candidate without a cover gives nothing.
         assertThat(cover(saved, t9)).isNull();
+    }
+
+    @Test
+    void takes_back_a_cover_lent_by_another_edition() {
+        Entity berserk = serie("Berserk", "Kentarou Miura");
+        Variant t1 = tome(berserk, 1, "Glénat", "https://bnf/prestige-1.jpg");
+        Variant t2 = tome(berserk, 2, "Glénat", "https://bnf/prestige-2.jpg");
+        Variant t3 = tome(berserk, 3, "Prestige", "https://bnf/prestige-3.jpg");
+        entities.save(berserk);
+        provider.answers.put("Berserk", List.of(
+                candidate("Glénat", 1, "https://bnf/t1.jpg"),
+                candidate("Édition Prestige", 1, "https://bnf/prestige-1.jpg"),
+                candidate("Édition Prestige", 2, "https://bnf/prestige-2.jpg"),
+                candidate("Édition Prestige", 3, "https://bnf/prestige-3.jpg")));
+
+        backfill(10).run();
+
+        Entity saved = entities.findById(berserk.id()).orElseThrow();
+        assertThat(cover(saved, t1)).isEqualTo("https://bnf/t1.jpg");
+        assertThat(cover(saved, t2)).isEqualTo("");
+        assertThat(cover(saved, t3)).isEqualTo("https://bnf/prestige-3.jpg");
     }
 
     @Test

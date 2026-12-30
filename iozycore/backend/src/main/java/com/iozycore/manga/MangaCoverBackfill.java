@@ -46,10 +46,10 @@ import java.util.stream.Collectors;
  * <h2>The same rules as the button</h2>
  * The covers come from the volume searches (BnF first, then Google Books,
  * see {@link TomeSearchService}), served from the cache when fresh. A volume
- * gets the cover of the candidate with the SAME number, of the same edition
- * when one matches (case does not matter), otherwise the first one that has
- * a cover. Never an invented match: a number absent from the search stays
- * without a cover. A cover that a {@link CoverImageCheck} refuses (a dead
+ * gets the cover of the candidate with the SAME number in the SAME edition
+ * (see {@link TomeSearchService#ofOneEdition}). Never an invented match: a
+ * number absent from the search stays without a cover. A cover that the search
+ * files under another edition is replaced, or removed when its own has none. A cover that a {@link CoverImageCheck} refuses (a dead
  * BnF address) is not written - the same rule as the manual merge.
  *
  * <h2>Gentle with the providers</h2>
@@ -193,24 +193,25 @@ public class MangaCoverBackfill {
      */
     private int apply(Entity entity, List<Variant> missing, List<VolumeCandidate> candidates) {
         Map<UUID, String> covers = new LinkedHashMap<>();
-        for (Variant variant : missing) {
-            Optional<VolumeCandidate> match = bestMatch(candidates, variant);
-            if (match.isEmpty()) {
+        for (Variant variant : entity.variants()) {
+            boolean borrowed = coverOfAnotherEdition(candidates, variant);
+            if (!borrowed && !missing.contains(variant)) {
                 continue;
             }
-            String url = match.get().imageUrl();
-            if (coverChecks.stream().anyMatch(check -> !check.estUtilisable(url))) {
-                continue;
+            Optional<String> url = bestMatch(candidates, variant).map(VolumeCandidate::imageUrl)
+                    .filter(found -> coverChecks.stream().allMatch(check -> check.estUtilisable(found)));
+            if (url.isPresent() || borrowed) {
+                covers.put(variant.id(), url.orElse(""));
             }
-            covers.put(variant.id(), url);
         }
         Entity fresh = covers.isEmpty() ? null : entityRepository.findById(entity.id()).orElse(null);
         if (fresh == null) {
             return 0;
         }
         int set = 0;
-        for (Variant variant : volumesWithoutCover(fresh)) {
-            if (covers.containsKey(variant.id())) {
+        for (Variant variant : List.copyOf(fresh.variants())) {
+            // Still the cover read at the start: one chosen by hand meanwhile stays.
+            if (covers.containsKey(variant.id()) && (coverOf(variant).isBlank() || coverOfAnotherEdition(candidates, variant))) {
                 fresh.mergeVariantAttributes(variant.id(), Map.of(COVER_IMAGE_URL, covers.get(variant.id())));
                 set++;
             }
@@ -221,39 +222,38 @@ public class MangaCoverBackfill {
         return set;
     }
 
-    /** Same rule as the web's findBestCoverMatch: same number, then same edition, otherwise the first with a cover. */
+    /** Did an older search lend this volume the cover of another edition? Only said when its own edition is known. */
+    private static boolean coverOfAnotherEdition(List<VolumeCandidate> candidates, Variant variant) {
+        String cover = coverOf(variant);
+        String edition = VolumeCandidate.editionKey(editionOf(variant));
+        if (cover.isBlank() || candidates.stream().noneMatch(c -> VolumeCandidate.editionKey(c.edition()).equals(edition))) {
+            return false;
+        }
+        List<VolumeCandidate> withThisCover = candidates.stream().filter(c -> cover.equals(c.imageUrl())).toList();
+        return !withThisCover.isEmpty()
+                && withThisCover.stream().noneMatch(c -> VolumeCandidate.editionKey(c.edition()).equals(edition));
+    }
+
+    private static String coverOf(Variant variant) {
+        return variant.attributes().get(COVER_IMAGE_URL) instanceof String url ? url : "";
+    }
+
+    /** Same rule as the web's findBestCoverMatch: same number, in one single edition. */
     static Optional<VolumeCandidate> bestMatch(List<VolumeCandidate> candidates, Variant variant) {
         Integer number = volumeNumberOf(variant);
         if (number == null) {
             return Optional.empty();
         }
-        List<VolumeCandidate> sameNumber = new ArrayList<>();
-        for (VolumeCandidate candidate : candidates) {
-            if (candidate.volumeNumber() == number && candidate.imageUrl() != null && !candidate.imageUrl().isBlank()) {
-                sameNumber.add(candidate);
-            }
-        }
-        if (sameNumber.isEmpty()) {
-            return Optional.empty();
-        }
-        String edition = editionOf(variant);
-        if (!edition.isEmpty()) {
-            for (VolumeCandidate candidate : sameNumber) {
-                if (candidate.edition() != null && candidate.edition().trim().equalsIgnoreCase(edition)) {
-                    return Optional.of(candidate);
-                }
-            }
-        }
-        return Optional.of(sameNumber.get(0));
+        return TomeSearchService.ofOneEdition(candidates, editionOf(variant)).stream()
+                .filter(c -> c.volumeNumber() == number && c.imageUrl() != null && !c.imageUrl().isBlank())
+                .findFirst();
     }
 
     /** The volumes of a series that carry a number but no cover. */
     static List<Variant> volumesWithoutCover(Entity entity) {
         List<Variant> missing = new ArrayList<>();
         for (Variant variant : entity.variants()) {
-            Object cover = variant.attributes().get(COVER_IMAGE_URL);
-            boolean hasCover = cover instanceof String url && !url.isBlank();
-            if (!hasCover && volumeNumberOf(variant) != null) {
+            if (coverOf(variant).isBlank() && volumeNumberOf(variant) != null) {
                 missing.add(variant);
             }
         }

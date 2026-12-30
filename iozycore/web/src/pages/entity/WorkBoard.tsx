@@ -391,11 +391,15 @@ function CoverTile({ element, text, ring, shape, workCover, readOnly }: { elemen
   return (
     <span className="flex flex-col items-center gap-[5px]">
       <span className={`relative block w-full overflow-hidden rounded-[5px] bg-textPrimary/11 ${shape ?? ''} ${ring || ''}`}>
-        {/* A missing element with no cover stays an empty slot: the one of the work would read as its own. */}
+        {/* A volume with no cover shows its number: the cover of the work would read as its own. */}
         <Jaquette
           src={element.coverImageUrl}
-          secours={owned ? workCover : null}
-          repli={<span className={`block w-full ${shape ?? 'aspect-[2/3]'}`} />}
+          secours={owned && element.number === null ? workCover : null}
+          repli={
+            <span className={`flex w-full items-center justify-center font-display text-2xl font-bold ${shape ?? 'aspect-[2/3]'} ${owned ? 'bg-[color-mix(in_srgb,var(--color-vive)_34%,var(--color-background))] text-textPrimary' : 'text-textDim'}`} aria-hidden="true">
+              {element.number}
+            </span>
+          }
           className={`${shape ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'} ${faded ? 'opacity-[0.42] saturate-[0.6] group-hover:opacity-100 group-hover:saturate-100 group-focus-visible:opacity-100' : ''}`}
         />
         {!readOnly && element.state === 'WANTED' && <Heart size={13} aria-hidden="true" className="absolute top-1.5 right-1.5 fill-white text-white drop-shadow-[0_1px_3px_#000]" />}

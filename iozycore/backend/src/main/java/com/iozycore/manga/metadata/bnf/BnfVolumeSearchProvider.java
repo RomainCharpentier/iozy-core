@@ -455,6 +455,9 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             if (edition.isBlank() && estUnProduitDerive(partsEdition)) {
                 continue;
             }
+            if (edition.isBlank()) {
+                edition = specialEdition(record);
+            }
             // The full title, ALL the $e included: "Dragon Ball" + "super"
             // must stay recognizable as "Dragon Ball Super" even if
             // "super" does not make an edition.
@@ -487,7 +490,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
                 if (edition.isBlank() && !partsEdition.isEmpty()) {
                     parSousTitre.computeIfAbsent(normalizeForComparison(String.join(" ", partsEdition)), cle -> new ArrayList<>())
                             .add(candidate);
-                } else if (partsEdition.isEmpty()) {
+                } else if (partsEdition.isEmpty() && edition.isBlank()) {
                     numerosSansSousTitre.add(volumeNumber.getAsInt());
                 }
             }
@@ -524,6 +527,29 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         return parts.stream()
                 .map(BnfVolumeSearchProvider::capitalizeWords)
                 .collect(Collectors.joining(" - "));
+    }
+
+    private static final Pattern EDITION_WORD = Pattern.compile("(?iU)\\b[ée]d(?:\\.|itions?\\b)");
+    /** An edition statement about the printing or the language: still the plain run of the publisher. */
+    private static final Pattern PLAIN_RUN = Pattern.compile(
+            "(?iU)\\b(?:nouvelle|fran[çc]aise|r[ée][ée]d|revue|corrig[ée]e|augment[ée]e|\\d+\\s*(?:e|re|[èe]re|[èe]me)\\s+[ée]d)");
+
+    /**
+     * 205$a, the edition statement: "Éd. prestige", "Éd. Hokage", "collector". Without it the
+     * Prestige volumes of Berserk merged into the plain Glénat run and lent it their covers.
+     */
+    private static String specialEdition(Element record) {
+        for (Element field : datafields(record, "205")) {
+            for (String statement : subfields(field, "a")) {
+                boolean named = EDITION_WORD.matcher(statement).find();
+                if ((!named && !DESIGNATION_D_EDITION.matcher(statement).find()) || PLAIN_RUN.matcher(statement).find()) {
+                    continue;
+                }
+                String label = capitalizeWords(EDITION_WORD.matcher(statement).replaceAll("Édition"));
+                return named ? label : "Édition " + label;
+            }
+        }
+        return "";
     }
 
     private static String publisherFrom214(Element record) {

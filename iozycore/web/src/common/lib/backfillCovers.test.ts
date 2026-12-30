@@ -57,8 +57,17 @@ describe('findBestCoverMatch', () => {
     expect(findBestCoverMatch(candidats, { attributes: { volumeNumber: 3, edition: 'kana' } })?.edition).toBe('KANA')
   })
 
-  it('without a given edition, takes the first match of the right volume', () => {
-    expect(findBestCoverMatch(candidats, { attributes: { volumeNumber: 3 } })?.edition).toBe('KANA')
+  it('without a given edition, takes the fullest one', () => {
+    expect(findBestCoverMatch(candidats, { attributes: { volumeNumber: 3 } })?.edition).toBe('Glénat')
+  })
+
+  it('reads "Pika Édition" as "Pika"', () => {
+    const pika = [candidat(3, 'Pika Édition'), candidat(1, 'Autre'), candidat(3, 'Autre')]
+    expect(findBestCoverMatch(pika, { attributes: { volumeNumber: 3, edition: 'Pika' } })?.edition).toBe('Pika Édition')
+  })
+
+  it('never lends the cover of another edition', () => {
+    expect(findBestCoverMatch(candidats, { attributes: { volumeNumber: 4, edition: 'Kana' } })).toBeUndefined()
   })
 
   it('builds nothing for a volume that is absent from the result', () => {

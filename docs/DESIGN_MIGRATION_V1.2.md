@@ -4815,3 +4815,10 @@ Maquette validée par le propriétaire (2026-12-30). La page d'une catégorie mo
 - Sur téléphone, la rangée d'icônes tient sur une ligne.
 
 Perdu : un compte de visite ne peut plus ouvrir une catégorie seule ; le catalogue (`/add`) lui montre les œuvres.
+
+## Lot 515 : l'année, mois par mois
+
+Maquette validée par le propriétaire (2026-12-30). La page prend la couleur de l'œuvre préférée. L'année en grand, ses chiffres à droite, « Ce que tu as préféré », puis les arrivées, le dernier mois d'abord.
+
+- Une série achetée sur plusieurs mois est dans chacun, avec le nombre d'objets de ce mois.
+- Les mois se calculent dans le navigateur, avec les dates d'acquisition déjà lues par Collection. Si elles manquent, la page montre l'année entière d'un bloc et le dit.

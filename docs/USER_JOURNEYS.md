@@ -978,7 +978,7 @@ favoris (dix au plus, choisis ici ou par l'étoile d'une fiche), amis.
 ### 56. Générer le bilan annuel
 **Point de départ** : les chiffres de Collection.
 **Résultat** : `/year/:year` : les objets arrivés, les nouveaux titres, la note
-moyenne, les trois préférés, le mur des jaquettes. « Enregistrer l'image » en fait un
+moyenne, les trois préférés, puis les jaquettes mois par mois. « Enregistrer l'image » en fait un
 fichier, dans le navigateur ; rien n'est publié.
 **Écrans** : `YearPage`
 **Backend** : `GET /insights/yearly-recap`

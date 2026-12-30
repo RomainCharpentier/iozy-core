@@ -12,7 +12,7 @@ import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { isVolumeCount } from '@/common/lib/volumeCount'
 import type { WorkElementDto } from '@/common/types/api'
 import { factsOf, type Found } from './found'
-import { PILL, PILL_VIVID } from './pill'
+import { PILL, PILL_VIVID } from '@/common/lib/pill'
 
 export type AnswerFocus = 'title' | 'gesture'
 

@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronLeft } from 'lucide-react'
+import { PILL } from '@/common/lib/pill'
 import { retourDepuis, type Retour } from '@/common/lib/retour'
 
 /**
@@ -34,7 +35,7 @@ import { retourDepuis, type Retour } from '@/common/lib/retour'
  * It sits on the blurred cover of the page: the dim tone fell to 2.6:1 over a
  * white cover in dark (measured 2026-12-15).
  */
-export function LienRetour({ parDefaut }: { parDefaut: Retour }) {
+export function LienRetour({ parDefaut, pill = false }: { parDefaut: Retour; /** Beside other controls, on a page tinted by a cover. */ pill?: boolean }) {
   const navigate = useNavigate()
   const retour = retourDepuis(useLocation().state) ?? parDefaut
 
@@ -42,9 +43,9 @@ export function LienRetour({ parDefaut }: { parDefaut: Retour }) {
     <button
       type="button"
       onClick={() => navigate(retour.to)}
-      className="flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-textPrimary transition-opacity hover:opacity-75"
+      className={pill ? PILL : 'flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-textPrimary transition-opacity hover:opacity-75'}
     >
-      <ArrowLeft size={15} />
+      {pill ? <ChevronLeft size={16} aria-hidden="true" /> : <ArrowLeft size={15} />}
       {retour.libelle}
     </button>
   )

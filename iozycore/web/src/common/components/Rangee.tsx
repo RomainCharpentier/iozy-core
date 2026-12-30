@@ -48,9 +48,9 @@ export function Rangee({
         ref={row}
         onScroll={measure}
         className={
-          wrap
+          `rangee-entree ${wrap
             ? 'grid grid-cols-3 gap-x-3.5 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] lg:gap-5'
-            : '-my-1.5 flex snap-x scroll-px-1.5 gap-3.5 overflow-x-auto py-1.5 [scrollbar-width:none] lg:gap-5 [&::-webkit-scrollbar]:hidden'
+            : '-my-1.5 flex snap-x scroll-px-1.5 gap-3.5 overflow-x-auto py-1.5 [scrollbar-width:none] lg:gap-5 [&::-webkit-scrollbar]:hidden'}`
         }
       >
         {objets.map((o) => (

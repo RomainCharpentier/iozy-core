@@ -17,6 +17,7 @@ import { applyStoredTheme } from '@/common/lib/theme'
 import { createQueryClient } from '@/common/lib/queryClient'
 
 import App from '@/app/App'
+import { PageTransitions } from '@/app/PageTransitions'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
 import { ToastProvider } from '@/common/components/Toast'
 
@@ -69,7 +70,9 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
         <ToastProvider>
           <ErrorBoundary>
-            <App />
+            <PageTransitions>
+              <App />
+            </PageTransitions>
           </ErrorBoundary>
         </ToastProvider>
       </BrowserRouter>

@@ -370,6 +370,7 @@ function LargeCover({ coverRef, src, pointed, workCover, title }: { coverRef: Re
   return (
     <figure
       ref={coverRef}
+      data-cible-vol=""
       aria-hidden="true"
       style={{ '--ratio': ratio } as CSSProperties}
       className="relative aspect-(--ratio) w-[min(46vw,calc(240px*var(--ratio)))] overflow-hidden rounded-xl shadow-[0_30px_70px_-20px_rgb(0_0_0/0.8)] md:w-[min(100%,calc(580px*var(--ratio)))]"

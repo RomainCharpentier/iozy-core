@@ -38,6 +38,8 @@ export default defineConfig({
   globalTeardown: './e2e/pile.teardown.ts',
   use: {
     baseURL: 'http://localhost:5174',
+    // The journeys check what a page does, not how it arrives: no picture of the old page to wait for.
+    contextOptions: { reducedMotion: 'reduce' },
     // The trace of the first failure is enough to understand: systematic
     // screenshots and videos fill the disk without teaching anything more.
     trace: 'retain-on-failure',

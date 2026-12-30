@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { PageIntrouvable } from '@/pages/not-found/PageIntrouvable'
 import { AppShell } from '@/common/components/layout/AppShell'
@@ -58,7 +58,16 @@ function page<M extends Record<string, unknown>, K extends keyof M>(
   charger: () => Promise<M>,
   nom: K,
 ) {
-  return lazy(() => charger().then((m) => ({ default: m[nom] as ComponentType })))
+  let loaded: ComponentType | null = null
+  const load = () => charger().then((m) => (loaded = m[nom] as ComponentType))
+  const Late = lazy(() => load().then((component) => ({ default: component })))
+  // Already here: drawn at once. `lazy` would show the empty box first, and
+  // React then keeps it 300 ms on purpose.
+  function Page() {
+    const [Shown] = useState(() => loaded ?? Late)
+    return <Shown />
+  }
+  return Object.assign(Page, { load })
 }
 
 // Loaded on demand. Only HomePage stays in the initial bundle: it is the
@@ -101,6 +110,11 @@ const EntityTypeFormPage = lazy(() =>
   import('@/pages/entity-types/form/EntityTypeFormPage').then((m) => ({ default: m.EntityTypeFormPage })),
 )
 
+/** The pages one click away, fetched once the first one is quiet. A failure is left to the real visit. */
+function loadNextPages(): void {
+  for (const next of [ShelfPage, EntityDetailPage, ToBuyPage, SearchPage, ProfilePage, FriendsPage]) next.load().catch(() => {})
+}
+
 /**
  * What is shown while a page is arriving.
  *
@@ -111,7 +125,7 @@ const EntityTypeFormPage = lazy(() =>
  * footer from going up and then down again.
  */
 function EnAttente() {
-  return <div className="min-h-[50vh]" aria-hidden="true" />
+  return <div className="min-h-[50vh]" aria-hidden="true" data-en-attente="" />
 }
 
 /**
@@ -253,6 +267,10 @@ export default function App() {
   // Placed here for the same reason: App covers both routing branches,
   // including the public share page that lives outside the shell.
   useScrollToTopOnNavigation(pathname)
+  useEffect(() => {
+    const timer = window.setTimeout(loadNextPages, 1000)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <Suspense fallback={<EnAttente />}>

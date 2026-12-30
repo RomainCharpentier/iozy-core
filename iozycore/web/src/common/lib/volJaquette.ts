@@ -3,6 +3,10 @@ import { flushSync } from 'react-dom'
 const NOM_DU_VOL = 'vol-jaquette'
 /** The cover of a detail page: where a flight from a shelf lands. */
 const CIBLE_FICHE = '[data-cible-vol]'
+/** The new page is there: its blocks, not the empty box shown while its code loads. */
+const PAGE_ARRIVEE = 'main[data-grille] > :not([data-en-attente])'
+/** A page that is slower than this fades in on its own: a frozen screen is worse. Above the 300 ms React holds an empty box. */
+const ATTENTE_PAGE_MS = 400
 
 export function mouvementReduit(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -20,6 +24,53 @@ function attendreLaCible(selecteur: string, delaiMax: number): Promise<HTMLEleme
   })
 }
 
+/** The new page is being put in place: a change of address then belongs to the same movement. */
+let miseEnPlace = false
+let mouvement = 0
+
+/**
+ * Runs `afficher` between two pictures of the screen. `data-page` on <html>
+ * says to the style sheet that a page changes, not the theme nor the profile.
+ */
+function croiserLesPages(afficher: () => Promise<void>): Promise<void> {
+  const numero = ++mouvement
+  const racine = document.documentElement
+  racine.dataset.page = ''
+  const transition = document.startViewTransition(async () => {
+    miseEnPlace = true
+    try {
+      await afficher()
+      // The page arrives as a whole: its blocks do not fade in a second time.
+      for (const bloc of document.querySelectorAll('main[data-grille] > *')) {
+        for (const animation of bloc.getAnimations()) {
+          if ((animation as CSSAnimation).animationName === 'entree-ecran') animation.finish()
+        }
+      }
+    } finally {
+      miseEnPlace = false
+    }
+  })
+  // Cut short by the next one: expected, not an error to report.
+  transition.ready.catch(() => {})
+  const finir = () => {
+    if (numero === mouvement) delete racine.dataset.page
+  }
+  return transition.finished.then(finir, finir)
+}
+
+function sansMouvement(): boolean {
+  return miseEnPlace || typeof document.startViewTransition !== 'function' || mouvementReduit()
+}
+
+/** Changes page: the old one leaves, the new one rises. */
+export function changerDePage(afficher: () => void): void {
+  if (sansMouvement()) return afficher()
+  void croiserLesPages(async () => {
+    flushSync(afficher)
+    await attendreLaCible(PAGE_ARRIVEE, ATTENTE_PAGE_MS)
+  })
+}
+
 /**
  * Changes page while a cover flies to its new place: from the shelf to the
  * detail page, and back.
@@ -33,17 +84,11 @@ export function naviguerAvecVol(
   naviguer: () => void,
   selecteurCible: string = CIBLE_FICHE,
 ): void {
-  const documentVol = document as Document & {
-    startViewTransition?: (mise: () => Promise<void>) => { finished: Promise<void> }
-  }
-  if (!source || typeof documentVol.startViewTransition !== 'function' || mouvementReduit()) {
-    naviguer()
-    return
-  }
+  if (!source || sansMouvement()) return naviguer()
   source.style.setProperty('view-transition-name', NOM_DU_VOL)
   let cible: HTMLElement | null = null
   let etagere: HTMLElement | null = null
-  const transition = documentVol.startViewTransition(async () => {
+  const fini = croiserLesPages(async () => {
     source.style.removeProperty('view-transition-name')
     flushSync(naviguer)
     cible = await attendreLaCible(selecteurCible, 450)
@@ -52,11 +97,10 @@ export function naviguerAvecVol(
     etagere = cible?.closest<HTMLElement>('[data-rangee]') ?? null
     etagere?.style.setProperty('content-visibility', 'visible')
   })
-  const nettoyer = () => {
+  void fini.then(() => {
     cible?.style.removeProperty('view-transition-name')
     etagere?.style.removeProperty('content-visibility')
-  }
-  transition.finished.then(nettoyer, nettoyer)
+  })
 }
 
 function effacerLesVols(conteneur: HTMLElement): void {

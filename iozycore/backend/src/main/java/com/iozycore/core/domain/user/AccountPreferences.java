@@ -25,11 +25,12 @@ import java.util.Set;
  * @param appearance       light, dark, or what the system says
  * @param titleComposition the title languages, in order, each on or off
  * @param blindtestSound   the IozyTest sound effects
+ * @param motion           less motion, or what the system says
  */
 public record AccountPreferences(Accent accent, Appearance appearance, List<TitleChoice> titleComposition,
-                                 BlindtestSound blindtestSound) {
+                                 BlindtestSound blindtestSound, Motion motion) {
 
-    public static final AccountPreferences NONE = new AccountPreferences(null, null, null, null);
+    public static final AccountPreferences NONE = new AccountPreferences(null, null, null, null, null);
 
     public AccountPreferences {
         if (titleComposition != null) {
@@ -47,7 +48,8 @@ public record AccountPreferences(Accent accent, Appearance appearance, List<Titl
                 change.accent != null ? change.accent : accent,
                 change.appearance != null ? change.appearance : appearance,
                 change.titleComposition != null ? change.titleComposition : titleComposition,
-                change.blindtestSound != null ? change.blindtestSound : blindtestSound);
+                change.blindtestSound != null ? change.blindtestSound : blindtestSound,
+                change.motion != null ? change.motion : motion);
     }
 
     public enum Accent {
@@ -66,6 +68,14 @@ public record AccountPreferences(Accent accent, Appearance appearance, List<Titl
 
         public static Appearance parse(String value) {
             return parseEnum(Appearance.class, value, "Apparence inconnue : ");
+        }
+    }
+
+    public enum Motion {
+        SYSTEM, REDUCED;
+
+        public static Motion parse(String value) {
+            return parseEnum(Motion.class, value, "Réglage des animations inconnu : ");
         }
     }
 

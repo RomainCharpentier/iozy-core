@@ -147,9 +147,10 @@ public class AuthController {
      * @param appearance       {@code SYSTEM}, {@code DARK} or {@code LIGHT}
      * @param titleComposition the three title languages, in order
      * @param blindtestSound   the IozyTest sound effects
+     * @param motion           {@code SYSTEM} or {@code REDUCED}
      */
     public record PreferencesDto(String accent, String appearance, List<TitleChoiceDto> titleComposition,
-                                 SoundDto blindtestSound) {
+                                 SoundDto blindtestSound, String motion) {
 
         static PreferencesDto from(AccountPreferences preferences) {
             return new PreferencesDto(
@@ -159,7 +160,8 @@ public class AuthController {
                             .map(c -> new TitleChoiceDto(c.language().name(), c.enabled())).toList(),
                     preferences.blindtestSound() == null ? null
                             : new SoundDto(preferences.blindtestSound().enabled(),
-                            preferences.blindtestSound().volume()));
+                            preferences.blindtestSound().volume()),
+                    preferences.motion() == null ? null : preferences.motion().name());
         }
 
         /** @throws IllegalArgumentException a value the account cannot hold (400, with the reason) */
@@ -168,7 +170,8 @@ public class AuthController {
                     accent == null ? null : AccountPreferences.Accent.parse(accent),
                     appearance == null ? null : AccountPreferences.Appearance.parse(appearance),
                     titleComposition == null ? null : titleComposition.stream().map(TitleChoiceDto::toDomain).toList(),
-                    blindtestSound == null ? null : blindtestSound.toDomain());
+                    blindtestSound == null ? null : blindtestSound.toDomain(),
+                    motion == null ? null : AccountPreferences.Motion.parse(motion));
         }
     }
 

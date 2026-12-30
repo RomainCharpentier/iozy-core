@@ -4898,5 +4898,5 @@ Constat du propriétaire (2026-12-30) : « les pages pop tout d'un coup ». Le l
 - Les éléments, eux, arrivent en douceur (« c'est pas mal ») : `rangee-entree` sur l'accueil, Collection, Mes manques, la fiche et les favoris du profil. Le grand chiffre de Collection et de Mes manques monte depuis zéro (`NombreAnime arrivee`). Une seule fois par page, jusqu'au rechargement (`PremiereVisite`) : la page déjà vue est là tout de suite.
 - La jaquette qui vole est une copie posée au-dessus de la page : rien ne se fige pendant le chargement.
 - La pastille de l'onglet ne glisse plus, elle change en fondu.
-- Réglages → Animations : « Système » ou « Réduites ». Gardé sur l'appareil, pas sur le compte. `mouvementReduit` (`common/lib/motion`) est la seule question à poser dans le code.
+- Réglages → Animations : « Système » ou « Réduites ». Gardé sur le compte comme le thème (`motion`, migration V67), avec une copie sur l'appareil. `mouvementReduit` (`common/lib/motion`) est la seule question à poser dans le code.
 - Vérifié par une suite d'images dans Zen (Firefox 162), données simulées. Pas vérifié : les parcours e2e.

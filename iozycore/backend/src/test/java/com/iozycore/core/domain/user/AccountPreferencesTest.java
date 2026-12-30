@@ -3,6 +3,7 @@ package com.iozycore.core.domain.user;
 import com.iozycore.core.domain.user.AccountPreferences.Accent;
 import com.iozycore.core.domain.user.AccountPreferences.Appearance;
 import com.iozycore.core.domain.user.AccountPreferences.BlindtestSound;
+import com.iozycore.core.domain.user.AccountPreferences.Motion;
 import com.iozycore.core.domain.user.AccountPreferences.TitleChoice;
 import com.iozycore.core.domain.user.AccountPreferences.TitleLanguage;
 import org.junit.jupiter.api.Test;
@@ -22,12 +23,12 @@ class AccountPreferencesTest {
     @Test
     void a_change_replaces_only_the_fields_it_names() {
         AccountPreferences before = new AccountPreferences(Accent.TERRACOTTA, Appearance.LIGHT, ROMAJI_FIRST,
-                new BlindtestSound(true, 70));
+                new BlindtestSound(true, 70), Motion.REDUCED);
 
-        AccountPreferences after = before.merge(new AccountPreferences(null, Appearance.DARK, null, null));
+        AccountPreferences after = before.merge(new AccountPreferences(null, Appearance.DARK, null, null, null));
 
         assertThat(after).isEqualTo(new AccountPreferences(Accent.TERRACOTTA, Appearance.DARK, ROMAJI_FIRST,
-                new BlindtestSound(true, 70)));
+                new BlindtestSound(true, 70), Motion.REDUCED));
     }
 
     @Test
@@ -43,17 +44,17 @@ class AccountPreferencesTest {
     void a_composition_needs_the_three_languages_once_and_one_of_them_on() {
         assertThatThrownBy(() -> new AccountPreferences(null, null, List.of(
                 new TitleChoice(TitleLanguage.FRENCH, true),
-                new TitleChoice(TitleLanguage.ROMAJI, true)), null))
+                new TitleChoice(TitleLanguage.ROMAJI, true)), null, null))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new AccountPreferences(null, null, List.of(
                 new TitleChoice(TitleLanguage.FRENCH, true),
                 new TitleChoice(TitleLanguage.FRENCH, false),
-                new TitleChoice(TitleLanguage.ENGLISH, true)), null))
+                new TitleChoice(TitleLanguage.ENGLISH, true)), null, null))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new AccountPreferences(null, null, List.of(
                 new TitleChoice(TitleLanguage.FRENCH, false),
                 new TitleChoice(TitleLanguage.ROMAJI, false),
-                new TitleChoice(TitleLanguage.ENGLISH, false)), null))
+                new TitleChoice(TitleLanguage.ENGLISH, false)), null, null))
                 .hasMessage("Au moins une langue de titre doit rester cochée.");
     }
 

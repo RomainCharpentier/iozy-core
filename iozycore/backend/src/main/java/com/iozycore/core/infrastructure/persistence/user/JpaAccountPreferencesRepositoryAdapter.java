@@ -4,6 +4,7 @@ import com.iozycore.core.domain.user.AccountPreferences;
 import com.iozycore.core.domain.user.AccountPreferences.Accent;
 import com.iozycore.core.domain.user.AccountPreferences.Appearance;
 import com.iozycore.core.domain.user.AccountPreferences.BlindtestSound;
+import com.iozycore.core.domain.user.AccountPreferences.Motion;
 import com.iozycore.core.domain.user.AccountPreferencesRepository;
 import com.iozycore.core.infrastructure.multitenance.ProprietaireCourant;
 import lombok.RequiredArgsConstructor;
@@ -32,19 +33,21 @@ interface AccountPreferencesJpaRepository extends JpaRepository<AccountPreferenc
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             INSERT INTO account_preferences (id, owner_id, accent, appearance, title_composition,
-                                             blindtest_sound_enabled, blindtest_sound_volume, updated_at)
-            VALUES (:id, :ownerId, :accent, :appearance, :titleComposition, :soundEnabled, :soundVolume, :updatedAt)
+                                             blindtest_sound_enabled, blindtest_sound_volume, motion, updated_at)
+            VALUES (:id, :ownerId, :accent, :appearance, :titleComposition, :soundEnabled, :soundVolume, :motion,
+                    :updatedAt)
             ON CONFLICT (owner_id)
             DO UPDATE SET accent = EXCLUDED.accent, appearance = EXCLUDED.appearance,
                           title_composition = EXCLUDED.title_composition,
                           blindtest_sound_enabled = EXCLUDED.blindtest_sound_enabled,
                           blindtest_sound_volume = EXCLUDED.blindtest_sound_volume,
+                          motion = EXCLUDED.motion,
                           updated_at = EXCLUDED.updated_at
             """, nativeQuery = true)
     void upsert(@Param("id") UUID id, @Param("ownerId") UUID ownerId, @Param("accent") String accent,
                 @Param("appearance") String appearance, @Param("titleComposition") String titleComposition,
                 @Param("soundEnabled") Boolean soundEnabled, @Param("soundVolume") Short soundVolume,
-                @Param("updatedAt") Instant updatedAt);
+                @Param("motion") String motion, @Param("updatedAt") Instant updatedAt);
 }
 
 @Repository
@@ -71,6 +74,7 @@ class JpaAccountPreferencesRepositoryAdapter implements AccountPreferencesReposi
                 AccountPreferences.encodeComposition(preferences.titleComposition()),
                 sound == null ? null : sound.enabled(),
                 sound == null ? null : (short) sound.volume(),
+                preferences.motion() == null ? null : preferences.motion().name(),
                 Instant.now());
         return find();
     }
@@ -83,6 +87,7 @@ class JpaAccountPreferencesRepositoryAdapter implements AccountPreferencesReposi
                 jpa.getAccent() == null ? null : Accent.parse(jpa.getAccent()),
                 jpa.getAppearance() == null ? null : Appearance.parse(jpa.getAppearance()),
                 AccountPreferences.decodeComposition(jpa.getTitleComposition()),
-                sound);
+                sound,
+                jpa.getMotion() == null ? null : Motion.parse(jpa.getMotion()));
     }
 }

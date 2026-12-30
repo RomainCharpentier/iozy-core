@@ -1,6 +1,7 @@
 import { createContext, useEffect, useRef, useSyncExternalStore } from 'react'
+import { annoncerChoix } from './preferencesCompte'
 
-/** "What the system says", or less motion whatever it says. Kept on this device. */
+/** "What the system says", or less motion whatever it says. Kept on this device and on the account. */
 export type PreferenceMouvement = 'system' | 'reduced'
 
 const STORAGE_KEY = 'iozycore.motion'
@@ -22,7 +23,9 @@ export function appliquerMouvement(): void {
   else delete document.documentElement.dataset.mouvement
 }
 
-export function setMouvement(preference: PreferenceMouvement): void {
+/** Announced for the account when it changes, unless it comes from the account itself. */
+export function setMouvement(preference: PreferenceMouvement, { annoncer = true } = {}): void {
+  const changement = preference !== courante
   courante = preference
   try {
     window.localStorage.setItem(STORAGE_KEY, preference)
@@ -31,6 +34,7 @@ export function setMouvement(preference: PreferenceMouvement): void {
   }
   appliquerMouvement()
   for (const rappel of abonnes) rappel()
+  if (annoncer && changement) annoncerChoix({ motion: preference === 'reduced' ? 'REDUCED' : 'SYSTEM' })
 }
 
 export function useMouvement(): PreferenceMouvement {

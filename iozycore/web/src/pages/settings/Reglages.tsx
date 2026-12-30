@@ -326,7 +326,7 @@ function LigneAnimations() {
           { valeur: 'system', libelle: 'Système' },
           { valeur: 'reduced', libelle: 'Réduites' },
         ]}
-        onChoix={setMouvement}
+        onChoix={(choix) => setMouvement(choix)}
       />
     </Ligne>
   )

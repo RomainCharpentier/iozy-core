@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { modifierCompte, type Compte, type ModificationCompte, type PreferencesCompte } from '@/common/api/auth'
 import { useAuth } from '@/common/hooks/useAuth'
 import { setAccent } from '@/common/lib/accent'
+import { setMouvement } from '@/common/lib/motion'
 import {
   EVENEMENT_PREFERENCE_CHOISIE,
   declarerEnregistrement,
@@ -22,6 +23,7 @@ import { getTitleComposition, setTitleComposition } from '@/common/lib/titleLang
 export function appliquerPreferencesDuCompte(preferences: PreferencesCompte): void {
   if (preferences.appearance) appliquerApparenceDuCompte(preferences.appearance)
   if (preferences.accent) setAccent(preferences.accent, { annoncer: false })
+  if (preferences.motion) setMouvement(preferences.motion === 'REDUCED' ? 'reduced' : 'system', { annoncer: false })
   if (preferences.titleComposition) {
     const actuelle = JSON.stringify(getTitleComposition())
     if (actuelle !== JSON.stringify(preferences.titleComposition)) {

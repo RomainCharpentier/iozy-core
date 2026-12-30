@@ -15,6 +15,7 @@ import type { Compte } from '@/common/api/auth'
 import { usePreferencesCompte } from './usePreferencesCompte'
 import { applyStoredTheme, setTheme } from '@/common/lib/theme'
 import { relireAccent, setAccent } from '@/common/lib/accent'
+import { mouvementReduit, setMouvement } from '@/common/lib/motion'
 import { getTitleComposition } from '@/common/lib/titleLanguage'
 import { declarerEnregistrement, useEtatEnregistrement } from '@/common/lib/preferencesCompte'
 
@@ -38,6 +39,7 @@ const COMPTE: Compte = {
       { language: 'ENGLISH', enabled: true },
     ],
     blindtestSound: null,
+    motion: 'REDUCED',
   },
 }
 
@@ -61,6 +63,7 @@ beforeEach(() => {
   localStorage.clear()
   applyStoredTheme()
   relireAccent()
+  setMouvement('system', { annoncer: false })
   declarerEnregistrement('repos')
   api.modifierCompte.mockResolvedValue(COMPTE)
 })
@@ -71,17 +74,20 @@ describe('the account’s choices', () => {
 
     expect(localStorage.getItem('iozycore.theme')).toBe('light')
     expect(localStorage.getItem('iozycore.accent')).toBe('TERRACOTTA')
+    expect(mouvementReduit()).toBe(true)
     expect(getTitleComposition()[0]).toEqual({ language: 'ROMAJI', enabled: true })
     expect(api.modifierCompte).not.toHaveBeenCalled()
   })
 
   it('leave the device’s own setting when the account never chose', () => {
     localStorage.setItem('iozycore.theme', 'light')
+    setMouvement('reduced', { annoncer: false })
     applyStoredTheme()
 
-    monter({ ...COMPTE, preferences: { accent: null, appearance: null, titleComposition: null, blindtestSound: null } })
+    monter({ ...COMPTE, preferences: { accent: null, appearance: null, titleComposition: null, blindtestSound: null, motion: null } })
 
     expect(localStorage.getItem('iozycore.theme')).toBe('light')
+    expect(mouvementReduit()).toBe(true)
     expect(localStorage.getItem('iozycore.accent')).toBeNull()
   })
 })
@@ -94,6 +100,15 @@ describe('a choice made here', () => {
 
     await waitFor(() => expect(result.current).toBe('compte'))
     expect(api.modifierCompte).toHaveBeenCalledWith({ preferences: { appearance: 'LIGHT' } })
+  })
+
+  it('of fewer animations is saved on the account', async () => {
+    const { result } = monter({ ...COMPTE, preferences: null })
+
+    act(() => setMouvement('reduced'))
+
+    await waitFor(() => expect(result.current).toBe('compte'))
+    expect(api.modifierCompte).toHaveBeenCalledWith({ preferences: { motion: 'REDUCED' } })
   })
 
   it('stays on the device, and says so, when the account does not answer', async () => {

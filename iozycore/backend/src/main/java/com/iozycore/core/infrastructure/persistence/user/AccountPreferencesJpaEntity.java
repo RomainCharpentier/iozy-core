@@ -42,6 +42,9 @@ public class AccountPreferencesJpaEntity {
     @Column(name = "blindtest_sound_volume")
     private Short blindtestSoundVolume;
 
+    @Column(name = "motion")
+    private String motion;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }

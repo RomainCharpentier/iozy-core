@@ -31,7 +31,8 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.preferences.accent").doesNotExist())
                 .andExpect(jsonPath("$.preferences.appearance").doesNotExist())
                 .andExpect(jsonPath("$.preferences.titleComposition").doesNotExist())
-                .andExpect(jsonPath("$.preferences.blindtestSound").doesNotExist());
+                .andExpect(jsonPath("$.preferences.blindtestSound").doesNotExist())
+                .andExpect(jsonPath("$.preferences.motion").doesNotExist());
     }
 
     @Test
@@ -54,6 +55,7 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
         update(Map.of("preferences", Map.of(
                 "accent", "TERRACOTTA",
                 "appearance", "LIGHT",
+                "motion", "REDUCED",
                 "titleComposition", List.of(
                         Map.of("language", "ROMAJI", "enabled", true),
                         Map.of("language", "FRENCH", "enabled", false),
@@ -71,7 +73,8 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.preferences.titleComposition[1].enabled").value(false))
                 .andExpect(jsonPath("$.preferences.titleComposition[2].language").value("ENGLISH"))
                 .andExpect(jsonPath("$.preferences.blindtestSound.enabled").value(false))
-                .andExpect(jsonPath("$.preferences.blindtestSound.volume").value(35));
+                .andExpect(jsonPath("$.preferences.blindtestSound.volume").value(35))
+                .andExpect(jsonPath("$.preferences.motion").value("REDUCED"));
     }
 
     @Test
@@ -80,6 +83,7 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Couleur inconnue : VIOLET"));
         update(Map.of("preferences", Map.of("appearance", "SEPIA"))).andExpect(status().isBadRequest());
+        update(Map.of("preferences", Map.of("motion", "NONE"))).andExpect(status().isBadRequest());
         update(Map.of("preferences", Map.of("blindtestSound", Map.of("enabled", true, "volume", 150))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Le volume du blindtest va de 0 à 100."));

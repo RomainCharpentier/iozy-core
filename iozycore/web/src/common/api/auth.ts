@@ -60,6 +60,8 @@ export interface PreferencesCompte {
   titleComposition: { language: LangueTitreCompte; enabled: boolean }[] | null
   /** The IozyTest sound effects: on or off, and the volume from 0 to 100. */
   blindtestSound: { enabled: boolean; volume: number } | null
+  /** Less motion, or what the system says. */
+  motion: 'SYSTEM' | 'REDUCED' | null
 }
 
 /** A change of the profile: only the fields named change. */

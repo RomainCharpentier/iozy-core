@@ -1,11 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
 import { Tuile } from '@/common/components/Tuile'
-import type { Objet } from './composeHome'
+
+/** A cover in a row. */
+export interface Objet {
+  cle: string
+  titre: string
+  sousTitre: string
+  couverture: string | null
+  secours?: string | null
+  entityTypeId: string | null
+  lien: string
+}
 
 /** Covers of one size, whatever the shape of the work, in a row that scrolls. */
-export function Rangee({ objets, onPick }: { objets: Objet[]; /** Instead of opening the page of the work. */ onPick?: (cle: string) => void }) {
+export function Rangee({
+  objets,
+  onPick,
+  action,
+  wrap = false,
+}: {
+  objets: Objet[]
+  /** Instead of opening the page of the work. */
+  onPick?: (cle: string) => void
+  /** The gestures on the corner of a cover, beside its button and never inside it. */
+  action?: (cle: string) => ReactNode
+  /** All of them in view, on as many lines as it takes. */
+  wrap?: boolean
+}) {
   const row = useRef<HTMLUListElement>(null)
   const [more, setMore] = useState({ before: false, after: false })
   const measure = () => {
@@ -24,10 +47,14 @@ export function Rangee({ objets, onPick }: { objets: Objet[]; /** Instead of ope
       <ul
         ref={row}
         onScroll={measure}
-        className="-my-1.5 flex snap-x scroll-px-1.5 gap-3.5 overflow-x-auto py-1.5 [scrollbar-width:none] lg:gap-5 [&::-webkit-scrollbar]:hidden"
+        className={
+          wrap
+            ? 'grid grid-cols-3 gap-x-3.5 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] lg:gap-5'
+            : '-my-1.5 flex snap-x scroll-px-1.5 gap-3.5 overflow-x-auto py-1.5 [scrollbar-width:none] lg:gap-5 [&::-webkit-scrollbar]:hidden'
+        }
       >
         {objets.map((o) => (
-          <li key={o.cle} className="w-[7.375rem] shrink-0 snap-start lg:w-[9.875rem]">
+          <li key={o.cle} className={`relative ${wrap ? 'min-w-0' : `${action ? 'w-28 lg:w-[8.625rem]' : 'w-[7.375rem] lg:w-[9.875rem]'} shrink-0 snap-start`}`}>
             {onPick ? (
               <button type="button" onClick={() => onPick(o.cle)} title={o.titre} className="group block w-full text-left">
                 <Tuile objet={o} />
@@ -37,12 +64,13 @@ export function Rangee({ objets, onPick }: { objets: Objet[]; /** Instead of ope
                 <Tuile objet={o} />
               </Link>
             )}
+            {action && <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[7/10] items-end justify-end gap-1.5 p-2 [&>*]:pointer-events-auto">{action(o.cle)}</div>}
           </li>
         ))}
       </ul>
       {/* A mouse has no sideways gesture; the keyboard reaches the covers themselves. */}
-      {more.before && <Arrow icon={ChevronLeft} onClick={() => move(-1)} className="left-2" />}
-      {more.after && <Arrow icon={ChevronRight} onClick={() => move(1)} className="right-2" />}
+      {!wrap && more.before && <Arrow icon={ChevronLeft} onClick={() => move(-1)} className="left-2" />}
+      {!wrap && more.after && <Arrow icon={ChevronRight} onClick={() => move(1)} className="right-2" />}
     </div>
   )
 }

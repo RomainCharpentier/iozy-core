@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { ExperienceResponse, WorkProgressDto } from '@/common/types/api'
 import { typeDeCollection } from '@/test/fixtures'
-import { citedIn, composeHome, rowsByWork, type Idee } from './composeHome'
+import { citedIn, composeHome, rowsByWork, } from './composeHome'
+import type { Idee } from '@/common/hooks/useIdees'
 
 const MANGA = typeDeCollection('MANGA', 'Manga')
 

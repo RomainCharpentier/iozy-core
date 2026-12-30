@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Loader2, Minus, Plus, X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { doneFirst } from '@/common/lib/experiences'
@@ -8,13 +8,11 @@ import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { Couverture } from '@/common/components/Tuile'
-import { detailsQuery, useRegister, type ToRegister } from './useRegister'
+import { VolumesUpTo } from '@/common/components/VolumesUpTo'
+import { isVolumeCount } from '@/common/lib/volumeCount'
+import { detailsQuery, useRegister, type ToRegister } from '@/common/hooks/useRegister'
 
-/** What the server takes in one import. */
-const MAX_VOLUMES = 500
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-const RAISED = 'bg-textPrimary/12'
-const ROUND = `flex size-11.5 shrink-0 items-center justify-center rounded-full ${RAISED} hover:bg-textPrimary/20 disabled:opacity-40`
 
 /** The one place to register a work: how many volumes, what one thinks of it. Give it the work as key. */
 export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onClose: () => void; onAdded: () => void }) {
@@ -29,8 +27,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
   useEffect(() => bar.current?.focus({ preventScroll: true }), [])
 
   const count = Number(volumes)
-  const valid = !byVolume || (Number.isInteger(count) && count >= 1 && count <= MAX_VOLUMES)
-  const step = (by: number) => setVolumes(String(Math.min(MAX_VOLUMES, Math.max(1, (valid ? count : 1) + by))))
+  const valid = !byVolume || isVolumeCount(volumes)
   const total = byVolume ? indicesDe(work.attributes).totalVolumes : undefined
   const canRate = doneFirst(work.type.allowedExperienceTypes).length > 0
 
@@ -61,29 +58,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
         </div>
         {byVolume && (
           <div className="flex items-center gap-2">
-            <label htmlFor="last-volume" className="font-semibold whitespace-nowrap">
-              Tomes 1 à
-            </label>
-            <button type="button" onClick={() => step(-1)} disabled={valid && count <= 1} aria-label="Un tome de moins" className={ROUND}>
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <input
-              id="last-volume"
-              inputMode="numeric"
-              autoComplete="off"
-              value={volumes}
-              onChange={(event) => setVolumes(event.target.value.replace(/\D/g, ''))}
-              aria-invalid={!valid}
-              className="h-11.5 w-15.5 rounded-xl bg-transparent text-center font-display text-3xl font-bold tabular-nums"
-            />
-            <button type="button" onClick={() => step(1)} aria-label="Un tome de plus" className={ROUND}>
-              <Plus size={18} aria-hidden="true" />
-            </button>
-            {total !== undefined && total > 1 && (
-              <button type="button" aria-pressed={count === total} onClick={() => setVolumes(String(total))} className={`h-11.5 rounded-full px-4 font-semibold ${count === total ? 'bg-textPrimary text-background' : RAISED}`}>
-                Tous, {total}
-              </button>
-            )}
+            <VolumesUpTo value={volumes} onChange={setVolumes} total={total} />
           </div>
         )}
         {canRate && (

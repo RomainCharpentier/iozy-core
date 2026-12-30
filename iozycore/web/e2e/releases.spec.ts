@@ -39,8 +39,8 @@ test('date a work on its detail page, then find it again in Sorties and in the a
 
   await page.goto('/add')
   await page.getByRole('button', { name: univers }).click()
-  await page.getByLabel(/Titre|Un titre/).fill(oeuvre)
-  await page.getByRole('button', { name: `Ajouter « ${oeuvre} »` }).click()
+  await page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).fill(oeuvre)
+  await page.getByRole('link', { name: `Ajouter « ${oeuvre} » à la main` }).click()
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
   await expect(page).toHaveURL(/\/entity\/[0-9a-f-]{36}$/)
 

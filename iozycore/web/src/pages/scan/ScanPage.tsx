@@ -236,7 +236,7 @@ export function ScanPage() {
     }
   }
 
-  // A code typed in the palette arrives in the address. It leaves it once read:
+  // A code typed in the search field arrives in the address. It leaves it once read:
   // coming back to this page must not scan it again.
   const typedCode = params.get('code')
   const readCode = useRef<string | null>(null)

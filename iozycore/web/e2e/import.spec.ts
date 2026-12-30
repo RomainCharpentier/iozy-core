@@ -112,8 +112,8 @@ test('export one\'s collection, lose one\'s account, restore it', async ({ page,
   // --- Come back: the same account, recreated, finds nothing of itself;
   //     the work, on the other hand, is still in the catalog - and not owned.
   const apres = await creerLeCompteB(browser)
-  await apres.page.goto('/add')
-  await expect(apres.page.getByRole('button', { name: titre })).toContainText('Pas encore possédé')
+  await apres.page.goto(`/add?q=${encodeURIComponent(titre)}`)
+  await expect(apres.page.getByRole('region', { name: titre }).getByRole('button', { name: 'Je l’ai' })).toBeVisible()
 
   // --- Restore: first what the import would do, then do it
   await apres.page.goto('/settings')

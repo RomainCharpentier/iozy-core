@@ -4793,3 +4793,14 @@ Maquette validée par le propriétaire (2026-12-29). La fiche s'adapte au nombre
 - « Analyser une annonce » et l'étoile sont en haut. Dans « … » : « Mettre en pause », « Ne plus suivre », « Je la complète », et le retrait d'un objet entier, en deux clics.
 
 Perdu : l'interrupteur « Je la complète » sur la page (il est dans « … ») et l'éventail d'actions autour d'un tome.
+
+## Lot 513 : chercher et ajouter, la réponse d'abord
+
+Maquette « la réponse d'abord » choisie par le propriétaire (2026-12-29). La palette et l'ancien Catalogue faisaient deux fois la même recherche : il n'y a plus qu'un champ et qu'une page (`/add`).
+
+- Tapé : l'œuvre la plus probable en grand, prête à enregistrer (« Tomes 1 à N · Je l'ai », « Je le veux », « Voir la fiche »), puis une rangée par catégorie. Un clic sur une jaquette la met en grand ; ses deux ronds agissent sans quitter la page. Le second clic d'un double clic est ignoré.
+- À titre égal, la catégorie qu'on a le plus l'emporte : un jeu « Bleach » inconnu ne cache plus le manga.
+- Vide : les autres façons d'ajouter, une idée « Pour toi » en grand, d'autres idées, puis le catalogue. Sans idée (pas de clé, quota épuisé), une œuvre de l'installation garde la place, sans se dire « pour toi ».
+- Gardés de la palette : « frieren 14 », « valeur », « manques », les membres, le code-barres.
+
+Perdu : « Repris récemment » (l'accueil le montre), Ctrl + Entrée (remplacé par Entrée deux fois), la saisie d'ISBN sous Manga (le code se tape dans le champ).

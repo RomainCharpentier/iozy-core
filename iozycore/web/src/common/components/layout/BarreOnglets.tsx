@@ -1,12 +1,10 @@
-import { Fragment, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Fragment } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { ChampRecherche } from './ChampRecherche'
 import { LienNav } from './LienNav'
-import { Palette } from './Palette'
 import { destinationsPour } from './navItems'
 import { useAuth } from '@/common/hooks/useAuth'
-import { useModalA11y } from '@/common/hooks/useModalA11y'
+import type { SearchState } from '@/common/lib/searchState'
 
 /** The central button comes after the first two destinations. */
 const POSITION_CENTRALE = 2
@@ -14,8 +12,7 @@ const POSITION_CENTRALE = 2
 /**
  * The thumb bar (under 1024 px, see AppShell.NAV_BREAKPOINT_PX): a capsule
  * of glass at the bottom of the screen with the same destinations as the top
- * bar (one list, navItems), and the search, which opens the palette full
- * screen (N-13; a visitor gets the plain field as a sheet over the bar). The
+ * bar (one list, navItems), and the search, whose page has its own field. The
  * search is the filled button in the middle (A-23). Each target is at least 52 px high.
  */
 export function BarreOnglets() {
@@ -24,16 +21,16 @@ export function BarreOnglets() {
   // IozyTest, the other app, has its button in the top of the screen on a phone:
   // six tabs fit the thumb, seven do not.
   const destinations = destinationsPour(estInvite)
-  const [recherche, setRecherche] = useState(false)
-  // A visitor keeps the plain field: the palette searches a collection they do not have.
-  const feuille = useModalA11y<HTMLDivElement>(recherche && estInvite, () => setRecherche(false))
+  const navigate = useNavigate()
+  const onSearch = pathname === '/add'
+  const search = () => navigate('/add', { replace: onSearch, state: { focus: Date.now() } satisfies SearchState })
 
   const boutonCentral = (
     <div className="flex flex-1 items-center justify-center">
       <button
         type="button"
-        onClick={() => setRecherche(true)}
-        aria-expanded={recherche}
+        onClick={search}
+        aria-current={onSearch ? 'page' : undefined}
         aria-label="Chercher"
         className="iozy-teinte flex h-14 w-14 items-center justify-center rounded-full bg-vive text-encreVive"
       >
@@ -62,8 +59,8 @@ export function BarreOnglets() {
         {estInvite && (
           <button
             type="button"
-            onClick={() => setRecherche(true)}
-            aria-expanded={recherche}
+            onClick={search}
+            aria-current={onSearch ? 'page' : undefined}
             className="iozy-onglets__onglet"
           >
             <Search size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -71,22 +68,6 @@ export function BarreOnglets() {
           </button>
         )}
       </nav>
-
-      {recherche && !estInvite && <Palette onFermer={() => setRecherche(false)} />}
-      {recherche && estInvite && (
-        <>
-          <div className="voile-entree fixed inset-0 z-40 bg-scrim lg:hidden" onClick={() => setRecherche(false)} />
-          <div
-            ref={feuille}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Chercher"
-            className="iozy-verre iozy-verre--fort feuille-entree fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 rounded-[26px] p-3 lg:hidden"
-          >
-            <ChampRecherche autoFocus className="w-full" surSoumission={() => setRecherche(false)} />
-          </div>
-        </>
-      )}
     </>
   )
 }

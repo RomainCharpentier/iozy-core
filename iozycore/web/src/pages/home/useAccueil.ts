@@ -4,8 +4,8 @@ import { listAllExperiences } from '@/common/api/experiences'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { listWorks } from '@/common/api/works'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { composeHome, NEWCOMER } from './composeHome'
-import { useIdees } from './useIdees'
+import { composeHome } from './composeHome'
+import { NEWCOMER, useIdees } from '@/common/hooks/useIdees'
 
 /**
  * The data of the home page. It waits for the works and the categories only;

@@ -4,7 +4,11 @@ import { dismissIdea, fetchRecommendations, takeIdeaBack, type RecommendationsDt
 import { useAuth } from '@/common/hooks/useAuth'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
-import type { Idee } from './composeHome'
+
+export type Idee = RecommendationsDto['items'][number]
+
+/** Below this many works, the home page first asks what one has. */
+export const NEWCOMER = 3
 
 const CLE = 'iozycore.recommandations.v4'
 

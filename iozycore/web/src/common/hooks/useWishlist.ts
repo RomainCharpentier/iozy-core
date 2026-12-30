@@ -208,7 +208,7 @@ export function useWishlist() {
     addMany: (cibles: WishlistTarget[]) => addManyMutation.mutate(cibles),
     /** `cible` describes what was just removed, so that "Annuler" puts back
      *  the same object and not its group. */
-    remove: (entryId: string, cible: WishlistTarget) => removeMutation.mutate({ entryId, cible }),
+    remove: (entryId: string, cible: WishlistTarget, onError?: () => void) => removeMutation.mutate({ entryId, cible }, { onError }),
     isPending: addMutation.isPending || removeMutation.isPending || addManyMutation.isPending,
   }
 }

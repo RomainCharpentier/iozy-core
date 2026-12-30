@@ -50,11 +50,12 @@ test('visit without an account: the catalog, nothing personal, and no write', as
 
   // The work is there - it is the catalog - but with no ownership badge:
   // "Possédé" would talk about somebody else's collection.
-  const ligne = pageVisiteur.getByRole('button', { name: titre })
+  const ligne = pageVisiteur.getByRole('button', { name: titre }).first()
   await expect(ligne).toBeVisible()
   await expect(pageVisiteur.getByText('Possédé', { exact: true })).toHaveCount(0)
-  await expect(pageVisiteur.getByText('Pas encore possédé')).toHaveCount(0)
+  await expect(pageVisiteur.getByRole('button', { name: /^J’ai / })).toHaveCount(0)
   await ligne.click()
+  await pageVisiteur.getByRole('region', { name: titre }).getByRole('link', { name: 'Voir la fiche' }).click()
 
   // --- The detail page: the volumes of the catalog, and nothing personal
   await expect(pageVisiteur).toHaveURL(new RegExp(`/entity/${entityId}$`))

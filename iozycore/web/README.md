@@ -143,7 +143,7 @@ Le Web est **le seul client** : l'app iOS, hors service depuis le 2026-08-29,
 a été retirée le 2026-11-19 ; sur le téléphone, c'est cette app, installée.
 La navigation a **trois destinations**, qui ne nomment
 aucun univers : **Accueil** (`/`), **Collection** (`/collection`) et **Mes manques**
-(`/to-buy`), plus la recherche (palette, Ctrl K). Chaque écran, chaque parcours et
+(`/to-buy`), plus la recherche (`/add`, Ctrl K). Chaque écran, chaque parcours et
 les anciennes adresses qui redirigent : `../../docs/USER_JOURNEYS.md`.
 
 Hors ligne, l'app s'ouvre sur une **copie de poche** en lecture (`localStorage`,

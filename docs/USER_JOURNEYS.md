@@ -20,15 +20,16 @@ téléphone, plus la recherche :
 | **Collection** | `/collection` | `/collection/:type`, `/entity/:id`, `/tier-lists/:id` |
 | **Mes manques** | `/to-buy` | la frise des sorties (`?vue=frise`), l'analyse d'annonce |
 
-- **Chercher ou ajouter** : la palette (Ctrl K, le champ de la barre, le bouton
-  central au téléphone). Elle cherche chez toi, puis dans le catalogue de
-  l'installation, puis mène au **Catalogue** (`/add`) pour les sources externes.
-  Vide, elle propose scanner, photo d'étagère, analyser une annonce, catalogue.
+- **Chercher ou ajouter** (`/add`) : le champ de la barre (Ctrl K) et, au téléphone,
+  le bouton central. Un seul champ : ce qu'on tape vit dans l'adresse (`?q=`), et la
+  page répond (parcours 27). Vide, elle propose une idée et les autres façons
+  d'ajouter : scanner, photo d'étagère, cocher ce que j'ai, BoardGameGeek, analyser
+  une annonce.
 - **Profil** (`/profile`) : l'avatar. **Réglages** (`/settings`) : l'engrenage.
   **Administration** (`/administration`) : la clé, pour un administrateur.
 - **Thème** et **déconnexion** (un appui) : dans l'en-tête.
-- **Visiteur sans compte** : le Catalogue et les fiches en lecture, avec l'ancien
-  champ de recherche. Les autres écrans mènent au Catalogue.
+- **Visiteur sans compte** : le Catalogue et les fiches en lecture, avec le
+  même champ, qui ne cherche que là. Les autres écrans mènent au Catalogue.
 
 Anciennes adresses qui redirigent : `/releases` (frise de Mes manques), `/stats`
 (chiffres de Collection), `/tier-lists` et `/tier-lists/general/:id` (classement de
@@ -317,60 +318,49 @@ expérience ou une édition de référence.
 ## 4. Parcours — Rechercher
 
 ### 27. Rechercher une œuvre par titre
-**Point de départ** : Catalogue (`/add`), qui s'ouvre sur « Tout » — le
-premier type n'est plus présélectionné (lot 139).
-**Étapes** : choisir un type, saisir ≥ 3 caractères.
-**Résultat** : suggestions externes (**AniList** d'abord pour le manga — la
-source qui a le plus d'appels disponibles, Lot 119 —, puis Jikan/MyAnimeList
-en secours, Google Books en dernier ; BGG ; IGDB), avec jaquette, année,
-auteur. Aucune des trois bases manga n'a de quota journalier ; seule Google
-Books en a un. « Recharger depuis la source » sur la fiche (parcours 12,
-**administrateur seulement** — Lot 128) réaligne une œuvre ajoutée avant ce
-changement sur la source principale.
-**Branches** : recherche externe en échec → « La recherche de métadonnées a
-échoué » ; aucun résultat → « Aucun résultat pour ce titre » ; type **sans
-fournisseur** → aucune recherche externe, message dédié annoncé **avant** la
-saisie ; **« Tout » sélectionné** → chaque catégorie qui a une source est
-interrogée en parallèle et les résultats sont présentés **par catégorie**
-(lot 145 — jusque-là seul le catalogue était parcouru sous « Tout », et
-« Injustice » ne répondait qu'après avoir choisi « Jeu vidéo ») ; **moins de
-trois caractères** → recherche externe coupée, et l'écran le dit (Lot 116).
-**Écrans** : `SearchPage`
-**Backend** : `GET /metadata/search`
+**Point de départ** : le champ « Chercher ou ajouter », depuis n'importe quel écran
+(Ctrl K ; bouton central au téléphone).
+**Étapes** : taper un titre. La recherche part après une courte pause.
+**Résultat** : la meilleure réponse en grand (le titre exact, puis ce qu'on possède,
+puis ce que l'installation connaît, puis la catégorie qu'on a le plus), avec « Je
+l'ai » (tomes 1 à N pour une série), « Je le veux » et « Voir la fiche ». Dessous, une
+rangée par catégorie : l'installation d'abord, puis les sources (AniList, puis Jikan
+et Google Books en secours ; BGG ; IGDB), chaque œuvre une seule fois. Un clic sur
+une jaquette la met en grand ; ses deux ronds l'enregistrent ou la veulent.
+**Clavier** : Entrée place sur le premier bouton de la réponse, Entrée encore
+l'actionne.
+**Cas particuliers** : « frieren 14 » répond « J'ai le 14 » pour une série possédée ;
+« valeur » et « manques » donnent le chiffre et y mènent ; un pseudo montre les
+membres.
+**Branches** : une source en panne est nommée, avec « Réessayer » ; moins de trois
+caractères → seul le catalogue est lu ; un tag choisi → le catalogue seul, aucune
+source ne connaît les tags.
+**Écrans** : `SearchPage`, `Answer`, `ChampRecherche`
+**Backend** : `GET /entities/search`, `GET /works`, `GET /metadata/search`
 **Statut** : `COMPLET`
 
-### 28. Constater qu'un titre est déjà connu d'IozyCore
-**Résultat** : un bloc « Déjà dans IozyCore » s'affiche **au-dessus** des
-suggestions, avec un accès direct à la fiche et une pastille qui distingue deux
-états bien réels : **« Possédé »** (au moins un exemplaire) et **« Pas encore
-possédé »** (l'œuvre a une fiche mais aucun exemplaire — typiquement parce
-qu'elle est en envies).
-**Pourquoi ça compte** : la recherche externe exclut délibérément les titres
-**déjà catalogués** — sans ce bloc, chercher « Death Note » ne renverrait que
-des spin-offs sans explication. Et depuis qu'une œuvre peut être cataloguée sans
-être possédée (parcours 52), une pastille « Possédé » universelle serait
-devenue un mensonge sur ses propres envies.
+### 28. Constater qu'un titre est déjà chez soi
+**Résultat** : la réponse dit « Chez toi » ou « 3 sur 42 chez toi » et n'offre plus de
+l'ajouter ; dans les rangées, la jaquette porte un rond clair coché, ou un cœur plein
+pour une envie. Une œuvre connue de l'installation mais pas de soi n'a aucune marque.
 **Ce que la recherche locale tolère** (Lot 116) : la casse, les **accents**
 (« pokemon » trouve « Pokémon »), la **ponctuation** (« l attaque » trouve
 « L'Attaque des Titans »), les **mots dans le désordre** (« attaque titans »),
 et l'**auteur** (« isayama » trouve la série — `mangaka`, `author`, `studio`,
-`designer`, `developer`, `publisher`). L'ordre dit la pertinence : les titres
-qui commencent par la saisie, puis ceux qui la contiennent, puis les mots
-épars, puis l'auteur. La même règle (`TexteRecherche`) sert à exclure les
-titres déjà catalogués des suggestions externes.
+`designer`, `developer`, `publisher`). La même règle (`TexteRecherche`) sert à
+exclure les titres déjà catalogués des suggestions externes.
 **Écrans** : `SearchPage`
-**Backend** : `GET /entities/search`, `GET /ownerships`
+**Backend** : `GET /entities/search`, `GET /works`
 **Statut** : `COMPLET` (y compris sur les types sans fournisseur externe).
 
-### 29. Rechercher par code-barres depuis Rechercher
-**Étapes** : « Scanner un code-barres / ISBN » → saisir l'ISBN.
-**Branches** : masqué pour un type sans fournisseur.
-**Écrans** : `BarcodeLookupField`
-**Backend** : `GET /metadata/lookup-barcode`
+### 29. Rechercher par code-barres depuis le champ
+**Étapes** : taper le code → « Chercher le code-barres N » → l'écran de scan (32).
+**Écrans** : `SearchPage`, `ScanPage`
 **Statut** : `COMPLET`
 
 ### 30. Ajouter une œuvre depuis un résultat de recherche
-**Étapes** : 1. Choisir un résultat → l'aperçu (`/apercu`), la même page que la
+**Directement** : « Je l'ai » sur la réponse, avec « Annuler » dans le message.
+**Avec le détail** : 1. « Voir la fiche » → l'aperçu (`/apercu`), la même page que la
 fiche, lue chez la source. 2. Choisir les tomes. 3. « Ajouter à ma collection ».
 **Résultat** : œuvre, tomes et possessions créés. Rien n'est écrit avant ce geste.
 **Branches** : aucun tome trouvé → numéro saisi à la main ; l'œuvre peut aussi
@@ -383,7 +373,8 @@ bloquer ; une seule est prise d'office. La fiche la corrige (`ConsoleExemplaire`
 **Statut** : `COMPLET`
 
 ### 31. Ajouter un titre à la main (type sans fournisseur)
-**Point de départ** : Catalogue ▸ « Ajouter « X » », sous les résultats : une
+**Point de départ** : « Ajouter « X » à la main », sous les résultats, une fois que
+toutes les sources ont répondu ; on dit la catégorie si aucune n'est choisie. Une
 catégorie sans source, ou un titre qu'aucune source ne connaît.
 **Résultat** : l'aperçu demande la date de sortie et l'image (facultatives), et le
 tome pour un manga. La fiche porte « À vérifier » tant que l'IA ou un administrateur
@@ -395,7 +386,7 @@ ne l'a pas validée.
 ## 5. Parcours — Scan
 
 ### 32. Scanner un code-barres à la caméra
-**Point de départ** : la palette ▸ Scanner, ou Mes manques ▸ « Scanner »
+**Point de départ** : Chercher (`/add`) ▸ Scanner, ou Mes manques ▸ « Scanner »
 **Préconditions** : une caméra et son autorisation. Le lecteur est celui du
 navigateur (`BarcodeDetector`, Chrome/Edge, Android) ou, sur Safari (iPhone) et
 Firefox, celui de l'app, chargé au démarrage du scan (lot 241).
@@ -430,7 +421,7 @@ Un code inconnu, celui d'un jeu par exemple, demande quelle œuvre c'est ; la r�
 ## 6. Parcours — Analyse d'achat
 
 ### 35. Analyser une annonce d'occasion
-**Point de départ** : la palette ou Mes manques ▸ « Analyser une annonce »
+**Point de départ** : Chercher (`/add`) ou Mes manques ▸ « Analyser une annonce »
 (`/to-buy/analyse`, dans un volet), ou la fiche d'une série (`/purchase-analysis`, série
 et édition pré-remplies).
 **Étapes** *(refondues le 2026-08-24)* :
@@ -1161,7 +1152,7 @@ navigations ne coexistent jamais.
 | Parcours | Bureau | Téléphone |
 |---|---|---|
 | Navigation | Barre flottante en haut | Capsule en bas, la recherche au centre |
-| Palette | Par-dessus l'écran | Plein écran, le champ sous le pouce |
+| Recherche | Le champ de la barre, Ctrl K | Le bouton central ; le champ en haut de la page |
 | Volet d'une sortie | À la place d'une colonne | Feuille |
 | Menu du scan | Boîte centrée | Feuille |
 | Classer | Clic, clavier ou glisser | Clic |
@@ -1233,7 +1224,7 @@ IozyCore
 ├── Mes manques  (/to-buy)           → 13 « Je l'ai » · 51 Envies
 │   ├── Frise (?vue=frise)           → 44 Sorties, agenda
 │   └── Analyse (/to-buy/analyse, /purchase-analysis) → 35 à 41
-├── Chercher (palette, puis /add)    → 27 à 31 · 06 Import BGG
+├── Chercher (/add)                  → 27 à 31 · 06 Import BGG
 │   ├── Scan (/scan)                 → 32 à 34
 │   └── Photo (/import-photo)        → 45 bis
 ├── Profil  (/profile)               → 54

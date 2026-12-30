@@ -1,496 +1,53 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { useQueries, useQuery } from '@tanstack/react-query'
-import { Camera, CheckSquare, Languages, Loader2, Plus, ScanBarcode, ScanLine, Search, SearchX, Upload } from 'lucide-react'
-import { fetchFrenchTitle, searchMetadata, seriesSansTomesConnues } from '@/common/api/metadata'
-import { searchEntities } from '@/common/api/entities'
+import { useState } from 'react'
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Camera, Check, CheckSquare, ClipboardList, Heart, Languages, ListFilter, Loader2, PenLine, ScanLine, SearchX, Upload } from 'lucide-react'
 import { listTags } from '@/common/api/tags'
-import { useAuth } from '@/common/hooks/useAuth'
-import { listAllOwnerships } from '@/common/api/ownerships'
-import { listEntityTypes } from '@/common/api/entityTypes'
-import { queryKeys } from '@/common/lib/queryKeys'
-import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
-import { readBarcode } from '@/common/lib/barcode'
-import { Chip } from '@/common/components/Chip'
-import { WishlistToggle } from '@/common/components/WishlistToggle'
-import { useWishlist } from '@/common/hooks/useWishlist'
-import { useCollecteParTome } from '@/common/lib/typeDeCollection'
-import { PickFromCatalogue } from '@/common/components/pickFromCatalogue/PickFromCatalogue'
-import { ErrorBanner } from '@/common/components/ErrorBanner'
-import { isFrenchEnabled, useTitleComposition, candidateDisplayTitle, resolvePrimaryTitle } from '@/common/lib/titleLanguage'
-import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
-import { BarcodeLookupField } from './BarcodeLookupField'
-import type { EntityResponse, EntityTypeDto, MetadataCandidateDto } from '@/common/types/api'
-import { GrandTitre } from '@/common/components/GrandTitre'
-import type { EtatRetour } from '@/common/lib/retour'
-import { indicesDe } from '@/common/lib/indicesOeuvre'
-import { nomDeSource } from '@/common/lib/sources'
 import { EtatVide } from '@/common/components/EtatVide'
-import { CoverTile, type EtatTuile } from '@/common/components/CoverTile'
-import { SqueletteGrille } from '@/common/components/Squelette'
-import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
-import { CLASSE_GRILLE_CATALOGUE, RayonCatalogue } from './RayonCatalogue'
-import { sousTitreCatalogue } from './sousTitreCatalogue'
+import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { GrandTitre } from '@/common/components/GrandTitre'
+import { ChampRecherche } from '@/common/components/layout/ChampRecherche'
+import { PickFromCatalogue } from '@/common/components/pickFromCatalogue/PickFromCatalogue'
+import { Rangee, type Objet } from '@/common/components/Rangee'
+import { Squelette } from '@/common/components/Squelette'
+import { useAuth } from '@/common/hooks/useAuth'
+import { queryKeys } from '@/common/lib/queryKeys'
+import type { EtatRetour } from '@/common/lib/retour'
+import type { SearchState } from '@/common/lib/searchState'
+import { collecteParTome } from '@/common/lib/typeDeCollection'
+import type { EntityTypeDto } from '@/common/types/api'
+import { Answer } from './Answer'
+import { factsOf, type Found } from './found'
 import { MembresTrouves } from './MembresTrouves'
+import { choicePill, PILL, PILL_VIVID, roundPill } from './pill'
+import { QuickReply } from './QuickReply'
+import { useGestures } from './useGestures'
+import { useSearch } from './useSearch'
+
+/** Covers of one row when nothing is typed: a category shows all of its own. */
+const ROW = 24
 
 /**
- * What the header counts: the works on the screen, and among them what is
- * owned and what is wanted - a count must name what it counts, and under
- * "Manga" or a typed title it counts what that filter keeps. A visitor only
- * gets the works: the two other numbers would describe somebody else's
- * collection.
- */
-function phraseDuCompte(oeuvres: number, etats: { possedees: number; voulues: number } | null): string {
-  if (oeuvres === 0) return 'Aucune œuvre'
-  const parts = [`${oeuvres} œuvre${oeuvres > 1 ? 's' : ''}`]
-  if (etats) {
-    parts.push(`${etats.possedees} possédée${etats.possedees > 1 ? 's' : ''}`)
-    if (etats.voulues > 0) parts.push(`${etats.voulues} dans tes envies`)
-  }
-  return parts.join(' · ')
-}
-
-/** e.g. "Manga · 1999 · MYANIMELIST" - see the usage comment in the rendering
- * of the suggestions list. mediaType/startYear are missing for
- * sources that do not provide them (BGG/IGDB) or for a candidate that does not
- * have this field filled in (e.g. MAL does not always have a start_date) - the
- * separator ` · ` is then only placed between the parts that are really present. */
-function candidateSubtitle(candidate: MetadataCandidateDto): string {
-  const mediaType = candidate.attributes.mediaType
-  const startYear = candidate.attributes.startYear
-  return [typeof mediaType === 'string' ? mediaType : null, typeof startYear === 'string' ? startYear : null, nomDeSource(candidate.source)]
-    .filter((part): part is string => !!part)
-    .join(' · ')
-}
-
-function candidateKey(candidate: MetadataCandidateDto): string {
-  return `${candidate.source}-${candidate.externalId}`
-}
-
-/**
- * Screen 1/2 (see mockup V1.2, §420 - "Search + Add, a single
- * entry point"): search + list of GROUPED results (already in your
- * collection first - personal state before metadata, see §24 of the
- * migration brief), a click on a result leads to screen 2
- * (AddDraftPage, "which volumes do you own?") rather than managing everything on
- * the same page (see the old QuickAddPage.tsx, replaced by this split -
- * Batch 5, docs/DESIGN_MIGRATION_V1.2.md). An "already owned" result opens
- * its detail page directly (the contextual add-volume flow already lives there,
- * see AddVolumeSection) rather than going through this form again.
- */
-/**
- * Every detail page or preview opened from this screen offers to come back here (see
- * retourFiche) - and coming back must FIND the search again, not an empty page.
- *
- * Hence the full URL, `search` included: it carries the type and the
- * title searched, so it is what must be reopened. A constant `/add`
- * did bring back the screen, but emptied of what had been typed.
- */
-function retourVersRecherche(search: string): EtatRetour {
-  // Named after the screen it goes back to: this screen is titled
-  // "Catalogue", and so is its navigation entry.
-  return { retour: { to: `/add${search}`, libelle: 'Catalogue' } }
-}
-
-/**
- * The search of the top bar ("Chercher ou ajouter") lands here with a new
- * `q` and a fresh `recherche` mark in the router state. The screen keeps its
- * typing in a local state, so a second search from the bar while already on
- * this page starts the screen afresh rather than letting the URL sync write
- * the old title back.
+ * Search and add (lot 513): the answer first. The field of the top bar writes
+ * the address, this page reads it. Typed, the work one most likely means is
+ * large, ready to be registered, and the other results stand in rows. With
+ * nothing typed, an idea takes its place, then what the installation knows.
  */
 export function SearchPage() {
-  const etat = useLocation().state as { recherche?: number } | null
-  return <SearchPageContenu key={etat?.recherche ?? 'ecran'} />
-}
-
-function SearchPageContenu() {
-  const navigate = useNavigate()
-  const { search } = useLocation()
-  const titleComposition = useTitleComposition()
-  const wishlist = useWishlist()
-  // A visitor browses the catalogue and nothing else: no external sources
-  // (they serve to ADD, and go out to a provider), no personal state
-  // either - they own nothing, and "Pas encore possédé" on every row
-  // would be noise that talks about someone else.
+  const { search, state } = useLocation()
+  const arrival = useNavigationType()
   const { estInvite } = useAuth()
-  const entityTypesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
-  /**
-   * The type and the title searched live in the URL.
-   *
-   * <h2>Why not a simple `useState`</h2>
-   * Because a local state dies with the component: opening a result then
-   * coming back gave a blank page, the search lost. The URL survives
-   * the round trip, F5 and sharing - this is the rule this repo already gave
-   * itself in Batch 31 ("when a screen deserves to be seen again or sent, give it
-   * a real URL"), simply not yet applied here.
-   *
-   * <p>Typing stays in a local state: the URL only follows after the same
-   * delay as the query (see below), and with `replace` - otherwise
-   * each letter would leave an entry in the history and the Back button
-   * would go back through the word character by character.
-   */
-  const [parametres, setParametres] = useSearchParams()
-  const [entityTypeId, setEntityTypeId] = useState<string | undefined>(parametres.get('type') ?? undefined)
-  const [title, setTitle] = useState(parametres.get('q') ?? '')
-  // A tag describes a WORK and lives in the shared catalogue: so it is here,
-  // in front of the whole catalogue, that it filters most naturally - My
-  // collection only filtered what we own (batch 143). Only one at a time,
-  // like the server parameter.
-  const [tagId, setTagId] = useState<string | undefined>(parametres.get('tag') ?? undefined)
-  const tagsQuery = useQuery({ queryKey: queryKeys.tags.all, queryFn: listTags })
-  const tags = tagsQuery.data ?? []
+  const [address, setAddress] = useSearchParams()
+  const text = (address.get('q') ?? '').trim()
+  const typeId = address.get('type') ?? undefined
+  const tagId = address.get('tag') ?? undefined
+  const s = useSearch({ text, typeId, tagId })
+  const act = useGestures(s.readAt)
+  const tags = useQuery({ queryKey: queryKeys.tags.all, queryFn: listTags }).data ?? []
   const [picking, setPicking] = useState(false)
-  const [showBarcodeLookup, setShowBarcodeLookup] = useState(false)
-  // The French titles found, kept with the suggestions and the composition
-  // they were asked for: another list, or another composition, reads an empty
-  // map at once, with no reset in an effect.
-  const [frenchTitlesFound, setFrenchTitlesFound] = useState<{
-    suggestions: unknown
-    composition: unknown
-    titles: Record<string, string>
-  }>({ suggestions: undefined, composition: undefined, titles: {} })
-
-  // We arrive on "Tout", for everyone (batch 139, request from
-  // the user: "you must first select Tout instead of Manga").
-  // The first type of the instance was preselected for a signed-in account
-  // - arriving ready to search at a provider, which is queried
-  // type by type - but it is the CATALOGUE that we open, and it then showed
-  // only one universe taken for the others. The type is chosen when
-  // searching, and the sentence under the field says so at the useful moment.
-  function choisirType(id: string | undefined) {
-    setEntityTypeId(id)
-  }
-
-  const selectedType = entityTypesQuery.data?.find((t) => t.id === entityTypeId)
-  const debouncedTitle = useDebouncedValue(title, 500)
-  // A code is not a title: searching it finds nothing, then offers a work named after it.
-  const typedCode = readBarcode(title)
-  /**
-   * The categories to search in: the one that is chosen, or ALL
-   * those that have a source when none is (batch 145).
-   *
-   * <p>Under "Tout", the external search was cut off - "a provider
-   * is queried type by type" - and the screen said so in one sentence. A
-   * title typed with no category therefore only found the catalogue: "Injustice"
-   * only answered after choosing "Jeu vidéo", while we do not
-   * always know in advance which universe the thing we search belongs to. Each source
-   * is still queried type by type; it is the screen that queries
-   * all of them, and presents them by category.
-   */
-  const typesCherches = useMemo(
-    () => (entityTypeId ? (selectedType ? [selectedType] : []) : (entityTypesQuery.data ?? [])).filter((t) => t.hasMetadataProvider),
-    [entityTypeId, selectedType, entityTypesQuery.data],
-  )
-  const typeManga = typesCherches.find((t) => t.code === 'MANGA')
-  // The collection BY VOLUME (the preview that lists volumes) only concerns
-  // manga: only for it do we ask the server for the series it
-  // already knows to have no volume.
-  const parTome = useCollecteParTome(typeManga?.id ?? null)
-
-  // The URL follows the search that was ACTUALLY run, not the typing: same
-  // delay as the query, and `replace` so as not to stack one history entry
-  // per letter.
-  useEffect(() => {
-    const voulu = new URLSearchParams()
-    if (entityTypeId) voulu.set('type', entityTypeId)
-    if (tagId) voulu.set('tag', tagId)
-    if (debouncedTitle.trim()) voulu.set('q', debouncedTitle.trim())
-    if (voulu.toString() !== parametres.toString()) setParametres(voulu, { replace: true })
-  }, [entityTypeId, tagId, debouncedTitle, parametres, setParametres])
-  // A type with no metadata provider (custom type created from
-  // Administration) has NO external source: no search, no scan - see
-  // requiresMatch and EntityTypeDto.hasMetadataProvider. Without this guard, the screen
-  // ran a search doomed to find nothing, then displayed "Aucun
-  // résultat pour ce titre" - a failure announced where there was quite
-  // simply nothing to search.
-  const searchEnabled = !estInvite && typesCherches.length > 0 && debouncedTitle.trim().length >= 3 && !readBarcode(debouncedTitle)
-  // The LOCAL search, for its part, does not depend on any provider: it queries
-  // the catalogue already in the database, for free. Tying it to searchEnabled
-  // deprived of the anti-duplicate safeguard ("Déjà dans ta collection", see below)
-  // exactly the custom types - that is, the only ones where
-  // NO external deduplication catches the problem afterwards.
-  //
-  // It now runs UNCONDITIONALLY, and that is what makes this screen
-  // the entry to the catalogue. It required a type AND three characters: on
-  // arrival, the page was therefore empty, and nowhere in
-  // the app was there a view of all the known works - "Ma collection"
-  // only shows what we own or wish for (see correspondAuFiltre). With
-  // no parameter, the endpoint returns everything; type and title now only
-  // RESTRICT.
-  const localSearchEnabled = true
-
-  // One query PER category searched, in parallel: only one under a
-  // chosen category, one per source under "Tout". Each keeps its cache
-  // key (type, title): choosing "Manga" afterwards relaunches nothing.
-  const recherches = useQueries({
-    queries: typesCherches.map((type) => ({
-      queryKey: queryKeys.metadata.search(type.id, debouncedTitle),
-      queryFn: ({ signal }: { signal?: AbortSignal }) => searchMetadata(type.id, debouncedTitle, signal),
-      enabled: searchEnabled,
-    })),
-  })
-  const groupes = typesCherches.map((type, i) => ({ type, requete: recherches[i] }))
-  const groupeManga = groupes.find((g) => g.type.code === 'MANGA')
-  const suggestionsManga = groupeManga?.requete.data
-  const frenchTitles =
-    frenchTitlesFound.suggestions === suggestionsManga && frenchTitlesFound.composition === titleComposition
-      ? frenchTitlesFound.titles
-      : {}
-  const localMatchQuery = useQuery({
-    queryKey: queryKeys.entities.search({ q: debouncedTitle, entityTypeId, tagId }),
-    queryFn: () => searchEntities({ q: debouncedTitle, entityTypeId, tagId }),
-    enabled: localSearchEnabled,
-  })
-  /**
-   * What "Déjà dans IozyCore" is allowed to show.
-   *
-   * An Entity can exist with nothing linking it to the user: no
-   * ownership, no catalogued volume, no wish. Found in the audit - "One Piece"
-   * and "One Piece: Strong World" were lying around like this, and presented themselves as
-   * already known to IozyCore although opening their page showed nothing.
-   *
-   * So we keep a page that has AT LEAST one real link: a catalogued volume,
-   * an ownership, or a wish. The others stay in the database - we delete
-   * nothing behind the user's back - they simply stop
-   * presenting themselves as a result.
-   */
-  const localMatchesBrutes = localMatchQuery.data ?? []
-  // A work known to IozyCore is not necessarily owned: a series put
-  // on the wishlist without being bought has a page and no ownership. Without this
-  // check, this block displayed "Possédé" on EVERY local result -
-  // that is, a lie about one's own wishes. One single query for
-  // the whole list, never one per result.
-  const ownershipsQuery = useQuery({
-    queryKey: queryKeys.allOwnerships,
-    queryFn: listAllOwnerships,
-    enabled: localSearchEnabled,
-  })
-  const entityIdsPossedes = new Set(
-    (ownershipsQuery.data ?? []).filter((o) => o.status === 'OWNED').map((o) => o.entityId),
-  )
-  const idsEnEnvies = new Set(wishlist.entries.map((e) => e.entityId))
-  // A visitor owns and wants nothing: with that filter, the catalogue they
-  // are shown lost every work without a catalogued volume - all the games
-  // of the instance (seen on the owner's stack, lot 198: 18 works of 35).
-  // The links are the owner's, which a visitor cannot read; they get the
-  // catalogue as the server knows it.
-  const localMatches = estInvite
-    ? localMatchesBrutes
-    : localMatchesBrutes.filter(
-        (entity) => entity.variants.length > 0 || entityIdsPossedes.has(entity.id) || idsEnEnvies.has(entity.id),
-      )
-
-  /**
-   * The works we ALREADY know to have no volume, flagged in the list.
-   *
-   * One single query for the whole results page, and above all **no
-   * call to a provider**: the backend answers from the durable cache alone
-   * of volume searches (see `/metadata/volumes/known-empty`). Really asking
-   * the question would cost eight Google Books requests PER work, on
-   * a search that relaunches at each keystroke - the quota would not
-   * survive it.
-   *
-   * Accepted consequence, and it is the chosen trade-off: a work never
-   * opened is not flagged. The mention appears once its volumes have
-   * really been searched and there were none.
-   *
-   * The (title, author) pair sent is EXACTLY the one the volume search would
-   * use - resolved primary title and mangaka - otherwise the
-   * cache key would not match and the mention would never show up.
-   *
-   * <p>Only for a type that is collected BY VOLUME: a video game
-   * has no volume, so "no known volume" flags nothing there - it read
-   * as something missing (seen on "Hollow Knight"). And it avoids a query
-   * that could return nothing.
-   */
-  const clesInterrogees = (suggestionsManga ?? []).map((candidate) => ({
-    title: resolvePrimaryTitle(candidate, titleComposition, frenchTitles[candidateKey(candidate)]),
-    author: indicesDe(candidate.attributes).author,
-  }))
-  const sansTomesQuery = useQuery({
-    queryKey: queryKeys.metadata.sansTomes(typeManga?.id ?? '', clesInterrogees.map((c) => c.title).join('|')),
-    queryFn: () => seriesSansTomesConnues(typeManga!.id, clesInterrogees),
-    enabled: !!typeManga && parTome && clesInterrogees.length > 0,
-  })
-  const titresSansTomes = new Set((sansTomesQuery.data ?? []).map((s) => s.title.trim().toLowerCase()))
-
-  // Resolves a French title for the first 6 suggestions displayed -
-  // see the old QuickAddPage.tsx for the same mechanism and its
-  // full reasoning (24h cache on the backend, capped to limit the
-  // number of external calls).
-  // French titles only concern manga (Jikan/MyAnimeList/AniList
-  // do not give them): it is the Manga group that is read, whether it is alone
-  // or among the categories searched under "Tout".
-  const typeMangaId = typeManga?.id
-  useEffect(() => {
-    if (!isFrenchEnabled(titleComposition) || !typeMangaId || !suggestionsManga || suggestionsManga.length === 0) {
-      return
-    }
-    const controller = new AbortController()
-    suggestionsManga
-      .filter((c) => c.source === 'JIKAN' || c.source === 'MYANIMELIST' || c.source === 'ANILIST')
-      .slice(0, 6)
-      .forEach((candidate) => {
-        const { author, malId, titleRomaji } = indicesDe(candidate.attributes)
-        fetchFrenchTitle(typeMangaId, candidate.title, { author, malId, titleRomaji, signal: controller.signal })
-          .then((frenchTitle) => {
-            if (controller.signal.aborted || !frenchTitle) return
-            setFrenchTitlesFound((prev) => ({
-              suggestions: suggestionsManga,
-              composition: titleComposition,
-              titles: {
-                ...(prev.suggestions === suggestionsManga && prev.composition === titleComposition ? prev.titles : {}),
-                [candidateKey(candidate)]: frenchTitle,
-              },
-            }))
-          })
-          .catch(() => {})
-      })
-    return () => controller.abort()
-  }, [suggestionsManga, typeMangaId, titleComposition])
-
-  /**
-   * Opening a result leads to its PREVIEW - the same page as its detail page, but
-   * read from the provider. Nothing is written to the database: browsing is not
-   * collecting, and going through results must not fill the
-   * catalogue with works we do not want.
-   *
-   * <p>The title carried by the URL is the PRIMARY title, never the composed
-   * label that the list displays (`candidateDisplayTitle` serves to recognise
-   * the work, and its documentation already says "never built into the title
-   * actually saved"). The add will deduplicate on it.
-   */
-  function ouvrirApercu(candidate: MetadataCandidateDto, typeId: string) {
-    const titre = resolvePrimaryTitle(candidate, titleComposition, frenchTitles[candidateKey(candidate)])
-    // The candidate travels as a shortcut to avoid a second search on
-    // arrival; the URL alone remains master of the identity (see
-    // ApercuOeuvrePage). The type is the one of the GROUP where the result was
-    // found: under "Tout", it is not the one of the screen.
-    navigate(`/apercu?type=${encodeURIComponent(typeId)}&titre=${encodeURIComponent(titre)}`, {
-      state: { candidat: candidate, ...retourVersRecherche(search) },
-    })
-  }
-
-  /** Free entry: no candidate, just a title. Same destination. */
-  function ouvrirApercuManuel(typeId: string) {
-    navigate(`/apercu?type=${encodeURIComponent(typeId)}&titre=${encodeURIComponent(title.trim())}&manuel=1`, {
-      state: retourVersRecherche(search),
-    })
-  }
-
-  function goToEntity(entity: EntityResponse) {
-    navigate(`/entity/${entity.id}`, { state: retourVersRecherche(search) })
-  }
-
-  const showSearching = searchEnabled && groupes.some((g) => g.requete.isFetching)
-  // A group shows as soon as it has answered with something; the others
-  // do not wait for the slowest source.
-  const groupesAvecResultats = searchEnabled
-    ? groupes.filter((g) => !g.requete.isFetching && g.requete.isSuccess && g.requete.data.length > 0)
-    : []
-  const groupesEnEchec = searchEnabled ? groupes.filter((g) => !g.requete.isFetching && g.requete.isError) : []
-  const showNoResults =
-    searchEnabled &&
-    groupes.length > 0 &&
-    groupes.every((g) => !g.requete.isFetching && g.requete.isSuccess && g.requete.data.length === 0) &&
-    localMatches.length === 0
-  const requiresMatch = !!selectedType?.hasMetadataProvider
-  // By hand: at once when no source is asked (a custom type, a title of two letters), otherwise once they have all
-  // answered, or failed. A title a source does not know was a dead end.
-  const manualTypes = selectedType ? [selectedType] : (entityTypesQuery.data ?? [])
-  const canAddByHand =
-    !estInvite &&
-    !typedCode &&
-    title.trim() !== '' &&
-    manualTypes.length > 0 &&
-    (typesCherches.length === 0 || (debouncedTitle === title && !showSearching))
-  // The barcode lookup only knows books (Open Library and Google Books answer
-  // by ISBN, see MetadataSearchService.lookupByBarcode): offered under "Jeu
-  // vidéo", it sent a manga ISBN with the wrong type and answered "Aucune
-  // correspondance" to a code that exists. Not offered to a visitor: the
-  // lookup goes out to a provider, which the server refuses to a visit.
-  const scanPossible = !estInvite && requiresMatch && selectedType?.code === 'MANGA'
-
-  /**
-   * The catalog list came back EMPTY, and nothing else will fill the screen.
-   *
-   * <p>Only once the query has answered for what is typed now: while the
-   * title is still settling (debounce) or the query runs, it is "loading",
-   * not "nothing". And only when no external search runs: when one does,
-   * its own "Aucun résultat pour ce titre" (or its suggestions) speaks.
-   */
-  const catalogueVide =
-    !searchEnabled &&
-    debouncedTitle === title &&
-    !ownershipsQuery.isLoadingError &&
-    localMatchQuery.isSuccess &&
-    !localMatchQuery.isFetching &&
-    localMatches.length === 0
-  const titreCherche = debouncedTitle.trim() !== ''
-  const messageCatalogueVide = titreCherche
-    ? 'Aucune œuvre ne correspond à cette recherche.'
-    : tagId
-      ? 'Aucune œuvre ne correspond à ces filtres.'
-      : selectedType
-        ? 'Aucune œuvre de cette catégorie dans le catalogue.'
-        : 'Le catalogue est encore vide.'
-
-  /**
-   * The catalogue as covers (lot 198), the same tile as Ma collection.
-   *
-   * <p>The state is said by the object: an owned work is whole, a missing
-   * one faded and dashed, a wanted one ringed - and a sentence for screen
-   * readers, never a visible word on the tile. Owned wins over wanted: a
-   * series with five volumes and one wish is first of all owned. Nothing
-   * for a visitor, who owns nothing. The heart only lives on what is not
-   * owned, and WishlistToggle itself declines a series collected by
-   * volume - wanting a group means nothing, it is volume 47 that one wants.
-   */
-  function tuileDe(entity: EntityResponse, type: EntityTypeDto | undefined) {
-    const possede = entityIdsPossedes.has(entity.id)
-    const etat: EtatTuile | undefined = estInvite
-      ? undefined
-      : possede
-        ? 'possede'
-        : idsEnEnvies.has(entity.id)
-          ? 'envie'
-          : 'manquant'
-    return (
-      <CoverTile
-        key={entity.id}
-        title={entity.title}
-        subtitle={sousTitreCatalogue(entity.attributes)}
-        imageUrl={coverImageUrlFrom(entity.attributes)}
-        aspectClassName={getEntityTypeVisual(type).aspectClassName}
-        etat={etat}
-        action={
-          !estInvite && !possede ? (
-            <WishlistToggle entityId={entity.id} entityTypeId={entity.entityTypeId} variant="icone" />
-          ) : undefined
-        }
-        onClick={() => goToEntity(entity)}
-      />
-    )
-  }
-
-  // One shelf per universe, in the order of the chips. A work whose type
-  // the screen does not know (it should not happen: both lists come from the
-  // same server) is not lost, it goes in a last grid of its own.
-  const typesConnus = entityTypesQuery.data ?? []
-  const groupesLocaux = typesConnus
-    .map((type) => ({ type, entities: localMatches.filter((entity) => entity.entityTypeId === type.id) }))
-    .filter((groupe) => groupe.entities.length > 0)
-  const sansType = localMatches.filter((entity) => !typesConnus.some((type) => type.id === entity.entityTypeId))
-  // Until the ownerships are there, every work would read as missing: the
-  // skeleton takes the place of the shelves rather than a wrong state.
-  const catalogueEnChargement =
-    localMatchQuery.isLoading || entityTypesQuery.isLoading || (!estInvite && ownershipsQuery.isLoading)
-  // Not read is not empty: no count, no "missing" on what one owns.
-  const lecturesEnEchec = [localMatchQuery, ownershipsQuery].filter((requete) => requete.isLoadingError)
-  const possedees = localMatches.filter((entity) => entityIdsPossedes.has(entity.id)).length
-  // Every wished work, owned or not: the same count as the Envies filter of Collection and the profile.
-  const voulues = localMatches.filter((entity) => idsEnEnvies.has(entity.id)).length
+  const [filtering, setFiltering] = useState(false)
+  /** The cover clicked in a row takes the large place, for this search only. */
+  const [chosen, setChosen] = useState<{ text: string; key: string; asking: boolean }>()
 
   if (picking) {
     return (
@@ -508,330 +65,291 @@ function SearchPageContenu() {
     )
   }
 
-  return (
-    <div className="flex flex-col gap-5">
-      {/* "Catalogue" and no longer "Rechercher": the screen no longer starts from an
-          empty page that typing fills, it SHOWS the works the
-          instance knows right away, and typing only restricts. It stays the
-          only entry point to add (see §24 of the brief) - searching at
-          a provider has become the second half of the screen, not its
-          reason for being. */}
-      {/* Scanning stays here: it is the same intention as searching, entered
-          differently. "Analyser une annonce" left it - it is an
-          independent flow, which now has its own navigation entry (product
-          study of 2026-08-27, §4).
+  function filter(name: 'type' | 'tag', value: string | undefined) {
+    const next = new URLSearchParams(address)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    setAddress(next, { replace: true })
+  }
 
-          The BGG import joined them on 2026-08-29. It lived under
-          Administration, which never made sense: getting one's games
-          from BoardGameGeek is ADDING to one's collection - the same
-          intention as typing a title or scanning a barcode, with a
-          third source. Nothing administrative there.
+  const typed = text !== ''
+  const back: EtatRetour = { retour: { to: `/add${search}`, libelle: estInvite ? 'Catalogue' : 'Recherche' } }
+  const everything = typed ? s.all : [...s.ideas, ...s.all]
+  const picked = chosen?.text === text ? everything.find((w) => w.key === chosen.key) : undefined
+  const volume = picked ? undefined : s.volume
+  // No idea came (no key, a source down, nothing owned yet): a work of the installation keeps the place.
+  const known = s.searchingIdeas ? undefined : s.all.find((w) => w.cover && !w.mine)
+  const large = picked ?? volume?.work ?? (typed ? s.best : estInvite ? undefined : (s.ideas[0] ?? known))
+  const ideas = typed ? [] : s.ideas.filter((w) => w !== large)
+  const shelves = s.code
+    ? []
+    : s.shelves.map(({ type, works }) => ({ type, works: works.filter((w) => w.key !== large?.key) })).filter((shelf) => shelf.works.length > 0)
+        // The other works of the category one searches come first.
+        .sort((a, b) => (typed ? Number(b.type.id === large?.type.id) - Number(a.type.id === large?.type.id) : 0))
+  const byHand = s.types.filter((t) => !typeId || t.id === typeId)
+  const nothing = !s.waiting && s.failed.length === 0 && s.silent.length === 0 && s.all.length === 0 && !volume && (!s.code || estInvite)
+  // Enter was pressed: the caret goes to the first gesture, once, when the answer is there.
+  const confirmed = arrival === 'POP' ? undefined : (state as SearchState | null)?.confirmed
 
-          The import from a photo of the shelf (batch 147) is the fourth:
-          the original mockup already planned "photo" among the ways
-          to add, the reading engine existed for listings, only the door
-          was missing. They sit on the header, where a screen keeps its
-          main actions (lot 198). */}
-      {/* All three lead to ADD screens, closed to a visitor (see
-          lib/accesInvite): offering them would have sent them back here without a word,
-          which reads as a breakdown. It is the general rule of this
-          visit - we do not show a door that bounces. */}
-      <GrandTitre
-        titre="Catalogue"
-        sousTitre={
-          catalogueEnChargement
-            ? 'Chargement…'
-            : lecturesEnEchec.length > 0
-              ? undefined
-              : phraseDuCompte(localMatches.length, estInvite ? null : { possedees, voulues })
-        }
+  /** Its page here, or what its source says of it: reading writes nothing. */
+  function pageOf(work: Found) {
+    if (work.entityId) return { to: `/entity/${work.entityId}`, state: back }
+    return {
+      to: `/apercu?type=${encodeURIComponent(work.type.id)}&titre=${encodeURIComponent(work.title)}`,
+      state: { ...(work.candidate && { candidat: work.candidate }), ...back },
+    }
+  }
+  function feature(work: Found, asking = false) {
+    setChosen({ text, key: work.key, asking })
+    window.scrollTo({ top: 0 })
+  }
+  function row(works: Found[], wrap = false) {
+    const find = (key: string) => works.find((w) => w.key === key)!
+    return (
+      <Rangee
+        wrap={wrap}
+        objets={works.map(
+          (w): Objet => ({
+            cle: w.key,
+            titre: w.longTitle,
+            sousTitre: s.hasNoVolume(w) ? 'Aucun tome connu' : factsOf(w),
+            couverture: w.cover,
+            entityTypeId: w.type.id,
+            lien: '',
+          }),
+        )}
+        onPick={(key) => feature(find(key))}
         action={
-          !estInvite ? (
-            <>
-              <button type="button" onClick={() => setPicking(true)} className="btn-secondaire">
-                <CheckSquare size={16} />
-                Cocher ce que j’ai
-              </button>
-              <Link to="/scan" className="btn-secondaire">
-                <ScanLine size={16} />
-                Scanner
-              </Link>
-              <Link to="/import-bgg" className="btn-secondaire">
-                <Upload size={16} />
-                Importer depuis BGG
-              </Link>
-              <Link to="/import-photo" className="btn-secondaire">
-                <Camera size={16} />
-                Importer depuis une photo
-              </Link>
-            </>
-          ) : undefined
+          s.canWrite
+            ? (key) => (
+                <Discs
+                  work={find(key)}
+                  busy={act.busy}
+                  // A series asks how many volumes: the large place does.
+                  onHave={(w) => (collecteParTome(w.type.code) ? feature(w, true) : act.have(w))}
+                  onWant={act.want}
+                />
+              )
+            : undefined
         }
       />
+    )
+  }
 
-      {entityTypesQuery.isLoading && <p className="text-sm text-textDim">Chargement…</p>}
-      {entityTypesQuery.isError && <ErrorBanner message={entityTypesQuery.error.message} />}
-
-      {/* One row of tools (lot 198): the field, the universes, the tags. On a
-          phone the field takes the width and the chips wrap under it. */}
-      <div className="flex flex-wrap items-center gap-2">
-        {/* The label is for screen readers and for the tests: on the screen,
-            the magnifier and the placeholder say the same thing. */}
-        <div className="relative w-full xl:w-[380px]">
-          <label className="sr-only" htmlFor="title">
-            Titre
-          </label>
-          <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faint" />
-          <input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Un titre, un auteur…"
-            autoComplete="off"
-            className="champ w-full pl-10"
-          />
-        </div>
-
-        {/* On a phone, the universes and the tags share ONE row that scrolls
-            sideways, edge to edge: wrapped, they stacked four rows of chips
-            before the first cover. From 640 px they wrap: a reduced window
-            cut the row without a hint, and choosing a universe meant finding
-            a scroll nobody expects there (owner, 2026-11-01). */}
-        <div className="defilement-discret -mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0">
-          {/* "Tout" first, and it did not exist: the chips only served to
-              frame a search at a provider, which is queried type by
-              type. They now also filter the catalogue displayed, and without
-              this entry there was no way to see it in full. */}
-          <Chip label="Tout" isActive={!entityTypeId} onClick={() => choisirType(undefined)} />
-          {typesConnus.map((type) => (
-            <Chip key={type.id} label={type.label} isActive={entityTypeId === type.id} onClick={() => choisirType(type.id)} />
+  const choices = s.types.length > 0 && (
+    <div className="flex flex-col gap-2.5">
+      <div className="defilement-discret flex gap-2 -m-0.5 overflow-x-auto p-0.5 sm:flex-wrap lg:gap-2.5">
+        <div role="group" aria-label="Catégorie" className="flex shrink-0 gap-2 sm:shrink sm:flex-wrap lg:gap-2.5">
+          {[undefined, ...s.types].map((t) => (
+            <button key={t?.id ?? 'all'} type="button" aria-pressed={typeId === t?.id} onClick={() => filter('type', t?.id)} className={choicePill(typeId === t?.id)}>
+              {t?.label ?? 'Tout'}
+            </button>
           ))}
-
-          {/* The tags, only if there are any: an empty row would be the filter
-              that never filters anything. A click sets the tag, a second removes it;
-              it combines with the type and the title, and it also applies to a visitor
-              - tags describe works, not a collection. */}
-          {tags.length > 0 && (
-            <>
-              <span className="h-6 w-px shrink-0 bg-lineStrong" aria-hidden="true" />
-              <div role="group" aria-label="Filtrer par tag" className="flex shrink-0 items-center gap-2 sm:shrink sm:flex-wrap">
-                <span className="shrink-0 text-textDim surtitre">Tag</span>
-                {tags.map((tag) => (
-                  <Chip
-                    key={tag.id}
-                    label={tag.label}
-                    isActive={tagId === tag.id}
-                    onClick={() => setTagId(tagId === tag.id ? undefined : tag.id)}
-                  />
-                ))}
-              </div>
-            </>
-          )}
         </div>
-      </div>
-
-      {/* Scan only under Manga: the barcode lookup goes through the book
-          sources (see MetadataSearchService.lookupByBarcode), it cannot find
-          a game, nor anything for a type with no provider. */}
-      {!scanPossible ? null : showBarcodeLookup ? (
-        <BarcodeLookupField entityTypeId={entityTypeId ?? ''} onFound={(candidate) => ouvrirApercu(candidate, entityTypeId ?? '')} />
-      ) : (
-        (
-          <button
-            type="button"
-            onClick={() => setShowBarcodeLookup(true)}
-            className="flex min-h-11 w-fit items-center gap-1.5 text-xs text-textDim underline"
-          >
-            <ScanBarcode size={13} />
-            Scanner un code-barres / ISBN
+        {tags.length > 0 && (
+          <button type="button" aria-label="Filtrer par tag" title="Filtrer par tag" aria-expanded={filtering || !!tagId} onClick={() => (tagId ? filter('tag', undefined) : setFiltering(!filtering))} className={roundPill(!!tagId)}>
+            <ListFilter size={18} aria-hidden="true" />
           </button>
-        )
+        )}
+        {typed && !estInvite && (
+          <Link to="/settings" state={{ focusAppareil: true }} aria-label="Langue des titres" title="Langue des titres" className={roundPill()}>
+            <Languages size={18} aria-hidden="true" />
+          </Link>
+        )}
+      </div>
+      {tags.length > 0 && (filtering || tagId) && (
+        <div role="group" aria-label="Tags" className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <button key={tag.id} type="button" aria-pressed={tagId === tag.id} onClick={() => filter('tag', tagId === tag.id ? undefined : tag.id)} className={choicePill(tagId === tag.id)}>
+              {tag.label}
+            </button>
+          ))}
+        </div>
       )}
+    </div>
+  )
 
-      {catalogueEnChargement && <SqueletteGrille tuiles={7} className={CLASSE_GRILLE_CATALOGUE} />}
+  return (
+    <div className="flex flex-col gap-8 lg:gap-9">
+      <ChampRecherche className="w-full! lg:hidden!" />
+      {estInvite && !typed ? <GrandTitre titre="Catalogue" /> : <h1 className="sr-only">{estInvite ? 'Catalogue' : 'Chercher ou ajouter'}</h1>}
+      {typed || estInvite ? choices : <Ways onPick={() => setPicking(true)} />}
 
-      <MembresTrouves texte={debouncedTitle} />
-
-      {/* Personal state BEFORE the metadata (see §24/§420 of the brief): the
-          owned collection comes as the first group, always visible before
-          the external suggestions. */}
-      {/* At rest, this IS the catalogue: one shelf per universe, as on Ma
-          collection (lot 198). With a title typed, the same tiles under
-          "Déjà dans IozyCore", against the external suggestions that follow -
-          the eyebrow only makes sense against them. */}
-      {lecturesEnEchec.length > 0 && (
+      {s.failed.length > 0 && (
         <div className="flex flex-col items-start gap-3">
-          <ErrorBanner message={`Le catalogue n'a pas pu être chargé : ${lecturesEnEchec[0].error?.message}`} />
-          <button type="button" onClick={() => lecturesEnEchec.forEach((requete) => void requete.refetch())} className="btn-secondaire">
+          <ErrorBanner message={`Tout n'a pas pu être chargé : ${s.failed[0].error?.message}`} />
+          <button type="button" onClick={() => s.failed.forEach((q) => void q.refetch())} className="btn-secondaire">
             Réessayer
           </button>
         </div>
       )}
-      {!catalogueEnChargement && lecturesEnEchec.length === 0 && localMatches.length > 0 && (
-        <div className={`flex flex-col ${titreCherche ? 'gap-2' : 'gap-10'}`}>
-          {titreCherche && (
-            <span className="text-textDim surtitre">Déjà dans IozyCore</span>
-          )}
-          {groupesLocaux.map(({ type, entities }) => (
-            <RayonCatalogue
-              key={type.id}
-              entityType={type}
-              nombre={entities.length}
-              compact={titreCherche}
-              nommer={groupesLocaux.length > 1}
-            >
-              {entities.map((entity) => tuileDe(entity, type))}
-            </RayonCatalogue>
-          ))}
-          {sansType.length > 0 && (
-            <div className={CLASSE_GRILLE_CATALOGUE}>{sansType.map((entity) => tuileDe(entity, undefined))}</div>
-          )}
-        </div>
-      )}
-
-      {typedCode && !estInvite && (
-        <Link to={`/scan?code=${typedCode}`} className="btn-primaire w-fit">
-          <ScanLine size={16} />
-          Chercher le code-barres {typedCode}
+      {!estInvite && <QuickReply text={text} />}
+      {s.code && !estInvite && (
+        <Link to={`/scan?code=${s.code}`} className={`${PILL_VIVID} w-fit`}>
+          <ScanLine size={18} aria-hidden="true" />
+          Chercher le code-barres {s.code}
         </Link>
       )}
 
-      {catalogueVide && (!typedCode || estInvite) && (
-        <EtatVide
-          compact
-          icone={SearchX}
-          titre={messageCatalogueVide}
+      {large ? (
+        <Answer
+          key={`${large.key} ${volume?.element.key ?? ''} ${picked && chosen?.asking}`}
+          work={large}
+          idea={!typed}
+          forYou={!typed && s.ideas.includes(large)}
+          element={volume?.element}
+          focus={picked ? (chosen?.asking ? 'gesture' : 'title') : confirmed ? 'gesture' : undefined}
+          focusedAt={confirmed}
+          asking={!!picked && chosen?.asking}
+          busy={act.busy}
+          canWrite={s.canWrite}
+          page={pageOf(large)}
+          onHave={act.have}
+          onHaveVolume={act.haveVolume}
+          onWant={act.want}
         />
+      ) : (
+        ((typed && s.waiting && !s.code) || (!typed && !estInvite && s.searchingIdeas)) && (
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4.5 sm:gap-x-11">
+            <div className="squelette aspect-[2/3] w-[8.25rem] rounded-[9px] sm:w-[14.75rem]" />
+            <p aria-live="polite" className="flex items-center gap-2 text-textDim">
+              <Loader2 size={16} aria-hidden="true" className="animate-spin" />
+              {typed ? 'Recherche…' : 'Recherche d’idées…'}
+            </p>
+          </div>
+        )
       )}
 
-      {showSearching && (
-        <p className="flex items-center gap-1.5 text-xs text-textDim">
-          <Loader2 size={12} className="animate-spin" />
-          Recherche...
-        </p>
+      {ideas.length > 0 && (
+        <section aria-labelledby="autres-idees">
+          <Heading id="autres-idees">D’autres idées</Heading>
+          {row(ideas)}
+        </section>
       )}
-      {groupesEnEchec.map((g) => (
-        <p key={g.type.id} className="text-xs text-textDim">
-          La recherche de métadonnées a échoué{typesCherches.length > 1 ? ` pour ${g.type.label}` : ''}.
+      {!typed && !estInvite && choices}
+      <MembresTrouves texte={text} />
+
+      {s.loading && !typed && s.failed.length === 0 && <Squelette lignes={4} />}
+      {shelves.map(({ type, works }) => (
+        <section key={type.id} aria-labelledby={`rayon-${type.id}`}>
+          <Heading id={`rayon-${type.id}`} count={works.length}>
+            {type.label}
+          </Heading>
+          {typeId ? row(works, true) : row(typed ? works : works.slice(0, ROW))}
+        </section>
+      ))}
+
+      {s.silent.map((source) => (
+        <p key={source.type.id} className="flex flex-wrap items-center gap-2 text-sm text-textDim">
+          La recherche de métadonnées a échoué pour {source.type.label}.
+          <button type="button" onClick={source.retry} className="btn-discret">
+            Réessayer
+          </button>
         </p>
       ))}
-      {showNoResults && (
-        <EtatVide
-          compact
-          icone={SearchX}
-          titre="Aucun résultat pour ce titre."
-        />
-      )}
+      {nothing && <EtatVide compact icone={SearchX} titre={typed ? (text.length < 3 ? 'Aucun résultat dans le catalogue.' : 'Aucun résultat pour ce titre.') : typeId || tagId ? 'Aucune œuvre ne correspond à ces filtres.' : 'Le catalogue est encore vide.'} />}
+      {/* After everything that was found, never before. */}
+      {typed && !estInvite && !s.code && !tagId && !s.waiting && byHand.length > 0 && <ByHand key={`${text} ${typeId}`} title={text} types={byHand} state={back} />}
+    </div>
+  )
+}
 
-      {groupesAvecResultats.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-textDim surtitre">Suggestions</span>
-            {/* The setting that decides THESE titles, next to them.
-                "Ordre des langues de titre" lived in Settings, with no
-                link from the screen it governs (§16 of the journeys):
-                we saw a title in romaji without knowing it was a choice,
-                still less where to change it. The link does not say "Paramètres",
-                it says what we are going to set there. */}
-            <Link
-              to="/settings"
-              // The setting is a row of Réglages: the screen opens it and
-              // scrolls to it, not to the top of a page.
-              state={{ focusAppareil: true }}
-              className="flex min-h-11 items-center gap-1.5 text-xs font-semibold text-accentText"
-            >
-              <Languages size={13} />
-              Langue des titres
+/** The other ways to add than a title. */
+function Ways({ onPick }: { onPick: () => void }) {
+  return (
+    <nav aria-label="Ajouter autrement" className="defilement-discret flex gap-2 -m-0.5 overflow-x-auto p-0.5 sm:flex-wrap lg:gap-2.5">
+      <Link to="/scan" className={PILL}>
+        <ScanLine size={18} aria-hidden="true" />
+        Scanner
+      </Link>
+      <Link to="/import-photo" className={PILL}>
+        <Camera size={18} aria-hidden="true" />
+        Photo d’étagère
+      </Link>
+      <button type="button" onClick={onPick} className={PILL}>
+        <CheckSquare size={18} aria-hidden="true" />
+        Cocher ce que j’ai
+      </button>
+      <Link to="/import-bgg" className={PILL}>
+        <Upload size={18} aria-hidden="true" />
+        BoardGameGeek
+      </Link>
+      <Link to="/to-buy/analyse" className={PILL}>
+        <ClipboardList size={18} aria-hidden="true" />
+        Analyser une annonce
+      </Link>
+    </nav>
+  )
+}
+
+function Heading({ id, count, children }: { id: string; count?: number; children: string }) {
+  return (
+    <h2 id={id} className="mb-3.5 font-display text-2xl font-bold tracking-[-0.03em] lg:text-[1.625rem]">
+      {children}
+      {count !== undefined && (
+        <span aria-hidden="true" className="ml-2 text-xl font-medium text-textDim">
+          {count}
+        </span>
+      )}
+    </h2>
+  )
+}
+
+const DISC = 'relative flex size-[38px] items-center justify-center rounded-full after:absolute after:-inset-[3px] disabled:opacity-60'
+
+/** On the corner of a cover: I have it, I want it. */
+function Discs({ work, busy, onHave, onWant }: { work: Found; busy: boolean; onHave: (work: Found) => void; onWant: (work: Found) => void }) {
+  if (work.mine?.ownedCount) {
+    return (
+      <span role="img" aria-label="Chez toi" className={`${DISC} pointer-events-none! bg-textPrimary text-background`}>
+        <Check size={17} strokeWidth={3} aria-hidden="true" />
+      </span>
+    )
+  }
+  const wished = !!work.mine?.wishedCount
+  return (
+    <>
+      <button type="button" aria-label={`J’ai ${work.title}`} title="Je l’ai" disabled={busy} onClick={() => onHave(work)} className={`${DISC} bg-black/80 text-white`}>
+        <Check size={17} strokeWidth={3} aria-hidden="true" />
+      </button>
+      <button type="button" aria-label={`Je veux ${work.title}`} title="Je le veux" aria-pressed={wished} disabled={busy} onClick={() => onWant(work)} className={`${DISC} bg-black/80 text-white`}>
+        <Heart size={16} aria-hidden="true" className={wished ? 'fill-current' : ''} />
+      </button>
+    </>
+  )
+}
+
+/** A title no source knows: its page is written by hand, in the category one says. */
+function ByHand({ title, types, state }: { title: string; types: EntityTypeDto[]; state: unknown }) {
+  const [asking, setAsking] = useState(false)
+  const to = (type: EntityTypeDto) => `/apercu?type=${encodeURIComponent(type.id)}&titre=${encodeURIComponent(title)}&manuel=1`
+  const label = (
+    <>
+      <PenLine size={18} aria-hidden="true" />
+      Ajouter « {title} » à la main
+    </>
+  )
+  if (types.length === 1) {
+    return (
+      <Link to={to(types[0])} state={state} className={`${PILL} w-fit max-w-full whitespace-normal`}>
+        {label}
+      </Link>
+    )
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <button type="button" aria-expanded={asking} onClick={() => setAsking(!asking)} className={`${PILL} max-w-full whitespace-normal`}>
+        {label}
+      </button>
+      {asking && (
+        <div role="group" aria-label={`Ajouter « ${title} » dans`} className="flex flex-wrap gap-2.5">
+          {types.map((type) => (
+            <Link key={type.id} to={to(type)} state={state} className={PILL}>
+              {type.label}
             </Link>
-          </div>
-          {/* One group per category searched, named only when there are
-              several: under "Manga", the word would repeat the chip. The
-              suggestions take the same tile as the catalogue (lot 198): a
-              work found at a source looks like a work already here. */}
-          {groupesAvecResultats.map(({ type, requete }) => (
-            <section key={type.id} aria-label={type.label} className="flex flex-col gap-1.5">
-              {typesCherches.length > 1 && (
-                <h2 className="text-xs font-medium text-textDim">{type.label}</h2>
-              )}
-              <div className={CLASSE_GRILLE_CATALOGUE}>
-                {requete.data!.map((candidate) => {
-                  const titrePrimaire = resolvePrimaryTitle(candidate, titleComposition, frenchTitles[candidateKey(candidate)])
-                  return (
-                    <CoverTile
-                      key={candidateKey(candidate)}
-                      title={candidateDisplayTitle(candidate, titleComposition, frenchTitles[candidateKey(candidate)])}
-                      subtitle={candidateSubtitle(candidate)}
-                      imageUrl={candidate.imageUrl}
-                      aspectClassName={getEntityTypeVisual(type).aspectClassName}
-                      // Flagged, never hidden: the work can still be added by
-                      // hand from its preview (see AddVolumeSection). The
-                      // mention only avoids arriving there expecting
-                      // a list of volumes. Only applies to manga.
-                      mention={
-                        type.code === 'MANGA' && titresSansTomes.has(titrePrimaire.trim().toLowerCase())
-                          ? 'Aucun tome connu — à saisir à la main'
-                          : undefined
-                      }
-                      onClick={() => ouvrirApercu(candidate, type.id)}
-                      // Two possible outcomes for a work found: "I
-                      // buy it" (the click, which leads to entering the owned
-                      // volumes) and "I want it" - the second did not exist,
-                      // for lack of a way to reference a work without owning it. The
-                      // backend creates its catalogue page, with no ownership.
-                      action={
-                        <WishlistToggle
-                          variant="icone"
-                          entityTypeId={type.id}
-                          external={{
-                            entityTypeId: type.id,
-                            // The PRIMARY title, not the displayed one: the tile shows
-                            // "Titre (Autre titre)" to help recognise the work,
-                            // but deduplication relies on the title alone
-                            // on the backend. Sending the composed label created a
-                            // second page for the same work as soon as another path
-                            // (opening the detail page, quick add) used the bare title.
-                            title: titrePrimaire,
-                            // Same rule as everywhere else: the
-                            // candidate's cover is persisted under the shared
-                            // key, otherwise the work would appear with no image
-                            // in the Wishlist and in the shared list.
-                            attributes: candidate.imageUrl
-                              ? { ...candidate.attributes, [COVER_IMAGE_ATTRIBUTE_KEY]: candidate.imageUrl }
-                              : candidate.attributes,
-                          }}
-                        />
-                      }
-                    />
-                  )
-                })}
-              </div>
-            </section>
           ))}
         </div>
       )}
-
-      {/* After everything that was found, never before: what we already own, or what a source knows,
-          is shown before offering to create a page. */}
-      {canAddByHand &&
-        (selectedType ? (
-          <button
-            type="button"
-            onClick={() => ouvrirApercuManuel(selectedType.id)}
-            className={`${groupesAvecResultats.length > 0 ? 'btn-secondaire' : 'btn-primaire'} w-fit`}
-          >
-            <Plus size={16} />
-            Ajouter « {title.trim()} »
-          </button>
-        ) : (
-          <div role="group" aria-labelledby="ajout-manuel" className="flex flex-wrap items-center gap-2">
-            <span id="ajout-manuel" className="text-sm text-textDim">
-              Ajouter « {title.trim()} » dans
-            </span>
-            {manualTypes.map((type) => (
-              <Chip key={type.id} label={type.label} isActive={false} onClick={() => ouvrirApercuManuel(type.id)} />
-            ))}
-          </div>
-        ))}
     </div>
   )
 }

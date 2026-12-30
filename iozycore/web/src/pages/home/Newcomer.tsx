@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
-import { fetchFrenchTitle, searchMetadata } from '@/common/api/metadata'
 import { listAllOwnerships } from '@/common/api/ownerships'
 import { knownVolumes, shelvesToPick } from '@/common/components/pickFromCatalogue/pickable'
 import { AjouterAutrement } from '@/common/components/AjouterAutrement'
@@ -14,23 +13,17 @@ import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
 import { comparableText } from '@/common/lib/comparableText'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
-import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { isFrenchEnabled, resolvePrimaryTitle, useTitleComposition } from '@/common/lib/titleLanguage'
-import { collecteParTome } from '@/common/lib/typeDeCollection'
 import type { EntityResponse, EntityTypeDto } from '@/common/types/api'
-import { workKey, type Mine, type Objet } from './composeHome'
+import type { Mine } from './composeHome'
 import { Owned } from './Featured'
-import { Rangee } from './Couvertures'
-import type { ToRegister } from './useRegister'
+import { Rangee, type Objet } from '@/common/components/Rangee'
+import { workKey } from '@/common/lib/workKey'
+import type { ToRegister } from '@/common/hooks/useRegister'
+import { useSourceSearch } from '@/common/hooks/useSourceSearch'
 
 const GRID = 'grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5'
 const SHOWN = 24
-/** The source of the mangas does not know their French titles: each one is a search of its own. */
-const FRENCH_TITLES = 6
-/** Asking a source for two letters brings nothing back. */
-const MIN_LETTERS = 3
-
 /** One of each category in turn: a big shelf of mangas does not hide the games. */
 function inTurn<T>(lists: T[][]): T[] {
   const longest = Math.max(0, ...lists.map((l) => l.length))
@@ -56,39 +49,10 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
   const [text, setText] = useState('')
   const typed = text.trim()
   const asked = useDebouncedValue(typed, 400)
-  const composition = useTitleComposition()
   const everything = { q: '', entityTypeId: undefined, tagId: undefined }
   const catalogue = useQuery({ queryKey: queryKeys.entities.search(everything), queryFn: () => searchEntities(everything) })
   const ownerships = useQuery({ queryKey: queryKeys.allOwnerships, queryFn: listAllOwnerships })
-  const sourced = types.filter((t) => t.hasMetadataProvider)
-  const sources = useQueries({
-    queries: sourced.map((type) => ({
-      queryKey: queryKeys.metadata.search(type.id, asked),
-      queryFn: ({ signal }: { signal?: AbortSignal }) => searchMetadata(type.id, asked, signal),
-      enabled: asked.length >= MIN_LETTERS,
-    })),
-  })
-
-  const found =
-    asked === typed ? sources.map((source, i) => ({ type: sourced[i], works: (source.data ?? []).filter((c) => !c.volume) })) : []
-  const foreign = isFrenchEnabled(composition)
-    ? found
-        .filter(({ type }) => collecteParTome(type.code))
-        .flatMap(({ type, works }) => works.slice(0, FRENCH_TITLES).map((work) => ({ type, work })))
-    : []
-  const french = useQueries({
-    queries: foreign.map(({ type, work }) => ({
-      queryKey: queryKeys.metadata.frenchTitle(type.id, work.title),
-      queryFn: ({ signal }: { signal?: AbortSignal }) => {
-        const { author, malId, titleRomaji } = indicesDe(work.attributes)
-        return fetchFrenchTitle(type.id, work.title, { author, malId, titleRomaji, signal })
-      },
-      staleTime: Infinity,
-      retry: false,
-    })),
-  })
-  const frenchTitles = new Map(foreign.map(({ work }, i) => [work, french[i]?.data ?? undefined]))
-
+  const sources = useSourceSearch(types, asked)
   const before = useRef(mine.length)
   // One more work: an empty search for the next one.
   useEffect(() => {
@@ -111,9 +75,7 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
       return type && comparableText(`${work.title} ${creatorFrom(work.attributes) ?? ''}`).includes(wanted) ? [fromCatalogue(work, type)] : []
     })
     const elsewhere = inTurn(
-      found.map(({ type, works }) =>
-        works.map((c) => ({ title: resolvePrimaryTitle(c, composition, frenchTitles.get(c)), type, cover: c.imageUrl, attributes: c.attributes })),
-      ),
+      (asked === typed ? sources : []).map(({ type, works }) => works.map(({ candidate, title }) => ({ title, type, cover: candidate.imageUrl, attributes: candidate.attributes }))),
     )
     const seen = new Set<string>()
     return [...here, ...elsewhere]

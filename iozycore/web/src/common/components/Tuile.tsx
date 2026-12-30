@@ -8,7 +8,7 @@ export function Couverture({ objet, aspect, className, titled }: { objet: { titr
         src={objet.couverture}
         secours={objet.secours}
         className="h-full w-full object-cover"
-        repli={<span aria-hidden={titled} className="flex h-full items-end p-2 text-xs font-semibold text-textDim">{objet.titre}</span>}
+        repli={<span aria-hidden={titled} className={`flex h-full p-2 text-xs font-semibold text-textDim ${titled ? '' : 'items-end'}`}>{objet.titre}</span>}
       />
     </div>
   )

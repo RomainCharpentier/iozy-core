@@ -25,8 +25,8 @@ test('the page at my pseudo shows my collection, and closes from Profil', async 
 
   await page.goto('/add')
   await page.getByRole('button', { name: univers }).click()
-  await page.getByLabel(/Titre|Un titre/).fill(oeuvre)
-  await page.getByRole('button', { name: `Ajouter « ${oeuvre} »` }).click()
+  await page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).fill(oeuvre)
+  await page.getByRole('link', { name: `Ajouter « ${oeuvre} » à la main` }).click()
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
   await expect(page.getByRole('heading', { name: oeuvre })).toBeVisible()
   // The star puts it first on the page.

@@ -46,13 +46,13 @@ test('create a universe, add a work to it, and find it again rather than duplica
   // title, scan, import. The BGG import lived under Administration until
   // 2026-08-29 - it never had anything administrative about it.
   await expect(page.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/scan')
-  await expect(page.getByRole('link', { name: 'Importer depuis BGG' })).toHaveAttribute('href', '/import-bgg')
+  await expect(page.getByRole('link', { name: 'BoardGameGeek' })).toHaveAttribute('href', '/import-bgg')
 
   await page.getByRole('button', { name: univers }).click()
-  await page.getByLabel(/Titre|Un titre/).fill(oeuvre)
+  await page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).fill(oeuvre)
 
-  // On a type with no provider, this button is the ONLY way to add.
-  await page.getByRole('button', { name: `Ajouter « ${oeuvre} »` }).click()
+  // On a type with no provider, this link is the ONLY way to add.
+  await page.getByRole('link', { name: `Ajouter « ${oeuvre} » à la main` }).click()
 
   // --- 3. The preview says what it is: a work not yet owned
   await expect(page.getByText('Pas encore dans ta collection.')).toBeVisible()
@@ -85,17 +85,17 @@ test('create a universe, add a work to it, and find it again rather than duplica
   // --- 6. Searching for it again FINDS it, instead of offering a duplicate
   await page.goto('/add')
   await page.getByRole('button', { name: univers }).click()
-  await page.getByLabel(/Titre|Un titre/).fill(oeuvre)
+  await page.getByRole('searchbox', { name: 'Chercher ou ajouter' }).fill(oeuvre)
 
-  const dejaLa = page.getByText('Déjà dans IozyCore')
-  const ajouterQuandMeme = page.getByRole('button', { name: `Ajouter « ${oeuvre} »` })
+  const dejaLa = page.getByRole('region', { name: oeuvre }).getByText('Chez toi')
+  const ajouterQuandMeme = page.getByRole('link', { name: `Ajouter « ${oeuvre} » à la main` })
   await expect(dejaLa).toBeVisible()
 
-  // The add button stays there - and this is intended: on a type with no
+  // The add link stays there - and this is intended: on a type with no
   // provider, it is the only way, and two works can have similar titles. What
   // protects from the duplicate is the ORDER: what we already own is shown
   // BEFORE offering to create. The first draft of this test claimed the
-  // opposite (button absent) and it was wrong.
+  // opposite (link absent) and it was wrong.
   await expect(ajouterQuandMeme).toBeVisible()
   const positionDeja = (await dejaLa.boundingBox())?.y ?? 0
   const positionBouton = (await ajouterQuandMeme.boundingBox())?.y ?? 0

@@ -30,7 +30,7 @@ type Props = {
  *
  * <h2>The flaw</h2>
  * Twenty-one `img` tags in the application, <b>only one</b> handled
- * `onError` (CoverTile). Everywhere else, a URL that no longer answered left
+ * `onError`. Everywhere else, a URL that no longer answered left
  * a hole: the frame keeps its size, nothing is displayed in it. Measured on the detail page
  * of a work, the most visible image of the application - 112 × 168 pixels of
  * emptiness, and the container without any background behind.

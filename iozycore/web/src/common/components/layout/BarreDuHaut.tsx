@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Brand } from './Brand'
 import { ChampRecherche } from './ChampRecherche'
 import { GlobalShortcuts } from './GlobalShortcuts'
 import { LienNav } from './LienNav'
-import { Palette } from './Palette'
 import { destinationsPour } from './navItems'
 import { useAuth } from '@/common/hooks/useAuth'
+import type { SearchState } from '@/common/lib/searchState'
 
 /**
  * The top bar of the "plein cadre" redesign (lot 210), from 1024 px: it floats
@@ -19,26 +18,30 @@ import { useAuth } from '@/common/hooks/useAuth'
  * <p>The destinations are NAV_ITEMS, the list the thumb bar reads too.
  */
 export function BarreDuHaut() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
   const { estInvite } = useAuth()
   const destinations = destinationsPour(estInvite)
-  const [palette, setPalette] = useState(false)
 
-  // Ctrl K (Cmd K on a Mac) opens the palette from every screen (N-13).
+  // Ctrl K (Cmd K on a Mac) searches from every screen; a search already there is kept.
+  const bar = useRef<HTMLElement>(null)
+  const onSearch = pathname === '/add'
+  const address = onSearch ? `/add${search}` : '/add'
   useEffect(() => {
-    if (estInvite) return
-    const surTouche = (event: KeyboardEvent) => {
+    const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setPalette(true)
+        // At once: what is typed right after the shortcut must not fall on the page.
+        bar.current?.querySelector('input')?.select()
+        navigate(address, { replace: onSearch, state: { focus: Date.now() } satisfies SearchState })
       }
     }
-    window.addEventListener('keydown', surTouche)
-    return () => window.removeEventListener('keydown', surTouche)
-  }, [estInvite])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate, address, onSearch])
 
   return (
-    <header className="iozy-barre iozy-barre--eclatee max-lg:!hidden max-xl:gap-2!">
+    <header ref={bar} className="iozy-barre iozy-barre--eclatee max-lg:!hidden max-xl:gap-2!">
       {/* The brand stands apart, off the glass, like a seal. */}
       <div className="iozy-barre__marque shrink-0">
         <Brand />
@@ -55,23 +58,9 @@ export function BarreDuHaut() {
         </div>
       )}
       <div className="iozy-barre__espace" />
-      {estInvite ? (
-        <ChampRecherche />
-      ) : (
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-keyshortcuts="Control+K"
-          onClick={() => setPalette(true)}
-          // It gives way first: at a fixed 300 px it pushed the profile off a 1,024 px screen.
-          // A page with its own large field shows only that one; Ctrl K still opens this.
-          className="iozy-recherche min-w-0 max-w-[420px] flex-[99] cursor-text bg-surface text-left hover:bg-surface2 [body:has([data-champ-de-page])_&]:hidden"
-        >
-          <Search size={18} aria-hidden="true" className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate max-xl:text-sm">Chercher ou ajouter</span>
-        </button>
-      )}
-      {palette && <Palette onFermer={() => setPalette(false)} />}
+      {/* It gives way first: at a fixed 300 px it pushed the profile off a 1,024 px screen.
+          A page with its own large field shows only that one; Ctrl K still leads to this. */}
+      <ChampRecherche className="max-w-[420px] min-w-0 flex-[99] cursor-text hover:bg-surface2 [body:has([data-champ-de-page])_&]:hidden" />
       <GlobalShortcuts />
     </header>
   )

@@ -50,7 +50,7 @@ export function BarreChoix({
   useEffect(() => {
     const surTouche = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      // Not modal: a field of the page, or the palette, may be taking these keys.
+      // Not modal: a field of the page, or the search, may be taking these keys.
       if (event.target instanceof HTMLElement && event.target.closest('input, textarea, [role="dialog"]')) return
       if (event.key === 'Escape') return onClose()
       if (!enCours) onTouche(event.key)

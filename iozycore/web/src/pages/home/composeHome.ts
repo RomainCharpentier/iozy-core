@@ -1,6 +1,9 @@
 import { comparableText } from '@/common/lib/comparableText'
 import { ratingsOf } from '@/common/lib/experiences'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
+import { workKey } from '@/common/lib/workKey'
+import type { Idee } from '@/common/hooks/useIdees'
+import type { Objet } from '@/common/components/Rangee'
 import type { EntityTypeDto, ExperienceResponse, WorkProgressDto } from '@/common/types/api'
 
 /**
@@ -8,16 +11,6 @@ import type { EntityTypeDto, ExperienceResponse, WorkProgressDto } from '@/commo
  * function: the same data gives the same page. Nothing here knows a manga from
  * a board game.
  */
-
-/** One idea of the day, as the server gives it. */
-export interface Idee {
-  title: string
-  imageUrl: string | null
-  entityTypeId: string
-  why: string
-  /** What its source says: a work registered from an idea gets a full page. */
-  attributes: Record<string, unknown>
-}
 
 /** A work one owns, with one's rating. */
 export interface Mine {
@@ -28,25 +21,9 @@ export interface Mine {
   rating: number | null
 }
 
-/** The same title can be a manga and a game: they are two works. */
-export function workKey(work: { entityTypeId: string; title: string }): string {
-  return `${work.entityTypeId} ${comparableText(work.title)}`
-}
-
 /** An idea, with the owned works its reason names. */
 export interface Reco extends Idee {
   from: Mine[]
-}
-
-/** A cover in a row. */
-export interface Objet {
-  cle: string
-  titre: string
-  sousTitre: string
-  couverture: string | null
-  secours?: string | null
-  entityTypeId: string | null
-  lien: string
 }
 
 export interface Home {
@@ -56,8 +33,6 @@ export interface Home {
   collection: Objet[]
 }
 
-/** Below this many works, the page first asks what one has. */
-export const NEWCOMER = 3
 const ROW = 12
 const MAX_CITED = 3
 

@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test'
  */
 test('import from a photo: the entry point, then an honest reading without an engine', async ({ page }) => {
   await page.goto('/add')
-  await page.getByRole('link', { name: 'Importer depuis une photo' }).click()
+  await page.getByRole('link', { name: 'Photo d’étagère' }).click()
   await expect(page).toHaveURL(/\/import-photo$/)
   await expect(page.getByRole('heading', { name: 'Importer depuis une photo' })).toBeVisible()
   await expect(page.getByText("Les photos sont envoyées à un service d'analyse d'images", { exact: false })).toBeVisible()

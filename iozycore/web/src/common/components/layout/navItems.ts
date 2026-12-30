@@ -27,7 +27,7 @@ export interface NavItem {
  * Accueil, Collection, Mes manques. "Mes manques" took the place of
  * "Sorties" and "À acheter", which spoke of the same things: what one wants,
  * on sale now (its Liste view) or coming (its Frise view, at `/releases`).
- * Searching and adding are not a tab: they open the palette, from the field of
+ * Searching and adding are not a tab: they are one page, opened from the field of
  * the top bar or the central button of the phone (A-23). IozyTest is reached by the app switcher.
  */
 export const NAV_ITEMS: NavItem[] = [

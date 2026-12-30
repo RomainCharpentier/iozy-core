@@ -32,7 +32,7 @@ vi.mock('@/common/hooks/useWishlist', () => ({
 
 const MANGA = { ...typeDeCollection('MANGA', 'Manga'), hasMetadataProvider: true }
 
-/** Types another code in the palette, from the same page. */
+/** Types another code in the search field, from the same page. */
 function TypeElsewhere() {
   const navigate = useNavigate()
   return <button onClick={() => navigate('/scan?code=9782505000006')}>Autre code</button>

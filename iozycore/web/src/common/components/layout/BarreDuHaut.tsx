@@ -60,7 +60,7 @@ export function BarreDuHaut() {
       <div className="iozy-barre__espace" />
       {/* It gives way first: at a fixed 300 px it pushed the profile off a 1,024 px screen.
           A page with its own large field shows only that one; Ctrl K still leads to this. */}
-      <ChampRecherche className="max-w-[420px] min-w-0 flex-[99] cursor-text hover:bg-surface2 [body:has([data-champ-de-page])_&]:hidden" />
+      <ChampRecherche className="max-w-[340px] min-w-0 flex-[99] cursor-text hover:bg-surface2 [body:has([data-champ-de-page])_&]:hidden" />
       <GlobalShortcuts />
     </header>
   )

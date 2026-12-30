@@ -24,7 +24,7 @@ export function ChampFiltre({ texte, onTexte }: { texte: string; onTexte: (texte
   }
 
   return (
-    <div role="search" className="iozy-recherche h-15.5! w-full! min-w-0 max-w-[38.75rem] bg-surface pl-5!">
+    <div role="search" className="iozy-recherche h-13! w-full! min-w-0 max-w-[38.75rem] bg-surface pl-5!">
       <Search size={20} aria-hidden="true" className="shrink-0" />
       <input
         ref={champ}

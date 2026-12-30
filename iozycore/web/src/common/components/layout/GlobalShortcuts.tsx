@@ -7,7 +7,7 @@ import { BoutonTheme } from '@/common/components/BoutonTheme'
 import { useAuth } from '@/common/hooks/useAuth'
 
 /** The theme, administration and exit buttons, side by side. */
-const GROUPE = 'flex h-[52px] items-center gap-0.5'
+const GROUPE = 'flex h-[46px] items-center gap-0.5'
 // On a phone the buttons touch: with the gaps of the desktop, the header was 367 px for 343 at 375 px.
 const GROUPE_COMPACT = 'flex h-[52px] items-center'
 

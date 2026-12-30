@@ -12,9 +12,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <a
       href={import.meta.env.BASE_URL}
-      className={`flex h-full min-h-11 items-center font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'gap-2 text-lg' : 'gap-3 text-2xl'}`}
+      className={`flex h-full items-center font-display font-semibold tracking-[-0.02em] text-textPrimary ${compact ? 'min-h-11 gap-2 text-lg' : 'gap-2 text-[19px]'}`}
     >
-      <Logo size={compact ? 34 : 44} />
+      <Logo size={34} />
       {/* Under 380px the symbol alone leaves room for the shortcuts; the name stays for screen readers. */}
       <span className={compact ? 'max-[379px]:sr-only' : undefined}>
         Iozy<span className="text-accent">Core</span>

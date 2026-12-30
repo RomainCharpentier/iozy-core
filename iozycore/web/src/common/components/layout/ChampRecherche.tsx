@@ -72,9 +72,9 @@ export function ChampRecherche({ className = '' }: { className?: string }) {
         event.preventDefault()
         go(typed, { confirmed: Date.now() })
       }}
-      className={`iozy-recherche bg-surface [&_input]:text-base! ${className}`}
+      className={`iozy-recherche bg-surface ${className}`}
     >
-      <Search size={18} aria-hidden="true" className="shrink-0" />
+      <Search size={16} aria-hidden="true" className="shrink-0" />
       <input
         ref={input}
         type="search"

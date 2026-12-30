@@ -160,11 +160,11 @@
   --color-rank-f: #6b605a;
 }
 
-/* On a large screen the sizes drawn for 1280 px look zoomed (owner,
-   2026-12-30). Not lower: the smallest text would go under 11 px. */
-@media (min-width: 1600px) {
+/* With a mouse everything is one step smaller, like IozyTest (owner,
+   2026-12-30: "too big"). A finger keeps the full size. */
+@media (min-width: 1024px) and (pointer: fine) {
   :root {
-    font-size: 92.5%;
+    font-size: 87.5%;
   }
 }
 
@@ -528,9 +528,12 @@ button, a, input, textarea, select {
   /* The type scale (lot 225, direction "fond nu, un aplat"): seven steps,
      the giant one drawn by GrandTitre and AplatChiffre. Eighteen sizes lived
      side by side before it; a new text takes one of these. */
-  --text-mention: 0.75rem;
+  /* The floors keep the small texts readable when the root size goes down. */
+  --text-xs: max(0.75rem, 11.5px);
+  --text-sm: max(0.875rem, 13px);
+  --text-mention: max(0.75rem, 11.5px);
   --text-mention--line-height: 1.35;
-  --text-secondaire: 0.875rem;
+  --text-secondaire: max(0.875rem, 13px);
   --text-secondaire--line-height: 1.45;
   --text-corps: 1rem;
   --text-corps--line-height: 1.55;
@@ -920,7 +923,7 @@ html:active-view-transition * {
 
 @media (min-width: 768px) {
   .salle {
-    /* No wider than the page gutter (1.5rem from md): the shelf bleeds into it,
+    /* No wider than the page gutter (24px from md): the shelf bleeds into it,
        and a wider bleed pushed the page 2px past the window. */
     --marge-salle: 24px;
     scroll-margin-top: 132px;

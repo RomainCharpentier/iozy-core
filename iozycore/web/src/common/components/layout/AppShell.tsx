@@ -29,7 +29,7 @@ const NAV_BREAKPOINT_PX = 1024
  * middle: a field or a line of text reads worse when wide.
  */
 const CONTAINER_CLASS =
-  'grid grid-cols-[1fr_min(100%_-_2rem,var(--largeur-page))_1fr] md:grid-cols-[1fr_min(100%_-_3rem,var(--largeur-page))_1fr]'
+  'grid grid-cols-[1fr_min(100%_-_32px,var(--largeur-page))_1fr] md:grid-cols-[1fr_min(100%_-_48px,var(--largeur-page))_1fr]'
 const TOOL_CLASS = '[--largeur-page:760px]'
 
 /**
@@ -60,7 +60,7 @@ export const CLASSE_BANDE_PLEINE_LARGEUR = 'col-span-full'
  *  Goes through `--largeur-page`, like the page itself: hard-coded, it
  *  would shift on a screen of another width. */
 export const CLASSE_CONTENU_BANDE =
-  'mx-auto w-[calc(100%_-_2rem)] md:w-[min(100%_-_3rem,var(--largeur-page))]'
+  'mx-auto w-[calc(100%_-_32px)] md:w-[min(100%_-_48px,var(--largeur-page))]'
 
 /** The pages made of covers, by their address; every other screen is a tool. */
 const COVER_PAGES = ['/', '/add', '/collection', '/friends', '/profile', '/apercu']

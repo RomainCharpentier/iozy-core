@@ -4850,3 +4850,11 @@ Constat du propriétaire (2026-12-30) après le lot 517 : « trop compact et tro
 - Une seule largeur pour toutes les pages et la barre, mais proportionnelle : 78 % de l'écran, entre 1 320 et 1 840 px. Les formulaires restent à 760 px.
 - À partir de 1 600 px de large, textes, boutons et jaquettes sont réduits de 7,5 %.
 - Sur ordinateur, les étagères de Collection passent de 200 à 180 px de haut, un peu plus espacées.
+
+## Lot 519 : tout un cran plus petit, la barre comme IozyTest
+
+Constat du propriétaire (2026-12-30) : « tout est un peu trop gros, surtout la barre de menu (par rapport à iozytest) ».
+
+- La barre du haut passe de 52 à 46 px, ses textes de 16 à 14 px (la taille d'IozyTest), le logo de 44 à 34 px, l'avatar de 52 à 42 px.
+- Avec une souris, dès 1 024 px de large, tout est à 87,5 % (remplace les 92,5 % du lot 518). Au doigt, rien ne change. Les petits textes ne descendent pas sous 11,5 px.
+- Les étagères de Collection passent de 180 à 160 px de haut.

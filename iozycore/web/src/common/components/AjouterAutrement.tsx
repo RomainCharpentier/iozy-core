@@ -5,11 +5,11 @@ import { Camera, ScanBarcode } from 'lucide-react'
 export function AjouterAutrement() {
   return (
     <>
-      <Link to="/scan" className="btn-plat h-15.5 flex-1 px-5.5 sm:flex-none">
+      <Link to="/scan" className="btn-plat h-13 flex-1 px-5.5 sm:flex-none">
         <ScanBarcode size={18} aria-hidden="true" />
         Scanner
       </Link>
-      <Link to="/import-photo" className="btn-plat h-15.5 flex-1 px-5.5 sm:flex-none">
+      <Link to="/import-photo" className="btn-plat h-13 flex-1 px-5.5 sm:flex-none">
         <Camera size={18} aria-hidden="true" />
         Photographier
       </Link>

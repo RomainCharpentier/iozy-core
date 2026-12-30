@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Check, ChevronRight, Heart } from 'lucide-react'
+import { Check, ChevronRight, Heart, Plus } from 'lucide-react'
 import { Couverture } from '@/common/components/Tuile'
 import { VolumesUpTo } from '@/common/components/VolumesUpTo'
 import { detailsQuery } from '@/common/hooks/useRegister'
@@ -84,25 +84,25 @@ export function Answer({
   const aspect = declaredAspectClassName(work.type) ?? 'aspect-[2/3]'
   const complete = { ...work, cover }
 
-  const want = (vivid: boolean) => (
-    <button type="button" data-first={vivid ? '' : undefined} aria-pressed={wished} disabled={busy} onClick={() => onWant(complete)} className={vivid ? PILL_VIVID : PILL}>
+  const want = (first: boolean) => (
+    <button type="button" data-first={first ? '' : undefined} aria-pressed={wished} disabled={busy} onClick={() => onWant(complete)} className={wished ? PILL_VIVID : PILL}>
       <Heart size={18} aria-hidden="true" className={wished ? 'fill-current' : ''} />
       Je le veux
     </button>
   )
-  const have = (vivid: boolean) => (
+  const have = (first: boolean) => (
     <button
       type="button"
-      data-first={vivid ? '' : undefined}
+      data-first={first ? '' : undefined}
       disabled={busy || (series && counting && !isVolumeCount(volumes))}
       onClick={() => {
         if (series && !counting) return setCounting(true)
         used.current = true
         onHave(complete, Number(volumes))
       }}
-      className={vivid ? PILL_VIVID : PILL}
+      className={PILL}
     >
-      <Check size={18} strokeWidth={3} aria-hidden="true" />
+      <Plus size={18} strokeWidth={3} aria-hidden="true" />
       Je l’ai
     </button>
   )
@@ -144,8 +144,8 @@ export function Answer({
               <button type="button" data-first="" disabled={busy} onClick={() => {
                   used.current = true
                   onHaveVolume(work, element)
-                }} className={PILL_VIVID}>
-                <Check size={18} strokeWidth={3} aria-hidden="true" />
+                }} className={PILL}>
+                <Plus size={18} strokeWidth={3} aria-hidden="true" />
                 J’ai le {element.number}
               </button>
             )}

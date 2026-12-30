@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Jaquette } from '@/common/components/Jaquette'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
@@ -93,7 +93,7 @@ export function MissingCard({
       {onTake && (
         // The second click of a double click would register the next volume, which has just taken the place of this one.
         <button type="button" onClick={(event) => event.detail < 2 && onTake()} className="btn-plat mt-auto min-h-11 w-full min-w-0 bg-textPrimary/12 px-4 hover:bg-textPrimary/20">
-          <Check size={15} strokeWidth={3} aria-hidden="true" className="shrink-0" />
+          <Plus size={15} strokeWidth={3} aria-hidden="true" className="shrink-0" />
           {whole ? (
             <span>
               Je l’ai <span className="sr-only">: {line.title}</span>

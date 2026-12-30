@@ -82,7 +82,7 @@ export function FriendNewsPage({ tiles }: { tiles: ActivityTileDto[] }) {
             </p>
           )}
           {(state === 'wished' || state === 'free') && (
-            <button type="button" aria-pressed={state === 'wished'} disabled={wishes.busy} onClick={() => wishes.toggle(first)} className={PILL_VIVID}>
+            <button type="button" aria-pressed={state === 'wished'} disabled={wishes.busy} onClick={() => wishes.toggle(first)} className={state === 'wished' ? PILL_VIVID : PILL}>
               <Heart size={18} aria-hidden="true" className={state === 'wished' ? 'fill-current' : ''} />
               Je le veux
             </button>

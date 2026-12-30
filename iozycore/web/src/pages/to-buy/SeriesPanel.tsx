@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Jaquette } from '@/common/components/Jaquette'
 import { formaterEuros } from '@/common/lib/formats'
@@ -107,7 +107,7 @@ export function SeriesPanel({
             {all ? 'Tout enlever' : 'Tout choisir'}
           </button>
           <button type="button" className="btn-primaire" disabled={chosen.length === 0 || busy} onClick={() => onTake(chosen)}>
-            <Check size={16} strokeWidth={3} aria-hidden="true" />
+            <Plus size={16} strokeWidth={3} aria-hidden="true" />
             {chosen.length > 1 ? 'Je les ai' : 'Je l’ai'}
           </button>
         </div>

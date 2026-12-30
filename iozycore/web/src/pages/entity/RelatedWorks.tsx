@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Heart } from 'lucide-react'
+import { Check, Heart, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Couverture } from '@/common/components/Tuile'
 
@@ -54,7 +54,7 @@ export function RelatedWorks({ title, note, works, busy, brief = false }: { titl
                     onClick={work.onOwn}
                     className={`${DISC} right-14 bg-black/80 text-white`}
                   >
-                    <Check size={17} aria-hidden="true" />
+                    <Plus size={17} aria-hidden="true" />
                   </button>
                 )}
                 {work.onWant && (

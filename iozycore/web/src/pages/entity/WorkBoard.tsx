@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
-import { Check, Eye, Heart, ListChecks, Trash2 } from 'lucide-react'
+import { Eye, Heart, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { gradientFor } from '@/common/theme/gradient'
 import type { WorkElementDto } from '@/common/types/api'
@@ -239,9 +239,9 @@ export function WorkBoard({
                       type="button"
                       disabled={adding || (!!one && busy.has(one.key))}
                       onClick={() => void ownChosen()}
-                      className="btn-primaire min-h-[46px] px-6.5 text-corps max-md:order-1 max-md:flex-1"
+                      className={`${PILL} max-md:order-1 max-md:flex-1`}
                     >
-                      <Check size={17} strokeWidth={3} aria-hidden="true" />
+                      <Plus size={17} strokeWidth={3} aria-hidden="true" />
                       {one ? ownLabel(one, whole) : `J’ai les ${plageDeTomes(numbers)}`}
                     </button>
                   )}

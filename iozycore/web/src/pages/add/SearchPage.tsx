@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Camera, Check, CheckSquare, ClipboardList, Heart, Languages, ListFilter, Loader2, PenLine, ScanLine, SearchX, Upload } from 'lucide-react'
+import { Camera, Check, CheckSquare, ClipboardList, Heart, Languages, ListFilter, Loader2, PenLine, Plus, ScanLine, SearchX, Upload } from 'lucide-react'
 import { listTags } from '@/common/api/tags'
 import { EtatVide } from '@/common/components/EtatVide'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
@@ -310,7 +310,7 @@ function Discs({ work, busy, onHave, onWant }: { work: Found; busy: boolean; onH
   return (
     <>
       <button type="button" aria-label={`J’ai ${work.title}`} title="Je l’ai" disabled={busy} onClick={() => onHave(work)} className={`${DISC} bg-black/80 text-white`}>
-        <Check size={17} strokeWidth={3} aria-hidden="true" />
+        <Plus size={17} strokeWidth={3} aria-hidden="true" />
       </button>
       <button type="button" aria-label={`Je veux ${work.title}`} title="Je le veux" aria-pressed={wished} disabled={busy} onClick={() => onWant(work)} className={`${DISC} bg-black/80 text-white`}>
         <Heart size={16} aria-hidden="true" className={wished ? 'fill-current' : ''} />

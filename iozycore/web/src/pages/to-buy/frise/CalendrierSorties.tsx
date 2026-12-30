@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { dateDeLaLigne } from '@/common/lib/groupesAAcheter'
 import { nomJeLAi } from '@/common/lib/libellesAchat'
@@ -92,7 +92,7 @@ export function CalendrierSorties({
                     aria-label={nomJeLAi(ligne)}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-lineStrong px-3.5 text-secondaire font-semibold text-textPrimary hover:bg-surface2 disabled:opacity-60"
                   >
-                    <Check size={16} aria-hidden="true" />
+                    <Plus size={16} aria-hidden="true" />
                     Je l’ai
                   </button>
                 )}

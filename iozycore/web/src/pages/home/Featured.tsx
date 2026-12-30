@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart } from 'lucide-react'
 import { Couverture } from '@/common/components/Tuile'
 import type { PitchDto } from '@/common/api/home'
 import { creatorFrom } from '@/common/lib/creatorInfo'
@@ -12,6 +11,7 @@ import { FEATURED_COVER } from './formes'
 
 /** The buttons of the home page are one size above the rest: they are what one comes for. */
 const LARGE = 'min-h-12.5 px-5.5 text-base'
+const ANSWER = `${LARGE} bg-textPrimary/12 hover:bg-textPrimary/20`
 
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
@@ -99,16 +99,16 @@ export function Featured({
         {asking === reco.title ? (
           <Rate onRate={onKnow} onClose={() => setAsking(null)} />
         ) : (
+          // All plain: a filled button or a mark would read as an answer already given.
           <div className="mt-7.5 flex flex-wrap gap-2.5">
-            <button type="button" onClick={onHave} className={`btn-primaire ${LARGE}`}>
+            <button type="button" onClick={onHave} className={`btn-plat ${ANSWER}`}>
               Je l’ai
             </button>
-            <button type="button" onClick={onWant} disabled={busy} className={`btn-plat ${LARGE}`}>
-              <Heart size={20} aria-hidden="true" />
+            <button type="button" onClick={onWant} disabled={busy} className={`btn-plat ${ANSWER}`}>
               Je le veux
             </button>
             {done && (
-              <button type="button" onClick={() => setAsking(reco.title)} className={`btn-plat ${LARGE}`}>
+              <button type="button" onClick={() => setAsking(reco.title)} className={`btn-plat ${ANSWER}`}>
                 Déjà {done.word}
               </button>
             )}

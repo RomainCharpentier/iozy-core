@@ -132,6 +132,11 @@ public class WorkReadModel implements CollectorIntentions {
      * @throws NotFoundException the work does not exist
      */
     public WorkView work(UUID entityId) {
+        return work(entityId, null);
+    }
+
+    /** @param edition the edition to show, or {@code null}: the one the collector follows */
+    public WorkView work(UUID entityId, String edition) {
         Entity work = entityRepository.findById(entityId)
                 .orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         EntityType type = entityTypeRepository.findById(work.entityTypeId())
@@ -142,7 +147,7 @@ public class WorkReadModel implements CollectorIntentions {
                 .map(status -> Map.of(status.entityId(), status.status()))
                 .orElse(Map.of());
         return viewsOf(Map.of(type, List.of(work)), ownerships, wishes, statuses,
-                excludedKeys(exclusionRepository.findByEntityId(entityId)), false).get(0);
+                excludedKeys(exclusionRepository.findByEntityId(entityId)), false, edition).get(0);
     }
 
     /**
@@ -189,7 +194,7 @@ public class WorkReadModel implements CollectorIntentions {
         Map<UUID, CollectorStatus> statuses = statusRepository.findAll().stream()
                 .collect(Collectors.toMap(WorkCollectorStatus::entityId, WorkCollectorStatus::status, (a, b) -> a));
         List<WorkView> views = new ArrayList<>(viewsOf(worksByType, ownerships, wishes, statuses,
-                excludedKeys(exclusionRepository.findAll()), true));
+                excludedKeys(exclusionRepository.findAll()), true, null));
         views.sort(Comparator.comparing(WorkView::lastMovedAt, Comparator.nullsLast(Comparator.reverseOrder()))
                 .thenComparing(view -> view.title().toLowerCase()));
         return views;
@@ -296,7 +301,7 @@ public class WorkReadModel implements CollectorIntentions {
 
     private List<WorkView> viewsOf(Map<EntityType, List<Entity>> worksByType, List<Ownership> ownerships,
                                    List<WishlistEntry> wishes, Map<UUID, CollectorStatus> statuses,
-                                   Map<UUID, Set<String>> excluded, boolean list) {
+                                   Map<UUID, Set<String>> excluded, boolean list, String edition) {
         LocalDate today = LocalDate.now(clock);
         List<Ownership> active = ownerships.stream().filter(Ownership::isActive).toList();
         Map<UUID, List<Ownership>> allOwnershipsByWork = ownerships.stream()
@@ -315,7 +320,7 @@ public class WorkReadModel implements CollectorIntentions {
             List<ReleaseEntry> releases = releaseCalendar.releasesOf(new ReleaseContext(type, today,
                     today.plusDays(RELEASE_HORIZON_DAYS), works, activeOfType, wishesOfType));
             WorkElementsContext context = new WorkElementsContext(type, works, activeOfType, wishesOfType,
-                    releases, today, list);
+                    releases, today, list, edition);
             Map<UUID, WorkElements> elements = elementsOf(context);
             Map<UUID, List<ReleaseEntry>> releasesByWork = context.releasesByWork();
 

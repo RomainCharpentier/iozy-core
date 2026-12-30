@@ -4932,3 +4932,14 @@ Constat du propriétaire (2026-12-30), sur Berserk : « tu mélanges les éditio
 - `MangaCoverBackfill` reprend les jaquettes déjà prêtées à tort. `CHAIN_VERSION` 3 fait relire chaque série.
 - Un tome sans jaquette montre son numéro, teinté s'il est possédé ; il n'emprunte plus celle de l'œuvre.
 - Vérifié sur :8081 à 390, 1 280 et 1 920 px avec les vraies jaquettes de Berserk (réponses simulées). Pas vérifié : les parcours e2e, Zen. Ni la BnF ni Google n'ont d'image pour les tomes 1, 2, 5 à 10, 13, 27, 29 et 37 de l'édition courante.
+
+## Lot 527 : choisir l'édition au-dessus de la grille
+
+Demande du propriétaire (2026-12-30) : « où est l'édition Prestige ? », puis « Oui, ajoute-le ».
+
+- Une rangée au-dessus de la grille, dès que l'œuvre existe en plusieurs éditions : « Glénat · Prestige · Collector ». Un clic change les jaquettes, le compte, et l'édition de « Je l'ai », « Je le veux » et du popup d'un tome.
+- `GET /api/works/{id}?edition=` rend les tomes de l'édition demandée ; sans paramètre, la même qu'avant. `editions` et `edition` sont dans la réponse. La route « Je l'ai » prend le même paramètre : « volume-3 » est un autre objet dans une autre édition.
+- Une édition que personne n'a encore ajoutée vient de la recherche de tomes gardée en base : aucun appel de plus. Un tome pas encore sorti n'y figure pas.
+- Collector, Limitée, Spéciale, Anniversaire : quelques tomes seulement. Leurs trous ne manquent pas, et leur plus haut numéro n'est plus pris pour un total.
+- Regarder une édition n'est pas la suivre : l'accueil et Mes manques comptent toujours la même. Le choix est dans l'adresse (`?edition=`). La page n'a plus qu'une édition affichée, au lieu de deux (grille et volet) ; `editionComptee`, copie de la règle du serveur, est retirée.
+- Vérifié sur :8081 à 390, 1 280 et 1 920 px (captures à réponses simulées), et la vraie réponse du serveur pour les trois éditions de Berserk. Pas vérifié : les parcours e2e, Zen, un ajout avec un vrai compte.

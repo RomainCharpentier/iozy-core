@@ -3,7 +3,7 @@ import { Eye, Heart, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
 import { gradientFor } from '@/common/theme/gradient'
 import type { WorkElementDto } from '@/common/types/api'
-import { asNumbers, type GesteJeLAi } from './elementsOeuvre'
+import { asNumbers, editionLabel, type GesteJeLAi } from './elementsOeuvre'
 import { plageDeTomes } from './etages'
 import { useFadeChangedTiles } from './useFadeChangedTiles'
 
@@ -36,6 +36,9 @@ export function WorkBoard({
   question,
   readOnly,
   busy,
+  editions = [],
+  edition = null,
+  onEdition,
   gestureOf,
   onOwn,
   onOwnMany,
@@ -68,6 +71,10 @@ export function WorkBoard({
   readOnly: boolean
   /** Keys of the elements whose gesture is running. */
   busy: ReadonlySet<string>
+  /** The editions of the work, and the one the grid shows; a single one gives nothing to choose. */
+  editions?: string[]
+  edition?: string | null
+  onEdition?: (edition: string) => void
   gestureOf: (element: WorkElementDto) => GesteJeLAi
   onOwn: (element: WorkElementDto) => void
   /** Given, several numbered elements can be chosen at once. */
@@ -281,6 +288,25 @@ export function WorkBoard({
             </div>
           ))}
 
+        {editions.length > 1 && (
+          <div role="group" aria-label="Éditions" className="flex flex-wrap gap-2">
+            {editions.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={name === edition}
+                onClick={() => {
+                  // The copy to remove was chosen in the other edition.
+                  setRemoving(false)
+                  onEdition?.(name)
+                }}
+                className={`min-h-11 rounded-full px-4 text-secondaire font-semibold transition active:scale-[0.98] ${name === edition ? 'bg-textPrimary text-background' : 'bg-textPrimary/11 text-textPrimary hover:bg-textPrimary/20'}`}
+              >
+                {editionLabel(name)}
+              </button>
+            ))}
+          </div>
+        )}
         {pieces.length > 0 && (
           <ul
             ref={grid}

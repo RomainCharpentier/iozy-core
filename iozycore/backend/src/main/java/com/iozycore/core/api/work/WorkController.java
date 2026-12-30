@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -88,10 +89,10 @@ public class WorkController {
         return CollectionSummaryResponse.from(works.summary());
     }
 
-    @Operation(summary = "One work with its elements, counts and next release")
+    @Operation(summary = "One work with its elements, counts and next release, in the edition asked or else the one followed")
     @GetMapping("/{entityId}")
-    public WorkResponse work(@PathVariable UUID entityId) {
-        return WorkResponse.from(works.work(entityId), reviews.isPending(entityId));
+    public WorkResponse work(@PathVariable UUID entityId, @RequestParam(required = false) String edition) {
+        return WorkResponse.from(works.work(entityId, edition), reviews.isPending(entityId));
     }
 
     @Operation(summary = "Set the collector status of a work: ONGOING, PAUSED or DROPPED (idempotent)")
@@ -156,7 +157,8 @@ public class WorkController {
     @Operation(summary = "\"Je l'ai\": own one element of a work (a missing volume, expansion or game of the licence) "
             + "through the add path; idempotent. Returns the work as it now stands")
     @PostMapping("/{entityId}/elements/{elementKey}/own")
-    public WorkResponse ownElement(@PathVariable UUID entityId, @PathVariable String elementKey) {
-        return WorkResponse.from(owning.own(entityId, elementKey), reviews.isPending(entityId));
+    public WorkResponse ownElement(@PathVariable UUID entityId, @PathVariable String elementKey,
+                                   @RequestParam(required = false) String edition) {
+        return WorkResponse.from(owning.own(entityId, elementKey, edition), reviews.isPending(entityId));
     }
 }

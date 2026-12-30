@@ -13,12 +13,20 @@ import java.util.UUID;
  *                   knows: an unknown total stays unknown, it is never guessed from what is owned
  * @param origin     where derived elements come from (a provider, or its fallback), or {@code null} when the
  *                   elements are only what the catalog holds
+ * @param editions   the editions the work exists in, the ones of the catalog first; empty when its universe has none
+ * @param edition    the one the elements belong to, or {@code null}
  */
-public record WorkElements(UUID entityId, List<WorkElement> elements, Integer totalCount, WorkElementsOrigin origin) {
+public record WorkElements(UUID entityId, List<WorkElement> elements, Integer totalCount, WorkElementsOrigin origin,
+                           List<String> editions, String edition) {
 
     public WorkElements {
         Objects.requireNonNull(entityId, "entityId");
         elements = List.copyOf(elements);
+        editions = List.copyOf(editions);
+    }
+
+    public WorkElements(UUID entityId, List<WorkElement> elements, Integer totalCount, WorkElementsOrigin origin) {
+        this(entityId, elements, totalCount, origin, List.of(), null);
     }
 
     /**

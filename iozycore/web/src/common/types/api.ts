@@ -563,6 +563,10 @@ export interface WorkDto {
   elementsSource: WorkElementsSourceDto | null
   /** Typed by hand, and not confirmed yet. */
   toCheck: boolean
+  /** The editions the work exists in; the last ones may have no volume in the catalogue yet. */
+  editions: string[]
+  /** The edition `elements` and the counts belong to; null when the work has none. */
+  edition: string | null
 }
 
 /** GET /api/works: every owned or wished work, most recently moved first. */

@@ -59,7 +59,7 @@ final class EditionTotalRule {
                                           int highestKnownVolume, Integer originalTotal, boolean originalFinished,
                                           LocalDate today) {
         String wanted = normalize(editionName);
-        if (wanted.isEmpty()) {
+        if (wanted.isEmpty() || VolumeCandidate.isForSomeVolumes(editionName)) {
             return Optional.empty();
         }
         int highest = 0;

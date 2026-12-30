@@ -152,7 +152,7 @@ public class PurchaseService {
 
     private Acquired acquireFromSource(UUID entityId, String elementKey) {
         Set<UUID> before = ownershipRepository.findAll().stream().map(Ownership::id).collect(Collectors.toSet());
-        owning.own(entityId, elementKey);
+        owning.own(entityId, elementKey, null);
         Ownership created = ownershipRepository.findAll().stream().filter(o -> !before.contains(o.id())).findFirst()
                 .orElseThrow(() -> new IllegalStateException("Tu as déjà cet élément"));
         return new Acquired(created.id(), created.entityId(), created.variantId().orElse(null), false);

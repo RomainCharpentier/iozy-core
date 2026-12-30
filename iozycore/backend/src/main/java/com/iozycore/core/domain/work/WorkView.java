@@ -28,11 +28,14 @@ import java.util.UUID;
  * @param elementsOrigin where the derived elements come from, or {@code null} (see {@link WorkElementsOrigin})
  * @param collectorStatusChosen the collector chose the status; false when it is deduced
  *                              ({@link DefaultCollectorStatus})
+ * @param editions the editions the work exists in, and {@code edition} the one the elements belong to
+ *                 (see {@link WorkElements})
  */
 public record WorkView(UUID entityId, UUID entityTypeId, String title, String coverImageUrl,
                        CollectorStatus collectorStatus, int ownedCount, Integer totalCount, int missingCount,
                        int wishedCount, List<CountedElement> elements, ReleaseEntry nextRelease, Instant lastMovedAt,
-                       WorkElementsOrigin elementsOrigin, boolean collectorStatusChosen) {
+                       WorkElementsOrigin elementsOrigin, boolean collectorStatusChosen, List<String> editions,
+                       String edition) {
 
     /** An element and whether it counts in the missing total. */
     public record CountedElement(WorkElement element, boolean countedAsMissing) {
@@ -69,6 +72,6 @@ public record WorkView(UUID entityId, UUID entityTypeId, String title, String co
         int missing = (int) counted.stream().filter(CountedElement::countedAsMissing).count();
         return new WorkView(entityId, entityTypeId, title, coverImageUrl, effective, owned,
                 workElements.totalCount(), missing, wishedCount, counted, nextRelease, lastMovedAt,
-                workElements.origin(), status != null);
+                workElements.origin(), status != null, workElements.editions(), workElements.edition());
     }
 }

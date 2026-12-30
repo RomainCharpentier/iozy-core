@@ -33,6 +33,13 @@ function show(totalCount = 42) {
       entityId: 'berserk', entityTypeId: MANGA.id, title: 'Berserk', coverImageUrl: null, collectorStatus: 'ONGOING',
       ownedCount: 2, totalCount, missingCount: 1, totalKnown: true, elements: [MISSING], nextRelease: null,
       lastMovedAt: null, collectorStatusChosen: true, elementsSource: null,
+      editions: ['Glénat', 'Deluxe', 'Édition Prestige'], edition: 'Glénat',
+    }],
+    ['/works/berserk?edition=%C3%89dition%20Prestige', {
+      entityId: 'berserk', entityTypeId: MANGA.id, title: 'Berserk', coverImageUrl: null, collectorStatus: 'ONGOING',
+      ownedCount: 0, totalCount: null, missingCount: 1, totalKnown: false, elements: [MISSING], nextRelease: null,
+      lastMovedAt: null, collectorStatusChosen: true, elementsSource: null,
+      editions: ['Glénat', 'Deluxe', 'Édition Prestige'], edition: 'Édition Prestige',
     }],
     ['/entities/berserk', BERSERK],
     ['/works/berserk/liked-with', [{ title: 'Vinland Saga', imageUrl: null, reason: '', attributes: {} }]],
@@ -61,6 +68,21 @@ it('wishes a volume of the grid in the edition the grid counts', async () => {
 
   await waitFor(() =>
     expect(server.post).toHaveBeenCalledWith('/wishlist', expect.objectContaining({ volumeNumber: 3, edition: 'Glénat' })),
+  )
+})
+
+it('shows another edition, and wishes a volume in that one', async () => {
+  show()
+  const editions = within(await screen.findByRole('group', { name: 'Éditions' }))
+  expect(editions.getByRole('button', { name: 'Glénat' })).toHaveAttribute('aria-pressed', 'true')
+
+  await userEvent.click(editions.getByRole('button', { name: 'Prestige' }))
+  expect(await screen.findByText('0 possédé, total inconnu')).toBeInTheDocument()
+  expect(editions.getByRole('button', { name: 'Prestige' })).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(screen.getByRole('button', { name: 'Je le veux' }))
+
+  await waitFor(() =>
+    expect(server.post).toHaveBeenCalledWith('/wishlist', expect.objectContaining({ volumeNumber: 3, edition: 'Édition Prestige' })),
   )
 })
 

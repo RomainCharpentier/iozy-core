@@ -47,13 +47,14 @@ public class WorkElementOwning {
     }
 
     /**
+     * @param edition the edition on display, or {@code null}: "volume-3" is another object in another edition
      * @return the work as it now stands
      * @throws NotFoundException     the work, or this element of it, does not exist
      * @throws IllegalStateException the element cannot be added from the page (a gap in a series with no volume
      *                               in the catalog yet: the add field knows its edition, the page does not)
      */
-    public WorkView own(UUID entityId, String elementKey) {
-        WorkView view = works.work(entityId);
+    public WorkView own(UUID entityId, String elementKey, String edition) {
+        WorkView view = works.work(entityId, edition);
         WorkElement element = view.elements().stream()
                 .map(WorkView.CountedElement::element)
                 .filter(candidate -> candidate.key().equals(elementKey))
@@ -74,7 +75,7 @@ public class WorkElementOwning {
         if (!added) {
             ownByDefault(work, element);
         }
-        return works.work(entityId);
+        return works.work(entityId, edition);
     }
 
     private void ownByDefault(Entity work, WorkElement element) {

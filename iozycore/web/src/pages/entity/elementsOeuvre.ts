@@ -130,30 +130,30 @@ export function phraseProchaineSortie(sortie: WorkNextReleaseDto): string {
 }
 
 /**
- * The edition the works read model counts: the followed one, else the one
- * with the most owned volumes, else the first (the catalog lists the fullest
- * first). The same order as the server (MangaWorkElements.chosenEdition), so
- * the total typed on the page lands on the edition the count shows.
+ * The edition on display, the one the server read the elements in. One that has no volume in the
+ * catalogue yet has no progress either: it is made of the volumes on display, none of them owned.
  */
-export function editionComptee(
-  editions: EditionProgressDto[],
-  editionSuivie: string | null,
-): EditionProgressDto | null {
-  if (editions.length === 0) return null
-  const normaliser = (nom: string) => nom.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
-  if (editionSuivie && editionSuivie.trim()) {
-    const suivie = editions.find((e) => normaliser(e.editionName) === normaliser(editionSuivie))
-    if (suivie) return suivie
-  }
-  let meilleure = editions[0]
-  for (const candidate of editions) {
-    if (candidate.ownedVolumeNumbers.length > meilleure.ownedVolumeNumbers.length) meilleure = candidate
-  }
-  return meilleure
+export function editionOnDisplay(editions: EditionProgressDto[], work: WorkDto | null): EditionProgressDto | undefined {
+  const name = work?.edition ?? null
+  if (editions.length === 0 || name === null) return editions[0]
+  return (
+    editions.find((e) => e.editionName === name) ?? {
+      editionName: name,
+      sourceEditions: [name],
+      ownedVolumeNumbers: [],
+      cataloguedVolumeNumbers: work!.elements.map((e) => e.number).filter((n) => n !== null),
+      totalVolumes: null,
+    }
+  )
+}
+
+/** "Édition Prestige" is "Prestige" in a row of editions. */
+export function editionLabel(name: string): string {
+  return name.replace(/^édition\s+(?=\S)/i, '') || 'Non précisée'
 }
 
 /** Where a known total comes from, said in one short phrase. */
-export function provenanceDuTotal(edition: EditionProgressDto | null): string | null {
+export function provenanceDuTotal(edition: EditionProgressDto | undefined): string | null {
   if (!edition || edition.totalVolumes === null) return null
   if (edition.totalSource === 'MANUAL') return 'selon toi'
   // The volume search reads the BnF, then Google Books (EditionTotalBackfill).

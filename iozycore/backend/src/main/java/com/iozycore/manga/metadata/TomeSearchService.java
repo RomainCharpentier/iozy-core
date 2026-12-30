@@ -749,7 +749,7 @@ public class TomeSearchService {
                 || TexteRecherche.normaliser(candidate.title() == null ? "" : candidate.title()).contains(cle);
     }
 
-    static final String EDITION_INCONNUE = "Édition inconnue";
+    public static final String EDITION_INCONNUE = "Édition inconnue";
 
     /**
      * A publisher that changed its name stays the same publisher (Batch 127). Kazé

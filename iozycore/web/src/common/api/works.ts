@@ -12,9 +12,11 @@ import type {
 
 /** One work with its elements and counts - the single entity page, for every type
  *  (a custom type gets its variants, or the work itself). 404 for an unknown work. */
-export function fetchWork(entityId: string): Promise<WorkDto> {
-  return get<WorkDto>(`/works/${encodeURIComponent(entityId)}`)
+export function fetchWork(entityId: string, edition: string | null = null): Promise<WorkDto> {
+  return get<WorkDto>(`/works/${encodeURIComponent(entityId)}${inEdition(edition)}`)
 }
+
+const inEdition = (edition: string | null) => (edition === null ? '' : `?edition=${encodeURIComponent(edition)}`)
 
 /** Every work the account owns or wishes, most recently moved first (home, "to buy"). */
 export function listWorks(): Promise<WorkProgressDto[]> {
@@ -69,9 +71,9 @@ export function ownWorks(entityIds: string[]): Promise<{ added: number }> {
 /** "Je l'ai" on one element (a missing volume, expansion or game of the licence), through the add
  *  path. Idempotent. Returns the work as it now stands. 404 unknown element; 409 a gap that only
  *  the add field can fill. */
-export function ownWorkElement(entityId: string, elementKey: string): Promise<WorkDto> {
+export function ownWorkElement(entityId: string, elementKey: string, edition: string | null = null): Promise<WorkDto> {
   return post<WorkDto>(
-    `/works/${encodeURIComponent(entityId)}/elements/${encodeURIComponent(elementKey)}/own`,
+    `/works/${encodeURIComponent(entityId)}/elements/${encodeURIComponent(elementKey)}/own${inEdition(edition)}`,
   )
 }
 

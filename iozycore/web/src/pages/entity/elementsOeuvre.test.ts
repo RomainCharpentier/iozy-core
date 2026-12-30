@@ -9,7 +9,8 @@ import type { WorkDto, WorkElementDto } from '@/common/types/api'
 import { edition, possession } from '@/test/fixtures'
 import {
   copiesARetirer,
-  editionComptee,
+  editionLabel,
+  editionOnDisplay,
   estObjetUnique,
   gesteJeLAi,
   questionUtile,
@@ -50,6 +51,8 @@ function oeuvre(options: Partial<WorkDto> = {}): WorkDto {
     lastMovedAt: null,
     collectorStatusChosen: true,
     elementsSource: null,
+    editions: [],
+    edition: null,
     toCheck: false,
     ...options,
   }
@@ -153,12 +156,16 @@ describe('the next release', () => {
 })
 
 describe('the total of the counted edition', () => {
-  it('counts the followed edition first, then the one with the most owned volumes', () => {
+  it('is the one the server read, even with no volume in the catalogue yet', () => {
     const kana = edition({ nom: 'Kana', possedes: [1], total: 10 })
     const perfect = edition({ nom: 'Perfect', possedes: [1, 2, 3], total: 5 })
-    expect(editionComptee([kana, perfect], 'kana')?.editionName).toBe('Kana')
-    expect(editionComptee([kana, perfect], null)?.editionName).toBe('Perfect')
-    expect(editionComptee([], null)).toBeNull()
+    expect(editionOnDisplay([kana, perfect], oeuvre({ edition: 'Perfect' }))).toBe(perfect)
+    expect(editionOnDisplay([kana], oeuvre({ edition: 'Édition Prestige' }))).toMatchObject({ editionName: 'Édition Prestige', ownedVolumeNumbers: [], totalVolumes: null })
+    expect(editionOnDisplay([], oeuvre())).toBeUndefined()
+  })
+
+  it('has a short name', () => {
+    expect(['Édition Prestige', 'Glénat', 'Black Édition', ''].map(editionLabel)).toEqual(['Prestige', 'Glénat', 'Black Édition', 'Non précisée'])
   })
 
   it('says where a known total comes from, and nothing for an unknown one', () => {

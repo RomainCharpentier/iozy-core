@@ -29,10 +29,12 @@ import java.util.stream.Collectors;
  * the derived elements that stand for another work (another game of the
  * licence, an expansion owned as a game of its own). The page of one work
  * ({@code list} false) shows them all.
+ *
+ * @param edition the edition the page of one work asks for, or {@code null}: the source then chooses
  */
 public record WorkElementsContext(EntityType entityType, List<Entity> works, List<Ownership> activeOwnerships,
                                   List<WishlistEntry> wishlist, List<ReleaseEntry> releases, LocalDate today,
-                                  boolean list) {
+                                  boolean list, String edition) {
 
     private static final String COVER_IMAGE_URL = "coverImageUrl";
 
@@ -46,7 +48,13 @@ public record WorkElementsContext(EntityType entityType, List<Entity> works, Lis
     /** The context of the page of one work (or of works that are not summed). */
     public WorkElementsContext(EntityType entityType, List<Entity> works, List<Ownership> activeOwnerships,
                                List<WishlistEntry> wishlist, List<ReleaseEntry> releases, LocalDate today) {
-        this(entityType, works, activeOwnerships, wishlist, releases, today, false);
+        this(entityType, works, activeOwnerships, wishlist, releases, today, false, null);
+    }
+
+    public WorkElementsContext(EntityType entityType, List<Entity> works, List<Ownership> activeOwnerships,
+                               List<WishlistEntry> wishlist, List<ReleaseEntry> releases, LocalDate today,
+                               boolean list) {
+        this(entityType, works, activeOwnerships, wishlist, releases, today, list, null);
     }
 
     public Map<UUID, List<Ownership>> ownershipsByWork() {

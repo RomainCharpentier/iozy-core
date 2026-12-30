@@ -83,7 +83,7 @@ import { AjoutDirect } from './AjoutDirect'
 import {
   CLE_OEUVRE_ENTIERE,
   copiesARetirer,
-  editionComptee,
+  editionOnDisplay,
   questionUtile,
   gesteJeLAi,
   asNumbers,
@@ -141,12 +141,12 @@ export function EntityDetailPage() {
   // Where the user comes from, when the previous screen took the trouble to say so (see
   // retourFiche). Absent on a reloaded detail page or one received by link: the
   // shortcut then disappears, the page stays whole.
-  const retour = retourDepuis(useLocation().state)
+  const { state: cameFrom } = useLocation()
+  const retour = retourDepuis(cameFrom)
   const refJaquette = useRef<HTMLElement>(null)
   const wishlist = useWishlist()
   const suivis = useOeuvresSuivies()
 
-  const [editionAffichee, setEditionAffichee] = useState<string | null>(null)
   const [modeEdition, setModeEdition] = useState(false)
   /** "Terminer" was requested while the inspector draft has
    *  changed: leaving waits for the user to save or discard. */
@@ -206,7 +206,22 @@ export function EntityDetailPage() {
   const [consoleDemandee, setConsoleDemandee] = useState(false)
 
   // The work as the collection sees it: its elements, its counts, its next release.
-  const workQuery = useQuery({ queryKey: queryKeys.works.detail(entityId), queryFn: () => fetchWork(entityId) })
+  // The edition asked in the address; none: the one the server chooses. Displaying one is not following it.
+  const askedEdition = parametres.get('edition')
+  const showEdition = (nom: string) =>
+    setParametres(
+      (p) => {
+        p.set('edition', nom)
+        return p
+      },
+      { replace: true, state: cameFrom },
+    )
+  const workQuery = useQuery({
+    queryKey: queryKeys.works.detailInEdition(entityId, askedEdition),
+    queryFn: () => fetchWork(entityId, askedEdition),
+    // The grid stays while another edition of the same work is read.
+    placeholderData: (previous) => (previous?.entityId === entityId ? previous : undefined),
+  })
   const work = workQuery.data ?? null
   // "Pas ce tome": the work view says nothing of it once the series is paused, the list does.
   const exclusionsQuery = useQuery({ queryKey: queryKeys.works.exclusions, queryFn: listExclusions, enabled: !estInvite })
@@ -360,7 +375,7 @@ export function EntityDetailPage() {
   /** "Je l'ai" on an element lot 211's route can own (possedableEnUnClic). */
   const possederElement = useMutation({
     ...suiviDuGeste,
-    mutationFn: (element: WorkElementDto) => ownWorkElement(entityId, element.key),
+    mutationFn: (element: WorkElementDto) => ownWorkElement(entityId, element.key, work?.edition ?? null),
     onSuccess: (_work, element) => {
       invaliderApresPossession(queryClient)
       if (proposerDeContinuer(element.label)) return
@@ -375,12 +390,12 @@ export function EntityDetailPage() {
 
   /** The total of the edition the work is counted in, typed or cleared by hand (lot 207's route). */
   const totalMutation = useMutation({
-    mutationFn: (total: number | null) => setEditionTotal(entityId, editionDuTotal?.editionName || null, total),
+    mutationFn: (total: number | null) => setEditionTotal(entityId, groupeActif?.editionName || null, total),
     onSuccess: () => {
       invaliderApresPossession(queryClient)
-      if (entity && editionDuTotal) {
+      if (entity && groupeActif) {
         queryClient.invalidateQueries({
-          queryKey: queryKeys.purchaseAnalysis.edition(entity.title, editionDuTotal.editionName),
+          queryKey: queryKeys.purchaseAnalysis.edition(entity.title, groupeActif.editionName),
         })
       }
     },
@@ -574,15 +589,9 @@ export function EntityDetailPage() {
     animerEntreeFiche()
   }, [retour?.depuisOeuvre, pretePourEntree])
   const editionSuivie = followedQuery.data?.[0]?.editionName ?? null
-  // The edition opened by default is the one being FOLLOWED - this is the whole point
-  // of having persisted it. Failing that, the first of the catalog.
-  const groupeActif =
-    groupes.find((g) => g.editionName === editionAffichee) ??
-    groupes.find((g) => g.editionName === editionSuivie) ??
-    groupes[0]
-  // The edition the works read model counts, which is the one whose total the page types.
-  const editionDuTotal = editionComptee(groupes, editionSuivie)
-  const totalEditable = !estInvite && !!editionDuTotal && editionDuTotal.editionName !== ''
+  // Every gesture of the page goes to the edition the grid shows.
+  const groupeActif = editionOnDisplay(groupes, work)
+  const totalEditable = !estInvite && !!groupeActif && groupeActif.editionName !== '' && groupes.includes(groupeActif)
   // The shape the type declares; null for a custom type left as created: the whole cover.
   const forme = declaredAspectClassName(entityType)
 
@@ -724,9 +733,9 @@ export function EntityDetailPage() {
     possedes: groupe.ownedVolumeNumbers.length,
   }))
 
-  // One edition is a word over the title: its name and its publisher.
+  // One edition is a word over the title, its name and its publisher; several are a choice over the grid.
   const editionUnique =
-    groupes.length === 1 && !estInvite
+    groupes.length === 1 && (work?.editions.length ?? 0) <= 1 && !estInvite
       ? [editionsAffichees[0].nom, editionsAffichees[0].editeur].filter(Boolean).join(' · ')
       : ''
 
@@ -813,7 +822,7 @@ export function EntityDetailPage() {
     const geste = gesteJeLAi(element, compteParEditions)
     if (geste === 'numero' && element.number !== null) {
       attendre(element.key, true)
-      ajouterUnTome(element.number, editionDuTotal?.editionName, () => liberer(element.key))
+      ajouterUnTome(element.number, groupeActif?.editionName, () => liberer(element.key))
     } else if (geste === 'element') {
       attendre(element.key, true)
       possederElement.mutate(element, { onSettled: () => liberer(element.key) })
@@ -883,7 +892,7 @@ export function EntityDetailPage() {
 
   /** "Je le veux" on an element: a volume by its number, a variant, or another work (an expansion, a game of the licence). */
   function basculerEnvieDe(element: WorkElementDto) {
-    if (compteParEditions && element.number !== null) return basculerEnvieDuTome(element.number, editionDuTotal ?? undefined)
+    if (compteParEditions && element.number !== null) return basculerEnvieDuTome(element.number)
     if (element.key === CLE_OEUVRE_ENTIERE) return void basculerEnvies()
     const autre = element.linkedEntityId
     const cible = element.variantId
@@ -1027,7 +1036,7 @@ export function EntityDetailPage() {
                       work.totalCount === null ? (
                         <TotalOeuvre
                           total={work.totalCount}
-                          provenance={provenanceDuTotal(editionDuTotal)}
+                          provenance={provenanceDuTotal(groupeActif)}
                           editable={totalEditable}
                           enCours={totalMutation.isPending}
                           erreur={totalMutation.isError ? totalMutation.error.message : null}
@@ -1061,22 +1070,17 @@ export function EntityDetailPage() {
             }
             readOnly={estInvite}
             busy={elementsEnCours}
+            editions={work?.editions}
+            edition={askedEdition !== null && workQuery.isPlaceholderData ? askedEdition : work?.edition}
+            onEdition={showEdition}
             gestureOf={(element) => gesteJeLAi(element, compteParEditions)}
             onOwn={jeLAi}
-            onOwnMany={compteParEditions ? (numeros) => ajouterDesTomes(numeros, editionDuTotal?.editionName) : undefined}
+            onOwnMany={compteParEditions ? (numeros) => ajouterDesTomes(numeros, groupeActif?.editionName) : undefined}
             setAside={ecartes}
             isWanted={(element) => (element.key === CLE_OEUVRE_ENTIERE ? dansEnvies : element.state === 'WANTED')}
             onWant={basculerEnvieDe}
-            onWantMany={(numeros) => vouloirDesTomes(numeros, editionDuTotal?.editionName)}
-            onSee={
-              compteParEditions
-                ? (element) => {
-                    // The panel reads the edition on display: this volume is one of the counted edition.
-                    setEditionAffichee(editionDuTotal?.editionName ?? null)
-                    ouvrirTome(element.number!)
-                  }
-                : undefined
-            }
+            onWantMany={(numeros) => vouloirDesTomes(numeros, groupeActif?.editionName)}
+            onSee={compteParEditions ? (element) => ouvrirTome(element.number!) : undefined}
             onRemove={retirer}
             canRemove={(element) => copiesARetirer(element, ownerships).length > 0}
           >
@@ -1252,8 +1256,8 @@ export function EntityDetailPage() {
         {/* A known total is corrected here, not on the page: it is rarely wrong. */}
         {totalEditable && work && work.totalCount !== null && (
           <TotalOeuvre
-            total={editionDuTotal?.totalVolumes ?? work.totalCount}
-            provenance={provenanceDuTotal(editionDuTotal)}
+            total={groupeActif?.totalVolumes ?? work.totalCount}
+            provenance={provenanceDuTotal(groupeActif)}
             editable={totalEditable}
             enCours={totalMutation.isPending}
             erreur={totalMutation.isError ? totalMutation.error.message : null}
@@ -1297,7 +1301,7 @@ export function EntityDetailPage() {
             editions={editionsAffichees}
             editionAffichee={groupeActif?.editionName ?? ''}
             editionSuivie={editionSuivie}
-            onAfficher={(nom) => setEditionAffichee(nom)}
+            onAfficher={showEdition}
             // Following an edition is a personal choice: absent for a visitor.
             onSuivre={estInvite ? undefined : (nom) => suivreMutation.mutate(nom)}
             onNePlusSuivre={estInvite ? undefined : () => nePlusSuivreMutation.mutate()}

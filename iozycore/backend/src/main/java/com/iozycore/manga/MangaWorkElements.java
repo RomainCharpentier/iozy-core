@@ -29,6 +29,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -105,16 +106,52 @@ public class MangaWorkElements implements WorkElementsSource {
 
         List<WorkElements> result = new ArrayList<>();
         for (Entity series : context.works()) {
-            Optional<EditionProgress> edition = Optional.ofNullable(progressByWork.get(series.id()))
-                    .flatMap(progress -> chosenEdition(progress, followedByWork.get(series.id())));
-            volumesOf(series, edition.orElse(null),
+            List<VolumeCandidate> found = foundVolumesOf(series, storedByKey);
+            CollectionProgress progress = progressByWork.get(series.id());
+            List<EditionProgress> editions = progress == null ? List.of() : editionsOf(progress, found);
+            Optional<EditionProgress> asked = context.edition() == null ? Optional.empty()
+                    : named(editions, context.edition());
+            EditionProgress edition = asked
+                    .or(() -> Optional.ofNullable(progress).flatMap(p -> chosenEdition(p, followedByWork.get(series.id()))))
+                    .orElse(null);
+            volumesOf(series, edition, asked.isPresent(),
                     ownerships.getOrDefault(series.id(), List.of()),
                     wishes.getOrDefault(series.id(), List.of()),
                     releases.getOrDefault(series.id(), List.of()), context.today(),
-                    foundVolumesOf(series, storedByKey))
+                    found)
+                    .map(elements -> edition == null ? elements : new WorkElements(elements.entityId(),
+                            elements.elements(), elements.totalCount(), elements.origin(),
+                            editions.stream().map(EditionProgress::editionName).toList(), edition.editionName()))
                     .ifPresent(result::add);
         }
         return result;
+    }
+
+    /**
+     * The editions of the catalog, then the ones only the volume search knows, fullest first: nobody added
+     * a volume of them yet. None while the catalog has no volume: the page then asks which ones are owned.
+     */
+    private static List<EditionProgress> editionsOf(CollectionProgress progress, List<VolumeCandidate> found) {
+        if (progress.editions().isEmpty()) {
+            return List.of();
+        }
+        Map<String, List<VolumeCandidate>> foundByKey = found.stream()
+                .filter(candidate -> candidate.edition() != null && !candidate.edition().isBlank()
+                        && !TomeSearchService.EDITION_INCONNUE.equals(candidate.edition()))
+                .collect(Collectors.groupingBy(candidate -> VolumeCandidate.editionKey(candidate.edition()),
+                        LinkedHashMap::new, Collectors.toList()));
+        progress.editions().forEach(edition -> foundByKey.remove(VolumeCandidate.editionKey(edition.editionName())));
+        List<EditionProgress> editions = new ArrayList<>(progress.editions());
+        foundByKey.values().stream()
+                .sorted(Comparator.comparing((List<VolumeCandidate> volumes) -> volumes.size()).reversed())
+                .map(volumes -> volumes.get(0).edition())
+                .forEach(name -> editions.add(new EditionProgress(name, List.of(name), List.of(), List.of(), null)));
+        return editions;
+    }
+
+    private static Optional<EditionProgress> named(List<EditionProgress> editions, String name) {
+        String key = VolumeCandidate.editionKey(name);
+        return editions.stream().filter(e -> VolumeCandidate.editionKey(e.editionName()).equals(key)).findFirst();
     }
 
     static Optional<EditionProgress> chosenEdition(CollectionProgress progress, String followedEdition) {
@@ -123,10 +160,7 @@ public class MangaWorkElements implements WorkElementsSource {
             return Optional.empty();
         }
         if (followedEdition != null && !followedEdition.isBlank()) {
-            String followed = VolumeCandidate.editionKey(followedEdition);
-            Optional<EditionProgress> match = editions.stream()
-                    .filter(e -> VolumeCandidate.editionKey(e.editionName()).equals(followed))
-                    .findFirst();
+            Optional<EditionProgress> match = named(editions, followedEdition);
             if (match.isPresent()) {
                 return match;
             }
@@ -147,8 +181,10 @@ public class MangaWorkElements implements WorkElementsSource {
      * volume that is owned or wished. Nothing the collector has is dropped.
      * Empty when nothing is numbered and nothing is held: the core default then
      * says what the series is made of.
+     *
+     * @param asked the edition was asked for: every volume the search knows of it shows, owned or not
      */
-    private static Optional<WorkElements> volumesOf(Entity series, EditionProgress edition,
+    private static Optional<WorkElements> volumesOf(Entity series, EditionProgress edition, boolean asked,
                                                     List<Ownership> activeOwnerships, List<WishlistEntry> wishes,
                                                     List<ReleaseEntry> releases, LocalDate today,
                                                     List<VolumeCandidate> found) {
@@ -190,8 +226,16 @@ public class MangaWorkElements implements WorkElementsSource {
         TreeSet<Integer> numbers = new TreeSet<>();
         numbers.addAll(variantByNumber.keySet());
         numbers.addAll(releaseByNumber.keySet());
+        if (asked) {
+            found.stream()
+                    .filter(candidate -> candidate.volumeNumber() > 0
+                            && VolumeCandidate.editionKey(candidate.edition()).equals(editionName)
+                            && EditionTotalRule.isOut(candidate.releaseDate(), today))
+                    .forEach(candidate -> numbers.add(candidate.volumeNumber()));
+        }
         int highest = Math.max(total == null ? 0 : total, numbers.isEmpty() ? 0 : numbers.last());
-        if (highest <= MAX_FILLED_VOLUMES) {
+        boolean gapsAreVolumes = total != null || !VolumeCandidate.isForSomeVolumes(editionName);
+        if (gapsAreVolumes && highest <= MAX_FILLED_VOLUMES) {
             for (int number = 1; number <= highest; number++) {
                 numbers.add(number);
             }

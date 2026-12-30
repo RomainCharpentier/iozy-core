@@ -88,10 +88,10 @@ class WorkElementOwningIsolationTest extends PostgresIntegrationTest {
         signIn(BOB);
         ownerships.save(Ownership.acquire(game.id(), null, OwnershipCondition.NEW, LocalDate.now(), null));
 
-        WorkView bob = owning.own(game.id(), "bgg-" + createdBggId + "1");
+        WorkView bob = owning.own(game.id(), "bgg-" + createdBggId + "1", null);
         assertThat(bob.ownedCount()).isEqualTo(2);
         // Twice is once.
-        assertThat(owning.own(game.id(), elementKey(bob, "European Expansion")).ownedCount()).isEqualTo(2);
+        assertThat(owning.own(game.id(), elementKey(bob, "European Expansion"), null).ownedCount()).isEqualTo(2);
 
         signIn(ALICE);
         WorkView alice = works.work(game.id());

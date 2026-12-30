@@ -57,6 +57,13 @@ class EditionTotalRuleTest {
     }
 
     @Test
+    void a_collector_edition_of_a_few_volumes_has_no_total() {
+        assertThat(EditionTotalRule.fromCandidates("Édition Collector",
+                List.of(candidate("Édition Collector", 1), candidate("Édition Collector", 43)), 1, 43, true, TODAY))
+                .isEmpty();
+    }
+
+    @Test
     void a_manual_total_is_never_overwritten_nor_due() {
         MangaEdition manual = edition(null).withManualTotal(30);
 

@@ -83,7 +83,7 @@ public final class WorkDtos {
                                int missingCount, boolean totalKnown, List<WorkElementResponse> elements,
                                NextReleaseResponse nextRelease, Instant lastMovedAt,
                                ElementsSourceResponse elementsSource, boolean collectorStatusChosen,
-                               boolean toCheck) {
+                               boolean toCheck, List<String> editions, String edition) {
 
         /** @param toCheck typed by hand, and not confirmed yet */
         public static WorkResponse from(WorkView view, boolean toCheck) {
@@ -91,7 +91,8 @@ public final class WorkDtos {
                     view.collectorStatus(), view.ownedCount(), view.totalCount(), view.missingCount(),
                     view.totalKnown(), view.elements().stream().map(WorkElementResponse::from).toList(),
                     NextReleaseResponse.from(view.nextRelease()), view.lastMovedAt(),
-                    ElementsSourceResponse.from(view.elementsOrigin()), view.collectorStatusChosen(), toCheck);
+                    ElementsSourceResponse.from(view.elementsOrigin()), view.collectorStatusChosen(), toCheck,
+                    view.editions(), view.edition());
         }
     }
 

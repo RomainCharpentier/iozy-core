@@ -2,6 +2,8 @@ package com.iozycore.manga.metadata;
 
 import com.iozycore.core.domain.shared.TexteRecherche;
 
+import java.util.regex.Pattern;
+
 /**
  * A precise volume of a real French edition of a series (e.g. "Tome 5"
  * of the "Kana" edition), with its own cover - distinct from
@@ -99,6 +101,16 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
         String name = TexteRecherche.normaliser(edition);
         String withoutTheWord = name.replaceAll("\\beditions?\\b", " ").replaceAll("\\s+", " ").trim();
         return withoutTheWord.isEmpty() ? name : withoutTheWord;
+    }
+
+    private static final Pattern FOR_SOME_VOLUMES = Pattern.compile("\\b(collector|limitee?|speciale?|anniversaire)\\b");
+
+    /**
+     * An edition that comes out for a few volumes only (a collector volume 1, 41 and 43): its highest
+     * number is not a total, and its gaps are not missing volumes.
+     */
+    public static boolean isForSomeVolumes(String edition) {
+        return FOR_SOME_VOLUMES.matcher(TexteRecherche.normaliser(edition)).find();
     }
 
     public String key() {

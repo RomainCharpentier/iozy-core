@@ -32,6 +32,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** The volumes of a series as elements: one edition, its total when known, its gaps, its announced volumes. */
 class MangaWorkElementsTest {
@@ -228,6 +229,49 @@ class MangaWorkElementsTest {
                 .containsEntry(2, "https://bnf/kana-2.jpg");
         assertThat(covers.get(3)).isNull();
         assertThat(covers.get(4)).isNull();
+    }
+
+    @Test
+    void an_edition_nobody_added_yet_shows_the_volumes_its_search_found() {
+        Entity serie = Entity.create(EntityTypeFixtures.MANGA.id(), "Berserk");
+        serie.mergeAttributes(Map.of("mangaka", "Kentaro Miura"));
+        Variant one = serie.addVariant("Tome 1", Map.of("edition", "Glénat", "volumeNumber", 1));
+        Variant collector = serie.addVariant("Tome 42", Map.of("edition", "Édition Collector", "volumeNumber", 42));
+        entities.save(serie);
+        searches.store("berserk", "kentaro miura",
+                new VolumeCandidate("Glénat", 1, "https://bnf/glenat-1.jpg", "Berserk 1", null, null, null),
+                new VolumeCandidate("Édition Collector", 1, null, "Berserk 1", null, null, null),
+                new VolumeCandidate("Édition Collector", 42, null, "Berserk 42", null, null, null),
+                new VolumeCandidate("Édition Prestige", 1, "https://bnf/prestige-1.jpg", "Berserk 1", null, null, null),
+                new VolumeCandidate("Édition Prestige", 2, "https://bnf/prestige-2.jpg", "Berserk 2", null, null, null),
+                new VolumeCandidate("Édition Prestige", 3, null, "Berserk 3", null, null, "2999-01"));
+        List<Ownership> owned = List.of(Ownership.acquire(serie.id(), one.id(), OwnershipCondition.NEW, TODAY, null),
+                Ownership.acquire(serie.id(), collector.id(), OwnershipCondition.NEW, TODAY, null));
+
+        WorkElements byDefault = elementsOf(serie, owned, List.of(), List.of());
+        assertThat(byDefault.editions()).containsExactlyInAnyOrder("Glénat", "Édition Collector", "Édition Prestige")
+                .endsWith("Édition Prestige");
+
+        // Volume 3 is not out: it is not missing. Volume 1 is owned in another edition.
+        WorkElements prestige = elementsOf(serie, owned, "édition prestige");
+        assertThat(prestige.edition()).isEqualTo("Édition Prestige");
+        assertThat(prestige.totalCount()).isNull();
+        assertThat(prestige.elements()).extracting(WorkElement::number, WorkElement::state, WorkElement::coverImageUrl)
+                .containsExactly(tuple(1, WorkElement.State.MISSING, "https://bnf/prestige-1.jpg"),
+                        tuple(2, WorkElement.State.MISSING, "https://bnf/prestige-2.jpg"));
+
+        // A collector edition exists for a few volumes only: 2 to 41 are not gaps.
+        assertThat(elementsOf(serie, owned, "Édition Collector").elements())
+                .extracting(WorkElement::number, WorkElement::state)
+                .containsExactly(tuple(1, WorkElement.State.MISSING), tuple(42, WorkElement.State.OWNED));
+
+        // A name nobody knows: the page keeps the edition it shows by default.
+        assertThat(elementsOf(serie, owned, "Panini").edition()).isEqualTo(byDefault.edition());
+    }
+
+    private WorkElements elementsOf(Entity serie, List<Ownership> owned, String edition) {
+        return source.elementsOf(new WorkElementsContext(EntityTypeFixtures.MANGA, List.of(serie), owned, List.of(),
+                List.of(), TODAY, false, edition)).get(0);
     }
 
     private WorkElements elementsOf(Entity serie, List<Ownership> owned, List<WishlistEntry> wished,

@@ -14,6 +14,7 @@ import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
 import './index.css'
 import { applyStoredTheme } from '@/common/lib/theme'
+import { appliquerMouvement } from '@/common/lib/motion'
 import { createQueryClient } from '@/common/lib/queryClient'
 
 import App from '@/app/App'
@@ -24,6 +25,7 @@ import { ToastProvider } from '@/common/components/Toast'
 // Before the first React render - avoids a flash default theme then
 // stored theme (see lib/theme.ts).
 applyStoredTheme()
+appliquerMouvement()
 
 // Fresh for 30 s and never paused offline: see lib/queryClient.ts.
 const queryClient = createQueryClient()

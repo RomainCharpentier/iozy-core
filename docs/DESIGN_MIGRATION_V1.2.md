@@ -4887,3 +4887,14 @@ Constat du propriétaire (2026-12-30) : un clic sur le champ ouvrait une page, �
 - Le retour du navigateur reste direct (il remet lui-même le défilement). Sans l'API ou avec le mouvement réduit, rien ne change.
 - Vérifié dans Chromium avec des données simulées, à 1 280, 1 920 et 390 px, en sombre et en clair, puis dans Zen (Firefox 162). Pas vérifié : les parcours e2e.
 - Repris le même jour : 18 px en 340 ms ne se voyaient pas à 1 920 px (« je vois pas de diff »). Le pas suit la largeur (64 à 180 px), les jaquettes montent de 32 px.
+
+## Lot 523 : les pages bougent vraiment, et une option pour s'en passer
+
+Constat du propriétaire (2026-12-30) : « les pages pop tout d'un coup ». Le lot 522 passait par View Transitions : dans Zen, la capture prise en plein passage était vide, alors que les mesures disaient que l'animation jouait.
+
+- Les blocs de la page sont animés eux-mêmes : l'ancienne page sort (140 ms), les blocs de la nouvelle arrivent l'un après l'autre (520 ms), aussi au retour du navigateur.
+- Un bloc qui attendait le serveur entre de la même façon, au lieu d'apparaître.
+- La jaquette qui vole est une copie posée au-dessus de la page : rien ne se fige pendant le chargement.
+- La pastille de l'onglet ne glisse plus, elle change en fondu.
+- Réglages → Animations : « Système » ou « Réduites ». Gardé sur l'appareil, pas sur le compte. `mouvementReduit` (`common/lib/motion`) est la seule question à poser dans le code.
+- Vérifié par une suite d'images dans Zen (Firefox 162), données simulées. Pas vérifié : les parcours e2e.

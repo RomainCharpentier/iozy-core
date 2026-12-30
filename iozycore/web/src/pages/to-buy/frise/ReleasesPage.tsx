@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { getReleaseCalendar } from '@/common/api/insights'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { listWorks } from '@/common/api/works'
+import { mouvementReduit } from '@/common/lib/motion'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { isoLocal, periodeSurUnAn } from '@/common/lib/releaseDate'
 import { useNow } from '@/common/hooks/useNow'
@@ -134,8 +135,8 @@ export function ReleasesPage() {
   const arrives = entrees.filter((o) => o.lastMovedAt && isoLocal(new Date(o.lastMovedAt)).slice(0, 7) === aujourdHui.slice(0, 7))
   const derniere = aVenir.at(-1)
   const aDuContenu = toutes.length > 0 || sortis.length > 0
-  const versLesSortis = () => document.getElementById('sortis-pas-chez-toi')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  const defiler = (sens: 1 | -1) => rangee.current?.scrollBy({ left: sens * 480, behavior: 'smooth' })
+  const versLesSortis = () => document.getElementById('sortis-pas-chez-toi')?.scrollIntoView({ behavior: mouvementReduit() ? 'auto' : 'smooth', block: 'start' })
+  const defiler = (sens: 1 | -1) => rangee.current?.scrollBy({ left: sens * 480, behavior: mouvementReduit() ? 'auto' : 'smooth' })
 
   return (
     <div className={aDuContenu ? 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-10' : ''}>

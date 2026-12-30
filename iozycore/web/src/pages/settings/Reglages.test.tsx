@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { Reglages } from './Reglages'
 import { applyStoredTheme } from '@/common/lib/theme'
+import { mouvementReduit } from '@/common/lib/motion'
 import { relireAccent } from '@/common/lib/accent'
 import {
   EVENEMENT_PREFERENCE_CHOISIE,
@@ -148,10 +149,22 @@ describe('the appearance and the color', () => {
   it('offers to follow the system', async () => {
     afficher()
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Système' }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Apparence' })).getByRole('radio', { name: 'Système' }))
 
     expect(localStorage.getItem('iozycore.theme')).toBe('system')
     expect(choix).toEqual([{ appearance: 'SYSTEM' }])
+  })
+
+  it('reduces the animations, whatever the system says', async () => {
+    afficher()
+    expect(mouvementReduit()).toBe(false)
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Réduites' }))
+    expect(mouvementReduit()).toBe(true)
+    expect(document.documentElement.dataset.mouvement).toBe('reduit')
+
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Animations' })).getByRole('radio', { name: 'Système' }))
+    expect(mouvementReduit()).toBe(false)
   })
 })
 

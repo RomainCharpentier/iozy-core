@@ -1,5 +1,5 @@
 import { flushSync } from 'react-dom'
-import { mouvementReduit } from '@/common/lib/volJaquette'
+import { mouvementReduit } from '@/common/lib/motion'
 
 /** The easing of the whole shelf, the one of the validated prototype. */
 const COURBE = 'cubic-bezier(.2,.8,.2,1)'

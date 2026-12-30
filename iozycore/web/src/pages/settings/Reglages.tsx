@@ -6,6 +6,7 @@ import type { AccentCompte, Compte } from '@/common/api/auth'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useModifierCompte } from '@/common/hooks/usePreferencesCompte'
 import { setAccent, useAccent } from '@/common/lib/accent'
+import { mouvementReduit, setMouvement, useMouvement, type PreferenceMouvement } from '@/common/lib/motion'
 import { useEtatEnregistrement } from '@/common/lib/preferencesCompte'
 import { useTheme, type PreferenceTheme } from '@/common/lib/theme'
 import { useTitleComposition } from '@/common/lib/titleLanguage'
@@ -76,6 +77,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
         />
         <LigneCouleur />
         <LigneApparence />
+        <LigneAnimations />
         <LigneTitres ouvrir={ouvrirTitres} />
         <LigneSon compte={compte} />
         <LigneDonnees />
@@ -312,12 +314,30 @@ function LigneApparence() {
   )
 }
 
+function LigneAnimations() {
+  const preference = useMouvement()
+  return (
+    <Ligne titre="Animations" idTitre="ligne-animations">
+      <Pastilles<PreferenceMouvement>
+        nom="animations"
+        idTitre="ligne-animations"
+        valeur={preference}
+        options={[
+          { valeur: 'system', libelle: 'Système' },
+          { valeur: 'reduced', libelle: 'Réduites' },
+        ]}
+        onChoix={setMouvement}
+      />
+    </Ligne>
+  )
+}
+
 function LigneTitres({ ouvrir }: { ouvrir: boolean }) {
   const composition = useTitleComposition()
   const [ouvert, setOuvert] = useState(ouvrir)
   const ancre = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (ouvrir) ancre.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    if (ouvrir) ancre.current?.scrollIntoView?.({ behavior: mouvementReduit() ? 'auto' : 'smooth', block: 'start' })
   }, [ouvrir])
   return (
     <Ligne titre="Titres des mangas" idTitre="ligne-titres">

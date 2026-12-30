@@ -1,10 +1,12 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Link, MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { setMouvement } from '@/common/lib/motion'
 import { PageTransitions } from './PageTransitions'
 
-/** The browser calls back once it has the picture of the old page: here, when the test says so. */
-let takePicture: (() => Promise<void>) | null = null
+/** The old page is gone once its animation ends: here, when the test says so. */
+let exit: { onfinish: (() => void) | null; cancel: () => void } | null = null
+const oldPageGone = () => act(() => exit!.onfinish!())
 
 function Second() {
   const navigate = useNavigate()
@@ -25,42 +27,38 @@ function open() {
 }
 
 beforeEach(() => {
-  Element.prototype.getAnimations = () => []
-  document.startViewTransition = vi.fn((callback: () => Promise<void>) => {
-    takePicture = callback
-    return { ready: Promise.resolve(), finished: new Promise(() => {}) }
-  }) as unknown as typeof document.startViewTransition
+  Element.prototype.animate = vi.fn(() => (exit = { onfinish: null, cancel: vi.fn() })) as unknown as Element['animate']
 })
 
 afterEach(() => {
   cleanup()
-  takePicture = null
-  Reflect.deleteProperty(document, 'startViewTransition')
-  Reflect.deleteProperty(Element.prototype, 'getAnimations')
+  exit = null
+  setMouvement('system')
+  Reflect.deleteProperty(Element.prototype, 'animate')
 })
 
 describe('PageTransitions', () => {
-  it('keeps the old page until its picture is taken, then shows the new one', async () => {
+  it('keeps the old page until it has left, then shows the new one', () => {
     open()
     act(() => screen.getByText('Suite').click())
     expect(screen.getByText('Suite')).toBeInTheDocument()
-    await act(() => takePicture!())
+    oldPageGone()
     expect(screen.getByText('Retour')).toBeInTheDocument()
   })
 
-  it('goes back at once: the browser restores the scroll itself', async () => {
+  it('goes back at once: the browser restores the scroll itself', () => {
     open()
     act(() => screen.getByText('Suite').click())
-    await act(() => takePicture!())
+    oldPageGone()
     act(() => screen.getByText('Retour').click())
     expect(screen.getByText('Suite')).toBeInTheDocument()
-    expect(document.startViewTransition).toHaveBeenCalledTimes(1)
   })
 
-  it('changes page at once in a browser without the API', () => {
-    Reflect.deleteProperty(document, 'startViewTransition')
+  it('changes page at once when the settings ask for less motion', () => {
+    setMouvement('reduced')
     open()
     act(() => screen.getByText('Suite').click())
     expect(screen.getByText('Retour')).toBeInTheDocument()
+    expect(Element.prototype.animate).not.toHaveBeenCalled()
   })
 })

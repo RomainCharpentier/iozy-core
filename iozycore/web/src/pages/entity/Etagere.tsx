@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { Jaquette } from '@/common/components/Jaquette'
-import { mouvementReduit } from '@/common/lib/volJaquette'
+import { mouvementReduit } from '@/common/lib/motion'
 import { tonDe } from '@/common/lib/teinte/useTeinteJaquette'
 import type { VolumeAffiche } from './GrilleVolumes'
 import { ECART_DOS, MARGE_ETAGE, dosParEtage, formatEtagere, plageDeTomes, positionTranche, repartirEnEtages } from './etages'

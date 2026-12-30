@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
+import { mouvementReduit } from '@/common/lib/motion'
 import { Tuile } from '@/common/components/Tuile'
 
 /** A cover in a row. */
@@ -40,7 +41,7 @@ export function Rangee({
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [objets.length])
-  const move = (way: 1 | -1) => row.current?.scrollBy({ left: way * row.current.clientWidth * 0.8, behavior: 'smooth' })
+  const move = (way: 1 | -1) => row.current?.scrollBy({ left: way * row.current.clientWidth * 0.8, behavior: mouvementReduit() ? 'auto' : 'smooth' })
 
   return (
     <div className="relative">

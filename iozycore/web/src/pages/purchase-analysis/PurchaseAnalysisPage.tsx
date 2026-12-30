@@ -29,6 +29,7 @@ import { PurchaseAnalysisResultCard } from './PurchaseAnalysisResultCard'
 import { PreferencesSection } from './PreferencesSection'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
+import { mouvementReduit } from '@/common/lib/motion'
 import { formaterEuros } from '@/common/lib/formats'
 import { invalidateAfterPurchaseAnalysis } from '@/common/lib/invalidations'
 
@@ -387,7 +388,7 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
     if (titre) {
       const rect = titre.getBoundingClientRect()
       if (rect.top < 0 || rect.bottom > window.innerHeight) {
-        const doux = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        const doux = mouvementReduit() ? 'auto' : 'smooth'
         titre.scrollIntoView({ behavior: doux, block: 'center' })
       }
       // The focus announces the arrival to screen readers, which the scroll

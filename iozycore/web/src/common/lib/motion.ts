@@ -1,0 +1,46 @@
+import { useSyncExternalStore } from 'react'
+
+/** "What the system says", or less motion whatever it says. Kept on this device. */
+export type PreferenceMouvement = 'system' | 'reduced'
+
+const STORAGE_KEY = 'iozycore.motion'
+const abonnes = new Set<() => void>()
+
+function lireStocke(): PreferenceMouvement {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === 'reduced' ? 'reduced' : 'system'
+  } catch {
+    return 'system'
+  }
+}
+
+let courante = lireStocke()
+
+/** Writes the choice on <html>, where the style sheet reads it (see index.css). */
+export function appliquerMouvement(): void {
+  if (courante === 'reduced') document.documentElement.dataset.mouvement = 'reduit'
+  else delete document.documentElement.dataset.mouvement
+}
+
+export function setMouvement(preference: PreferenceMouvement): void {
+  courante = preference
+  try {
+    window.localStorage.setItem(STORAGE_KEY, preference)
+  } catch {
+    // Kept for this visit only.
+  }
+  appliquerMouvement()
+  for (const rappel of abonnes) rappel()
+}
+
+export function useMouvement(): PreferenceMouvement {
+  return useSyncExternalStore((rappel) => {
+    abonnes.add(rappel)
+    return () => abonnes.delete(rappel)
+  }, () => courante)
+}
+
+export function mouvementReduit(): boolean {
+  if (courante === 'reduced') return true
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}

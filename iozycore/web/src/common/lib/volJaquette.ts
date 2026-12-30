@@ -1,109 +1,96 @@
 import { flushSync } from 'react-dom'
+import { mouvementReduit } from './motion'
 
-const NOM_DU_VOL = 'vol-jaquette'
 /** The cover of a detail page: where a flight from a shelf lands. */
 const CIBLE_FICHE = '[data-cible-vol]'
-/** The new page is there: its blocks, not the empty box shown while its code loads. */
-const PAGE_ARRIVEE = 'main[data-grille] > :not([data-en-attente])'
-/** A page that is slower than this fades in on its own: a frozen screen is worse. Above the 300 ms React holds an empty box. */
-const ATTENTE_PAGE_MS = 400
+/** The cover waits where it was clicked while its page comes; past this it gives up. */
+const ATTENTE_CIBLE_MS = 1200
+const DUREE_VOL_MS = 520
 
-export function mouvementReduit(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
+/** Where the next page comes from: the right, the left, below, or nowhere while a cover flies to it. */
+export type Sens = 'avant' | 'arriere' | 'monte' | 'vol'
 
-function attendreLaCible(selecteur: string, delaiMax: number): Promise<HTMLElement | null> {
-  return new Promise((resolve) => {
-    const depart = Date.now()
-    const chercher = () => {
-      const cible = document.querySelector<HTMLElement>(selecteur)
-      if (cible || Date.now() - depart >= delaiMax) resolve(cible)
-      else window.setTimeout(chercher, 16)
-    }
-    chercher()
-  })
-}
-
-/** The new page is being put in place: a change of address then belongs to the same movement. */
-let miseEnPlace = false
-let mouvement = 0
-
-/** Where the next page comes from: the right, the left, or below. */
-export type Sens = 'avant' | 'arriere' | 'monte'
+let oubli = 0
 
 /**
- * Runs `afficher` between two pictures of the screen. `data-page` on <html>
- * says to the style sheet that a page changes, not the theme nor the profile.
+ * Says to the style sheet, on <html>, which way the blocks of the next page
+ * come in. Kept a moment, so a block that waited for the server moves too.
  */
-function croiserLesPages(sens: Sens, afficher: () => Promise<void>): Promise<void> {
-  const numero = ++mouvement
-  const racine = document.documentElement
-  racine.dataset.page = sens
-  const transition = document.startViewTransition(async () => {
-    miseEnPlace = true
-    try {
-      await afficher()
-      // The page arrives as a whole: its blocks do not fade in a second time.
-      for (const bloc of document.querySelectorAll('main[data-grille] > *')) {
-        for (const animation of bloc.getAnimations()) {
-          if ((animation as CSSAnimation).animationName === 'entree-ecran') animation.finish()
-        }
-      }
-    } finally {
-      miseEnPlace = false
-    }
-  })
-  // Cut short by the next one: expected, not an error to report.
-  transition.ready.catch(() => {})
-  const finir = () => {
-    if (numero === mouvement) delete racine.dataset.page
+export function direLeSens(sens: Sens): void {
+  document.documentElement.dataset.page = sens
+  window.clearTimeout(oubli)
+  oubli = window.setTimeout(() => delete document.documentElement.dataset.page, 1500)
+}
+
+/** The target once it stands still: a scroll put back, or an image that arrives, moves it. */
+async function attendreLaCible(selecteur: string): Promise<HTMLElement | null> {
+  const depart = Date.now()
+  let avant = ''
+  while (Date.now() - depart < ATTENTE_CIBLE_MS) {
+    const cible = document.querySelector<HTMLElement>(selecteur)
+    // A shelf that was just off screen skips its rendering: it would have no place yet.
+    cible?.closest<HTMLElement>('[data-rangee]')?.style.setProperty('content-visibility', 'visible')
+    const { left, top, width, height } = cible?.getBoundingClientRect() ?? new DOMRect()
+    const place = [left, top, width, height].map(Math.round).join()
+    if (height > 0 && place === avant) return cible
+    avant = place
+    await new Promise((suite) => window.setTimeout(suite, 30))
   }
-  return transition.finished.then(finir, finir)
+  return null
 }
 
-function sansMouvement(): boolean {
-  return miseEnPlace || typeof document.startViewTransition !== 'function' || mouvementReduit()
-}
+let enVol = false
 
-/** Changes page: the old one leaves, the new one takes its place. */
-export function changerDePage(afficher: () => void, sens: Sens): void {
-  if (sansMouvement()) return afficher()
-  void croiserLesPages(sens, async () => {
-    flushSync(afficher)
-    await attendreLaCible(PAGE_ARRIVEE, ATTENTE_PAGE_MS)
-  })
+/** A cover is on its way: the page behind it changes at once. */
+export function volEnCours(): boolean {
+  return enVol
 }
 
 /**
  * Changes page while a cover flies to its new place: from the shelf to the
- * detail page, and back.
- *
- * Without the API, or with reduced motion, it is a plain navigation. When the
- * page takes too long to come, the screen only crossfades: a frozen screen is
- * worse than a missing flight, so the wait stays short.
+ * detail page, and back. A copy of the cover flies above the page, so nothing
+ * freezes while the page comes.
  */
 export function naviguerAvecVol(
   source: HTMLElement | null,
   naviguer: () => void,
   selecteurCible: string = CIBLE_FICHE,
 ): void {
-  if (!source || sansMouvement()) return naviguer()
-  source.style.setProperty('view-transition-name', NOM_DU_VOL)
-  let cible: HTMLElement | null = null
-  let etagere: HTMLElement | null = null
-  const fini = croiserLesPages('monte', async () => {
-    source.style.removeProperty('view-transition-name')
-    flushSync(naviguer)
-    cible = await attendreLaCible(selecteurCible, 450)
-    cible?.style.setProperty('view-transition-name', NOM_DU_VOL)
-    // A shelf that was just off screen skips its rendering, and a skipped element cannot be a target.
-    etagere = cible?.closest<HTMLElement>('[data-rangee]') ?? null
-    etagere?.style.setProperty('content-visibility', 'visible')
-  })
-  void fini.then(() => {
-    cible?.style.removeProperty('view-transition-name')
-    etagere?.style.removeProperty('content-visibility')
-  })
+  const image = source?.querySelector('img')
+  if (!source || !image || enVol || mouvementReduit() || typeof source.animate !== 'function') return naviguer()
+  const de = source.getBoundingClientRect()
+  const copie = document.createElement('img')
+  copie.src = image.currentSrc || image.src
+  copie.alt = ''
+  copie.setAttribute('aria-hidden', 'true')
+  const poser = ({ left, top, width, height }: DOMRect, rayon: string) =>
+    Object.assign(copie.style, {
+      position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`,
+      maxWidth: 'none', objectFit: 'cover', borderRadius: rayon, zIndex: '35', pointerEvents: 'none', transformOrigin: '0 0',
+    })
+  poser(de, getComputedStyle(source).borderRadius)
+  document.body.append(copie)
+  enVol = true
+  direLeSens('vol')
+  naviguer()
+  void (async () => {
+    const cible = await attendreLaCible(selecteurCible)
+    const vers = cible?.getBoundingClientRect()
+    enVol = false
+    if (!cible || !vers || vers.bottom < 0 || vers.top > window.innerHeight) {
+      await copie.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished.catch(() => {})
+    } else {
+      cible.style.visibility = 'hidden'
+      poser(vers, getComputedStyle(cible).borderRadius)
+      const depart = `translate(${de.left - vers.left}px, ${de.top - vers.top}px) scale(${de.width / vers.width}, ${de.height / vers.height})`
+      await copie
+        .animate([{ transform: depart }, { transform: 'none' }], { duration: DUREE_VOL_MS, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' })
+        .finished.catch(() => {})
+      cible.style.removeProperty('visibility')
+    }
+    copie.remove()
+    cible?.closest<HTMLElement>('[data-rangee]')?.style.removeProperty('content-visibility')
+  })()
 }
 
 function effacerLesVols(conteneur: HTMLElement): void {
@@ -124,7 +111,7 @@ let dernier: ViewTransition | null = null
 /**
  * Changes a page in place while everything marked `data-vol` glides from where
  * it was to where it goes; the rest crossfades. The names live only for the
- * time of the move, so the theme switch and the flight to a work ignore them.
+ * time of the move, so the theme switch ignores them.
  */
 export function changerAvecVols(conteneur: HTMLElement | null, changer: () => void): void {
   if (!conteneur || typeof document.startViewTransition !== 'function' || mouvementReduit()) {

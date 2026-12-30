@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { mouvementReduit } from './motion'
 import { annoncerChoix } from './preferencesCompte'
 import type { ApparenceCompte } from '@/common/api/auth'
 
@@ -130,9 +131,7 @@ function basculer(theme: Theme): void {
     for (const rappel of abonnes) rappel()
   }
   const document_ = document as Document & { startViewTransition?: (update: () => void) => unknown }
-  const mouvementReduit =
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (typeof document_.startViewTransition === 'function' && !mouvementReduit) {
+  if (typeof document_.startViewTransition === 'function' && !mouvementReduit()) {
     document_.startViewTransition(appliquer)
   } else {
     appliquer()

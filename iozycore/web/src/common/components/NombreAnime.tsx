@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { mouvementReduit } from '@/common/lib/motion'
 
 /** True when the person accepts motion. No `matchMedia` (tests, old browsers) counts as no. */
 function mouvementAutorise(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+  return typeof window.matchMedia === 'function' && !mouvementReduit()
 }
 
 /**

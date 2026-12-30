@@ -1,4 +1,4 @@
-import { mouvementReduit } from '@/common/lib/volJaquette'
+import { mouvementReduit } from '@/common/lib/motion'
 
 const COURBE = 'cubic-bezier(.2,.8,.2,1)'
 

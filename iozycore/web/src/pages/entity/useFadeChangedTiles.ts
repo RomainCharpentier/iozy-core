@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { mouvementReduit } from '@/common/lib/volJaquette'
+import { mouvementReduit } from '@/common/lib/motion'
 import type { WorkElementDto } from '@/common/types/api'
 
 /** Fades in the tiles that were just added or removed. The others do not move, and opening the page plays nothing. */

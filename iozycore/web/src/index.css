@@ -551,6 +551,13 @@ button, a, input, textarea, select {
   }
 }
 
+@keyframes page-entree {
+  from {
+    opacity: 0;
+    transform: translate(var(--page-x, 0px), var(--page-y, 0px));
+  }
+}
+
 @keyframes entree-feuille {
   from {
     opacity: 0;
@@ -594,6 +601,32 @@ button, a, input, textarea, select {
 @layer base {
   main[data-grille] > * {
     animation: entree-ecran 200ms var(--ease-sortie) backwards;
+  }
+  /* A new page: its blocks come from the side of its tab, or from below, one
+     after the other (see app/PageTransitions). A fixed block would lose its place. */
+  html[data-page] main[data-grille] > :not(.fixed) {
+    animation: page-entree 520ms calc(var(--bloc, 0) * 60ms) var(--ease-sortie) backwards;
+  }
+  html[data-page] main[data-grille] {
+    overflow-x: clip;
+  }
+  html[data-page] main[data-grille] > :nth-child(2) {
+    --bloc: 1;
+  }
+  html[data-page] main[data-grille] > :nth-child(3) {
+    --bloc: 2;
+  }
+  html[data-page] main[data-grille] > :nth-child(n + 4) {
+    --bloc: 3;
+  }
+  html[data-page='avant'] {
+    --page-x: clamp(64px, 9vw, 180px);
+  }
+  html[data-page='arriere'] {
+    --page-x: calc(-1 * clamp(64px, 9vw, 180px));
+  }
+  html[data-page='monte'] {
+    --page-y: 64px;
   }
 }
 
@@ -670,6 +703,19 @@ html:active-view-transition * {
   transition: none !important;
 }
 
+/* "Réduites" in the settings (lib/motion): what the charter does for a system that asks for it. */
+[data-mouvement='reduit'] :is(*, *::before, *::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rangee-entree > li {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -876,16 +922,6 @@ html:active-view-transition * {
 [data-affichage='compact'] .salle-titre {
   font-size: var(--text-section);
 }
-::view-transition-group(vol-jaquette) {
-  z-index: 3;
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-::view-transition-old(vol-jaquette),
-::view-transition-new(vol-jaquette) {
-  height: 100%;
-  object-fit: cover;
-}
 /* The profile moves in place (see changerAvecVols): what is named glides, what
    leaves goes first, what comes rises a little after. A click during the move
    still reaches the page. */
@@ -921,61 +957,6 @@ html:active-view-transition * {
   }
 }
 
-/* A page leaves, the next one comes from the side of its tab, or rises when it
-   has none (see app/PageTransitions). The bars stay where they are, above, and
-   the pill of the current tab slides to the next. */
-html[data-page]::view-transition {
-  background: var(--color-background);
-}
-html[data-page]::view-transition-old(root) {
-  animation: page-sortie 150ms ease-out both;
-}
-html[data-page]::view-transition-new(root) {
-  animation: page-entree 480ms 100ms var(--ease-sortie) both;
-}
-html[data-page='avant'] {
-  --page-pas: clamp(64px, 9vw, 180px);
-}
-html[data-page='arriere'] {
-  --page-pas: calc(-1 * clamp(64px, 9vw, 180px));
-}
-html[data-page='monte'] {
-  --page-monte: 64px;
-}
-html[data-page] :is(.iozy-barre, .iozy-onglets) {
-  view-transition-name: barre;
-}
-html[data-page] :is(.iozy-barre__lien, .iozy-onglets__onglet)[aria-current='page'] {
-  view-transition-name: onglet;
-}
-::view-transition-group(barre),
-::view-transition-group(onglet) {
-  z-index: 4;
-  animation-duration: 420ms;
-}
-/* The picture of the glass is a square: the thumb bar keeps its round corners. */
-@media (width < 64rem) {
-  ::view-transition-group(barre) {
-    overflow: clip;
-    border-radius: 26px;
-  }
-}
-::view-transition-old(onglet),
-::view-transition-new(onglet) {
-  height: 100%;
-}
-@keyframes page-sortie {
-  to {
-    opacity: 0;
-    transform: translateX(calc(var(--page-pas, 0px) / -2));
-  }
-}
-@keyframes page-entree {
-  from {
-    opacity: 0;
-    transform: translate(var(--page-pas, 0px), var(--page-monte, 0px));
-  }
-}
 @keyframes jaquette-pose {
   from {
     opacity: 0;

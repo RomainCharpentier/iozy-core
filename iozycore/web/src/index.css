@@ -878,7 +878,7 @@ html:active-view-transition * {
 }
 ::view-transition-group(vol-jaquette) {
   z-index: 3;
-  animation-duration: 420ms;
+  animation-duration: 560ms;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 ::view-transition-old(vol-jaquette),
@@ -921,16 +921,26 @@ html:active-view-transition * {
   }
 }
 
-/* A page leaves, the next one rises (see app/PageTransitions). The bars stay
-   where they are, above, and the pill of the current tab slides to the next. */
+/* A page leaves, the next one comes from the side of its tab, or rises when it
+   has none (see app/PageTransitions). The bars stay where they are, above, and
+   the pill of the current tab slides to the next. */
 html[data-page]::view-transition {
   background: var(--color-background);
 }
 html[data-page]::view-transition-old(root) {
-  animation: vol-sortie 130ms ease-out both;
+  animation: page-sortie 150ms ease-out both;
 }
 html[data-page]::view-transition-new(root) {
-  animation: page-entree 340ms 60ms var(--ease-sortie) both;
+  animation: page-entree 480ms 100ms var(--ease-sortie) both;
+}
+html[data-page='avant'] {
+  --page-pas: clamp(64px, 9vw, 180px);
+}
+html[data-page='arriere'] {
+  --page-pas: calc(-1 * clamp(64px, 9vw, 180px));
+}
+html[data-page='monte'] {
+  --page-monte: 64px;
 }
 html[data-page] :is(.iozy-barre, .iozy-onglets) {
   view-transition-name: barre;
@@ -941,7 +951,7 @@ html[data-page] :is(.iozy-barre__lien, .iozy-onglets__onglet)[aria-current='page
 ::view-transition-group(barre),
 ::view-transition-group(onglet) {
   z-index: 4;
-  animation-duration: 340ms;
+  animation-duration: 420ms;
 }
 /* The picture of the glass is a square: the thumb bar keeps its round corners. */
 @media (width < 64rem) {
@@ -954,17 +964,29 @@ html[data-page] :is(.iozy-barre__lien, .iozy-onglets__onglet)[aria-current='page
 ::view-transition-new(onglet) {
   height: 100%;
 }
+@keyframes page-sortie {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-pas, 0px) / -2));
+  }
+}
 @keyframes page-entree {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translate(var(--page-pas, 0px), var(--page-monte, 0px));
+  }
+}
+@keyframes jaquette-pose {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.9);
   }
 }
 
 /* The covers of a row settle one after the other; past the tenth, all together. */
 .rangee-entree > li {
   --rang: 10;
-  animation: entree-douce 380ms calc(var(--rang) * 28ms) var(--ease-sortie) backwards;
+  animation: jaquette-pose 560ms calc(var(--rang) * 45ms) var(--ease-sortie) backwards;
 }
 .rangee-entree > li:nth-child(1) {
   --rang: 0;

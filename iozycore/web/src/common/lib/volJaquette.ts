@@ -28,14 +28,17 @@ function attendreLaCible(selecteur: string, delaiMax: number): Promise<HTMLEleme
 let miseEnPlace = false
 let mouvement = 0
 
+/** Where the next page comes from: the right, the left, or below. */
+export type Sens = 'avant' | 'arriere' | 'monte'
+
 /**
  * Runs `afficher` between two pictures of the screen. `data-page` on <html>
  * says to the style sheet that a page changes, not the theme nor the profile.
  */
-function croiserLesPages(afficher: () => Promise<void>): Promise<void> {
+function croiserLesPages(sens: Sens, afficher: () => Promise<void>): Promise<void> {
   const numero = ++mouvement
   const racine = document.documentElement
-  racine.dataset.page = ''
+  racine.dataset.page = sens
   const transition = document.startViewTransition(async () => {
     miseEnPlace = true
     try {
@@ -62,10 +65,10 @@ function sansMouvement(): boolean {
   return miseEnPlace || typeof document.startViewTransition !== 'function' || mouvementReduit()
 }
 
-/** Changes page: the old one leaves, the new one rises. */
-export function changerDePage(afficher: () => void): void {
+/** Changes page: the old one leaves, the new one takes its place. */
+export function changerDePage(afficher: () => void, sens: Sens): void {
   if (sansMouvement()) return afficher()
-  void croiserLesPages(async () => {
+  void croiserLesPages(sens, async () => {
     flushSync(afficher)
     await attendreLaCible(PAGE_ARRIVEE, ATTENTE_PAGE_MS)
   })
@@ -88,7 +91,7 @@ export function naviguerAvecVol(
   source.style.setProperty('view-transition-name', NOM_DU_VOL)
   let cible: HTMLElement | null = null
   let etagere: HTMLElement | null = null
-  const fini = croiserLesPages(async () => {
+  const fini = croiserLesPages('monte', async () => {
     source.style.removeProperty('view-transition-name')
     flushSync(naviguer)
     cible = await attendreLaCible(selecteurCible, 450)

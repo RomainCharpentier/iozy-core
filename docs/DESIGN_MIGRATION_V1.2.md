@@ -4879,10 +4879,11 @@ Constat du propriétaire (2026-12-30) : un clic sur le champ ouvrait une page, �
 
 - Demande du propriétaire : des transitions entre les pages, plus de fluidité. Une page avait une entrée, jamais de sortie.
 - `app/PageTransitions` tient l'ancienne page jusqu'à ce que le navigateur l'ait photographiée, puis croise les deux
-  (View Transitions) : l'ancienne s'efface, la nouvelle monte. Les barres ne bougent pas, la pastille de l'onglet glisse.
+  (View Transitions) : la nouvelle glisse du côté de son onglet, ou monte vers une fiche. Les barres ne bougent pas, la pastille de l'onglet glisse.
 - La jaquette cliquée vole vers sa fiche depuis toutes les pages, plus seulement depuis Collection. La fiche avait perdu
   sa cible (`data-cible-vol`) : le vol ne se voyait plus.
 - Les jaquettes d'une rangée se posent l'une après l'autre.
 - Les six pages voisines se chargent une seconde après l'ouverture : la première visite figeait l'écran 330 ms, 36 ms depuis.
 - Le retour du navigateur reste direct (il remet lui-même le défilement). Sans l'API ou avec le mouvement réduit, rien ne change.
-- Vérifié dans Chromium avec des données simulées, à 1 280, 1 920 et 390 px, en sombre et en clair. Pas vérifié : Firefox, les parcours e2e.
+- Vérifié dans Chromium avec des données simulées, à 1 280, 1 920 et 390 px, en sombre et en clair, puis dans Zen (Firefox 162). Pas vérifié : les parcours e2e.
+- Repris le même jour : 18 px en 340 ms ne se voyaient pas à 1 920 px (« je vois pas de diff »). Le pas suit la largeur (64 à 180 px), les jaquettes montent de 32 px.

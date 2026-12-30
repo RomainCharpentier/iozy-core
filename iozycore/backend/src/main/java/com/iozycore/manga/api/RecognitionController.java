@@ -144,7 +144,8 @@ public class RecognitionController {
     public record AnalyzeListingResponse(String visionStatus, List<RecognizedItemResponse> items,
                                           int unidentifiedCount, int notInCatalogCount, int textItemCount,
                                           int analyzedImageCount, int requestedImageCount,
-                                          Integer announcedVolumeCount, String announcedSeriesTitle) {
+                                          Integer announcedVolumeCount, String announcedSeriesTitle,
+                                          String announcedEdition) {
     }
 
     @Operation(summary = "Detect the items of a listing. The title and the description are ALWAYS read, "
@@ -265,6 +266,7 @@ public class RecognitionController {
                 // unrolling 1 to 9 would make up a purchase verdict computed on
                 // volumes that nobody has seen.
                 analyse.announcedVolumeCount(),
-                analyse.announcedSeriesTitle());
+                analyse.announcedSeriesTitle(),
+                analyse.announcedEdition());
     }
 }

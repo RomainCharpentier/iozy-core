@@ -532,7 +532,7 @@ class RecognitionHttpContractTest extends HttpContractTestBase {
         serieCataloguee("Naruto");
 
         mockMvc.perform(post(ROUTE).contentType("application/json")
-                        .content(json(texteSeul("9 tomes de Naruto"))))
+                        .content(json(texteSeul("9 tomes de Naruto Perfect Edition"))))
                 .andExpect(status().isOk())
                 // No proposal: unrolling 1 to 9 would make up a purchase
                 // verdict computed on volumes that nobody has seen.
@@ -540,7 +540,8 @@ class RecognitionHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.textItemCount").value(0))
                 // But what the listing really says is kept.
                 .andExpect(jsonPath("$.announcedVolumeCount").value(9))
-                .andExpect(jsonPath("$.announcedSeriesTitle").value("Naruto"));
+                .andExpect(jsonPath("$.announcedSeriesTitle").value("Naruto"))
+                .andExpect(jsonPath("$.announcedEdition").value("Perfect Edition"));
     }
 
     @Test

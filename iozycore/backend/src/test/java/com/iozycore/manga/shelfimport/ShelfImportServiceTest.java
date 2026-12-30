@@ -43,7 +43,7 @@ class ShelfImportServiceTest {
 
     private ShelfImportService service(ResolvedItem... lus) {
         return new ShelfImportService((photos, demandees) -> new ListingRecognitionService.Analysis(
-                RecognitionStatus.OK, List.of(lus), 0, 0, photos.size(), demandees, null, null),
+                RecognitionStatus.OK, List.of(lus), 0, 0, photos.size(), demandees, null, null, null),
                 catalogue, ajout);
     }
 

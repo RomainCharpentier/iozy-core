@@ -75,10 +75,11 @@ public class ListingRecognitionService {
      *                      ("9 tomes de Naruto") - null otherwise. Never accompanied by items:
      *                      when the numbers are known, they are authoritative
      * @param announcedSeriesTitle the series named in this case, null if the title names none
+     * @param announcedEdition     the edition named next to this series, null if the title names none
      */
     public record Analysis(RecognitionStatus visionStatus, List<ResolvedItem> items, int unidentifiedCount,
                             int textItemCount, int analyzedImageCount, int requestedImageCount,
-                            Integer announcedVolumeCount, String announcedSeriesTitle) {
+                            Integer announcedVolumeCount, String announcedSeriesTitle, String announcedEdition) {
 
         public Analysis {
             items = items == null ? List.of() : List.copyOf(items);
@@ -205,7 +206,8 @@ public class ListingRecognitionService {
         return new Analysis(visionStatus, resolus, nonIdentifies, texte.items().size(),
                 imagesLues, imagesDemandees,
                 questionEncoreOuverte ? texte.announcedVolumeCount() : null,
-                questionEncoreOuverte ? texte.announcedSeriesTitle() : null);
+                questionEncoreOuverte ? texte.announcedSeriesTitle() : null,
+                questionEncoreOuverte ? texte.announcedEdition() : null);
     }
 
     private ImageRecognitionProvider premierMoteurDisponible() {

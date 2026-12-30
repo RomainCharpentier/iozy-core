@@ -3,7 +3,10 @@ package com.iozycore.manga.infrastructure.deals.gemini;
 import com.iozycore.manga.domain.deals.AiPriceEstimate;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.ConfidenceLevel;
+import com.iozycore.manga.domain.deals.ListingItem;
 import com.iozycore.core.testing.GeminiClients;
+import com.iozycore.core.testing.InMemoryAiResponseCache;
+import com.iozycore.core.testing.ScriptedGeminiTransport;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -36,6 +39,20 @@ class GeminiMarketPriceAdvisorTest {
         Optional<AiPriceEstimate> estimate = advisor.estimateMarketPrice("Vinland Saga", "Deluxe", Condition.GOOD);
 
         assertThat(estimate).isEmpty();
+    }
+
+    @Test
+    void an_edition_not_given_is_asked_as_such_and_never_as_an_edition_name() {
+        ScriptedGeminiTransport transport = new ScriptedGeminiTransport()
+                .then(ScriptedGeminiTransport.answer("{\"pricePerVolume\": 3.5, \"confidence\": \"HIGH\"}"));
+        GeminiMarketPriceAdvisor advisor = new GeminiMarketPriceAdvisor(
+                GeminiClients.scripted(transport, new InMemoryAiResponseCache()));
+
+        advisor.estimateMarketPrice("Naruto", ListingItem.EDITION_INCONNUE, Condition.GOOD);
+        advisor.estimateMarketPrice("Naruto", "Perfect Edition", Condition.GOOD);
+
+        assertThat(transport.prompts().get(0)).contains("édition non précisée").doesNotContain("Édition inconnue");
+        assertThat(transport.prompts().get(1)).contains("édition \"Perfect Edition\"");
     }
 
     @Test

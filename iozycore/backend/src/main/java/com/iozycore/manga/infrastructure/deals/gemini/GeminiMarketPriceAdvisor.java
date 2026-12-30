@@ -6,6 +6,7 @@ import com.iozycore.manga.domain.deals.AiMarketPriceAdvisor;
 import com.iozycore.manga.domain.deals.AiPriceEstimate;
 import com.iozycore.manga.domain.deals.Condition;
 import com.iozycore.manga.domain.deals.ConfidenceLevel;
+import com.iozycore.manga.domain.deals.ListingItem;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -26,7 +27,7 @@ public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
 
     private static final String PROMPT_TEMPLATE = """
             Tu es un expert du marché de l'occasion des mangas en France (Vinted, Leboncoin, forums de collectionneurs). \
-            Pour la série "%s", édition "%s", un tome en état "%s" (échelle interne, du plus proche du neuf au plus abîmé : \
+            Pour la série "%s", %s, un tome en état "%s" (échelle interne, du plus proche du neuf au plus abîmé : \
             MINT_SEALED, LIKE_NEW, VERY_GOOD, GOOD, ACCEPTABLE, VISIBLE_DEFECTS), réponds UNIQUEMENT avec un objet JSON \
             (aucun texte autour) avec exactement ces clés :
             {
@@ -36,6 +37,10 @@ public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
             }
             Règle impérative : ne JAMAIS inventer un chiffre plausible. Mets null pour pricePerVolume si tu n'es pas \
             raisonnablement certain plutôt que de deviner - une valeur absente est bien plus utile qu'une valeur fausse ici.""";
+
+    /** Told as an edition name, "Édition inconnue" made the model answer "I do not know" for any series. */
+    private static final String EDITION_NOT_GIVEN = "édition non précisée par l'annonce (retiens l'édition "
+            + "française courante, sauf si le titre en nomme une)";
 
     private final GeminiClient gemini;
     private final ObjectMapper objectMapper = GeminiRequests.ANSWER_MAPPER;
@@ -51,7 +56,9 @@ public class GeminiMarketPriceAdvisor implements AiMarketPriceAdvisor {
      */
     @Override
     public Optional<AiPriceEstimate> estimateMarketPrice(String seriesTitle, String editionName, Condition condition) {
-        return gemini.ask(null, PROMPT_TEMPLATE.formatted(seriesTitle, editionName, condition.name()),
+        String edition = ListingItem.EDITION_INCONNUE.equalsIgnoreCase(editionName)
+                ? EDITION_NOT_GIVEN : "édition \"%s\"".formatted(editionName);
+        return gemini.ask(null, PROMPT_TEMPLATE.formatted(seriesTitle, edition, condition.name()),
                 this::readEstimate).optional();
     }
 

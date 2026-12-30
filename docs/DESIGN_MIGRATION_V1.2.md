@@ -4858,3 +4858,11 @@ Constat du propriétaire (2026-12-30) : « tout est un peu trop gros, surtout la
 - La barre du haut passe de 52 à 46 px, ses textes de 16 à 14 px (la taille d'IozyTest), le logo de 44 à 34 px, l'avatar de 52 à 42 px.
 - Avec une souris, dès 1 024 px de large, tout est à 87,5 % (remplace les 92,5 % du lot 518). Au doigt, rien ne change. Les petits textes ne descendent pas sous 11,5 px.
 - Les étagères de Collection passent de 180 à 160 px de haut.
+
+## Lot 520 : un prix conseillé sans les photos
+
+Constat du propriétaire (2026-12-30) sur l'annonce « FR - Lot dragon ball full color - 6 tomes » : quota d'images atteint, aucun prix conseillé, alors que le titre suffit.
+
+- Quota : Google le compte par modèle (20 questions par jour pour le principal). Le modèle épuisé passe la main au modèle de repli, pour les photos comme pour les textes. Le quota du jour n'est plus réessayé pour rien.
+- Titre : « FR » et « VF » ne font plus partie de la série, « Full Color » est lu comme une édition. « Renseigner les tomes » remplit aussi l'édition (`announcedEdition`).
+- Édition inconnue : l'IA estime l'édition courante au lieu de répondre « je ne sais pas ».

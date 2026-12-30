@@ -148,6 +148,17 @@ class ListingTextRecognizerTest {
     }
 
     @Test
+    void a_real_listing_gives_its_series_and_its_edition_without_any_photo() {
+        // Vinted, 2026-12-30: "FR" was taken for a part of the series, and the edition was lost.
+        ListingTextRecognizer.TextReading reading =
+                ListingTextRecognizer.read("FR - Lot dragon ball full color - 6 tomes", null);
+
+        assertThat(reading.announcedVolumeCount()).isEqualTo(6);
+        assertThat(reading.announcedSeriesTitle()).isEqualTo("dragon ball");
+        assertThat(reading.announcedEdition()).isEqualTo("Full Color");
+    }
+
+    @Test
     void a_count_without_an_identifiable_work_keeps_the_count_and_drops_the_series() {
         // "lot de 9 mangas" names no work. The number stays true and
         // will serve to check the entry; making up a "mangas" series

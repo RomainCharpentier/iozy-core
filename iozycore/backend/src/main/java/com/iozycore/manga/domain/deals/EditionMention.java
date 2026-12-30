@@ -116,6 +116,10 @@ public final class EditionMention {
     private static final Pattern RANG_SEUL = Pattern.compile(
             "\\b(perfect|deluxe|prestige|collector|kanzenban|bunko)\\b", DRAPEAUX);
 
+    /** "Full Color", the colour print run of Dragon Ball: two words, so out of reach of the one-word patterns. */
+    private static final Pattern FULL_COLOR = Pattern.compile(
+            "\\b(?:[ée]ditions?\\s+)?full[\\s-]colou?r(?:\\s+[ée]ditions?)?\\b", DRAPEAUX);
+
     /**
      * What a title says about its edition, and what is left of it without that.
      *
@@ -149,6 +153,12 @@ public final class EditionMention {
     public static Lecture lire(String titre) {
         if (titre == null || titre.isBlank()) {
             return Lecture.aucune(titre);
+        }
+
+        // 0. Before the others: "édition Full Color" would read as an edition "Full".
+        Matcher fullColor = FULL_COLOR.matcher(titre);
+        if (fullColor.find()) {
+            return new Lecture("Full Color", retirer(titre, fullColor.start(), fullColor.end()), fullColor.group());
         }
 
         // 1. "édition Hokage": the only case where an unknown word is accepted,

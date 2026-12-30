@@ -92,6 +92,8 @@ export interface AnalyzeListingResponse {
   announcedVolumeCount: number | null
   /** The series named in this case, `null` if the title designates none. */
   announcedSeriesTitle: string | null
+  /** The edition named next to this series, `null` if the title names none. */
+  announcedEdition: string | null
 }
 
 export interface AnalyzeListingRequest {

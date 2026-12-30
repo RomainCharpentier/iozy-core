@@ -21,7 +21,7 @@ function read(title: string, byPhotos: boolean): AnalyzeListingResponse {
   return { visionStatus: byPhotos ? 'SUCCESS' : null, items: [item], unidentifiedCount: 0, notInCatalogCount: 0 } as unknown as AnalyzeListingResponse
 }
 
-function panel(title: string) {
+function panel(title: string, onPrefillSeries: (series: string, edition: string | null) => void = () => {}) {
   return (
     <QueryClientProvider client={client}>
       <ListingDetectionPanel
@@ -30,7 +30,7 @@ function panel(title: string) {
         imageUrls={[]}
         dejaDansLeLot={() => false}
         onConfirm={() => {}}
-        onPrefillSeries={() => {}}
+        onPrefillSeries={onPrefillSeries}
         tomesDansLeLot={0}
       />
     </QueryClientProvider>
@@ -67,4 +67,16 @@ it('keeps what the photos found when the title is typed afterwards', async () =>
   await new Promise((done) => setTimeout(done, 50))
 
   expect(screen.getAllByText(/Monster/).length).toBeGreaterThan(0)
+})
+
+it('hands over the edition with the series when only the volumes are missing', async () => {
+  api.analyzeListing.mockResolvedValue({
+    ...read('', false), items: [], announcedVolumeCount: 6, announcedSeriesTitle: 'dragon ball', announcedEdition: 'Full Color',
+  })
+  const onPrefillSeries = vi.fn()
+  render(panel('FR - Lot dragon ball full color - 6 tomes', onPrefillSeries))
+
+  await userEvent.click(await screen.findByRole('button', { name: /Renseigner les tomes/ }, { timeout: 2000 }))
+
+  expect(onPrefillSeries).toHaveBeenCalledWith('dragon ball', 'Full Color')
 })

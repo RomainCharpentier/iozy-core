@@ -544,7 +544,7 @@ information manquante reste manquante.
 ### Ce qui est fait
 
 Le nombre et la série sont rapportés **à côté** des propositions, jamais
-dedans : `announcedVolumeCount` et `announcedSeriesTitle`, tous deux `null` dès
+dedans : `announcedVolumeCount`, `announcedSeriesTitle` et `announcedEdition`, tous `null` dès
 qu'un tome est identifié — les numéros font foi, et deux sources pour la même
 grandeur finiraient par se contredire.
 
@@ -553,7 +553,7 @@ L'écran en tire trois choses :
 | | |
 |---|---|
 | **Le fait** | « L'annonce indique 9 tomes de Naruto, sans dire lesquels » |
-| **Le raccourci** | Un bouton qui reprend la série lue et pose le curseur sur le champ « Tomes ». Ce champ n'est **pas** pré-rempli — ce serait inventer ce que le backend refuse d'inventer |
+| **Le raccourci** | Un bouton qui reprend la série et l'édition lues et pose le curseur sur le champ « Tomes ». Ce champ n'est **pas** pré-rempli — ce serait inventer ce que le backend refuse d'inventer |
 | **Le filet** | « Le lot en contient 6 pour 9 annoncés ». Une note, jamais un blocage : l'utilisateur peut vouloir n'en retenir qu'une partie. Mais saisir 6 là où l'annonce en annonce 9 donne un **prix par tome flatteur**, donc un verdict trop favorable |
 
 Le fait et son raccourci disparaissent dès que le lot contient quelque chose :

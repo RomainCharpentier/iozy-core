@@ -89,7 +89,7 @@ export function ListingDetectionPanel({
    * saying which volumes. Without it we would send the user to retype "Naruto",
    * a word that the title already contained and that IozyCore read.
    */
-  onPrefillSeries: (seriesTitle: string) => void
+  onPrefillSeries: (seriesTitle: string, editionName: string | null) => void
   /**
    * How many volumes the batch already contains. Only serves to compare the
    * entry with the announced number: an incomplete batch entered gives a flattering
@@ -451,7 +451,7 @@ export function ListingDetectionPanel({
           {serieAnnoncee && (
             <button
               type="button"
-              onClick={() => onPrefillSeries(serieAnnoncee)}
+              onClick={() => onPrefillSeries(serieAnnoncee, resultat?.announcedEdition ?? null)}
               className="btn-secondaire self-start"
             >
               Renseigner les tomes de {serieAnnoncee}

@@ -112,6 +112,15 @@ class EditionMentionTest {
     }
 
     @Test
+    void full_color_is_an_edition_however_it_is_written() {
+        for (String title : new String[]{"Dragon Ball full color", "Dragon Ball Full Colour",
+                "Dragon Ball édition Full Color", "Dragon Ball Full-Color Edition"}) {
+            assertThat(EditionMention.lire(title).hint()).as(title).isEqualTo("Full Color");
+            assertThat(EditionMention.lire(title).reste()).as(title).isEqualTo("Dragon Ball");
+        }
+    }
+
+    @Test
     void an_empty_qualifier_is_refused() {
         // "belle édition" names no edition. Proposing "Belle Edition"
         // would make the catalogue look for something that is not there.

@@ -87,11 +87,12 @@ public final class ListingTextParser {
     /**
      * The commercial mentions of a listing, which are not part of the name
      * of a work. Removed as <b>whole words</b>: "lot" disappears from
-     * "Lot Death Note", not from "Camelot".
+     * "Lot Death Note", not from "Camelot". "FR" and "VF" name the language
+     * of the books: "FR - Lot dragon ball" sells Dragon Ball.
      */
     private static final Pattern MOTS_COMMERCIAUX = Pattern.compile(
             "(?i)\\b(?:int[ée]grale|s[ée]rie compl[èe]te|collection compl[èe]te|lot complet|coffret|lot"
-                    + "|neuf|comme neuf|tbe|be)\\b");
+                    + "|neuf|comme neuf|tbe|be|fr|vf)\\b");
 
     /**
      * The separators that a listing puts <b>around</b> its information.

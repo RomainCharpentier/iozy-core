@@ -472,8 +472,9 @@ export function PurchaseAnalysisPage({ enPanneau = false }: { enPanneau?: boolea
    * The "Tomes" field is NOT pre-filled - deducing "1-9" from a simple
    * count would invent precisely what the backend refuses to invent.
    */
-  function prefillSerieAnnoncee(titre: string) {
+  function prefillSerieAnnoncee(titre: string, edition: string | null) {
     nameSeries(titre)
+    if (edition) setEditionName(edition)
     // After the render, otherwise the focus goes to a field that React has not
     // yet reconciled (seen on the confirmation of items, Batch 31).
     setPrefillDemande(true)

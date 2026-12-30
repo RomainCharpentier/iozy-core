@@ -80,16 +80,17 @@ public final class ListingTextRecognizer {
      *                             {@code null} otherwise. Never set at the same time as {@code items}
      * @param announcedSeriesTitle the series named by the title when only the number was missing,
      *                             {@code null} if the title names no plausible work
+     * @param announcedEdition     the edition named next to this series, {@code null} if none
      */
     public record TextReading(List<RecognizedItem> items, Integer announcedVolumeCount,
-                              String announcedSeriesTitle) {
+                              String announcedSeriesTitle, String announcedEdition) {
 
         public TextReading {
             items = items == null ? List.of() : List.copyOf(items);
         }
 
         static TextReading rien() {
-            return new TextReading(List.of(), null, null);
+            return new TextReading(List.of(), null, null, null);
         }
     }
 
@@ -99,7 +100,7 @@ public final class ListingTextRecognizer {
         // plusieursSeries.
         List<RecognizedItem> multi = plusieursSeries(title);
         if (!multi.isEmpty()) {
-            return new TextReading(multi, null, null);
+            return new TextReading(multi, null, null, null);
         }
 
         ListingTextParser.Detection detection = ListingTextParser.parse(title, description);
@@ -135,7 +136,7 @@ public final class ListingTextRecognizer {
         for (Integer numero : numeros) {
             propositions.add(RecognizedItem.fromText(serie, numero, edition, raison));
         }
-        return new TextReading(propositions, null, null);
+        return new TextReading(propositions, null, null, null);
     }
 
     /**
@@ -230,7 +231,9 @@ public final class ListingTextRecognizer {
      */
     private static TextReading nombreSeul(String title, Integer nombre) {
         String serie = ListingTextParser.probableSeriesTitle(title);
-        return new TextReading(List.of(), nombre, estUnTitreDeSerie(serie) ? serie : null);
+        return estUnTitreDeSerie(serie)
+                ? new TextReading(List.of(), nombre, serie, ListingTextParser.probableEdition(title))
+                : new TextReading(List.of(), nombre, null, null);
     }
 
     /**

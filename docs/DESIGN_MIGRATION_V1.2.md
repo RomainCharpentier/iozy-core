@@ -4895,7 +4895,7 @@ Constat du propriétaire (2026-12-30) : « les pages pop tout d'un coup ». Le l
 - Les blocs de la page sont animés eux-mêmes : l'ancienne page s'efface (120 ms), la nouvelle apparaît en fondu (320 ms), aussi au retour du navigateur.
 - Un bloc qui attendait le serveur entre de la même façon, au lieu d'apparaître.
 - Aucun glissement au changement de page : essayé puis refusé le même jour (« too much »). Le même fondu partout : l'installation des étagères à l'arrivée sur Collection part aussi.
-- Les éléments, eux, arrivent en douceur (« c'est pas mal ») : `rangee-entree` sur l'accueil, Collection, Mes manques, la fiche et les favoris du profil. Le grand chiffre de Collection et de Mes manques monte depuis zéro (`NombreAnime arrivee`).
+- Les éléments, eux, arrivent en douceur (« c'est pas mal ») : `rangee-entree` sur l'accueil, Collection, Mes manques, la fiche et les favoris du profil. Le grand chiffre de Collection et de Mes manques monte depuis zéro (`NombreAnime arrivee`). Une seule fois par page, jusqu'au rechargement (`PremiereVisite`) : la page déjà vue est là tout de suite.
 - La jaquette qui vole est une copie posée au-dessus de la page : rien ne se fige pendant le chargement.
 - La pastille de l'onglet ne glisse plus, elle change en fondu.
 - Réglages → Animations : « Système » ou « Réduites ». Gardé sur l'appareil, pas sur le compte. `mouvementReduit` (`common/lib/motion`) est la seule question à poser dans le code.

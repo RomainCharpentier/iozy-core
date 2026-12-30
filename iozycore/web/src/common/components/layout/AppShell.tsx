@@ -9,6 +9,7 @@ import { PiedDePage } from './PiedDePage'
 import { FondPleinCadre, PleinCadreProvider } from '@/common/components/pleinCadre/PleinCadre'
 import { useRefusDeVisite } from '@/common/hooks/useRefusDeVisite'
 import { usePreferencesCompte } from '@/common/hooks/usePreferencesCompte'
+import { PremiereVisite, usePremiereVisite } from '@/common/lib/motion'
 import { useKeepPocketCopy } from '@/common/hooks/useKeepPocketCopy'
 
 /** Single switch point between the thumb bar (BarreOnglets, at the bottom,
@@ -79,6 +80,7 @@ function isTool(pathname: string): boolean {
  * desktop, there is no bar to clear, hence the lower value. */
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const premiere = usePremiereVisite(pathname)
   // Here because it is the only component that wraps ALL the
   // private screens: a visit refusal must be explained wherever it comes from.
   useRefusDeVisite()
@@ -109,7 +111,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           index.css) even when two addresses share the same page component
           - two detail pages in a row, for instance. A search parameter is
           not a new screen and does not remount anything. */}
-      <main key={pathname} data-grille className={`${CONTAINER_CLASS} ${isTool(pathname) ? TOOL_CLASS : ''} pt-6 pb-6`}>{children}</main>
+      <main key={pathname} data-grille data-deja-vue={premiere ? undefined : ''} className={`${CONTAINER_CLASS} ${isTool(pathname) ? TOOL_CLASS : ''} pt-6 pb-6`}>
+        <PremiereVisite.Provider value={premiere}>{children}</PremiereVisite.Provider>
+      </main>
       {/* The clearance for the thumb bar moved from `main` to this footer:
           it is now the last element of the page, and the space must
           be UNDER it - otherwise the version would be read behind the fixed bar. The

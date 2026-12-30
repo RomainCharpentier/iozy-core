@@ -936,6 +936,10 @@ html:active-view-transition * {
   --rang: 10;
   animation: jaquette-pose 360ms calc(var(--rang) * 20ms) ease-out backwards;
 }
+/* Once is enough: a page already seen is there at once. */
+main[data-deja-vue] .rangee-entree > * {
+  animation: none;
+}
 /* A cover flying back needs its place to stand still. */
 html[data-vol] .rangee-entree > * {
   animation-name: entree-ecran;

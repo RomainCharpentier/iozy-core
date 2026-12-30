@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { createContext, useEffect, useRef, useSyncExternalStore } from 'react'
 
 /** "What the system says", or less motion whatever it says. Kept on this device. */
 export type PreferenceMouvement = 'system' | 'reduced'
@@ -38,6 +38,22 @@ export function useMouvement(): PreferenceMouvement {
     abonnes.add(rappel)
     return () => abonnes.delete(rappel)
   }, () => courante)
+}
+
+const vues = new Set<string>()
+
+/** False on a page already seen since the app was loaded: its covers and its big number are there at once. */
+export const PremiereVisite = createContext(true)
+
+/** A page counts as seen once left, so what comes late from the server still arrives softly the first time. */
+export function usePremiereVisite(pathname: string): boolean {
+  const ici = useRef(pathname)
+  useEffect(() => {
+    if (ici.current === pathname) return
+    vues.add(ici.current)
+    ici.current = pathname
+  }, [pathname])
+  return !vues.has(pathname)
 }
 
 export function mouvementReduit(): boolean {

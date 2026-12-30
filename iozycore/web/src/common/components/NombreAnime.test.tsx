@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { setMouvement } from '@/common/lib/motion'
+import { PremiereVisite, setMouvement } from '@/common/lib/motion'
 import { NombreAnime } from './NombreAnime'
 
 afterEach(() => {
@@ -23,5 +23,13 @@ it('shows the value at once when motion is reduced', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   setMouvement('reduced')
   render(<NombreAnime valeur={28} arrivee />)
+  expect(screen.getByText('28')).toBeInTheDocument()
+})
+
+it('does not count up again on a page already seen', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  const page = (valeur: number) => <PremiereVisite.Provider value={false}><NombreAnime valeur={valeur} arrivee /></PremiereVisite.Provider>
+  const { rerender } = render(page(0))
+  rerender(page(28))
   expect(screen.getByText('28')).toBeInTheDocument()
 })

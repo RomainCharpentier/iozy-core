@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { mouvementReduit } from '@/common/lib/motion'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { PremiereVisite, mouvementReduit } from '@/common/lib/motion'
 
 /** True when the person accepts motion. No `matchMedia` (tests, old browsers) counts as no. */
 function mouvementAutorise(): boolean {
@@ -21,15 +21,18 @@ export function NombreAnime({
   valeur: number
   format?: (n: number) => string
   dureeMs?: number
-  /** Counts up from zero when it appears, for the one big number of a page. */
+  /** Counts up from zero the first time its page is seen, for the one big number of a page. */
   arrivee?: boolean
 }) {
-  const [premier] = useState(() => (arrivee && mouvementAutorise() ? 0 : valeur))
+  const premiere = useContext(PremiereVisite)
+  const [premier] = useState(() => (arrivee && premiere && mouvementAutorise() ? 0 : valeur))
   const [affiche, setAffiche] = useState(premier)
   const depart = useRef(premier)
 
   useEffect(() => {
-    if (!Number.isFinite(valeur) || !mouvementAutorise() || depart.current === valeur) {
+    // The zero shown while the server answers is not a value to count from.
+    const attente = arrivee && !premiere && depart.current === 0
+    if (attente || !Number.isFinite(valeur) || !mouvementAutorise() || depart.current === valeur) {
       depart.current = valeur
       setAffiche(valeur)
       return
@@ -47,7 +50,7 @@ export function NombreAnime({
     setAffiche(de)
     image = requestAnimationFrame(pas)
     return () => cancelAnimationFrame(image)
-  }, [valeur, dureeMs])
+  }, [valeur, dureeMs, arrivee, premiere])
 
   return <>{format(affiche)}</>
 }

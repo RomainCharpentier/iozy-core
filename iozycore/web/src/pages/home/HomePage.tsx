@@ -30,7 +30,7 @@ const MAX_ROWS = 4
 
 /**
  * The home page (lot 506): what to discover, from what one has. One idea
- * large, with its four answers; under it the other ideas, what one is reading
+ * large, with its three answers; under it the other ideas, what one is reading
  * and the last arrivals. With almost nothing owned, it first asks what one has.
  * The friends keep their own column and never mix with the rest.
  */
@@ -42,8 +42,6 @@ export function HomePage() {
   const wishlist = useWishlist()
   const [typeId, setTypeId] = useState<string | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
-  /** A rating was given: its buttons are gone, the reading starts again at the next idea. */
-  const [rated, setRated] = useState(false)
   /** The cover or button that opened the bar: the focus goes back there. */
   const opener = useRef<HTMLElement | null>(null)
   const [registering, setRegistering] = useState<ToRegister | null>(null)
@@ -114,14 +112,6 @@ export function HomePage() {
       ...(collecteParTome(typeOf(reco)?.code) && { volumeNumber: 1 }),
     })
   }
-  async function know(reco: Reco, rating: number | null) {
-    const type = typeOf(reco)
-    if (type && (await a.ideas.know(reco, type, rating))) setRated(true)
-  }
-  function dismiss(reco: Reco) {
-    setRated(false)
-    a.ideas.dismiss(reco)
-  }
   function feature(key: string) {
     setChosen(key)
     window.scrollTo({ top: 0 })
@@ -163,12 +153,11 @@ export function HomePage() {
                 type={typeOf(featured)}
                 pitch={pitch}
                 writing={writing}
-                focus={!!picked || rated}
+                focus={!!picked}
                 busy={wishlist.isPending}
                 onHave={() => register(featured)}
                 onWant={() => want(featured)}
-                onKnow={(rating) => know(featured, rating)}
-                onDismiss={() => dismiss(featured)}
+                onDismiss={() => a.ideas.dismiss(featured)}
               />
             ) : (
               <h1 tabIndex={-1} className="sr-only">Accueil</h1>

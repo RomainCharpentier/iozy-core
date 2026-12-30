@@ -1,21 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { Heart, Plus, X, type LucideIcon } from 'lucide-react'
 import { Couverture } from '@/common/components/Tuile'
 import type { PitchDto } from '@/common/api/home'
 import { creatorFrom } from '@/common/lib/creatorInfo'
-import { alreadyDone } from '@/common/lib/experiences'
 import type { EntityTypeDto } from '@/common/types/api'
 import type { Mine, Reco } from './composeHome'
 import { factsOf } from './facts'
 import { FEATURED_COVER } from './formes'
 
-/** The buttons of the home page are one size above the rest: they are what one comes for. */
-const LARGE = 'min-h-12.5 px-5.5 text-base'
-const ANSWER = `${LARGE} bg-textPrimary/12 hover:bg-textPrimary/20`
-
-const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-
-/** One idea, large: what it is about, the works it comes from, and the four answers one can give. */
+/** One idea, large: what it is about, the works it comes from, and the three answers one can give. */
 export function Featured({
   reco,
   type,
@@ -25,7 +19,6 @@ export function Featured({
   busy,
   onHave,
   onWant,
-  onKnow,
   onDismiss,
 }: {
   reco: Reco
@@ -38,14 +31,9 @@ export function Featured({
   busy: boolean
   onHave: () => void
   onWant: () => void
-  /** "Déjà lu", with a rating or none. Resolves when the answer is recorded, or refused. */
-  onKnow: (rating: number | null) => Promise<unknown>
   onDismiss: () => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
-  /** The title whose rating is asked: another idea shows its own answers. */
-  const [asking, setAsking] = useState<string | null>(null)
-  const done = alreadyDone(type)
   const facts = factsOf(reco.attributes, type, pitch)
   useEffect(() => {
     if (focus) heading.current?.focus({ preventScroll: true })
@@ -96,76 +84,31 @@ export function Featured({
         ) : (
           <p className="mt-6 max-w-[44ch] text-pretty">{reco.why}</p>
         )}
-        {asking === reco.title ? (
-          <Rate onRate={onKnow} onClose={() => setAsking(null)} />
-        ) : (
-          // All plain: a filled button or a mark would read as an answer already given.
-          <div className="mt-7.5 flex flex-wrap gap-2.5">
-            <button type="button" onClick={onHave} className={`btn-plat ${ANSWER}`}>
-              Je l’ai
-            </button>
-            <button type="button" onClick={onWant} disabled={busy} className={`btn-plat ${ANSWER}`}>
-              Je le veux
-            </button>
-            {done && (
-              <button type="button" onClick={() => setAsking(reco.title)} className={`btn-plat ${ANSWER}`}>
-                Déjà {done.word}
-              </button>
-            )}
-            <button type="button" onClick={onDismiss} className={`btn-discret ${LARGE}`}>
-              Pas pour moi
-            </button>
-          </div>
-        )}
+        <div className="mt-6.5 -ml-4.5 flex gap-1">
+          <Answer icon={Plus} label="Je l’ai" onClick={onHave} />
+          <Answer icon={Heart} label="Je le veux" onClick={onWant} disabled={busy} />
+          <Answer icon={X} label="Pas pour moi" onClick={onDismiss} quiet />
+        </div>
       </div>
     </section>
   )
 }
 
-/** One's rating of a work read elsewhere, in the place of the answers. */
-function Rate({ onRate, onClose }: { onRate: (rating: number | null) => Promise<unknown>; onClose: () => void }) {
-  /** undefined until one answers; null for "Sans note". */
-  const [given, setGiven] = useState<number | null>()
-  const first = useRef<HTMLButtonElement>(null)
-  useEffect(() => first.current?.focus({ preventScroll: true }), [])
-
-  function rate(rating: number | null) {
-    if (given !== undefined) return
-    setGiven(rating)
-    void onRate(rating).finally(onClose)
-  }
-
+/** An answer still to give: never filled with the vivid colour, which says "already done". */
+function Answer({ icon: Icon, label, quiet = false, ...button }: { icon: LucideIcon; label: string; quiet?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
-    <div
-      role="group"
-      aria-label="Ta note sur 10"
-      aria-busy={given !== undefined}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && given === undefined) onClose()
-      }}
-      className="mt-7.5 flex flex-wrap items-center gap-2.5"
+    <button
+      type="button"
+      {...button}
+      className={`group flex w-26 flex-col items-center gap-2 rounded-2xl py-1 text-[0.9375rem] font-semibold whitespace-nowrap transition select-none active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 ${quiet ? 'text-textDim hover:text-textPrimary' : ''}`}
     >
-      <span aria-hidden="true" className="font-semibold text-textDim">
-        Ta note
+      <span
+        className={`flex size-17 items-center justify-center rounded-full transition-colors group-hover:bg-textPrimary/20 ${quiet ? 'ring-[1.5px] ring-textPrimary/20 ring-inset' : 'bg-textPrimary/12'}`}
+      >
+        <Icon size={25} aria-hidden="true" />
       </span>
-      <div className="flex w-full overflow-hidden rounded-full bg-surface2 sm:w-auto">
-        {RATINGS.map((n) => (
-          <button
-            key={n}
-            ref={n === 1 ? first : undefined}
-            type="button"
-            aria-pressed={given === n}
-            onClick={() => rate(n)}
-            className={`h-12.5 min-w-0 flex-1 font-display text-[1.1875rem] font-bold tabular-nums focus-visible:outline-offset-[-4px] sm:w-12 sm:flex-none ${given === n ? 'bg-vive text-encreVive' : given === undefined ? 'hover:bg-vive hover:text-encreVive' : ''}`}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <button type="button" onClick={() => rate(null)} disabled={given !== undefined} className={`btn-discret ${LARGE}`}>
-        Sans note
-      </button>
-    </div>
+      {label}
+    </button>
   )
 }
 

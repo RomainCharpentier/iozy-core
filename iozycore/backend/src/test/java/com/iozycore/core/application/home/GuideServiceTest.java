@@ -79,7 +79,7 @@ class GuideServiceTest {
                 Set.of("borutonarutonextgenerations"), Set.of("naruto"))).isTrue();
     }
 
-    // ------------------------------------------ "Already read": known, rated, not owned
+    // ------------------------------------------ Read elsewhere: known, rated, not owned
 
     @Test
     void a_work_already_read_is_no_idea_but_its_good_rating_gives_some() {
@@ -101,30 +101,6 @@ class GuideServiceTest {
         assertThat(ideas.loved()).extracting(GuideService.LovedWork::entityId).containsExactly(vagabond.id());
         assertThat(gemini.prompts().getFirst()).contains("Vagabond (déjà connue, pas possédée, note 9/10)")
                 .contains("DÉJÀ CONNUES (à ne pas proposer) : Naruto");
-    }
-
-    @Test
-    void the_ideas_from_one_work_are_those_whose_reason_names_it() {
-        InMemoryEntityRepository entities = new InMemoryEntityRepository();
-        InMemoryExperienceRepository experiences = new InMemoryExperienceRepository();
-        Entity vagabond = readElsewhere(entities, experiences, "Vagabond", 9);
-        DiscoverySource source = new DiscoverySource() {
-            @Override
-            public boolean supports(EntityType type) {
-                return true;
-            }
-
-            @Override
-            public List<DiscoveryCandidate> discover(EntityType type) {
-                return List.of(new DiscoveryCandidate("Pluto", null, "Proche de Monster", Map.of()),
-                        new DiscoveryCandidate("Ascension", null, "Proche de Vagabond", Map.of()),
-                        new DiscoveryCandidate("Vagabond", null, "Proche de Vagabond", Map.of()));
-            }
-        };
-        GuideService guide = guideOwningMonster(new ScriptedGeminiTransport(), 9, List.of(), entities,
-                new InMemoryWishlistEntryRepository(), experiences, source);
-
-        assertThat(guide.from(vagabond.id())).extracting(GuideService.Recommendation::title).containsExactly("Ascension");
     }
 
     // ------------------------------------------ Prepared before the visit

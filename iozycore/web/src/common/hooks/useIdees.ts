@@ -1,16 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteExperience } from '@/common/api/experiences'
-import { dismissIdea, fetchIdeasFrom, fetchRecommendations, recordKnownWork, takeIdeaBack, type LovedWorkDto, type RecommendationsDto } from '@/common/api/home'
+import { dismissIdea, fetchRecommendations, takeIdeaBack, type LovedWorkDto, type RecommendationsDto } from '@/common/api/home'
 import { useAuth } from '@/common/hooks/useAuth'
-import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
-import { alreadyDone } from '@/common/lib/experiences'
-import { invaliderApresExperience } from '@/common/lib/invalidations'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { isoLocal } from '@/common/lib/releaseDate'
 import { useToast } from '@/common/lib/toast'
-import { workKey } from '@/common/lib/workKey'
-import type { EntityTypeDto } from '@/common/types/api'
 
 export type Idee = RecommendationsDto['items'][number]
 
@@ -19,10 +12,6 @@ export const NEWCOMER = 3
 
 const CLE = 'iozycore.recommandations.v5'
 
-/** From this rating, the next ideas start from the work just rated. */
-const LIKED = 6
-/** The next idea waits this long for them, then comes from the day's list. */
-const PATIENCE_MS = 4000
 const NONE: LovedWorkDto[] = []
 
 interface Gardees {
@@ -94,10 +83,10 @@ export function useIdees(works: number | undefined) {
   // The same array while the data does not change: the page is composed again only when it must.
   const liste = useMemo<Idee[]>(() => (works ? (items ?? []) : []), [items, works])
 
-  function change(update: (items: Idee[]) => Idee[], updateLoved = (loved: LovedWorkDto[]) => loved) {
+  function change(update: (items: Idee[]) => Idee[]) {
     const now = queryClient.getQueryData<RecommendationsDto>(key) ?? idees.data
     if (!now) return
-    const apply = (list: RecommendationsDto) => ({ ...list, items: update(list.items), loved: updateLoved(list.loved ?? []) })
+    const apply = (list: RecommendationsDto) => ({ ...list, items: update(list.items) })
     // The lists kept for another number of works too.
     queryClient.setQueriesData<RecommendationsDto>({ queryKey: [...queryKeys.home.recommendations, compteId] }, (kept) => kept && apply(kept))
     const next = apply(now)
@@ -130,63 +119,6 @@ export function useIdees(works: number | undefined) {
     })
   }
 
-  /**
-   * "Déjà lu": the account knows this work, and its rating leads to the next ideas. Resolves
-   * once the next idea can be shown; false when nothing was recorded.
-   */
-  async function know(idea: Idee, type: EntityTypeDto, rating: number | null): Promise<boolean> {
-    const done = alreadyDone(type)!
-    const mark = `${compteId} ${idea.title}`
-    let lived
-    try {
-      lived = await recordKnownWork({
-        entityTypeId: idea.entityTypeId,
-        title: idea.title,
-        attributes: { ...idea.attributes, ...(idea.imageUrl && { [COVER_IMAGE_ATTRIBUTE_KEY]: idea.imageUrl }) },
-        experienceType: done.code,
-        occurredAt: isoLocal(new Date()),
-        rating,
-      })
-    } catch (error) {
-      toast(`${idea.title} n’a pas été noté : ${(error as Error).message}`)
-      return false
-    }
-    dismissed.current.add(mark)
-    const before = queryClient.getQueryData<RecommendationsDto>(key)?.items ?? liste
-    const { id, entityId } = lived
-    let undone = false
-    // The ideas of this rating first, or just behind the one already on screen.
-    const put = (found: Idee[], at: number) => {
-      const fresh = found.filter((i) => !dismissed.current.has(`${compteId} ${i.title}`))
-      const keys = new Set(fresh.map(workKey))
-      change((all) => {
-        const head = all.filter((i) => i.title !== idea.title).slice(0, at)
-        const rest = all.filter((i) => i.title !== idea.title).slice(at)
-        const shown = new Set(head.map(workKey))
-        return [...head, ...fresh.filter((i) => !shown.has(workKey(i))), ...rest.filter((i) => !keys.has(workKey(i)))]
-      }, (loved) => (rating !== null && rating >= LIKED && !loved.some((w) => w.entityId === entityId) ? [{ entityId, entityTypeId: idea.entityTypeId, title: idea.title, cover: idea.imageUrl, rating }, ...loved] : loved))
-    }
-    const following = rating !== null && rating >= LIKED ? fetchIdeasFrom(entityId).catch(() => []) : Promise.resolve([])
-    const inTime = await Promise.race([following, new Promise<null>((resolve) => setTimeout(() => resolve(null), PATIENCE_MS))])
-    put(inTime ?? [], 0)
-    if (!inTime) void following.then((late) => !undone && late.length > 0 && put(late, 1))
-    invaliderApresExperience(queryClient)
-    toast(`${idea.title} : déjà ${done.word}${rating !== null ? `, ${rating} sur 10` : ''}`, {
-      label: 'Annuler',
-      onAction: async () => {
-        await deleteExperience(id)
-        undone = true
-        dismissed.current.delete(mark)
-        change(
-          () => before.filter((i) => !dismissed.current.has(`${compteId} ${i.title}`)),
-          (loved) => loved.filter((w) => w.entityId !== entityId),
-        )
-        invaliderApresExperience(queryClient)
-      },
-    })
-    return true
-  }
-
   const absence = idees.isFetching
     ? null
     : idees.isError
@@ -203,6 +135,5 @@ export function useIdees(works: number | undefined) {
     enEchec: idees.isError,
     reessayer: () => void idees.refetch(),
     dismiss,
-    know,
   }
 }

@@ -98,8 +98,6 @@ public class GuideService {
     static final int KEPT = 40;
     /** The ideas whose text is written before the visit: two questions to the model. */
     private static final int WRITTEN_AHEAD = 2 * IdeaPitches.PER_QUESTION;
-    /** The ideas that follow a rating: a few, before those of the day. */
-    private static final int FROM_ONE_WORK = 6;
 
     /** One day for this account; a change in its collection changes the question, so it asks again. */
     static final AiCachePolicy CACHE = AiCachePolicy.perAccount("HOME_IDEAS", 2, Duration.ofDays(1));
@@ -186,21 +184,6 @@ public class GuideService {
                         known.ratings().get(work.id())))
                 .toList();
         return new Recommendations(pitches.attach(owner, found.items()), found.ai(), found.note(), loved);
-    }
-
-    /**
-     * The ideas that start from this one work, just rated: no question to the model, so that the
-     * next idea follows the rating at once.
-     */
-    public List<Recommendation> from(UUID entityId) {
-        UUID owner = currentUser.proprietaire();
-        Known known = known(owner);
-        return known.usedTypes().stream()
-                .flatMap(type -> ownedWorks.withIds(type.id(), Set.of(entityId)).stream()
-                        .flatMap(work -> pitches.attach(owner, ideasOf(type, source -> true, known.titles())).stream()
-                                .filter(idea -> citesAWork(idea.why(), Set.of(normalized(work.title())), Set.of()))))
-                .limit(FROM_ONE_WORK)
-                .toList();
     }
 
     /** The texts of ideas that have none yet (see {@link IdeaPitches}). */

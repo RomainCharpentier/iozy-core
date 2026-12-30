@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -60,5 +61,11 @@ class DismissedIdeaHttpContractTest extends HttpContractTestBase {
 
     private Integer rows(String title) {
         return jdbc.queryForObject("SELECT count(*) FROM dismissed_idea WHERE title = ?", Integer.class, title);
+    }
+
+    @Test
+    void refuses_a_request_for_texts_without_works() throws Exception {
+        mockMvc.perform(post("/api/home/pitches").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /** Use cases of the lived experiences (UC3), independent of ownership. */
@@ -23,7 +22,6 @@ public class ExperienceService {
     private final ExperienceRepository experienceRepository;
     private final EntityRepository entityRepository;
     private final EntityTypeRepository entityTypeRepository;
-    private final CatalogEntityResolver catalogEntityResolver;
 
     /**
      * Records an experience, without requiring ownership. An unknown work is a
@@ -46,21 +44,6 @@ public class ExperienceService {
         Experience experience = Experience.record_(entityId, variantId, experienceType, occurredAt, rating, comment);
         experience.share(shared);
         return experienceRepository.save(experience);
-    }
-
-    /**
-     * "Already read": the account knows this work without owning it. The catalog page is
-     * created when it is missing, never an ownership nor a wish.
-     */
-    @Transactional
-    public Experience recordKnownWork(UUID entityTypeId, String title, Map<String, Object> attributes,
-                                      String experienceType, LocalDate occurredAt, Integer rating) {
-        EntityType type = entityTypeId == null ? null : entityTypeRepository.findById(entityTypeId).orElse(null);
-        if (type == null || title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Il faut le titre et la catégorie de l'œuvre.");
-        }
-        UUID entityId = catalogEntityResolver.resolveOrCreate(entityTypeId, title, attributes).entity().id();
-        return record(entityId, null, experienceType, occurredAt, rating, null, false);
     }
 
     /**

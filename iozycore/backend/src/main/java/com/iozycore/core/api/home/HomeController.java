@@ -1,7 +1,5 @@
 package com.iozycore.core.api.home;
 
-import com.iozycore.core.api.dto.ExperienceDtos.ExperienceResponse;
-import com.iozycore.core.application.ExperienceService;
 import com.iozycore.core.application.home.GuideService;
 import com.iozycore.core.application.home.IdeaPitches;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,10 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/home")
@@ -30,7 +25,6 @@ import java.util.UUID;
 public class HomeController {
 
     private final GuideService guide;
-    private final ExperienceService experiences;
 
     /** An idea has no page in the catalog: its title names it. */
     public record DismissRequest(String title) {
@@ -43,12 +37,6 @@ public class HomeController {
         return guide.recommend();
     }
 
-    @Operation(summary = "The ideas that start from one work, just rated: no question to the model")
-    @GetMapping("/recommendations/from")
-    public List<GuideService.Recommendation> recommendationsFrom(@RequestParam UUID entityId) {
-        return guide.from(entityId);
-    }
-
     public record PitchesRequest(List<IdeaPitches.Work> works) {
     }
 
@@ -56,20 +44,6 @@ public class HomeController {
     @PostMapping("/pitches")
     public List<IdeaPitches.Pitch> pitches(@RequestBody PitchesRequest request) {
         return guide.pitches(request.works());
-    }
-
-    /** An idea the account has already read or played: no page in the catalog yet, so its source describes it. */
-    public record KnownWorkRequest(UUID entityTypeId, String title, Map<String, Object> attributes, String experienceType,
-                                   LocalDate occurredAt, Integer rating) {
-    }
-
-    @Operation(summary = "\"Already read\": records the experience of a work without owning nor wishing it, "
-            + "with its rating. Taken back with DELETE /api/experiences/{id}")
-    @PostMapping("/known-works")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ExperienceResponse know(@RequestBody KnownWorkRequest request) {
-        return ExperienceResponse.from(experiences.recordKnownWork(request.entityTypeId(), request.title(),
-                request.attributes(), request.experienceType(), request.occurredAt(), request.rating()));
     }
 
     @Operation(summary = "Dismiss an idea (idempotent): it is not proposed again to this account")

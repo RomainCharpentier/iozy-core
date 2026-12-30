@@ -1,5 +1,4 @@
 import { buildQuery, del, get, post, put } from './client'
-import type { ExperienceResponse } from '@/common/types/api'
 
 /** What a work is about, in two sentences, and what helps to choose it. */
 export interface PitchDto {
@@ -43,26 +42,9 @@ export function fetchRecommendations(): Promise<RecommendationsDto> {
   return get<RecommendationsDto>('/home/recommendations')
 }
 
-/** The ideas that start from one work, just rated. No question to the model. */
-export function fetchIdeasFrom(entityId: string): Promise<RecommendationDto[]> {
-  return get<RecommendationDto[]>(`/home/recommendations/from${buildQuery({ entityId })}`)
-}
-
 /** What works are about, in the order asked; null where nobody could say. One question to the model for all. */
 export function writePitches(works: { title: string; entityTypeId: string }[]): Promise<(PitchDto | null)[]> {
   return post<(PitchDto | null)[]>('/home/pitches', { works })
-}
-
-/** "Déjà lu": known and rated, neither owned nor wished. `deleteExperience` takes it back. */
-export function recordKnownWork(body: {
-  entityTypeId: string
-  title: string
-  attributes: Record<string, unknown>
-  experienceType: string
-  occurredAt: string
-  rating: number | null
-}): Promise<ExperienceResponse> {
-  return post<ExperienceResponse>('/home/known-works', body)
 }
 
 /** "Pas pour moi": this title is not proposed again to the account. */

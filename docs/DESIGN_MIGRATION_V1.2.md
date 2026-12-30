@@ -4914,3 +4914,9 @@ Constat (2026-12-30) : l'accueil proposait un titre sans dire de quoi il parle, 
 - Vérifié sur :8081 à 390, 1 280, 1 920 et 2 560 px (vraies idées, écritures simulées) ; résumés réels écrits par la préparation. Pas vérifié : les parcours e2e, Zen, le geste avec un vrai compte.
 - Repris le même jour : la grande jaquette a une seule taille (7/10, comme les rangées). Une boîte de jeu, carrée, rendait le bloc moins haut et faisait remonter la page. Mesuré sur 14 idées à 1 280, 1 920 et 2 560 px : rien ne bouge.
 - Repris encore : « Je l'ai » en bleu se lisait « c'est déjà chez moi ». Partout (accueil, recherche, amis, fiche, Mes manques, sorties), une réponse à donner est neutre, avec un « + » au lieu d'une coche quand elle a un symbole ; le bleu et la coche veulent dire « c'est fait ».
+
+## Lot 525 : trois réponses rondes, « Déjà lu » retiré
+
+- Le propriétaire a jugé « Déjà lu » inutile le jour même. Partis avec lui : `POST /api/home/known-works`, `GET /api/home/recommendations/from`, `useIdees.know`. Restent les résumés, les faits, la préparation du matin et la règle d'`OwnedWorks` (une œuvre notée sans être possédée compte dans les goûts).
+- Quatre boutons côte à côte faisaient formulaire. Trois ronds avec leur mot dessous : « Je l'ai », « Je le veux », « Pas pour moi » (cerclé, plus discret). Choisi sur trois variantes posées sur l'écran réel.
+- Vérifié sur :8081 à 390, 1 280 et 1 920 px, en sombre et en clair, données simulées. Pas vérifié : les parcours e2e, Zen.

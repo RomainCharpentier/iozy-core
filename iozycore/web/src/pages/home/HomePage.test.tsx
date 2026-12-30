@@ -15,8 +15,6 @@ const api = vi.hoisted(() => ({
   fetchRecommendations: vi.fn(),
   dismissIdea: vi.fn(),
   takeIdeaBack: vi.fn(),
-  recordKnownWork: vi.fn(),
-  fetchIdeasFrom: vi.fn(),
   writePitches: vi.fn(),
   searchEntities: vi.fn(),
   quickAdd: vi.fn(),
@@ -85,8 +83,6 @@ beforeEach(() => {
   api.searchMetadata.mockResolvedValue([])
   api.dismissIdea.mockResolvedValue(undefined)
   api.writePitches.mockResolvedValue([])
-  api.recordKnownWork.mockResolvedValue({ id: 'lived', entityId: 'id-Vagabond' })
-  api.fetchIdeasFrom.mockResolvedValue([])
   api.recordExperience.mockResolvedValue({ id: 'rated' })
   api.deleteExperience.mockResolvedValue(undefined)
   api.deleteOwnership.mockResolvedValue(undefined)
@@ -164,48 +160,6 @@ it('says what the idea is about, and asks the texts of the next ones with it', a
   fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
   expect(await screen.findByRole('heading', { name: 'Pluto' })).toBeInTheDocument()
   expect(api.writePitches).toHaveBeenCalledTimes(1)
-})
-
-it('"Déjà lu" asks for a rating, then starts the next idea from it, and "Annuler" takes it back', async () => {
-  api.fetchIdeasFrom.mockResolvedValue([idea('Ascension', 'Conseillé par les lecteurs de Vagabond')])
-  open()
-  fireEvent.click(within(await featured()).getByRole('button', { name: 'Déjà lu' }))
-  expect(screen.queryByRole('button', { name: 'Je l’ai' })).not.toBeInTheDocument()
-  fireEvent.click(within(screen.getByRole('group', { name: 'Ta note sur 10' })).getByRole('button', { name: '9' }))
-
-  const next = await screen.findByRole('heading', { name: 'Ascension' })
-  await waitFor(() => expect(next).toHaveFocus())
-  expect(screen.getByText('Vagabond : déjà lu, 9 sur 10')).toBeInTheDocument()
-  expect(api.recordKnownWork).toHaveBeenCalledWith(expect.objectContaining({ title: 'Vagabond', entityTypeId: MANGA.id, experienceType: 'READ', rating: 9, attributes: expect.objectContaining({ malId: '656', coverImageUrl: 'https://x/c.jpg' }) }))
-  const large = within(await featured())
-  expect(large.getByText('Parce que tu as aimé').parentElement).toHaveTextContent(/Vagabond$/)
-  expect(large.getByRole('link', { name: 'Vagabond, 9 sur 10' })).toBeInTheDocument()
-  expect(large.getByRole('button', { name: 'Je l’ai' })).toBeInTheDocument()
-
-  fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
-  expect(await screen.findByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
-  expect(api.deleteExperience).toHaveBeenCalledWith('lived')
-  expect(screen.queryByText('Ascension')).not.toBeInTheDocument()
-})
-
-it('"Sans note" goes on without looking for ideas like it, in the word of the category', async () => {
-  open()
-  await featured()
-  fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
-  fireEvent.click(within(await featured()).getByRole('button', { name: 'Déjà joué' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Sans note' }))
-  expect(await screen.findByText('Azul : déjà joué')).toBeInTheDocument()
-  expect(api.fetchIdeasFrom).not.toHaveBeenCalled()
-})
-
-it('keeps the idea when "Déjà lu" is refused, and says why', async () => {
-  api.recordKnownWork.mockRejectedValue(new Error('hors ligne'))
-  open()
-  fireEvent.click(within(await featured()).getByRole('button', { name: 'Déjà lu' }))
-  fireEvent.click(screen.getByRole('button', { name: '9' }))
-  expect(await screen.findByText('Vagabond n’a pas été noté : hors ligne')).toBeInTheDocument()
-  expect(await screen.findByRole('button', { name: 'Déjà lu' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
 })
 
 it('"Pas pour moi" goes to the next idea', async () => {

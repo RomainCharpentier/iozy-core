@@ -56,6 +56,7 @@ export function naviguerAvecVol(
   poser(de, getComputedStyle(source).borderRadius)
   document.body.append(copie)
   enVol = true
+  document.documentElement.dataset.vol = ''
   naviguer()
   void (async () => {
     const cible = await attendreLaCible(selecteurCible)
@@ -73,6 +74,7 @@ export function naviguerAvecVol(
       cible.style.removeProperty('visibility')
     }
     copie.remove()
+    delete document.documentElement.dataset.vol
     cible?.closest<HTMLElement>('[data-rangee]')?.style.removeProperty('content-visibility')
   })()
 }

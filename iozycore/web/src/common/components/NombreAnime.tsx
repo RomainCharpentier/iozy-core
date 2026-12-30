@@ -16,13 +16,17 @@ export function NombreAnime({
   valeur,
   format = (n: number) => String(Math.round(n)),
   dureeMs = 900,
+  arrivee = false,
 }: {
   valeur: number
   format?: (n: number) => string
   dureeMs?: number
+  /** Counts up from zero when it appears, for the one big number of a page. */
+  arrivee?: boolean
 }) {
-  const [affiche, setAffiche] = useState(valeur)
-  const depart = useRef(valeur)
+  const [premier] = useState(() => (arrivee && mouvementAutorise() ? 0 : valeur))
+  const [affiche, setAffiche] = useState(premier)
+  const depart = useRef(premier)
 
   useEffect(() => {
     if (!Number.isFinite(valeur) || !mouvementAutorise() || depart.current === valeur) {

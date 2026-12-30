@@ -286,7 +286,7 @@ export function WorkBoard({
             ref={grid}
             aria-label="Éléments de l’œuvre"
             onPointerLeave={() => setPointed(null)}
-            className={`grid items-start ${dense ? 'max-w-[720px] grid-cols-9 gap-1 lg:grid-cols-12 lg:gap-[5px]' : columnsFor(shape, pieces.length)}`}
+            className={`rangee-entree grid items-start ${dense ? 'max-w-[720px] grid-cols-9 gap-1 lg:grid-cols-12 lg:gap-[5px]' : columnsFor(shape, pieces.length)}`}
           >
             {drawn.map((element) => {
               const isChosen = chosen.includes(element)

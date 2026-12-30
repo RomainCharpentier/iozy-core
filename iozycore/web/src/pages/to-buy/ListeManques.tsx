@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useOutlet, useSearchParams } from 'reac
 import { CalendarDays, ScanBarcode, ShoppingBag, Tag } from 'lucide-react'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { fetchPocket, listExclusions, listWorks } from '@/common/api/works'
+import { NombreAnime } from '@/common/components/NombreAnime'
 import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { EtatVide } from '@/common/components/EtatVide'
@@ -132,7 +133,7 @@ export function ListeManques() {
                   {group.title} <span className="text-lg font-normal text-textDim tabular-nums">{group.lines.length}</span>
                 </h2>
                 <ul
-                  className={`grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5.5 ${row.length === 1 ? 'sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]' : 'sm:flex sm:flex-wrap sm:*:w-44.5'}`}
+                  className={`rangee-entree grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5.5 ${row.length === 1 ? 'sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]' : 'sm:flex sm:flex-wrap sm:*:w-44.5'}`}
                 >
                   {group.lines.map((line) => (
                     <MissingCard
@@ -217,7 +218,7 @@ function OnSale({ lines, priceOf }: { lines: ToBuyLineDto[]; priceOf: (line: ToB
   return (
     <section aria-label="Pour tout avoir" className="flex items-center gap-5">
       {/* A zero is never written in large type (A-28). */}
-      <span className="font-display text-[clamp(3.25rem,5.4vw,4.25rem)] leading-none font-bold tracking-[-0.05em] text-accentText tabular-nums">{n > 0 ? n : 'Rien'}</span>{' '}
+      <span className="font-display text-[clamp(3.25rem,5.4vw,4.25rem)] leading-none font-bold tracking-[-0.05em] text-accentText tabular-nums">{n > 0 ? <NombreAnime valeur={n} arrivee dureeMs={700} /> : 'Rien'}</span>{' '}
       <span>
         <span className="font-semibold">en vente, pas encore chez toi</span>{' '}
         {covered > 0 && (

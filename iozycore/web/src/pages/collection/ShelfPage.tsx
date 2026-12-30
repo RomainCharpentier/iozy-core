@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react'
 import { BarChart3, CalendarCheck, Heart, Layers, Library, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { NombreAnime } from '@/common/components/NombreAnime'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { numeroDe } from '@/common/lib/attributsTome'
 import { CollectionFilters } from './CollectionFilters'
@@ -308,7 +309,7 @@ export function ShelfPage() {
       {!isLoading && !donnees.ownershipsFailed && objetsPossedes > 0 && (
         <div className="mt-1 -mb-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <p className="flex flex-wrap items-center gap-x-5.5 gap-y-2">
-            <span className="font-display text-[clamp(3.5rem,5.8vw,5.25rem)] leading-[0.8] font-bold tracking-[-0.06em] text-accentText tabular-nums">{objetsPossedes}</span>{' '}
+            <span className="font-display text-[clamp(3.5rem,5.8vw,5.25rem)] leading-[0.8] font-bold tracking-[-0.06em] text-accentText tabular-nums"><NombreAnime valeur={objetsPossedes} arrivee dureeMs={700} /></span>{' '}
             <span className="font-semibold lg:text-[1.0625rem]">
               {objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection{' '}
               <span className="block text-sm font-normal text-textDim">

@@ -28,7 +28,7 @@ export function GrilleJaquettes({
   return (
     <section aria-label={entityType.label} className="mt-9 first:mt-0">
       <TitreSalle entityType={entityType} objets={objets} />
-      <ul data-rangee="" className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5">
+      <ul data-rangee="" className="rangee-entree grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5">
         {ordre.map(({ tuile, compte, possede, envie }) => {
           const note = notes.get(tuile.entityId)
           return (

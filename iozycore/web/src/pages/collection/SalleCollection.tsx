@@ -191,7 +191,7 @@ function SectionEtageres({
           <div
             key={index}
             data-rangee=""
-            className="salle-rangee"
+            className="salle-rangee rangee-entree"
             style={
               {
                 '--h': `${mesures.hauteur}px`,

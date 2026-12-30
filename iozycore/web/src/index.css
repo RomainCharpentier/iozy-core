@@ -679,7 +679,7 @@ html:active-view-transition * {
   scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rangee-entree > li {
+  .rangee-entree > * {
     animation: none;
   }
 }
@@ -931,39 +931,43 @@ html:active-view-transition * {
   }
 }
 
-/* The covers of a row settle one after the other; past the tenth, all together. */
-.rangee-entree > li {
+/* The covers of a row or a grid settle one after the other; past the tenth, all together. */
+.rangee-entree > * {
   --rang: 10;
   animation: jaquette-pose 360ms calc(var(--rang) * 20ms) ease-out backwards;
 }
-.rangee-entree > li:nth-child(1) {
+/* A cover flying back needs its place to stand still. */
+html[data-vol] .rangee-entree > * {
+  animation-name: entree-ecran;
+}
+.rangee-entree > *:nth-child(1) {
   --rang: 0;
 }
-.rangee-entree > li:nth-child(2) {
+.rangee-entree > *:nth-child(2) {
   --rang: 1;
 }
-.rangee-entree > li:nth-child(3) {
+.rangee-entree > *:nth-child(3) {
   --rang: 2;
 }
-.rangee-entree > li:nth-child(4) {
+.rangee-entree > *:nth-child(4) {
   --rang: 3;
 }
-.rangee-entree > li:nth-child(5) {
+.rangee-entree > *:nth-child(5) {
   --rang: 4;
 }
-.rangee-entree > li:nth-child(6) {
+.rangee-entree > *:nth-child(6) {
   --rang: 5;
 }
-.rangee-entree > li:nth-child(7) {
+.rangee-entree > *:nth-child(7) {
   --rang: 6;
 }
-.rangee-entree > li:nth-child(8) {
+.rangee-entree > *:nth-child(8) {
   --rang: 7;
 }
-.rangee-entree > li:nth-child(9) {
+.rangee-entree > *:nth-child(9) {
   --rang: 8;
 }
-.rangee-entree > li:nth-child(10) {
+.rangee-entree > *:nth-child(10) {
   --rang: 9;
 }
 

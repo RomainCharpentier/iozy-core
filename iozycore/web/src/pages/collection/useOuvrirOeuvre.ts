@@ -1,13 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, type RefObject } from 'react'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import type { EntityResponse } from '@/common/types/api'
-import { installerLesObjets } from './mouvement'
-
-/** The screens already seen in this visit: coming back to one is not an arrival. */
-const dejaVus = new Set<string>()
 
 /**
  * The way between a shelf and a detail page, the same from a room and from a shelf
@@ -28,15 +24,10 @@ export function useOuvrirOeuvre({
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const typeDeNavigation = useNavigationType()
   // Set by the back link of a detail page.
   const positionDeRetour = (useLocation().state as { position?: unknown } | null)?.position
 
-  // The objects settle on their shelves on arrival. The first load is a POP too,
-  // hence the memory of this visit.
   const installe = useRef(false)
-  // Without what is typed: it is the same screen.
-  const ecran = retour.to.split('?')[0]
   useEffect(() => {
     if (!pret || installe.current) return
     installe.current = true
@@ -54,9 +45,8 @@ export function useOuvrirOeuvre({
       }
       defiler()
       window.setTimeout(() => element?.classList.remove('salles-en-mouvement'), 900)
-    } else if (typeDeNavigation !== 'POP' || !dejaVus.has(ecran)) installerLesObjets(zone.current)
-    dejaVus.add(ecran)
-  }, [pret, positionDeRetour, typeDeNavigation, ecran, zone])
+    }
+  }, [pret, positionDeRetour, zone])
 
   /** The page already holds the work: the detail page can draw its cover at once, so that the
    *  flight has somewhere to land. It still asks the server, and corrects itself if needed. */

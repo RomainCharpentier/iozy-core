@@ -4892,8 +4892,9 @@ Constat du propriétaire (2026-12-30) : un clic sur le champ ouvrait une page, �
 
 Constat du propriétaire (2026-12-30) : « les pages pop tout d'un coup ». Le lot 522 passait par View Transitions : dans Zen, la capture prise en plein passage était vide, alors que les mesures disaient que l'animation jouait.
 
-- Les blocs de la page sont animés eux-mêmes : l'ancienne page sort (140 ms), les blocs de la nouvelle arrivent l'un après l'autre (520 ms), aussi au retour du navigateur.
+- Les blocs de la page sont animés eux-mêmes : l'ancienne page s'efface (120 ms), la nouvelle apparaît en fondu (320 ms), aussi au retour du navigateur.
 - Un bloc qui attendait le serveur entre de la même façon, au lieu d'apparaître.
+- Aucun glissement au changement de page : essayé puis refusé le même jour (« too much »). Le même fondu partout : l'installation des étagères à l'arrivée sur Collection part aussi.
 - La jaquette qui vole est une copie posée au-dessus de la page : rien ne se fige pendant le chargement.
 - La pastille de l'onglet ne glisse plus, elle change en fondu.
 - Réglages → Animations : « Système » ou « Réduites ». Gardé sur l'appareil, pas sur le compte. `mouvementReduit` (`common/lib/motion`) est la seule question à poser dans le code.

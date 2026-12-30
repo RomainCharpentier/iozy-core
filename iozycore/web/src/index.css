@@ -551,13 +551,6 @@ button, a, input, textarea, select {
   }
 }
 
-@keyframes page-entree {
-  from {
-    opacity: 0;
-    transform: translate(var(--page-x, 0px), var(--page-y, 0px));
-  }
-}
-
 @keyframes entree-feuille {
   from {
     opacity: 0;
@@ -600,33 +593,7 @@ button, a, input, textarea, select {
    `backwards` so that nothing ends with a transform left behind. */
 @layer base {
   main[data-grille] > * {
-    animation: entree-ecran 200ms var(--ease-sortie) backwards;
-  }
-  /* A new page: its blocks come from the side of its tab, or from below, one
-     after the other (see app/PageTransitions). A fixed block would lose its place. */
-  html[data-page] main[data-grille] > :not(.fixed) {
-    animation: page-entree 520ms calc(var(--bloc, 0) * 60ms) var(--ease-sortie) backwards;
-  }
-  html[data-page] main[data-grille] {
-    overflow-x: clip;
-  }
-  html[data-page] main[data-grille] > :nth-child(2) {
-    --bloc: 1;
-  }
-  html[data-page] main[data-grille] > :nth-child(3) {
-    --bloc: 2;
-  }
-  html[data-page] main[data-grille] > :nth-child(n + 4) {
-    --bloc: 3;
-  }
-  html[data-page='avant'] {
-    --page-x: clamp(64px, 9vw, 180px);
-  }
-  html[data-page='arriere'] {
-    --page-x: calc(-1 * clamp(64px, 9vw, 180px));
-  }
-  html[data-page='monte'] {
-    --page-y: 64px;
+    animation: entree-ecran 320ms ease-out backwards;
   }
 }
 
@@ -960,14 +927,14 @@ html:active-view-transition * {
 @keyframes jaquette-pose {
   from {
     opacity: 0;
-    transform: translateY(32px) scale(0.9);
+    transform: translateY(8px);
   }
 }
 
 /* The covers of a row settle one after the other; past the tenth, all together. */
 .rangee-entree > li {
   --rang: 10;
-  animation: jaquette-pose 560ms calc(var(--rang) * 45ms) var(--ease-sortie) backwards;
+  animation: jaquette-pose 360ms calc(var(--rang) * 20ms) ease-out backwards;
 }
 .rangee-entree > li:nth-child(1) {
   --rang: 0;

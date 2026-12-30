@@ -7,21 +7,6 @@ const CIBLE_FICHE = '[data-cible-vol]'
 const ATTENTE_CIBLE_MS = 1200
 const DUREE_VOL_MS = 520
 
-/** Where the next page comes from: the right, the left, below, or nowhere while a cover flies to it. */
-export type Sens = 'avant' | 'arriere' | 'monte' | 'vol'
-
-let oubli = 0
-
-/**
- * Says to the style sheet, on <html>, which way the blocks of the next page
- * come in. Kept a moment, so a block that waited for the server moves too.
- */
-export function direLeSens(sens: Sens): void {
-  document.documentElement.dataset.page = sens
-  window.clearTimeout(oubli)
-  oubli = window.setTimeout(() => delete document.documentElement.dataset.page, 1500)
-}
-
 /** The target once it stands still: a scroll put back, or an image that arrives, moves it. */
 async function attendreLaCible(selecteur: string): Promise<HTMLElement | null> {
   const depart = Date.now()
@@ -71,7 +56,6 @@ export function naviguerAvecVol(
   poser(de, getComputedStyle(source).borderRadius)
   document.body.append(copie)
   enVol = true
-  direLeSens('vol')
   naviguer()
   void (async () => {
     const cible = await attendreLaCible(selecteurCible)

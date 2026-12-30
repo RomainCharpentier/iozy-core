@@ -21,6 +21,7 @@ import { aspectDe, featuredCover } from './formes'
 import { Newcomer } from './Newcomer'
 import { RegisterBar } from './RegisterBar'
 import { useAccueil } from './useAccueil'
+import { usePitch } from './usePitch'
 import type { ToRegister } from '@/common/hooks/useRegister'
 
 const ROW = 12
@@ -29,7 +30,7 @@ const MAX_ROWS = 4
 
 /**
  * The home page (lot 506): what to discover, from what one has. One idea
- * large, with its three answers; under it the other ideas, what one is reading
+ * large, with its four answers; under it the other ideas, what one is reading
  * and the last arrivals. With almost nothing owned, it first asks what one has.
  * The friends keep their own column and never mix with the rest.
  */
@@ -41,6 +42,8 @@ export function HomePage() {
   const wishlist = useWishlist()
   const [typeId, setTypeId] = useState<string | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
+  /** A rating was given: its buttons are gone, the reading starts again at the next idea. */
+  const [rated, setRated] = useState(false)
   /** The cover or button that opened the bar: the focus goes back there. */
   const opener = useRef<HTMLElement | null>(null)
   const [registering, setRegistering] = useState<ToRegister | null>(null)
@@ -54,6 +57,7 @@ export function HomePage() {
   const picked = shown.find((r) => workKey(r) === chosen)
   const featured: Reco | undefined = picked ?? shown[0]
   const newcomer = mine.length < NEWCOMER
+  const { pitch, writing } = usePitch(newcomer ? undefined : featured, shown)
   usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
 
   // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
@@ -111,6 +115,14 @@ export function HomePage() {
       ...(collecteParTome(typeOf(reco)?.code) && { volumeNumber: 1 }),
     })
   }
+  async function know(reco: Reco, rating: number | null) {
+    const type = typeOf(reco)
+    if (type && (await a.ideas.know(reco, type, rating))) setRated(true)
+  }
+  function dismiss(reco: Reco) {
+    setRated(false)
+    a.ideas.dismiss(reco)
+  }
   function feature(key: string) {
     setChosen(key)
     window.scrollTo({ top: 0 })
@@ -151,11 +163,14 @@ export function HomePage() {
                 reco={featured}
                 type={typeOf(featured)}
                 aspectDe={aspect}
-                focus={!!picked}
+                pitch={pitch}
+                writing={writing}
+                focus={!!picked || rated}
                 busy={wishlist.isPending}
                 onHave={() => register(featured)}
                 onWant={() => want(featured)}
-                onDismiss={() => a.ideas.dismiss(featured)}
+                onKnow={(rating) => know(featured, rating)}
+                onDismiss={() => dismiss(featured)}
               />
             ) : (
               <h1 tabIndex={-1} className="sr-only">Accueil</h1>

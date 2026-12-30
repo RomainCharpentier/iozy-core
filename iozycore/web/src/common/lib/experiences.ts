@@ -1,4 +1,4 @@
-import type { ExperienceResponse } from '@/common/types/api'
+import type { EntityTypeDto, ExperienceResponse } from '@/common/types/api'
 
 /**
  * Experiences, said in French.
@@ -36,6 +36,16 @@ export function doneFirst(codes: string[]): string[] {
 /** "Lu", "Joué", "Terminé" - or the code itself if it is not known. */
 export function libelleExperienceType(code: string): string {
   return LIBELLES[code.toUpperCase()] ?? code
+}
+
+/**
+ * What "I already know it" is for this category: the experience to record, and its word ("lu").
+ * null when the category records nothing that is done. One has played a video game, finished or not.
+ */
+export function alreadyDone(type: EntityTypeDto | undefined): { code: string; word: string } | null {
+  const code = doneFirst(type?.allowedExperienceTypes ?? []).find((c) => !['IN_PROGRESS', 'ABANDONED'].includes(c.toUpperCase()))
+  if (!code) return null
+  return { code, word: type!.code === 'VIDEO_GAME' && code === 'FINISHED' ? 'joué' : libelleExperienceType(code).toLowerCase() }
 }
 
 /** The way back, for the form of a category: "Lu" is stored as READ, a word of one's own as it is. */

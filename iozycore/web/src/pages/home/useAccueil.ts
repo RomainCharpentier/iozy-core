@@ -20,8 +20,8 @@ export function useAccueil() {
   const ideas = useIdees(owned === undefined ? undefined : Math.min(owned, NEWCOMER))
 
   const home = useMemo(
-    () => composeHome({ works: works.data ?? [], experiences: experiences.data ?? [], ideas: ideas.idees, types: types.data ?? [] }),
-    [works.data, experiences.data, ideas.idees, types.data],
+    () => composeHome({ works: works.data ?? [], experiences: experiences.data ?? [], ideas: ideas.idees, loved: ideas.loved, types: types.data ?? [] }),
+    [works.data, experiences.data, ideas.idees, ideas.loved, types.data],
   )
 
   return {

@@ -48,6 +48,8 @@ export const queryKeys = {
   home: {
     /** The ideas of the home wall (Gemini, slow): kept for the day, never refetched on their own. */
     recommendations: ['home', 'recommendations'] as const,
+    /** What one idea is about, by work key. */
+    pitch: (id: string) => ['home', 'pitch', id] as const,
   },
   /** The followed works of the account: the third state, next to ownerships and wishes. */
   followedWorks: { all: ['followedWorks'] as const },

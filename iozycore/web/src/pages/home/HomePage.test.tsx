@@ -15,6 +15,9 @@ const api = vi.hoisted(() => ({
   fetchRecommendations: vi.fn(),
   dismissIdea: vi.fn(),
   takeIdeaBack: vi.fn(),
+  recordKnownWork: vi.fn(),
+  fetchIdeasFrom: vi.fn(),
+  writePitches: vi.fn(),
   searchEntities: vi.fn(),
   quickAdd: vi.fn(),
   searchMetadata: vi.fn(),
@@ -81,6 +84,9 @@ beforeEach(() => {
   api.listAllOwnerships.mockResolvedValue([])
   api.searchMetadata.mockResolvedValue([])
   api.dismissIdea.mockResolvedValue(undefined)
+  api.writePitches.mockResolvedValue([])
+  api.recordKnownWork.mockResolvedValue({ id: 'lived', entityId: 'id-Vagabond' })
+  api.fetchIdeasFrom.mockResolvedValue([])
   api.recordExperience.mockResolvedValue({ id: 'rated' })
   api.deleteExperience.mockResolvedValue(undefined)
   api.deleteOwnership.mockResolvedValue(undefined)
@@ -104,7 +110,7 @@ it('puts one idea large, with its author, its reason and my rating of the work i
   const large = await featured()
   expect(within(large).getByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
   expect(within(large).getByText('Manga · Takehiko Inoue')).toBeInTheDocument()
-  expect(within(large).getByText('Conseillé par les lecteurs de').nextSibling).toHaveTextContent(/Berserk$/)
+  expect(within(large).getByText('Parce que tu as aimé').parentElement).toHaveTextContent(/Berserk$/)
   expect(within(large).getByRole('link', { name: 'Berserk, 9 sur 10' })).toHaveAttribute('href', '/entity/id-Berserk')
 })
 
@@ -128,7 +134,7 @@ it('keeps one category when asked', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
   const large = within(await featured())
   expect(large.getByRole('heading', { name: 'Azul' })).toBeInTheDocument()
-  // This idea does not come from readers: the page does not say so.
+  // Catan has no rating: the page does not say one liked it.
   expect(large.getByText('Parce que tu as')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Pluto/ })).not.toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'En cours' })).not.toBeInTheDocument()
@@ -140,6 +146,66 @@ it('shows what is mine in a category that has no idea', async () => {
   await featured()
   fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
   expect(within(screen.getByRole('region', { name: 'Ta collection' })).getByRole('link', { name: /Catan/ })).toBeInTheDocument()
+})
+
+it('says what the idea is about, and asks the texts of the next ones with it', async () => {
+  api.writePitches.mockResolvedValue([
+    { summary: 'Un sabreur cherche sa voie.', genre: 'Action, drame', mode: null },
+    { summary: 'Des mosaïques à poser.', genre: 'Placement', mode: '2 à 4 joueurs' },
+    null,
+  ])
+  open()
+  const large = within(await featured())
+  expect(await large.findByText('Un sabreur cherche sa voie.')).toBeInTheDocument()
+  expect(within(large.getByRole('list', { name: 'En bref' })).getAllByRole('listitem').map((f) => f.textContent)).toEqual(['Action, drame', '37 tomes'])
+
+  fireEvent.click(large.getByRole('button', { name: 'Pas pour moi' }))
+  expect(await screen.findByText('Des mosaïques à poser.')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
+  expect(await screen.findByRole('heading', { name: 'Pluto' })).toBeInTheDocument()
+  expect(api.writePitches).toHaveBeenCalledTimes(1)
+})
+
+it('"Déjà lu" asks for a rating, then starts the next idea from it, and "Annuler" takes it back', async () => {
+  api.fetchIdeasFrom.mockResolvedValue([idea('Ascension', 'Conseillé par les lecteurs de Vagabond')])
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Déjà lu' }))
+  expect(screen.queryByRole('button', { name: 'Je l’ai' })).not.toBeInTheDocument()
+  fireEvent.click(within(screen.getByRole('group', { name: 'Ta note sur 10' })).getByRole('button', { name: '9' }))
+
+  const next = await screen.findByRole('heading', { name: 'Ascension' })
+  await waitFor(() => expect(next).toHaveFocus())
+  expect(screen.getByText('Vagabond : déjà lu, 9 sur 10')).toBeInTheDocument()
+  expect(api.recordKnownWork).toHaveBeenCalledWith(expect.objectContaining({ title: 'Vagabond', entityTypeId: MANGA.id, experienceType: 'READ', rating: 9, attributes: expect.objectContaining({ malId: '656', coverImageUrl: 'https://x/c.jpg' }) }))
+  const large = within(await featured())
+  expect(large.getByText('Parce que tu as aimé').parentElement).toHaveTextContent(/Vagabond$/)
+  expect(large.getByRole('link', { name: 'Vagabond, 9 sur 10' })).toBeInTheDocument()
+  expect(large.getByRole('button', { name: 'Je l’ai' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+  expect(await screen.findByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
+  expect(api.deleteExperience).toHaveBeenCalledWith('lived')
+  expect(screen.queryByText('Ascension')).not.toBeInTheDocument()
+})
+
+it('"Sans note" goes on without looking for ideas like it, in the word of the category', async () => {
+  open()
+  await featured()
+  fireEvent.click(screen.getByRole('button', { name: 'Jeu de société' }))
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Déjà joué' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Sans note' }))
+  expect(await screen.findByText('Azul : déjà joué')).toBeInTheDocument()
+  expect(api.fetchIdeasFrom).not.toHaveBeenCalled()
+})
+
+it('keeps the idea when "Déjà lu" is refused, and says why', async () => {
+  api.recordKnownWork.mockRejectedValue(new Error('hors ligne'))
+  open()
+  fireEvent.click(within(await featured()).getByRole('button', { name: 'Déjà lu' }))
+  fireEvent.click(screen.getByRole('button', { name: '9' }))
+  expect(await screen.findByText('Vagabond n’a pas été noté : hors ligne')).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Déjà lu' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Vagabond' })).toBeInTheDocument()
 })
 
 it('"Pas pour moi" goes to the next idea', async () => {

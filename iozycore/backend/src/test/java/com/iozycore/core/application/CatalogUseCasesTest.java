@@ -128,7 +128,7 @@ class CatalogUseCasesTest {
     class Experiences {
 
         private final InMemoryExperienceRepository experiences = new InMemoryExperienceRepository();
-        private final ExperienceService service = new ExperienceService(experiences, entities, types);
+        private final ExperienceService service = new ExperienceService(experiences, entities, types, new CatalogEntityResolver(entities));
 
         @Test
         void refuses_a_type_the_universe_does_not_allow_and_a_volume_of_another_work() {

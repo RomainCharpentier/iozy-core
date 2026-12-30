@@ -60,6 +60,14 @@ iozycore:
       series-per-run: ${COVERS_BACKFILL_SERIES_PER_RUN:25}
       # Between two series that may reach the BnF, which limits the rate per address.
       pause-ms: 1500
+  ideas:
+    # The ideas of the home page and what each one is about, found once a day for
+    # each account before its visit (one or two questions to the model). Off on
+    # the e2e stack, like the release refresh.
+    preparation:
+      enabled: ${IDEAS_PREPARATION_ENABLED:${RELEASES_REFRESH_ENABLED:true}}
+      initial-delay-ms: 120000
+      every-ms: 1800000
   shelf-details:
     # The publisher (and the consoles of video games) of the works added
     # before the shelves were arranged by publisher: without them a room says

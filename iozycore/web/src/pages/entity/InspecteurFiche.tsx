@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { AlignLeft, ChevronDown, Download, PenLine, UserRound } from 'lucide-react'
 import { tonDe } from '@/common/lib/teinte/useTeinteJaquette'
 import { CLES_SOURCE, libelleDe, type BrouillonAttributs } from './useBrouillonInspecteur'
-import { libelleStatutSerie } from './seriesInfo'
+import { libelleStatutSerie } from '@/common/lib/seriesInfo'
 
 /**
  * The footer of the "multi-éditions" mockup: a single panel split into

@@ -2,6 +2,7 @@ import { comparableText } from '@/common/lib/comparableText'
 import { ratingsOf } from '@/common/lib/experiences'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { workKey } from '@/common/lib/workKey'
+import type { LovedWorkDto } from '@/common/api/home'
 import type { Idee } from '@/common/hooks/useIdees'
 import type { Objet } from '@/common/components/Rangee'
 import type { EntityTypeDto, ExperienceResponse, WorkProgressDto } from '@/common/types/api'
@@ -21,9 +22,11 @@ export interface Mine {
   rating: number | null
 }
 
-/** An idea, with the owned works its reason names. */
+/** An idea, with the works its reason names: owned, or read elsewhere and rated well. */
 export interface Reco extends Idee {
   from: Mine[]
+  /** It comes from what one liked, not only from what one has. */
+  fromLiked: boolean
 }
 
 export interface Home {
@@ -35,8 +38,9 @@ export interface Home {
 
 const ROW = 12
 const MAX_CITED = 3
+const LIKED = 7
 
-export function composeHome({ works, experiences, ideas, types }: { works: WorkProgressDto[]; experiences: ExperienceResponse[]; ideas: Idee[]; types: EntityTypeDto[] }): Home {
+export function composeHome({ works, experiences, ideas, loved, types }: { works: WorkProgressDto[]; experiences: ExperienceResponse[]; ideas: Idee[]; loved: LovedWorkDto[]; types: EntityTypeDto[] }): Home {
   const inVolumes = new Set(types.filter((t) => collecteParTome(t.code)).map((t) => t.id))
   const ratings = ratingsOf(experiences)
   const owned = works.filter((w) => w.ownedCount > 0).sort((a, b) => (b.lastMovedAt ?? '').localeCompare(a.lastMovedAt ?? ''))
@@ -48,6 +52,12 @@ export function composeHome({ works, experiences, ideas, types }: { works: WorkP
     rating: ratings.get(w.entityId) ?? null,
   }))
   const known = new Set(works.map(workKey))
+  const ownedIds = new Set(owned.map((w) => w.entityId))
+  const canLead = [...mine, ...loved.filter((w) => !ownedIds.has(w.entityId))]
+  const withReason = (idea: Idee): Reco => {
+    const from = citedIn(idea.why, canLead)
+    return { ...idea, from, fromLiked: from.length > 0 && (from.every((w) => (w.rating ?? 0) >= LIKED) || from.some((w) => !ownedIds.has(w.entityId))) }
+  }
 
   // The last experience of each work. A day has no hour: started and finished the same day is finished.
   const started = (e: ExperienceResponse) => (e.experienceType === 'IN_PROGRESS' ? 1 : 0)
@@ -67,7 +77,7 @@ export function composeHome({ works, experiences, ideas, types }: { works: WorkP
   return {
     mine,
     // Without a cover, there is nothing to look at; an idea now owned or wished has had its answer.
-    recos: ideas.filter((i) => i.imageUrl && !known.has(workKey(i))).map((i) => ({ ...i, from: citedIn(i.why, mine) })),
+    recos: ideas.filter((i) => i.imageUrl && !known.has(workKey(i))).map(withReason),
     reading: owned
       .filter((w) => last.get(w.entityId)?.experienceType === 'IN_PROGRESS')
       .sort((a, b) => last.get(b.entityId)!.occurredAt.localeCompare(last.get(a.entityId)!.occurredAt))
@@ -82,7 +92,7 @@ function howMany(w: WorkProgressDto, inVolumes: boolean): string {
   return inVolumes ? `${w.ownedCount} ${w.ownedCount > 1 ? 'tomes' : 'tome'}` : ''
 }
 
-/** The owned works a reason names, in the order it names them. The longest title first: "Naruto Shippuden" does not name Naruto. */
+/** The works a reason names, in the order it names them. The longest title first: "Naruto Shippuden" does not name Naruto. */
 export function citedIn(why: string, mine: Mine[]): Mine[] {
   let text = ` ${comparableText(why)} `
   const found: { at: number; work: Mine }[] = []

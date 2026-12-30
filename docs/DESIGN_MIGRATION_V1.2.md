@@ -4900,3 +4900,15 @@ Constat du propriétaire (2026-12-30) : « les pages pop tout d'un coup ». Le l
 - La pastille de l'onglet ne glisse plus, elle change en fondu.
 - Réglages → Animations : « Système » ou « Réduites ». Gardé sur le compte comme le thème (`motion`, migration V67), avec une copie sur l'appareil. `mouvementReduit` (`common/lib/motion`) est la seule question à poser dans le code.
 - Vérifié par une suite d'images dans Zen (Firefox 162), données simulées. Pas vérifié : les parcours e2e.
+
+## Lot 524 : l'idée dit de quoi elle parle, et apprend de « Déjà lu »
+
+Constat (2026-12-30) : l'accueil proposait un titre sans dire de quoi il parle, et ne partait que des œuvres possédées. Maquette cliquable validée, reproduite.
+
+- La grande idée montre un résumé de deux phrases et une ligne de faits : genre, nombre de tomes, fin de la série ; mode de jeu et consoles pour un jeu. Ce que personne ne sait est absent.
+- Quatrième réponse, « Déjà lu » (« Déjà joué » pour un jeu) : une note de 1 à 10 à la place des boutons, ou « Sans note ». Rien n'entre dans la collection : `POST /api/home/known-works` crée la page du catalogue et une expérience. « Annuler » la retire.
+- À partir de 6, l'idée suivante part de l'œuvre notée (`GET /api/home/recommendations/from`), sans question à l'IA. L'écran attend 4 secondes au plus. « Parce que tu as aimé » remplace « Parce que tu as ».
+- `OwnedWorks` : une œuvre lue sans être possédée n'est plus proposée, et compte dans les goûts si elle est bien notée.
+- `IdeaPitches` : les résumés de 12 œuvres en une question (20 par jour sur l'offre gratuite), gardés 180 jours par compte dans `ai_response_cache`. Sans réponse, l'idée reste sans résumé.
+- `IdeasPreparation` : idées et 24 premiers résumés trouvés une fois par jour pour chaque compte, dès 4 h ou deux minutes après le démarrage. Trois essais au plus : Google répond parfois 503. Coupé sur la pile e2e.
+- Vérifié sur :8081 à 390, 1 280, 1 920 et 2 560 px (vraies idées, écritures simulées) ; résumés réels écrits par la préparation. Pas vérifié : les parcours e2e, Zen, le geste avec un vrai compte.

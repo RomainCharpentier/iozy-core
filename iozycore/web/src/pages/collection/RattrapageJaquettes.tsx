@@ -68,6 +68,8 @@ export function RattrapageJaquettes({
     queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
   }
 
+  if (aTraiter.length === 0 && !etat) return null
+
   return (
     <div className="flex flex-col gap-2">
       <button

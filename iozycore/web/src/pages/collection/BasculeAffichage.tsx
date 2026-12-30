@@ -8,7 +8,7 @@ const AFFICHAGES: { cle: AffichageCollection; libelle: string; icone: LucideIcon
   { cle: 'lignes', libelle: 'Liste', icone: List },
 ]
 
-/** How the collection is drawn: a habit, the same on My collection and on the page of a category. */
+/** How the collection is drawn: a habit. */
 export function BasculeAffichage({
   affichage,
   onChoisir,
@@ -19,12 +19,11 @@ export function BasculeAffichage({
   onChoisir: (affichage: AffichageCollection) => void
   /** The Classement view (A-26): in the address, not a remembered habit. */
   classement?: boolean
-  /** Without it (a category page), no Classement option. */
-  onClassement?: () => void
+  onClassement: () => void
 }) {
   const options = [
     ...AFFICHAGES.map((a) => ({ ...a, actif: !classement && a.cle === affichage, choisir: () => onChoisir(a.cle) })),
-    ...(onClassement ? [{ cle: 'classement', libelle: 'Classement', icone: Trophy, actif: classement, choisir: onClassement }] : []),
+    { cle: 'classement', libelle: 'Classement', icone: Trophy, actif: classement, choisir: onClassement },
   ]
   return (
     <div role="radiogroup" aria-label="Affichage" className="flex items-center rounded-full bg-surface p-1">
@@ -37,7 +36,7 @@ export function BasculeAffichage({
           aria-label={libelle}
           title={libelle}
           onClick={choisir}
-          className={`flex size-11 items-center justify-center rounded-full transition-colors ${actif ? 'bg-textPrimary text-background' : 'text-textDim hover:text-textPrimary'}`}
+          className={`flex h-11 w-9 items-center sm:w-11 justify-center rounded-full transition-colors ${actif ? 'bg-textPrimary text-background' : 'text-textDim hover:text-textPrimary'}`}
         >
           <Icone size={18} aria-hidden="true" />
         </button>

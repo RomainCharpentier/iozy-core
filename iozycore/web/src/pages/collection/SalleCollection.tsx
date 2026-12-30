@@ -65,17 +65,11 @@ export function SalleCollection({
   entityType,
   objets,
   affichage,
-  nommee,
-  texte = '',
   onOuvrir,
 }: {
   entityType: EntityTypeDto
   objets: ObjetSalle[]
   affichage: AffichageCollection
-  /** The page of a category already says its name. */
-  nommee: boolean
-  /** What is typed in the filter: the page of the category keeps it. */
-  texte?: string
   onOuvrir: (entityId: string, jaquette: HTMLElement | null) => void
 }) {
   const visual = getEntityTypeVisual(entityType)
@@ -114,7 +108,7 @@ export function SalleCollection({
       className="salle"
       style={{ '--u': visual.color } as React.CSSProperties}
     >
-      {nommee && <TitreSalle entityType={entityType} objets={objets} texte={texte} />}
+      <TitreSalle entityType={entityType} objets={objets} />
       <div ref={contenu} className="salle-consoles">
         {sections.map((section) => (
           <SectionEtageres

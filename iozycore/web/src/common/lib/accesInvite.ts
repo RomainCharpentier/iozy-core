@@ -28,6 +28,7 @@ const RESERVEES_AUX_COMPTES = [
   // "Ma", which means nothing to them. Its viewable equivalent is the catalog,
   // at `/add`, which stays open.
   '/',
+  '/collection',
   // Writing in the collection. `/add` is no longer here: it became the entry
   // of the CATALOG, and the add actions it still carries are hidden from a
   // visitor screen by screen (see SearchPage).
@@ -68,19 +69,11 @@ const RESERVEES_AUX_COMPTES = [
 ]
 
 /**
- * Reserved as such, not as a prefix: `/collection` is the whole personal
- * collection (lot 212), while the
- * category pages under it stay open to a visitor, as the catalog of a type.
- */
-const RESERVEES_TELLES_QUELLES = ['/collection']
-
-/**
  * Compares by SEGMENT prefix: `/types` covers `/types/new`, without ever
  * catching a `/typesomething` that would have nothing to do with it.
  */
 export function estReserveeAuxComptes(chemin: string): boolean {
   // React Router matches `/collection/` to `/collection`: so must this gate.
   const normalized = chemin.replace(/\/+$/, '') || '/'
-  if (RESERVEES_TELLES_QUELLES.includes(normalized)) return true
-  return RESERVEES_AUX_COMPTES.some((route) => chemin === route || chemin.startsWith(`${route}/`))
+  return RESERVEES_AUX_COMPTES.some((route) => normalized === route || normalized.startsWith(`${route}/`))
 }

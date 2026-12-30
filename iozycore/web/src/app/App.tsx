@@ -33,6 +33,14 @@ function RedirectionClassement() {
   return <Navigate to={`/collection?vue=classement&categorie=${entityTypeId}`} replace />
 }
 
+/** The page of a category until lot 514: My collection, with this category chosen and the same filters. */
+function RedirectionCategorie() {
+  const { entityTypeId } = useParams<{ entityTypeId: string }>()
+  const parametres = new URLSearchParams(useLocation().search)
+  parametres.set('categorie', entityTypeId!)
+  return <Navigate to={`/collection?${parametres}`} replace />
+}
+
 function RedirectionEnvies() {
   definirPreferencesCollection({ filtre: 'envies' })
   return <Navigate to="/collection" replace />
@@ -63,7 +71,6 @@ const SearchPage = page(() => import('@/pages/add/SearchPage'), 'SearchPage')
 const EntityDetailPage = page(() => import('@/pages/entity/EntityDetailPage'), 'EntityDetailPage')
 const ApercuOeuvrePage = page(() => import('@/pages/entity/apercu/ApercuOeuvrePage'), 'ApercuOeuvrePage')
 const CustomTierBoardPage = page(() => import('@/pages/tier-lists/board/CustomTierBoardPage'), 'CustomTierBoardPage')
-const CategoryPage = page(() => import('@/pages/collection/category/CategoryPage'), 'CategoryPage')
 const PurchaseAnalysisPage = page(() => import('@/pages/purchase-analysis/PurchaseAnalysisPage'), 'PurchaseAnalysisPage')
 const PurchaseAnalysisPanel = page(() => import('@/pages/purchase-analysis/PurchaseAnalysisPage'), 'PurchaseAnalysisPanel')
 const ToBuyPage = page(() => import('@/pages/to-buy/ToBuyPage'), 'ToBuyPage')
@@ -298,7 +305,7 @@ export default function App() {
                   <Route path="/tier-lists" element={<Navigate to="/collection?vue=classement" replace />} />
                   <Route path="/tier-lists/general/:entityTypeId" element={<RedirectionClassement />} />
                   <Route path="/tier-lists/:id" element={<CustomTierBoardPage />} />
-                  <Route path="/collection/:entityTypeId" element={<CategoryPage />} />
+                  <Route path="/collection/:entityTypeId" element={<RedirectionCategorie />} />
                   <Route path="/to-buy" element={<ToBuyPage />}>
                     <Route path="analyse" element={<PurchaseAnalysisPanel />} />
                   </Route>

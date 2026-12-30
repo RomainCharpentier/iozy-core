@@ -24,7 +24,7 @@ function resteACompleter(oeuvre: EntityResponse): boolean {
 
 /**
  * "Compléter les éditeurs": the works added before the shelves were arranged
- * by publisher kept none. On the shelf page, like the tool for the covers.
+ * by publisher kept none. On its category in My collection, like the tool for the covers.
  * The server also does this by itself every hour (ShelfDetailsBackfill); the
  * button stays for right after an add, so nobody waits for the next run.
  *

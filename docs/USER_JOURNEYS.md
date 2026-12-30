@@ -17,7 +17,7 @@ téléphone, plus la recherche :
 | Destination | Route | Couvre aussi |
 |---|---|---|
 | **Accueil** | `/` | `/friends` |
-| **Collection** | `/collection` | `/collection/:type`, `/entity/:id`, `/tier-lists/:id` |
+| **Collection** | `/collection` | `/entity/:id`, `/tier-lists/:id` |
 | **Mes manques** | `/to-buy` | la frise des sorties (`?vue=frise`), l'analyse d'annonce |
 
 - **Chercher ou ajouter** (`/add`) : le champ de la barre (Ctrl K) et, au téléphone,
@@ -110,35 +110,30 @@ l'adresse (`?q=`). « À compléter » garde les séries à qui il manque un tom
 à qui il en manque le moins d'abord.
 **Branches** : un texte propose toujours de chercher ailleurs ; un total
 inconnu ne compte que les trous entre les tomes possédés. Complètes / Incomplètes
-est sur le rayon d'une catégorie.
+est dans « Filtres » dès qu'une série est possédée.
 **Écrans** : `BarreVues`, `ChampFiltre`, `CollectionFilters`
 **Statut** : `COMPLET`
 
-### 03. Ouvrir le rayon d'un type
-**Point de départ** : Collection ▸ le nom d'une catégorie
-**Résultat** : `/collection/:entityTypeId`, la même salle avec toutes les œuvres de ce type,
-par titre (ou par console et éditeur), avec les mêmes affichages, les filtres, l'état de la
-collection, les tags, les outils du type et un retour « Collection ».
+### 03. Choisir une catégorie
+**Point de départ** : Collection ▸ le bouton ou le nom d'une catégorie
+**Résultat** : la même page avec cette catégorie seule (`?categorie=`), les autres filtres
+gardés. L'ancienne adresse `/collection/:entityTypeId` y mène.
 « Compléter les éditeurs » y remplit, pour les jeux, ce que la source sait de l'éditeur
 et des consoles, sans toucher à ce qui a été saisi.
-**Écrans** : `CategoryPage`, `SalleCollection`, `RattrapageEditeurs`
+**Écrans** : `ShelfPage`, `SalleCollection`, `RattrapageEditeurs`
 **Statut** : `COMPLET`
 
 ### 04. Retrouver les jaquettes manquantes
-**Point de départ** : le rayon Manga (Collection ▸ « Tout voir » de la salle
-Manga), à côté de Filtres. C'est l'outil de l'univers manga : il vit sur son
-rayon, et plus dans les outils de Ma collection, qui valent pour toute
-collection (lot 136).
-**Préconditions** : au moins un manga possédé sans jaquette (le bouton est
-désactivé sinon, avec le compte affiché).
-**Étapes** : 1. Ouvrir le rayon Manga. 2. Cliquer « Retrouver les jaquettes
+**Point de départ** : Collection ▸ Manga, sur la ligne du total.
+**Préconditions** : au moins un manga possédé sans jaquette (le bouton est absent sinon).
+**Étapes** : 1. Choisir Manga. 2. Cliquer « Retrouver les jaquettes
 manquantes ».
 **Résultat** : recherche en deux passes (cache gratuit, puis `forceRefresh` pour
 les seules séries restées sans jaquette) ; compte-rendu « N jaquettes
 retrouvées » ou « Aucune jaquette retrouvée cette fois ».
 **Branches** : quota Google Books dépassé → message explicite « N/M séries
 traitées, réessaie plus tard ».
-**Écrans** : `CategoryPage`, `RattrapageJaquettes`, `backfillCovers.ts`
+**Écrans** : `ShelfPage`, `RattrapageJaquettes`, `backfillCovers.ts`
 **Backend** : `GET /metadata/volumes`, `PATCH /entities/{id}/variants/{vid}`
 **Statut** : `COMPLET`
 

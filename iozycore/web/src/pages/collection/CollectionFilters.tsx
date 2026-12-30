@@ -35,7 +35,7 @@ export function CollectionFilters({
   open: boolean
   onClose: () => void
   status: CompletionFilter
-  /** Absent on My collection, which only filters by tag. */
+  /** Absent where nothing has volumes: nothing is complete or not. */
   onStatusChange?: (status: CompletionFilter) => void
   tags: TagDto[]
   tagId: string | null

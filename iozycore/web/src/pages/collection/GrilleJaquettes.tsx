@@ -16,16 +16,10 @@ import { TitreSalle } from './TitreSalle'
 export function GrilleJaquettes({
   entityType,
   objets,
-  nommee,
-  texte = '',
   onOuvrir,
 }: {
   entityType: EntityTypeDto
   objets: ObjetSalle[]
-  /** The page of a category already says its name. */
-  nommee: boolean
-  /** What is typed in the filter: the page of the category keeps it. */
-  texte?: string
   onOuvrir: (entityId: string, jaquette: HTMLElement | null) => void
 }) {
   const notes = ratingsOf(useQuery({ queryKey: queryKeys.allExperiences, queryFn: listAllExperiences }).data ?? [])
@@ -33,7 +27,7 @@ export function GrilleJaquettes({
 
   return (
     <section aria-label={entityType.label} className="mt-9 first:mt-0">
-      {nommee && <TitreSalle entityType={entityType} objets={objets} texte={texte} />}
+      <TitreSalle entityType={entityType} objets={objets} />
       <ul data-rangee="" className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5">
         {ordre.map(({ tuile, compte, possede, envie }) => {
           const note = notes.get(tuile.entityId)

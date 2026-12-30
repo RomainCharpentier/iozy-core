@@ -53,14 +53,14 @@ test('say the console of a game on its detail page, then find it on its shelf', 
   await expect(page).toHaveURL(/\/collection$/)
   await expect(salle.getByRole('button', { name: new RegExp(titre) })).toBeVisible()
 
-  // --- Its name opens the page of the category, and the way back names it
+  // --- Its name chooses the category, and the way back finds it chosen
   await salle.getByRole('link', { name: 'Jeu vidéo' }).click()
-  await expect(page).toHaveURL(/collection/)
+  await expect(page).toHaveURL(/categorie=/)
   await expect(page.getByRole('heading', { name: 'Console B' })).toBeVisible()
   await page.getByRole('button', { name: new RegExp(titre) }).click()
   await expect(page.getByRole('heading', { name: titre })).toBeVisible()
-  await page.getByRole('button', { name: 'Jeu vidéo' }).click()
-  await expect(page).toHaveURL(/collection/)
+  await page.getByRole('button', { name: 'Collection' }).click()
+  await expect(page).toHaveURL(/categorie=/)
 
   // --- Even without an origin: a received link, a reload
   await page.goto(`/entity/${entityId}`)

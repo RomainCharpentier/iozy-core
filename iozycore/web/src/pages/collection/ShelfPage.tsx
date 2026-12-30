@@ -13,10 +13,13 @@ import { BasculeAffichage } from './BasculeAffichage'
 import { GrilleJaquettes } from './GrilleJaquettes'
 import { deplacer, sortirLesDos } from './mouvement'
 import { LignesCollection } from './LignesCollection'
+import { RattrapageEditeurs } from './RattrapageEditeurs'
+import { RattrapageJaquettes } from './RattrapageJaquettes'
 import { SalleCollection } from './SalleCollection'
 import {
   compterLesTitresParType,
   correspondAuFiltre,
+  matchesCompletionFilter,
   ordonnerLesTypes,
 } from './shelfTiles'
 import { couvertureDuMoment, indexerVenues } from './venues'
@@ -40,7 +43,7 @@ import { SqueletteGrille } from '@/common/components/Squelette'
 
 const RETOUR_COLLECTION = { to: '/collection', libelle: 'Collection' }
 
-const OUTIL = 'relative flex size-13 shrink-0 items-center justify-center rounded-full bg-surface hover:bg-surface2'
+const OUTIL = 'relative flex size-11 shrink-0 sm:size-13 items-center justify-center rounded-full bg-surface hover:bg-surface2'
 
 /** An empty screen names what is empty; the button under it is the way out. */
 function messageVide(filtre: FiltreCollection, filtresActifs: boolean): string {
@@ -80,7 +83,7 @@ export function ShelfPage() {
   const zone = useRef<HTMLDivElement>(null)
 
   const donnees = useDonneesCollection()
-  const { entities: allEntities, entityTypes, ownerships, wishlist } = donnees
+  const { entities: allEntities, entityTypes, ownerships, wishlist, progression } = donnees
   const { etats, manquants, objetDe, contient } = useObjetsCollection(donnees, preferences.filtre)
   const venues = useMemo(() => indexerVenues(ownerships, wishlist.entries), [ownerships, wishlist.entries])
 
@@ -128,9 +131,10 @@ export function ShelfPage() {
         if (categorie && e.entityTypeId !== categorie) return false
         const etat = etats.get(e.id)
         if (!etat || !correspondAuFiltre(etat, filtre, (manquants.get(e.id) ?? 0) > 0)) return false
-        return filtres.porteLeTag(e) && contient(e, filtres.texte)
+        if (!filtres.porteLeTag(e) || !contient(e, filtres.texte)) return false
+        return !etat.possede || matchesCompletionFilter(e, filtres.status, progression)
       }),
-    [allEntities, etats, manquants, filtres, contient, categorie],
+    [allEntities, etats, manquants, filtres, contient, categorie, progression],
   )
 
   const comptes = useMemo(
@@ -146,12 +150,12 @@ export function ShelfPage() {
   // "À compléter" only speaks to what has volumes. A remembered filter must not
   // leave a collection of games on a choice it no longer sees.
   const avecCompleter = useMemo(
-    () => allEntities.some((e) => e.variants.some((v) => numeroDe(v) !== null) && etats.get(e.id)?.possede),
-    [allEntities, etats],
+    () => allEntities.some((e) => (!categorie || e.entityTypeId === categorie) && e.variants.some((v) => numeroDe(v) !== null) && etats.get(e.id)?.possede),
+    [allEntities, etats, categorie],
   )
   const filtre: FiltreCollection = preferences.filtre === 'completer' && !avecCompleter ? 'tout' : preferences.filtre
 
-  // By title; "À compléter" starts with the shortest list, as on the page of a category.
+  // By title; "À compléter" starts with the shortest list.
   const triees = useMemo(
     () =>
       retenuesPour(filtre).sort(
@@ -161,6 +165,10 @@ export function ShelfPage() {
       ),
     [retenuesPour, filtre, manquants],
   )
+  // The tools of a category work on all that one owns of it, never on what is filtered.
+  const seule = entityTypes.find((t) => t.id === (categorie ?? (presentes.length === 1 ? presentes[0].id : null)))
+  const possedeesIci = useMemo(() => allEntities.filter((e) => e.entityTypeId === seule?.id && etats.get(e.id)?.possede), [allEntities, etats, seule?.id])
+
   const enListe = preferences.affichage === 'lignes'
   const enJaquettes = preferences.affichage === 'jaquettes'
 
@@ -259,8 +267,8 @@ export function ShelfPage() {
             avecCompleter={avecCompleter}
           />
           {bascule}
-          {/* Without any tag there is nothing to filter on: no button at all. */}
-          {filtres.tags.length > 0 && (
+          {/* Without a tag nor a series there is nothing to filter on: no button at all. */}
+          {(filtres.tags.length > 0 || avecCompleter || filtres.nombreActifs > 0) && (
             <button type="button" onClick={filtres.ouvrir} aria-expanded={filtres.ouverts} aria-label="Filtres" title="Filtres" className={OUTIL}>
               <SlidersHorizontal size={18} aria-hidden="true" />
               {filtres.nombreActifs > 0 && (
@@ -298,15 +306,21 @@ export function ShelfPage() {
       )}
 
       {!isLoading && !donnees.ownershipsFailed && objetsPossedes > 0 && (
-        <p className="mt-1 -mb-3 flex flex-wrap items-center gap-x-5.5 gap-y-2">
-          <span className="font-display text-[clamp(3.5rem,5.8vw,5.25rem)] leading-[0.8] font-bold tracking-[-0.06em] text-accentText tabular-nums">{objetsPossedes}</span>{' '}
-          <span className="font-semibold lg:text-[1.0625rem]">
-            {objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection{' '}
-            <span className="block text-sm font-normal text-textDim">
-              {titresPossedes} {titresPossedes > 1 ? 'titres' : 'titre'}
+        <div className="mt-1 -mb-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="flex flex-wrap items-center gap-x-5.5 gap-y-2">
+            <span className="font-display text-[clamp(3.5rem,5.8vw,5.25rem)] leading-[0.8] font-bold tracking-[-0.06em] text-accentText tabular-nums">{objetsPossedes}</span>{' '}
+            <span className="font-semibold lg:text-[1.0625rem]">
+              {objetsPossedes > 1 ? 'objets' : 'objet'} dans ta collection{' '}
+              <span className="block text-sm font-normal text-textDim">
+                {titresPossedes} {titresPossedes > 1 ? 'titres' : 'titre'}
+              </span>
             </span>
-          </span>
-        </p>
+          </p>
+          {seule?.code === 'MANGA' && <RattrapageJaquettes key={seule.id} oeuvresPossedees={possedeesIci} mangaTypeId={seule.id} />}
+          {(seule?.code === 'VIDEO_GAME' || seule?.code === 'BOARD_GAME') && (
+            <RattrapageEditeurs key={seule.id} oeuvresPossedees={possedeesIci} entityTypeId={seule.id} />
+          )}
+        </div>
       )}
       {isLoading && <SqueletteGrille />}
 
@@ -343,7 +357,7 @@ export function ShelfPage() {
           <LignesCollection oeuvres={triees} donnees={donnees} objetDe={objetDe} onOuvrir={ouvrir} />
         )}
         {enJaquettes && salles.map(({ entityType, objets }) => (
-          <GrilleJaquettes key={entityType.id} entityType={entityType} objets={objets} nommee texte={filtres.texte} onOuvrir={ouvrir} />
+          <GrilleJaquettes key={entityType.id} entityType={entityType} objets={objets} onOuvrir={ouvrir} />
         ))}
         {!enListe && !enJaquettes && salles.map(({ entityType, objets }) => (
           <SalleCollection
@@ -351,8 +365,6 @@ export function ShelfPage() {
             entityType={entityType}
             objets={objets}
             affichage={preferences.affichage}
-            nommee
-            texte={filtres.texte}
             onOuvrir={ouvrir}
           />
         ))}
@@ -364,6 +376,7 @@ export function ShelfPage() {
         open={filtres.ouverts}
         onClose={filtres.fermer}
         status={filtres.status}
+        onStatusChange={avecCompleter ? filtres.definirStatus : undefined}
         tags={filtres.tags}
         tagId={filtres.tagId}
         onTagChange={filtres.definirTag}

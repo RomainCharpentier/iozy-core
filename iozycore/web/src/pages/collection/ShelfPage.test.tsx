@@ -204,10 +204,36 @@ describe('the rooms', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Manga' })).toBeInTheDocument()
   })
 
-  it('leaves the tools of a category within reach', () => {
+  it('chooses a category by its name, with its tools and its own filters', async () => {
+    avecLesJeux()
+    localStorage.setItem('iozycore.preferencesCollection', JSON.stringify({ filtre: 'completer' }))
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      entities: [BERSERK, VAGABOND, { ...HADES, attributes: { igdbId: '1' } }],
+    })
+    render(<ShelfPage />, { wrapper: enrobage })
+    expect(screen.queryByRole('button', { name: /Compléter les éditeurs/ })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: /^Tout/ }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Jeu vidéo' }))
+
+    expect(screen.getByRole('button', { name: /Compléter les éditeurs/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Manga' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /À compléter/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Jeu vidéo' })).not.toBeInTheDocument()
+  })
+
+  it('keeps only the complete series when asked', async () => {
+    donnees.useDonneesCollection.mockReturnValue({
+      ...donnees.useDonneesCollection(),
+      progression: new Map([...progressionDe(BERSERK, edition({ possedes: [1], total: 1 })), ...progressionDe(VAGABOND, edition({ possedes: [1], total: 9 }))]),
+    })
     render(<ShelfPage />, { wrapper: enrobage })
 
-    expect(screen.getByRole('link', { name: 'Manga' })).toHaveAttribute('href', `/collection/${MANGA.id}`)
+    await filtrerSur('Complètes')
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Vagabond/ })).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: /Berserk/ })).toBeInTheDocument()
   })
 
   it('shows every work on the shelves, with its count and my rating, what is not mine last', async () => {
@@ -342,7 +368,7 @@ describe('the filter typed', () => {
     expect(screen.queryByRole('button', { name: /^Vagabond/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Manga' })).toHaveAttribute(
       'href',
-      expect.stringMatching(/\?q=miura%20glenat$/),
+      expect.stringMatching(/\?q=miura\+glenat&categorie=/),
     )
 
     await userEvent.click(screen.getByRole('button', { name: 'Effacer le filtre' }))

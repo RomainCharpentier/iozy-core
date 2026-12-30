@@ -30,8 +30,7 @@ function compteDe(entity: EntityResponse, edition: EditionProgressDto | null, et
 }
 
 /**
- * How a work stands on a shelf, the same in a room of My collection and on the
- * shelf page of its category: both read this, so they cannot start to differ.
+ * How a work stands on a shelf of My collection.
  */
 export function useObjetsCollection(donnees: ReturnType<typeof useDonneesCollection>, filtre: FiltreCollection) {
   const { entities, entityTypes, ownerships, progression, owned, oeuvresVoulues, oeuvresSuivies, tomesVoulus } = donnees

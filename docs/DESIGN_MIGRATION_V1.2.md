@@ -4804,3 +4804,14 @@ Maquette « la réponse d'abord » choisie par le propriétaire (2026-12-29). La
 - Gardés de la palette : « frieren 14 », « valeur », « manques », les membres, le code-barres.
 
 Perdu : « Repris récemment » (l'accueil le montre), Ctrl + Entrée (remplacé par Entrée deux fois), la saisie d'ISBN sous Manga (le code se tape dans le champ).
+
+## Lot 514 : la page d'une catégorie se fond dans Collection
+
+Maquette validée par le propriétaire (2026-12-30). La page d'une catégorie montrait la même chose que Collection, filtrée : elle disparaît.
+
+- `/collection/<catégorie>` reste valable et ouvre Collection avec la catégorie choisie, les autres filtres gardés. Le nom d'une salle fait la même chose sur place.
+- « Retrouver les jaquettes manquantes » et « Compléter les éditeurs » sont sur la ligne du total quand leur catégorie est choisie, et seulement s'il y a quelque chose à faire.
+- Complètes / Incomplètes est dans « Filtres », dès qu'une série est possédée ; « À compléter » suit la catégorie choisie.
+- Sur téléphone, la rangée d'icônes tient sur une ligne.
+
+Perdu : un compte de visite ne peut plus ouvrir une catégorie seule ; le catalogue (`/add`) lui montre les œuvres.

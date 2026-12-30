@@ -140,6 +140,9 @@ class ListingTextParserTest {
                 .isEqualTo("Platinum End");
         assertThat(ListingTextParser.probableSeriesTitle("Vinland Saga intégrale"))
                 .isEqualTo("Vinland Saga");
+        // "FR" is a language, but not the start of "frère".
+        assertThat(ListingTextParser.probableSeriesTitle("FR - Le Mari de mon frère tomes 1 à 4"))
+                .isEqualTo("Le Mari de mon frère");
     }
 
     @Test

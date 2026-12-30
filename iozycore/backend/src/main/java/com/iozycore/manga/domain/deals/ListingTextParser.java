@@ -92,7 +92,9 @@ public final class ListingTextParser {
      */
     private static final Pattern MOTS_COMMERCIAUX = Pattern.compile(
             "(?i)\\b(?:int[ée]grale|s[ée]rie compl[èe]te|collection compl[èe]te|lot complet|coffret|lot"
-                    + "|neuf|comme neuf|tbe|be|fr|vf)\\b");
+                    + "|neuf|comme neuf|tbe|be|fr|vf)\\b",
+            // Without these, a word ends before an accent, and "frère" loses its "fr".
+            Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
 
     /**
      * The separators that a listing puts <b>around</b> its information.

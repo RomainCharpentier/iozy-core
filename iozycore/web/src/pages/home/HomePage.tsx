@@ -17,7 +17,7 @@ import { rowsByWork, rowTitle, type Mine, type Reco } from './composeHome'
 import { DemandesAmis } from './DemandesAmis'
 import { Featured } from './Featured'
 import { FilAmis } from './FilAmis'
-import { aspectDe, featuredCover } from './formes'
+import { FEATURED_COVER } from './formes'
 import { Newcomer } from './Newcomer'
 import { RegisterBar } from './RegisterBar'
 import { useAccueil } from './useAccueil'
@@ -91,7 +91,6 @@ export function HomePage() {
     )
   }
 
-  const aspect = aspectDe(a.types)
   const typeOf = (reco: Reco) => a.types.find((t) => t.id === reco.entityTypeId)
 
   function openBar(work: ToRegister) {
@@ -162,7 +161,6 @@ export function HomePage() {
               <Featured
                 reco={featured}
                 type={typeOf(featured)}
-                aspectDe={aspect}
                 pitch={pitch}
                 writing={writing}
                 focus={!!picked || rated}
@@ -181,7 +179,7 @@ export function HomePage() {
         {/* The first ideas of the day can take a minute: they keep their place meanwhile. */}
         {recos.length === 0 && a.ideas.enCours && (
           <div className="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
-            {!newcomer && <div className={`squelette aspect-[2/3] ${featuredCover('')}`} />}
+            {!newcomer && <div className={`squelette ${FEATURED_COVER}`} />}
             <p className="text-textDim" aria-live="polite">
               Recherche d’idées…
             </p>

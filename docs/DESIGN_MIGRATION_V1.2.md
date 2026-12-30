@@ -4912,3 +4912,4 @@ Constat (2026-12-30) : l'accueil proposait un titre sans dire de quoi il parle, 
 - `IdeaPitches` : les résumés de 12 œuvres en une question (20 par jour sur l'offre gratuite), gardés 180 jours par compte dans `ai_response_cache`. Sans réponse, l'idée reste sans résumé.
 - `IdeasPreparation` : idées et 24 premiers résumés trouvés une fois par jour pour chaque compte, dès 4 h ou deux minutes après le démarrage. Trois essais au plus : Google répond parfois 503. Coupé sur la pile e2e.
 - Vérifié sur :8081 à 390, 1 280, 1 920 et 2 560 px (vraies idées, écritures simulées) ; résumés réels écrits par la préparation. Pas vérifié : les parcours e2e, Zen, le geste avec un vrai compte.
+- Repris le même jour : la grande jaquette a une seule taille (7/10, comme les rangées). Une boîte de jeu, carrée, rendait le bloc moins haut et faisait remonter la page. Mesuré sur 14 idées à 1 280, 1 920 et 2 560 px : rien ne bouge.

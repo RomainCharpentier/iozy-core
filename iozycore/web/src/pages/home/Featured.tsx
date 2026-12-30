@@ -8,7 +8,7 @@ import { alreadyDone } from '@/common/lib/experiences'
 import type { EntityTypeDto } from '@/common/types/api'
 import type { Mine, Reco } from './composeHome'
 import { factsOf } from './facts'
-import { featuredCover } from './formes'
+import { FEATURED_COVER } from './formes'
 
 /** The buttons of the home page are one size above the rest: they are what one comes for. */
 const LARGE = 'min-h-12.5 px-5.5 text-base'
@@ -21,7 +21,6 @@ export function Featured({
   type,
   pitch,
   writing,
-  aspectDe,
   focus,
   busy,
   onHave,
@@ -34,7 +33,6 @@ export function Featured({
   pitch: PitchDto | null
   /** The text is on its way: its place is kept. */
   writing: boolean
-  aspectDe: (typeId: string | null) => string
   /** Chosen in a row below: the reading starts here. */
   focus: boolean
   busy: boolean
@@ -55,7 +53,7 @@ export function Featured({
 
   return (
     <section aria-label="Pour toi" className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] lg:gap-11">
-      <Couverture objet={{ titre: reco.title, couverture: reco.imageUrl }} aspect={aspectDe(reco.entityTypeId)} className={featuredCover(aspectDe(reco.entityTypeId))} />
+      <Couverture objet={{ titre: reco.title, couverture: reco.imageUrl }} aspect="" className={FEATURED_COVER} />
       <div className="flex min-w-0 flex-col">
         <p className="font-semibold text-textDim">{[type?.label, creatorFrom(reco.attributes)].filter(Boolean).join(' · ')}</p>
         <h1

@@ -4842,3 +4842,11 @@ Constat du propriétaire (2026-12-30) : les pages n'avaient pas la même largeur
 - Les formulaires et les réglages gardent leur colonne de 760 px, centrée ; « Analyser une annonce » les rejoint.
 
 Perdu : sur un grand écran, une rangée montre moins de jaquettes à la fois.
+
+## Lot 518 : la largeur suit l'écran
+
+Constat du propriétaire (2026-12-30) après le lot 517 : « trop compact et trop zoomé ». À 1 320 px fixes, la page n'occupait que la moitié d'un écran de 2 560 px.
+
+- Une seule largeur pour toutes les pages et la barre, mais proportionnelle : 78 % de l'écran, entre 1 320 et 1 840 px. Les formulaires restent à 760 px.
+- À partir de 1 600 px de large, textes, boutons et jaquettes sont réduits de 7,5 %.
+- Sur ordinateur, les étagères de Collection passent de 200 à 180 px de haut, un peu plus espacées.

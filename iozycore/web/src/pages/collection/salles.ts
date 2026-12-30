@@ -29,7 +29,7 @@ export function mesuresDeLaSalle(affichage: AffichageCollection, largeur: number
   if (affichage === 'compact') {
     return telephone ? { hauteur: 84, dos: 0, dosMax: 0, ecart: 8 } : { hauteur: 108, dos: 0, dosMax: 0, ecart: 10 }
   }
-  return telephone ? { hauteur: 128, dos: 9, dosMax: 8, ecart: 14 } : { hauteur: 200, dos: 13, dosMax: 12, ecart: 30 }
+  return telephone ? { hauteur: 128, dos: 9, dosMax: 8, ecart: 14 } : { hauteur: 180, dos: 12, dosMax: 12, ecart: 34 }
 }
 
 /** The ratio of a cover format, from the Tailwind class that carries it (see UNIVERSE_ASPECTS). */

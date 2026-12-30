@@ -41,8 +41,8 @@ public final class GeminiRequests {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GeminiRequests.class);
 
-    /** The statuses that say "try again": model overloaded (503) or per-minute quota (429). */
-    static final java.util.Set<Integer> A_REESSAYER = java.util.Set.of(429, 503);
+    /** Google names the quota in the body of its 429; a daily one ("GenerateRequestsPerDay...") does not come back by waiting. */
+    private static final String DAILY_QUOTA = "PerDay";
 
     /** Three attempts at most, 1.5 s then 3 s of waiting between them. */
     static final int TENTATIVES_MAX = 3;
@@ -72,7 +72,7 @@ public final class GeminiRequests {
     static HttpResponse<String> avecReprises(Envoi envoi, long pauseInitialeMs) throws Exception {
         HttpResponse<String> reponse = envoi.executer();
         long pause = pauseInitialeMs;
-        for (int tentative = 2; tentative <= TENTATIVES_MAX && A_REESSAYER.contains(reponse.statusCode()); tentative++) {
+        for (int tentative = 2; tentative <= TENTATIVES_MAX && isWorthRetrying(reponse); tentative++) {
             log.warn("Gemini answered {} - new attempt ({}/{}) in {} ms", reponse.statusCode(), tentative,
                     TENTATIVES_MAX, pause);
             Thread.sleep(pause);
@@ -80,6 +80,12 @@ public final class GeminiRequests {
             reponse = envoi.executer();
         }
         return reponse;
+    }
+
+    /** The answers that say "try again": model overloaded (503) or per-minute quota (429). */
+    private static boolean isWorthRetrying(HttpResponse<String> reponse) {
+        return reponse.statusCode() == 503
+                || reponse.statusCode() == 429 && !String.valueOf(reponse.body()).contains(DAILY_QUOTA);
     }
 
     /** The fallback when the main model is overloaded: the "lite" variant of the same generation, less in demand. */
@@ -91,9 +97,10 @@ public final class GeminiRequests {
     }
 
     /**
-     * The main model first, with its retries; if it stays overloaded (503)
-     * or does not answer in time, the fallback, once. A 429 is not retried
-     * elsewhere: a reached quota holds for the key, not for a model. Without a
+     * The main model first, with its retries; if it stays overloaded (503),
+     * has used up its quota (429) or does not answer in time, the fallback, once.
+     * Google counts the free quota per model: seen on 2026-12-30, the main one was
+     * at its limit of 20 a day while the "lite" one still answered. Without a
      * fallback, the answer of the main model is returned as is and an exceeded
      * time limit comes up as before.
      */
@@ -108,8 +115,8 @@ public final class GeminiRequests {
             log.warn("Gemini ({}) did not answer in time - falling back to {}", principal, repli);
             return envoi.executer(repli);
         }
-        if (reponse.statusCode() == 503 && repli != null) {
-            log.warn("Gemini ({}) stays overloaded after the retries - falling back to {}", principal, repli);
+        if ((reponse.statusCode() == 503 || reponse.statusCode() == 429) && repli != null) {
+            log.warn("Gemini ({}) still answers {} - falling back to {}", principal, reponse.statusCode(), repli);
             return envoi.executer(repli);
         }
         return reponse;
@@ -162,7 +169,7 @@ public final class GeminiRequests {
 
     /**
      * The same envelope, with a fallback model: when the main model
-     * stays overloaded after the retries (503) or does not answer in time, the same
+     * stays overloaded (503), is out of quota (429) or does not answer in time, the same
      * request goes out once more to {@code fallbackModel} - by default the
      * "lite" variant of the same generation, less in demand. Seen on
      * the evening of 2026-09-16: gemini-3.5-flash no longer answered at all while

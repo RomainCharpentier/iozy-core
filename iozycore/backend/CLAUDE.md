@@ -93,7 +93,7 @@ Le SQL natif (`nativeQuery`, `JdbcTemplate`) ne passe **pas** par `@TenantId` : 
 
 Pour les quotas, les codes d'erreur et l'ordre de repli, voir « Quand un fournisseur se tait » dans le `README.md` racine. Règle d'ordre : la source qui a le plus d'appels disponibles passe en premier. Google Books est la seule avec un quota journalier (429, remis à zéro vers 9 h heure de Paris). Gemini (assistance IA) peut répondre 503 (charge) ou 429 (quota du jour) : prévois un repli.
 
-Gemini a un modèle de repli (`GEMINI_FALLBACK_MODEL`) quand le principal reste saturé. Un 503 ou un 429 est réessayé avant d'annoncer un échec, et un quota atteint se dit comme tel, pas comme une panne à réessayer.
+Gemini a un modèle de repli (`GEMINI_FALLBACK_MODEL`) quand le principal reste saturé ou a épuisé son quota : Google compte le quota gratuit par modèle (20 questions par jour pour le principal, relevé le 2026-12-30). Un 503 ou un 429 à la minute est réessayé avant d'annoncer un échec, et un quota atteint se dit comme tel, pas comme une panne à réessayer.
 
 Les réglages vivent dans `backend/.env` (modèle : `.env.example`, la liste complète fait foi) : `BGG_APPLICATION_TOKEN`, `IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET`, `MAL_CLIENT_ID`, `GOOGLE_BOOKS_API_KEY`/`GOOGLE_BOOKS_BACKUP_API_KEYS`, `GEMINI_API_KEY`/`GEMINI_MODEL`/`GEMINI_FALLBACK_MODEL`, `IOZYCORE_INVITE_CODE`, `WEB_ALLOWED_ORIGINS`, `SESSION_COOKIE_SECURE`, `RELEASES_REFRESH_*`.
 

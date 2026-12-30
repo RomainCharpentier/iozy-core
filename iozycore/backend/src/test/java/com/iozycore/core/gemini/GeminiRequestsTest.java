@@ -67,6 +67,19 @@ class GeminiRequestsTest {
     }
 
     @Test
+    void a_daily_quota_is_not_retried_because_waiting_does_not_bring_it_back() throws Exception {
+        List<Integer> sent = new ArrayList<>();
+
+        HttpResponse<String> answer = GeminiRequests.avecReprises(() -> {
+            sent.add(429);
+            return reponse(429, "{\"quotaId\": \"GenerateRequestsPerDayPerProjectPerModel-FreeTier\"}");
+        }, 0);
+
+        assertThat(answer.statusCode()).isEqualTo(429);
+        assertThat(sent).hasSize(1);
+    }
+
+    @Test
     void after_the_last_attempt_the_answer_is_returned_as_is() throws Exception {
         EnvoisScriptes envois = new EnvoisScriptes(503, 503, 503, 200);
 
@@ -144,13 +157,14 @@ class GeminiRequestsTest {
     }
 
     @Test
-    void a_quota_answer_is_never_replayed_on_the_fallback() throws Exception {
+    void a_model_out_of_quota_is_replayed_on_the_fallback() throws Exception {
         EnvoisParModele envois = new EnvoisParModele(Map.of(PRINCIPAL, 429, REPLI, 200));
 
         HttpResponse<String> reponse = GeminiRequests.avecRepli(envois, PRINCIPAL, REPLI);
 
-        assertThat(reponse.statusCode()).isEqualTo(429);
-        assertThat(envois.appels).containsExactly(PRINCIPAL);
+        // The free quota is counted per model: the fallback still has its own.
+        assertThat(reponse.statusCode()).isEqualTo(200);
+        assertThat(envois.appels).containsExactly(PRINCIPAL, REPLI);
     }
 
     @Test
@@ -199,6 +213,10 @@ class GeminiRequestsTest {
     // ------------------------------------------------------------ A minimal answer
 
     private static HttpResponse<String> reponse(int statut) {
+        return reponse(statut, "{}");
+    }
+
+    private static HttpResponse<String> reponse(int statut, String body) {
         return new HttpResponse<>() {
             @Override
             public int statusCode() {
@@ -222,7 +240,7 @@ class GeminiRequestsTest {
 
             @Override
             public String body() {
-                return "{}";
+                return body;
             }
 
             @Override

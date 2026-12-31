@@ -16,7 +16,8 @@ import { useWishlist } from '@/common/hooks/useWishlist'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { ArrivalSteps, ChooseCollections } from './Arrival'
-import { CHOICE_STEP, chosenTypes } from '@/common/lib/arrivalSteps'
+import { ArrivalEnd } from './ArrivalEnd'
+import { CHOICE_STEP, chosenTypes, END_STEP } from '@/common/lib/arrivalSteps'
 import { Bande } from './Bande'
 import { rowsByWork, rowTitle, type Mine, type Reco } from './composeHome'
 import { DemandesAmis } from './DemandesAmis'
@@ -68,6 +69,7 @@ export function HomePage() {
   const step = a.types.find((t) => t.code === asked)
   // One category: nothing to choose.
   const choosing = membre && a.types.length > 1 && (asked === CHOICE_STEP || (newcomer && !step && !!compte.preferences && !collections))
+  const ending = asked === END_STEP && !choosing && mine.length > 0
   const { pitch, writing } = usePitch(newcomer ? undefined : featured, shown)
   usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
 
@@ -85,7 +87,7 @@ export function HomePage() {
   }, [count, step])
 
   // A new step is a new page.
-  const stage = choosing ? CHOICE_STEP : step?.code
+  const stage = choosing ? CHOICE_STEP : ending ? END_STEP : step?.code
   const stageBefore = useRef(stage)
   useEffect(() => {
     if (stageBefore.current === stage) return
@@ -157,6 +159,13 @@ export function HomePage() {
     return (
       <div ref={page}>
         <ChooseCollections types={a.types} chosen={collections ?? []} />
+      </div>
+    )
+  }
+  if (ending) {
+    return (
+      <div ref={page}>
+        <ArrivalEnd collection={collection} recos={recos} searchingIdeas={a.ideas.enCours} />
       </div>
     )
   }

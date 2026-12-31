@@ -6,12 +6,11 @@ import { searchEntities } from '@/common/api/entities'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Jaquette } from '@/common/components/Jaquette'
 import { useModifierCompte } from '@/common/hooks/usePreferencesCompte'
-import { NEWCOMER } from '@/common/hooks/useIdees'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { EntityTypeDto } from '@/common/types/api'
-import { CHOICE_STEP, stepPath } from '@/common/lib/arrivalSteps'
+import { CHOICE_STEP, END_STEP, stepPath } from '@/common/lib/arrivalSteps'
 import type { Mine } from './composeHome'
 
 const TITLE = 'font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none'
@@ -133,8 +132,7 @@ export function ArrivalSteps({ steps, current, mine }: { steps: EntityTypeDto[];
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       ) : (
-        // Too few works for the ideas: the home page would ask the same question again.
-        <Link to={mine.length < NEWCOMER ? '/collection' : '/'} className="btn-primaire ml-auto min-h-11 px-6">
+        <Link to={mine.length === 0 ? '/collection' : stepPath(END_STEP)} className="btn-primaire ml-auto min-h-11 px-6">
           Terminer
           <Check size={18} aria-hidden="true" />
         </Link>

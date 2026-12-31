@@ -28,6 +28,7 @@ const api = vi.hoisted(() => ({
   listWishlist: vi.fn(),
   addToWishlist: vi.fn(),
   removeFromWishlist: vi.fn(),
+  listToBuy: vi.fn(),
 }))
 vi.mock('@/common/api/works', () => api)
 vi.mock('@/common/api/experiences', () => api)
@@ -38,7 +39,8 @@ vi.mock('@/common/api/metadata', () => api)
 vi.mock('@/common/api/ownerships', () => api)
 vi.mock('@/common/api/shelfImport', () => api)
 vi.mock('@/common/api/wishlist', () => api)
-vi.mock('@/common/api/purchases', () => ({}))
+vi.mock('@/common/api/purchases', () => api)
+vi.mock('@/pages/to-buy/frise/ReminderButton', () => ({ ReminderButton: () => <button type="button">Me prévenir</button> }))
 vi.mock('./DemandesAmis', () => ({ DemandesAmis: () => null }))
 vi.mock('./FilAmis', () => ({ FilAmis: () => <section aria-label="Tes amis" /> }))
 const account = vi.hoisted(() => ({ compte: {} as Record<string, unknown>, modifierCompte: vi.fn() }))
@@ -81,6 +83,7 @@ beforeEach(() => {
     note: null,
   })
   api.listWishlist.mockResolvedValue([])
+  api.listToBuy.mockResolvedValue([])
   api.searchEntities.mockResolvedValue([])
   api.listAllOwnerships.mockResolvedValue([])
   api.searchMetadata.mockResolvedValue([])
@@ -385,5 +388,43 @@ it('keeps to one category at a step, whatever is owned, and leads to the next on
   expect(await screen.findByRole('button', { name: /Azul/ })).toBeInTheDocument()
   // A game is not on a photo of volumes.
   expect(screen.queryByRole('link', { name: /Photographier/ })).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Terminer' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'Terminer' })).toHaveAttribute('href', '/?etape=fin')
+})
+
+const line = (title: string, kind: string, elements: { number: number; releaseDate?: string }[]) => ({
+  entityId: `id-${title}`,
+  entityTypeId: MANGA.id,
+  title,
+  coverImageUrl: 'https://x/c.jpg',
+  kind,
+  collectorStatus: 'ONGOING',
+  releaseDate: elements[0].releaseDate ?? null,
+  releasePrecision: null,
+  elements: elements.map((e) => ({ key: `${e.number}`, label: `Tome ${e.number}`, number: e.number, coverImageUrl: null, state: 'MISSING', releaseDate: e.releaseDate ?? null })),
+})
+
+it('ends the arrival on what the application makes of the works just added', async () => {
+  account.compte = { id: 'camille', invite: false, preferences: { collections: ['MANGA'] } }
+  api.listToBuy.mockResolvedValue([
+    line('Berserk', 'COMPLETE', [{ number: 2 }, { number: 3 }]),
+    line('Monster', 'UPCOMING', [{ number: 9, releaseDate: '2999-05-04' }]),
+    line('Dandadan', 'UPCOMING', [{ number: 20, releaseDate: '2999-03-01' }]),
+  ])
+  open('/?etape=fin')
+
+  expect(await screen.findByRole('heading', { level: 1, name: '3 œuvres chez toi' })).toBeInTheDocument()
+  const cards = within(screen.getByRole('group', { name: 'Et maintenant' }))
+  expect((await cards.findByRole('link', { name: 'Mes manques' })).closest('section')).toHaveTextContent('2')
+  expect(cards.getByRole('link', { name: 'Prochaine sortie' }).closest('section')).toHaveTextContent('Dandadan · Tome 20 1 mars 2999')
+  expect(cards.getByRole('link', { name: 'Pour toi' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'Entrer' })).toHaveAttribute('href', '/')
+})
+
+it('keeps out of the end of the arrival what it has nothing to show for', async () => {
+  account.compte = { id: 'camille', invite: false, preferences: { collections: ['BOARD_GAME'] } }
+  api.fetchRecommendations.mockResolvedValue({ items: [], ai: false, note: null })
+  open('/?etape=fin')
+
+  const cards = within(await screen.findByRole('group', { name: 'Et maintenant' }))
+  await waitFor(() => expect(cards.getAllByRole('link').map((link) => link.textContent)).toEqual(['Analyser une annonce', 'Mon profil et mes amis']))
 })

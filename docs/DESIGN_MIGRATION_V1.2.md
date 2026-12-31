@@ -4990,3 +4990,12 @@ Demande du propriétaire (2026-12-31) : « tout le monde peut ouvrir un compte a
 - Cinq comptes ou messages par quart d'heure, par appareil et par adresse.
 - Une invitation ou un code marchent toujours, sans e-mail à confirmer. Changer d'adresse dans les réglages ne demande pas de confirmation.
 - Vérifié : le parcours HTTP complet et un vrai échange SMTP en test, les écrans à 390, 1 280 et 1 920 px. Pas vérifié : un vrai fournisseur d'e-mail, les parcours e2e.
+
+## Lot 533 : la fin de l'arrivée
+
+Demande du propriétaire (2026-12-31) : « pense ensuite à l'onboarding, présentation des features, premiere collection etc ».
+
+- « Terminer » ouvre un dernier écran (`/?etape=fin`, `ArrivalEnd`) : les œuvres ajoutées, puis une carte par fonction, remplie par elles. Mes manques et leur nombre, la prochaine sortie et son rappel, les idées, l'analyse d'une annonce, le profil et les amis.
+- Pas de visite guidée ni de phrase qui explique : chaque carte ouvre la vraie page. Une carte qui n'aurait rien de vrai à montrer n'apparaît pas.
+- Sans œuvre ajoutée, « Terminer » mène à la collection, comme avant.
+- Vérifié : tests, écrans à 390, 1 280, 1 920 et 2 560 px avec un compte simulé. Pas vérifié : les parcours e2e, un vrai nouveau compte.

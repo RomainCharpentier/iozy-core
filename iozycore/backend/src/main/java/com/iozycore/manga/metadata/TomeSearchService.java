@@ -65,8 +65,9 @@ public class TomeSearchService {
      * 1 = the chain in place when V37 was written (rows older than V37 have 0).
      * 2 = no box set among the volumes, the cover of the latest printing.
      * 3 = the special editions of the BnF (205$a) apart from the plain run.
+     * 4 = a title without its subtitle when the whole title gives nothing.
      */
-    public static final int CHAIN_VERSION = 3;
+    public static final int CHAIN_VERSION = 4;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly
@@ -286,8 +287,28 @@ public class TomeSearchService {
     private record QueryOutcome(List<VolumeCandidate> volumes, boolean providerUnavailable) {
     }
 
-    /** Queries all the competent providers, completes the secondary editions and fills the gaps - without touching the caches. */
+    /**
+     * The French volumes often drop the subtitle of the catalog: "Frieren: Beyond Journey's End" is
+     * "Frieren" at the BnF. Asked only when the whole title gives nothing, and with an author, so that
+     * a homonym never comes in. More volumes than the series has: it is the main series of a spin-off.
+     */
     private QueryOutcome queryProviders(EntityType entityType, String seriesTitle, String author,
+                                        List<String> excludedTitleFragments, Integer totalVolumes) {
+        QueryOutcome whole = queryByTitle(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes);
+        int subtitle = seriesTitle == null ? -1 : seriesTitle.indexOf(": ");
+        if (!whole.volumes().isEmpty() || subtitle < 1 || author == null || author.isBlank()) {
+            return whole;
+        }
+        QueryOutcome main = queryByTitle(entityType, seriesTitle.substring(0, subtitle).trim(), author,
+                excludedTitleFragments, totalVolumes);
+        boolean anotherSeries = totalVolumes != null && totalVolumes > 0
+                && main.volumes().stream().anyMatch(volume -> volume.volumeNumber() > totalVolumes);
+        return new QueryOutcome(anotherSeries ? List.of() : main.volumes(),
+                whole.providerUnavailable() || main.providerUnavailable());
+    }
+
+    /** Queries all the competent providers, completes the secondary editions and fills the gaps - without touching the caches. */
+    private QueryOutcome queryByTitle(EntityType entityType, String seriesTitle, String author,
                                         List<String> excludedTitleFragments, Integer totalVolumes) {
         // Explicit loop (rather than a stream): a failing provider must
         // not make us lose the results already obtained from the OTHER

@@ -8,6 +8,7 @@ import com.iozycore.core.metadata.CoverImageCheck;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryEntityTypeRepository;
 import com.iozycore.core.metadata.QuotaExceededException;
+import com.iozycore.manga.metadata.CoversByIsbn;
 import com.iozycore.manga.metadata.RelatedSeriesService;
 import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.StoredVolumeSearchKey;
@@ -39,10 +40,12 @@ class MangaCoverBackfillTest {
     private final InMemoryVolumeSearchCacheRepository cache = new InMemoryVolumeSearchCacheRepository();
     private final TomeSearchService tomeSearchService = new TomeSearchService(List.of(provider), cache);
     private final List<CoverImageCheck> checks = new ArrayList<>();
+    private final Map<String, String> isbnCovers = new HashMap<>();
+    private final CoversByIsbn byIsbn = (type, isbns) -> isbnCovers;
 
     private MangaCoverBackfill backfill(int seriesPerRun) {
         return new MangaCoverBackfill(new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA), entities, tomeSearchService,
-                new RelatedSeriesService(List.of()), checks, cache, true, seriesPerRun, Duration.ZERO);
+                new RelatedSeriesService(List.of()), checks, byIsbn, cache, true, seriesPerRun, Duration.ZERO);
     }
 
     @Test
@@ -168,7 +171,7 @@ class MangaCoverBackfillTest {
         entities.save(complete);
         MangaCoverBackfill off = new MangaCoverBackfill(new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA
                 .withDisabledSources(java.util.Set.of("BNF", "GOOGLE_BOOKS", "OPEN_LIBRARY"))), entities, tomeSearchService,
-                new RelatedSeriesService(List.of()), checks, cache, true, 10, Duration.ZERO);
+                new RelatedSeriesService(List.of()), checks, byIsbn, cache, true, 10, Duration.ZERO);
 
         assertThat(off.run().seriesSearched()).isZero();
     }
@@ -223,7 +226,7 @@ class MangaCoverBackfillTest {
         tome(d, 1, "Kana", null);
         entities.save(d);
         MangaCoverBackfill backfill = new MangaCoverBackfill(new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA), entities,
-                service, new RelatedSeriesService(List.of()), checks, cache, true, 10, Duration.ZERO);
+                service, new RelatedSeriesService(List.of()), checks, byIsbn, cache, true, 10, Duration.ZERO);
 
         MangaCoverBackfill.Result result = backfill.run();
 
@@ -236,9 +239,32 @@ class MangaCoverBackfillTest {
     }
 
     @Test
+    void asks_the_isbn_of_a_volume_whose_image_is_dead_and_only_then() {
+        Entity monster = serie("Monster", "Naoki Urasawa");
+        Variant t1 = tome(monster, 1, "Kana", null);
+        Variant t2 = tome(monster, 2, "Kana", null);
+        Variant t3 = tome(monster, 3, "Kana", null);
+        entities.save(monster);
+        provider.answers.put("Monster", List.of(
+                new VolumeCandidate("Kana", 1, "https://bnf/dead-1.jpg", "T1", "2-87129-366-X", 2001),
+                new VolumeCandidate("Kana", 2, "https://bnf/t2.jpg", "T2", "9782871293675", 2001),
+                new VolumeCandidate("Kana", 3, null, "T3", "9782871293682", 2002)));
+        checks.add(url -> !url.contains("dead"));
+        isbnCovers.put("287129366X", "https://ol/t1.jpg");
+        isbnCovers.put("9782871293675", "https://ol/t2.jpg");
+
+        assertThat(backfill(10).run()).isEqualTo(new MangaCoverBackfill.Result(1, 2, false));
+
+        Entity saved = entities.findById(monster.id()).orElseThrow();
+        assertThat(cover(saved, t1)).isEqualTo("https://ol/t1.jpg");
+        assertThat(cover(saved, t2)).isEqualTo("https://bnf/t2.jpg");
+        assertThat(cover(saved, t3)).isNull();
+    }
+
+    @Test
     void does_nothing_on_an_instance_without_the_manga_category() {
         MangaCoverBackfill backfill = new MangaCoverBackfill(new InMemoryEntityTypeRepository(), entities, tomeSearchService,
-                new RelatedSeriesService(List.of()), checks, cache, true, 10, Duration.ZERO);
+                new RelatedSeriesService(List.of()), checks, byIsbn, cache, true, 10, Duration.ZERO);
         assertThat(backfill.run()).isEqualTo(new MangaCoverBackfill.Result(0, 0, false));
     }
 

@@ -7,6 +7,7 @@ import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.metadata.CoverImageCheck;
 import com.iozycore.core.domain.shared.TexteRecherche;
+import com.iozycore.manga.metadata.CoversByIsbn;
 import com.iozycore.manga.metadata.RelatedSeriesService;
 import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.StoredVolumeSearchKey;
@@ -25,10 +26,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Fills the missing covers of the manga volumes, by itself.
@@ -50,7 +53,8 @@ import java.util.stream.Collectors;
  * (see {@link TomeSearchService#ofOneEdition}). Never an invented match: a
  * number absent from the search stays without a cover. A cover that the search
  * files under another edition is replaced, or removed when its own has none. A cover that a {@link CoverImageCheck} refuses (a dead
- * BnF address) is not written - the same rule as the manual merge.
+ * BnF address) is not written - the same rule as the manual merge; the ISBN
+ * of the volume is then asked to {@link CoversByIsbn}.
  *
  * <h2>Gentle with the providers</h2>
  * A bounded number of series per run, the ones with missing covers only, a
@@ -83,6 +87,7 @@ public class MangaCoverBackfill {
     private final TomeSearchService tomeSearchService;
     private final RelatedSeriesService relatedSeriesService;
     private final List<CoverImageCheck> coverChecks;
+    private final CoversByIsbn coversByIsbn;
     private final VolumeSearchCacheRepository volumeSearchCacheRepository;
     private final boolean enabled;
     private final int seriesPerRun;
@@ -91,24 +96,25 @@ public class MangaCoverBackfill {
     @Autowired
     public MangaCoverBackfill(EntityTypeRepository entityTypeRepository, EntityRepository entityRepository,
                               TomeSearchService tomeSearchService, RelatedSeriesService relatedSeriesService,
-                              List<CoverImageCheck> coverChecks,
+                              List<CoverImageCheck> coverChecks, CoversByIsbn coversByIsbn,
                               VolumeSearchCacheRepository volumeSearchCacheRepository,
                               @Value("${iozycore.covers.backfill.enabled:true}") boolean enabled,
                               @Value("${iozycore.covers.backfill.series-per-run:25}") int seriesPerRun,
                               @Value("${iozycore.covers.backfill.pause-ms:1500}") long pauseMs) {
         this(entityTypeRepository, entityRepository, tomeSearchService, relatedSeriesService, coverChecks,
-                volumeSearchCacheRepository, enabled, seriesPerRun, Duration.ofMillis(pauseMs));
+                coversByIsbn, volumeSearchCacheRepository, enabled, seriesPerRun, Duration.ofMillis(pauseMs));
     }
 
     MangaCoverBackfill(EntityTypeRepository entityTypeRepository, EntityRepository entityRepository,
                        TomeSearchService tomeSearchService, RelatedSeriesService relatedSeriesService,
-                       List<CoverImageCheck> coverChecks, VolumeSearchCacheRepository volumeSearchCacheRepository,
-                       boolean enabled, int seriesPerRun, Duration pause) {
+                       List<CoverImageCheck> coverChecks, CoversByIsbn coversByIsbn,
+                       VolumeSearchCacheRepository volumeSearchCacheRepository, boolean enabled, int seriesPerRun, Duration pause) {
         this.entityTypeRepository = entityTypeRepository;
         this.entityRepository = entityRepository;
         this.tomeSearchService = tomeSearchService;
         this.relatedSeriesService = relatedSeriesService;
         this.coverChecks = coverChecks;
+        this.coversByIsbn = coversByIsbn;
         this.volumeSearchCacheRepository = volumeSearchCacheRepository;
         this.enabled = enabled;
         this.seriesPerRun = seriesPerRun;
@@ -169,7 +175,7 @@ public class MangaCoverBackfill {
                     textOf(entity, "titleRomaji"));
             VolumeSearchResult result = tomeSearchService.searchVolumes(type, entity.title(), authorOf(entity), false,
                     excluded, totalVolumesOf(entity));
-            set += apply(entity, missing, result.volumes());
+            set += apply(type, entity, missing, result.volumes());
             if (result.providerUnavailable() && result.volumes().isEmpty()) {
                 // A silent provider stops the run only once nothing comes
                 // back at all: Google Books at its daily quota is the usual
@@ -191,8 +197,9 @@ public class MangaCoverBackfill {
      * was read at the start of the run, minutes ago, and saving that copy would bring back a series
      * merged meanwhile, or remove the volumes it just received.
      */
-    private int apply(Entity entity, List<Variant> missing, List<VolumeCandidate> candidates) {
+    private int apply(EntityType type, Entity entity, List<Variant> missing, List<VolumeCandidate> candidates) {
         Map<UUID, String> covers = new LinkedHashMap<>();
+        Map<UUID, String> isbnWithoutCover = new LinkedHashMap<>();
         for (Variant variant : entity.variants()) {
             boolean borrowed = coverOfAnotherEdition(candidates, variant);
             if (!borrowed && !missing.contains(variant)) {
@@ -203,6 +210,17 @@ public class MangaCoverBackfill {
             if (url.isPresent() || borrowed) {
                 covers.put(variant.id(), url.orElse(""));
             }
+            if (url.isEmpty()) {
+                isbnOf(candidates, variant).ifPresent(isbn -> isbnWithoutCover.put(variant.id(), isbn));
+            }
+        }
+        if (!isbnWithoutCover.isEmpty()) {
+            Map<String, String> found = coversByIsbn.coversOf(type, isbnWithoutCover.values());
+            isbnWithoutCover.forEach((variantId, isbn) -> {
+                if (found.containsKey(isbn)) {
+                    covers.put(variantId, found.get(isbn));
+                }
+            });
         }
         Entity fresh = covers.isEmpty() ? null : entityRepository.findById(entity.id()).orElse(null);
         if (fresh == null) {
@@ -240,13 +258,17 @@ public class MangaCoverBackfill {
 
     /** Same rule as the web's findBestCoverMatch: same number, in one single edition. */
     static Optional<VolumeCandidate> bestMatch(List<VolumeCandidate> candidates, Variant variant) {
+        return sameVolume(candidates, variant).filter(c -> c.imageUrl() != null && !c.imageUrl().isBlank()).findFirst();
+    }
+
+    private static Optional<String> isbnOf(List<VolumeCandidate> candidates, Variant variant) {
+        return sameVolume(candidates, variant).map(VolumeCandidate::isbnNormalise).filter(Objects::nonNull).findFirst();
+    }
+
+    private static Stream<VolumeCandidate> sameVolume(List<VolumeCandidate> candidates, Variant variant) {
         Integer number = volumeNumberOf(variant);
-        if (number == null) {
-            return Optional.empty();
-        }
-        return TomeSearchService.ofOneEdition(candidates, editionOf(variant)).stream()
-                .filter(c -> c.volumeNumber() == number && c.imageUrl() != null && !c.imageUrl().isBlank())
-                .findFirst();
+        return number == null ? Stream.empty() : TomeSearchService.ofOneEdition(candidates, editionOf(variant)).stream()
+                .filter(c -> c.volumeNumber() == number);
     }
 
     /** The volumes of a series that carry a number but no cover. */

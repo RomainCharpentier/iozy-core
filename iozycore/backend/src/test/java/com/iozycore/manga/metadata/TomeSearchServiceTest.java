@@ -46,6 +46,42 @@ class TomeSearchServiceTest {
         assertThat(result.providerUnavailable()).isFalse();
     }
 
+    /** Knows the series by its short title only, like the BnF. */
+    private static VolumeSearchProvider knowing(String title, int lastVolume, List<String> asked) {
+        return new VolumeSearchProvider() {
+            @Override
+            public boolean supports(EntityType entityType) {
+                return true;
+            }
+
+            @Override
+            public List<VolumeCandidate> searchVolumes(String seriesTitle, String author, List<String> excluded) {
+                asked.add(seriesTitle);
+                return seriesTitle.equals(title)
+                        ? List.of(new VolumeCandidate("Ki-oon", lastVolume, null, title + " " + lastVolume)) : List.of();
+            }
+        };
+    }
+
+    @Test
+    void searches_without_the_subtitle_when_the_whole_title_gives_nothing() {
+        List<String> asked = new java.util.ArrayList<>();
+        TomeSearchService service = new TomeSearchService(List.of(knowing("Frieren", 10, asked)), new FakeVolumeSearchCacheRepository());
+
+        assertThat(service.searchVolumes(MANGA, "Frieren: Beyond Journey's End", "Kanehito Yamada").volumes()).hasSize(1);
+        assertThat(asked).containsExactly("Frieren: Beyond Journey's End", "Frieren");
+        // Without an author, a short title is any homonym.
+        assertThat(service.searchVolumes(MANGA, "Frieren: Beyond Journey's End", "").volumes()).isEmpty();
+    }
+
+    @Test
+    void does_not_give_a_spin_off_the_volumes_of_its_main_series() {
+        TomeSearchService service = new TomeSearchService(List.of(knowing("Naruto", 72, new java.util.ArrayList<>())),
+                new FakeVolumeSearchCacheRepository());
+
+        assertThat(service.searchVolumes(MANGA, "Naruto: The Seventh Hokage", "Kishimoto", false, List.of(), 1).volumes()).isEmpty();
+    }
+
     @Test
     void reports_quota_exceeded_when_a_provider_fails_with_no_usable_result() {
         // Real case that motivates VolumeSearchResult (see history): a

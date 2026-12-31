@@ -24,6 +24,7 @@ test('change a password, then forget it and come back with a link', async ({ pag
   await computer.getByLabel('Pseudo').fill(pseudo)
   await computer.getByLabel('Code d’invitation').fill(CODE_INVITATION)
   await computer.getByRole('button', { name: 'Créer mon compte' }).click()
+  await computer.getByRole('button', { name: 'Passer' }).click()
   await expect(home(computer)).toBeVisible()
   const phone = await device()
   await signIn(phone, 'un-premier-mot')

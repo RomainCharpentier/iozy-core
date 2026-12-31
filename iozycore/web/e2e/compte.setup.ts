@@ -29,6 +29,7 @@ setup('create the first account of this instance', async ({ page }) => {
   await page.getByLabel('Mot de passe').fill(COMPTE.motDePasse)
   await page.getByLabel('Pseudo').fill(COMPTE.pseudo)
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
+  await page.getByRole('button', { name: 'Passer' }).click()
 
   // Creating logs in with the same gesture: we arrive in the application, not
   // on a login screen that would ask again for what we just typed.

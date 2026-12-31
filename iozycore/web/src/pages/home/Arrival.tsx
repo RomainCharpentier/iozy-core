@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Loader2, Pencil } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
+import { listAllOwnerships } from '@/common/api/ownerships'
+import { shelvesToPick } from '@/common/components/pickFromCatalogue/pickable'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { Jaquette } from '@/common/components/Jaquette'
 import { useModifierCompte } from '@/common/hooks/usePreferencesCompte'
@@ -17,6 +19,12 @@ import { workKey } from '@/common/lib/workKey'
 import type { Mine } from './composeHome'
 
 const TITLE = 'font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none'
+/** A cover of the fan; `next`: the step after shows it too. */
+interface Front {
+  cover: string
+  key: string
+  next: boolean
+}
 /** Three covers, the middle one in front; the fan opens when its category is chosen. */
 const FAN = ['-rotate-8 translate-x-[60%] translate-y-2', 'z-10', 'rotate-8 -translate-x-[60%] translate-y-2']
 const FAN_OPEN = ['-rotate-14 translate-x-[54%] translate-y-4', 'z-10 -translate-y-3 scale-104', 'rotate-14 -translate-x-[54%] translate-y-4']
@@ -37,15 +45,20 @@ export function ChooseCollections({ types, chosen, onCover }: { types: EntityTyp
   const everything = { q: '', entityTypeId: undefined, tagId: undefined }
   // Only covers to look at: without them, the icon of the category stands alone.
   const catalogue = useQuery({ queryKey: queryKeys.entities.search(everything), queryFn: () => searchEntities(everything) })
+  const ownerships = useQuery({ queryKey: queryKeys.allOwnerships, queryFn: listAllOwnerships })
   const covers = useMemo(() => {
-    const byType = new Map<string, { cover: string; key: string }[]>()
-    for (const work of catalogue.data ?? []) {
+    const byType = new Map<string, Front[]>()
+    // Both answers, or the fan would change under the eyes.
+    if (!catalogue.data || ownerships.isPending) return byType
+    // First what the next step shows: the front cover flies to its place there.
+    const next = new Set(shelvesToPick(catalogue.data, ownerships.data ?? [], types).flatMap((shelf) => shelf.works))
+    for (const work of [...next, ...catalogue.data.filter((other) => !next.has(other))]) {
       const cover = coverImageUrlFrom(work.attributes)
       const kept = byType.get(work.entityTypeId) ?? []
-      if (cover && kept.length < FAN.length) byType.set(work.entityTypeId, [...kept, { cover, key: workKey(work) }])
+      if (cover && kept.length < FAN.length) byType.set(work.entityTypeId, [...kept, { cover, key: workKey(work), next: next.has(work) }])
     }
     return byType
-  }, [catalogue.data])
+  }, [catalogue.data, ownerships.data, ownerships.isPending, types])
 
   // The page leaves first, then the choice is saved: saving it is what changes the page.
   const [leaving, setLeaving] = useState<string[] | null>(null)
@@ -65,7 +78,8 @@ export function ChooseCollections({ types, chosen, onCover }: { types: EntityTyp
   function leave() {
     const front = covers.get(types.find((t) => t.code === picked[0])!.id)?.[1]
     onCover(front ?? null)
-    const place = JSON.stringify(front?.key ?? '')
+    if (!front?.next) return setLeaving(picked)
+    const place = JSON.stringify(front.key)
     naviguerAvecVol(document.querySelector<HTMLElement>(`[data-devant=${place}]`), () => setLeaving(picked), `[data-oeuvre=${place}] [data-face]`)
   }
   const gone = `transition-[opacity,scale] duration-300 ${leaving ? 'opacity-0' : ''}`

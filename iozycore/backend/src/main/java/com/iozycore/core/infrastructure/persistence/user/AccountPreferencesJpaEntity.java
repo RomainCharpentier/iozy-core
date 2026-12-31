@@ -48,6 +48,9 @@ public class AccountPreferencesJpaEntity {
     @Column(name = "collections")
     private String collections;
 
+    @Column(name = "sorting")
+    private Boolean sorting;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }

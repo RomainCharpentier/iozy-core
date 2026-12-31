@@ -5077,3 +5077,13 @@ Signalé par le propriétaire (2026-12-31) : l'ami apparaît sur le nouveau comp
 - **Son propre profil** liste tous ses amis, même quand leur page est vide ou fermée.
 - **Une page encore vide** s'ouvre pour un ami. Pour les autres, elle répond toujours 404.
 - **La page publique** ne change pas : un visiteur n'y voit ni les pages fermées ni les pages vides.
+
+## Lot 542 : l'arrivée reprend où on l'a laissée
+
+Question du propriétaire (2026-12-31) : que se passe-t-il si on quitte l'arrivée au milieu ? Les réponses étaient gardées, mais l'accueil ne rouvrait pas le tri, et les tomes n'étaient plus demandés.
+
+- **L'accueil rouvre le tri** tant qu'on n'a pas cliqué « Terminer », sur n'importe quel appareil : le compte retient `sorting` (V72).
+- **« Combien de tomes ? »** demande aussi les séries gardées avant la pause et restées à un tome.
+- **Changer ses catégories** depuis les réglages, avec trois œuvres ou plus, n'engage pas ce rappel.
+- **Corrigé au passage** : une collection relue pendant le tri comptait deux fois ce qu'on venait de garder.
+- Reste ouvert, pour le jour où un serveur de mail est réglé : pas de bouton « Renvoyer », et une invitation d'ami morte entre-temps ne le dit pas.

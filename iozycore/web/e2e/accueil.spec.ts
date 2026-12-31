@@ -51,7 +51,11 @@ test('a new home asks what one has, then shows the collection from the third wor
     await expect.poll(async () => (await accueil.request.get('/api/home/dismissed-ideas')).json()).toEqual(['One Piece'])
     await accueil.getByRole('button', { name: 'Revenir en arrière' }).click()
     await expect.poll(async () => (await accueil.request.get('/api/home/dismissed-ideas')).json()).toEqual([])
+
+    // --- Left in the middle: the home page goes on with the sort, until "Terminer"
     await accueil.goto('/')
+    await expect(accueil.getByRole('heading', { name: 'One Piece', exact: true })).toBeVisible()
+    await accueil.getByRole('button', { name: 'Terminer' }).click()
 
     // --- A new account: one question, and three ways to answer
     await expect(accueil.getByRole('heading', { name: 'Qu’est-ce que tu as chez toi ?' })).toBeVisible()

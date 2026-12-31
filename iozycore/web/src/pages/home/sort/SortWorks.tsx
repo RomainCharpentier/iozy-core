@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { useModifierCompte } from '@/common/hooks/usePreferencesCompte'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bookmark, Check, Loader2, Plus, Undo2, X } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
@@ -45,9 +46,10 @@ function pullOf(x: number, y: number): { answer: Answer; length: number } {
  * everybody knows, then goes by what is close to the kept ones, and stops
  * whenever one wants. The shelf at the bottom fills meanwhile.
  */
-export function SortWorks({ types, mine, onCover }: { types: EntityTypeDto[]; mine: Mine[]; /** The cover on top colours the page. */ onCover: (cover: string | null) => void }) {
+export function SortWorks({ types, mine, unfinished, onCover }: { types: EntityTypeDto[]; mine: Mine[]; /** The arrival of an account, not over yet. */ unfinished: boolean; /** The cover on top colours the page. */ onCover: (cover: string | null) => void }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { mutateAsync: saveAccount } = useModifierCompte()
   const known = useKnownWorks()
   const catalogue = useQuery({ queryKey: queryKeys.entities.search(EVERYTHING), queryFn: () => searchEntities(EVERYTHING) })
   const wishes = useQuery({ queryKey: queryKeys.wishlist.all, queryFn: listWishlist })
@@ -82,7 +84,12 @@ export function SortWorks({ types, mine, onCover }: { types: EntityTypeDto[]; mi
   const kept = (given: Answer) => answers.filter((a) => a.answer === given).map((a) => a.card).reverse()
   const have = kept('have')
   const want = kept('want')
-  const series = have.filter((card) => collecteParTome(card.type.code)).reverse()
+  // The collection can be read again meanwhile: what was just kept counts once.
+  const before = mine.filter((work) => !have.some((card) => card.key === workKey(work)))
+  const wishedBefore = wished.filter((work) => !want.some((card) => card.key === workKey(work)))
+  // Kept before a break, and still at the first volume: asked with the others.
+  const single = new Set(unfinished ? before.filter((work) => work.ownedCount === 1).map((work) => work.entityId) : [])
+  const series = [...buildCards(types, {}, (catalogue.data ?? []).filter((work) => single.has(work.id))), ...[...have].reverse()].filter((card) => collecteParTome(card.type.code))
 
   const cover = top?.cover ?? null
   useEffect(() => onCover(cover), [cover, onCover])
@@ -115,7 +122,9 @@ export function SortWorks({ types, mine, onCover }: { types: EntityTypeDto[]; mi
     refresh()
     // The next page counts what one has: it must be read again first.
     await queryClient.refetchQueries({ queryKey: queryKeys.works.list })
-    navigate(have.length + mine.length > 0 ? stepPath(END_STEP) : want.length > 0 ? '/collection' : '/')
+    // Refused, the sort would only open once more.
+    if (unfinished) await saveAccount({ preferences: { sorting: false } }).catch(() => {})
+    navigate(have.length + before.length > 0 ? stepPath(END_STEP) : want.length > 0 ? '/collection' : '/')
   }
   function stop() {
     if (series.length > 0) setAsking(true)
@@ -188,8 +197,8 @@ export function SortWorks({ types, mine, onCover }: { types: EntityTypeDto[]; mi
         </div>
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[1.375rem] bg-surface p-3 md:flex-nowrap md:gap-x-7 md:px-5 md:py-3.5">
-        <Shelf title="Chez toi" count={have.length + mine.length} className="flex-1" kept={have} before={mine.map((work) => ({ key: workKey(work), cover: work.cover }))} onTake={takeBack} />
-        <Shelf title="Envies" count={want.length + (wishes.data?.length ?? 0)} className="max-w-[36%]" kept={want} before={wished.map((work) => ({ key: workKey(work), cover: coverImageUrlFrom(work.attributes) }))} onTake={takeBack} />
+        <Shelf title="Chez toi" count={have.length + before.length} className="flex-1" kept={have} before={before.map((work) => ({ key: workKey(work), cover: work.cover }))} onTake={takeBack} />
+        <Shelf title="Envies" count={want.length + wishedBefore.length} className="max-w-[36%]" kept={want} before={wishedBefore.map((work) => ({ key: workKey(work), cover: coverImageUrlFrom(work.attributes) }))} onTake={takeBack} />
         <div className="flex w-full shrink-0 items-center justify-between gap-2 md:w-auto">
           <button type="button" onClick={() => last && takeBack(last.card)} disabled={!last || leaving} aria-label="Revenir en arrière" className="flex size-12 items-center justify-center rounded-full bg-surface2 hover:bg-textPrimary/15 disabled:opacity-35">
             <Undo2 size={20} aria-hidden="true" />

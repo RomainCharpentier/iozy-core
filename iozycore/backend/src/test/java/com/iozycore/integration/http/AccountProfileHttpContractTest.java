@@ -33,7 +33,8 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.preferences.titleComposition").doesNotExist())
                 .andExpect(jsonPath("$.preferences.blindtestSound").doesNotExist())
                 .andExpect(jsonPath("$.preferences.motion").doesNotExist())
-                .andExpect(jsonPath("$.preferences.collections").doesNotExist());
+                .andExpect(jsonPath("$.preferences.collections").doesNotExist())
+                .andExpect(jsonPath("$.preferences.sorting").doesNotExist());
     }
 
     @Test
@@ -79,6 +80,11 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.preferences.motion").value("REDUCED"))
                 .andExpect(jsonPath("$.preferences.collections.length()").value(2))
                 .andExpect(jsonPath("$.preferences.collections[1]").value("VIDEO_GAME"));
+
+        // The arrival: started, kept by another change, then done.
+        update(Map.of("preferences", Map.of("sorting", true))).andExpect(status().isOk());
+        update(Map.of("preferences", Map.of("appearance", "LIGHT"))).andExpect(jsonPath("$.preferences.sorting").value(true));
+        update(Map.of("preferences", Map.of("sorting", false))).andExpect(jsonPath("$.preferences.sorting").value(false));
 
         // Asked, and nothing chosen: not the same as never asked.
         update(Map.of("preferences", Map.of("collections", List.of()))).andExpect(status().isOk());

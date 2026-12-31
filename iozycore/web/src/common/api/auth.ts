@@ -66,6 +66,8 @@ export interface PreferencesCompte {
   motion: 'SYSTEM' | 'REDUCED' | null
   /** The codes of the categories this person collects. Null: never asked; empty: they chose none. */
   collections: string[] | null
+  /** True while the covers of the arrival are being sorted: the home page opens them again. */
+  sorting: boolean | null
 }
 
 /** A change of the profile: only the fields named change. */

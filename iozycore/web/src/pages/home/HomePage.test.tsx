@@ -368,7 +368,7 @@ it('first asks a new account what it collects, then shows its best known works t
 
   // In the order of the installation, not of the clicks.
   expect(await screen.findByRole('heading', { level: 1, name: 'One Piece' })).toBeInTheDocument()
-  expect(account.modifierCompte).toHaveBeenCalledWith({ preferences: { collections: ['MANGA', 'BOARD_GAME'] } })
+  expect(account.modifierCompte).toHaveBeenCalledWith({ preferences: { collections: ['MANGA', 'BOARD_GAME'], sorting: true } })
   expect(screen.getByText('Eiichiro Oda')).toBeInTheDocument()
 })
 
@@ -465,6 +465,46 @@ it('adds to the pile what the sources find close to a kept work', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
   }
   expect(await sorted('Boruto')).toBeInTheDocument()
+})
+
+it('opens the sort again after a break, and asks the volumes of what was kept before it', async () => {
+  account.compte = { id: 'camille', invite: false, preferences: { collections: ['MANGA', 'BOARD_GAME'], sorting: true } }
+  account.modifierCompte.mockResolvedValue({})
+  const onePiece = { ...oeuvre({ titre: 'One Piece', typeId: MANGA.id, jaquette: 'https://x/op.jpg' }), id: 'id-One Piece' }
+  const monster = { ...oeuvre({ titre: 'Monster', typeId: MANGA.id, jaquette: 'https://x/m.jpg' }), id: 'id-Monster' }
+  api.searchEntities.mockResolvedValue([onePiece, monster])
+  // Monster already has its volumes, and a game has none.
+  api.listWorks.mockResolvedValue([work('One Piece'), work('Monster', MANGA, 18), work('Catan', GAME)])
+  api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'id-One Piece' }], added: 4, alreadyOwned: 1, seriesCreated: 0 })
+  api.listOwnerships.mockResolvedValue([])
+  open('/')
+  await sorted('Azul')
+  expect(screen.getByRole('region', { name: 'Chez toi' })).toHaveTextContent('Chez toi 3')
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+  await sorted('Combien de tomes ?')
+  expect(screen.getAllByLabelText(/^Tomes de /)).toHaveLength(1)
+  expect(account.modifierCompte).not.toHaveBeenCalled()
+  fireEvent.change(screen.getByLabelText('Tomes de One Piece'), { target: { value: '5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+  expect(await sorted('3 œuvres chez toi')).toBeInTheDocument()
+  expect(api.importerDepuisLEtagere.mock.calls[0][0]).toHaveLength(5)
+  expect(account.modifierCompte).toHaveBeenCalledWith({ preferences: { sorting: false } })
+})
+
+it('counts once what was just kept, even when the collection is read again', async () => {
+  api.addToWishlist.mockResolvedValue({ id: 'wish', entityId: 'x' })
+  api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'op' }], added: 1, alreadyOwned: 0, seriesCreated: 1 })
+  api.listOwnerships.mockResolvedValue([])
+  openSort()
+  await sorted('One Piece')
+  fireEvent.click(screen.getByRole('button', { name: 'Je l’ai' }))
+  await sorted('Azul')
+  api.listWorks.mockResolvedValue([work('One Piece')])
+  fireEvent(window, new Event('visibilitychange'))
+  await waitFor(() => expect(api.listWorks).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Chez toi' })).toHaveTextContent('Chez toi 1'))
+  await new Promise((done) => setTimeout(done, 50))
+  expect(screen.getByRole('region', { name: 'Chez toi' })).toHaveTextContent('Chez toi 1')
 })
 
 const line = (title: string, kind: string, elements: { number: number; releaseDate?: string }[]) => ({

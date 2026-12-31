@@ -30,7 +30,7 @@ function turn(i: number): CSSProperties {
 }
 
 /** The first question of an account (lot 531): what one collects. The covers to sort follow the answer. */
-export function ChooseCollections({ types, chosen, onCover }: { types: EntityTypeDto[]; chosen: string[]; /** The front cover of the last chosen category. */ onCover: (cover: string | null) => void }) {
+export function ChooseCollections({ types, chosen, resumes, onCover }: { types: EntityTypeDto[]; chosen: string[]; /** An account that starts: the home page opens the sort again until it is done. */ resumes: boolean; /** The front cover of the last chosen category. */ onCover: (cover: string | null) => void }) {
   const navigate = useNavigate()
   const save = useModifierCompte()
   const [picked, setPicked] = useState(() => types.map((t) => t.code).filter((code) => chosen.includes(code)))
@@ -60,13 +60,14 @@ export function ChooseCollections({ types, chosen, onCover }: { types: EntityTyp
     const timer = setTimeout(
       () =>
         mutate(
-          { preferences: { collections: leaving } },
-          { onSuccess: () => navigate(leaving.length > 0 ? stepPath(SORT_STEP) : '/'), onError: () => setLeaving(null) },
+          { preferences: { collections: leaving, ...(resumes && leaving.length > 0 && { sorting: true }) } },
+          // `replace`: "back" would only open the sort again.
+          { onSuccess: () => navigate(leaving.length > 0 ? stepPath(SORT_STEP) : '/', { replace: leaving.length > 0 }), onError: () => setLeaving(null) },
         ),
       mouvementReduit() ? 0 : LEAVING_MS,
     )
     return () => clearTimeout(timer)
-  }, [leaving, mutate, navigate])
+  }, [leaving, mutate, navigate, resumes])
   function leave() {
     const front = covers.get(types.find((t) => t.code === picked[0])!.id)?.[1]
     onCover(front?.cover ?? null)

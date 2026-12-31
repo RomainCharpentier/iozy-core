@@ -28,14 +28,16 @@ import java.util.Set;
  * @param blindtestSound   the IozyTest sound effects
  * @param motion           less motion, or what the system says
  * @param collections      the codes of the categories this person collects, in order; empty when they chose none
+ * @param sorting          whether the covers of the arrival are still being sorted
  */
 public record AccountPreferences(Accent accent, Appearance appearance, List<TitleChoice> titleComposition,
-                                 BlindtestSound blindtestSound, Motion motion, List<String> collections) {
+                                 BlindtestSound blindtestSound, Motion motion, List<String> collections,
+                                 Boolean sorting) {
 
     private static final int MAX_COLLECTIONS = 100;
     private static final int MAX_CODE_LENGTH = 64;
 
-    public static final AccountPreferences NONE = new AccountPreferences(null, null, null, null, null, null);
+    public static final AccountPreferences NONE = new AccountPreferences(null, null, null, null, null, null, null);
 
     public AccountPreferences {
         if (titleComposition != null) {
@@ -59,7 +61,8 @@ public record AccountPreferences(Accent accent, Appearance appearance, List<Titl
                 change.titleComposition != null ? change.titleComposition : titleComposition,
                 change.blindtestSound != null ? change.blindtestSound : blindtestSound,
                 change.motion != null ? change.motion : motion,
-                change.collections != null ? change.collections : collections);
+                change.collections != null ? change.collections : collections,
+                change.sorting != null ? change.sorting : sorting);
     }
 
     public enum Accent {

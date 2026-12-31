@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
@@ -15,7 +15,7 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { ChooseCollections } from './Arrival'
 import { ArrivalEnd } from './ArrivalEnd'
-import { CHOICE_STEP, chosenTypes, END_STEP, SORT_STEP } from '@/common/lib/arrivalSteps'
+import { CHOICE_STEP, chosenTypes, END_STEP, SORT_STEP, stepPath } from '@/common/lib/arrivalSteps'
 import { Bande } from './Bande'
 import { rowsByWork, rowTitle, type Mine, type Reco } from './composeHome'
 import { DemandesAmis } from './DemandesAmis'
@@ -67,6 +67,7 @@ export function HomePage() {
   const newcomer = mine.length < NEWCOMER
   const collections = compte?.preferences?.collections
   const myTypes = chosenTypes(a.types, collections)
+  const unfinished = membre && !!compte.preferences?.sorting
   const sorting = asked === SORT_STEP && !a.chargement
   // One category: nothing to choose.
   const choosing = membre && a.types.length > 1 && (asked === CHOICE_STEP || (newcomer && !sorting && !!compte.preferences && !collections))
@@ -118,6 +119,9 @@ export function HomePage() {
     )
   }
 
+  // Left in the middle: the sort goes on where it stopped.
+  if (unfinished && !asked) return <Navigate to={stepPath(SORT_STEP)} replace />
+
   const typeOf = (reco: Reco) => a.types.find((t) => t.id === reco.entityTypeId)
 
   function openBar(work: ToRegister) {
@@ -161,7 +165,7 @@ export function HomePage() {
   if (choosing) {
     return (
       <div ref={page} data-deja-vue={seenStage}>
-        <ChooseCollections types={a.types} chosen={collections ?? []} onCover={setFront} />
+        <ChooseCollections types={a.types} chosen={collections ?? []} resumes={newcomer} onCover={setFront} />
       </div>
     )
   }
@@ -175,7 +179,7 @@ export function HomePage() {
   if (sorting) {
     return (
       <div ref={page} data-deja-vue={seenStage}>
-        <SortWorks types={myTypes} mine={mine} onCover={setFront} />
+        <SortWorks types={myTypes} mine={mine} unfinished={unfinished} onCover={setFront} />
       </div>
     )
   }

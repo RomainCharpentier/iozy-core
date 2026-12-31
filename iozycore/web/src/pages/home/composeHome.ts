@@ -20,6 +20,8 @@ export interface Mine {
   title: string
   cover: string | null
   rating: number | null
+  /** How many volumes or copies. */
+  ownedCount: number
 }
 
 /** An idea, with the works its reason names: owned, or read elsewhere and rated well. */
@@ -50,10 +52,11 @@ export function composeHome({ works, experiences, ideas, loved, types }: { works
     title: w.title,
     cover: w.coverImageUrl,
     rating: ratings.get(w.entityId) ?? null,
+    ownedCount: w.ownedCount,
   }))
   const known = new Set(works.map(workKey))
   const ownedIds = new Set(owned.map((w) => w.entityId))
-  const canLead = [...mine, ...loved.filter((w) => !ownedIds.has(w.entityId))]
+  const canLead = [...mine, ...loved.filter((w) => !ownedIds.has(w.entityId)).map((w) => ({ ...w, ownedCount: 0 }))]
   const withReason = (idea: Idee): Reco => {
     const from = citedIn(idea.why, canLead)
     return { ...idea, from, fromLiked: from.length > 0 && (from.every((w) => (w.rating ?? 0) >= LIKED) || from.some((w) => !ownedIds.has(w.entityId))) }

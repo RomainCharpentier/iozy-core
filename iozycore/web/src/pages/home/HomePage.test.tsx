@@ -376,11 +376,14 @@ it('keeps the question when the choice could not be saved', async () => {
 
 it('keeps to one category at a step, whatever is owned, and leads to the next one', async () => {
   account.compte = { id: 'camille', invite: false, preferences: { collections: ['MANGA', 'BOARD_GAME'] } }
-  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Azul', typeId: GAME.id }), oeuvre({ titre: 'Pluto', typeId: MANGA.id, tomes: [tome(1)] })])
+  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Azul', typeId: GAME.id }), oeuvre({ titre: 'Berserk', typeId: MANGA.id, tomes: [tome(1)] }), oeuvre({ titre: 'Pluto', typeId: MANGA.id, tomes: [tome(1)] })])
   open('/?etape=MANGA')
   const steps = within(await screen.findByRole('navigation', { name: 'Tes collections' }))
   expect(steps.getByRole('link', { name: 'Manga 2' })).toHaveAttribute('aria-current', 'step')
   expect(await screen.findByRole('button', { name: /Pluto/ })).toBeInTheDocument()
+  // What one has keeps its place, marked: neither gone nor to add again.
+  expect(screen.getByRole('img', { name: 'Chez toi' }).closest('li')).toHaveTextContent('Berserk')
+  expect(screen.getByRole('button', { name: /Berserk/ })).toBeDisabled()
   expect(screen.queryByRole('button', { name: /Azul/ })).not.toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('link', { name: 'Suivant' }))
@@ -414,7 +417,7 @@ it('ends the arrival on what the application makes of the works just added', asy
 
   expect(await screen.findByRole('heading', { level: 1, name: '3 œuvres chez toi' })).toBeInTheDocument()
   const cards = within(screen.getByRole('group', { name: 'Et maintenant' }))
-  expect((await cards.findByRole('link', { name: 'Mes manques' })).closest('section')).toHaveTextContent('2')
+  expect((await cards.findByRole('link', { name: 'Mes manques' })).closest('section')).toHaveTextContent(/Mes manques.*Berserk23/)
   expect(cards.getByRole('link', { name: 'Prochaine sortie' }).closest('section')).toHaveTextContent('Dandadan · Tome 20 1 mars 2999')
   expect(cards.getByRole('link', { name: 'Pour toi' })).toHaveAttribute('href', '/')
   expect(screen.getByRole('link', { name: 'Entrer' })).toHaveAttribute('href', '/')

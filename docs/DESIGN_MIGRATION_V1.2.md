@@ -5032,3 +5032,14 @@ Le propriétaire a demandé une note (7/10), puis « au moins un 9 ». Chaque po
 - **« X t'invite »** : les visages d'un côté, le formulaire de l'autre sur grand écran.
 - **Sur téléphone**, « Tous, 12 » dépassait de la barre d'ajout.
 - Vérifié : tests du site, parcours simulé filmé à 1 920 px, captures à 390, 1 280 et 1 920 px. Pas vérifié : un vrai compte neuf, les parcours e2e.
+
+## Lot 537 : l'arrivée, seconde note
+
+Relue écran par écran et image par image, l'arrivée ne valait pas encore 9 :
+
+- **La fin** montrait trois fois la même jaquette dans des cartes à moitié vides. « Mes manques » dit maintenant quels tomes manquent, série par série ; jusqu'à six œuvres s'affichent en grand.
+- **Une œuvre ajoutée** reste à sa place dans la grille avec sa coche. La recherche la trouve aussi : elle répondait « Aucun titre » pour une œuvre déjà ajoutée.
+- **Au chargement du choix**, les icônes apparaissaient puis laissaient des cartes vides.
+- **Sur téléphone**, « Suivant » et « Scanner » ne prennent plus une ligne chacun.
+- **« X t'invite »** : le formulaire est posé sur un panneau sur grand écran.
+- Vérifié : tests du site, parcours simulé filmé, captures à 390, 1 280 et 1 920 px, étapes et vol dans Zen. Pas vérifié : un vrai compte neuf, les parcours e2e.

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Camera, Search, Upload } from 'lucide-react'
+import { Camera, Check, Search, Upload } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
 import { listAllOwnerships } from '@/common/api/ownerships'
 import { knownVolumes, shelvesToPick } from '@/common/components/pickFromCatalogue/pickable'
@@ -92,16 +92,16 @@ export function Newcomer({ mine, types, step = false, landing, onPick }: { mine:
     before.current = mine.length
   }, [mine.length])
 
+  // In a step, what one has stays in the grid with its mark: nothing moves under the pointer.
   const known = useMemo(() => {
-    const works = inTurn(shelvesToPick(catalogue.data ?? [], ownerships.data ?? [], types).map(({ type, works }) => works.map((work) => fromCatalogue(work, type))))
+    const works = inTurn(shelvesToPick(catalogue.data ?? [], step ? [] : (ownerships.data ?? []), types).map(({ type, works }) => works.map((work) => fromCatalogue(work, type))))
     // One recognises a cover: the works without one are found by their title.
     const covered = works.filter((work) => work.cover)
     return (covered.length > 0 ? covered : works).slice(0, SHOWN)
-  }, [catalogue.data, ownerships.data, types])
+  }, [catalogue.data, ownerships.data, step, types])
 
   function results(): ToRegister[] {
     const wanted = comparableText(typed)
-    const taken = new Set(mine.map(workKey))
     const here = (catalogue.data ?? []).flatMap((work) => {
       const type = types.find((t) => t.id === work.entityTypeId)
       return type && comparableText(`${work.title} ${creatorFrom(work.attributes) ?? ''}`).includes(wanted) ? [fromCatalogue(work, type)] : []
@@ -113,12 +113,13 @@ export function Newcomer({ mine, types, step = false, landing, onPick }: { mine:
     return [...here, ...elsewhere]
       .filter((work) => {
         const key = keyOf(work)
-        return !taken.has(key) && !seen.has(key) && !!seen.add(key)
+        return !seen.has(key) && !!seen.add(key)
       })
       .slice(0, SHOWN)
   }
 
   const searching = typed !== ''
+  const owned = new Set(mine.map(workKey))
   const arriving = !searching && (step || mine.length === 0)
   // A photo of a shelf reads volumes.
   const photo = types.some((type) => collecteParTome(type.code))
@@ -142,8 +143,8 @@ export function Newcomer({ mine, types, step = false, landing, onPick }: { mine:
           </ul>
         )}
       </div>
-      <div className="flex flex-wrap gap-2.5">
-        <div className="relative w-full sm:w-[36rem] sm:max-w-full">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative min-w-0 flex-1 basis-56 sm:max-w-[36rem]">
           <Search size={20} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-textDim" />
           <input
             type="search"
@@ -155,7 +156,7 @@ export function Newcomer({ mine, types, step = false, landing, onPick }: { mine:
             className="h-15.5 w-full rounded-full bg-surface pr-5 pl-14 text-xl placeholder:text-faint"
           />
         </div>
-        <AjouterAutrement photo={photo && !arriving} />
+        <AjouterAutrement compact photo={photo && !arriving} />
         {step && types[0].code === 'BOARD_GAME' && (
           <Link to="/import-bgg" className="btn-plat h-13 flex-1 px-5.5 sm:flex-none">
             <Upload size={18} aria-hidden="true" />
@@ -181,9 +182,16 @@ export function Newcomer({ mine, types, step = false, landing, onPick }: { mine:
           )}
           {shown.map((work, i) => (
             <li key={keyOf(work)} data-oeuvre={keyOf(work)} className={`min-w-0 ${searching || keyOf(work) === landing ? '' : 'arrivee'}`} style={{ '--i': 3 + Math.min(i, LAST_IN_TURN) } as CSSProperties}>
-              <button type="button" onClick={() => onPick(work)} className="group block w-full text-left">
-                <Tuile objet={{ ...asCover(work), sousTitre: searching ? work.type.label : '' }} />
-              </button>
+              <div className="relative">
+                <button type="button" disabled={owned.has(keyOf(work))} onClick={() => onPick(work)} className="group block w-full text-left disabled:opacity-100">
+                  <Tuile objet={{ ...asCover(work), sousTitre: searching ? work.type.label : '' }} />
+                </button>
+                {owned.has(keyOf(work)) && (
+                  <span role="img" aria-label="Chez toi" className="entree-douce pointer-events-none absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-vive text-encreVive shadow-lg">
+                    <Check size={18} strokeWidth={3} aria-hidden="true" />
+                  </span>
+                )}
+              </div>
             </li>
           ))}
         </ul>

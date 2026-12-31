@@ -122,9 +122,9 @@ export function AuthPage({
       </div>
       )}
 
-      <div className={invitedBy ? 'flex flex-col gap-5 lg:w-md lg:shrink-0' : 'contents'}>
+      <div className={invitedBy ? 'flex flex-col gap-5 lg:w-[30rem] lg:shrink-0 lg:rounded-[1.375rem] lg:bg-surface lg:p-8 [&_.carte-seule]:lg:border-t-0 [&_.carte-seule]:lg:pt-0' : 'contents'}>
       {linkSent ? (
-        <div role="status" className={`flex flex-col items-center gap-3 text-center ${CLASSE_CARTE}`}>
+        <div role="status" className={`flex flex-col items-center gap-3 text-center carte-seule ${CLASSE_CARTE}`}>
           <MailCheck size={40} aria-hidden="true" className="text-accentText" />
           <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Regarde tes e-mails</h2>
           <p className="text-corps break-all text-textDim">{email.trim()}</p>
@@ -133,7 +133,7 @@ export function AuthPage({
           </button>
         </div>
       ) : (
-      <form onSubmit={envoyer} className={`flex flex-col gap-3 ${CLASSE_CARTE}`}>
+      <form onSubmit={envoyer} className={`carte-seule flex flex-col gap-3 ${CLASSE_CARTE}`}>
         <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
           {enCreation ? 'Créer un compte' : 'Se connecter'}
         </h2>

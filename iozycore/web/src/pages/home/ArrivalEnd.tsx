@@ -17,13 +17,18 @@ import { coverOfLine, dateDeLaLigne, grouperLignes } from '@/common/lib/groupesA
 import { queryKeys } from '@/common/lib/queryKeys'
 import { formatReleaseDate, isoLocal } from '@/common/lib/releaseDate'
 import { ReminderButton } from '@/pages/to-buy/frise/ReminderButton'
+import type { ToBuyLineDto } from '@/common/types/api'
 import type { Reco } from './composeHome'
 
 const SHOWN = 12
 /** As many columns as there are cards. */
 const ROW = 'grid gap-3 lg:auto-cols-fr lg:grid-flow-col lg:gap-5'
-/** Up to here the works are shown large, beside the cards: a row of one or two would leave the page empty. */
-const FEW = 3
+/** Up to here the works are shown large, beside the cards: a short row would leave the page empty. */
+const FEW = 6
+/** The series of "Mes manques" shown with the numbers of their missing volumes. */
+const SERIES = 3
+/** More than one line can hold: the rest is cut. */
+const NUMBERS = 30
 
 /**
  * The last step of the arrival (lot 533): what the application makes of the
@@ -37,6 +42,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
   const { sortis, suite, bientot } = grouperLignes(toBuy.data ?? [], isoLocal(new Date()))
   const missing = [...suite, ...sortis]
   const missingCount = missing.reduce((sum, line) => sum + line.elements.length, 0)
+  const numbered = missing.filter((line) => line.elements.some((element) => element.number !== null)).slice(0, SERIES)
   const next = bientot.filter(dateDeLaLigne).sort((a, b) => dateDeLaLigne(a)!.localeCompare(dateDeLaLigne(b)!))[0]
   const few = collection.length <= FEW
   const ideas = recos.filter((reco) => reco.imageUrl)
@@ -57,7 +63,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
       {few ? (
         <ul aria-label="Tes œuvres" className="flex px-2">
           {collection.map((work, i) => (
-            <li key={work.cle} className={`arrivee ${i > 0 ? '-ml-[7rem] xl:-ml-[16rem]' : ''}`} style={{ '--i': 2 + i * 2, zIndex: collection.length - i } as CSSProperties}>
+            <li key={work.cle} className={`arrivee ${i > 0 ? 'ml-[calc(8.5rem/var(--behind)-11.2rem)] xl:ml-[calc(13rem/var(--behind)-23.8rem)]' : ''}`} style={{ '--i': 2 + i * 2, '--behind': Math.max(2, collection.length - 1), zIndex: collection.length - i } as CSSProperties}>
               <Link to={work.lien} aria-label={work.titre} className="block transition-transform hover:-translate-y-1.5 motion-reduce:transition-none">
                 <Couverture objet={work} aspect="aspect-[7/10]" className="h-64 rounded-xl shadow-2xl xl:h-[34rem]" />
               </Link>
@@ -72,7 +78,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
           <div className={ROW}>
             {toBuy.isPending && <div aria-hidden="true" className="squelette h-64 rounded-[1.375rem]" />}
             {missingCount > 0 && (
-              <Card turn={6} to="/to-buy" title="Mes manques" side={<Covers covers={missing.map(coverOfLine)} max={4} />}>
+              <Card turn={6} to="/to-buy" title="Mes manques" side={numbered.length === 0 && <Covers covers={missing.map(coverOfLine)} max={4} />} below={numbered.length > 0 && <MissingNumbers lines={numbered} />}>
                 <p className="font-display text-[clamp(3.5rem,6vw,6rem)] leading-none font-bold tracking-[-0.05em] tabular-nums">
                   <NombreAnime valeur={missingCount} arrivee />
                 </p>
@@ -109,11 +115,8 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
             to="/purchase-analysis"
             title="Analyser une annonce"
             side={
-              <span className="relative pr-6">
-                <Covers covers={collection.map((work) => work.couverture)} max={1} />
-                <span className="absolute right-0 bottom-3 flex size-14 items-center justify-center rounded-full bg-textPrimary text-background shadow-lg">
-                  <Euro size={26} />
-                </span>
+              <span className="flex size-20 items-center justify-center rounded-full bg-textPrimary text-background lg:size-24">
+                <Euro className="size-9 lg:size-11" />
               </span>
             }
           />
@@ -122,12 +125,15 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
             to="/profile"
             title="Mon profil et mes amis"
             side={
-              <span className="flex size-24 items-center justify-center overflow-hidden rounded-full bg-background font-display text-3xl font-bold ring-3 ring-textPrimary/20 lg:size-28">
+              <span className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-background font-display text-2xl font-bold ring-3 ring-textPrimary/20 lg:size-24 lg:text-3xl">
                 <AvatarCompte pseudo={compte?.pseudo ?? ''} src={myAvatarAddress(compte?.avatarVersion)} />
               </span>
             }
             below={
-              <InvitationLink label="Inviter un ami" path="ami" create={createFriendInvitation} />
+              // Above the link that covers the card.
+              <div className="relative z-10">
+                <InvitationLink label="Inviter un ami" path="ami" create={createFriendInvitation} />
+              </div>
             }
           />
         </div>
@@ -141,7 +147,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
 /** One page of the application. The whole card opens it; a button inside keeps its own click. */
 function Card({ turn, to, title, side, below, children }: { /** When it takes its place (see `arrivee`, index.css). */ turn: number; to: string; title: string; side?: ReactNode; /** The whole width of the card, under the rest. */ below?: ReactNode; children?: ReactNode }) {
   return (
-    <section style={{ '--i': turn } as CSSProperties} className="arrivee relative flex min-h-44 min-w-0 flex-col justify-center gap-4 rounded-[1.375rem] bg-surface p-5 transition-colors hover:bg-surface2 lg:min-h-56 lg:p-7">
+    <section style={{ '--i': turn } as CSSProperties} className="arrivee relative flex min-h-36 min-w-0 flex-col justify-center gap-4 rounded-[1.375rem] bg-surface p-5 transition-colors hover:bg-surface2 lg:min-h-44 lg:p-7">
       <div className="flex items-center justify-between gap-5">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <h2 className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-balance">
@@ -157,9 +163,31 @@ function Card({ turn, to, title, side, below, children }: { /** When it takes it
         </span>
       )}
       </div>
-      {/* Above the link that covers the card. */}
-      {below && <div className="relative z-10">{below}</div>}
+      {below}
     </section>
+  )
+}
+
+/** What is missing, series by series: one small volume per number, on one line that fades where it goes on. */
+function MissingNumbers({ lines }: { lines: ToBuyLineDto[] }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {lines.map((line) => (
+        <li key={line.entityId} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+          <span className="truncate font-semibold sm:w-36 sm:shrink-0">{line.title}</span>
+          <span className="flex min-w-0 gap-1.5 overflow-hidden mask-r-from-[calc(100%-4rem)] sm:flex-1">
+            {line.elements
+              .filter((element) => element.number !== null)
+              .slice(0, NUMBERS)
+              .map((element) => (
+                <span key={element.key} className="flex h-11 w-8 shrink-0 items-center justify-center rounded-sm bg-textPrimary/10 text-sm font-semibold tabular-nums">
+                  {element.number}
+                </span>
+              ))}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

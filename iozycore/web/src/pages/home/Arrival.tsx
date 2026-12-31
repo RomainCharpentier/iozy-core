@@ -120,11 +120,11 @@ export function ChooseCollections({ types, chosen, onCover }: { types: EntityTyp
                 <span aria-hidden="true" className={`flex h-28 items-center justify-center lg:h-auto lg:min-h-56 lg:flex-1`}>
                   {fan.length === FAN.length ? (
                     fan.map(({ cover, key }, i) => (
-                      <span key={cover} data-devant={i === 1 ? key : undefined} style={turn(6 + place * 2 + i * 2)} className={`arrivee relative w-[46%] max-w-32 shrink-0 overflow-hidden rounded-md bg-surface2 shadow-lg transition-[rotate,translate,scale] duration-500 ease-[cubic-bezier(0.3,1.6,0.5,1)] lg:w-[min(46%,24dvh)] lg:max-w-none ${aspectClassName} ${(on ? FAN_OPEN : FAN)[i]}`}>
+                      <span key={cover} data-devant={i === 1 ? key : undefined} style={turn(2 + place + i * 2)} className={`arrivee relative w-[46%] max-w-32 shrink-0 overflow-hidden rounded-md bg-surface2 shadow-lg transition-[rotate,translate,scale] duration-500 ease-[cubic-bezier(0.3,1.6,0.5,1)] lg:w-[min(46%,24dvh)] lg:max-w-none ${aspectClassName} ${(on ? FAN_OPEN : FAN)[i]}`}>
                         <Jaquette src={cover} className="h-full w-full object-cover" repli={null} />
                       </span>
                     ))
-                  ) : (
+                  ) : catalogue.isPending || ownerships.isPending ? null : (
                     <Icon className="size-14 text-textDim lg:size-20" strokeWidth={1.5} />
                   )}
                 </span>
@@ -159,12 +159,14 @@ export function ChooseCollections({ types, chosen, onCover }: { types: EntityTyp
   )
 }
 
+const showStep = (link: HTMLElement | null) => link?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+
 /** Where one is among the chosen collections, with what is already in each. */
 export function ArrivalSteps({ steps, current, mine }: { steps: EntityTypeDto[]; current: EntityTypeDto; mine: Mine[] }) {
   const next = steps[steps.findIndex((t) => t.id === current.id) + 1]
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <nav aria-label="Tes collections" className="defilement-discret flex max-w-full gap-2 overflow-x-auto p-0.5">
+    <div className="flex items-center justify-between gap-3">
+      <nav aria-label="Tes collections" className="defilement-discret flex min-w-0 gap-2 overflow-x-auto p-0.5">
         {steps.map((type) => {
           const { icon: Icon } = getEntityTypeVisual(type)
           const here = type.id === current.id
@@ -173,6 +175,8 @@ export function ArrivalSteps({ steps, current, mine }: { steps: EntityTypeDto[];
             <Link
               key={type.id}
               to={stepPath(type.code)}
+              // On a phone the row scrolls: the category one is in stays in sight.
+              ref={here ? showStep : undefined}
               aria-current={here ? 'step' : undefined}
               className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4.5 font-semibold whitespace-nowrap ${here ? 'bg-textPrimary text-background' : 'bg-surface hover:bg-surface2'}`}
             >
@@ -191,12 +195,12 @@ export function ArrivalSteps({ steps, current, mine }: { steps: EntityTypeDto[];
         </Link>
       </nav>
       {next ? (
-        <Link to={stepPath(next.code)} className="btn-primaire ml-auto min-h-11 px-6">
+        <Link to={stepPath(next.code)} className="btn-primaire ml-auto min-h-11 shrink-0 px-6">
           Suivant
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       ) : (
-        <Link to={mine.length === 0 ? '/collection' : stepPath(END_STEP)} className="btn-primaire ml-auto min-h-11 px-6">
+        <Link to={mine.length === 0 ? '/collection' : stepPath(END_STEP)} className="btn-primaire ml-auto min-h-11 shrink-0 px-6">
           Terminer
           <Check size={18} aria-hidden="true" />
         </Link>

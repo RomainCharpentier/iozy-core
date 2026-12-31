@@ -5069,3 +5069,11 @@ Demande du propriétaire (2026-12-31) : « un espèce de tinder, où on glisse �
 - **Les tomes** sont demandés une fois, à la fin. Une série laissée à « ? » garde son tome 1.
 - **La note** quitte la barre d'ajout ; elle reste sur la fiche.
 - Vérifié : tests du site et du serveur, écrans à 390, 1 280, 1 920 et 2 560 px avec un compte simulé, passage filmé dans Chromium, glissement dans Zen. Pas vérifié : les parcours e2e (mis à jour, pas joués), un vrai compte neuf, un vrai téléphone, les proches avec les vraies sources.
+
+## Lot 541 : un ami se voit des deux côtés
+
+Signalé par le propriétaire (2026-12-31) : l'ami apparaît sur le nouveau compte, pas sur celui qui invite. Le lien était bien enregistré, mais le profil cachait tout ami dont la page est vide, donc tout compte neuf.
+
+- **Son propre profil** liste tous ses amis, même quand leur page est vide ou fermée.
+- **Une page encore vide** s'ouvre pour un ami. Pour les autres, elle répond toujours 404.
+- **La page publique** ne change pas : un visiteur n'y voit ni les pages fermées ni les pages vides.

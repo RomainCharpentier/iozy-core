@@ -28,8 +28,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <b>Friends: one asks, the other accepts, and only then do they show.</b>
  *
  * <p>The rules that break in silence: a request shown as a friendship before
- * the answer, a friend left on one side only after a removal, and a closed
- * page listed on someone else's open one.
+ * the answer, a friend seen on one side only, and a closed page listed to the
+ * visitors of an open one.
  */
 class FriendsHttpContractTest extends HttpContractTestBase {
 
@@ -89,18 +89,30 @@ class FriendsHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
-    void a_friend_whose_page_is_empty_is_not_listed_on_a_page() throws Exception {
+    void a_friend_with_nothing_yet_shows_on_both_sides_but_not_to_visitors() throws Exception {
         AppUserDetailsService.Principal neuf = account("neuf");
         mockMvc.perform(put("/api/friends/{pseudo}", neuf.pseudo())).andExpect(status().isNoContent());
         mockMvc.perform(put("/api/friends/{pseudo}", IDENTITE_DE_TEST.pseudo()).with(user(neuf)))
                 .andExpect(status().isNoContent());
 
-        assertThat(read(get("/api/share/profile/space")).get("friends")).isEmpty();
-        assertThat(pseudos(read(get("/api/friends")).get("friends"))).isEqualTo(neuf.pseudo());
+        assertThat(pseudos(read(get("/api/share/profile/space")).get("friends"))).isEqualTo(neuf.pseudo());
+        assertThat(pseudos(read(get("/api/share/profile/space").with(user(neuf))).get("friends")))
+                .isEqualTo(IDENTITE_DE_TEST.pseudo());
+
+        // The friend opens the empty page; anyone else gets the 404, and does not see the link to it.
+        read(get("/api/public/profiles/{pseudo}", neuf.pseudo()));
+        AppUserDetailsService.Principal other = account("autre");
+        mockMvc.perform(get("/api/public/profiles/{pseudo}", neuf.pseudo()).with(user(other)))
+                .andExpect(status().isNotFound());
+        AppUserDetailsService.Principal lea = account("lea");
+        wishes(lea);
+        mockMvc.perform(put("/api/friends/{pseudo}", lea.pseudo()).with(user(neuf))).andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/friends/{pseudo}", neuf.pseudo()).with(user(lea))).andExpect(status().isNoContent());
+        assertThat(read(get("/api/public/profiles/{pseudo}", lea.pseudo()).with(user(other))).get("friends")).isEmpty();
     }
 
     @Test
-    void a_friend_whose_page_is_closed_is_not_listed_on_an_open_page() throws Exception {
+    void a_friend_whose_page_is_closed_is_listed_to_the_owner_only() throws Exception {
         AppUserDetailsService.Principal sam = account("sam");
         wishes(sam);
         mockMvc.perform(put("/api/friends/{pseudo}", sam.pseudo())).andExpect(status().isNoContent());
@@ -111,8 +123,12 @@ class FriendsHttpContractTest extends HttpContractTestBase {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"open\":false}"))
                 .andExpect(status().isOk());
 
-        assertThat(read(get("/api/share/profile/space")).get("friends")).isEmpty();
-        assertThat(pseudos(read(get("/api/friends")).get("friends"))).isEqualTo(sam.pseudo());
+        assertThat(pseudos(read(get("/api/share/profile/space")).get("friends"))).isEqualTo(sam.pseudo());
+        AppUserDetailsService.Principal lea = account("lea");
+        wishes(lea);
+        mockMvc.perform(put("/api/friends/{pseudo}", lea.pseudo()).with(user(sam))).andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/friends/{pseudo}", sam.pseudo()).with(user(lea))).andExpect(status().isNoContent());
+        assertThat(read(get("/api/public/profiles/{pseudo}", lea.pseudo())).get("friends")).isEmpty();
     }
 
     @Test

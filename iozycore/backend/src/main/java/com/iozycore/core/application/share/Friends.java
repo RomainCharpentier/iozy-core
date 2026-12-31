@@ -107,6 +107,11 @@ public class Friends {
                         && visibility.showsSomething(link.other(owner)));
     }
 
+    /** The friends an account sees on its own page: every accepted link, or a new account would show on one side only. */
+    List<Friend> allOf(UUID owner) {
+        return friendsOf(owner, friendships.of(owner), Link::accepted);
+    }
+
     private List<Friend> friendsOf(UUID account, List<Link> links, Predicate<Link> keep) {
         return links.stream()
                 .filter(keep)

@@ -39,13 +39,16 @@ public class PublicProfile {
     private final EntityRepository entities;
     private final Friends friends;
 
-    /** Empty when nobody has this pseudo, the page is closed, or it would show nothing. */
+    /** Empty when nobody has this pseudo, the page is closed, or it would show nothing - a friend opens it even then. */
     public Optional<SharedSpace> read(String pseudo) {
         // The visitor has no account: the isolation cannot come from the session.
         // It comes from the PSEUDO, which names the owner whose data is read.
         return openAccount(pseudo)
-                .map(owner -> spaceOf(owner, readerOf(owner)))
-                .filter(space -> !space.showsNothing());
+                .flatMap(owner -> {
+                    Reader reader = readerOf(owner);
+                    return Optional.of(spaceOf(owner, reader))
+                            .filter(space -> reader == Reader.FRIEND || !space.showsNothing());
+                });
     }
 
     /** The page of the signed-in account for itself - even closed, even empty. */
@@ -145,6 +148,6 @@ public class PublicProfile {
                 .map(account -> YearMonth.from(account.createdAt().atZone(ZoneOffset.UTC)))
                 .orElse(null);
         return space.with(sharedSpaceQuery.favorites(favorites.of(ownerId)), avatarVersion(ownerId), memberSince,
-                friends.publicFriendsOf(ownerId));
+                reader == Reader.OWNER ? friends.allOf(ownerId) : friends.publicFriendsOf(ownerId));
     }
 }

@@ -10,7 +10,7 @@ export function getPublicProfile(pseudo: string): Promise<SharedSpaceDto> {
   return get<SharedSpaceDto>(`/public/profiles/${encodeURIComponent(pseudo)}`)
 }
 
-/** The page of the signed-in account, as visitors see it - even while it is closed. */
+/** The page of the signed-in account, even while it is closed: what visitors see, plus every friend. */
 export function getMySpace(): Promise<SharedSpaceDto> {
   return get<SharedSpaceDto>('/share/profile/space')
 }

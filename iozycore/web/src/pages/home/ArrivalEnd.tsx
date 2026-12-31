@@ -174,7 +174,7 @@ function MissingNumbers({ lines }: { lines: ToBuyLineDto[] }) {
     <ul className="flex flex-col gap-3">
       {lines.map((line) => (
         <li key={line.entityId} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
-          <span className="truncate font-semibold sm:w-36 sm:shrink-0">{line.title}</span>
+          <span className="truncate font-semibold sm:w-36 sm:shrink-0 2xl:w-60">{line.title}</span>
           <span className="flex min-w-0 gap-1.5 overflow-hidden mask-r-from-[calc(100%-4rem)] sm:flex-1">
             {line.elements
               .filter((element) => element.number !== null)

@@ -5042,4 +5042,4 @@ Relue écran par écran et image par image, l'arrivée ne valait pas encore 9 :
 - **Au chargement du choix**, les icônes apparaissaient puis laissaient des cartes vides.
 - **Sur téléphone**, « Suivant » et « Scanner » ne prennent plus une ligne chacun.
 - **« X t'invite »** : le formulaire est posé sur un panneau sur grand écran.
-- Vérifié : tests du site, parcours simulé filmé, captures à 390, 1 280 et 1 920 px, étapes et vol dans Zen. Pas vérifié : un vrai compte neuf, les parcours e2e.
+- Vérifié : tests du site, parcours simulé filmé, captures à 390, 1 280 et 1 920 px, étapes et vol dans Zen. Puis un vrai compte jetable sur l'instance locale : inscription, choix, ajouts, annulation, fin, lien ouvert par un visiteur, suppression du compte ; la base est revenue à l'état d'avant, sauf une réponse d'IA gardée en cache. Pas vérifié : un ami qui accepte le lien, les parcours e2e.

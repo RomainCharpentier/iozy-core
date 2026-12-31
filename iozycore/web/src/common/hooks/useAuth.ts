@@ -18,6 +18,15 @@ import { clearPocketCopy } from '@/common/lib/pocketCopy'
 import { useToast } from '@/common/lib/toast'
 import { queryKeys } from '@/common/lib/queryKeys'
 
+/** Entering answers without the preferences of the account: read them at once, the first screen depends on them. */
+async function withPreferences(entered: Compte): Promise<Compte> {
+  try {
+    return (await lireCompte()) ?? entered
+  } catch {
+    return entered
+  }
+}
+
 /**
  * SINGLE SOURCE of "who is signed in".
  *
@@ -104,23 +113,26 @@ export function useAuth() {
   }
 
   const connexion = useMutation({
-    mutationFn: ({ email, motDePasse }: { email: string; motDePasse: string }) => seConnecter(email, motDePasse),
+    mutationFn: ({ email, motDePasse }: { email: string; motDePasse: string }) => seConnecter(email, motDePasse).then(withPreferences),
     onSuccess: repartirDeZero,
   })
 
   const creation = useMutation({
-    mutationFn: creerCompte,
+    mutationFn: async (...asked: Parameters<typeof creerCompte>) => {
+      const created = await creerCompte(...asked)
+      return created && withPreferences(created)
+    },
     // Null: a link was sent, and nobody is signed in yet.
     onSuccess: (compte) => compte && repartirDeZero(compte),
   })
 
   const confirmation = useMutation({
-    mutationFn: (token: string) => confirmEmail(token),
+    mutationFn: (token: string) => confirmEmail(token).then(withPreferences),
     onSuccess: repartirDeZero,
   })
 
   const reset = useMutation({
-    mutationFn: resetPassword,
+    mutationFn: (...asked: Parameters<typeof resetPassword>) => resetPassword(...asked).then(withPreferences),
     onSuccess: repartirDeZero,
   })
 

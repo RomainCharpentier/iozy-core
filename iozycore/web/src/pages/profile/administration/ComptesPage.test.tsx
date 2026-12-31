@@ -60,8 +60,8 @@ it('gives a link that invites one person', async () => {
   apiAdmin.createInvitation.mockResolvedValue({ token: 'secret', expiresAt: '2026-12-31T10:00:00Z' })
   await ecran()
   await userEvent.click(screen.getByRole('button', { name: 'Inviter quelqu’un' }))
-  expect(await screen.findByText(/\/invitation#secret$/)).toBeInTheDocument()
-  expect(screen.getByText(/Une seule fois, jusqu’au 31\/12\/2026/)).toBeInTheDocument()
+  expect(await screen.findByRole('textbox', { name: 'Lien d’invitation' })).toHaveValue('http://localhost:3000/invitation#secret')
+  expect(screen.getByText(/Une seule fois, jusqu’au 31 décembre/)).toBeInTheDocument()
 })
 
 async function ecran(comptes: CompteAdministre[] = [MOI, BOB]) {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Loader2, Pencil } from 'lucide-react'
@@ -8,14 +8,24 @@ import { Jaquette } from '@/common/components/Jaquette'
 import { useModifierCompte } from '@/common/hooks/usePreferencesCompte'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { getEntityTypeVisual } from '@/common/lib/entityTypeVisuals'
+import { mouvementReduit } from '@/common/lib/motion'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { EntityTypeDto } from '@/common/types/api'
 import { CHOICE_STEP, END_STEP, stepPath } from '@/common/lib/arrivalSteps'
 import type { Mine } from './composeHome'
 
 const TITLE = 'font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none'
-/** Three covers, the middle one in front. */
+/** Three covers, the middle one in front; the fan opens when its category is chosen. */
 const FAN = ['-rotate-8 translate-x-1/4 translate-y-2', 'z-10', 'rotate-8 -translate-x-1/4 translate-y-2']
+const FAN_OPEN = ['-rotate-14 translate-x-[24%] translate-y-4', 'z-10 -translate-y-3 scale-108', 'rotate-14 -translate-x-[24%] translate-y-4']
+/** Past this many, the cards no longer share the height of the screen. */
+const TALL_CARDS = 4
+const LEAVING_MS = 420
+
+/** When a thing takes its place, in the order of the page (see `arrivee`, index.css). */
+function turn(i: number): CSSProperties {
+  return { '--i': i } as CSSProperties
+}
 
 /** The first question of an account (lot 531): what one collects. The next steps follow the answer. */
 export function ChooseCollections({ types, chosen }: { types: EntityTypeDto[]; chosen: string[] }) {
@@ -35,32 +45,57 @@ export function ChooseCollections({ types, chosen }: { types: EntityTypeDto[]; c
     return byType
   }, [catalogue.data])
 
-  function answer(collections: string[]) {
-    save.mutate({ preferences: { collections } }, { onSuccess: () => navigate(collections.length > 0 ? stepPath(collections[0]) : '/') })
-  }
+  // The page leaves first, then the choice is saved: saving it is what changes the page.
+  const [leaving, setLeaving] = useState<string[] | null>(null)
+  const { mutate } = save
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(
+      () =>
+        mutate(
+          { preferences: { collections: leaving } },
+          { onSuccess: () => navigate(leaving.length > 0 ? stepPath(leaving[0]) : '/'), onError: () => setLeaving(null) },
+        ),
+      mouvementReduit() ? 0 : LEAVING_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [leaving, mutate, navigate])
+  const gone = `transition-[opacity,scale] duration-300 ${leaving ? 'opacity-0' : ''}`
 
   return (
     <section aria-label="Ton arrivée" className="flex flex-col gap-8">
-      <h1 tabIndex={-1} className={TITLE}>
-        Qu’est-ce que tu collectionnes ?
+      <h1 tabIndex={-1} className={`${TITLE} ${gone}`}>
+        {['Qu’est-ce', 'que', 'tu', 'collectionnes ?'].map((word, i) => (
+          <Fragment key={word}>
+            <span className="arrivee inline-block" style={turn(i)}>
+              {word}
+            </span>{' '}
+          </Fragment>
+        ))}
       </h1>
       <ul aria-label="Collections" className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] lg:gap-5">
-        {types.map((type) => {
+        {types.map((type, place) => {
           const on = picked.includes(type.code)
           const { icon: Icon, aspectClassName } = getEntityTypeVisual(type)
           const fan = covers.get(type.id) ?? []
           return (
-            <li key={type.id} className="min-w-0">
+            <li key={type.id} className={`arrivee min-w-0 transition-[opacity,scale] duration-250 ${leaving ? (on ? 'opacity-0 delay-170' : 'scale-95 opacity-0') : ''}`} style={turn(3 + place * 2)}>
               <button
                 type="button"
                 aria-pressed={on}
                 onClick={() => setPicked(types.map((t) => t.code).filter((code) => (code === type.code ? !on : picked.includes(code))))}
-                className={`relative flex h-full w-full flex-col gap-4 rounded-[1.375rem] p-4 text-left ring-3 ring-inset lg:gap-6 lg:p-6 ${on ? 'bg-surface2 ring-vive' : 'bg-surface ring-transparent hover:bg-surface2'}`}
+                className={`relative isolate flex h-full w-full flex-col gap-4 overflow-hidden rounded-[1.375rem] bg-surface p-4 text-left transition-colors after:pointer-events-none after:absolute after:inset-0 after:rounded-[1.375rem] after:ring-3 after:transition-shadow after:ring-inset lg:gap-6 lg:p-6 ${types.length <= TALL_CARDS ? 'lg:min-h-[min(56dvh,46rem)]' : ''} ${on ? 'after:ring-vive' : 'after:ring-transparent hover:bg-surface2'}`}
               >
-                <span aria-hidden="true" className="flex h-28 items-center justify-center lg:h-56">
+                {fan.length > 0 && (
+                  <span aria-hidden="true" className={`absolute inset-0 -z-10 transition-opacity duration-500 ${on ? 'opacity-45' : 'opacity-0'}`}>
+                    <Jaquette src={fan[1] ?? fan[0]} className="h-full w-full scale-150 object-cover blur-2xl" repli={null} />
+                    <span className="absolute inset-0 bg-linear-to-t from-surface via-surface/60 to-transparent" />
+                  </span>
+                )}
+                <span aria-hidden="true" className={`flex h-28 items-center justify-center transition-[translate] duration-300 lg:h-auto lg:min-h-56 lg:flex-1 ${leaving && on ? '-translate-y-5' : ''}`}>
                   {fan.length === FAN.length ? (
                     fan.map((cover, i) => (
-                      <span key={cover} className={`relative w-2/5 max-w-32 shrink-0 overflow-hidden rounded-md bg-surface2 shadow-lg ${aspectClassName} ${FAN[i]}`}>
+                      <span key={cover} style={turn(6 + place * 2 + i * 2)} className={`arrivee relative w-2/5 max-w-32 shrink-0 overflow-hidden rounded-md bg-surface2 shadow-lg transition-[rotate,translate,scale] duration-500 ease-[cubic-bezier(0.3,1.6,0.5,1)] lg:w-[min(36%,17dvh)] lg:max-w-none ${aspectClassName} ${(on ? FAN_OPEN : FAN)[i]}`}>
                         <Jaquette src={cover} className="h-full w-full object-cover" repli={null} />
                       </span>
                     ))
@@ -70,8 +105,8 @@ export function ChooseCollections({ types, chosen }: { types: EntityTypeDto[]; c
                 </span>
                 <span className="flex items-center justify-between gap-2">
                   <span className="min-w-0 font-display text-lg leading-tight font-bold tracking-[-0.03em] break-words lg:text-2xl">{type.label}</span>
-                  <span aria-hidden="true" className={`flex size-8 shrink-0 items-center justify-center rounded-full ${on ? 'bg-vive text-encreVive' : 'border-2 border-textPrimary/30'}`}>
-                    {on && <Check size={18} strokeWidth={3} />}
+                  <span aria-hidden="true" className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${on ? 'bg-vive text-encreVive' : 'border-2 border-textPrimary/30'}`}>
+                    <Check size={18} strokeWidth={3} className={`transition-[scale] duration-300 ease-[cubic-bezier(0.3,2,0.6,1)] ${on ? '' : 'scale-0'}`} />
                   </span>
                 </span>
               </button>
@@ -84,13 +119,13 @@ export function ChooseCollections({ types, chosen }: { types: EntityTypeDto[]; c
           <ErrorBanner message={`Ton choix n’a pas été enregistré : ${save.error.message}`} />
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" disabled={picked.length === 0 || save.isPending} onClick={() => answer(picked)} className="btn-primaire min-h-13 px-7 text-base">
+      <div className={`flex flex-wrap items-center gap-3 ${gone}`}>
+        <button type="button" disabled={picked.length === 0 || !!leaving} onClick={() => setLeaving(picked)} className="btn-primaire min-h-13 px-7 text-base">
           Continuer
           {save.isPending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
         </button>
         {chosen.length === 0 && (
-          <button type="button" disabled={save.isPending} onClick={() => answer([])} className="btn-discret min-h-13">
+          <button type="button" disabled={!!leaving} onClick={() => setLeaving([])} className="btn-discret min-h-13">
             Passer
           </button>
         )}
@@ -118,7 +153,11 @@ export function ArrivalSteps({ steps, current, mine }: { steps: EntityTypeDto[];
             >
               <Icon size={17} aria-hidden="true" />
               {type.label}{' '}
-              {count > 0 && <span className="tabular-nums opacity-70">{count}</span>}
+              {count > 0 && (
+                <span key={count} className="entree-douce tabular-nums opacity-70">
+                  {count}
+                </span>
+              )}
             </Link>
           )
         })}

@@ -52,7 +52,7 @@ export function ProfilePage() {
                 </button>
               )
             )}
-              <InvitationLink centered label="Inviter un ami" path="friend-invitation" create={createFriendInvitation} />
+              <InvitationLink centered label="Inviter un ami" path="ami" create={createFriendInvitation} />
             </div>
           }
         />

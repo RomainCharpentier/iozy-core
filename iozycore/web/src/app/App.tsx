@@ -302,7 +302,7 @@ export default function App() {
         {/* Outside the door: whoever opens it cannot sign in. */}
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
-        <Route path="/friend-invitation" element={<FriendInvitationPage />} />
+        <Route path="/ami" element={<FriendInvitationPage />} />
         <Route path="/invitation" element={<InvitationPage />} />
         <Route
           path="/*"

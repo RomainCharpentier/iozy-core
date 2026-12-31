@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Camera, Search, Upload } from 'lucide-react'
@@ -26,6 +26,8 @@ import { useSourceSearch } from '@/common/hooks/useSourceSearch'
 
 const GRID = 'grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5'
 const SHOWN = 24
+/** The covers after this one take their place together. */
+const LAST_IN_TURN = 14
 /** What fits beside the title. */
 const LAST_ADDED = 6
 /** One of each category in turn: a big shelf of mangas does not hide the games. */
@@ -127,13 +129,13 @@ export function Newcomer({ mine, types, step = false, onPick }: { mine: Mine[]; 
   return (
     <section aria-label="Ton arrivée" data-champ-de-page="" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <h1 tabIndex={-1} className="font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none">
+        <h1 tabIndex={-1} className="arrivee font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none">
           {step ? types[0].label : mine.length === 0 ? 'Qu’est-ce que tu as chez toi ?' : 'Et quoi d’autre ?'}
         </h1>
         {mine.length > 0 && (
           <ul aria-label="Déjà ajoutés" className="flex gap-4">
             {mine.slice(0, LAST_ADDED).map((work) => (
-              <li key={work.entityId}>
+              <li key={work.entityId} data-ajoute={workKey(work)}>
                 <Owned work={work} />
               </li>
             ))}
@@ -173,12 +175,12 @@ export function Newcomer({ mine, types, step = false, onPick }: { mine: Mine[]; 
       {(arriving || (searching && shown.length > 0)) && (
         <ul aria-label={searching ? 'Titres trouvés' : 'Titres connus'} className={GRID}>
           {arriving && photo && (
-            <li className="col-span-full sm:col-span-3">
+            <li className="arrivee col-span-full sm:col-span-3" style={{ '--i': 2 } as CSSProperties}>
               <ShelfPhoto covers={known.slice(0, 8).flatMap((work) => work.cover ?? [])} />
             </li>
           )}
-          {shown.map((work) => (
-            <li key={keyOf(work)} className="min-w-0">
+          {shown.map((work, i) => (
+            <li key={keyOf(work)} className={`min-w-0 ${searching ? '' : 'arrivee'}`} style={{ '--i': 3 + Math.min(i, LAST_IN_TURN) } as CSSProperties}>
               <button type="button" onClick={() => onPick(work)} className="group block w-full text-left">
                 <Tuile objet={{ ...asCover(work), sousTitre: searching ? work.type.label : '' }} />
               </button>

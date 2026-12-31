@@ -228,7 +228,8 @@ public class AuthService {
     }
 
     static String newToken() {
-        byte[] secret = new byte[32];
+        // 128 bits: out of reach of a guess, and a link short enough to send.
+        byte[] secret = new byte[16];
         RANDOM.nextBytes(secret);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
     }

@@ -246,9 +246,9 @@ describe('the link of a friend', () => {
     friends.acceptFriendInvitation.mockResolvedValue(undefined)
     render(
       <ToastProvider>
-        <MemoryRouter initialEntries={['/friend-invitation']}>
+        <MemoryRouter initialEntries={['/ami']}>
           <Routes>
-            <Route path="/friend-invitation" element={<FriendInvitationPage />} />
+            <Route path="/ami" element={<FriendInvitationPage />} />
             <Route path="/" element={<p>accueil</p>} />
           </Routes>
         </MemoryRouter>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useIsFetching } from '@tanstack/react-query'
 import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
@@ -9,7 +8,8 @@ import { Couverture } from '@/common/components/Tuile'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { Rangee, type Objet } from '@/common/components/Rangee'
 import { NEWCOMER } from '@/common/hooks/useIdees'
-import { queryKeys } from '@/common/lib/queryKeys'
+import { usePremiereVisite } from '@/common/lib/motion'
+import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import { workKey } from '@/common/lib/workKey'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useWishlist } from '@/common/hooks/useWishlist'
@@ -48,7 +48,6 @@ export function HomePage() {
   const wishlist = useWishlist()
   const [params] = useSearchParams()
   const asked = membre ? params.get('etape') : null
-  const readingAccount = useIsFetching({ queryKey: queryKeys.auth.compte }) > 0
   const [typeId, setTypeId] = useState<string | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
   /** The cover or button that opened the bar: the focus goes back there. */
@@ -88,6 +87,7 @@ export function HomePage() {
 
   // A new step is a new page.
   const stage = choosing ? CHOICE_STEP : ending ? END_STEP : step?.code
+  const seenStage = usePremiereVisite(`arrivee:${stage ?? ''}`) ? undefined : ''
   const stageBefore = useRef(stage)
   useEffect(() => {
     if (stageBefore.current === stage) return
@@ -107,8 +107,7 @@ export function HomePage() {
       </div>
     )
   }
-  // Right after the sign-up, the account has not said yet whether it chose.
-  if (a.chargement || (membre && newcomer && compte.preferences === undefined && readingAccount)) {
+  if (a.chargement) {
     return (
       <div aria-busy="true" aria-label="Chargement de ton accueil" className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Squelette lignes={8} />
@@ -126,6 +125,13 @@ export function HomePage() {
   function closeBar() {
     setRegistering(null)
     if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+  }
+  /** In the arrival, the cover flies from the bar to the row of what is already added. */
+  function added(work: ToRegister) {
+    const stays = step || mine.length + 1 < NEWCOMER
+    const cover = stays ? page.current?.querySelector<HTMLElement>('[role="dialog"] [data-face]') : null
+    const place = JSON.stringify(workKey({ entityTypeId: work.type.id, title: work.title }))
+    naviguerAvecVol(cover ?? null, closeBar, `[data-ajoute=${place}] [data-face]`)
   }
   function register(reco: Reco) {
     const type = typeOf(reco)
@@ -153,25 +159,25 @@ export function HomePage() {
     lien: '',
   })
 
-  const bar = registering && <RegisterBar key={`${registering.type.id} ${registering.title}`} work={registering} onClose={closeBar} onAdded={closeBar} />
+  const bar = registering && <RegisterBar key={`${registering.type.id} ${registering.title}`} work={registering} onClose={closeBar} onAdded={() => added(registering)} />
 
   if (choosing) {
     return (
-      <div ref={page}>
+      <div ref={page} data-deja-vue={seenStage}>
         <ChooseCollections types={a.types} chosen={collections ?? []} />
       </div>
     )
   }
   if (ending) {
     return (
-      <div ref={page}>
+      <div ref={page} data-deja-vue={seenStage}>
         <ArrivalEnd collection={collection} recos={recos} searchingIdeas={a.ideas.enCours} />
       </div>
     )
   }
   if (step) {
     return (
-      <div ref={page} className={`flex flex-col gap-8 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
+      <div ref={page} data-deja-vue={seenStage} className={`flex flex-col gap-8 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
         <ArrivalSteps steps={myTypes.includes(step) ? myTypes : [step, ...myTypes]} current={step} mine={mine} />
         <Newcomer key={step.id} step mine={mine.filter((m) => m.entityTypeId === step.id)} types={[step]} onPick={openBar} />
         {bar}

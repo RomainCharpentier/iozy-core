@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Euro } from 'lucide-react'
@@ -40,7 +40,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
   return (
     <section aria-label="Ton arrivée" className="flex flex-col gap-8 lg:gap-10">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-        <h1 tabIndex={-1} className="font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none">
+        <h1 tabIndex={-1} className="arrivee font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none">
           <NombreAnime valeur={collection.length} arrivee /> {collection.length > 1 ? 'œuvres' : 'œuvre'} chez toi
         </h1>
         {/* Too few works for the ideas: the home page would ask the same question again. */}
@@ -55,14 +55,14 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
           <div className={ROW}>
             {toBuy.isPending && <div aria-hidden="true" className="squelette h-64 rounded-[1.375rem]" />}
             {missingCount > 0 && (
-              <Card to="/to-buy" title="Mes manques" side={<Covers covers={missing.map(coverOfLine)} max={4} />}>
+              <Card turn={6} to="/to-buy" title="Mes manques" side={<Covers covers={missing.map(coverOfLine)} max={4} />}>
                 <p className="font-display text-[clamp(3.5rem,6vw,6rem)] leading-none font-bold tracking-[-0.05em] tabular-nums">
                   <NombreAnime valeur={missingCount} arrivee />
                 </p>
               </Card>
             )}
             {next && (
-              <Card to="/to-buy?vue=frise" title="Prochaine sortie" side={<Covers covers={[coverOfLine(next)]} max={1} />}>
+              <Card turn={8} to="/to-buy?vue=frise" title="Prochaine sortie" side={<Covers covers={[coverOfLine(next)]} max={1} />}>
                 <p className="text-lg font-semibold">
                   {[next.title, next.elements[0]?.label].filter(Boolean).join(' · ')}{' '}
                   <span className="block font-normal text-textDim">{formatReleaseDate(dateDeLaLigne(next))}</span>
@@ -77,10 +77,10 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
         )}
         <div className={ROW}>
           {ideas.length > 0 ? (
-            <Card to="/" title="Pour toi" side={<Covers covers={ideas.map((idea) => idea.imageUrl)} max={3} />} />
+            <Card turn={10} to="/" title="Pour toi" side={<Covers covers={ideas.map((idea) => idea.imageUrl)} max={3} />} />
           ) : (
             searchingIdeas && (
-              <Card to="/" title="Pour toi">
+              <Card turn={10} to="/" title="Pour toi">
                 <p className="text-textDim" aria-live="polite">
                   Recherche d’idées…
                 </p>
@@ -88,6 +88,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
             )
           )}
           <Card
+            turn={12}
             to="/purchase-analysis"
             title="Analyser une annonce"
             side={
@@ -100,6 +101,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
             }
           />
           <Card
+            turn={14}
             to="/profile"
             title="Mon profil et mes amis"
             side={
@@ -109,7 +111,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
             }
           >
             <div className="relative z-10">
-              <InvitationLink label="Inviter un ami" path="friend-invitation" create={createFriendInvitation} />
+              <InvitationLink label="Inviter un ami" path="ami" create={createFriendInvitation} />
             </div>
           </Card>
         </div>
@@ -120,10 +122,10 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
 }
 
 /** One page of the application. The whole card opens it; a button inside keeps its own click. */
-function Card({ to, title, side, children }: { to: string; title: string; side?: ReactNode; children?: ReactNode }) {
+function Card({ turn, to, title, side, children }: { /** When it takes its place (see `arrivee`, index.css). */ turn: number; to: string; title: string; side?: ReactNode; children?: ReactNode }) {
   return (
-    <section className="relative flex min-h-44 min-w-0 items-center justify-between gap-5 rounded-[1.375rem] bg-surface p-5 transition-colors hover:bg-surface2 lg:min-h-56 lg:p-7">
-      <div className="flex min-w-0 flex-col gap-4">
+    <section style={{ '--i': turn } as CSSProperties} className="arrivee relative flex min-h-44 min-w-0 items-center justify-between gap-5 rounded-[1.375rem] bg-surface p-5 transition-colors hover:bg-surface2 lg:min-h-56 lg:p-7">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <h2 className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-balance">
           <Link to={to} className="after:absolute after:inset-0 after:rounded-[1.375rem] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2">
             {title}

@@ -64,8 +64,10 @@ export function FriendInvitationPage() {
       <header className="iozy-barre">
         <Brand compact />
       </header>
-      <main className="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-md flex-col justify-center gap-5 px-4 py-10">
-        {opened && <InvitedBy {...opened.from} />}
+      <main className="relative mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-md flex-col justify-center gap-8 px-4 py-10">
+        {/* The glow of the door (see AuthPage). */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(70%_60%_at_50%_0%,var(--color-accentTint),transparent_70%)]" />
+        {opened && <InvitedBy {...opened.from} me={compte} />}
         {failure ? (
           <div className={`flex flex-col gap-4 ${CLASSE_CARTE}`}>
             <div role="alert">

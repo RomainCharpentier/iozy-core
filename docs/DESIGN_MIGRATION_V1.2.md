@@ -5009,3 +5009,13 @@ Demande du propriétaire (2026-12-31) : « pouvoir faire un lien d'invitation po
 - Le lien ne contourne rien : l'adresse se confirme toujours, et sur une instance fermée seul le lien d'un administrateur crée un compte.
 - Enregistrer un compte l'écrit maintenant tout de suite (`saveAndFlush`) : l'amitié est écrite en SQL dans la même transaction.
 - Vérifié : parcours HTTP complets en test, écrans à 390, 1 280 et 1 920 px avec des réponses simulées, un vrai lien inconnu. Pas vérifié : deux vrais comptes, les parcours e2e.
+
+## Lot 535 : l'arrivée commence par la bonne question, et s'anime
+
+Retour du propriétaire (2026-12-31) : « faudrait commencer par le type de collection déjà, et faire des animations. Le lien d'invitation est pas beau ».
+
+- **Le défaut** : la question existait, mais un compte tout neuf ne la voyait pas. La réponse à l'inscription ne dit rien des préférences, et le site la gardait telle quelle. `useAuth` lit maintenant `/me` juste après chaque entrée.
+- **La question** : cartes à la hauteur de l'écran, jaquettes distribuées une à une ; choisir ouvre l'éventail et teinte la carte. Au-delà de quatre catégories, les cartes gardent leur petite taille.
+- **La suite** : la page sort avant que la suivante entre, les jaquettes se posent en cascade, et chaque œuvre ajoutée vole vers la rangée du titre. Une seule fois par étape ; rien ne bouge avec « réduire les animations ».
+- **Le lien** : `/ami#…`, moitié plus court (128 bits), dans un champ avec « Copier ». La page du lien montre les deux visages côte à côte.
+- Vérifié : inscription simulée filmée image par image dans Chromium, choix et étape suivante mesurés dans Zen, écrans à 390, 1 280 et 1 920 px. Pas vérifié : un vrai compte neuf, les parcours e2e.

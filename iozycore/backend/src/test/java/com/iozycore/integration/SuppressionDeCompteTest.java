@@ -167,6 +167,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         jdbc.update("INSERT INTO shared_activity (owner_id) VALUES (?)", bob.id());
         jdbc.update("INSERT INTO public_ratings (owner_id) VALUES (?)", bob.id());
         jdbc.update("INSERT INTO dismissed_idea (owner_id, title) VALUES (?, 'Pluto')", bob.id());
+        jdbc.update("INSERT INTO release_reminder (owner_id, endpoint) VALUES (?, ?)", bob.id(), "https://push/" + UUID.randomUUID());
         preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, null, null, null, null));
 
         connecte(DefaultOwner.ID);
@@ -181,6 +182,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         assertThat(lignesDe("shared_activity", bob.id())).isZero();
         assertThat(lignesDe("public_ratings", bob.id())).isZero();
         assertThat(lignesDe("dismissed_idea", bob.id())).isZero();
+        assertThat(lignesDe("release_reminder", bob.id())).isZero();
         assertThat(lignesDe("account_preferences", bob.id())).isZero();
     }
 

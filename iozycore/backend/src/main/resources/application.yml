@@ -68,6 +68,10 @@ iozycore:
       enabled: ${IDEAS_PREPARATION_ENABLED:${RELEASES_REFRESH_ENABLED:true}}
       initial-delay-ms: 120000
       every-ms: 1800000
+  reminders:
+    # The notification of the releases of the day, for the browsers that asked
+    # for it (nothing leaves the server otherwise). Off on the e2e stack.
+    enabled: ${REMINDERS_ENABLED:${RELEASES_REFRESH_ENABLED:true}}
   shelf-details:
     # The publisher (and the consoles of video games) of the works added
     # before the shelves were arranged by publisher: without them a room says

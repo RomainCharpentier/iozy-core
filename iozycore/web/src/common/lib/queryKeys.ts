@@ -61,6 +61,7 @@ export const queryKeys = {
   },
   /** The server delivery: it only changes at redeployment. */
   version: ['version'] as const,
+  releaseReminder: ['release-reminder'] as const,
   /** The public page by pseudo, and its owner's open/closed switch. */
   publicProfile: (pseudo: string) => ['share', 'profile', pseudo] as const,
   profileVisibility: ['share', 'profile-visibility'] as const,

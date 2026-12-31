@@ -34,7 +34,9 @@ class UniqueKeysNameTheOwnerTest extends PostgresIntegrationTest {
     /** Keys that do not name the owner, and why this is right. */
     private static final Set<String> KNOWN_EXCEPTIONS = Set.of(
             // A work once per list. The list already belongs to one owner.
-            "tier_list_item_tier_list_id_entity_id_key");
+            "tier_list_item_tier_list_id_entity_id_key",
+            // A browser follows one account at a time: signed in to another one, it follows that one.
+            "release_reminder_pkey");
 
     @Autowired
     private JdbcTemplate jdbc;

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Download, Upload, Wrench } from 'lucide-react'
 import type { AccentCompte, Compte } from '@/common/api/auth'
 import { useAuth } from '@/common/hooks/useAuth'
+import { useReleaseReminder } from '@/common/hooks/useReleaseReminder'
 import { useModifierCompte } from '@/common/hooks/usePreferencesCompte'
 import { setAccent, useAccent } from '@/common/lib/accent'
 import { mouvementReduit, setMouvement, useMouvement, type PreferenceMouvement } from '@/common/lib/motion'
@@ -80,6 +81,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
         <LigneAnimations />
         <LigneTitres ouvrir={ouvrirTitres} />
         <LigneSon compte={compte} />
+        <LigneRappel />
         <LigneDonnees />
         <Ligne titre="Suppression" idTitre="ligne-suppression">
           <DeleteAccount email={compte.email} />
@@ -328,6 +330,30 @@ function LigneAnimations() {
         ]}
         onChoix={(choix) => setMouvement(choix)}
       />
+    </Ligne>
+  )
+}
+
+function LigneRappel() {
+  const { on, change, error } = useReleaseReminder()
+  if (on === undefined || on === null) return null
+  return (
+    <Ligne titre="Rappel de sortie" idTitre="ligne-rappel">
+      <Pastilles<'jamais' | 'jour'>
+        nom="rappel"
+        idTitre="ligne-rappel"
+        valeur={on ? 'jour' : 'jamais'}
+        options={[
+          { valeur: 'jamais', libelle: 'Jamais' },
+          { valeur: 'jour', libelle: 'Le jour même' },
+        ]}
+        onChoix={(choix) => change(choix === 'jour')}
+      />
+      {error && (
+        <p role="alert" className="text-sm text-dangerText">
+          {error.message}
+        </p>
+      )}
     </Ligne>
   )
 }

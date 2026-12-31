@@ -119,6 +119,43 @@ self.addEventListener('activate', (evenement) => {
   )
 })
 
+// ------------------------------------------------ The release reminder
+
+/** What the notification says when the session is closed or the server is away: a push must show something. */
+const REMINDER_WITHOUT_NEWS = { title: 'IozyCore', body: 'Une sortie aujourd’hui', path: '/to-buy?vue=frise' }
+
+/** The push itself is empty: the words come from the session of this browser, never through the push service. */
+async function readReminder() {
+  try {
+    const answer = await fetch('/api/reminders/today')
+    return answer.status === 200 ? await answer.json() : REMINDER_WITHOUT_NEWS
+  } catch {
+    return REMINDER_WITHOUT_NEWS
+  }
+}
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    readReminder().then(({ title, body, path }) =>
+      self.registration.showNotification(title, { body, icon: BASE + 'icon-192.png', tag: 'release', data: { path } }),
+    ),
+  )
+})
+
+/** An open tab goes to the page, else a new one opens. Never a tab of the blindtest: a game would be lost. */
+async function openReminder(path) {
+  const address = new URL(path.replace(/^\//, BASE), self.location.origin).href
+  const tab = (await self.clients.matchAll({ type: 'window' })).find(({ url }) => !new URL(url).pathname.startsWith('/test/'))
+  if (!tab) return self.clients.openWindow(address)
+  await tab.focus()
+  return tab.navigate(address)
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(openReminder(event.notification.data.path))
+})
+
 self.addEventListener('fetch', (evenement) => {
   const requete = evenement.request
   const strategie = strategiePour(new URL(requete.url), requete.method)

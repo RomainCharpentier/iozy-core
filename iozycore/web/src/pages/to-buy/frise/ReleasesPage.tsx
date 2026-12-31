@@ -23,6 +23,7 @@ import { useJeLAi } from '@/common/hooks/useJeLAi'
 import { useSortisPasChezToi } from '@/common/hooks/useListeAAcheter'
 import type { ReleaseEntryDto, WorkProgressDto } from '@/common/types/api'
 import { AbonnementAgenda } from './AbonnementAgenda'
+import { ReminderButton } from './ReminderButton'
 import { cleDeSortie, compterParCategorie, estManquante, grouperParMois, joursAvant, moisDansLaPhrase, nomCourtLigne, resumerSorties } from './releaseCalendar'
 import { CalendrierSorties } from './CalendrierSorties'
 import { ColonneSorties } from './ColonneSorties'
@@ -163,7 +164,7 @@ export function ReleasesPage() {
             aujourdHui={aujourdHui}
             onChoisir={(entry) => setCleChoisie(cleDeSortie(entry))}
             versLesSortis={versLesSortis}
-            pied={!estInvite && <div className="mt-6"><AbonnementAgenda /></div>}
+            pied={!estInvite && <div className="mt-6 flex flex-col gap-3"><ReminderButton /><AbonnementAgenda /></div>}
           />
         </div>
       )}
@@ -302,7 +303,7 @@ export function ReleasesPage() {
       )}
 
       {/* Only once the calendar is read: an agenda opened before would move into the column and close. */}
-      {calendrierQuery.isSuccess && !aDuContenu && !estInvite && <AbonnementAgenda />}
+      {calendrierQuery.isSuccess && !aDuContenu && !estInvite && <div className="flex flex-col gap-3"><ReminderButton /><AbonnementAgenda /></div>}
       {/* The empty state already asks for the first search: the line would say it twice. */}
       {!firstSearch && <ReleaseRefreshLine />}
     </div>

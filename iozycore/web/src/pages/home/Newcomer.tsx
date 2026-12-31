@@ -77,7 +77,7 @@ function asCover(work: ToRegister): Objet {
  * The first works of an account (lot 506): what one has at home, found by its
  * title or picked in what the installation knows. A click opens the register bar.
  */
-export function Newcomer({ mine, types, step = false, onPick }: { mine: Mine[]; types: EntityTypeDto[]; /** One category of the arrival: its name as title, and the grid stays from one work to the next. */ step?: boolean; onPick: (work: ToRegister) => void }) {
+export function Newcomer({ mine, types, step = false, landing, onPick }: { mine: Mine[]; types: EntityTypeDto[]; /** One category of the arrival: its name as title, and the grid stays from one work to the next. */ step?: boolean; /** The key of a cover on its way here: its place stands still. */ landing?: string; onPick: (work: ToRegister) => void }) {
   const [text, setText] = useState('')
   const typed = text.trim()
   const asked = useDebouncedValue(typed, 400)
@@ -180,7 +180,7 @@ export function Newcomer({ mine, types, step = false, onPick }: { mine: Mine[]; 
             </li>
           )}
           {shown.map((work, i) => (
-            <li key={keyOf(work)} className={`min-w-0 ${searching ? '' : 'arrivee'}`} style={{ '--i': 3 + Math.min(i, LAST_IN_TURN) } as CSSProperties}>
+            <li key={keyOf(work)} data-oeuvre={keyOf(work)} className={`min-w-0 ${searching || keyOf(work) === landing ? '' : 'arrivee'}`} style={{ '--i': 3 + Math.min(i, LAST_IN_TURN) } as CSSProperties}>
               <button type="button" onClick={() => onPick(work)} className="group block w-full text-left">
                 <Tuile objet={{ ...asCover(work), sousTitre: searching ? work.type.label : '' }} />
               </button>

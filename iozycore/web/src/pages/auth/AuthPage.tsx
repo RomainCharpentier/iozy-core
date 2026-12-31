@@ -94,7 +94,7 @@ export function AuthPage({
           </a>
         </div>
       </header>
-    <main className="relative mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-md flex-col justify-center gap-5 px-4 py-10">
+    <main className={`relative mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-md flex-col justify-center gap-5 px-4 py-10 ${invitedBy ? 'lg:max-w-6xl lg:flex-row lg:items-center lg:justify-between lg:gap-20' : ''}`}>
       {/* A glow of accent at the top, nothing else: the gate is the first
           screen that is seen, it must look like the application, not like a
           form placed on an empty page. */}
@@ -103,7 +103,9 @@ export function AuthPage({
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(70%_60%_at_50%_0%,var(--color-accentTint),transparent_70%)]"
       />
       {invitedBy ? (
-        <InvitedBy {...invitedBy} />
+        <div className="lg:flex-1">
+          <InvitedBy {...invitedBy} />
+        </div>
       ) : (
       <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="flex flex-col items-center gap-4 font-display text-5xl font-bold tracking-[-0.03em] text-textPrimary">
@@ -120,6 +122,7 @@ export function AuthPage({
       </div>
       )}
 
+      <div className={invitedBy ? 'flex flex-col gap-5 lg:w-md lg:shrink-0' : 'contents'}>
       {linkSent ? (
         <div role="status" className={`flex flex-col items-center gap-3 text-center ${CLASSE_CARTE}`}>
           <MailCheck size={40} aria-hidden="true" className="text-accentText" />
@@ -273,6 +276,7 @@ export function AuthPage({
       {/* Which delivery is running - here more than elsewhere: when one does not
           enter, the first question is to know what is online. */}
       <PiedDePage sansSession />
+      </div>
     </main>
     </>
   )

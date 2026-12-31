@@ -54,6 +54,9 @@ export function HomePage() {
   const opener = useRef<HTMLElement | null>(null)
   const [registering, setRegistering] = useState<ToRegister | null>(null)
 
+  /** The cover that goes from the first question to the step it opens. */
+  const [front, setFront] = useState<{ cover: string; key: string } | null>(null)
+
   const { mine, recos, reading, collection } = a.home
   const usedTypes = a.types.filter((t) => mine.some((m) => m.entityTypeId === t.id))
   // The last work of a category can go while it is chosen.
@@ -70,7 +73,7 @@ export function HomePage() {
   const choosing = membre && a.types.length > 1 && (asked === CHOICE_STEP || (newcomer && !step && !!compte.preferences && !collections))
   const ending = asked === END_STEP && !choosing && mine.length > 0
   const { pitch, writing } = usePitch(newcomer ? undefined : featured, shown)
-  usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
+  usePleinCadre(newcomer ? (mine[0]?.cover ?? front?.cover) : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
 
   // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
   const page = useRef<HTMLDivElement>(null)
@@ -164,7 +167,7 @@ export function HomePage() {
   if (choosing) {
     return (
       <div ref={page} data-deja-vue={seenStage}>
-        <ChooseCollections types={a.types} chosen={collections ?? []} />
+        <ChooseCollections types={a.types} chosen={collections ?? []} onCover={setFront} />
       </div>
     )
   }
@@ -179,7 +182,7 @@ export function HomePage() {
     return (
       <div ref={page} data-deja-vue={seenStage} className={`flex flex-col gap-8 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
         <ArrivalSteps steps={myTypes.includes(step) ? myTypes : [step, ...myTypes]} current={step} mine={mine} />
-        <Newcomer key={step.id} step mine={mine.filter((m) => m.entityTypeId === step.id)} types={[step]} onPick={openBar} />
+        <Newcomer key={step.id} step landing={front?.key} mine={mine.filter((m) => m.entityTypeId === step.id)} types={[step]} onPick={openBar} />
         {bar}
       </div>
     )

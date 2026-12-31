@@ -5019,3 +5019,16 @@ Retour du propriétaire (2026-12-31) : « faudrait commencer par le type de coll
 - **La suite** : la page sort avant que la suivante entre, les jaquettes se posent en cascade, et chaque œuvre ajoutée vole vers la rangée du titre. Une seule fois par étape ; rien ne bouge avec « réduire les animations ».
 - **Le lien** : `/ami#…`, moitié plus court (128 bits), dans un champ avec « Copier ». La page du lien montre les deux visages côte à côte.
 - Vérifié : inscription simulée filmée image par image dans Chromium, choix et étape suivante mesurés dans Zen, écrans à 390, 1 280 et 1 920 px. Pas vérifié : un vrai compte neuf, les parcours e2e.
+
+## Lot 536 : l'arrivée, ce qui manquait pour un 9
+
+Le propriétaire a demandé une note (7/10), puis « au moins un 9 ». Chaque point relevé est corrigé :
+
+- **Le message « ajouté » recouvrait la barre d'ajout** quand on enchaînait. La barre donne sa hauteur (`--barre-ajout`), le message se pose au-dessus, à toutes les largeurs.
+- **L'écran vide entre deux étapes** : la jaquette de devant voyage de l'éventail à sa place dans la grille, et la page garde sa couleur.
+- **Les cartes du choix** : jaquettes plus grandes, éventail jamais coupé.
+- **La fin avec une à trois œuvres** : elles sont en grand à côté des cartes.
+- **Le lien dans la carte de fin** prend toute la largeur, sur une ligne.
+- **« X t'invite »** : les visages d'un côté, le formulaire de l'autre sur grand écran.
+- **Sur téléphone**, « Tous, 12 » dépassait de la barre d'ajout.
+- Vérifié : tests du site, parcours simulé filmé à 1 920 px, captures à 390, 1 280 et 1 920 px. Pas vérifié : un vrai compte neuf, les parcours e2e.

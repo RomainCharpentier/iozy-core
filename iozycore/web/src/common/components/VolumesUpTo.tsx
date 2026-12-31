@@ -26,7 +26,7 @@ export function VolumesUpTo({ value, onChange, total }: { value: string; onChang
         value={value}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
         aria-invalid={!valid}
-        className="h-11.5 w-15.5 rounded-xl bg-transparent text-center font-display text-3xl font-bold tabular-nums"
+        className="h-11.5 w-15.5 min-w-10 rounded-xl bg-transparent text-center font-display text-3xl font-bold tabular-nums"
       />
       <button type="button" onClick={() => step(1)} aria-label="Un tome de plus" className={ROUND}>
         <Plus size={18} aria-hidden="true" />

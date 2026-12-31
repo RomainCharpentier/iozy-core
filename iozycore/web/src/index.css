@@ -637,6 +637,11 @@ body:has([data-barre-choix]) [data-toast] {
   }
 }
 
+/* The register bar takes one line on a wide screen, more below: the message stands clear of each. */
+body:has([data-barre-ajout]) [data-toast] {
+  bottom: calc(var(--barre-ajout, 16rem) + 1rem);
+}
+
 /* A menu, a toast, a floating panel: a short settle where it opens. */
 @utility entree-douce {
   animation: entree-douce 200ms var(--ease-sortie) backwards;

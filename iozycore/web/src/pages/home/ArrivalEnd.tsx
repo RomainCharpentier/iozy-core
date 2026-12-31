@@ -8,6 +8,7 @@ import { myAvatarAddress } from '@/common/api/share'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
 import { InvitationLink } from '@/common/components/InvitationLink'
 import { Jaquette } from '@/common/components/Jaquette'
+import { Couverture } from '@/common/components/Tuile'
 import { NombreAnime } from '@/common/components/NombreAnime'
 import { Rangee, type Objet } from '@/common/components/Rangee'
 import { useAuth } from '@/common/hooks/useAuth'
@@ -21,6 +22,8 @@ import type { Reco } from './composeHome'
 const SHOWN = 12
 /** As many columns as there are cards. */
 const ROW = 'grid gap-3 lg:auto-cols-fr lg:grid-flow-col lg:gap-5'
+/** Up to here the works are shown large, beside the cards: a row of one or two would leave the page empty. */
+const FEW = 3
 
 /**
  * The last step of the arrival (lot 533): what the application makes of the
@@ -35,6 +38,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
   const missing = [...suite, ...sortis]
   const missingCount = missing.reduce((sum, line) => sum + line.elements.length, 0)
   const next = bientot.filter(dateDeLaLigne).sort((a, b) => dateDeLaLigne(a)!.localeCompare(dateDeLaLigne(b)!))[0]
+  const few = collection.length <= FEW
   const ideas = recos.filter((reco) => reco.imageUrl)
 
   return (
@@ -49,7 +53,20 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
-      <Rangee objets={collection.slice(0, SHOWN)} />
+      <div className={few ? 'grid gap-8 xl:grid-cols-[auto_minmax(0,1fr)] xl:items-center xl:gap-12' : 'contents'}>
+      {few ? (
+        <ul aria-label="Tes œuvres" className="flex px-2">
+          {collection.map((work, i) => (
+            <li key={work.cle} className={`arrivee ${i > 0 ? '-ml-[7rem] xl:-ml-[16rem]' : ''}`} style={{ '--i': 2 + i * 2, zIndex: collection.length - i } as CSSProperties}>
+              <Link to={work.lien} aria-label={work.titre} className="block transition-transform hover:-translate-y-1.5 motion-reduce:transition-none">
+                <Couverture objet={work} aspect="aspect-[7/10]" className="h-64 rounded-xl shadow-2xl xl:h-[34rem]" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Rangee objets={collection.slice(0, SHOWN)} />
+      )}
       <div role="group" aria-label="Et maintenant" className="flex flex-col gap-3 lg:gap-5">
         {(toBuy.isPending || missingCount > 0 || next) && (
           <div className={ROW}>
@@ -75,7 +92,7 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
             )}
           </div>
         )}
-        <div className={ROW}>
+        <div className={few ? 'grid flex-1 gap-3 lg:gap-5' : ROW}>
           {ideas.length > 0 ? (
             <Card turn={10} to="/" title="Pour toi" side={<Covers covers={ideas.map((idea) => idea.imageUrl)} max={3} />} />
           ) : (
@@ -109,12 +126,12 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
                 <AvatarCompte pseudo={compte?.pseudo ?? ''} src={myAvatarAddress(compte?.avatarVersion)} />
               </span>
             }
-          >
-            <div className="relative z-10">
+            below={
               <InvitationLink label="Inviter un ami" path="ami" create={createFriendInvitation} />
-            </div>
-          </Card>
+            }
+          />
         </div>
+      </div>
       </div>
       {toBuy.isError && <p role="status" className="text-sm text-textDim">Tes manques n’ont pas pu être chargés.</p>}
     </section>
@@ -122,9 +139,10 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
 }
 
 /** One page of the application. The whole card opens it; a button inside keeps its own click. */
-function Card({ turn, to, title, side, children }: { /** When it takes its place (see `arrivee`, index.css). */ turn: number; to: string; title: string; side?: ReactNode; children?: ReactNode }) {
+function Card({ turn, to, title, side, below, children }: { /** When it takes its place (see `arrivee`, index.css). */ turn: number; to: string; title: string; side?: ReactNode; /** The whole width of the card, under the rest. */ below?: ReactNode; children?: ReactNode }) {
   return (
-    <section style={{ '--i': turn } as CSSProperties} className="arrivee relative flex min-h-44 min-w-0 items-center justify-between gap-5 rounded-[1.375rem] bg-surface p-5 transition-colors hover:bg-surface2 lg:min-h-56 lg:p-7">
+    <section style={{ '--i': turn } as CSSProperties} className="arrivee relative flex min-h-44 min-w-0 flex-col justify-center gap-4 rounded-[1.375rem] bg-surface p-5 transition-colors hover:bg-surface2 lg:min-h-56 lg:p-7">
+      <div className="flex items-center justify-between gap-5">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <h2 className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-balance">
           <Link to={to} className="after:absolute after:inset-0 after:rounded-[1.375rem] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2">
@@ -138,6 +156,9 @@ function Card({ turn, to, title, side, children }: { /** When it takes its place
           {side}
         </span>
       )}
+      </div>
+      {/* Above the link that covers the card. */}
+      {below && <div className="relative z-10">{below}</div>}
     </section>
   )
 }

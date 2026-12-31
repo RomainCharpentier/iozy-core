@@ -25,6 +25,18 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
   const bar = useRef<HTMLFormElement>(null)
 
   useEffect(() => bar.current?.focus({ preventScroll: true }), [])
+  // Its height changes with the width and with a refusal: the message of the last work stands just above (index.css).
+  useEffect(() => {
+    const measure = () => {
+      if (bar.current) document.body.style.setProperty('--barre-ajout', `${window.innerHeight - bar.current.offsetTop}px`)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => {
+      window.removeEventListener('resize', measure)
+      document.body.style.removeProperty('--barre-ajout')
+    }
+  }, [register.error])
 
   const count = Number(volumes)
   const valid = !byVolume || isVolumeCount(volumes)
@@ -36,6 +48,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
       ref={bar}
       tabIndex={-1}
       role="dialog"
+      data-barre-ajout=""
       aria-label={work.title}
       onKeyDown={(event) => {
         if (event.key === 'Escape') onClose()
@@ -57,7 +70,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
           <p className="line-clamp-2 min-w-0 font-display text-xl leading-tight font-bold tracking-[-0.03em] xl:text-2xl">{work.title}</p>
         </div>
         {byVolume && (
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full items-center gap-2">
             <VolumesUpTo value={volumes} onChange={setVolumes} total={total} />
           </div>
         )}

@@ -303,6 +303,8 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
         <Route path="/ami" element={<FriendInvitationPage />} />
+        {/* Its first address: links already sent still use it. */}
+        <Route path="/friend-invitation" element={<FriendInvitationPage />} />
         <Route path="/invitation" element={<InvitationPage />} />
         <Route
           path="/*"

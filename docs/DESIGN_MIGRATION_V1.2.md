@@ -5043,3 +5043,7 @@ Relue écran par écran et image par image, l'arrivée ne valait pas encore 9 :
 - **Sur téléphone**, « Suivant » et « Scanner » ne prennent plus une ligne chacun.
 - **« X t'invite »** : le formulaire est posé sur un panneau sur grand écran.
 - Vérifié : tests du site, parcours simulé filmé, captures à 390, 1 280 et 1 920 px, étapes et vol dans Zen. Puis un vrai compte jetable sur l'instance locale : inscription, choix, ajouts, annulation, fin, lien ouvert par un visiteur, suppression du compte ; la base est revenue à l'état d'avant, sauf une réponse d'IA gardée en cache. Pas vérifié : un ami qui accepte le lien, les parcours e2e.
+
+## Lot 538 : l'ancienne adresse des invitations
+
+Le lot 535 a raccourci l'adresse du lien d'ami (`/ami`) sans garder la première (`/friend-invitation`) : un lien déjà envoyé menait à la page de connexion. Les deux ouvrent maintenant l'invitation, et un test le garde.

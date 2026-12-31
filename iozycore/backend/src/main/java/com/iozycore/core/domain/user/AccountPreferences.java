@@ -2,6 +2,7 @@ package com.iozycore.core.domain.user;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -26,16 +27,24 @@ import java.util.Set;
  * @param titleComposition the title languages, in order, each on or off
  * @param blindtestSound   the IozyTest sound effects
  * @param motion           less motion, or what the system says
+ * @param collections      the codes of the categories this person collects, in order; empty when they chose none
  */
 public record AccountPreferences(Accent accent, Appearance appearance, List<TitleChoice> titleComposition,
-                                 BlindtestSound blindtestSound, Motion motion) {
+                                 BlindtestSound blindtestSound, Motion motion, List<String> collections) {
 
-    public static final AccountPreferences NONE = new AccountPreferences(null, null, null, null, null);
+    private static final int MAX_COLLECTIONS = 100;
+    private static final int MAX_CODE_LENGTH = 64;
+
+    public static final AccountPreferences NONE = new AccountPreferences(null, null, null, null, null, null);
 
     public AccountPreferences {
         if (titleComposition != null) {
             titleComposition = List.copyOf(titleComposition);
             checkComposition(titleComposition);
+        }
+        if (collections != null) {
+            checkCollections(collections);
+            collections = List.copyOf(new LinkedHashSet<>(collections));
         }
     }
 
@@ -49,7 +58,8 @@ public record AccountPreferences(Accent accent, Appearance appearance, List<Titl
                 change.appearance != null ? change.appearance : appearance,
                 change.titleComposition != null ? change.titleComposition : titleComposition,
                 change.blindtestSound != null ? change.blindtestSound : blindtestSound,
-                change.motion != null ? change.motion : motion);
+                change.motion != null ? change.motion : motion,
+                change.collections != null ? change.collections : collections);
     }
 
     public enum Accent {
@@ -132,6 +142,31 @@ public record AccountPreferences(Accent accent, Appearance appearance, List<Titl
             choices.add(new TitleChoice(TitleLanguage.parse(enabled ? trimmed : trimmed.substring(1)), enabled));
         }
         return choices;
+    }
+
+    /** The codes as stored: "MANGA,VIDEO_GAME". Null stays null, and an empty list is an empty text. */
+    public static String encodeCollections(List<String> collections) {
+        return collections == null ? null : String.join(",", collections);
+    }
+
+    /** The reverse of {@link #encodeCollections}. */
+    public static List<String> decodeCollections(String stored) {
+        if (stored == null) {
+            return null;
+        }
+        return stored.isEmpty() ? List.of() : List.of(stored.split(","));
+    }
+
+    /** A category can go after it was chosen: the code is checked for its shape, not looked up. */
+    private static void checkCollections(List<String> codes) {
+        if (codes.size() > MAX_COLLECTIONS) {
+            throw new IllegalArgumentException("Trop de catégories choisies.");
+        }
+        for (String code : codes) {
+            if (code == null || code.isBlank() || code.length() > MAX_CODE_LENGTH || code.contains(",")) {
+                throw new IllegalArgumentException("Catégorie inconnue : " + code);
+            }
+        }
     }
 
     /**

@@ -41,7 +41,9 @@ vi.mock('@/common/api/wishlist', () => api)
 vi.mock('@/common/api/purchases', () => ({}))
 vi.mock('./DemandesAmis', () => ({ DemandesAmis: () => null }))
 vi.mock('./FilAmis', () => ({ FilAmis: () => <section aria-label="Tes amis" /> }))
-vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: false, compte: { id: 'camille', invite: false } }) }))
+const account = vi.hoisted(() => ({ compte: {} as Record<string, unknown>, modifierCompte: vi.fn() }))
+vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ estInvite: false, compte: account.compte }) }))
+vi.mock('@/common/api/auth', () => account)
 vi.mock('@/common/components/pleinCadre/usePleinCadre', () => ({ usePleinCadre: () => undefined }))
 
 const MANGA = { ...typeDeCollection('MANGA', 'Manga'), allowedExperienceTypes: ['IN_PROGRESS', 'READ'], hasMetadataProvider: true }
@@ -62,6 +64,7 @@ const EXPERT = [work('Berserk'), work('Monster'), work('Catan', GAME)]
 beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
+  account.compte = { id: 'camille', invite: false }
   window.scrollTo = vi.fn() as never
   api.listEntityTypes.mockResolvedValue([MANGA, GAME])
   api.listWorks.mockResolvedValue(EXPERT)
@@ -88,11 +91,11 @@ beforeEach(() => {
   api.deleteOwnership.mockResolvedValue(undefined)
 })
 
-function open() {
+function open(address = '/') {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ToastProvider>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[address]}>
           <HomePage />
         </MemoryRouter>
       </ToastProvider>
@@ -339,4 +342,48 @@ it('moves the focus to the full page when the third work arrives', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
   const title = within(await featured()).getByRole('heading')
   await waitFor(() => expect(title).toHaveFocus())
+})
+
+it('first asks a new account what it collects, then goes through each choice', async () => {
+  account.compte = { id: 'camille', invite: false, preferences: { collections: null } }
+  account.modifierCompte.mockResolvedValue({})
+  api.listWorks.mockResolvedValue([])
+  open()
+  const list = within(await screen.findByRole('list', { name: 'Collections' }))
+  expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled()
+  fireEvent.click(list.getByRole('button', { name: 'Jeu de société' }))
+  fireEvent.click(list.getByRole('button', { name: 'Manga' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+  // In the order of the installation, not of the clicks.
+  expect(await screen.findByRole('heading', { level: 1, name: 'Manga' })).toHaveFocus()
+  expect(account.modifierCompte).toHaveBeenCalledWith({ preferences: { collections: ['MANGA', 'BOARD_GAME'] } })
+  expect(screen.getByRole('link', { name: 'Photographier mon étagère' })).toBeInTheDocument()
+})
+
+it('keeps the question when the choice could not be saved', async () => {
+  account.compte = { id: 'camille', invite: false, preferences: { collections: null } }
+  account.modifierCompte.mockRejectedValue(new Error('hors ligne'))
+  api.listWorks.mockResolvedValue([])
+  open()
+  fireEvent.click(await screen.findByRole('button', { name: 'Passer' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Ton choix n’a pas été enregistré : hors ligne')
+  expect(screen.getByRole('heading', { name: 'Qu’est-ce que tu collectionnes ?' })).toBeInTheDocument()
+})
+
+it('keeps to one category at a step, whatever is owned, and leads to the next one', async () => {
+  account.compte = { id: 'camille', invite: false, preferences: { collections: ['MANGA', 'BOARD_GAME'] } }
+  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Azul', typeId: GAME.id }), oeuvre({ titre: 'Pluto', typeId: MANGA.id, tomes: [tome(1)] })])
+  open('/?etape=MANGA')
+  const steps = within(await screen.findByRole('navigation', { name: 'Tes collections' }))
+  expect(steps.getByRole('link', { name: 'Manga 2' })).toHaveAttribute('aria-current', 'step')
+  expect(await screen.findByRole('button', { name: /Pluto/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Azul/ })).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('link', { name: 'Suivant' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Jeu de société' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: /Azul/ })).toBeInTheDocument()
+  // A game is not on a photo of volumes.
+  expect(screen.queryByRole('link', { name: /Photographier/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Terminer' })).toHaveAttribute('href', '/')
 })

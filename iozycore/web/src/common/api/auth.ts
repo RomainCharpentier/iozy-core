@@ -62,6 +62,8 @@ export interface PreferencesCompte {
   blindtestSound: { enabled: boolean; volume: number } | null
   /** Less motion, or what the system says. */
   motion: 'SYSTEM' | 'REDUCED' | null
+  /** The codes of the categories this person collects. Null: never asked; empty: they chose none. */
+  collections: string[] | null
 }
 
 /** A change of the profile: only the fields named change. */

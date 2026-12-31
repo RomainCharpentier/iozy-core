@@ -4968,3 +4968,14 @@ Deuxième pas de N-04 (notification web).
 - V68 : `release_reminder` (un navigateur par ligne) et `push_key` (la paire de clés, tirée au premier usage). `REMINDERS_ENABLED=false` coupe tout.
 - Limites : un navigateur l'exige en HTTPS ou sur `localhost` ; sur iPhone, l'app doit être sur l'écran d'accueil.
 - Vérifié : une vraie notification reçue par Zen à travers le service de Mozilla, envoyée par le code du serveur ; captures à 390, 1 280 et 1 920 px. Pas vérifié : la tâche planifiée un vrai jour de sortie, Chrome, un téléphone, les parcours e2e, un vrai import de photo.
+
+## Lot 531 : un vrai parcours d'arrivée
+
+Demande du propriétaire (2026-12-31) : « un vrai parcours d'onboarding qui permet de renseigner quels types de collection on veut et commencer à enregistrer facilement ».
+
+- Un compte neuf répond d'abord à « Qu'est-ce que tu collectionnes ? », une carte par catégorie de l'installation, avec ses jaquettes. « Passer » est une réponse : la question ne revient pas.
+- Puis une étape par collection choisie : recherche, scan, titres connus en grille. La photo d'étagère n'apparaît que pour les catégories en tomes, BoardGameGeek que pour les jeux de société. La grille reste en place d'un ajout à l'autre ; chaque onglet compte ce qui est entré.
+- L'étape est dans l'adresse (`/?etape=MANGA`) : retour, rechargement et détour par le scan y reviennent.
+- V69 : `account_preferences.collections`, les codes choisis. NULL : jamais demandé ; vide : rien choisi. Un compte de trois œuvres ou plus n'est jamais interrogé.
+- Réglages, « Mes collections » : rouvre la question. Le choix règle l'arrivée ; il ne masque aucune catégorie ailleurs.
+- Vérifié : parcours joué sur le site avec le vrai catalogue et un compte simulé, à 390, 1 280 et 1 920 px. Pas vérifié : les parcours e2e, adaptés mais pas lancés.

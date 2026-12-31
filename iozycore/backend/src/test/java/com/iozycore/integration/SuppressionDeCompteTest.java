@@ -168,7 +168,7 @@ class SuppressionDeCompteTest extends PostgresIntegrationTest {
         jdbc.update("INSERT INTO public_ratings (owner_id) VALUES (?)", bob.id());
         jdbc.update("INSERT INTO dismissed_idea (owner_id, title) VALUES (?, 'Pluto')", bob.id());
         jdbc.update("INSERT INTO release_reminder (owner_id, endpoint) VALUES (?, ?)", bob.id(), "https://push/" + UUID.randomUUID());
-        preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, null, null, null, null));
+        preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, null, null, null, null, null));
 
         connecte(DefaultOwner.ID);
         gestion.supprimer(bob.id(), anAdministrator());

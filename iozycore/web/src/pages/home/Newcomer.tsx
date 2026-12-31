@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Camera, Search } from 'lucide-react'
+import { Camera, Search, Upload } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
 import { listAllOwnerships } from '@/common/api/ownerships'
 import { knownVolumes, shelvesToPick } from '@/common/components/pickFromCatalogue/pickable'
@@ -15,6 +15,7 @@ import { comparableText } from '@/common/lib/comparableText'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { collecteParTome } from '@/common/lib/typeDeCollection'
 import type { EntityResponse, EntityTypeDto } from '@/common/types/api'
 import type { Mine } from './composeHome'
 import { Owned } from './Featured'
@@ -25,6 +26,8 @@ import { useSourceSearch } from '@/common/hooks/useSourceSearch'
 
 const GRID = 'grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5 lg:gap-y-6.5'
 const SHOWN = 24
+/** What fits beside the title. */
+const LAST_ADDED = 6
 /** One of each category in turn: a big shelf of mangas does not hide the games. */
 function inTurn<T>(lists: T[][]): T[] {
   const longest = Math.max(0, ...lists.map((l) => l.length))
@@ -72,7 +75,7 @@ function asCover(work: ToRegister): Objet {
  * The first works of an account (lot 506): what one has at home, found by its
  * title or picked in what the installation knows. A click opens the register bar.
  */
-export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityTypeDto[]; onPick: (work: ToRegister) => void }) {
+export function Newcomer({ mine, types, step = false, onPick }: { mine: Mine[]; types: EntityTypeDto[]; /** One category of the arrival: its name as title, and the grid stays from one work to the next. */ step?: boolean; onPick: (work: ToRegister) => void }) {
   const [text, setText] = useState('')
   const typed = text.trim()
   const asked = useDebouncedValue(typed, 400)
@@ -114,7 +117,9 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
   }
 
   const searching = typed !== ''
-  const arriving = !searching && mine.length === 0
+  const arriving = !searching && (step || mine.length === 0)
+  // A photo of a shelf reads volumes.
+  const photo = types.some((type) => collecteParTome(type.code))
   const shown = searching ? results() : known
   const waiting = searching ? asked !== typed || sources.some((s) => s.isFetching) : catalogue.isPending || ownerships.isPending
   const silent = searching && sources.some((s) => s.isError)
@@ -123,11 +128,11 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
     <section aria-label="Ton arrivée" data-champ-de-page="" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <h1 tabIndex={-1} className="font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em] text-balance outline-none">
-          {mine.length === 0 ? 'Qu’est-ce que tu as chez toi ?' : 'Et quoi d’autre ?'}
+          {step ? types[0].label : mine.length === 0 ? 'Qu’est-ce que tu as chez toi ?' : 'Et quoi d’autre ?'}
         </h1>
         {mine.length > 0 && (
           <ul aria-label="Déjà ajoutés" className="flex gap-4">
-            {mine.map((work) => (
+            {mine.slice(0, LAST_ADDED).map((work) => (
               <li key={work.entityId}>
                 <Owned work={work} />
               </li>
@@ -148,20 +153,26 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
             className="h-15.5 w-full rounded-full bg-surface pr-5 pl-14 text-xl placeholder:text-faint"
           />
         </div>
-        <AjouterAutrement photo={!arriving} />
+        <AjouterAutrement photo={photo && !arriving} />
+        {step && types[0].code === 'BOARD_GAME' && (
+          <Link to="/import-bgg" className="btn-plat h-13 flex-1 px-5.5 sm:flex-none">
+            <Upload size={18} aria-hidden="true" />
+            BoardGameGeek
+          </Link>
+        )}
       </div>
 
       {catalogue.isError && <ErrorBanner message={`Le catalogue n’a pas pu être chargé : ${catalogue.error.message}`} />}
       {silent && <p className="text-sm text-textDim">Une source de titres ne répond pas : la liste peut être incomplète.</p>}
       {/* From the first work on, one row: the ideas it brings stay in sight. */}
-      {!searching && mine.length > 0 && shown.length > 0 && (
+      {!searching && !arriving && shown.length > 0 && (
         <section aria-label="Titres connus">
           <Rangee objets={shown.map(asCover)} onPick={(key) => onPick(shown.find((work) => keyOf(work) === key)!)} />
         </section>
       )}
       {(arriving || (searching && shown.length > 0)) && (
         <ul aria-label={searching ? 'Titres trouvés' : 'Titres connus'} className={GRID}>
-          {arriving && (
+          {arriving && photo && (
             <li className="col-span-full sm:col-span-3">
               <ShelfPhoto covers={known.slice(0, 8).flatMap((work) => work.cover ?? [])} />
             </li>

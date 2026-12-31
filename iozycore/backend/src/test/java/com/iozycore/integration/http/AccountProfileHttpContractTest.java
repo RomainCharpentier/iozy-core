@@ -32,7 +32,8 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.preferences.appearance").doesNotExist())
                 .andExpect(jsonPath("$.preferences.titleComposition").doesNotExist())
                 .andExpect(jsonPath("$.preferences.blindtestSound").doesNotExist())
-                .andExpect(jsonPath("$.preferences.motion").doesNotExist());
+                .andExpect(jsonPath("$.preferences.motion").doesNotExist())
+                .andExpect(jsonPath("$.preferences.collections").doesNotExist());
     }
 
     @Test
@@ -56,6 +57,7 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 "accent", "TERRACOTTA",
                 "appearance", "LIGHT",
                 "motion", "REDUCED",
+                "collections", List.of("MANGA", "VIDEO_GAME", "MANGA"),
                 "titleComposition", List.of(
                         Map.of("language", "ROMAJI", "enabled", true),
                         Map.of("language", "FRENCH", "enabled", false),
@@ -74,7 +76,15 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.preferences.titleComposition[2].language").value("ENGLISH"))
                 .andExpect(jsonPath("$.preferences.blindtestSound.enabled").value(false))
                 .andExpect(jsonPath("$.preferences.blindtestSound.volume").value(35))
-                .andExpect(jsonPath("$.preferences.motion").value("REDUCED"));
+                .andExpect(jsonPath("$.preferences.motion").value("REDUCED"))
+                .andExpect(jsonPath("$.preferences.collections.length()").value(2))
+                .andExpect(jsonPath("$.preferences.collections[1]").value("VIDEO_GAME"));
+
+        // Asked, and nothing chosen: not the same as never asked.
+        update(Map.of("preferences", Map.of("collections", List.of()))).andExpect(status().isOk());
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(jsonPath("$.preferences.collections").isEmpty())
+                .andExpect(jsonPath("$.preferences.collections").isArray());
     }
 
     @Test
@@ -84,6 +94,7 @@ class AccountProfileHttpContractTest extends HttpContractTestBase {
                 .andExpect(jsonPath("$.error").value("Couleur inconnue : VIOLET"));
         update(Map.of("preferences", Map.of("appearance", "SEPIA"))).andExpect(status().isBadRequest());
         update(Map.of("preferences", Map.of("motion", "NONE"))).andExpect(status().isBadRequest());
+        update(Map.of("preferences", Map.of("collections", List.of("MANGA,BOOK")))).andExpect(status().isBadRequest());
         update(Map.of("preferences", Map.of("blindtestSound", Map.of("enabled", true, "volume", 150))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Le volume du blindtest va de 0 à 100."));

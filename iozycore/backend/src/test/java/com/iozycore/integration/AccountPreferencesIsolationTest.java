@@ -70,11 +70,11 @@ class AccountPreferencesIsolationTest extends PostgresIntegrationTest {
     void another_account_reads_none_of_the_preferences_and_keeps_its_own() {
         signIn(alice);
         profile.update(alice, null, new AccountPreferences(Accent.TERRACOTTA, Appearance.LIGHT, null,
-                new BlindtestSound(false, 10), null));
+                new BlindtestSound(false, 10), null, null));
 
         signIn(bob);
         assertThat(profile.preferences()).isEqualTo(AccountPreferences.NONE);
-        profile.update(bob, null, new AccountPreferences(Accent.AUTO, null, null, null, null));
+        profile.update(bob, null, new AccountPreferences(Accent.AUTO, null, null, null, null, null));
         assertThat(profile.preferences().accent()).isEqualTo(Accent.AUTO);
 
         signIn(alice);
@@ -90,8 +90,8 @@ class AccountPreferencesIsolationTest extends PostgresIntegrationTest {
     void two_first_saves_at_once_leave_one_row() {
         signIn(bob);
         // Two apps that both read nothing: each saves a whole new set.
-        preferences.save(new AccountPreferences(Accent.AUTO, null, null, null, null));
-        preferences.save(new AccountPreferences(null, Appearance.DARK, null, null, null));
+        preferences.save(new AccountPreferences(Accent.AUTO, null, null, null, null, null));
+        preferences.save(new AccountPreferences(null, Appearance.DARK, null, null, null, null));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM account_preferences WHERE owner_id = ?", Long.class,
                 bob)).isEqualTo(1L);
         assertThat(profile.preferences().appearance()).isEqualTo(Appearance.DARK);

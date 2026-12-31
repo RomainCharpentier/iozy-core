@@ -45,6 +45,9 @@ public class AccountPreferencesJpaEntity {
     @Column(name = "motion")
     private String motion;
 
+    @Column(name = "collections")
+    private String collections;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }

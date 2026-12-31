@@ -40,6 +40,13 @@ test('a new home asks what one has, then shows the collection from the third wor
   try {
     const accueil = compte.page
 
+    // --- What one collects first, then one step for each choice
+    await expect(accueil.getByRole('heading', { name: 'Qu’est-ce que tu collectionnes ?' })).toBeVisible()
+    await accueil.getByRole('list', { name: 'Collections' }).getByRole('button', { name: 'Manga', exact: true }).click()
+    await accueil.getByRole('button', { name: 'Continuer' }).click()
+    await expect(accueil.getByRole('heading', { name: 'Manga', exact: true })).toBeVisible()
+    await accueil.goto('/')
+
     // --- A new account: one question, and three ways to answer
     await expect(accueil.getByRole('heading', { name: 'Qu’est-ce que tu as chez toi ?' })).toBeVisible()
     await expect(accueil.getByLabel('Chercher ce que tu as')).toBeVisible()

@@ -39,7 +39,7 @@ const COMPTE: Compte = {
   pseudo: 'romain',
   admin: false,
   invite: false,
-  preferences: { accent: null, appearance: null, titleComposition: null, blindtestSound: null, motion: null },
+  preferences: { accent: null, appearance: null, titleComposition: null, blindtestSound: null, motion: null, collections: null },
 }
 
 function enrobage({ children }: { children: ReactNode }) {

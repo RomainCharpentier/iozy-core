@@ -176,7 +176,7 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
                 ListingPlatform.LEBONCOIN, Condition.GOOD, LocalDate.of(2024, 8, 9), "brocante"));
         preferences.save(new AccountPreferences(AccountPreferences.Accent.TERRACOTTA, AccountPreferences.Appearance.DARK,
                 AccountPreferences.decodeComposition("ROMAJI,FRENCH,-ENGLISH"),
-                new AccountPreferences.BlindtestSound(true, 40), AccountPreferences.Motion.REDUCED));
+                new AccountPreferences.BlindtestSound(true, 40), AccountPreferences.Motion.REDUCED, null));
         visibility.setPublic(alice, false);
         ByteArrayOutputStream png = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(20, 20, BufferedImage.TYPE_INT_RGB), "png", png);
@@ -299,7 +299,7 @@ class ExportRoundTripTest extends PostgresIntegrationTest {
         ExportDocument file = download();
         Entity paused = works.findByTypeAndTitle(EntityTypeFixtures.MANGA.id(), "Paused" + mark).orElseThrow();
         statuses.save(statuses.findByEntityId(paused.id()).orElseThrow().changeTo(CollectorStatus.DROPPED, Instant.now()));
-        preferences.save(new AccountPreferences(AccountPreferences.Accent.AUTO, null, null, null, null));
+        preferences.save(new AccountPreferences(AccountPreferences.Accent.AUTO, null, null, null, null, null));
 
         importService.appliquer(file, false);
 

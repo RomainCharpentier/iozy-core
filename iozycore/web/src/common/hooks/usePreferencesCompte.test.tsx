@@ -40,6 +40,7 @@ const COMPTE: Compte = {
     ],
     blindtestSound: null,
     motion: 'REDUCED',
+    collections: null,
   },
 }
 
@@ -84,7 +85,7 @@ describe('the account’s choices', () => {
     setMouvement('reduced', { annoncer: false })
     applyStoredTheme()
 
-    monter({ ...COMPTE, preferences: { accent: null, appearance: null, titleComposition: null, blindtestSound: null, motion: null } })
+    monter({ ...COMPTE, preferences: { accent: null, appearance: null, titleComposition: null, blindtestSound: null, motion: null, collections: null } })
 
     expect(localStorage.getItem('iozycore.theme')).toBe('light')
     expect(mouvementReduit()).toBe(true)

@@ -12,7 +12,9 @@ import { useEtatEnregistrement } from '@/common/lib/preferencesCompte'
 import { useTheme, type PreferenceTheme } from '@/common/lib/theme'
 import { useTitleComposition } from '@/common/lib/titleLanguage'
 import { getActivitySharing, getProfileVisibility, getRatingsSharing, setActivitySharing, setProfileVisibility, setRatingsSharing } from '@/common/api/share'
+import { listEntityTypes } from '@/common/api/entityTypes'
 import { queryKeys } from '@/common/lib/queryKeys'
+import { CHOICE_STEP, chosenTypes, stepPath } from '@/common/lib/arrivalSteps'
 import { BoutonCopier } from '@/common/components/BoutonCopier'
 import { ChangeEmail } from './ChangeEmail'
 import { ChangePassword } from './ChangePassword'
@@ -76,6 +78,7 @@ export function Reglages({ ouvrirTitres = false }: { ouvrirTitres?: boolean }) {
           lire={getRatingsSharing}
           ecrire={setRatingsSharing}
         />
+        <LigneCollections choisies={compte.preferences?.collections ?? []} />
         <LigneCouleur />
         <LigneApparence />
         <LigneAnimations />
@@ -312,6 +315,22 @@ function LigneApparence() {
         ]}
         onChoix={setPreference}
       />
+    </Ligne>
+  )
+}
+
+/** What one collects, changed on the screen that first asked it. */
+function LigneCollections({ choisies }: { choisies: string[] }) {
+  const types = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
+  if (!types.data || types.data.length < 2) return null
+  return (
+    <Ligne titre="Mes collections" idTitre="ligne-collections">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-textPrimary">{chosenTypes(types.data, choisies).map((type) => type.label).join(', ')}</p>
+        <Link to={stepPath(CHOICE_STEP)} className="btn-secondaire">
+          Changer
+        </Link>
+      </div>
     </Ligne>
   )
 }

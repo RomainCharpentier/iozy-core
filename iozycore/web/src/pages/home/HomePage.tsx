@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useIsFetching } from '@tanstack/react-query'
 import { ChoixCategorie } from '@/common/components/ChoixCategorie'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { ErrorBoundary } from '@/common/components/ErrorBoundary'
@@ -7,11 +9,14 @@ import { Couverture } from '@/common/components/Tuile'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
 import { Rangee, type Objet } from '@/common/components/Rangee'
 import { NEWCOMER } from '@/common/hooks/useIdees'
+import { queryKeys } from '@/common/lib/queryKeys'
 import { workKey } from '@/common/lib/workKey'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useWishlist } from '@/common/hooks/useWishlist'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
+import { ArrivalSteps, ChooseCollections } from './Arrival'
+import { CHOICE_STEP, chosenTypes } from '@/common/lib/arrivalSteps'
 import { Bande } from './Bande'
 import { rowsByWork, rowTitle, type Mine, type Reco } from './composeHome'
 import { DemandesAmis } from './DemandesAmis'
@@ -40,6 +45,9 @@ export function HomePage() {
   // A visit account writes nothing: no friend to answer, no activity.
   const membre = !!compte && !compte.invite
   const wishlist = useWishlist()
+  const [params] = useSearchParams()
+  const asked = membre ? params.get('etape') : null
+  const readingAccount = useIsFetching({ queryKey: queryKeys.auth.compte }) > 0
   const [typeId, setTypeId] = useState<string | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
   /** The cover or button that opened the bar: the focus goes back there. */
@@ -55,20 +63,37 @@ export function HomePage() {
   const picked = shown.find((r) => workKey(r) === chosen)
   const featured: Reco | undefined = picked ?? shown[0]
   const newcomer = mine.length < NEWCOMER
+  const collections = compte?.preferences?.collections
+  const myTypes = chosenTypes(a.types, collections)
+  const step = a.types.find((t) => t.code === asked)
+  // One category: nothing to choose.
+  const choosing = membre && a.types.length > 1 && (asked === CHOICE_STEP || (newcomer && !step && !!compte.preferences && !collections))
   const { pitch, writing } = usePitch(newcomer ? undefined : featured, shown)
   usePleinCadre(newcomer ? mine[0]?.cover : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
 
   // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
-  const page = useRef<HTMLElement>(null)
+  const page = useRef<HTMLDivElement>(null)
   const before = useRef<number>(undefined)
   const count = a.chargement ? undefined : mine.length
   useEffect(() => {
-    if (before.current !== undefined && before.current < NEWCOMER && count !== undefined && count > before.current) {
+    if (before.current !== undefined && (step || before.current < NEWCOMER) && count !== undefined && count > before.current) {
       page.current?.querySelector('h1')?.focus({ preventScroll: true })
-      window.scrollTo({ top: 0 })
+      // Going down the covers of a category, one keeps one's place.
+      if (!step) window.scrollTo({ top: 0 })
     }
     before.current = count
-  }, [count])
+  }, [count, step])
+
+  // A new step is a new page.
+  const stage = choosing ? CHOICE_STEP : step?.code
+  const stageBefore = useRef(stage)
+  useEffect(() => {
+    if (stageBefore.current === stage) return
+    stageBefore.current = stage
+    setRegistering(null)
+    page.current?.querySelector('h1')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
+  }, [stage])
 
   if (a.erreur) {
     return (
@@ -80,7 +105,8 @@ export function HomePage() {
       </div>
     )
   }
-  if (a.chargement) {
+  // Right after the sign-up, the account has not said yet whether it chose.
+  if (a.chargement || (membre && newcomer && compte.preferences === undefined && readingAccount)) {
     return (
       <div aria-busy="true" aria-label="Chargement de ton accueil" className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Squelette lignes={8} />
@@ -125,6 +151,25 @@ export function HomePage() {
     lien: '',
   })
 
+  const bar = registering && <RegisterBar key={`${registering.type.id} ${registering.title}`} work={registering} onClose={closeBar} onAdded={closeBar} />
+
+  if (choosing) {
+    return (
+      <div ref={page}>
+        <ChooseCollections types={a.types} chosen={collections ?? []} />
+      </div>
+    )
+  }
+  if (step) {
+    return (
+      <div ref={page} className={`flex flex-col gap-8 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
+        <ArrivalSteps steps={myTypes.includes(step) ? myTypes : [step, ...myTypes]} current={step} mine={mine} />
+        <Newcomer key={step.id} step mine={mine.filter((m) => m.entityTypeId === step.id)} types={[step]} onPick={openBar} />
+        {bar}
+      </div>
+    )
+  }
+
   const others = shown.filter((r) => r !== featured)
   const byWork = newcomer ? rowsByWork(recos, 1) : rowsByWork(others.slice(ROW), 3).slice(0, MAX_ROWS)
   const rows = byWork.map(({ work, recos: ideas }) => (
@@ -143,7 +188,7 @@ export function HomePage() {
           <DemandesAmis actif={membre} />
         </ErrorBoundary>
         {newcomer ? (
-          <Newcomer mine={mine} types={a.types} onPick={openBar} />
+          <Newcomer mine={mine} types={myTypes} onPick={openBar} />
         ) : (
           <div className="flex flex-col gap-6">
             <ChoixCategorie types={usedTypes} choisi={filter} onChoisir={setTypeId} />
@@ -211,14 +256,7 @@ export function HomePage() {
       <ErrorBoundary part="Tes amis">
         <FilAmis actif={membre} />
       </ErrorBoundary>
-      {registering && (
-        <RegisterBar
-          key={`${registering.type.id} ${registering.title}`}
-          work={registering}
-          onClose={closeBar}
-          onAdded={closeBar}
-        />
-      )}
+      {bar}
     </section>
   )
 }

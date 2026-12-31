@@ -90,6 +90,14 @@ services:
       # wanted default for an exposed instance: missing configuration closes the
       # door, it does not open it.
       IOZYCORE_INVITE_CODE: ${IOZYCORE_INVITE_CODE:-}
+      # Optional - see .env.example. With a mail server, anyone may sign up
+      # once the link they receive is opened.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
       # All optional: without them, the matching features
       # are cleanly absent (see .env.example, which says what each one turns off).
       BGG_APPLICATION_TOKEN: ${BGG_APPLICATION_TOKEN:-}

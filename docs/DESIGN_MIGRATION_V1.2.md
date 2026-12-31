@@ -4979,3 +4979,14 @@ Demande du propriétaire (2026-12-31) : « un vrai parcours d'onboarding qui per
 - V69 : `account_preferences.collections`, les codes choisis. NULL : jamais demandé ; vide : rien choisi. Un compte de trois œuvres ou plus n'est jamais interrogé.
 - Réglages, « Mes collections » : rouvre la question. Le choix règle l'arrivée ; il ne masque aucune catégorie ailleurs.
 - Vérifié : parcours joué sur le site avec le vrai catalogue et un compte simulé, à 390, 1 280 et 1 920 px. Pas vérifié : les parcours e2e, adaptés mais pas lancés.
+
+## Lot 532 : l'inscription ouverte à tous
+
+Demande du propriétaire (2026-12-31) : « tout le monde peut ouvrir un compte avec validation d'email (en local pas de validation d'email) ».
+
+- L'écran de connexion propose « Créer un compte ». Deux réglages l'ouvrent, aucun par défaut : un serveur d'e-mail (`SMTP_HOST`, `MAIL_FROM`…), ou `SIGNUP_WITHOUT_EMAIL`, posé par la seule pile locale. Sans l'un ni l'autre, il faut une invitation, comme avant.
+- Avec e-mail, le compte n'existe qu'une fois le lien ouvert (24 heures, une seule fois). La demande attend dans `pending_signup` (V70), son secret haché.
+- Une adresse déjà connue reçoit la même réponse à l'écran, et un message qui le dit : seul son propriétaire l'apprend. Le lien ne mène qu'à un site de `WEB_ALLOWED_ORIGINS`.
+- Cinq comptes ou messages par quart d'heure, par appareil et par adresse.
+- Une invitation ou un code marchent toujours, sans e-mail à confirmer. Changer d'adresse dans les réglages ne demande pas de confirmation.
+- Vérifié : le parcours HTTP complet et un vrai échange SMTP en test, les écrans à 390, 1 280 et 1 920 px. Pas vérifié : un vrai fournisseur d'e-mail, les parcours e2e.

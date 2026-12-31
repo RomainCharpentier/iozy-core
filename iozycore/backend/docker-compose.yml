@@ -33,6 +33,18 @@ services:
       # If left empty, creation is CLOSED once the first account exists:
       # missing configuration closes the door, it does not open it.
       IOZYCORE_INVITE_CODE: ${IOZYCORE_INVITE_CODE:-}
+      # Anyone may create an account here, without confirming their address:
+      # this stack is for a machine nobody else reaches. Before opening it to
+      # the Internet (a tunnel, a proxy), set SIGNUP_WITHOUT_EMAIL=false in .env.
+      SIGNUP_WITHOUT_EMAIL: ${SIGNUP_WITHOUT_EMAIL:-true}
+      # Optional - see .env.example. With a mail server, anyone may sign up
+      # once the link they receive is opened.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
       # `true` as soon as there is TLS in front: a `Secure` session cookie is
       # not sent in clear text. False locally, where everything uses http://localhost.
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}

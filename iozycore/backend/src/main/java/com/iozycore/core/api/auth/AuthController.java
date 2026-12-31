@@ -5,7 +5,9 @@ import com.iozycore.core.application.auth.AccountProfile;
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.application.auth.AuthService;
 import com.iozycore.core.application.auth.Invite;
+import com.iozycore.core.application.auth.OpenSignup;
 import com.iozycore.core.application.auth.Visite;
+import com.iozycore.core.domain.user.AccountMail;
 import com.iozycore.core.domain.user.AccountPreferences;
 import com.iozycore.core.domain.user.AppUser;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -82,9 +85,11 @@ public class AuthController {
     private final FailedAttemptThrottle throttle;
     private final AccountProfile profile;
     private final GestionDesComptes accounts;
+    private final OpenSignup signup;
 
     /** The state of an instance, for a client that does not yet know what to show. */
-    public record EtatReponse(boolean aucunCompte, boolean creationOuverte) {
+    /** @param openSignup an account can be created without an invitation */
+    public record EtatReponse(boolean aucunCompte, boolean creationOuverte, boolean openSignup) {
     }
 
     public record CreationRequete(String email, String motDePasse, String pseudo, String codeInvitation) {
@@ -199,15 +204,19 @@ public class AuthController {
     @Operation(summary = "Is there already an account on this instance, and can one be created?")
     @GetMapping("/etat")
     public EtatReponse etat() {
-        return new EtatReponse(comptes.aucunCompte(), comptes.creationOuverte());
+        return new EtatReponse(comptes.aucunCompte(), comptes.creationOuverte() || signup.isOpen(), signup.isOpen());
     }
 
     @Operation(summary = "Create an account. Free as long as none exists (it then takes over the collection "
-            + "already in the database); with an invitation code afterwards, and impossible if no code is configured.")
+            + "already in the database). Afterwards with an invitation code, or freely when the sign-up is open: 201 with "
+            + "the account, or 202 when a link was sent to confirm the address.")
     @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public CompteReponse register(@RequestBody CreationRequete requete, HttpServletRequest requeteHttp,
-                                   HttpServletResponse reponseHttp) {
+    public ResponseEntity<?> register(@RequestBody CreationRequete requete, HttpServletRequest requeteHttp,
+                                      HttpServletResponse reponseHttp) {
+        boolean invited = requete.codeInvitation() != null && !requete.codeInvitation().isBlank();
+        if (!invited && signup.isOpen() && !comptes.aucunCompte()) {
+            return signUp(requete, requeteHttp, reponseHttp);
+        }
         String inviteKey = "invite|" + requeteHttp.getRemoteAddr();
         if (!throttle.tryAcquire(inviteKey)) {
             throw tooManyAttempts();
@@ -233,7 +242,52 @@ public class AuthController {
         // Creating one's account signs in: asking to type again what one
         // just typed twice would teach nothing to anyone.
         ouvrirSession(requete.email(), requete.motDePasse(), requeteHttp, reponseHttp);
-        return CompteReponse.de(compte);
+        return ResponseEntity.status(HttpStatus.CREATED).body(CompteReponse.de(compte));
+    }
+
+    public record ConfirmationSent(boolean confirmationSent) {
+    }
+
+    /** Every account opened and every message sent counts, per IP and per address: neither a flood nor a full mailbox. */
+    private ResponseEntity<?> signUp(CreationRequete request, HttpServletRequest httpRequest,
+                                     HttpServletResponse httpResponse) {
+        String ipKey = "signup|" + httpRequest.getRemoteAddr();
+        String addressKey = "signup|" + emailForKey(request.email());
+        if (!throttle.tryAcquire(ipKey)) {
+            throw tooManyAttempts();
+        }
+        if (!throttle.tryAcquire(addressKey)) {
+            throttle.release(ipKey);
+            throw tooManyAttempts();
+        }
+        try {
+            var opened = signup.signUp(request.email(), request.motDePasse(), request.pseudo(),
+                    httpRequest.getHeader("Origin"));
+            if (opened.isEmpty()) {
+                return ResponseEntity.accepted().body(new ConfirmationSent(true));
+            }
+            openSessionOf(opened.get(), httpRequest, httpResponse);
+            return ResponseEntity.status(HttpStatus.CREATED).body(CompteReponse.de(opened.get()));
+        } catch (AuthService.CreationRefusee refused) {
+            throttle.release(ipKey);
+            throttle.release(addressKey);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, refused.getMessage());
+        } catch (AccountMail.NotSent notSent) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, notSent.getMessage());
+        }
+    }
+
+    public record EmailConfirmation(String token) {
+    }
+
+    @Operation(summary = "Open the account of a confirmation link, and sign in. 400 when the link was used, "
+            + "is more than a day old, or when the pseudo was taken meanwhile.")
+    @PostMapping("/confirm-email")
+    public CompteReponse confirmEmail(@RequestBody EmailConfirmation confirmation, HttpServletRequest httpRequest,
+                                      HttpServletResponse httpResponse) {
+        AppUser account = signup.confirm(confirmation.token());
+        openSessionOf(account, httpRequest, httpResponse);
+        return CompteReponse.de(account);
     }
 
     @Operation(summary = "Open a session. An unknown address and a wrong password return the same 401.")

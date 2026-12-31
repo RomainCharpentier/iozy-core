@@ -158,9 +158,9 @@ public class SecurityConfig {
      */
     static class LectureSeuleInvite extends OncePerRequestFilter {
 
-        /** Leaving the visit, or becoming someone: with a reset link, an invitation link, or one's password. */
+        /** Leaving the visit, or becoming someone: with a link received, or one's password. */
         private static final Set<String> WAYS_OUT = Set.of("/api/auth/logout", "/api/auth/reset-password",
-                "/api/auth/register", "/api/auth/login");
+                "/api/auth/confirm-email", "/api/auth/register", "/api/auth/login");
 
         /**
          * Read-only routes that still call an external provider (book and
@@ -392,7 +392,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/etat").permitAll()
                         // Whoever forgot their password has no session: the link is the key.
-                        .requestMatchers("/api/auth/reset-password").permitAll()
+                        .requestMatchers("/api/auth/reset-password", "/api/auth/confirm-email").permitAll()
                         // Entering without an account: always open, and the
                         // session it gives can only read the shared catalog
                         // (see LectureSeuleInvite).

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import {
+  confirmEmail,
   creerCompte,
   deleteAccount,
   entrerEnVisite,
@@ -107,6 +108,12 @@ export function useAuth() {
 
   const creation = useMutation({
     mutationFn: creerCompte,
+    // Null: a link was sent, and nobody is signed in yet.
+    onSuccess: (compte) => compte && repartirDeZero(compte),
+  })
+
+  const confirmation = useMutation({
+    mutationFn: (token: string) => confirmEmail(token),
     onSuccess: repartirDeZero,
   })
 
@@ -155,10 +162,12 @@ export function useAuth() {
     retryingVerification: compte.isFetching,
     aucunCompteSurLInstance: etat.data?.aucunCompte ?? false,
     creationOuverte: etat.data?.creationOuverte ?? false,
+    openSignup: etat.data?.openSignup ?? false,
     /** The catalog is browsed without an account: nothing is written, and nothing personal is read. */
     estInvite,
     connexion,
     creation,
+    confirmation,
     reset,
     visite,
     deconnexion,

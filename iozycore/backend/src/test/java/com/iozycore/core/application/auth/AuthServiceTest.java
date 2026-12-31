@@ -85,7 +85,7 @@ class AuthServiceTest {
     }
 
     /** A recognisable encoder: this test is about authorization, not cryptography. */
-    private static final PasswordEncoder ENCODEUR = new PasswordEncoder() {
+    static final PasswordEncoder ENCODEUR = new PasswordEncoder() {
         @Override
         public String encode(CharSequence brut) {
             return "hache:" + brut;

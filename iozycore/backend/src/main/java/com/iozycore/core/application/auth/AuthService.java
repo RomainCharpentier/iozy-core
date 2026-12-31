@@ -4,6 +4,7 @@ import com.iozycore.core.application.NotFoundException;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
 import com.iozycore.core.domain.user.InvitationRepository;
+import com.iozycore.core.domain.user.PendingSignupRepository.PendingSignup;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +36,8 @@ import java.util.regex.Pattern;
  * default owner: the collection already entered becomes its own, without
  * a single row moving (see {@link AppUser#premier}).
  *
- * <h2>Then, by invitation only</h2>
+ * <h2>Then, by invitation, or with a confirmed address</h2>
+ * Sign-up without an invitation is in {@link OpenSignup}. Here is the other way in.
  * A free sign-up on an application exposed to the Internet is a database
  * open to anyone. The following accounts therefore need an invitation
  * code, defined by the operator of the instance
@@ -122,10 +124,7 @@ public class AuthService {
     public AppUser creer(String email, String motDePasse, String pseudo, String codeFourni) {
         String adresse = requireEmail(email);
         requireStrongEnough(motDePasse);
-        String nom = pseudo == null ? "" : pseudo.trim();
-        if (!AppUser.estUnPseudoValide(nom)) {
-            throw new CreationRefusee(AppUser.PSEUDO_RULE);
-        }
+        String nom = requirePseudo(pseudo);
 
         String invitation = null;
         boolean premier = comptes.isEmpty();
@@ -143,12 +142,8 @@ public class AuthService {
             }
         }
 
-        if (comptes.findByEmail(adresse).isPresent()) {
-            throw new CreationRefusee("Un compte existe déjà avec cette adresse.");
-        }
-        if (comptes.findByPseudo(nom).isPresent()) {
-            throw new CreationRefusee("Ce pseudo est déjà pris.");
-        }
+        requireFreeEmail(adresse);
+        requireFreePseudo(nom);
 
         // Asked again: two people may open the same link at once.
         if (invitation != null && !invitations.consume(invitation, clock.instant())) {
@@ -160,6 +155,42 @@ public class AuthService {
                 ? AppUser.premier(adresse, hache, nom)
                 : AppUser.nouveau(adresse, hache, nom);
         return comptes.save(compte);
+    }
+
+    /** The rules of the form, and a free pseudo. Says nothing of the address: see {@link OpenSignup}. */
+    PendingSignup prepare(String email, String password, String pseudo) {
+        String address = requireEmail(email);
+        requireStrongEnough(password);
+        String name = requirePseudo(pseudo);
+        requireFreePseudo(name);
+        return new PendingSignup(address, encodeur.encode(password), name);
+    }
+
+    /** Never the first account: that one needs neither an invitation nor a confirmation. */
+    AppUser open(PendingSignup asked) {
+        requireFreeEmail(asked.email());
+        requireFreePseudo(asked.pseudo());
+        return comptes.save(AppUser.nouveau(asked.email(), asked.passwordHash(), asked.pseudo()));
+    }
+
+    private void requireFreeEmail(String address) {
+        if (comptes.findByEmail(address).isPresent()) {
+            throw new CreationRefusee("Un compte existe déjà avec cette adresse.");
+        }
+    }
+
+    private void requireFreePseudo(String pseudo) {
+        if (comptes.findByPseudo(pseudo).isPresent()) {
+            throw new CreationRefusee("Ce pseudo est déjà pris.");
+        }
+    }
+
+    private static String requirePseudo(String pseudo) {
+        String name = pseudo == null ? "" : pseudo.trim();
+        if (!AppUser.estUnPseudoValide(name)) {
+            throw new CreationRefusee(AppUser.PSEUDO_RULE);
+        }
+        return name;
     }
 
     private static String requireEmail(String email) {
@@ -196,13 +227,13 @@ public class AuthService {
         return invitation;
     }
 
-    private static String newToken() {
+    static String newToken() {
         byte[] secret = new byte[32];
         RANDOM.nextBytes(secret);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
     }
 
-    private static String hashOf(String token) {
+    static String hashOf(String token) {
         try {
             return HexFormat.of().formatHex(
                     MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));

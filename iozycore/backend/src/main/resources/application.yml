@@ -230,6 +230,10 @@ auth:
   # account exists - missing configuration closes the door, it does not open
   # it. See AuthService.
   invite-code: ${IOZYCORE_INVITE_CODE:}
+  # Anyone may create an account WITHOUT confirming their address. Only for a
+  # machine nobody else reaches: elsewhere, set a mail server (see mail) and
+  # the sign-up opens with a confirmation link. See OpenSignup.
+  signup-without-email: ${SIGNUP_WITHOUT_EMAIL:false}
   # Brake on guessing: after max-failures wrong passwords (per address and IP)
   # or wrong invitation codes (per IP) inside the window, the route answers
   # 429 until the window ends. In memory, bounded to max-keys counters.
@@ -238,6 +242,17 @@ auth:
     max-failures: 5
     window: PT15M
     max-keys: 10000
+
+# The mail server of the operator. Set, anyone may sign up, once the link they
+# receive is opened; empty, an account needs an invitation. Port 465 is TLS
+# from the start, any other port requires STARTTLS unless tls is false.
+mail:
+  host: ${SMTP_HOST:}
+  port: ${SMTP_PORT:587}
+  username: ${SMTP_USERNAME:}
+  password: ${SMTP_PASSWORD:}
+  from: ${MAIL_FROM:}
+  tls: ${SMTP_TLS:true}
 
 web:
   # Origins allowed for POST/PATCH/DELETE requests of the web client

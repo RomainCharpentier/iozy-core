@@ -22,7 +22,9 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { AuthPage } from './AuthPage'
+import { ConfirmEmailPage } from './ConfirmEmailPage'
 import { ApiError } from '@/common/api/client'
 
 const api = vi.hoisted(() => ({
@@ -30,6 +32,7 @@ const api = vi.hoisted(() => ({
   lireCompte: vi.fn(),
   seConnecter: vi.fn(),
   creerCompte: vi.fn(),
+  confirmEmail: vi.fn(),
   seDeconnecter: vi.fn(),
   entrerEnVisite: vi.fn(),
   resetPassword: vi.fn(),
@@ -48,7 +51,7 @@ function enrobage({ children }: { children: ReactNode }) {
 }
 
 /** Renders the screen for a given instance, once its state is known. */
-async function ecran(etat: { aucunCompte: boolean; creationOuverte: boolean }) {
+async function ecran(etat: { aucunCompte: boolean; creationOuverte: boolean; openSignup?: boolean }) {
   api.lireEtatAuth.mockResolvedValue(etat)
   // Nobody is signed in: this is the NORMAL situation in front of this gate.
   api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
@@ -181,6 +184,50 @@ describe('an instance in service', () => {
     await userEvent.click(screen.getByRole('button', { name: /Créer un compte avec une invitation/ }))
 
     expect(screen.getByLabelText(/invitation/i)).toBeRequired()
+  })
+})
+
+describe('an open sign-up', () => {
+  async function signUp() {
+    await ecran({ aucunCompte: false, creationOuverte: true, openSignup: true })
+    await userEvent.click(await screen.findByRole('button', { name: 'Créer un compte' }))
+    expect(screen.queryByLabelText(/invitation/i)).not.toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'ana@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    await userEvent.type(screen.getByLabelText('Pseudo'), 'ana')
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+  }
+
+  it('says where the link went, and gives the form back to correct the address', async () => {
+    api.creerCompte.mockResolvedValue(null)
+    await signUp()
+
+    expect(await screen.findByRole('status')).toHaveTextContent('ana@example.com')
+    expect(retour.retournerApresConnexion).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Changer d’adresse' }))
+    expect(screen.getByLabelText('Adresse e-mail')).toHaveValue('ana@example.com')
+  })
+
+  it('enters at once when no confirmation is asked', async () => {
+    api.creerCompte.mockResolvedValue({ id: 'u2', email: 'ana@example.com', pseudo: 'ana', admin: false })
+    await signUp()
+
+    await waitFor(() => expect(retour.retournerApresConnexion).toHaveBeenCalled())
+  })
+})
+
+describe('the confirmation link', () => {
+  it('opens the account on a click, and says when it is no longer valid', async () => {
+    window.location.hash = '#secret'
+    api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
+    api.confirmEmail.mockRejectedValue(new Error('Ce lien n’est plus valable.'))
+    render(<MemoryRouter><ConfirmEmailPage /></MemoryRouter>, { wrapper: enrobage })
+    expect(api.confirmEmail).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer et entrer' }))
+    expect(api.confirmEmail.mock.lastCall![0]).toBe('secret')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ce lien n’est plus valable.')
+    window.location.hash = ''
   })
 })
 

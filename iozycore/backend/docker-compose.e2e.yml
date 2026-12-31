@@ -35,6 +35,7 @@ services:
       # cannot delete themselves. A wrong code is still refused, and a
       # flow checks it (porte.spec.ts).
       IOZYCORE_INVITE_CODE: code-e2e
+      SIGNUP_WITHOUT_EMAIL: "false"
       # No TLS in front locally: a `Secure` cookie would never be set.
       SESSION_COOKIE_SECURE: "false"
       # The origin of the dev server started by Playwright (see

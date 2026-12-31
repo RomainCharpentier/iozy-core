@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { MailCheck } from 'lucide-react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { CLASSE_CARTE } from '@/common/components/Carte'
 import { Brand } from '@/common/components/layout/Brand'
@@ -13,7 +14,7 @@ import { useAuth } from '@/common/hooks/useAuth'
  * A new instance has no account: it offers to <b>create the
  * first one</b>, which will take over the collection already in the database. An instance in
  * service offers to <b>sign in</b>, and only opens creation if
- * the operator has configured an invitation code. Three separate screens
+ * anyone may sign up, or if the operator has configured an invitation code. Three separate screens
  * would have the same error to show three times.
  *
  * <h2>What is not said</h2>
@@ -32,7 +33,7 @@ import { useAuth } from '@/common/hooks/useAuth'
  * neither the navigation, nor any collection counter.
  */
 export function AuthPage({ invitation, onEntered }: { invitation?: string; onEntered?: () => void } = {}) {
-  const { aucunCompteSurLInstance, creationOuverte, connexion, creation, visite } = useAuth()
+  const { aucunCompteSurLInstance, creationOuverte, openSignup, connexion, creation, visite } = useAuth()
   const [mode, setMode] = useState<'connexion' | 'creation' | null>(null)
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
@@ -43,6 +44,8 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
   const modeCourant = mode ?? (aucunCompteSurLInstance || invitation ? 'creation' : 'connexion')
   const enCreation = modeCourant === 'creation'
   const enCours = connexion.isPending || creation.isPending || visite.isPending
+  // The account waits for its address to be confirmed.
+  const linkSent = enCreation && creation.data === null
   const echec = connexion.error ?? creation.error ?? visite.error
 
   /** One refusal at a time: the last gesture clears what the others left. */
@@ -61,7 +64,7 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
         motDePasse,
         pseudo: pseudo.trim(),
         codeInvitation: invitation || codeInvitation.trim() || undefined,
-      }, { onSuccess: onEntered })
+      }, { onSuccess: (compte) => compte && onEntered?.() })
     } else {
       connexion.mutate({ email: email.trim(), motDePasse }, { onSuccess: onEntered })
     }
@@ -102,6 +105,16 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
         </p>
       </div>
 
+      {linkSent ? (
+        <div role="status" className={`flex flex-col items-center gap-3 text-center ${CLASSE_CARTE}`}>
+          <MailCheck size={40} aria-hidden="true" className="text-accentText" />
+          <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">Regarde tes e-mails</h2>
+          <p className="text-corps break-all text-textDim">{email.trim()}</p>
+          <button type="button" onClick={() => creation.reset()} className="btn-secondaire">
+            Changer d’adresse
+          </button>
+        </div>
+      ) : (
       <form onSubmit={envoyer} className={`flex flex-col gap-3 ${CLASSE_CARTE}`}>
         <h2 className="font-display text-section font-bold tracking-[-0.02em] text-textPrimary">
           {enCreation ? 'Créer un compte' : 'Se connecter'}
@@ -180,7 +193,7 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
         {/* The invitation code concerns ONLY the following accounts: the
             first one does not need it, and showing it then would suggest
             that one is needed. */}
-        {enCreation && !aucunCompteSurLInstance && !invitation && (
+        {enCreation && !aucunCompteSurLInstance && !openSignup && !invitation && (
           <label className="flex flex-col gap-1.5 text-sm text-textDim" htmlFor="auth-invitation">
             Code d’invitation
             <input
@@ -203,6 +216,7 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
 
         {echec && <ErrorBanner message={echec.message} />}
       </form>
+      )}
 
       {/* Switch offered only when it leads somewhere: on an
           instance closed to new accounts, "créer un compte" would only open
@@ -216,9 +230,9 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
           }}
           // The answer on its way belongs to this form: leaving it would lose the refusal, or the way in.
           disabled={enCours}
-          className="flex min-h-11 items-center self-center text-sm text-accentText underline underline-offset-4 disabled:opacity-50"
+          className={openSignup ? 'btn-secondaire' : 'flex min-h-11 items-center self-center text-sm text-accentText underline underline-offset-4 disabled:opacity-50'}
         >
-          {enCreation ? 'J’ai déjà un compte' : 'Créer un compte avec une invitation'}
+          {enCreation ? 'J’ai déjà un compte' : openSignup ? 'Créer un compte' : 'Créer un compte avec une invitation'}
         </button>
       )}
 

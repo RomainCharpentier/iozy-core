@@ -13,8 +13,10 @@ import { get, patch, post, put } from './client'
 export interface EtatAuth {
   /** Nobody has an account yet: this is the very first start. */
   aucunCompte: boolean
-  /** One more account can be created (first account, or an invitation code is configured). */
+  /** One more account can be created: the first one, with an invitation code, or freely. */
   creationOuverte: boolean
+  /** Anyone can sign up, without an invitation. */
+  openSignup: boolean
 }
 
 export interface Compte {
@@ -85,13 +87,20 @@ export function seConnecter(email: string, motDePasse: string): Promise<Compte> 
   return post<Compte>('/auth/login', { email, motDePasse })
 }
 
-export function creerCompte(params: {
+/** The account, signed in; or null when a link was sent to confirm the address. */
+export async function creerCompte(params: {
   email: string
   motDePasse: string
   pseudo: string
   codeInvitation?: string
-}): Promise<Compte> {
-  return post<Compte>('/auth/register', params)
+}): Promise<Compte | null> {
+  const answer = await post<Compte | { confirmationSent: true }>('/auth/register', params)
+  return 'confirmationSent' in answer ? null : answer
+}
+
+/** Opens the account of a confirmation link, and signs in. */
+export function confirmEmail(token: string): Promise<Compte> {
+  return post<Compte>('/auth/confirm-email', { token })
 }
 
 /** Changes the password of the signed-in account; its other sessions close. 400 when the current one is wrong. */

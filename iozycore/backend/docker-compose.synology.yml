@@ -73,6 +73,14 @@ services:
       # become a database open to anyone. Setting it opens "Créer un compte avec une
       # invitation" on the login screen.
       IOZYCORE_INVITE_CODE: ${IOZYCORE_INVITE_CODE:-}
+      # Optional - see .env.example. With a mail server, anyone may sign up
+      # once the link they receive is opened.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
       # Must match the domain of the "web" service below - required
       # even if nginx proxies /api as "same-origin" in appearance for the
       # browser: POST/PATCH/DELETE requests always send an

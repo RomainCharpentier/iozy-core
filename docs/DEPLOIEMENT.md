@@ -208,7 +208,8 @@ dans les réglages du service :
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` | |
 | `SESSION_COOKIE_SECURE` | `true` | il y a du TLS devant : le cookie de session ne doit jamais partir en clair |
 | `WEB_ALLOWED_ORIGINS` | l'URL Vercel, ex. `https://iozycore.vercel.app` | même derrière une réécriture, une écriture porte un en-tête `Origin` que Spring vérifie |
-| `IOZYCORE_INVITE_CODE` | *(vide au début)* | tant qu'il est vide, **personne** ne peut créer de compte après le premier |
+| `IOZYCORE_INVITE_CODE` | *(vide au début)* | tant qu'il est vide, et sans serveur d'e-mail, **personne** ne peut créer de compte après le premier |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | *(vides au début)* | un serveur d'e-mail ouvre l'inscription à tous, avec confirmation de l'adresse |
 
 Les clés de fournisseurs (`BGG_APPLICATION_TOKEN`, `IGDB_*`, `MAL_CLIENT_ID`,
 `GOOGLE_BOOKS_API_KEY`, `GEMINI_API_KEY`) sont **facultatives** : sans elles,
@@ -283,7 +284,13 @@ connexion doit apparaître, et
 
 ## 5. Ouvrir à une seconde personne (facultatif)
 
-Poser `IOZYCORE_INVITE_CODE` sur le service API, avec une valeur que tu
+**À tout le monde** : poser `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` et
+`MAIL_FROM`. L'écran de connexion propose « Créer un compte » ; le compte est créé
+quand la personne ouvre le lien reçu, valable 24 heures. Ne pose jamais
+`SIGNUP_WITHOUT_EMAIL=true` sur une instance exposée : c'est le réglage de la pile
+locale (`docker-compose.yml`), à couper avant d'ouvrir un tunnel dessus.
+
+**À une personne** : poser `IOZYCORE_INVITE_CODE` sur le service API, avec une valeur que tu
 transmets à la main. L'écran de connexion propose alors « Créer un compte avec
 une invitation ».
 

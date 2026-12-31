@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, ArrowLeft, Camera, Check, HelpCircle, X } from 'lucide-react'
 import { limitMessageOr } from '@/common/api/client'
+import { searchEntities } from '@/common/api/entities'
 import { analyserLEtagere, importerDepuisLEtagere } from '@/common/api/shelfImport'
 import { preparerLesPhotos } from '@/common/lib/photosAAnalyser'
 import { resumerNumeros } from '@/common/lib/numerosDeTomes'
@@ -25,6 +26,9 @@ import { LienRetour } from '@/common/components/LienRetour'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { Jaquette } from '@/common/components/Jaquette'
+import { Tuile } from '@/common/components/Tuile'
+import { coverImageUrlFrom } from '@/common/lib/coverImage'
+import { queryKeys } from '@/common/lib/queryKeys'
 import type { EditionOptionDto, RecognitionConfidence } from '@/common/types/listingRecognition'
 import type {
   FicheProposeeDto,
@@ -915,7 +919,12 @@ function Relecture({
   )
 }
 
+const CATALOGUE = { q: '', entityTypeId: undefined, tagId: undefined }
+
+/** What the photo gave: the series, with their covers, as they now stand in the collection. */
 function Rapport({ rapport }: { rapport: RapportImportEtagereDto }) {
+  const catalogue = useQuery({ queryKey: queryKeys.entities.search(CATALOGUE), queryFn: () => searchEntities(CATALOGUE) })
+  const series = [...new Set(rapport.items.map((tome) => tome.entityId))].map((entityId) => ({ entityId, tomes: rapport.items.filter((tome) => tome.entityId === entityId) }))
   const parties = [`${rapport.added} ${pluriel(rapport.added, 'tome ajouté', 'tomes ajoutés')}`]
   if (rapport.seriesCreated > 0) {
     parties.push(`${rapport.seriesCreated} ${pluriel(rapport.seriesCreated, 'série créée', 'séries créées')}`)
@@ -931,20 +940,22 @@ function Rapport({ rapport }: { rapport: RapportImportEtagereDto }) {
         titre={<span id="titre-rapport-etagere">Import terminé</span>}
         sousTitre={`${parties.join(' · ')}.`}
       />
-      <ul className="flex flex-col divide-y divide-line rounded-2xl barre-verre ring-1 ring-ligneVerre px-4">
-        {rapport.items.map((tome, index) => (
-          <li key={`${tome.entityId}-${tome.volumeNumber}-${index}`} className="flex items-center justify-between gap-2 py-2 text-sm">
-            <Link to={`/entity/${tome.entityId}`} className="min-w-0 truncate text-textPrimary">
-              {tome.seriesTitle} · T{tome.volumeNumber}
-              {tome.edition ? ` · ${tome.edition}` : ''}
+      <ul aria-label="Séries de la photo" className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] lg:gap-x-5">
+        {series.map(({ entityId, tomes }) => (
+          <li key={entityId} className="min-w-0">
+            <Link to={`/entity/${entityId}`} className="group block">
+              <Tuile
+                objet={{
+                  titre: tomes[0].seriesTitle,
+                  sousTitre: `T${resumerNumeros(tomes.map((tome) => tome.volumeNumber))}`,
+                  couverture: coverImageUrlFrom(catalogue.data?.find((work) => work.id === entityId)?.attributes),
+                }}
+              />
             </Link>
-            <span className={`shrink-0 text-xs ${tome.outcome === 'ADDED' ? 'text-ok' : 'text-textDim'}`}>
-              {tome.outcome === 'ADDED' ? (tome.seriesCreated ? 'ajouté, série créée' : 'ajouté') : 'déjà possédé'}
-            </span>
           </li>
         ))}
       </ul>
-      <Link to="/collection" className="self-start text-sm font-semibold text-accent underline underline-offset-2">
+      <Link to="/collection" className="btn-primaire self-start">
         Voir ma collection
       </Link>
     </section>

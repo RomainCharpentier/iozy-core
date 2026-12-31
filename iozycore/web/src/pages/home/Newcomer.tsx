@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
+import { Camera, Search } from 'lucide-react'
 import { searchEntities } from '@/common/api/entities'
 import { listAllOwnerships } from '@/common/api/ownerships'
 import { knownVolumes, shelvesToPick } from '@/common/components/pickFromCatalogue/pickable'
 import { AjouterAutrement } from '@/common/components/AjouterAutrement'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
+import { Jaquette } from '@/common/components/Jaquette'
 import { SqueletteGrille } from '@/common/components/Squelette'
 import { Tuile } from '@/common/components/Tuile'
 import { useDebouncedValue } from '@/common/hooks/useDebouncedValue'
@@ -33,6 +34,32 @@ function inTurn<T>(lists: T[][]): T[] {
 function fromCatalogue(work: EntityResponse, type: EntityTypeDto): ToRegister {
   const known = knownVolumes(work)
   return { title: work.title, type, cover: coverImageUrlFrom(work.attributes), attributes: work.attributes, edition: known?.edition || undefined }
+}
+
+/** The corners of a viewfinder. */
+const CORNERS = ['top-3 left-3 border-t-3 border-l-3 rounded-tl-xl', 'top-3 right-3 border-t-3 border-r-3 rounded-tr-xl', 'bottom-3 left-3 border-b-3 border-l-3 rounded-bl-xl', 'right-3 bottom-3 border-r-3 border-b-3 rounded-br-xl']
+
+/** The fastest way for a full shelf: a row of spines in a viewfinder. */
+function ShelfPhoto({ covers }: { covers: string[] }) {
+  return (
+    <Link to="/import-photo" className="group relative flex h-full min-h-44 overflow-hidden rounded-lg bg-surface">
+      <span aria-hidden="true" className="absolute inset-0 flex items-end gap-1 px-8 pt-8">
+        {covers.map((cover, i) => (
+          <span key={cover} className="min-w-0 flex-1 overflow-hidden rounded-t-sm bg-surface2" style={{ height: `${[100, 88, 95, 82, 100, 91, 86, 97][i % 8]}%` }}>
+            <Jaquette src={cover} className="h-full w-full object-cover" repli={null} />
+          </span>
+        ))}
+      </span>
+      <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/10" />
+      {CORNERS.map((corner) => (
+        <span key={corner} aria-hidden="true" className={`absolute size-7 border-white transition-transform group-hover:scale-110 motion-reduce:transition-none ${corner}`} />
+      ))}
+      <span className="relative mt-auto flex w-full items-center justify-center gap-2.5 px-6 pb-7 text-lg font-semibold text-white">
+        <Camera size={22} aria-hidden="true" />
+        Photographier mon étagère
+      </span>
+    </Link>
+  )
 }
 
 const keyOf = (work: ToRegister) => workKey({ entityTypeId: work.type.id, title: work.title })
@@ -87,6 +114,7 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
   }
 
   const searching = typed !== ''
+  const arriving = !searching && mine.length === 0
   const shown = searching ? results() : known
   const waiting = searching ? asked !== typed || sources.some((s) => s.isFetching) : catalogue.isPending || ownerships.isPending
   const silent = searching && sources.some((s) => s.isError)
@@ -120,7 +148,7 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
             className="h-15.5 w-full rounded-full bg-surface pr-5 pl-14 text-xl placeholder:text-faint"
           />
         </div>
-        <AjouterAutrement />
+        <AjouterAutrement photo={!arriving} />
       </div>
 
       {catalogue.isError && <ErrorBanner message={`Le catalogue n’a pas pu être chargé : ${catalogue.error.message}`} />}
@@ -131,8 +159,13 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
           <Rangee objets={shown.map(asCover)} onPick={(key) => onPick(shown.find((work) => keyOf(work) === key)!)} />
         </section>
       )}
-      {(searching || mine.length === 0) && shown.length > 0 && (
+      {(arriving || (searching && shown.length > 0)) && (
         <ul aria-label={searching ? 'Titres trouvés' : 'Titres connus'} className={GRID}>
+          {arriving && (
+            <li className="col-span-full sm:col-span-3">
+              <ShelfPhoto covers={known.slice(0, 8).flatMap((work) => work.cover ?? [])} />
+            </li>
+          )}
           {shown.map((work) => (
             <li key={keyOf(work)} className="min-w-0">
               <button type="button" onClick={() => onPick(work)} className="group block w-full text-left">

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,9 @@ const api = vi.hoisted(() => ({ analyserLEtagere: vi.fn(), importerDepuisLEtager
 vi.mock('@/common/api/shelfImport', () => api)
 const metadata = vi.hoisted(() => ({ searchVolumes: vi.fn() }))
 vi.mock('@/common/api/metadata', () => metadata)
+vi.mock('@/common/api/entities', () => ({
+  searchEntities: vi.fn().mockResolvedValue([{ id: 'bleach-id', attributes: { coverImageUrl: 'https://img.invalid/bleach.jpg' } }]),
+}))
 vi.mock('@/common/api/entityTypes', () => ({
   listEntityTypes: vi.fn().mockResolvedValue([{ id: 't-manga', code: 'MANGA' }]),
 }))
@@ -612,7 +615,11 @@ describe('before writing', () => {
     ])
     expect(await screen.findByText('Import terminé')).toBeInTheDocument()
     expect(screen.getByText('3 tomes ajoutés · 1 série créée.')).toBeInTheDocument()
-    expect(screen.getByText('ajouté, série créée')).toBeInTheDocument()
+    // One cover per series, with its volumes: the collection appears.
+    const series = within(screen.getByRole('list', { name: 'Séries de la photo' }))
+    expect(series.getByRole('link', { name: /^Naruto\s*T5$/ })).toHaveAttribute('href', '/entity/naruto-id')
+    const bleach = series.getByRole('link', { name: /^Bleach\s*T1, 2$/ })
+    await waitFor(() => expect(bleach.querySelector('img')).toHaveAttribute('src', expect.stringContaining('bleach')))
   })
 
   it('going back to the check loses nothing and writes nothing', async () => {

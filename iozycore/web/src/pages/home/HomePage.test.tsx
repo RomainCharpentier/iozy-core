@@ -253,6 +253,7 @@ it('asks a new account what it has, among what the installation knows', async ()
   open()
   expect(await screen.findByRole('heading', { name: 'Qu’est-ce que tu as chez toi ?' })).toBeInTheDocument()
   expect(api.fetchRecommendations).not.toHaveBeenCalled()
+  expect(screen.getAllByRole('link', { name: /Photographier/ }).map((a) => a.getAttribute('href'))).toEqual(['/import-photo'])
 
   fireEvent.click(await screen.findByRole('button', { name: 'Frieren' }))
   expect(within(screen.getByRole('dialog', { name: 'Frieren' })).getByRole('button', { name: 'Tous, 4' })).toBeInTheDocument()

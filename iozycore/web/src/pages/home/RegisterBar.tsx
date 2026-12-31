@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Loader2, X } from 'lucide-react'
 import { ErrorBanner } from '@/common/components/ErrorBanner'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
-import { doneFirst } from '@/common/lib/experiences'
 import { declaredAspectClassName } from '@/common/lib/entityTypeVisuals'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
@@ -12,13 +11,10 @@ import { VolumesUpTo } from '@/common/components/VolumesUpTo'
 import { isVolumeCount } from '@/common/lib/volumeCount'
 import { detailsQuery, useRegister, type ToRegister } from '@/common/hooks/useRegister'
 
-const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-
-/** The one place to register a work: how many volumes, what one thinks of it. Give it the work as key. */
+/** The one place to register a work: how many volumes one has. Give it the work as key. */
 export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onClose: () => void; onAdded: () => void }) {
   const byVolume = collecteParTome(work.type.code)
   const [volumes, setVolumes] = useState('1')
-  const [rating, setRating] = useState<number | null>(null)
   const register = useRegister()
   const details = useQuery(detailsQuery(work))
   const cover = work.cover ?? coverImageUrlFrom(details.data)
@@ -41,7 +37,6 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
   const count = Number(volumes)
   const valid = !byVolume || isVolumeCount(volumes)
   const total = byVolume ? indicesDe(work.attributes).totalVolumes : undefined
-  const canRate = doneFirst(work.type.allowedExperienceTypes).length > 0
 
   return (
     <form
@@ -55,7 +50,7 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
       }}
       onSubmit={(event) => {
         event.preventDefault()
-        if (valid && !register.isPending) register.mutate({ work: { ...work, cover }, volumes: count, rating }, { onSuccess: onAdded })
+        if (valid && !register.isPending) register.mutate({ work: { ...work, cover }, volumes: count }, { onSuccess: onAdded })
       }}
       className="entree-douce fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-(--largeur-page) flex-col gap-3 rounded-[1.375rem] bg-surface2 p-4 shadow-2xl outline-none lg:inset-x-8 lg:bottom-5.5"
     >
@@ -72,26 +67,6 @@ export function RegisterBar({ work, onClose, onAdded }: { work: ToRegister; onCl
         {byVolume && (
           <div className="flex max-w-full items-center gap-2">
             <VolumesUpTo value={volumes} onChange={setVolumes} total={total} />
-          </div>
-        )}
-        {canRate && (
-          <div role="group" aria-label="Ma note sur 10" className="flex w-full items-center gap-2 sm:w-auto">
-            <span aria-hidden="true" className="text-sm font-semibold">
-              Note
-            </span>
-            <div className="flex flex-1 overflow-hidden rounded-full bg-textPrimary/12">
-              {RATINGS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={rating === n}
-                  onClick={() => setRating(rating === n ? null : n)}
-                  className={`h-11.5 min-w-0 flex-1 font-display text-lg font-bold tabular-nums sm:w-10 sm:flex-none ${rating === n ? 'bg-vive text-encreVive' : 'hover:bg-textPrimary/12'}`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
           </div>
         )}
         <div className="flex flex-1 items-center gap-1 xl:flex-none">

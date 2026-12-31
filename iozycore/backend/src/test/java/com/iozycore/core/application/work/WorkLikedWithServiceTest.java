@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The page of a work never proposes again what the account said no to, or already wants. */
 class WorkLikedWithServiceTest {
@@ -38,6 +39,17 @@ class WorkLikedWithServiceTest {
         assertThat(service(EntityTypeFixtures.MANGA).likedWith(UUID.randomUUID()))
                 .extracting(DiscoveryCandidate::title).containsExactly("Pluto");
         assertThat(service(EntityTypeFixtures.BOARD_GAME).likedWith(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    void finds_what_is_close_to_a_work_without_a_page_and_writes_nothing() {
+        dismissed.add(account.proprietaire(), "Kasane");
+
+        assertThat(service(EntityTypeFixtures.MANGA).closeTo(EntityTypeFixtures.MANGA.id(), "Monster", Map.of("malId", "1")))
+                .extracting(DiscoveryCandidate::title).containsExactly("Berserk", "Pluto");
+        assertThat(entities.findAllByType(EntityTypeFixtures.MANGA.id())).isEmpty();
+        assertThatThrownBy(() -> service(EntityTypeFixtures.MANGA).closeTo(EntityTypeFixtures.MANGA.id(), " ", Map.of()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private WorkLikedWithService service(EntityType type) {

@@ -27,19 +27,17 @@ test('a new account ticks what it has in the catalogue', async ({ page, browser 
     const known = theirs.getByRole('list', { name: 'Titres connus' })
     await known.getByRole('button', { name: first }).click()
     const bar = theirs.getByRole('dialog', { name: first })
-    await bar.getByRole('button', { name: '8' }).click()
     expect(await (await theirs.request.get('/api/ownerships')).json()).toEqual([])
     await bar.getByRole('button', { name: 'Ajouter' }).click()
 
     await expect(theirs.getByText(`${first} ajouté`)).toBeVisible()
     await expect(theirs.getByRole('heading', { name: 'Et quoi d’autre ?' })).toBeVisible()
-    await expect(theirs.getByRole('link', { name: `${first}, 8 sur 10` })).toBeVisible()
+    await expect(theirs.getByRole('link', { name: first, exact: true })).toBeVisible()
 
-    // --- "Annuler" takes back the work and its rating
+    // --- "Annuler" takes back the work
     await theirs.getByRole('button', { name: 'Annuler' }).click()
     await expect(theirs.getByRole('heading', { name: 'Qu’est-ce que tu as chez toi ?' })).toBeVisible()
-    await expect.poll(async () => (await theirs.request.get('/api/experiences')).json()).toEqual([])
-    expect(await (await theirs.request.get('/api/ownerships')).json()).toEqual([])
+    await expect.poll(async () => (await theirs.request.get('/api/ownerships')).json()).toEqual([])
 
     // --- Found by its title this time
     await theirs.getByLabel('Chercher ce que tu as').fill(first)

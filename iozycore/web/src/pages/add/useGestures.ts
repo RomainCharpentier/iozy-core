@@ -47,7 +47,7 @@ export function useGestures(readAt: number) {
     have: (work: Found, volumes = 1) =>
       once(work, () =>
         register.mutate(
-          { work, volumes, rating: null },
+          { work, volumes },
           {
             onError: (error) => {
               again()

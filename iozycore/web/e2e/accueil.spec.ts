@@ -40,11 +40,17 @@ test('a new home asks what one has, then shows the collection from the third wor
   try {
     const accueil = compte.page
 
-    // --- What one collects first, then one step for each choice
+    // --- What one collects first, then the covers to sort
     await expect(accueil.getByRole('heading', { name: 'Qu’est-ce que tu collectionnes ?' })).toBeVisible()
     await accueil.getByRole('list', { name: 'Collections' }).getByRole('button', { name: 'Manga', exact: true }).click()
     await accueil.getByRole('button', { name: 'Continuer' }).click()
-    await expect(accueil.getByRole('heading', { name: 'Manga', exact: true })).toBeVisible()
+    await expect(accueil.getByRole('heading', { name: 'One Piece', exact: true })).toBeVisible()
+    await expect(accueil.getByRole('navigation', { name: 'Navigation principale' })).toBeHidden()
+    await accueil.keyboard.press('ArrowLeft')
+    await expect(accueil.getByRole('heading', { name: 'Naruto', exact: true })).toBeVisible()
+    await expect.poll(async () => (await accueil.request.get('/api/home/dismissed-ideas')).json()).toEqual(['One Piece'])
+    await accueil.getByRole('button', { name: 'Revenir en arrière' }).click()
+    await expect.poll(async () => (await accueil.request.get('/api/home/dismissed-ideas')).json()).toEqual([])
     await accueil.goto('/')
 
     // --- A new account: one question, and three ways to answer

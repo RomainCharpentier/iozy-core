@@ -61,6 +61,17 @@ public class VideoGameDiscovery implements DiscoverySource {
         return suggestions;
     }
 
+    @Override
+    public List<DiscoveryCandidate> closeTo(EntityType entityType, Entity work) {
+        // The id comes from the browser and goes into the question asked to IGDB.
+        if (!(work.attributes().get("igdbId") instanceof String id) || !id.matches("\\d{1,9}")) {
+            return List.of();
+        }
+        return similarTo(work).stream()
+                .map(similar -> new DiscoveryCandidate(similar.title(), similar.imageUrl(), "Proche de " + work.title(), similar.attributes()))
+                .toList();
+    }
+
     private List<MetadataCandidate> similarTo(Entity game) {
         try {
             return igdbSimilarGamesFetcher.fetchSimilarGames((String) game.attributes().get("igdbId"));

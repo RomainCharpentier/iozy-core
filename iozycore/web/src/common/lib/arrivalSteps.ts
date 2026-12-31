@@ -1,7 +1,10 @@
 import type { EntityTypeDto } from '@/common/types/api'
 
-/** The step that asks what one collects; every step between it and the last one is the code of a category. */
+/** The step that asks what one collects. */
 export const CHOICE_STEP = 'choix'
+
+/** The covers to answer one by one: mine, wanted, not for me. */
+export const SORT_STEP = 'tri'
 
 /** The last step: what the application makes of the works just added. */
 export const END_STEP = 'fin'

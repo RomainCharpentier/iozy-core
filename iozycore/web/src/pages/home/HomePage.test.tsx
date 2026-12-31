@@ -9,12 +9,12 @@ import { HomePage } from './HomePage'
 const api = vi.hoisted(() => ({
   listWorks: vi.fn(),
   listAllExperiences: vi.fn(),
-  recordExperience: vi.fn(),
-  deleteExperience: vi.fn(),
   listEntityTypes: vi.fn(),
   fetchRecommendations: vi.fn(),
   dismissIdea: vi.fn(),
   takeIdeaBack: vi.fn(),
+  fetchCloseWorks: vi.fn(),
+  listDismissedIdeas: vi.fn(),
   writePitches: vi.fn(),
   searchEntities: vi.fn(),
   quickAdd: vi.fn(),
@@ -38,6 +38,15 @@ vi.mock('@/common/api/entities', () => api)
 vi.mock('@/common/api/metadata', () => api)
 vi.mock('@/common/api/ownerships', () => api)
 vi.mock('@/common/api/shelfImport', () => api)
+vi.mock('./sort/knownWorks.json', () => ({
+  default: {
+    MANGA: [
+      { title: 'One Piece', cover: 'https://x/op.jpg', attributes: { malId: '13', mangaka: 'Eiichiro Oda', totalVolumes: 114 }, near: [] },
+      { title: 'Naruto', cover: 'https://x/n.jpg', attributes: { malId: '11' }, near: [] },
+    ],
+    BOARD_GAME: [{ title: 'Azul', cover: 'https://x/a.jpg', attributes: {}, near: [] }],
+  },
+}))
 vi.mock('@/common/api/wishlist', () => api)
 vi.mock('@/common/api/purchases', () => api)
 vi.mock('@/pages/to-buy/frise/ReminderButton', () => ({ ReminderButton: () => <button type="button">Me prévenir</button> }))
@@ -89,8 +98,10 @@ beforeEach(() => {
   api.searchMetadata.mockResolvedValue([])
   api.dismissIdea.mockResolvedValue(undefined)
   api.writePitches.mockResolvedValue([])
-  api.recordExperience.mockResolvedValue({ id: 'rated' })
-  api.deleteExperience.mockResolvedValue(undefined)
+  api.fetchCloseWorks.mockResolvedValue([])
+  api.listDismissedIdeas.mockResolvedValue([])
+  api.takeIdeaBack.mockResolvedValue(undefined)
+  api.removeFromWishlist.mockResolvedValue(undefined)
   api.deleteOwnership.mockResolvedValue(undefined)
 })
 
@@ -189,7 +200,7 @@ it('"Je le veux" wishes the first volume of a series, and a game as a whole', as
   expect(api.addToWishlist.mock.lastCall![0]).not.toHaveProperty('volumeNumber')
 })
 
-it('"Je l’ai" registers the volumes and the rating in one gesture, and "Annuler" takes all of it back', async () => {
+it('"Je l’ai" registers the volumes without asking for a rating, and "Annuler" takes all of them back', async () => {
   api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'v' }], added: 3, alreadyOwned: 0, seriesCreated: 1 })
   api.listOwnerships.mockResolvedValue([1, 2, 3].map((n) => possession({ entityId: 'v', variantId: `v${n}` })))
   open()
@@ -199,7 +210,7 @@ it('"Je l’ai" registers the volumes and the rating in one gesture, and "Annule
   fireEvent.click(bar.getByRole('button', { name: 'Un tome de plus' }))
   fireEvent.click(bar.getByRole('button', { name: 'Un tome de plus' }))
   expect(bar.getByLabelText('Tomes 1 à')).toHaveValue('3')
-  fireEvent.click(bar.getByRole('button', { name: '8' }))
+  expect(bar.queryByRole('group', { name: 'Ma note sur 10' })).not.toBeInTheDocument()
   expect(api.importerDepuisLEtagere).not.toHaveBeenCalled()
   fireEvent.click(bar.getByRole('button', { name: 'Ajouter' }))
 
@@ -207,12 +218,10 @@ it('"Je l’ai" registers the volumes and the rating in one gesture, and "Annule
   const items = api.importerDepuisLEtagere.mock.lastCall![0]
   expect(items.map((i: { volumeNumber: number }) => i.volumeNumber)).toEqual([1, 2, 3])
   expect(items[0]).toMatchObject({ seriesTitle: 'Vagabond', attributes: { malId: '656' }, coverImageUrl: 'https://x/c.jpg' })
-  expect(api.recordExperience).toHaveBeenCalledWith(expect.objectContaining({ entityId: 'v', experienceType: 'READ', rating: 8 }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
-  await waitFor(() => expect(api.deleteExperience).toHaveBeenCalledWith('rated'))
-  expect(api.deleteOwnership.mock.calls.flat()).toEqual(['possession-v1', 'possession-v2', 'possession-v3'])
+  await waitFor(() => expect(api.deleteOwnership.mock.calls.flat()).toEqual(['possession-v1', 'possession-v2', 'possession-v3']))
 })
 
 it('offers no "Annuler" when other copies of the work are there, and never removes them', async () => {
@@ -229,10 +238,10 @@ it('keeps the bar and what was chosen when the server refuses', async () => {
   api.importerDepuisLEtagere.mockRejectedValue(new Error('hors ligne'))
   open()
   fireEvent.click(within(await featured()).getByRole('button', { name: 'Je l’ai' }))
-  fireEvent.click(screen.getByRole('button', { name: '8' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Un tome de plus' }))
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Vagabond n’a pas été ajouté : hors ligne')
-  expect(screen.getByRole('button', { name: '8' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByLabelText('Tomes 1 à')).toHaveValue('2')
 })
 
 it('says why there is no idea, and keeps my collection', async () => {
@@ -268,7 +277,6 @@ it('asks a new account what it has, among what the installation knows', async ()
   expect(bar.queryByLabelText('Tomes 1 à')).not.toBeInTheDocument()
   fireEvent.click(bar.getByRole('button', { name: 'Ajouter' }))
   await waitFor(() => expect(api.quickAdd).toHaveBeenCalledWith(expect.objectContaining({ title: 'Azul', entityTypeId: GAME.id })))
-  expect(api.recordExperience).not.toHaveBeenCalled()
 })
 
 it('finds a title at the sources too, once, and leads elsewhere when nobody knows it', async () => {
@@ -347,7 +355,7 @@ it('moves the focus to the full page when the third work arrives', async () => {
   await waitFor(() => expect(title).toHaveFocus())
 })
 
-it('first asks a new account what it collects, then goes through each choice', async () => {
+it('first asks a new account what it collects, then shows its best known works to sort', async () => {
   account.compte = { id: 'camille', invite: false, preferences: { collections: null } }
   account.modifierCompte.mockResolvedValue({})
   api.listWorks.mockResolvedValue([])
@@ -359,9 +367,9 @@ it('first asks a new account what it collects, then goes through each choice', a
   fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 
   // In the order of the installation, not of the clicks.
-  expect(await screen.findByRole('heading', { level: 1, name: 'Manga' })).toHaveFocus()
+  expect(await screen.findByRole('heading', { level: 1, name: 'One Piece' })).toBeInTheDocument()
   expect(account.modifierCompte).toHaveBeenCalledWith({ preferences: { collections: ['MANGA', 'BOARD_GAME'] } })
-  expect(screen.getByRole('link', { name: 'Photographier mon étagère' })).toBeInTheDocument()
+  expect(screen.getByText('Eiichiro Oda')).toBeInTheDocument()
 })
 
 it('keeps the question when the choice could not be saved', async () => {
@@ -374,24 +382,89 @@ it('keeps the question when the choice could not be saved', async () => {
   expect(screen.getByRole('heading', { name: 'Qu’est-ce que tu collectionnes ?' })).toBeInTheDocument()
 })
 
-it('keeps to one category at a step, whatever is owned, and leads to the next one', async () => {
+const sorted = (title: string) => screen.findByRole('heading', { level: 1, name: title })
+function openSort() {
   account.compte = { id: 'camille', invite: false, preferences: { collections: ['MANGA', 'BOARD_GAME'] } }
-  api.searchEntities.mockResolvedValue([oeuvre({ titre: 'Azul', typeId: GAME.id }), oeuvre({ titre: 'Berserk', typeId: MANGA.id, tomes: [tome(1)] }), oeuvre({ titre: 'Pluto', typeId: MANGA.id, tomes: [tome(1)] })])
-  open('/?etape=MANGA')
-  const steps = within(await screen.findByRole('navigation', { name: 'Tes collections' }))
-  expect(steps.getByRole('link', { name: 'Manga 2' })).toHaveAttribute('aria-current', 'step')
-  expect(await screen.findByRole('button', { name: /Pluto/ })).toBeInTheDocument()
-  // What one has keeps its place, marked: neither gone nor to add again.
-  expect(screen.getByRole('img', { name: 'Chez toi' }).closest('li')).toHaveTextContent('Berserk')
-  expect(screen.getByRole('button', { name: /Berserk/ })).toBeDisabled()
-  expect(screen.queryByRole('button', { name: /Azul/ })).not.toBeInTheDocument()
+  api.listWorks.mockResolvedValue([])
+  open('/?etape=tri')
+}
 
-  fireEvent.click(screen.getByRole('link', { name: 'Suivant' }))
-  expect(await screen.findByRole('heading', { level: 1, name: 'Jeu de société' })).toBeInTheDocument()
-  expect(await screen.findByRole('button', { name: /Azul/ })).toBeInTheDocument()
-  // A game is not on a photo of volumes.
-  expect(screen.queryByRole('link', { name: /Photographier/ })).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Terminer' })).toHaveAttribute('href', '/?etape=fin')
+it('writes each answer behind the cards, then asks the volumes once', async () => {
+  api.addToWishlist.mockResolvedValue({ id: 'wish', entityId: 'azul' })
+  api.importerDepuisLEtagere.mockResolvedValue({ items: [{ entityId: 'op' }], added: 1, alreadyOwned: 0, seriesCreated: 1 })
+  api.listOwnerships.mockResolvedValue([possession({ entityId: 'op', variantId: 'v1' })])
+  openSort()
+  await sorted('One Piece')
+  fireEvent.keyDown(window, { key: 'ArrowRight' })
+  await sorted('Azul')
+  fireEvent.click(screen.getByRole('button', { name: 'Je le veux' }))
+  await sorted('Naruto')
+  expect(screen.getByRole('region', { name: 'Chez toi' })).toHaveTextContent('Chez toi 1')
+  expect(screen.getByRole('region', { name: 'Envies' })).toHaveTextContent('Envies 1')
+  await waitFor(() => expect(api.addToWishlist).toHaveBeenCalledWith(expect.objectContaining({ title: 'Azul', entityTypeId: GAME.id })))
+  expect(api.fetchCloseWorks).toHaveBeenCalledWith({ entityTypeId: MANGA.id, title: 'One Piece', sourceIds: { malId: '13' } })
+
+  // The last card: the pile ends by itself.
+  api.listWorks.mockResolvedValue([work('One Piece')])
+  fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
+  expect(await sorted('Combien de tomes ?')).toHaveFocus()
+  expect(screen.getByLabelText('Tomes de One Piece')).toHaveValue('')
+  fireEvent.click(screen.getByRole('button', { name: 'Tous, 114' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+  expect(await sorted('1 œuvre chez toi')).toBeInTheDocument()
+  expect(api.dismissIdea).toHaveBeenCalledWith('Naruto')
+  expect(api.importerDepuisLEtagere.mock.calls.map(([items]) => items.length)).toEqual([1, 114])
+})
+
+it('takes the last answer back for real, and any cover of the shelf', async () => {
+  api.addToWishlist.mockResolvedValue({ id: 'wish', entityId: 'x' })
+  openSort()
+  await sorted('One Piece')
+  expect(screen.getByRole('button', { name: 'Revenir en arrière' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Je le veux' }))
+  await sorted('Azul')
+  fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
+  await sorted('Naruto')
+  fireEvent.keyDown(window, { key: 'Backspace' })
+  await sorted('Azul')
+  await waitFor(() => expect(api.takeIdeaBack).toHaveBeenCalledWith('Azul'))
+  fireEvent.click(screen.getByRole('button', { name: 'Revoir One Piece' }))
+  await sorted('One Piece')
+  await waitFor(() => expect(api.removeFromWishlist).toHaveBeenCalledWith('wish'))
+})
+
+it('gives a card back when its answer was refused, and says why', async () => {
+  api.dismissIdea.mockRejectedValue(new Error('hors ligne'))
+  openSort()
+  await sorted('One Piece')
+  fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('One Piece n’a pas été enregistré : hors ligne')
+  expect(await sorted('One Piece')).toBeInTheDocument()
+})
+
+it('never shows again what is wanted or refused', async () => {
+  const azul = oeuvre({ titre: 'Azul', typeId: GAME.id, jaquette: 'https://x/a.jpg' })
+  api.searchEntities.mockResolvedValue([azul])
+  api.listWishlist.mockResolvedValue([{ id: 'w', entityId: azul.id, addedAt: '2026-12-01' }])
+  api.listDismissedIdeas.mockResolvedValue(['ONE PIECE'])
+  openSort()
+  await sorted('Naruto')
+  expect(document.querySelectorAll('[data-plein-ecran] [aria-hidden] [data-face]')).toHaveLength(1)
+  expect(screen.getByRole('region', { name: 'Envies' })).toHaveTextContent('Envies 1')
+})
+
+it('adds to the pile what the sources find close to a kept work', async () => {
+  api.addToWishlist.mockResolvedValue({ id: 'wish', entityId: 'x' })
+  api.fetchCloseWorks.mockResolvedValueOnce([{ title: 'Boruto', imageUrl: 'https://x/b.jpg', attributes: { malId: '99' } }])
+  openSort()
+  await sorted('One Piece')
+  fireEvent.click(screen.getByRole('button', { name: 'Je le veux' }))
+  await waitFor(() => expect(document.querySelectorAll('[data-plein-ecran] [aria-hidden] [data-face]')).toHaveLength(3))
+  for (const title of ['Azul', 'Naruto']) {
+    await sorted(title)
+    fireEvent.click(screen.getByRole('button', { name: 'Pas pour moi' }))
+  }
+  expect(await sorted('Boruto')).toBeInTheDocument()
 })
 
 const line = (title: string, kind: string, elements: { number: number; releaseDate?: string }[]) => ({

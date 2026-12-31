@@ -28,4 +28,13 @@ public interface DiscoverySource {
     default List<DiscoveryCandidate> likedWith(EntityType entityType, Entity work) {
         return List.of();
     }
+
+    /**
+     * What is close to this one work, from any signal of the universe: the first
+     * sort of an account. The work may have no page in the catalog, and its source
+     * ids come from the browser. Same promises as {@link #discover}.
+     */
+    default List<DiscoveryCandidate> closeTo(EntityType entityType, Entity work) {
+        return likedWith(entityType, work);
+    }
 }

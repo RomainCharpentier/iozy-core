@@ -13,11 +13,9 @@ import { naviguerAvecVol } from '@/common/lib/volJaquette'
 import { workKey } from '@/common/lib/workKey'
 import { useAuth } from '@/common/hooks/useAuth'
 import { useWishlist } from '@/common/hooks/useWishlist'
-import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
-import { collecteParTome } from '@/common/lib/typeDeCollection'
-import { ArrivalSteps, ChooseCollections } from './Arrival'
+import { ChooseCollections } from './Arrival'
 import { ArrivalEnd } from './ArrivalEnd'
-import { CHOICE_STEP, chosenTypes, END_STEP } from '@/common/lib/arrivalSteps'
+import { CHOICE_STEP, chosenTypes, END_STEP, SORT_STEP } from '@/common/lib/arrivalSteps'
 import { Bande } from './Bande'
 import { rowsByWork, rowTitle, type Mine, type Reco } from './composeHome'
 import { DemandesAmis } from './DemandesAmis'
@@ -26,9 +24,10 @@ import { FilAmis } from './FilAmis'
 import { FEATURED_COVER } from './formes'
 import { Newcomer } from './Newcomer'
 import { RegisterBar } from './RegisterBar'
+import { SortWorks } from './sort/SortWorks'
 import { useAccueil } from './useAccueil'
 import { usePitch } from './usePitch'
-import type { ToRegister } from '@/common/hooks/useRegister'
+import { wishOf, type ToRegister } from '@/common/hooks/useRegister'
 
 const ROW = 12
 /** Rows of ideas by liked work: more would push the collection out of reach. */
@@ -54,8 +53,8 @@ export function HomePage() {
   const opener = useRef<HTMLElement | null>(null)
   const [registering, setRegistering] = useState<ToRegister | null>(null)
 
-  /** The cover that goes from the first question to the step it opens. */
-  const [front, setFront] = useState<{ cover: string; key: string } | null>(null)
+  /** The cover that colours the arrival: the last chosen, then the one on top of the pile. */
+  const [front, setFront] = useState<string | null>(null)
 
   const { mine, recos, reading, collection } = a.home
   const usedTypes = a.types.filter((t) => mine.some((m) => m.entityTypeId === t.id))
@@ -68,28 +67,28 @@ export function HomePage() {
   const newcomer = mine.length < NEWCOMER
   const collections = compte?.preferences?.collections
   const myTypes = chosenTypes(a.types, collections)
-  const step = a.types.find((t) => t.code === asked)
+  const sorting = asked === SORT_STEP && !a.chargement
   // One category: nothing to choose.
-  const choosing = membre && a.types.length > 1 && (asked === CHOICE_STEP || (newcomer && !step && !!compte.preferences && !collections))
+  const choosing = membre && a.types.length > 1 && (asked === CHOICE_STEP || (newcomer && !sorting && !!compte.preferences && !collections))
   const ending = asked === END_STEP && !choosing && mine.length > 0
   const { pitch, writing } = usePitch(newcomer ? undefined : featured, shown)
-  usePleinCadre(newcomer ? (mine[0]?.cover ?? front?.cover) : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
+  usePleinCadre(sorting ? front : newcomer ? (mine[0]?.cover ?? front) : (featured?.imageUrl ?? collection[0]?.couverture), { fondSeul: true })
+
+  // A new step is a new page.
+  const stage = choosing ? CHOICE_STEP : ending ? END_STEP : sorting ? SORT_STEP : undefined
 
   // One more first work: the page asks for the next one, or becomes the full page. Its title says so.
   const page = useRef<HTMLDivElement>(null)
   const before = useRef<number>(undefined)
   const count = a.chargement ? undefined : mine.length
   useEffect(() => {
-    if (before.current !== undefined && (step || before.current < NEWCOMER) && count !== undefined && count > before.current) {
+    if (!stage && before.current !== undefined && before.current < NEWCOMER && count !== undefined && count > before.current) {
       page.current?.querySelector('h1')?.focus({ preventScroll: true })
-      // Going down the covers of a category, one keeps one's place.
-      if (!step) window.scrollTo({ top: 0 })
+      window.scrollTo({ top: 0 })
     }
     before.current = count
-  }, [count, step])
+  }, [count, stage])
 
-  // A new step is a new page.
-  const stage = choosing ? CHOICE_STEP : ending ? END_STEP : step?.code
   const seenStage = usePremiereVisite(`arrivee:${stage ?? ''}`) ? undefined : ''
   const stageBefore = useRef(stage)
   useEffect(() => {
@@ -131,7 +130,7 @@ export function HomePage() {
   }
   /** In the arrival, the cover flies from the bar to the row of what is already added. */
   function added(work: ToRegister) {
-    const stays = step || mine.length + 1 < NEWCOMER
+    const stays = mine.length + 1 < NEWCOMER
     const cover = stays ? page.current?.querySelector<HTMLElement>('[role="dialog"] [data-face]') : null
     const place = JSON.stringify(workKey({ entityTypeId: work.type.id, title: work.title }))
     naviguerAvecVol(cover ?? null, closeBar, `[data-ajoute=${place}] [data-face]`)
@@ -141,13 +140,8 @@ export function HomePage() {
     if (type) openBar({ title: reco.title, type, cover: reco.imageUrl, attributes: reco.attributes })
   }
   function want(reco: Reco) {
-    wishlist.add({
-      entityTypeId: reco.entityTypeId,
-      title: reco.title,
-      attributes: { ...reco.attributes, [COVER_IMAGE_ATTRIBUTE_KEY]: reco.imageUrl },
-      // A series is wished by its volumes: the first one starts it.
-      ...(collecteParTome(typeOf(reco)?.code) && { volumeNumber: 1 }),
-    })
+    const type = typeOf(reco)
+    if (type) wishlist.add(wishOf({ title: reco.title, type, cover: reco.imageUrl, attributes: reco.attributes }))
   }
   function feature(key: string) {
     setChosen(key)
@@ -178,12 +172,10 @@ export function HomePage() {
       </div>
     )
   }
-  if (step) {
+  if (sorting) {
     return (
-      <div ref={page} data-deja-vue={seenStage} className={`flex flex-col gap-8 ${registering ? 'pb-56 lg:pb-32' : ''}`}>
-        <ArrivalSteps steps={myTypes.includes(step) ? myTypes : [step, ...myTypes]} current={step} mine={mine} />
-        <Newcomer key={step.id} step landing={front?.key} mine={mine.filter((m) => m.entityTypeId === step.id)} types={[step]} onPick={openBar} />
-        {bar}
+      <div ref={page} data-deja-vue={seenStage}>
+        <SortWorks types={myTypes} mine={mine} onCover={setFront} />
       </div>
     )
   }

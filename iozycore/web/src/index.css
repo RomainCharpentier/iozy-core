@@ -952,6 +952,20 @@ html:active-view-transition * {
   animation: none;
 }
 
+/* The covers to sort take the whole screen: no bar above, none below. */
+:has(> main [data-plein-ecran]) > :not(main, .fond-plein-cadre) {
+  display: none;
+}
+main:has([data-plein-ecran]) {
+  padding-block: 0;
+}
+/* The colour of the cover stands around it, not at the top of the page. */
+:has(> main [data-plein-ecran]) > .fond-plein-cadre {
+  height: 100dvh;
+  mask-image: radial-gradient(60vw 75vh at 50% 42%, #000, transparent 72%);
+  -webkit-mask-image: radial-gradient(60vw 75vh at 50% 42%, #000, transparent 72%);
+}
+
 /* The covers leaning behind the door (pages/auth/Diagonal). `--w` is the width
    of one cover, everything else follows it. On a phone they hold the top of the
    page and scroll away with it. */

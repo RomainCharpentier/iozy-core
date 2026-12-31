@@ -5057,3 +5057,15 @@ Choix du propriétaire (2026-12-31), sur maquettes : « un fond avec pleins de j
 - « Visiter sans compte » devient « Voir le catalogue ». La phrase sur la lecture seule quitte la porte : le bandeau de la visite la dit déjà.
 - **Le mouvement** : les jaquettes se posent une fois, puis se lèvent sur le premier écran quand on entre. Rien ne bouge avec « réduire les animations ».
 - Vérifié : tests du site et du serveur, écrans simulés de 375 à 2 560 px dans les deux thèmes, contraste mesuré sur les pixels (5,1 au moins), passage filmé dans Chromium, page et pose dans Zen. Pas vérifié : les parcours e2e, un vrai compte, le passage dans Zen.
+
+## Lot 540 : l'arrivée, un tri par glissement
+
+Demande du propriétaire (2026-12-31) : « un espèce de tinder, où on glisse à gauche, à droite ou en haut. On commence avec du très connu et on trouve ensuite des trucs proches ». Prototype validé : l'étagère en bas, ni filtre ni menu en haut, aucune raison affichée.
+
+- **Le tri** (`/?etape=tri`) remplace les étapes par catégorie. À droite « Je l'ai », en haut « Je le veux », à gauche « Pas pour moi » ; souris, doigt, boutons ou flèches. « Revenir » et « Terminer » sont dans l'étagère, une jaquette de l'étagère revient sur la pile d'un clic.
+- **Chaque réponse est écrite tout de suite**, l'une après l'autre : on peut partir au milieu. Une réponse refusée rend sa carte et dit pourquoi.
+- **Les titres connus** : 213 œuvres (`pages/home/sort/knownWorks.json`), adresses de jaquettes et liens entre elles compris. Une installation neuve, sans catalogue ni clé, a donc de quoi trier. Après cinq cartes, l'ordre suit les réponses.
+- **Les proches** : `POST /api/home/close-to` demande à AniList ou à IGDB. Les jeux de société n'ont que les liens de la liste. Rien n'est écrit, et un visiteur ne peut pas l'appeler.
+- **Les tomes** sont demandés une fois, à la fin. Une série laissée à « ? » garde son tome 1.
+- **La note** quitte la barre d'ajout ; elle reste sur la fiche.
+- Vérifié : tests du site et du serveur, écrans à 390, 1 280, 1 920 et 2 560 px avec un compte simulé, passage filmé dans Chromium, glissement dans Zen. Pas vérifié : les parcours e2e (mis à jour, pas joués), un vrai compte neuf, un vrai téléphone, les proches avec les vraies sources.

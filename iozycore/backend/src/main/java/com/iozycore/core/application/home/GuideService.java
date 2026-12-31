@@ -338,6 +338,10 @@ public class GuideService {
         dismissed.add(currentUser.proprietaire(), title);
     }
 
+    public List<String> dismissedTitles() {
+        return dismissed.of(currentUser.proprietaire());
+    }
+
     public void takeBack(String title) {
         dismissed.remove(currentUser.proprietaire(), title);
     }

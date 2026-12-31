@@ -2,6 +2,8 @@ package com.iozycore.core.api.home;
 
 import com.iozycore.core.application.home.GuideService;
 import com.iozycore.core.application.home.IdeaPitches;
+import com.iozycore.core.application.work.WorkLikedWithService;
+import com.iozycore.core.domain.insights.DiscoveryCandidate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/home")
@@ -25,6 +29,7 @@ import java.util.List;
 public class HomeController {
 
     private final GuideService guide;
+    private final WorkLikedWithService likedWith;
 
     /** An idea has no page in the catalog: its title names it. */
     public record DismissRequest(String title) {
@@ -44,6 +49,23 @@ public class HomeController {
     @PostMapping("/pitches")
     public List<IdeaPitches.Pitch> pitches(@RequestBody PitchesRequest request) {
         return guide.pitches(request.works());
+    }
+
+    /** A work that may have no page in the catalog: its source ids (malId, igdbId...) name it. */
+    public record CloseToRequest(UUID entityTypeId, String title, Map<String, String> sourceIds) {
+    }
+
+    // A POST that writes nothing: a visit account must not spend the quota of the sources.
+    @Operation(summary = "Works close to one just named, best first, without the wished and dismissed ones; empty when no source knows or answers")
+    @PostMapping("/close-to")
+    public List<DiscoveryCandidate> closeTo(@RequestBody CloseToRequest request) {
+        return likedWith.closeTo(request.entityTypeId(), request.title(), request.sourceIds());
+    }
+
+    @Operation(summary = "The titles this account dismissed")
+    @GetMapping("/dismissed-ideas")
+    public List<String> dismissedIdeas() {
+        return guide.dismissedTitles();
     }
 
     @Operation(summary = "Dismiss an idea (idempotent): it is not proposed again to this account")

@@ -27,10 +27,15 @@ export function sansPremierElement(lignes: ToBuyLineDto[], cible: ToBuyLineDto):
   })
 }
 
-/**
- * The "Annuler" of copies just acquired: every copy is deleted, and every wish
- * it closed comes back. Shared by all the "je l'ai" of the app.
- */
+/** Every copy just acquired is deleted, and every wish it closed comes back. */
+export async function undoAcquired(acquis: AcquiredDto[]): Promise<void> {
+  for (const a of acquis) {
+    await deleteOwnership(a.ownershipId)
+    if (a.wishRemoved) await addToWishlist(a.variantId ? { entityId: a.entityId, variantId: a.variantId } : { entityId: a.entityId })
+  }
+}
+
+/** The "Annuler" of copies just acquired. Shared by all the "je l'ai" of the app. */
 export function annulationAcquisition(
   acquis: AcquiredDto[],
   queryClient: QueryClient,
@@ -42,10 +47,7 @@ export function annulationAcquisition(
     onAction: () => {
       void (async () => {
         try {
-          for (const a of acquis) {
-            await deleteOwnership(a.ownershipId)
-            if (a.wishRemoved) await addToWishlist(a.variantId ? { entityId: a.entityId, variantId: a.variantId } : { entityId: a.entityId })
-          }
+          await undoAcquired(acquis)
           onUndone?.()
         } catch (error) {
           toast(`Impossible d'annuler : ${(error as Error).message}`)

@@ -10,9 +10,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** "Pas pour moi" and its undo, through the API. */
@@ -32,6 +35,18 @@ class DismissedIdeaHttpContractTest extends HttpContractTestBase {
         mockMvc.perform(delete("/api/home/dismissed-ideas").param("title", title)).andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/home/dismissed-ideas").param("title", title)).andExpect(status().isNoContent());
         assertThat(rows(title)).isZero();
+    }
+
+    @Test
+    void lists_what_was_dismissed_and_refuses_to_look_for_nothing() throws Exception {
+        String title = "Naruto " + UUID.randomUUID();
+        dismiss(title);
+        mockMvc.perform(get("/api/home/dismissed-ideas")).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasItem(title)));
+        mockMvc.perform(delete("/api/home/dismissed-ideas").param("title", title));
+
+        mockMvc.perform(post("/api/home/close-to").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

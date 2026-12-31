@@ -47,6 +47,22 @@ export function writePitches(works: { title: string; entityTypeId: string }[]): 
   return post<(PitchDto | null)[]>('/home/pitches', { works })
 }
 
+/** A work a source finds close to another one. */
+export interface CloseWorkDto {
+  title: string
+  imageUrl: string | null
+  attributes: Record<string, unknown>
+}
+
+/** What is close to a work, best first; empty when no source knows or answers. */
+export function fetchCloseWorks(work: { entityTypeId: string; title: string; sourceIds: Record<string, string> }): Promise<CloseWorkDto[]> {
+  return post<CloseWorkDto[]>('/home/close-to', work)
+}
+
+export function listDismissedIdeas(): Promise<string[]> {
+  return get<string[]>('/home/dismissed-ideas')
+}
+
 /** "Pas pour moi": this title is not proposed again to the account. */
 export function dismissIdea(title: string): Promise<void> {
   return put<void>('/home/dismissed-ideas', { title })

@@ -97,6 +97,19 @@ class VideoGameDiscoveryTest {
         assertThat(igdb.asked).containsExactly("2", "1");
     }
 
+    @Test
+    void finds_games_close_to_one_that_is_not_in_the_catalog_and_never_asks_with_a_strange_id() {
+        igdb.answers = Map.of("8123", games("Tunic", "Ori"));
+        VideoGameDiscovery discovery = new VideoGameDiscovery(everythingOwnedIn(entities), igdb);
+        Entity named = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), "Hollow Knight");
+        named.setAttribute("igdbId", "8123");
+        assertThat(discovery.closeTo(EntityTypeFixtures.VIDEO_GAME, named)).extracting(DiscoveryCandidate::title).containsExactly("Tunic", "Ori");
+
+        named.setAttribute("igdbId", "1; fields *");
+        assertThat(discovery.closeTo(EntityTypeFixtures.VIDEO_GAME, named)).isEmpty();
+        assertThat(igdb.asked).containsExactly("8123");
+    }
+
     private Entity game(String title, String igdbId) {
         Entity game = Entity.create(EntityTypeFixtures.VIDEO_GAME.id(), title);
         game.setAttribute("igdbId", igdbId);

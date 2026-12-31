@@ -14,6 +14,7 @@ import {
 } from '@/common/api/auth'
 import { ApiError, EVENEMENT_SESSION_PERDUE, declarerVisiteEnCours } from '@/common/api/client'
 import { retournerApresConnexion } from '@/common/lib/retourApresConnexion'
+import { rememberBrowser } from '@/common/lib/knownBrowser'
 import { clearPocketCopy } from '@/common/lib/pocketCopy'
 import { useToast } from '@/common/lib/toast'
 import { queryKeys } from '@/common/lib/queryKeys'
@@ -99,6 +100,11 @@ export function useAuth() {
     declarerVisiteEnCours(estInvite)
   }, [estInvite])
 
+  const isMember = !!compte.data && !estInvite
+  useEffect(() => {
+    if (isMember) rememberBrowser()
+  }, [isMember])
+
   /** After an account change, nothing in the cache concerns it anymore. */
   function repartirDeZero(nouveau: Compte | null) {
     // The pocket copy belongs to the account that left: never show it to the next one.
@@ -174,6 +180,8 @@ export function useAuth() {
     /** Asks `/auth/me` again, after a failure. */
     retryVerification: () => compte.refetch(),
     retryingVerification: compte.isFetching,
+    /** The door does not know yet what to offer; a first failure is enough to stop waiting. */
+    doorPending: compte.isLoading || (etat.isLoading && etat.failureCount === 0),
     aucunCompteSurLInstance: etat.data?.aucunCompte ?? false,
     creationOuverte: etat.data?.creationOuverte ?? false,
     openSignup: etat.data?.openSignup ?? false,

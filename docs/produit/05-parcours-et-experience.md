@@ -19,7 +19,7 @@ Ce découpage est bon : il range par intention, pas par univers. Deux défauts :
 
 | | Aujourd'hui | Idéal |
 |---|---|---|
-| Arrivée | Écran de connexion sobre. « Visiter sans compte » toujours proposé | Pareil |
+| Arrivée | Jaquettes en diagonale, une phrase, le formulaire. « Voir le catalogue » toujours proposé | Pareil |
 | Compte vide | « Ta première jaquette ira ici », trois actions | Un vrai démarrage : « Tu as déjà une collection ? » puis trois portes : photographier une étagère, importer un fichier, ajouter à la main |
 | Arriver avec 300 mangas | Photo d'étagère (manga seulement) ou saisie une par une | Import d'un tableur, d'un export d'une autre app, ou photo. Un bilan à la fin : « 287 reconnus, 13 à vérifier » |
 | Installer sur le téléphone | Aucune invite dans l'app, aucune aide pour iPhone | Une ligne discrète après quelques visites : « Ajoute IozyCore à ton écran d'accueil », avec les deux gestes à faire sur iPhone |

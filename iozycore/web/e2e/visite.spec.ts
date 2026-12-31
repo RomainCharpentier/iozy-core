@@ -37,7 +37,7 @@ test('visit without an account: the catalog, nothing personal, and no write', as
   const pageVisiteur = await visiteur.newPage()
   await pageVisiteur.goto('/')
   await expect(pageVisiteur.getByRole('heading', { name: 'Se connecter' })).toBeVisible()
-  await pageVisiteur.getByRole('button', { name: 'Visiter sans compte' }).click()
+  await pageVisiteur.getByRole('button', { name: 'Voir le catalogue' }).click()
 
   // --- The catalog, and the banner that says what we are looking at
   await expect(pageVisiteur).toHaveURL(/\/add$/)

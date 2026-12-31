@@ -3,7 +3,7 @@
  * around it; without an account, there is nothing private to navigate to.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ApiError } from '@/common/api/client'
@@ -44,7 +44,8 @@ it('shows the page alone without an account, not the sign-in form', async () => 
   api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
   open()
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'lea' })).toBeInTheDocument()
+  // Not `findBy`: the title of the loading page gives way to the one of the profile.
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'lea' })).toBeInTheDocument())
   expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).not.toBeInTheDocument()
 })
 

@@ -5047,3 +5047,13 @@ Relue écran par écran et image par image, l'arrivée ne valait pas encore 9 :
 ## Lot 538 : l'ancienne adresse des invitations
 
 Le lot 535 a raccourci l'adresse du lien d'ami (`/ami`) sans garder la première (`/friend-invitation`) : un lien déjà envoyé menait à la page de connexion. Les deux ouvrent maintenant l'invitation, et un test le garde.
+
+## Lot 539 : la porte, des jaquettes en diagonale
+
+Choix du propriétaire (2026-12-31), sur maquettes : « un fond avec pleins de jaquettes en diagonale », en plein cadre, avec « L'application centrale de tes collections ».
+
+- **Les jaquettes** : trente titres connus, les mêmes pour tout le monde, jamais le catalogue de l'instance. Le serveur les prépare en tâche de fond et les réduit (moins de 300 Ko en tout) ; `/api/public/showcase` ne rend que cette liste, et une visite ne déclenche aucun appel extérieur. Celles qui manquent sont dessinées par la page. `SHOWCASE_ENABLED=false` les coupe.
+- **Le formulaire** : sur une instance ouverte, un navigateur inconnu arrive sur l'inscription, un navigateur où quelqu'un est déjà entré sur la connexion. Le passage de l'une à l'autre est dans la barre. L'œil montre le mot de passe.
+- « Visiter sans compte » devient « Voir le catalogue ». La phrase sur la lecture seule quitte la porte : le bandeau de la visite la dit déjà.
+- **Le mouvement** : les jaquettes se posent une fois, puis se lèvent sur le premier écran quand on entre. Rien ne bouge avec « réduire les animations ».
+- Vérifié : tests du site et du serveur, écrans simulés de 375 à 2 560 px dans les deux thèmes, contraste mesuré sur les pixels (5,1 au moins), passage filmé dans Chromium, page et pose dans Zen. Pas vérifié : les parcours e2e, un vrai compte, le passage dans Zen.

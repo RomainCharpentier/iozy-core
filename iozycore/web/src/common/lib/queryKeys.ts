@@ -148,6 +148,8 @@ export const queryKeys = {
     compte: ['auth', 'compte'] as const,
     etat: ['auth', 'etat'] as const,
   },
+  /** The covers behind the door: the same for everyone. */
+  showcase: ['showcase'] as const,
   /** The administration of the instance - never anyone's data. */
   admin: {
     comptes: ['admin', 'comptes'] as const,

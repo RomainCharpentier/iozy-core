@@ -952,6 +952,134 @@ html:active-view-transition * {
   animation: none;
 }
 
+/* The covers leaning behind the door (pages/auth/Diagonal). `--w` is the width
+   of one cover, everything else follows it. On a phone they hold the top of the
+   page and scroll away with it. */
+.diagonale {
+  --w: 118px;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 560px;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 45%, transparent 96%);
+}
+.diagonale::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--iozy-bg) 92%, transparent) 6%,
+    color-mix(in srgb, var(--iozy-bg) 20%, transparent) 24%,
+    color-mix(in srgb, var(--iozy-bg) 10%, transparent) 40%,
+    var(--iozy-bg) 82%
+  );
+}
+.diagonale__jaquettes {
+  position: absolute;
+  top: calc(var(--w) * -1.78);
+  left: calc(var(--w) * -1.78);
+  display: flex;
+  gap: calc(var(--w) * 0.093);
+  transform: rotate(14deg);
+  animation: diagonale 1100ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes diagonale {
+  from {
+    opacity: 0;
+    transform: rotate(14deg) translateY(-9%);
+  }
+}
+.diagonale__jaquettes > div {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  margin-top: calc(var(--w) * var(--decalage) * -1);
+}
+.diagonale__jaquettes span {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--w);
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.42);
+}
+[data-theme='light'] .diagonale__jaquettes span {
+  box-shadow: 0 12px 26px rgb(35 30 26 / 0.24);
+}
+.diagonale__jaquettes :is(svg, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.diagonale__jaquettes img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.diagonale__jaquettes b {
+  position: absolute;
+  top: 6%;
+  left: 7%;
+  max-width: 86%;
+  padding: 0.32em 0.4em;
+  border-radius: 0.25em;
+  font-family: var(--font-display);
+  font-size: calc(var(--w) * 0.12);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+/* On a phone the words cross the covers, at a height that follows the form:
+   they bring their own veil. */
+@media (max-width: 1023px) {
+  .diagonale-mots {
+    position: relative;
+  }
+  .diagonale-mots::before {
+    content: '';
+    position: absolute;
+    inset: -130px -50vw -400px;
+    z-index: -1;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--iozy-bg) 88%, transparent) 130px, var(--iozy-bg) 300px);
+  }
+}
+/* The copy that lifts off the first screen: already in place, it only leaves. */
+.diagonale--depart {
+  z-index: 60;
+}
+.diagonale--depart .diagonale__jaquettes {
+  animation: none;
+}
+@media (max-width: 639px) {
+  .diagonale__jaquettes > div:nth-child(n + 6) {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .diagonale {
+    --w: max(12.3vw, 21.8vh);
+    position: fixed;
+    inset: 0;
+    height: auto;
+    mask-image: none;
+  }
+  /* The words stand on the left of the page: the veil opens past them. */
+  .diagonale::after {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--iozy-bg) 96%, transparent) 0,
+        color-mix(in srgb, var(--iozy-bg) 93%, transparent) calc(50% - var(--largeur-page) * 0.05),
+        color-mix(in srgb, var(--iozy-bg) 40%, transparent) calc(50% + var(--largeur-page) * 0.23),
+        color-mix(in srgb, var(--iozy-bg) 26%, transparent) 100%
+      ),
+      linear-gradient(color-mix(in srgb, var(--iozy-bg) 85%, transparent), transparent 14%);
+  }
+}
+
 /* The one who invites and the one invited come side by side. */
 @keyframes rencontre {
   from {

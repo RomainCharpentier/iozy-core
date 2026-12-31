@@ -13,12 +13,12 @@
  *       that one is needed;</li>
  *   <li>an instance <b>closed</b> to new accounts does not offer to
  *       create one: the link would only open a refusal;</li>
- *   <li>"<b>visiter sans compte</b>" is always offered - there is nothing to
+ *   <li>"<b>voir le catalogue</b>" is always offered - there is nothing to
  *       authorize, and the catalog belongs to nobody.</li>
  * </ul>
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
@@ -42,6 +42,8 @@ const api = vi.hoisted(() => ({
 }))
 
 vi.mock('@/common/api/auth', () => api)
+const showcase = vi.hoisted(() => ({ listShowcase: vi.fn() }))
+vi.mock('@/common/api/showcase', async (original) => ({ ...(await original<object>()), ...showcase }))
 const friends = vi.hoisted(() => ({ acceptFriendInvitation: vi.fn() }))
 vi.mock('@/common/api/friends', () => friends)
 
@@ -61,10 +63,15 @@ async function ecran(etat: { aucunCompte: boolean; creationOuverte: boolean; ope
   // Nobody is signed in: this is the NORMAL situation in front of this gate.
   api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
   render(<AuthPage />, { wrapper: enrobage })
-  await waitFor(() => expect(api.lireEtatAuth).toHaveBeenCalled())
+  // The door stays shut until it knows what to offer.
+  await screen.findByRole('button', { name: 'Voir le catalogue' })
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  localStorage.clear()
+  showcase.listShowcase.mockResolvedValue([])
+})
 
 describe('which delivery is running', () => {
   it('can be read on the gate, without having to enter', async () => {
@@ -195,13 +202,27 @@ describe('an instance in service', () => {
 describe('an open sign-up', () => {
   async function signUp() {
     await ecran({ aucunCompte: false, creationOuverte: true, openSignup: true })
-    await userEvent.click(await screen.findByRole('button', { name: 'Créer un compte' }))
     expect(screen.queryByLabelText(/invitation/i)).not.toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'ana@example.com')
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
     await userEvent.type(screen.getByLabelText('Pseudo'), 'ana')
     await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
   }
+
+  it('opens on the sign-up for a new browser, on the sign-in once someone entered', async () => {
+    await ecran({ aucunCompte: false, creationOuverte: true, openSignup: true })
+    expect(screen.getByRole('heading', { name: 'Créer un compte' })).toBeInTheDocument()
+    api.seConnecter.mockResolvedValue({ id: 'u1', email: 'ana@example.com', pseudo: 'ana', admin: false })
+    await userEvent.click(screen.getByRole('button', { name: 'J’ai déjà un compte' }))
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'ana@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+    await waitFor(() => expect(retour.retournerApresConnexion).toHaveBeenCalled())
+    cleanup()
+
+    await ecran({ aucunCompte: false, creationOuverte: true, openSignup: true })
+    expect(screen.getByRole('heading', { name: 'Se connecter' })).toBeInTheDocument()
+  })
 
   it('says where the link went, and gives the form back to correct the address', async () => {
     api.creerCompte.mockResolvedValue(null)
@@ -319,12 +340,29 @@ describe('a refusal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
     expect(await screen.findByText('Adresse ou mot de passe incorrect.')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Visiter sans compte' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Voir le catalogue' }))
     expect(await screen.findByText('Le serveur ne répond pas.')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /Créer un compte avec une invitation/ }))
     expect(screen.queryByText('Le serveur ne répond pas.')).not.toBeInTheDocument()
     expect(screen.queryByText('Adresse ou mot de passe incorrect.')).not.toBeInTheDocument()
+  })
+})
+
+describe('the covers behind the door', () => {
+  it('are drawn, title included, for the ones the server has not', async () => {
+    showcase.listShowcase.mockResolvedValue(['berserk'])
+    await ecran({ aucunCompte: false, creationOuverte: false })
+
+    expect((await screen.findAllByText('Azul')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Berserk')).not.toBeInTheDocument()
+  })
+
+  it('never hold the form back', async () => {
+    showcase.listShowcase.mockReturnValue(new Promise(() => {}))
+    await ecran({ aucunCompte: false, creationOuverte: false })
+
+    expect(screen.getByLabelText('Adresse e-mail')).toBeInTheDocument()
   })
 })
 
@@ -381,14 +419,10 @@ describe('the sign-in', () => {
  * authorize, and nothing personal comes out of it.
  */
 describe('the visit without an account', () => {
-  it('is offered without condition, and says that it is read-only', async () => {
+  it('is offered without condition', async () => {
     await ecran({ aucunCompte: false, creationOuverte: false })
 
-    expect(await screen.findByRole('button', { name: 'Visiter sans compte' })).toBeInTheDocument()
-    // The constraint is written BEFORE entering: someone who discovers
-    // the application must know what they will be able to do, not guess it from a
-    // button that refuses.
-    expect(screen.getByText(/lecture seule/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Voir le catalogue' })).toBeInTheDocument()
   })
 
   it('opens the visit session without asking to type anything', async () => {
@@ -401,7 +435,7 @@ describe('the visit without an account', () => {
       invite: true,
     })
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Visiter sans compte' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir le catalogue' }))
 
     await waitFor(() => expect(api.entrerEnVisite).toHaveBeenCalled())
   })
@@ -423,7 +457,7 @@ describe('the return to the app that sent here', () => {
     expect(retour.retournerApresConnexion).not.toHaveBeenCalled()
 
     api.entrerEnVisite.mockResolvedValue({ id: null, email: null, pseudo: 'Visiteur', admin: false, invite: true })
-    await userEvent.click(await screen.findByRole('button', { name: 'Visiter sans compte' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir le catalogue' }))
     await waitFor(() => expect(retour.retournerApresConnexion).toHaveBeenCalledTimes(1))
   })
 })

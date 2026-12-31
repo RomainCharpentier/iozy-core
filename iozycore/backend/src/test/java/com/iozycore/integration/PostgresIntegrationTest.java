@@ -93,6 +93,7 @@ public abstract class PostgresIntegrationTest {
         registry.add("iozycore.edition-totals.backfill.enabled", () -> "false");
         registry.add("iozycore.board-game-expansions.backfill.enabled", () -> "false");
         registry.add("iozycore.video-game-franchises.backfill.enabled", () -> "false");
+        registry.add("iozycore.showcase.enabled", () -> "false");
         // Same for the release refresh: its catch-up pass would start minutes after the context.
         registry.add("iozycore.releases.refresh.enabled", () -> "false");
     }

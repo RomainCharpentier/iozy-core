@@ -60,6 +60,10 @@ iozycore:
       series-per-run: ${COVERS_BACKFILL_SERIES_PER_RUN:25}
       # Between two series that may reach the BnF, which limits the rate per address.
       pause-ms: 1500
+  showcase:
+    # The well-known covers behind the door, fetched once then read from the
+    # disk. Off on the e2e stack, like the release refresh: the page draws them.
+    enabled: ${SHOWCASE_ENABLED:${RELEASES_REFRESH_ENABLED:true}}
   ideas:
     # The ideas of the home page and what each one is about, found once a day for
     # each account before its visit (one or two questions to the model). Off on

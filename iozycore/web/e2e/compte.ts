@@ -41,7 +41,7 @@ export async function nouveauCompte(browser: Browser, pseudo: string) {
   await page.getByLabel('Pseudo').fill(pseudo)
   await page.getByLabel('Code d’invitation').fill(CODE_INVITATION)
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await page.getByRole('button', { name: 'Passer' }).click()
+  await page.getByRole('button', { name: 'Passer', exact: true }).click()
   await expect(page.getByRole('heading', { name: /Qu’est-ce que tu as/ })).toBeVisible()
   return { contexte, page }
 }

@@ -25,6 +25,9 @@ public interface Friendships {
 
     void accept(UUID requester, UUID addressee);
 
+    /** Friends at once: both said yes elsewhere. A request that waits between them is accepted. */
+    void befriend(UUID one, UUID other);
+
     /** Remove the link between two accounts, whoever asked: a request withdrawn, refused, or a friend removed. */
     void remove(UUID one, UUID other);
 }

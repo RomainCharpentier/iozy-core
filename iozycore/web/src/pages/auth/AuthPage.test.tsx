@@ -20,11 +20,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthPage } from './AuthPage'
 import { ConfirmEmailPage } from './ConfirmEmailPage'
+import { FriendInvitationPage } from './FriendInvitationPage'
+import { ToastProvider } from '@/common/components/Toast'
 import { ApiError } from '@/common/api/client'
 
 const api = vi.hoisted(() => ({
@@ -33,12 +35,15 @@ const api = vi.hoisted(() => ({
   seConnecter: vi.fn(),
   creerCompte: vi.fn(),
   confirmEmail: vi.fn(),
+  readFriendInvitation: vi.fn(),
   seDeconnecter: vi.fn(),
   entrerEnVisite: vi.fn(),
   resetPassword: vi.fn(),
 }))
 
 vi.mock('@/common/api/auth', () => api)
+const friends = vi.hoisted(() => ({ acceptFriendInvitation: vi.fn() }))
+vi.mock('@/common/api/friends', () => friends)
 
 const retour = vi.hoisted(() => ({ retournerApresConnexion: vi.fn() }))
 vi.mock('@/common/lib/retourApresConnexion', () => retour)
@@ -228,6 +233,78 @@ describe('the confirmation link', () => {
     expect(api.confirmEmail.mock.lastCall![0]).toBe('secret')
     expect(await screen.findByRole('alert')).toHaveTextContent('Ce lien n’est plus valable.')
     window.location.hash = ''
+  })
+})
+
+describe('the link of a friend', () => {
+  const TOM = { id: 'u2', email: 'tom@example.com', pseudo: 'tom', admin: false }
+
+  async function open(canCreateAccount = true) {
+    window.location.hash = '#secret'
+    api.lireEtatAuth.mockResolvedValue({ aucunCompte: false, creationOuverte: canCreateAccount, openSignup: canCreateAccount })
+    api.readFriendInvitation.mockResolvedValue({ pseudo: 'lea', avatarVersion: null, canCreateAccount })
+    friends.acceptFriendInvitation.mockResolvedValue(undefined)
+    render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={['/friend-invitation']}>
+          <Routes>
+            <Route path="/friend-invitation" element={<FriendInvitationPage />} />
+            <Route path="/" element={<p>accueil</p>} />
+          </Routes>
+        </MemoryRouter>
+      </ToastProvider>,
+      { wrapper: enrobage },
+    )
+    expect(await screen.findByRole('heading', { name: 'lea t’invite' })).toBeInTheDocument()
+  }
+  afterEach(() => {
+    window.location.hash = ''
+  })
+
+  it('takes one click with an account', async () => {
+    api.lireCompte.mockResolvedValue(TOM)
+    await open()
+    expect(friends.acceptFriendInvitation).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Devenir amis' }))
+
+    expect(await screen.findByText('accueil')).toBeInTheDocument()
+    expect(friends.acceptFriendInvitation).toHaveBeenCalledWith('secret')
+    expect(screen.getByText('lea et toi êtes amis')).toBeInTheDocument()
+  })
+
+  it('says when it is no longer valid', async () => {
+    api.lireCompte.mockResolvedValue(TOM)
+    api.lireEtatAuth.mockResolvedValue({ aucunCompte: false, creationOuverte: true, openSignup: true })
+    api.readFriendInvitation.mockRejectedValue(new ApiError(404, 'Introuvable'))
+    render(<MemoryRouter><ToastProvider><FriendInvitationPage /></ToastProvider></MemoryRouter>, { wrapper: enrobage })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ce lien n’est plus valable')
+  })
+
+  it('goes with the new account, and asks nothing more', async () => {
+    api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
+    api.creerCompte.mockResolvedValue(TOM)
+    await open()
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'tom@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    await userEvent.type(screen.getByLabelText('Pseudo'), 'tom')
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+
+    expect(await screen.findByText('accueil')).toBeInTheDocument()
+    expect(api.creerCompte.mock.lastCall![0]).toMatchObject({ codeInvitation: 'secret' })
+    expect(friends.acceptFriendInvitation).not.toHaveBeenCalled()
+  })
+
+  it('becomes a friend on signing in, and offers no account the link cannot create', async () => {
+    api.lireCompte.mockRejectedValue(new ApiError(401, 'Non connecté'))
+    api.seConnecter.mockResolvedValue(TOM)
+    await open(false)
+    expect(screen.queryByRole('button', { name: /Créer un compte/ })).not.toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'tom@example.com')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'un-mot-de-passe')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+
+    expect(await screen.findByText('accueil')).toBeInTheDocument()
+    expect(friends.acceptFriendInvitation).toHaveBeenCalledWith('secret')
   })
 })
 

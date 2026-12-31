@@ -1,5 +1,8 @@
 package com.iozycore.core.api.share;
 
+import com.iozycore.core.application.auth.AuthService;
+import com.iozycore.core.application.auth.FriendInvitations;
+import com.iozycore.core.application.auth.UtilisateurCourant;
 import com.iozycore.core.application.share.Friends;
 import com.iozycore.core.application.share.FriendsActivity;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,7 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -27,6 +32,8 @@ public class FriendsController {
 
     private final Friends friends;
     private final FriendsActivity activity;
+    private final FriendInvitations invitations;
+    private final UtilisateurCourant utilisateurCourant;
 
     @Operation(summary = "The friends, the requests received and the requests sent")
     @GetMapping
@@ -51,6 +58,24 @@ public class FriendsController {
     @GetMapping("/comments")
     public List<FriendsActivity.FriendComment> comments(@RequestParam UUID entityId) {
         return activity.commentsOn(entityId);
+    }
+
+    @Operation(summary = "A link that makes whoever uses it a friend: once, for a week. Its secret is shown here only")
+    @PostMapping("/invitations")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthService.Invitation invite() {
+        return invitations.create(utilisateurCourant.proprietaire());
+    }
+
+    public record InvitationToken(String token) {
+    }
+
+    @Operation(summary = "Become a friend of the author of a link. 404 when it is unknown, already used or a week old, "
+            + "400 for one's own")
+    @PostMapping("/invitations/accept")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void accept(@RequestBody InvitationToken link) {
+        invitations.accept(link.token(), utilisateurCourant.proprietaire());
     }
 
     @Operation(summary = "Ask an account to be friends, or accept when it already asked. "

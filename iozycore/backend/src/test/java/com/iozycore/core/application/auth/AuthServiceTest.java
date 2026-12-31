@@ -106,6 +106,21 @@ class AuthServiceTest {
         }
 
         @Override
+        public void addForFriend(String tokenHash, UUID createdBy, Instant expiresAt, Instant now) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<UUID> friendAuthor(String tokenHash, Instant now) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<UUID> consumeForFriend(String tokenHash, Instant now) {
+            return Optional.empty();
+        }
+
+        @Override
         public boolean isWaiting(String tokenHash, Instant now) {
             return links.containsKey(tokenHash) && now.isBefore(links.get(tokenHash));
         }

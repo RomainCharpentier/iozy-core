@@ -1,4 +1,4 @@
-import { del, get, put } from './client'
+import { del, get, post, put } from './client'
 import type { ActivityTileDto, FriendCommentDto, FriendDto, MyFriendsDto } from '@/common/types/share'
 
 /** The friends of the signed-in account, the requests it received and the ones it sent. */
@@ -24,6 +24,15 @@ export function searchMembers(text: string, signal?: AbortSignal): Promise<Frien
 /** Ask an account, or accept when it already asked. */
 export function addFriend(pseudo: string): Promise<void> {
   return put<void>(`/friends/${encodeURIComponent(pseudo)}`)
+}
+
+/** A link that makes whoever uses it a friend: once, for a week. */
+export function createFriendInvitation(): Promise<{ token: string; expiresAt: string }> {
+  return post('/friends/invitations')
+}
+
+export function acceptFriendInvitation(token: string): Promise<void> {
+  return post<void>('/friends/invitations/accept', { token })
 }
 
 /** Withdraw a request, refuse one, or remove a friend. */

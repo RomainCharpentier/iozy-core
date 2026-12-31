@@ -6,6 +6,8 @@ import { Brand } from '@/common/components/layout/Brand'
 import { Logo } from '@/common/components/layout/Logo'
 import { PiedDePage } from '@/common/components/layout/PiedDePage'
 import { useAuth } from '@/common/hooks/useAuth'
+import type { FriendInvitation } from '@/common/api/auth'
+import { InvitedBy } from './InvitedBy'
 
 /**
  * The gate, screen side.
@@ -32,7 +34,16 @@ import { useAuth } from '@/common/hooks/useAuth'
  * <p>Outside {@code AppShell}: someone who is not signed in must see
  * neither the navigation, nor any collection counter.
  */
-export function AuthPage({ invitation, onEntered }: { invitation?: string; onEntered?: () => void } = {}) {
+export function AuthPage({
+  invitation,
+  invitedBy,
+  onEntered,
+}: {
+  invitation?: string
+  /** The friend whose link was opened. */
+  invitedBy?: FriendInvitation
+  onEntered?: (way: 'created' | 'signed-in' | 'visit') => void
+} = {}) {
   const { aucunCompteSurLInstance, creationOuverte, openSignup, connexion, creation, visite } = useAuth()
   const [mode, setMode] = useState<'connexion' | 'creation' | null>(null)
   const [email, setEmail] = useState('')
@@ -64,9 +75,9 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
         motDePasse,
         pseudo: pseudo.trim(),
         codeInvitation: invitation || codeInvitation.trim() || undefined,
-      }, { onSuccess: (compte) => compte && onEntered?.() })
+      }, { onSuccess: (compte) => compte && onEntered?.('created') })
     } else {
-      connexion.mutate({ email: email.trim(), motDePasse }, { onSuccess: onEntered })
+      connexion.mutate({ email: email.trim(), motDePasse }, { onSuccess: () => onEntered?.('signed-in') })
     }
   }
 
@@ -91,6 +102,9 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(70%_60%_at_50%_0%,var(--color-accentTint),transparent_70%)]"
       />
+      {invitedBy ? (
+        <InvitedBy {...invitedBy} />
+      ) : (
       <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="flex flex-col items-center gap-4 font-display text-5xl font-bold tracking-[-0.03em] text-textPrimary">
           <Logo size={112} />
@@ -104,6 +118,7 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
             : 'Ta collection, ce qu’il te manque, et ce que vaut une annonce.'}
         </p>
       </div>
+      )}
 
       {linkSent ? (
         <div role="status" className={`flex flex-col items-center gap-3 text-center ${CLASSE_CARTE}`}>
@@ -244,7 +259,7 @@ export function AuthPage({ invitation, onEntered }: { invitation?: string; onEnt
             type="button"
             onClick={() => {
               clearRefusals()
-              visite.mutate(undefined, { onSuccess: onEntered })
+              visite.mutate(undefined, { onSuccess: () => onEntered?.('visit') })
             }}
             disabled={enCours}
             className="btn-secondaire"

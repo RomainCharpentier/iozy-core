@@ -34,7 +34,8 @@ class JpaAppUserRepositoryAdapter implements AppUserRepository {
 
     @Override
     public AppUser save(AppUser user) {
-        return toDomain(jpaRepository.save(toJpa(user)));
+        // Flushed: the friendship of a new account is written in SQL, in the same transaction.
+        return toDomain(jpaRepository.saveAndFlush(toJpa(user)));
     }
 
     @Override

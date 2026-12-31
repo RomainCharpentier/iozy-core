@@ -1,5 +1,6 @@
 package com.iozycore.integration.http;
 
+import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.domain.user.AccountMail;
 import com.iozycore.core.domain.user.AppUser;
 import com.iozycore.core.domain.user.AppUserRepository;
@@ -24,6 +25,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -120,6 +122,63 @@ class OpenSignupHttpContractTest extends PostgresIntegrationTest {
                         "email", "flood@example.com", "motDePasse", "un-mot-de-passe", "pseudo", "flood"))))
                 .andExpect(status().isTooManyRequests());
         assertThat(Mailbox.TEXTS).hasSize(5);
+    }
+
+    private String token(ResultActions answer) throws Exception {
+        return objectMapper.readTree(answer.andReturn().getResponse().getContentAsString()).get("token").asString();
+    }
+
+    private AppUserDetailsService.Principal member(String pseudo) {
+        return AppUserDetailsService.Principal.of(users.save(AppUser.nouveau(pseudo + "@example.com", "{noop}x", pseudo)));
+    }
+
+    private String friendLinkOf(AppUserDetailsService.Principal author) throws Exception {
+        return token(mockMvc.perform(post("/api/friends/invitations").with(user(author)).with(csrf()))
+                .andExpect(status().isCreated()));
+    }
+
+    private ResultActions accept(String link, AppUserDetailsService.Principal account) throws Exception {
+        return mockMvc.perform(post("/api/friends/invitations/accept").with(user(account)).with(csrf())
+                .contentType("application/json").content(objectMapper.writeValueAsString(Map.of("token", link))));
+    }
+
+    private ResultActions friendsOf(AppUserDetailsService.Principal account) throws Exception {
+        return mockMvc.perform(get("/api/friends").with(user(account)));
+    }
+
+    @Test
+    void a_friend_link_makes_a_friend_of_the_new_account_once_its_address_is_confirmed() throws Exception {
+        var lea = member("lea");
+        String link = friendLinkOf(lea);
+        send("friend-invitation", Map.of("token", link)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.pseudo").value("lea")).andExpect(jsonPath("$.canCreateAccount").value(true));
+
+        send("register", Map.of("email", "tom@example.com", "motDePasse", "un-mot-de-passe", "pseudo", "tom",
+                "codeInvitation", link)).andExpect(status().isAccepted());
+        friendsOf(lea).andExpect(jsonPath("$.friends").isEmpty());
+
+        send("confirm-email", Map.of("token", Mailbox.TEXTS.getFirst().replaceAll("(?s).*#(\\S+).*", "$1")))
+                .andExpect(status().isOk());
+        friendsOf(lea).andExpect(jsonPath("$.friends[0].pseudo").value("tom"));
+        send("friend-invitation", Map.of("token", link)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void a_friend_link_works_once_for_an_account_that_exists_and_answers_a_request_that_waits() throws Exception {
+        var lea = member("lea");
+        var tom = member("tom");
+        String link = friendLinkOf(lea);
+        accept(link, lea).andExpect(status().isBadRequest());
+        jdbc.update("INSERT INTO friendship (owner_id, friend_id) VALUES (?, ?)", tom.id(), lea.id());
+
+        accept(link, tom).andExpect(status().isNoContent());
+        friendsOf(tom).andExpect(jsonPath("$.friends[0].pseudo").value("lea")).andExpect(jsonPath("$.sent").isEmpty());
+        accept(link, member("eve")).andExpect(status().isNotFound());
+
+        // Friends already: a new link is not spent for nothing.
+        String second = friendLinkOf(lea);
+        accept(second, tom).andExpect(status().isNoContent());
+        accept(second, member("zoe")).andExpect(status().isNoContent());
     }
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor from(String address) {

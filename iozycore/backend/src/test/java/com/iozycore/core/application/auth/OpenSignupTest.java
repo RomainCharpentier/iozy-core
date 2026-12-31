@@ -63,14 +63,14 @@ class OpenSignupTest {
     private OpenSignup signup(boolean withoutEmail) {
         AuthService accounts = new AuthService(users, null, AuthServiceTest.ENCODEUR, "");
         users.save(AppUser.premier("first@example.com", "hash", "First"));
-        return new OpenSignup(accounts, users, waiting, mailbox, withoutEmail, "http://localhost:8081, " + SITE,
+        return new OpenSignup(accounts, users, waiting, mailbox, null, withoutEmail, "http://localhost:8081, " + SITE,
                 Clock.systemUTC());
     }
 
     @Test
     void the_account_exists_only_once_its_link_is_opened() {
         OpenSignup signup = signup(false);
-        assertThat(signup.signUp(" Ana@Example.com", "un-mot-de-passe", "ana", SITE)).isEmpty();
+        assertThat(signup.signUp(" Ana@Example.com", "un-mot-de-passe", "ana", null, SITE)).isEmpty();
         assertThat(users.findByEmail("ana@example.com")).isEmpty();
 
         Sent mail = mailbox.sent.getFirst();
@@ -87,21 +87,21 @@ class OpenSignupTest {
     @Test
     void a_known_address_is_told_to_its_owner_only() {
         OpenSignup signup = signup(false);
-        assertThat(signup.signUp("first@example.com", "un-mot-de-passe", "ana", SITE)).isEmpty();
+        assertThat(signup.signUp("first@example.com", "un-mot-de-passe", "ana", null, SITE)).isEmpty();
         assertThat(mailbox.sent.getFirst().text()).contains("déjà un").doesNotContain("#");
         assertThat(waiting.byHash).isEmpty();
     }
 
     @Test
     void the_link_never_leads_to_a_site_the_request_made_up() {
-        signup(false).signUp("ana@example.com", "un-mot-de-passe", "ana", "https://evil.example");
+        signup(false).signUp("ana@example.com", "un-mot-de-passe", "ana", null, "https://evil.example");
         assertThat(mailbox.sent.getFirst().text()).contains("http://localhost:8081/confirm-email#").doesNotContain("evil");
     }
 
     @Test
     void a_pseudo_taken_meanwhile_opens_nothing() {
         OpenSignup signup = signup(false);
-        signup.signUp("ana@example.com", "un-mot-de-passe", "ana", SITE);
+        signup.signUp("ana@example.com", "un-mot-de-passe", "ana", null, SITE);
         users.save(AppUser.nouveau("other@example.com", "hash", "Ana"));
         assertThatThrownBy(() -> signup.confirm(mailbox.sent.getFirst().token()))
                 .isInstanceOf(AuthService.CreationRefusee.class).hasMessageContaining("pseudo");
@@ -112,9 +112,9 @@ class OpenSignupTest {
     void a_local_machine_opens_the_account_at_once() {
         mailbox.configured = false;
         OpenSignup signup = signup(true);
-        assertThat(signup.signUp("ana@example.com", "un-mot-de-passe", "ana", SITE)).isPresent();
+        assertThat(signup.signUp("ana@example.com", "un-mot-de-passe", "ana", null, SITE)).isPresent();
         assertThat(mailbox.sent).isEmpty();
-        assertThatThrownBy(() -> signup.signUp("ana@example.com", "un-mot-de-passe", "bob", SITE))
+        assertThatThrownBy(() -> signup.signUp("ana@example.com", "un-mot-de-passe", "bob", null, SITE))
                 .isInstanceOf(AuthService.CreationRefusee.class);
     }
 
@@ -123,7 +123,7 @@ class OpenSignupTest {
         mailbox.configured = false;
         OpenSignup signup = signup(false);
         assertThat(signup.isOpen()).isFalse();
-        assertThatThrownBy(() -> signup.signUp("ana@example.com", "un-mot-de-passe", "ana", SITE))
+        assertThatThrownBy(() -> signup.signUp("ana@example.com", "un-mot-de-passe", "ana", null, SITE))
                 .isInstanceOf(AuthService.CreationInterdite.class);
     }
 }

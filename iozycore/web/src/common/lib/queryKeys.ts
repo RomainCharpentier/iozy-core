@@ -65,6 +65,7 @@ export const queryKeys = {
   /** The public page by pseudo, and its owner's open/closed switch. */
   publicProfile: (pseudo: string) => ['share', 'profile', pseudo] as const,
   profileVisibility: ['share', 'profile-visibility'] as const,
+  friendInvitation: (token: string) => ['friend-invitation', token] as const,
   mySpace: ['share', 'my-space'] as const,
   friends: ['share', 'friends'] as const,
   /** Under `friends` on purpose: a friend accepted or removed changes the wall. */

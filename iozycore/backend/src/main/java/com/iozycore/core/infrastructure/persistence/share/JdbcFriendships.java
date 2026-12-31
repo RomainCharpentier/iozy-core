@@ -47,6 +47,14 @@ public class JdbcFriendships implements Friendships {
     }
 
     @Override
+    public void befriend(UUID one, UUID other) {
+        accept(one, other);
+        accept(other, one);
+        jdbc.update("INSERT INTO friendship (owner_id, friend_id, accepted_at) VALUES (?, ?, now()) ON CONFLICT DO NOTHING",
+                one, other);
+    }
+
+    @Override
     public void remove(UUID one, UUID other) {
         jdbc.update("DELETE FROM friendship WHERE (owner_id = ? AND friend_id = ?) OR (owner_id = ? AND friend_id = ?)",
                 one, other, other, one);

@@ -158,12 +158,12 @@ public class AuthService {
     }
 
     /** The rules of the form, and a free pseudo. Says nothing of the address: see {@link OpenSignup}. */
-    PendingSignup prepare(String email, String password, String pseudo) {
+    PendingSignup prepare(String email, String password, String pseudo, String friendInvitation) {
         String address = requireEmail(email);
         requireStrongEnough(password);
         String name = requirePseudo(pseudo);
         requireFreePseudo(name);
-        return new PendingSignup(address, encodeur.encode(password), name);
+        return new PendingSignup(address, encodeur.encode(password), name, friendInvitation);
     }
 
     /** Never the first account: that one needs neither an invitation nor a confirmation. */

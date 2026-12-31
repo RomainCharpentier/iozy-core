@@ -4999,3 +4999,13 @@ Demande du propriétaire (2026-12-31) : « pense ensuite à l'onboarding, prése
 - Pas de visite guidée ni de phrase qui explique : chaque carte ouvre la vraie page. Une carte qui n'aurait rien de vrai à montrer n'apparaît pas.
 - Sans œuvre ajoutée, « Terminer » mène à la collection, comme avant.
 - Vérifié : tests, écrans à 390, 1 280, 1 920 et 2 560 px avec un compte simulé. Pas vérifié : les parcours e2e, un vrai nouveau compte.
+
+## Lot 534 : le lien qui ajoute un ami
+
+Demande du propriétaire (2026-12-31) : « pouvoir faire un lien d'invitation pour qqn et que ça l'ajoute direct en ami ».
+
+- « Inviter un ami », sur le profil et à la fin de l'arrivée, donne un lien `/friend-invitation#secret`, valable une fois, pendant 7 jours. Le créer vaut accord : personne n'a de demande à valider.
+- Sans compte, la page montre qui invite et crée le compte. L'amitié se fait à la création ; avec confirmation par e-mail, à l'ouverture du lien reçu (`pending_signup.friend_invitation`, V71). Avec un compte, un clic, ou la connexion.
+- Le lien ne contourne rien : l'adresse se confirme toujours, et sur une instance fermée seul le lien d'un administrateur crée un compte.
+- Enregistrer un compte l'écrit maintenant tout de suite (`saveAndFlush`) : l'amitié est écrite en SQL dans la même transaction.
+- Vérifié : parcours HTTP complets en test, écrans à 390, 1 280 et 1 920 px avec des réponses simulées, un vrai lien inconnu. Pas vérifié : deux vrais comptes, les parcours e2e.

@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Euro } from 'lucide-react'
 import { listToBuy } from '@/common/api/purchases'
+import { createFriendInvitation } from '@/common/api/friends'
 import { myAvatarAddress } from '@/common/api/share'
 import { AvatarCompte } from '@/common/components/AvatarCompte'
+import { InvitationLink } from '@/common/components/InvitationLink'
 import { Jaquette } from '@/common/components/Jaquette'
 import { NombreAnime } from '@/common/components/NombreAnime'
 import { Rangee, type Objet } from '@/common/components/Rangee'
@@ -105,7 +107,11 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
                 <AvatarCompte pseudo={compte?.pseudo ?? ''} src={myAvatarAddress(compte?.avatarVersion)} />
               </span>
             }
-          />
+          >
+            <div className="relative z-10">
+              <InvitationLink label="Inviter un ami" path="friend-invitation" create={createFriendInvitation} />
+            </div>
+          </Card>
         </div>
       </div>
       {toBuy.isError && <p role="status" className="text-sm text-textDim">Tes manques n’ont pas pu être chargés.</p>}

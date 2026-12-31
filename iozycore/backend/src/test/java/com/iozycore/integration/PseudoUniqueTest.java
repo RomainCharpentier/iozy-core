@@ -5,6 +5,7 @@ import com.iozycore.core.domain.user.AppUserRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.UUID;
 
@@ -40,13 +41,12 @@ class PseudoUniqueTest extends PostgresIntegrationTest {
         comptes.save(new AppUser(UUID.randomUUID(), "un-" + pseudo + "@example.com", "hache", pseudo, false, null));
         entityManager.flush();
 
-        comptes.save(new AppUser(UUID.randomUUID(), "deux-" + pseudo + "@example.com", "hache",
-                pseudo.toUpperCase(), false, null));
+        AppUser second = new AppUser(UUID.randomUUID(), "deux-" + pseudo + "@example.com", "hache",
+                pseudo.toUpperCase(), false, null);
 
-        // The flush is explicit: without it, the write would wait for the end of the
-        // transaction and the failure would fall outside the test, where nobody
-        // links it anymore to what it checks.
-        assertThatThrownBy(entityManager::flush).isInstanceOf(Exception.class);
+        // Saving an account writes it at once: the refusal comes from here.
+        assertThatThrownBy(() -> comptes.save(second)).isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("app_user_pseudo_unique");
     }
 
     @Test

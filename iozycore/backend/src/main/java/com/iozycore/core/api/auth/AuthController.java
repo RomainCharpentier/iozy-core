@@ -4,9 +4,11 @@ import com.iozycore.core.application.admin.GestionDesComptes;
 import com.iozycore.core.application.auth.AccountProfile;
 import com.iozycore.core.application.auth.AppUserDetailsService;
 import com.iozycore.core.application.auth.AuthService;
+import com.iozycore.core.application.auth.FriendInvitations;
 import com.iozycore.core.application.auth.Invite;
 import com.iozycore.core.application.auth.OpenSignup;
 import com.iozycore.core.application.auth.Visite;
+import com.iozycore.core.domain.share.AccountAvatar;
 import com.iozycore.core.domain.user.AccountMail;
 import com.iozycore.core.domain.user.AccountPreferences;
 import com.iozycore.core.domain.user.AppUser;
@@ -35,6 +37,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -86,6 +89,8 @@ public class AuthController {
     private final AccountProfile profile;
     private final GestionDesComptes accounts;
     private final OpenSignup signup;
+    private final FriendInvitations friendInvitations;
+    private final AccountAvatar avatars;
 
     /** The state of an instance, for a client that does not yet know what to show. */
     /** @param openSignup an account can be created without an invitation */
@@ -213,8 +218,10 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody CreationRequete requete, HttpServletRequest requeteHttp,
                                       HttpServletResponse reponseHttp) {
-        boolean invited = requete.codeInvitation() != null && !requete.codeInvitation().isBlank();
-        if (!invited && signup.isOpen() && !comptes.aucunCompte()) {
+        // A friend link says who to befriend: it does not replace the confirmation of the address.
+        boolean byCode = requete.codeInvitation() != null && !requete.codeInvitation().isBlank()
+                && !friendInvitations.isWaiting(requete.codeInvitation());
+        if (!byCode && signup.isOpen() && !comptes.aucunCompte()) {
             return signUp(requete, requeteHttp, reponseHttp);
         }
         String inviteKey = "invite|" + requeteHttp.getRemoteAddr();
@@ -224,7 +231,7 @@ public class AuthController {
         AppUser compte;
         boolean wrongCodeGiven = false;
         try {
-            compte = comptes.creer(requete.email(), requete.motDePasse(), requete.pseudo(),
+            compte = friendInvitations.createAccount(requete.email(), requete.motDePasse(), requete.pseudo(),
                     requete.codeInvitation());
         } catch (AuthService.InvalidInviteCode wrongCode) {
             wrongCodeGiven = true;
@@ -262,7 +269,7 @@ public class AuthController {
         }
         try {
             var opened = signup.signUp(request.email(), request.motDePasse(), request.pseudo(),
-                    httpRequest.getHeader("Origin"));
+                    request.codeInvitation(), httpRequest.getHeader("Origin"));
             if (opened.isEmpty()) {
                 return ResponseEntity.accepted().body(new ConfirmationSent(true));
             }
@@ -275,6 +282,23 @@ public class AuthController {
         } catch (AccountMail.NotSent notSent) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, notSent.getMessage());
         }
+    }
+
+    public record FriendInvitationToken(String token) {
+    }
+
+    /** @param canCreateAccount whether the link is enough for someone who has no account */
+    public record FriendInvitation(String pseudo, Long avatarVersion, boolean canCreateAccount) {
+    }
+
+    /** A POST that changes nothing: the secret of the link must stay out of the addresses, and so of the logs. */
+    @Operation(summary = "Who made a friend link. 404 when it is unknown, already used or a week old")
+    @PostMapping("/friend-invitation")
+    public FriendInvitation friendInvitation(@RequestBody FriendInvitationToken link) {
+        AppUser author = friendInvitations.author(link.token());
+        return new FriendInvitation(author.pseudo(),
+                avatars.updatedAt(author.id()).map(Instant::toEpochMilli).orElse(null),
+                signup.isOpen() || author.admin());
     }
 
     public record EmailConfirmation(String token) {

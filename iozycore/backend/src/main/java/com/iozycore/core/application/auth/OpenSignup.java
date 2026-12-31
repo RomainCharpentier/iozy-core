@@ -37,23 +37,25 @@ public class OpenSignup {
     private final AppUserRepository users;
     private final PendingSignupRepository pending;
     private final AccountMail mail;
+    private final FriendInvitations friends;
     private final boolean withoutEmail;
     private final List<String> sites;
     private final Clock clock;
 
     @Autowired
     public OpenSignup(AuthService accounts, AppUserRepository users, PendingSignupRepository pending, AccountMail mail,
-                      @Value("${auth.signup-without-email:false}") boolean withoutEmail,
+                      FriendInvitations friends, @Value("${auth.signup-without-email:false}") boolean withoutEmail,
                       @Value("${web.allowed-origins}") String allowedOrigins) {
-        this(accounts, users, pending, mail, withoutEmail, allowedOrigins, Clock.systemUTC());
+        this(accounts, users, pending, mail, friends, withoutEmail, allowedOrigins, Clock.systemUTC());
     }
 
     OpenSignup(AuthService accounts, AppUserRepository users, PendingSignupRepository pending, AccountMail mail,
-               boolean withoutEmail, String allowedOrigins, Clock clock) {
+               FriendInvitations friends, boolean withoutEmail, String allowedOrigins, Clock clock) {
         this.accounts = accounts;
         this.users = users;
         this.pending = pending;
         this.mail = mail;
+        this.friends = friends;
         this.withoutEmail = withoutEmail;
         this.sites = Arrays.stream(allowedOrigins.split(",")).map(String::strip).filter(s -> !s.isEmpty()).toList();
         this.clock = clock;
@@ -68,15 +70,17 @@ public class OpenSignup {
      * address that has an account gets the same answer, and a message that
      * says so: only its owner learns it.
      *
+     * @param friendToken the friend link they came with, or null
      * @param origin the site the request comes from; only a known one goes into the link
      */
-    public Optional<AppUser> signUp(String email, String password, String pseudo, String origin) {
+    public Optional<AppUser> signUp(String email, String password, String pseudo, String friendToken, String origin) {
         if (!isOpen()) {
             throw new AuthService.CreationInterdite("La création de compte est fermée sur cette instance.");
         }
-        PendingSignup asked = accounts.prepare(email, password, pseudo);
+        PendingSignup asked = accounts.prepare(email, password, pseudo,
+                friendToken == null ? null : FriendInvitations.hash(friendToken));
         if (withoutEmail) {
-            return Optional.of(accounts.open(asked));
+            return Optional.of(open(asked));
         }
         String site = sites.contains(origin) ? origin : sites.getFirst();
         if (users.findByEmail(asked.email()).isPresent()) {
@@ -110,6 +114,14 @@ public class OpenSignup {
     public AppUser confirm(String token) {
         PendingSignup asked = pending.consume(AuthService.hashOf(token == null ? "" : token), clock.instant())
                 .orElseThrow(() -> new IllegalArgumentException("Ce lien n'est plus valable : crée ton compte à nouveau."));
-        return accounts.open(asked);
+        return open(asked);
+    }
+
+    private AppUser open(PendingSignup asked) {
+        AppUser account = accounts.open(asked);
+        if (asked.friendInvitation() != null) {
+            friends.use(asked.friendInvitation(), account.id());
+        }
+        return account;
     }
 }

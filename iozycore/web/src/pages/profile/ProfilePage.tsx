@@ -3,10 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/common/hooks/useAuth'
+import { createFriendInvitation } from '@/common/api/friends'
 import { getMySpace, myAvatarAddress } from '@/common/api/share'
 import { jaquetteDeFond, showsNothing } from '@/common/lib/espacePartage'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
+import { InvitationLink } from '@/common/components/InvitationLink'
 import { EspacePartage } from '@/common/components/EspacePartage'
 import { Squelette } from '@/common/components/Squelette'
 import { ChoixFavoris } from './ChoixFavoris'
@@ -36,7 +38,8 @@ export function ProfilePage() {
           lienFiche
           onChooseFavorites={() => setChoosing(true)}
           actions={
-            showsNothing(espace.data) ? (
+            <div className="flex flex-col items-center gap-2.5">
+              {showsNothing(espace.data) ? (
               <Link to="/add" className="btn-primaire">
                 <Plus size={18} aria-hidden="true" />
                 Ajouter une œuvre
@@ -48,7 +51,9 @@ export function ProfilePage() {
                   Choisir mes favoris
                 </button>
               )
-            )
+            )}
+              <InvitationLink centered label="Inviter un ami" path="friend-invitation" create={createFriendInvitation} />
+            </div>
           }
         />
       ) : espace.isError ? (

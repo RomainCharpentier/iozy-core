@@ -98,6 +98,19 @@ export async function creerCompte(params: {
   return 'confirmationSent' in answer ? null : answer
 }
 
+/** Who made a friend link; `canCreateAccount`: the link is enough for someone who has no account. */
+export interface FriendInvitation {
+  pseudo: string
+  avatarVersion: number | null
+  canCreateAccount: boolean
+}
+
+export async function readFriendInvitation(token: string): Promise<FriendInvitation> {
+  // Often the very first call of a browser: this one brings the anti-CSRF token a POST needs.
+  await lireEtatAuth()
+  return post<FriendInvitation>('/auth/friend-invitation', { token })
+}
+
 /** Opens the account of a confirmation link, and signs in. */
 export function confirmEmail(token: string): Promise<Compte> {
   return post<Compte>('/auth/confirm-email', { token })

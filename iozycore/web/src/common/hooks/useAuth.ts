@@ -97,6 +97,8 @@ export function useAuth() {
     queryClient.setQueryData(queryKeys.auth.compte, nouveau)
     queryClient.clear()
     queryClient.setQueryData(queryKeys.auth.compte, nouveau)
+    // Before the next render: signing in from a visit may write at once (the link of a friend).
+    declarerVisiteEnCours(nouveau?.invite ?? false)
     // Opened from another app of the site (IozyTest): back to it, signed in.
     if (nouveau) retournerApresConnexion()
   }

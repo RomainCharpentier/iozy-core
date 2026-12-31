@@ -4943,3 +4943,28 @@ Demande du propriétaire (2026-12-30) : « où est l'édition Prestige ? », pui
 - Collector, Limitée, Spéciale, Anniversaire : quelques tomes seulement. Leurs trous ne manquent pas, et leur plus haut numéro n'est plus pris pour un total.
 - Regarder une édition n'est pas la suivre : l'accueil et Mes manques comptent toujours la même. Le choix est dans l'adresse (`?edition=`). La page n'a plus qu'une édition affichée, au lieu de deux (grille et volet) ; `editionComptee`, copie de la règle du serveur, est retirée.
 - Vérifié sur :8081 à 390, 1 280 et 1 920 px (captures à réponses simulées), et la vraie réponse du serveur pour les trois éditions de Berserk. Pas vérifié : les parcours e2e, Zen, un ajout avec un vrai compte.
+
+## Lot 528 : les jaquettes qui manquaient encore
+
+Demande du propriétaire (2026-12-31) : « il manque quoi pour rendre l'app attractive ? », puis « fais tout ». Trois lots : les images, l'arrivée, le rendez-vous.
+
+- Frieren n'avait aucune image : son titre au catalogue, « Frieren: Beyond Journey's End », est inconnu de la BnF. Quand le titre entier ne donne rien, la recherche reprend sans le sous-titre, avec l'auteur. Plus de tomes que le total connu : c'est la série mère d'une dérivée, rien n'est gardé.
+- L'image d'un vieux tirage est morte à la BnF. `MangaCoverBackfill` demande alors l'ISBN du tome à Open Library (`CoversByIsbn`), une requête par série.
+- `CHAIN_VERSION` 4 : chaque série est relue une fois.
+- Sur les données réelles : Monster 9 sur 9, Vinland Saga 10 sur 10, Frieren 9 sur 12, Berserk 3 sur 6. Aucune source libre n'a trouvé l'image des autres à ce jour ; le rattrapage réessaie toutes les heures.
+
+## Lot 529 : arriver avec une photo de son étagère
+
+- Première case de l'écran d'arrivée : des tranches dans un viseur, « Photographier mon étagère ». Le petit bouton quitte alors la ligne de recherche.
+- Le compte rendu de l'import montre les jaquettes des séries avec leurs tomes, au lieu d'une liste de lignes.
+
+## Lot 530 : prévenu le jour de la sortie
+
+Deuxième pas de N-04 (notification web).
+
+- « Me prévenir le jour même » sur le calendrier des sorties, « Rappel de sortie » dans les réglages. Le choix vaut pour un navigateur, car l'autorisation lui appartient. Rien ne s'affiche là où il ne peut pas en recevoir.
+- Un message par jour au plus, entre 9 h et 21 h, pour un tome manquant ou voulu dont le jour est connu. Il ouvre la fiche, ou le calendrier s'il y a plusieurs sorties.
+- Le message part vide : le navigateur lit le texte sur sa propre session. Google, Mozilla et Apple n'apprennent pas ce que quelqu'un collectionne. Session fermée : « Une sortie aujourd'hui ».
+- V68 : `release_reminder` (un navigateur par ligne) et `push_key` (la paire de clés, tirée au premier usage). `REMINDERS_ENABLED=false` coupe tout.
+- Limites : un navigateur l'exige en HTTPS ou sur `localhost` ; sur iPhone, l'app doit être sur l'écran d'accueil.
+- Vérifié : une vraie notification reçue par Zen à travers le service de Mozilla, envoyée par le code du serveur ; captures à 390, 1 280 et 1 920 px. Pas vérifié : la tâche planifiée un vrai jour de sortie, Chrome, un téléphone, les parcours e2e, un vrai import de photo.

@@ -74,6 +74,8 @@ L'échelle d'effort et les priorités sont les mêmes que dans [06](06-ameliorat
 ## N-04 - Être prévenu des sorties
 
 > **Révision (2026-12-04)** : gardée. Son premier pas devient le compteur de l'onglet Sorties (A-21).
+>
+> **Livré (2026-12-31, lot 530)** : la notification web, le jour de la sortie. Pas prévus : le résumé de la semaine, ntfy.
 
 - **Constat (vérifié)** : aucune notification. Le flux d'agenda est le seul canal sortant. Le journal du projet note « Suivi et notifications : non construit ».
 - **Besoin** : ne pas avoir à ouvrir l'app pour savoir qu'un tome sort.

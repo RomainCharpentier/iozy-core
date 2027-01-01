@@ -267,7 +267,7 @@ public class EditionTotalBackfill {
                 textOf(entity, "titleRomaji"));
         String author = Optional.ofNullable(textOf(entity, "mangaka")).orElse("");
         return tomeSearchService.searchVolumes(type, entity.title(), author, false, excluded,
-                positiveNumber(entity.attributes().get("totalVolumes")));
+                positiveNumber(entity.attributes().get("totalVolumes")), textOf(entity, "malId"));
     }
 
     /** Through the linker, like a volume added by hand; the row it found or created, null when another series owns it. */

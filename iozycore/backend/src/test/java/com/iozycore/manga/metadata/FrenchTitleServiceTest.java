@@ -3,6 +3,7 @@ package com.iozycore.manga.metadata;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
 import org.junit.jupiter.api.Test;
@@ -83,6 +84,43 @@ class FrenchTitleServiceTest {
     }
 
     @Test
+    void never_guesses_from_the_author_for_a_series_it_can_look_up_by_its_id() {
+        FakeMetadataProvider catalogue = new FakeMetadataProvider(List.of(candidate("Claymore", "583")));
+        FrenchTitleService service = new FrenchTitleService(List.of(catalogue),
+                List.of(new FakeFrenchTitleProvider(Optional.of(FrenchTitleMatch.authorOnly("Claymore, Volume")))));
+
+        assertThat(service.findFrenchTitle(MANGA, "Angel Densetsu", "Norihiro Yagi", List.of(), "838")).isEmpty();
+        assertThat(service.findFrenchTitle(MANGA, "Angel Densetsu", "Norihiro Yagi")).contains("Claymore, Volume");
+
+        // Nor from a word of the title, when the source that knows every name said no, or did not answer.
+        FrenchTitleProvider guessing = new FakeFrenchTitleProvider(Optional.of(FrenchTitleMatch.seriesMatched("Fairy Tail")));
+        FrenchTitleProvider knowing = new FakeFrenchTitleProvider(Optional.empty()) {
+            @Override
+            public boolean knowsSeriesById() {
+                return true;
+            }
+
+            @Override
+            public Optional<FrenchTitleMatch> findFrenchTitle(String query, String author, List<String> excluded, String malId) {
+                if ("down".equals(malId)) {
+                    throw new SourceUnavailableException("down");
+                }
+                return Optional.empty();
+            }
+        };
+        FrenchTitleService both = new FrenchTitleService(List.of(catalogue), List.of(knowing, guessing));
+        assertThat(both.findFrenchTitle(MANGA, "Fairy Tail: 100 Years Quest", "Hiro Mashima", List.of(), "114701")).isEmpty();
+        assertThat(both.findFrenchTitle(MANGA, "Fairy Tail: 100 Years Quest", "Hiro Mashima", List.of(), "down")).isEmpty();
+        assertThat(both.findFrenchTitle(MANGA, "Fairy Tail: 100 Years Quest", "Hiro Mashima")).contains("Fairy Tail");
+        // A title that translates this one, and not its beginning alone nor another book, is kept.
+        FrenchTitleProvider right = new FakeFrenchTitleProvider(Optional.of(FrenchTitleMatch.seriesMatched("Arifureta - De zéro à héros")));
+        FrenchTitleService withRight = new FrenchTitleService(List.of(catalogue), List.of(knowing, right));
+        assertThat(withRight.findFrenchTitle(MANGA, "Arifureta Shokugyou de Sekai Saikyou", "Ryou Shirakome", List.of(), "96528"))
+                .contains("Arifureta - De zéro à héros");
+        assertThat(withRight.findFrenchTitle(MANGA, "Another Title", "Ryou Shirakome", List.of(), "1")).isEmpty();
+    }
+
+    @Test
     void drops_an_author_only_french_title_that_is_the_catalogued_title_of_another_work() {
         // The original bug: "Vagabond" (Takehiko Inoue) was pre-filled
         // as "Slam Dunk", his other manga - catalogued as is under another
@@ -94,7 +132,7 @@ class FrenchTitleServiceTest {
                 new FakeFrenchTitleProvider(Optional.of(FrenchTitleMatch.authorOnly("Slam Dunk")));
         FrenchTitleService service = new FrenchTitleService(List.of(catalogue), List.of(frenchTitleProvider));
 
-        Optional<String> result = service.findFrenchTitle(MANGA, "Vagabond", "Takehiko Inoue", List.of(), "656");
+        Optional<String> result = service.findFrenchTitle(MANGA, "Vagabond", "Takehiko Inoue");
 
         assertThat(result).isEmpty();
     }
@@ -113,7 +151,7 @@ class FrenchTitleServiceTest {
                 new FakeFrenchTitleProvider(Optional.of(FrenchTitleMatch.authorOnly("Bucket List of the Dead")));
         FrenchTitleService service = new FrenchTitleService(List.of(catalogue), List.of(frenchTitleProvider));
 
-        Optional<String> result = service.findFrenchTitle(MANGA, "Zom 100", "Haro Aso", List.of(), "122392");
+        Optional<String> result = service.findFrenchTitle(MANGA, "Zom 100", "Haro Aso");
 
         assertThat(result).contains("Bucket List of the Dead");
     }
@@ -149,12 +187,12 @@ class FrenchTitleServiceTest {
         FrenchTitleService service = new FrenchTitleService(
                 List.of(new FakeMetadataProvider(List.of()), frenchCatalogue), List.of(frenchTitleProvider));
 
-        Optional<String> result = service.findFrenchTitle(MANGA, "Delicious in Dungeon", "Ryoko Kui", List.of(), "88089");
+        Optional<String> result = service.findFrenchTitle(MANGA, "Delicious in Dungeon", "Ryoko Kui");
 
         assertThat(result).contains("Gloutons et Dragons");
         // With the catalogue switched off, nothing can check the guess any more.
         assertThat(new FrenchTitleService(List.of(frenchCatalogue), List.of(frenchTitleProvider))
-                .findFrenchTitle(MANGA, "Delicious in Dungeon", "Ryoko Kui", List.of(), "88089")).isEmpty();
+                .findFrenchTitle(MANGA, "Delicious in Dungeon", "Ryoko Kui")).isEmpty();
     }
 
     @Test
@@ -299,7 +337,7 @@ class FrenchTitleServiceTest {
         }
     }
 
-    private static final class FakeFrenchTitleProvider implements FrenchTitleProvider {
+    private static class FakeFrenchTitleProvider implements FrenchTitleProvider {
         private final Optional<FrenchTitleMatch> result;
         int callCount = 0;
 

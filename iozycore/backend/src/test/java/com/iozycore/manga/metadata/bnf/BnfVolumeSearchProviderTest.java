@@ -16,14 +16,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BnfVolumeSearchProviderTest {
 
     @Test
-    void tries_the_author_as_given_then_without_long_vowels_then_the_family_name_alone() {
+    void tries_the_author_in_both_spellings_at_once_then_the_family_name_alone() {
         assertThat(BnfVolumeSearchProvider.queriesFor("Berserk", "Kentarou Miura")).containsExactly(
-                "bib.title all \"Berserk\" and bib.author all \"Kentarou Miura\"",
-                "bib.title all \"Berserk\" and bib.author all \"Kentaro Miura\"",
+                "bib.title all \"Berserk\" and (bib.author all \"Kentarou Miura\" or bib.author all \"Kentaro Miura\")",
                 "bib.title all \"Berserk\" and bib.author all \"Miura\"");
         assertThat(BnfVolumeSearchProvider.queriesFor("Spy x Family", "Tatsuya Endou")).containsExactly(
-                "bib.title all \"Spy x Family\" and bib.author all \"Tatsuya Endou\"",
-                "bib.title all \"Spy x Family\" and bib.author all \"Tatsuya Endo\"",
+                "bib.title all \"Spy x Family\" and (bib.author all \"Tatsuya Endou\" or bib.author all \"Tatsuya Endo\")",
                 "bib.title all \"Spy x Family\" and bib.author all \"Endo\"");
     }
 
@@ -49,7 +47,7 @@ class BnfVolumeSearchProviderTest {
         // (Glénat, from May 2024) - not found on Google Books
         // whatever the wording tried, but well referenced here
         // thanks to legal deposit.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Dragon Ball</mxc:subfield>
@@ -80,7 +78,7 @@ class BnfVolumeSearchProviderTest {
         // 200$h) appears in the same search results as the
         // records of specific volumes - nothing to propose, unlike the
         // numbered volumes that follow.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Dragon ball</mxc:subfield>
@@ -115,13 +113,13 @@ class BnfVolumeSearchProviderTest {
                 </mxc:datafield>
                 """.formatted(statement));
 
-        assertThat(new BnfVolumeSearchProvider().parse(xml, "Berserk")).singleElement()
+        assertThat(new BnfVolumeSearchProvider(null).parse(xml, "Berserk")).singleElement()
                 .extracting(VolumeCandidate::edition).isEqualTo(edition);
     }
 
     @Test
     void falls_back_to_the_publisher_when_no_collection_name_remains() throws Exception {
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Death Note</mxc:subfield>
@@ -145,7 +143,7 @@ class BnfVolumeSearchProviderTest {
         // "édition"/"edition" accented or not depending on the record, otherwise
         // forming several distinct edition tabs for a single real
         // publisher.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String withoutAccent = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Fairy Tail</mxc:subfield>
@@ -176,7 +174,7 @@ class BnfVolumeSearchProviderTest {
         // distinct from "Pika Édition" despite normalizes_the_edition_or_accented_word...
         // above - the final \b of this first relaxation never validated
         // a word boundary between "n" and the "s" of the plural.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Blue Period</mxc:subfield>
@@ -201,7 +199,7 @@ class BnfVolumeSearchProviderTest {
         // was not enough, without ever needing a fuzzy prefix like
         // Google Books (the BnF $a stays the full title, not a
         // longer title to prefix).
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Card captor Sakura</mxc:subfield>
@@ -217,7 +215,7 @@ class BnfVolumeSearchProviderTest {
 
     @Test
     void excludes_a_known_spin_off_series_flagged_via_related_series_fragments() throws Exception {
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Dragon Ball</mxc:subfield>
@@ -237,7 +235,7 @@ class BnfVolumeSearchProviderTest {
 
     @Test
     void ignores_an_unrelated_title_that_does_not_match_the_series_searched() throws Exception {
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Dragonboule</mxc:subfield>
@@ -252,7 +250,7 @@ class BnfVolumeSearchProviderTest {
 
     @Test
     void returns_empty_when_there_are_no_records() throws Exception {
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
 
         List<VolumeCandidate> result = provider.parse(realResponse(""), "Dragon Ball");
 
@@ -286,7 +284,7 @@ class BnfVolumeSearchProviderTest {
         // the anime, which the BnF attaches to the series through its collection, and which
         // mangacollec never counted among the volumes. Eleven of these novels
         // made a "Hachette jeunesse" edition of One Piece.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse(ROMAN_SANS_COLLECTION + """
                 <mxc:datafield tag="410" ind1=" " ind2="|">
                   <mxc:subfield code="t">Bibliothèque verte</mxc:subfield>
@@ -300,7 +298,7 @@ class BnfVolumeSearchProviderTest {
     void garde_un_tome_rattache_par_sa_collection_quand_ce_n_est_pas_une_collection_de_romans() throws Exception {
         // The same attachment through 225 without a children's novel mark stays
         // a volume: this is the path of the first Dragon Ball and Boruto.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
 
         List<VolumeCandidate> result = provider.parse(realResponse(ROMAN_SANS_COLLECTION), "One Piece");
 
@@ -316,7 +314,7 @@ class BnfVolumeSearchProviderTest {
         // Measured on 2026-09-06: "Naruto, grand livre d'Uzumaki" T1 and T2
         // (Kana) took the place of volumes 1 and 2, sent into a
         // separate "Kana (2002)" by the split by ISBN.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Naruto</mxc:subfield>
@@ -336,7 +334,7 @@ class BnfVolumeSearchProviderTest {
     void garde_un_tome_dont_le_sous_titre_n_est_ni_une_edition_ni_un_produit_derive() throws Exception {
         // "Grande chance", T21 of Jujutsu Kaisen: a volume subtitle
         // (batch 131), always a volume of the edition of its publisher.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = realResponse("""
                 <mxc:datafield tag="200" ind1="1" ind2=" ">
                   <mxc:subfield code="a">Jujutsu Kaisen</mxc:subfield>
@@ -364,7 +362,7 @@ class BnfVolumeSearchProviderTest {
         // volumes 1 and 2; the split by ISBN then sent the real ones
         // into a separate "Kana (2002)". A $e shared by several volumes
         // whose series already has the numbers is another work.
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         String xml = plusieursNotices(
                 tome("Naruto", null, "1"), tome("Naruto", null, "2"), tome("Naruto", null, "3"),
                 tome("Naruto", "Konoha shinden / the steam ninja scrolls", "Tome 1"),
@@ -388,14 +386,14 @@ class BnfVolumeSearchProviderTest {
                 <mxc:datafield tag="215" ind1=" " ind2=" "><mxc:subfield code="a">1 vol. (208 p.)</mxc:subfield></mxc:datafield>
                 <mxc:datafield tag="214\"""");
 
-        assertThat(new BnfVolumeSearchProvider().parse(plusieursNotices(box, volume), "One Piece"))
+        assertThat(new BnfVolumeSearchProvider(null).parse(plusieursNotices(box, volume), "One Piece"))
                 .extracting(VolumeCandidate::volumeNumber).containsExactly(2);
     }
 
     /** Zipang 30 and 31 start with the same wrong ISBN; Vampire Knight writes its subtitle in $i, My Hero Academia in 225$i. */
     @Test
     void an_isbn_of_two_volumes_gives_way_to_their_own_and_a_subtitle_is_read_where_it_is_written() throws Exception {
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null);
         assertThat(provider.parse(plusieursNotices(
                 record("200a", "Zipang", "200h", "30", "010a", "978-2-505-01320-4", "010a", "978-2-505-01220-7"),
                 record("200a", "Zipang", "200h", "31", "010a", "978-2-505-01320-4", "010a", "978-2-505-01221-4"),
@@ -427,7 +425,7 @@ class BnfVolumeSearchProviderTest {
         String french = plusieursNotices(record("200a", "Pour le pire", "200h", "1"), record("200a", "Pour le pire", "200h", "2"),
                 record("200a", "Pour le pire", "200h", "3"));
         List<String> asked = new ArrayList<>();
-        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider() {
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider(null) {
             @Override
             List<String> ask(String seriesTitle, List<String> queries) {
                 asked.addAll(queries);
@@ -477,7 +475,7 @@ class BnfVolumeSearchProviderTest {
     }
 
     private static List<String> volumes(String title, List<String> otherWorks, String... records) throws Exception {
-        return new BnfVolumeSearchProvider().parse(plusieursNotices(records), title, otherWorks).stream()
+        return new BnfVolumeSearchProvider(null).parse(plusieursNotices(records), title, otherWorks).stream()
                 .map(volume -> volume.edition() + " " + volume.volumeNumber()).toList();
     }
 
@@ -533,6 +531,25 @@ class BnfVolumeSearchProviderTest {
                 record("200a", "Pokémon", "200e", "la grande aventure", "200e", "Diamant &amp; Perle", "200h", "1"),
                 record("200a", "Pokémon", "200e", "la grande aventure", "200e", "Diamant et Perle", "200h", "2")))
                 .containsExactlyInAnyOrder("Kana 1", "Arc Or Et Argent 1", "Arc Or Et Argent 2", "Arc Diamant Et Perle 1", "Arc Diamant Et Perle 2");
+    }
+
+    @Test
+    void the_record_of_a_whole_series_confirms_its_volumes_with_a_title_of_their_own() throws Exception {
+        assertThat(volumes("Vigilante: my hero academia illegals", List.of(), record("200a", "Vigilante", "200e", "my hero academia illegals"),
+                record("200a", "Je suis là !", "461t", "Vigilante", "461v", "1"), record("200a", "Condamnation", "461t", "Vigilante", "461v", "2")))
+                .containsExactly("Kana 1", "Kana 2");
+    }
+
+    @Test
+    void a_sequel_does_not_take_the_volumes_of_the_series_it_is_named_after() throws Exception {
+        String[] books = {record("200a", "Boruto", "200e", "two blue vortex", "200h", "1", "461t", "Boruto", "461v", "1"),
+                record("200a", "Boruto", "200e", "two blue vortex", "200h", "2", "461t", "Boruto", "461v", "2"),
+                record("200a", "Kawaki", "461t", "Boruto", "461v", "1"), record("200a", "Ao", "461t", "Boruto", "461v", "2"),
+                record("200a", "Kara", "461t", "Boruto", "461v", "9")};
+        assertThat(volumes("Boruto: Two Blue Vortex", List.of(), books)).containsExactly("Kana 1", "Kana 2");
+        // Nor its name in France.
+        assertThat(BnfVolumeSearchProvider.frenchTitle(List.of(plusieursNotices(record("200a", "Fairy tail", "200e", "100 years quest",
+                "200h", "15", "454t", "Fairy Tail 100 Years Quest"))), "Fairy Tail: 100 Years Quest")).isEmpty();
     }
 
     @Test

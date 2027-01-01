@@ -174,7 +174,7 @@ public class MangaCoverBackfill {
                     Optional.ofNullable(textOf(entity, "titleEnglish")).orElse(textOf(entity, "originalTitle")),
                     textOf(entity, "titleRomaji"));
             VolumeSearchResult result = tomeSearchService.searchVolumes(type, entity.title(), authorOf(entity), false,
-                    excluded, totalVolumesOf(entity));
+                    excluded, totalVolumesOf(entity), textOf(entity, "malId"));
             set += apply(type, entity, missing, result.volumes());
             if (result.providerUnavailable() && result.volumes().isEmpty()) {
                 // A silent provider stops the run only once nothing comes

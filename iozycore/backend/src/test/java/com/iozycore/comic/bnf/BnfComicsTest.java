@@ -30,7 +30,7 @@ class BnfComicsTest {
     private static final BnfRecord FIRST = album("40000001", "34307115", 1, "La magicienne trahie", "1980", "9782803604036", "");
     private static final BnfRecord SECOND = album("40000007", "34307115", 2, "L'île des mers gelées", "1981", "", "");
     private static final BnfRecord POLINA = new BnfRecord("cb42000000x", "Polina", "", List.of("Vivès"), "Casterman", "2011", "9782203026131",
-            "fre", "", null, "", "", false, "", List.of("txt", "sti"), "", List.of("805"), false);
+            "fre", "", null, "", "", false, "", List.of("txt", "sti"), "", List.of("805"), false, List.of());
 
     private final List<String> asked = new ArrayList<>();
     private boolean silent;

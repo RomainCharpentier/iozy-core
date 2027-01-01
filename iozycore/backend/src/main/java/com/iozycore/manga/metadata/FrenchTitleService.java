@@ -1,6 +1,7 @@
 package com.iozycore.manga.metadata;
 
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
@@ -104,20 +105,38 @@ public class FrenchTitleService {
      */
     private Optional<String> resolveFrenchTitle(EntityType entityType, String query, String author,
                                                  List<String> excludedTitleFragments, String externalId) {
+        boolean hasId = externalId != null && !externalId.isBlank();
+        boolean unknownByItsNames = false;
         String authorOnlyTitle = null;
         for (FrenchTitleProvider provider : frenchTitleProviders) {
             if (!provider.supports(entityType)) {
                 continue;
             }
-            Optional<FrenchTitleMatch> match = provider.findFrenchTitle(query, author, excludedTitleFragments);
+            Optional<FrenchTitleMatch> match;
+            try {
+                match = provider.findFrenchTitle(query, author, excludedTitleFragments, externalId);
+            } catch (SourceUnavailableException e) {
+                log.warn("No French title for '{}': {}", query, e.getMessage());
+                if (hasId && provider.knowsSeriesById()) {
+                    // The original title is right, a guess would be kept with the work.
+                    return Optional.empty();
+                }
+                continue;
+            }
             if (match.isEmpty()) {
+                unknownByItsNames |= hasId && provider.knowsSeriesById();
                 continue;
             }
             FrenchTitleMatch found = match.get();
+            if (unknownByItsNames && !translates(found.title(), query)) {
+                continue;
+            }
             if (found.confidence() == FrenchTitleMatch.Confidence.SERIES_MATCHED) {
                 return Optional.of(found.title());
             }
-            if (authorOnlyTitle == null) {
+            // A series with an id is looked up under all its names: a guess would only be another book of the author,
+            // "Claymore" for "Angel Densetsu".
+            if (authorOnlyTitle == null && !hasId) {
                 authorOnlyTitle = found.title();
             }
         }
@@ -182,6 +201,16 @@ public class FrenchTitleService {
             return true;
         }
         return false;
+    }
+
+    /**
+     * "Arifureta - De zéro à héros" keeps a word of "Arifureta Shokugyou de Sekai Saikyou" and adds its own. "Chainsaw
+     * Man" keeps none of "Fujimoto Tatsuki Tanpenshuu", "Fairy Tail" adds none to "Fairy Tail: 100 Years Quest".
+     */
+    private static boolean translates(String title, String original) {
+        List<String> originalWords = List.of(normalize(original).split(" +"));
+        List<String> words = List.of(normalize(title).split(" +"));
+        return words.stream().anyMatch(word -> word.length() > 4 && originalWords.contains(word)) && !originalWords.containsAll(words);
     }
 
     private static boolean isQueriedSeries(MetadataCandidate candidate, String query, String externalId) {

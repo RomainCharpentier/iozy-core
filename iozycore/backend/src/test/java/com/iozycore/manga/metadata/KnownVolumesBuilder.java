@@ -39,7 +39,7 @@ import java.util.stream.IntStream;
 class KnownVolumesBuilder {
 
     private final ObjectMapper json = new ObjectMapper();
-    private final BnfVolumeSearchProvider bnf = new BnfVolumeSearchProvider();
+    private final BnfVolumeSearchProvider bnf = new BnfVolumeSearchProvider(null);
     private final SudocVolumes sudoc = new SudocVolumes();
 
     @Test

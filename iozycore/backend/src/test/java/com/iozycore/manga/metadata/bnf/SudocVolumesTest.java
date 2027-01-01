@@ -11,7 +11,7 @@ class SudocVolumesTest {
     @Test
     void reads_the_open_records_with_the_rules_of_the_bnf_and_leaves_the_ones_made_elsewhere() throws Exception {
         String page = "<srw:records>" + record("12", "978-2-37287-496-0", "Abes") + record("13", "978-2-37287-512-7", "OCLC") + "</srw:records>";
-        assertThat(new BnfVolumeSearchProvider().parse(List.of(SudocVolumes.asBnf(page)), "The Ancient Magus Bride", List.of()))
+        assertThat(new BnfVolumeSearchProvider(null).parse(List.of(SudocVolumes.asBnf(page)), "The Ancient Magus Bride", List.of()))
                 .singleElement().satisfies(book -> {
                     assertThat(book.volumeNumber()).isEqualTo(12);
                     assertThat(book.isbn()).isEqualTo("978-2-37287-496-0");

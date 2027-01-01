@@ -81,9 +81,9 @@ public class VolumeLookup {
                 entityType, query.malId(), query.originalTitle(), query.titleRomaji());
         VolumeSearchResult result = query.deepSearch()
                 ? tomeSearchService.searchAdditionalEditions(entityType, query.title(), query.author(), excluded,
-                        query.totalVolumes())
+                        query.totalVolumes(), query.malId())
                 : tomeSearchService.searchVolumes(entityType, query.title(), query.author(), reload, excluded,
-                        query.totalVolumes());
+                        query.totalVolumes(), query.malId());
         Set<String> ownedKeys = ownedVolumeKeys(query.entityTypeId(), query.title());
         // Sorted by number, and the sort is STABLE: editions keep the order of
         // their first appearance (the provider's one first), only the volumes are

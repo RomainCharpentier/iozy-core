@@ -121,6 +121,9 @@ public class OpenLibraryFrenchTitleProvider implements FrenchTitleProvider {
         }
 
         for (String keyword : significantWords(query)) {
+            if (author.toLowerCase().contains(keyword.toLowerCase())) {
+                continue; // "Fujimoto Tatsuki Tanpenshuu": the name of its author finds all his books
+            }
             Optional<String> byKeyword = search(combine(author, keyword), excludedTitleFragments, false);
             if (byKeyword.isPresent()) {
                 return byKeyword.map(FrenchTitleMatch::seriesMatched);

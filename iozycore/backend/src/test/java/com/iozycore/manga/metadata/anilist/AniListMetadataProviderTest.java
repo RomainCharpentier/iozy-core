@@ -1,6 +1,7 @@
 package com.iozycore.manga.metadata.anilist;
 
 import com.iozycore.core.metadata.MetadataCandidate;
+import com.iozycore.manga.metadata.SeriesNames;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -40,6 +41,22 @@ class AniListMetadataProviderTest {
             assertThat(pick.fromMalId()).isEqualTo("2");
             assertThat(pick.votes()).isEqualTo(300);
         });
+    }
+
+    @Test
+    void the_names_of_a_series_are_the_latin_ones_and_its_authors_not_its_helpers() throws Exception {
+        String body = """
+                { "data": { "Page": { "media": [ {
+                  "title": { "romaji": "Gokushufudou", "english": null }, "synonyms": ["La voie du tablier", "極主夫道", "Путь"],
+                  "staff": { "edges": [
+                    { "role": "Story & Art", "node": { "name": { "full": "Kousuke Oono", "alternative": ["Kosuke Ono (大野)", "ono"] } } },
+                    { "role": "Story Assistance (Vol 9)", "node": { "name": { "full": "Some Helper", "alternative": [] } } },
+                    { "role": "Original Creator", "node": { "name": { "full": "Conan Doyle", "alternative": [] } } } ] } } ] } } }
+                """;
+
+        assertThat(new AniListMetadataProvider().parseNames(body)).contains(new SeriesNames(
+                List.of("Gokushufudou", "La voie du tablier"), List.of("Kousuke Oono", "Kosuke Ono")));
+        assertThat(new AniListMetadataProvider().parseNames("{ \"data\": { \"Page\": { \"media\": [] } } }")).isEmpty();
     }
 
     @Test

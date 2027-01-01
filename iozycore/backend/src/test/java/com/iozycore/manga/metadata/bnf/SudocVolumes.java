@@ -36,7 +36,7 @@ public final class SudocVolumes {
     private static final List<String> OPEN_MAKERS = List.of("abes", "bnf", "bn", "fr-751131015");
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-    private final BnfVolumeSearchProvider reader = new BnfVolumeSearchProvider();
+    private final BnfVolumeSearchProvider reader = new BnfVolumeSearchProvider(null);
 
     public List<VolumeCandidate> search(String title, String author, List<String> otherWorks) {
         List<String> pages = new ArrayList<>();

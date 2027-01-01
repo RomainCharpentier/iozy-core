@@ -172,7 +172,7 @@ public class MangaReleaseRefresh implements ReleaseRefreshSource {
                     Optional.ofNullable(textOf(entity, "titleEnglish")).orElse(textOf(entity, "originalTitle")),
                     textOf(entity, "titleRomaji"));
             TomeSearchService.CalendarRefresh outcome = tomeSearchService.refreshUnlessUnavailable(type, entity.title(),
-                    authorOf(entity), excluded, totalVolumesOf(entity));
+                    authorOf(entity), excluded, totalVolumesOf(entity), textOf(entity, "malId"));
             if (outcome == TomeSearchService.CalendarRefresh.REFRESHED) {
                 lastUnwrittenAttempt.remove(key);
             } else {

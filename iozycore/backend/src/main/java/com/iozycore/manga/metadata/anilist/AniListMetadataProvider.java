@@ -1,6 +1,7 @@
 package com.iozycore.manga.metadata.anilist;
 
 import com.iozycore.manga.metadata.MangaSources;
+import com.iozycore.manga.metadata.SeriesNames;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -18,8 +19,12 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * The MAIN provider for manga search: AniList
@@ -98,6 +103,19 @@ public class AniListMetadataProvider implements MetadataProvider {
               }
             }""";
 
+    private static final String NAMES_QUERY = """
+            query ($id: Int) {
+              Page(perPage: 1) {
+                media(idMal: $id, type: MANGA) {
+                  title { romaji english }
+                  synonyms
+                  staff(perPage: 12) { edges { role node { name { full alternative } } } }
+                }
+              }
+            }""";
+    /** "Story & Art", "Story (vols 1-4)", "Art": not "Story Assistance", nor the "Original Creator" of a novel. */
+    private static final Pattern AUTHOR_ROLE = Pattern.compile("(?:Story|Art)\\s*(?:&|\\(|$)");
+
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
@@ -143,6 +161,43 @@ public class AniListMetadataProvider implements MetadataProvider {
      */
     public List<ReaderPick> pickedByReadersOf(List<Integer> malIds) {
         return ask(READERS_QUERY, Map.of("ids", malIds), this::parseReaderPicks);
+    }
+
+    /**
+     * Every name of a manga and of its authors, from its MyAnimeList id. The synonyms often hold the French title.
+     *
+     * @throws SourceUnavailableException when AniList did not answer
+     */
+    public Optional<SeriesNames> namesOf(String malId) {
+        return malId.matches("\\d{1,9}") ? ask(NAMES_QUERY, Map.of("id", Integer.valueOf(malId)), this::parseNames) : Optional.empty();
+    }
+
+    /** Package-private for the tests. */
+    Optional<SeriesNames> parseNames(String body) throws Exception {
+        JsonNode media = objectMapper.readTree(body).path("data").path("Page").path("media").path(0);
+        if (media.isMissingNode()) {
+            return Optional.empty();
+        }
+        Set<String> titles = new LinkedHashSet<>();
+        titles.add(media.path("title").path("romaji").asString(""));
+        titles.add(media.path("title").path("english").asString(""));
+        media.path("synonyms").forEach(name -> titles.add(name.asString("")));
+        Set<String> authors = new LinkedHashSet<>();
+        for (JsonNode edge : media.path("staff").path("edges")) {
+            if (AUTHOR_ROLE.matcher(edge.path("role").asString("")).lookingAt()) {
+                JsonNode name = edge.path("node").path("name");
+                authors.add(name.path("full").asString(""));
+                name.path("alternative").forEach(other -> authors.add(other.asString("").replaceAll("\\(.*?\\)", "").trim()));
+            }
+        }
+        // A French library writes neither kanji nor Cyrillic; "Ikko" is too short to name one person.
+        return Optional.of(new SeriesNames(titles.stream().filter(AniListMetadataProvider::isLatin).toList(),
+                authors.stream().filter(name -> isLatin(name) && name.length() > 3).toList()));
+    }
+
+    private static boolean isLatin(String text) {
+        return !text.isBlank() && text.codePoints().filter(Character::isLetter)
+                .allMatch(letter -> Character.UnicodeScript.of(letter) == Character.UnicodeScript.LATIN);
     }
 
     private interface Reader<T> {

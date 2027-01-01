@@ -1,6 +1,7 @@
 package com.iozycore.manga.metadata.bnf;
 
 import com.iozycore.core.domain.shared.Barcodes;
+import com.iozycore.manga.metadata.FrenchSeries;
 import com.iozycore.manga.metadata.MangaSources;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.VolumeCandidate;
@@ -8,6 +9,7 @@ import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.metadata.general.BnfRecords;
 import com.iozycore.manga.metadata.VolumeSearchProvider;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -80,6 +82,7 @@ import java.util.stream.Stream;
 // same volume, its record is authoritative; Google Books only brings the
 // cover (see TomeSearchService.fusionnerTome).
 @Order(1)
+@RequiredArgsConstructor
 @Slf4j
 public class BnfVolumeSearchProvider implements VolumeSearchProvider {
 
@@ -101,6 +104,8 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     private static final Pattern SEASON = Pattern.compile("(?iu)[\\s,.:-]+saison\\s+(\\d{1,2})[\\s.]*$", Pattern.MULTILINE);
     private static final Pattern NUMBER_IN_TITLE = Pattern.compile("(?iu)[\\s,:-]+(?:tome|volume|vol\\.?|t\\.?)\\s*(\\d{1,3})\\s*$");
     private static final Pattern ANNEE = Pattern.compile("(1[89]\\d{2}|20\\d{2})");
+
+    private final BnfSeriesFinder finder;
 
     @Override
     public boolean supports(EntityType entityType) {
@@ -129,6 +134,16 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             log.warn("BnF answer not readable for '{}': {}", seriesTitle, e.getMessage());
             throw new SourceUnavailableException("La BnF n'a pas répondu : " + e.getMessage());
         }
+    }
+
+    @Override
+    public boolean knowsSeriesById() {
+        return true;
+    }
+
+    @Override
+    public Optional<FrenchSeries> findSeries(String malId) {
+        return finder.find(malId);
     }
 
     /** The name in France of a series: the one of its records, or the title itself when volumes bear it. */
@@ -184,11 +199,13 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
 
     /**
      * 454$t - the original title. "Natsume Arata no Kekkon" finds its eleven records, all named "Pour le pire": the
-     * name most of them bear, 461$t for a volume with a title of its own. Empty when it is the title asked for.
+     * name most of them bear, 461$t for a volume with a title of its own. Empty when it is the title asked for, and
+     * when they all have the same subtitle: "Fairy tail" + "100 years quest" is not "Fairy Tail" (see BnfSeriesFinder).
      */
     static Optional<String> frenchTitle(List<String> pages, String originalTitle) throws Exception {
         String original = originalTitleKey(originalTitle);
         Map<String, List<String>> names = new LinkedHashMap<>();
+        Map<String, Set<String>> subtitles = new HashMap<>();
         for (String page : pages) {
             NodeList records = read(page).getElementsByTagName("mxc:record");
             for (int i = 0; i < records.getLength(); i++) {
@@ -201,11 +218,15 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
                         .flatMap(field -> subfields(field, "t").stream()).anyMatch(said -> originalTitleKey(said).equals(original))) {
                     String plain = NUMBER_IN_TITLE.matcher(name).replaceFirst("").trim();
                     names.computeIfAbsent(originalTitleKey(plain), key -> new ArrayList<>()).add(plain);
+                    String subtitle = title == null ? null : subfield(title, "e");
+                    subtitles.computeIfAbsent(originalTitleKey(plain), key -> new HashSet<>())
+                            .add(subtitle == null ? "" : normalizeForComparison(subtitle));
                 }
             }
         }
         return names.entrySet().stream().max(Comparator.comparingInt(name -> name.getValue().size()))
-                .filter(name -> !name.getKey().equals(original)).map(name -> name.getValue().getFirst());
+                .filter(name -> !name.getKey().equals(original))
+                .filter(name -> subtitles.get(name.getKey()).size() > 1 || subtitles.get(name.getKey()).contains("")).map(name -> name.getValue().getFirst());
     }
 
     private static String originalTitleKey(String title) {
@@ -276,12 +297,15 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         return null;
     }
 
-    private static String buildQuery(String seriesTitle, String author) {
+    /** @param spellings the same author, as the BnF may write them */
+    private static String buildQuery(String seriesTitle, String... spellings) {
         String query = "bib.title all \"" + nomDeSerie(seriesTitle).replace("\"", " ") + "\"";
-        if (author != null && !author.isBlank()) {
-            query += " and bib.author all \"" + author.replace("\"", "") + "\"";
+        List<String> authors = Stream.of(spellings).filter(author -> author != null && !author.isBlank()).distinct()
+                .map(author -> "bib.author all \"" + author.replace("\"", "") + "\"").toList();
+        if (authors.isEmpty()) {
+            return query;
         }
-        return query;
+        return query + " and " + (authors.size() == 1 ? authors.getFirst() : "(" + String.join(" or ", authors) + ")");
     }
 
     /**
@@ -293,20 +317,20 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
      * and its {@code all} match is literal: the first query finds NOTHING,
      * and the series stayed without any volume (measured on 2026-10-31:
      * "Kentarou Miura" 0 records, "Kentaro Miura" 64; "Tatsuya Endou" 0,
-     * "Tatsuya Endo" 30). So, after the name as given: the name with its
-     * long vowels simplified, then the family name alone, simplified. Never
+     * "Tatsuya Endo" 30). Both spellings are asked at once, as one series may
+     * bear the two: "Boy's Abyss" is "Minenami Ryou" on 4 volumes, "Minenami,
+     * Ryō" on 14. Then the family name alone, simplified. Never
      * the title alone: "Monster" is 2,334 records and "Kingdom" 6,511, a
      * request that is too wide, not a series. A query that finds nothing
      * costs one request and answers at once.
      */
     static List<String> queriesFor(String seriesTitle, String author) {
         List<String> queries = new ArrayList<>();
-        queries.add(buildQuery(seriesTitle, author));
-        if (author != null && !author.isBlank()) {
+        if (author == null || author.isBlank()) {
+            queries.add(buildQuery(seriesTitle));
+        } else {
             String simplified = sansVoyellesLongues(author);
-            if (!queries.contains(buildQuery(seriesTitle, simplified))) {
-                queries.add(buildQuery(seriesTitle, simplified));
-            }
+            queries.add(buildQuery(seriesTitle, author, simplified));
             String[] mots = simplified.trim().split("\\s+");
             String nomDeFamille = mots[mots.length - 1];
             if (mots.length > 1 && !queries.contains(buildQuery(seriesTitle, nomDeFamille))) {
@@ -379,8 +403,13 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         } else {
             arcs.forEach((arc, books) -> parSousTitre.computeIfAbsent(normalizeForComparison(arc), key -> new ArrayList<>()).addAll(books));
         }
+        // Two numbers twice: the series under this name is another run. "Boruto" confirms "Two Blue Vortex", and its
+        // volumes "Kawaki" or "Ao" are those of "Naruto Next Generations".
+        Set<Integer> confirmed = candidates.stream().map(VolumeCandidate::volumeNumber).collect(Collectors.toSet());
+        boolean anotherRun = differes.stream().map(differe -> differe.getValue().volumeNumber()).distinct()
+                .filter(confirmed::contains).count() > 1;
         for (Map.Entry<String, VolumeCandidate> differe : differes) {
-            if (seriesConfirmees.contains(differe.getKey())) {
+            if (!anotherRun && seriesConfirmees.contains(differe.getKey())) {
                 candidates.add(differe.getValue());
             }
         }
@@ -611,9 +640,9 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
                 continue;
             }
             // A record that carries the subtitle in clear confirms its 461 series
-            // for the volumes on hold.
-            if (sousTitreConsomme >= 0 && serie != null && !sousTitreCherche.isEmpty()) {
-                seriesConfirmees.add(normalizeForComparison(serie));
+            // for the volumes on hold. The record of "Vigilante" as a whole has no 461, it is the series.
+            if (sousTitreConsomme >= 0 && !sousTitreCherche.isEmpty()) {
+                seriesConfirmees.add(normalizeForComparison(serie == null ? rawTitle : serie));
             }
 
             // 200$h: volume number, in a dedicated MARC field - never a

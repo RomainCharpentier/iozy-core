@@ -1,10 +1,11 @@
 package com.iozycore.manga.metadata.bnf;
 
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.metadata.SourceUnavailableException;
+import com.iozycore.manga.metadata.FrenchSeries;
 import com.iozycore.manga.metadata.FrenchTitleMatch;
 import com.iozycore.manga.metadata.FrenchTitleProvider;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -18,7 +19,6 @@ import java.util.Optional;
 @Component
 @Order(0)
 @RequiredArgsConstructor
-@Slf4j
 class BnfFrenchTitleProvider implements FrenchTitleProvider {
 
     private final BnfVolumeSearchProvider bnf;
@@ -29,15 +29,28 @@ class BnfFrenchTitleProvider implements FrenchTitleProvider {
     }
 
     @Override
+    public boolean knowsSeriesById() {
+        return true;
+    }
+
+    @Override
     public Optional<FrenchTitleMatch> findFrenchTitle(String query, String author, List<String> excludedTitleFragments) {
-        if (query == null || query.isBlank() || author == null || author.isBlank()) {
-            return Optional.empty();
-        }
+        return findFrenchTitle(query, author, excludedTitleFragments, null);
+    }
+
+    @Override
+    public Optional<FrenchTitleMatch> findFrenchTitle(String query, String author, List<String> excludedTitleFragments, String malId) {
         try {
-            return bnf.frenchTitleOf(query, author).map(FrenchTitleMatch::seriesMatched);
+            Optional<String> title = query == null || query.isBlank() || author == null || author.isBlank()
+                    ? Optional.empty() : bnf.frenchTitleOf(query, author);
+            if (title.isEmpty() && malId != null && !malId.isBlank()) {
+                title = bnf.findSeries(malId).map(FrenchSeries::title);
+            }
+            return title.map(FrenchTitleMatch::seriesMatched);
+        } catch (SourceUnavailableException e) {
+            throw e;
         } catch (Exception e) {
-            log.warn("No French title from the BnF for '{}': {}", query, e.getMessage());
-            return Optional.empty();
+            throw new SourceUnavailableException("BnF answer not readable: " + e.getMessage(), e);
         }
     }
 }

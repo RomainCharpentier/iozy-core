@@ -72,8 +72,9 @@ public class TomeSearchService {
      * 7 = a subtitle written in $i, the second ISBN of a record when the first is another volume's.
      * 8 = the barcode in 073$a, when the ISBN is another volume's.
      * 9 = a series asked by its original title, found under its French one.
+     * 10 = a series found from all its names when its title finds nothing.
      */
-    public static final int CHAIN_VERSION = 9;
+    public static final int CHAIN_VERSION = 10;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly
@@ -209,6 +210,12 @@ public class TomeSearchService {
      */
     public VolumeSearchResult searchVolumes(EntityType entityType, String seriesTitle, String author, boolean forceRefresh,
                                             List<String> excludedTitleFragments, Integer totalVolumes) {
+        return searchVolumes(entityType, seriesTitle, author, forceRefresh, excludedTitleFragments, totalVolumes, null);
+    }
+
+    /** @param malId the MyAnimeList id of the series, or null: it finds the French name when the title has no volume */
+    public VolumeSearchResult searchVolumes(EntityType entityType, String seriesTitle, String author, boolean forceRefresh,
+                                            List<String> excludedTitleFragments, Integer totalVolumes, String malId) {
         String normalizedTitle = normalize(seriesTitle);
         String normalizedAuthor = normalize(author == null ? "" : author);
         String cacheKey = entityType.id() + "|" + normalizedTitle + "|" + normalizedAuthor;
@@ -248,7 +255,7 @@ public class TomeSearchService {
             // Nothing stored and nobody to ask: not an answer, so not taken as "none".
             return new VolumeSearchResult(List.of(), true);
         }
-        QueryOutcome outcome = queryProviders(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes);
+        QueryOutcome outcome = queryProviders(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes, malId);
         List<VolumeCandidate> result = finaliser(outcome.volumes());
         boolean providerUnavailable = outcome.providerUnavailable();
         // An empty list IS cached (unlike barcodeCache/
@@ -299,8 +306,32 @@ public class TomeSearchService {
      * a homonym never comes in. More volumes than the series has: it is the main series of a spin-off.
      */
     private QueryOutcome queryProviders(EntityType entityType, String seriesTitle, String author,
-                                        List<String> excludedTitleFragments, Integer totalVolumes) {
+                                        List<String> excludedTitleFragments, Integer totalVolumes, String malId) {
         QueryOutcome whole = queryByTitle(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes);
+        boolean incomplete = whole.volumes().isEmpty() || hasHoles(whole.volumes())
+                || totalVolumes != null && numbers(whole.volumes()) < totalVolumes;
+        if (malId != null && !malId.isBlank() && incomplete) {
+            // Its other author may sign the missing volumes: "Overlord" says Oshio on 14 of its 16.
+            for (VolumeSearchProvider provider : volumeSearchProviders) {
+                if (!provider.supports(entityType) || !provider.knowsSeriesById()) {
+                    continue;
+                }
+                try {
+                    Optional<FrenchSeries> series = provider.findSeries(malId);
+                    if (series.isPresent()) {
+                        QueryOutcome named = queryByTitle(entityType, series.get().title(), series.get().author(),
+                                excludedTitleFragments, totalVolumes);
+                        whole = new QueryOutcome(numbers(named.volumes()) > numbers(whole.volumes()) ? named.volumes() : whole.volumes(),
+                                whole.providerUnavailable() || named.providerUnavailable());
+                    }
+                    // Looked up under all its names. Without its subtitle, "Fairy Tail: 100 Years Quest" is another series.
+                    return whole;
+                } catch (SourceUnavailableException e) {
+                    log.warn("No French name for the series {}: {}", malId, e.getMessage());
+                    return new QueryOutcome(whole.volumes(), true);
+                }
+            }
+        }
         int subtitle = seriesTitle == null ? -1 : seriesTitle.indexOf(": ");
         if (!whole.volumes().isEmpty() || subtitle < 1 || author == null || author.isBlank()) {
             return whole;
@@ -311,6 +342,14 @@ public class TomeSearchService {
                 && main.volumes().stream().anyMatch(volume -> volume.volumeNumber() > totalVolumes);
         return new QueryOutcome(anotherSeries ? List.of() : main.volumes(),
                 whole.providerUnavailable() || main.providerUnavailable());
+    }
+
+    private static long numbers(List<VolumeCandidate> volumes) {
+        return volumes.stream().map(VolumeCandidate::volumeNumber).distinct().count();
+    }
+
+    private static boolean hasHoles(List<VolumeCandidate> volumes) {
+        return volumes.stream().mapToInt(VolumeCandidate::volumeNumber).max().orElse(0) > numbers(volumes);
     }
 
     /** Queries all the competent providers, completes the secondary editions and fills the gaps - without touching the caches. */
@@ -386,14 +425,14 @@ public class TomeSearchService {
      * @return what the re-read did
      */
     public CalendarRefresh refreshUnlessUnavailable(EntityType entityType, String seriesTitle, String author,
-                                                    List<String> excludedTitleFragments, Integer totalVolumes) {
+                                                    List<String> excludedTitleFragments, Integer totalVolumes, String malId) {
         String normalizedTitle = normalize(seriesTitle);
         String normalizedAuthor = normalize(author == null ? "" : author);
         String cacheKey = entityType.id() + "|" + normalizedTitle + "|" + normalizedAuthor;
         if (nobodyToAsk(entityType)) {
             return CalendarRefresh.SILENT;
         }
-        QueryOutcome outcome = queryProviders(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes);
+        QueryOutcome outcome = queryProviders(entityType, seriesTitle, author, excludedTitleFragments, totalVolumes, malId);
         if (!outcome.providerUnavailable()) {
             List<VolumeCandidate> result = keepingStored(entityType, normalizedTitle, normalizedAuthor,
                     finaliser(outcome.volumes()));
@@ -455,13 +494,13 @@ public class TomeSearchService {
     /** Variant with exclusion of known spin-offs (see
      * {@link #searchVolumes(EntityType, String, String, boolean, List)}). */
     public VolumeSearchResult searchAdditionalEditions(EntityType entityType, String seriesTitle, String author, List<String> excludedTitleFragments) {
-        return searchAdditionalEditions(entityType, seriesTitle, author, excludedTitleFragments, null);
+        return searchAdditionalEditions(entityType, seriesTitle, author, excludedTitleFragments, null, null);
     }
 
     /** @param totalVolumes passed to the quick search when there is no fresh base (see {@link #searchVolumes}),
      *                     so that its gap probes run as on a normal opening */
     public VolumeSearchResult searchAdditionalEditions(EntityType entityType, String seriesTitle, String author,
-                                                       List<String> excludedTitleFragments, Integer totalVolumes) {
+                                                       List<String> excludedTitleFragments, Integer totalVolumes, String malId) {
         String normalizedTitle = normalize(seriesTitle);
         String normalizedAuthor = normalize(author == null ? "" : author);
         String cacheKey = entityType.id() + "|" + normalizedTitle + "|" + normalizedAuthor;
@@ -476,7 +515,7 @@ public class TomeSearchService {
             // No fresh base to merge onto (never searched, or expired): run the
             // quick search first, otherwise the stored row would hold the deep
             // editions alone and hide the common ones until it expires.
-            VolumeSearchResult base = searchVolumes(entityType, seriesTitle, author, false, excludedTitleFragments, totalVolumes);
+            VolumeSearchResult base = searchVolumes(entityType, seriesTitle, author, false, excludedTitleFragments, totalVolumes, malId);
             existing = base.volumes();
             providerUnavailable = base.providerUnavailable();
         }
@@ -797,9 +836,25 @@ public class TomeSearchService {
         // A house that changed its name: Médaka-Box is Tonkam, but volumes 15 and 20 to 22 say Delcourt.
         boolean fillsHoles = numbers.stream().noneMatch(known::contains)
                 && !VolumeCandidate.isNamedEdition(volumes.get(0).edition()) && !VolumeCandidate.isNamedEdition(main.get(0).edition());
+        if (areOneRun(numbers, known) && !VolumeCandidate.isNamedEdition(volumes.get(0).edition())
+                && !VolumeCandidate.isNamedEdition(main.get(0).edition())) {
+            return true;
+        }
         return volumes.size() < main.size() && (next.size() == numbers.size() || fillsHoles)
                 && (next.isEmpty() || next.get(next.size() - 1) == last + next.size())
                 && volumes.stream().map(TomeSearchService::prefixeIsbn).allMatch(block -> block != null && blocks.contains(block));
+    }
+
+    /**
+     * The same in a new ISBN block: "Love x Dilemma" is Delcourt up to volume 3, then Delcourt-Tonkam. Together they are
+     * the run from its first volume, nearly whole, and nearly no volume is there twice.
+     */
+    private static boolean areOneRun(List<Integer> numbers, Set<Integer> known) {
+        Set<Integer> all = new HashSet<>(known);
+        all.addAll(numbers);
+        int twice = known.size() + numbers.size() - all.size();
+        return numbers.size() <= known.size() && twice * 3 <= numbers.size()
+                && all.contains(1) && all.size() * 10 >= Collections.max(all) * 9;
     }
 
     /** Digital imprints: their volumes are files, and they repeat the numbers of the paper edition. */
@@ -825,11 +880,15 @@ public class TomeSearchService {
         Map<String, String> joins = new LinkedHashMap<>();
         byEdition.forEach((key, volumes) -> {
             if (!VolumeCandidate.isForSomeVolumes(volumes.get(0).edition())) {
-                byEdition.values().stream().filter(main -> main != volumes && continues(volumes, main)).findFirst()
+                byEdition.entrySet().stream().filter(main -> !main.getKey().equals(key) && !joins.containsKey(main.getKey()))
+                        .map(Map.Entry::getValue).filter(main -> continues(volumes, main)).findFirst()
                         .ifPresent(main -> joins.put(key, main.get(0).edition()));
             }
         });
         return joins.isEmpty() ? candidates : candidates.stream()
+                .filter(candidate -> !joins.containsKey(cleEdition(candidate.edition())) || byEdition
+                        .get(cleEdition(joins.get(cleEdition(candidate.edition())))).stream()
+                        .noneMatch(volume -> volume.volumeNumber() == candidate.volumeNumber()))
                 .map(candidate -> joins.containsKey(cleEdition(candidate.edition()))
                         ? renommer(candidate, joins.get(cleEdition(candidate.edition()))) : candidate)
                 .toList();

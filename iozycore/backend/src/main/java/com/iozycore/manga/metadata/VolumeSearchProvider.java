@@ -1,8 +1,10 @@
 package com.iozycore.manga.metadata;
 
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.metadata.SourceUnavailableException;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Searches the real volumes (with cover) of the different French
@@ -26,6 +28,21 @@ public interface VolumeSearchProvider {
      *                               never empty without reason but tolerated (no
      *                               filter applied in this case). */
     List<VolumeCandidate> searchVolumes(String seriesTitle, String author, List<String> excludedTitleFragments);
+
+    /** True when an empty {@link #findSeries} means "no book of this series", and not "I cannot tell". */
+    default boolean knowsSeriesById() {
+        return false;
+    }
+
+    /**
+     * The name this series is sold under in France, from its MyAnimeList id: asked when its title finds no volume,
+     * or not all of them. Only the BnF writes who made a book and what it was translated from.
+     *
+     * @throws SourceUnavailableException when it did not answer
+     */
+    default Optional<FrenchSeries> findSeries(String malId) {
+        return Optional.empty();
+    }
 
     /** Optional deep search (rarer edition keywords,
      * see DEEP_EDITION_KEYWORDS) - triggered only by an

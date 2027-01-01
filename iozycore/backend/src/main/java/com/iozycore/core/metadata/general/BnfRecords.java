@@ -43,11 +43,12 @@ public final class BnfRecords {
      * @param original    the language it was written in, when it is translated
      * @param subjects    its classes: "805" and "741.5" are comics
      * @param cover       the BnF has its cover (see {@link #coverUrl})
+     * @param originalTitles the titles it was translated from
      */
     public record BnfRecord(String id, String title, String part, List<String> authors, String publisher, String year,
                             String code, String language, String series, Integer number, String seriesId,
                             String statement, boolean set, String subtitle, List<String> content, String original,
-                            List<String> subjects, boolean cover) {
+                            List<String> subjects, boolean cover, List<String> originalTitles) {
 
         public String coverUrl() {
             return cover ? "https://catalogue.bnf.fr/couverture?&appName=NE&idArk=ark:/12148/" + id + "&couverture=1" : null;
@@ -55,6 +56,7 @@ public final class BnfRecords {
     }
 
     private static final long REFUSED_MS = 4000;
+    private static final int MOST_TRIES = 5;
 
     public record Page(int total, List<BnfRecord> records) {
     }
@@ -74,19 +76,26 @@ public final class BnfRecords {
         return answerOf(Duration.ofSeconds(20), query, start, size);
     }
 
-    /** The BnF refuses a few seconds long a caller that asks too fast: one more try is enough. */
+    /**
+     * The BnF refuses one call in ten, a few seconds long, even to a caller that asks one thing at a time (measured
+     * on 2027-01-01, 90 calls): asking more slowly changes nothing, asking again does. Under load it lasts over 8 s.
+     */
     private static String answerOf(Duration patience, String query, int start, int size) {
         String url = URL.formatted(size, start);
-        try {
-            return SourceHttp.get(patience, url, query);
-        } catch (SourceHttp.InAHurry e) {
+        for (int tries = 1; ; tries++) {
             try {
-                Thread.sleep(REFUSED_MS);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                throw e;
+                return SourceHttp.get(patience, url, query);
+            } catch (SourceHttp.InAHurry e) {
+                if (tries == MOST_TRIES) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(REFUSED_MS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
             }
-            return SourceHttp.get(patience, url, query);
         }
     }
 
@@ -146,7 +155,7 @@ public final class BnfRecords {
                 published.trim().endsWith("-") || published.trim().endsWith("-...."), first(record, "200", "e"),
                 all(record, "181", "c"), first(record, "101", "c"),
                 Stream.concat(all(record, "686", "a").stream(), all(record, "676", "a").stream()).toList(),
-                all(record, "856", "b").contains("Première de couverture"));
+                all(record, "856", "b").contains("Première de couverture"), all(record, "454", "t"));
     }
 
     private static List<Element> fields(Element record, String tag) {

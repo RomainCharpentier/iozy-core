@@ -76,6 +76,55 @@ class TomeSearchServiceTest {
     }
 
     @Test
+    void searches_under_the_french_name_of_the_series_when_its_title_gives_nothing() {
+        List<String> asked = new java.util.ArrayList<>();
+        VolumeSearchProvider volumes = knowing("L'ère des cristaux", 13, asked);
+        VolumeSearchProvider bnf = new VolumeSearchProvider() {
+            @Override
+            public boolean supports(EntityType entityType) {
+                return true;
+            }
+
+            @Override
+            public List<VolumeCandidate> searchVolumes(String seriesTitle, String author, List<String> excluded) {
+                return List.of();
+            }
+
+            @Override
+            public boolean knowsSeriesById() {
+                return true;
+            }
+
+            @Override
+            public Optional<FrenchSeries> findSeries(String malId) {
+                if (malId.equals("114701")) {
+                    return Optional.empty();
+                }
+                if (malId.equals("down")) {
+                    throw new SourceUnavailableException("down");
+                }
+                return Optional.of(new FrenchSeries("L'ère des cristaux", "Haruko Ichikawa"));
+            }
+        };
+        TomeSearchService service = new TomeSearchService(List.of(bnf, volumes), new FakeVolumeSearchCacheRepository());
+
+        assertThat(service.searchVolumes(MANGA, "Houseki no Kuni", "Ichikawa", false, List.of(), 13, "44489").volumes()).hasSize(1);
+        assertThat(asked).containsExactly("Houseki no Kuni", "L'ère des cristaux");
+        // Fewer volumes than the series has: another author may sign the others. The fuller list is kept.
+        asked.clear();
+        assertThat(service.searchVolumes(MANGA, "L'ère des cristaux", "Other", false, List.of(), 20, "44489").volumes()).hasSize(1);
+        assertThat(asked).containsExactly("L'ère des cristaux", "L'ère des cristaux");
+        // No book under any of its names: its title without the subtitle is another series.
+        asked.clear();
+        assertThat(service.searchVolumes(MANGA, "L'ère des cristaux: 100 Years Quest", "Ichikawa", false, List.of(), null, "114701").volumes()).isEmpty();
+        assertThat(asked).containsExactly("L'ère des cristaux: 100 Years Quest");
+        // A source that did not say the name is silent: this "nothing" is not kept.
+        VolumeSearchResult silent = service.searchVolumes(MANGA, "L'ère des cristaux: The Sequel", "Ichikawa", false, List.of(), null, "down");
+        assertThat(silent.providerUnavailable()).isTrue();
+        assertThat(silent.volumes()).isEmpty();
+    }
+
+    @Test
     void does_not_give_a_spin_off_the_volumes_of_its_main_series() {
         TomeSearchService service = new TomeSearchService(List.of(knowing("Naruto", 72, new java.util.ArrayList<>())),
                 new FakeVolumeSearchCacheRepository());
@@ -303,7 +352,7 @@ class TomeSearchServiceTest {
         provider.additionalResults = List.of(new VolumeCandidate("Perfect Edition", 1, null, "Death Note Perfect Edition - Tome 1"));
         TomeSearchService service = new TomeSearchService(List.of(provider), durableStorage);
 
-        VolumeSearchResult result = service.searchAdditionalEditions(MANGA, "Death Note", "Ohba", List.of(), 3);
+        VolumeSearchResult result = service.searchAdditionalEditions(MANGA, "Death Note", "Ohba", List.of(), 3, null);
 
         assertThat(provider.callCount).isEqualTo(1);
         assertThat(provider.probedNumbers).containsExactly(2, 3); // the gaps are probed, as on a normal opening
@@ -431,6 +480,21 @@ class TomeSearchServiceTest {
 
     private static VolumeCandidate kana(String edition, int number, String block, int year) {
         return new VolumeCandidate(edition, number, null, "", block + String.format("%05d", number), year);
+    }
+
+    @Test
+    void the_volumes_of_a_house_that_changed_its_name_are_one_run_in_any_isbn_block() {
+        List<VolumeCandidate> found = new ArrayList<>();
+        IntStream.rangeClosed(1, 3).forEach(n -> found.add(kana("Delcourt", n, "97827560", 2017)));
+        IntStream.rangeClosed(4, 6).forEach(n -> found.add(kana("Delcourt-Tonkam", n, "97824130", 2019)));
+        assertThat(TomeSearchService.finaliser(found)).hasSize(6).extracting(VolumeCandidate::edition).containsOnly("Delcourt-Tonkam");
+
+        // One volume out again under the new name changes nothing. The first volumes twice: two runs.
+        IntStream.rangeClosed(7, 9).forEach(n -> found.add(kana("Delcourt-Tonkam", n, "97824130", 2019)));
+        found.add(kana("Delcourt", 9, "97827560", 2017));
+        assertThat(TomeSearchService.finaliser(found)).hasSize(9).extracting(VolumeCandidate::edition).containsOnly("Delcourt-Tonkam");
+        IntStream.rangeClosed(1, 2).forEach(n -> found.add(kana("Delcourt-Tonkam", n, "97824130", 2019)));
+        assertThat(TomeSearchService.finaliser(found)).extracting(VolumeCandidate::edition).contains("Delcourt", "Delcourt-Tonkam");
     }
 
     @Test
@@ -646,7 +710,7 @@ class TomeSearchServiceTest {
                 List.of(new VolumeCandidate("Kana", 1, null, "Naruto - Tome 1")),
                 java.time.Instant.now().minus(java.time.Duration.ofDays(90)), TomeSearchService.CHAIN_VERSION - 1);
 
-        assertThat(service.refreshUnlessUnavailable(off, "Naruto", "Kishimoto", List.of(), null))
+        assertThat(service.refreshUnlessUnavailable(off, "Naruto", "Kishimoto", List.of(), null, null))
                 .isEqualTo(TomeSearchService.CalendarRefresh.SILENT);
         assertThat(service.searchVolumes(off, "Naruto", "Kishimoto", true, List.of()).volumes()).hasSize(1);
         // Never searched: no answer, which is not the same as no volume.
@@ -685,7 +749,7 @@ class TomeSearchServiceTest {
                             new VolumeCandidate("Kana", 3, null, "Naruto - Tome 3")))), durableStorage);
 
             if (nightly) {
-                service.refreshUnlessUnavailable(withoutGoogle, "Naruto", "Kishimoto", List.of(), null);
+                service.refreshUnlessUnavailable(withoutGoogle, "Naruto", "Kishimoto", List.of(), null, null);
             } else {
                 service.searchVolumes(withoutGoogle, "Naruto", "Kishimoto", true, List.of());
             }

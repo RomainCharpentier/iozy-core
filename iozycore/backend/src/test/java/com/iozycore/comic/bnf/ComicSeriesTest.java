@@ -15,12 +15,12 @@ class ComicSeriesTest {
 
     static BnfRecord set(String id, String title, String subtitle, String publisher, List<String> content, String original, String... authors) {
         return new BnfRecord("cb" + id + "x", title, "", List.of(authors), publisher, "1980", "", "fre", "", null, "", "", true,
-                subtitle, content, original, List.of(), false);
+                subtitle, content, original, List.of(), false, List.of());
     }
 
     static BnfRecord album(String id, String set, int number, String title, String year, String code, String statement) {
         return new BnfRecord("cb" + id + "x", title, "", List.of("Van Hamme"), "Le Lombard", year, code, "fre", "Thorgal", number, set,
-                statement, false, "", DRAWN, "", List.of("805"), id.endsWith("7"));
+                statement, false, "", DRAWN, "", List.of("805"), id.endsWith("7"), List.of());
     }
 
     private static final ComicSeries THORGAL = ComicSeries.among(List.of(
@@ -95,10 +95,10 @@ class ComicSeriesTest {
     @Test
     void the_title_of_an_album_is_read_after_its_number_when_the_series_takes_its_place() {
         BnfRecord album = new BnfRecord("cb1x", "Thorgal", "36 Aniel", List.of(), "Le Lombard", "2018", "", "fre", "Thorgal", 36, "34307115",
-                "", false, "", DRAWN, "", List.of(), false);
+                "", false, "", DRAWN, "", List.of(), false, List.of());
         assertThat(THORGAL.albums(List.of(album))).isEmpty(); // alone so far from the first one, a number is a mistake
         BnfRecord near = new BnfRecord("cb1x", "Thorgal", "3 Les 3 vieillards", List.of(), "Le Lombard", "1981", "", "fre", "Thorgal", 3,
-                "34307115", "", false, "", DRAWN, "", List.of(), false);
+                "34307115", "", false, "", DRAWN, "", List.of(), false, List.of());
         assertThat(THORGAL.albums(List.of(near))).extracting(ComicAlbum::title).containsExactly("Les 3 vieillards");
     }
 
@@ -114,6 +114,6 @@ class ComicSeriesTest {
     }
 
     private static BnfRecord filed(List<String> content, String original, List<String> subjects) {
-        return new BnfRecord("cb1x", "Titre", "", List.of(), "", "", "", "fre", "", null, "", "", false, "", content, original, subjects, false);
+        return new BnfRecord("cb1x", "Titre", "", List.of(), "", "", "", "fre", "", null, "", "", false, "", content, original, subjects, false, List.of());
     }
 }

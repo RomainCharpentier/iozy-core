@@ -1,6 +1,7 @@
 package com.iozycore.manga.metadata;
 
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.metadata.SourceUnavailableException;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,4 +37,18 @@ public interface FrenchTitleProvider {
      *               of the conversation).
      */
     Optional<FrenchTitleMatch> findFrenchTitle(String query, String author, List<String> excludedTitleFragments);
+
+    /** True when it finds a series by its MyAnimeList id, under all its names: after its "no", the others only guess. */
+    default boolean knowsSeriesById() {
+        return false;
+    }
+
+    /**
+     * The same with the MyAnimeList id of the series, or null: only a provider that can use it says so.
+     *
+     * @throws SourceUnavailableException when it did not answer, for a provider that knows a series by its id
+     */
+    default Optional<FrenchTitleMatch> findFrenchTitle(String query, String author, List<String> excludedTitleFragments, String malId) {
+        return findFrenchTitle(query, author, excludedTitleFragments);
+    }
 }

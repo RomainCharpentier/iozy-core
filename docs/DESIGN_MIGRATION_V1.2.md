@@ -5196,3 +5196,13 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Le titre original de la notice (454$t) est lu.** Quand rien ne porte le titre demandé, les tomes sont cherchés sous le nom français de ces notices (`CHAIN_VERSION` 9).
 - **Un refus passager de la BnF (429) est redemandé une fois**, comme pour la BD : un seul refus vidait la fiche.
 - **La BnF donne aussi le titre français**, en premier : c'est un fait, là où Open Library et Google Books devinent. Mesuré sur quatorze séries : le champ est rempli pour dix d'entre elles (Sawako, Hell's Paradise, Call of the Night).
+
+## Lot 555 : une série trouvée sous tous ses noms
+
+- **Mesure avant de corriger** : 209 mangas populaires hors du socle, 98 seulement avaient des tomes. « Natsume Arata » n'était pas un cas isolé.
+- **Tous les titres et tous les auteurs** : quand le titre ne donne rien, ou pas tous les tomes, AniList donne les noms de la série et la BnF les livres de ses auteurs (`BnfSeriesFinder`, trois requêtes au plus, `CHAIN_VERSION` 10). « Houseki no Kuni » est « L'ère des cristaux ».
+- **Les deux orthographes de l'auteur à la fois** : « Boy's Abyss » passe de 4 à 18 tomes, signés « Ryou » ou « Ryō ».
+- **Une suite ne prend plus les tomes de la série mère** : « Fairy Tail: 100 Years Quest » montrait les 63 de Fairy Tail, « Boruto: Two Blue Vortex » ceux de l'autre Boruto.
+- **Un titre français deviné n'est plus cru** s'il ne traduit pas l'original (« Claymore » pour « Angel Densetsu »). Si la BnF ne répond pas, le titre d'origine reste.
+- **Un éditeur qui change de nom garde une seule édition** : Delcourt puis Delcourt-Tonkam.
+- **Après** : 149 sur 209, et 158 sur les 209 autres, jamais regardées pendant la mise au point des noms. Reste connu : « Hoshi no Samidare » a deux noms à la BnF, un seul est suivi ; « Watamote » n'a aucun nom français chez AniList.

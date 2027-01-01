@@ -13,7 +13,7 @@ import { ScanActionMenu, type ScanCandidate } from './ScanActionMenu'
 import { AskWork } from './AskWork'
 import { COVER_IMAGE_ATTRIBUTE_KEY } from '@/common/lib/coverImage'
 import type { EtatRetour } from '@/common/lib/retour'
-import type { EntityResponse, MetadataCandidateDto } from '@/common/types/api'
+import type { EntityResponse, EntityTypeDto, MetadataCandidateDto } from '@/common/types/api'
 import { TexteCoupe } from '@/common/components/TexteCoupe'
 import { EnTeteSection } from '@/common/components/EnTeteSection'
 import { LienRetour } from '@/common/components/LienRetour'
@@ -83,10 +83,19 @@ function TitreScan() {
   *  a pile of volumes, not just one. */
 const RETOUR_SCAN: EtatRetour = { retour: { to: '/scan', libelle: 'Scan' } }
 
+/** A book is asked to the category of books first, anything else to the others: the first that knows the code answers. */
+function typesToAsk(types: EntityTypeDto[], code: string): EntityTypeDto[] {
+  const book = /^97[89]/.test(code)
+  const withSource = types.filter((type) => type.hasMetadataProvider).sort((a, b) => Number(b.builtIn) - Number(a.builtIn))
+  const fitting = withSource.filter((type) => (type.code === 'MANGA' ? book : !book || !type.builtIn))
+  // A learned code answers whatever the category: one is always asked.
+  return fitting.length > 0 ? fitting : withSource.slice(0, 1)
+}
+
 export function ScanPage() {
   const queryClient = useQueryClient()
   const entityTypesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
-  const mangaType = entityTypesQuery.data?.find((t) => t.code === 'MANGA')
+  const canIdentify = entityTypesQuery.data?.some((type) => type.hasMetadataProvider) ?? false
   const [entries, setEntries] = useState<ScanEntry[]>([])
   const [processing, setProcessing] = useState(false)
   // While a menu is open, the camera keeps running but its
@@ -107,19 +116,31 @@ export function ScanPage() {
 
   async function identify(rawCode: string) {
     const code = toEan13(rawCode)
-    if (!mangaType) return
+    const types = typesToAsk(entityTypesQuery.data ?? [], code)
+    if (types.length === 0) return
     setProcessing(true)
     try {
       let candidate: MetadataCandidateDto | null = null
-      try {
-        candidate = await lookupBarcode(mangaType.id, code, true)
-      } catch (erreur) {
+      let typeId = types[0].id
+      let erreur: unknown = null
+      for (const type of types) {
+        try {
+          candidate = await lookupBarcode(type.id, code, true)
+        } catch (raison) {
+          erreur ??= raison
+        }
+        if (candidate) {
+          typeId = type.id
+          break
+        }
+      }
+      if (!candidate && erreur) {
         // 503: a metadata database did not answer. Say so, rather than
         // confusing it with a failed search - the useful action is not
         // the same (retry, versus search by title).
         const indisponible = erreur instanceof ApiError && erreur.status === 503
         setEntries((prev) => [{ code, status: indisponible ? 'unavailable' : 'error' }, ...prev])
-        // The sources only know books: a silent one must not stop a game from being taught.
+        // A silent source must not stop a game from being taught.
         if (indisponible && !/^97[89]/.test(code)) setAsking(code)
         return
       }
@@ -166,10 +187,10 @@ export function ScanPage() {
       let unsure = false
       try {
         const wanted = titleKey(candidate.title)
-        let matches = await searchEntities({ q: candidate.title, entityTypeId: mangaType.id })
+        let matches = await searchEntities({ q: candidate.title, entityTypeId: typeId })
         if (matches.length === 0) {
           // The search needs every word: "Hunter x Hunter" misses "Hunter × Hunter", and a long title its short one.
-          const wider = await searchEntities({ q: firstLetters(candidate.title), entityTypeId: mangaType.id })
+          const wider = await searchEntities({ q: firstLetters(candidate.title), entityTypeId: typeId })
           matches = wider.filter((e) => wanted.startsWith(titleKey(e.title)))
         }
         existingEntity = matches.find((e) => titleKey(e.title) === wanted) ?? null
@@ -182,7 +203,7 @@ export function ScanPage() {
       }
 
       // No write here anymore: the scan IDENTIFIES, the user decides.
-      setPending({ code, candidate, entityTypeId: mangaType.id, volumeNumber, edition, existingEntity, closeMatches, unsure })
+      setPending({ code, candidate, entityTypeId: typeId, volumeNumber, edition, existingEntity, closeMatches, unsure })
     } finally {
       setProcessing(false)
     }
@@ -247,7 +268,7 @@ export function ScanPage() {
     void identify(code)
   })
   // It waits for the lookup or the add that is running: the older answer would take its place.
-  const ready = !!mangaType && !processing && !adding
+  const ready = canIdentify && !processing && !adding
   useEffect(() => {
     if (!typedCode) readCode.current = null
     else if (ready && readCode.current !== typedCode) {
@@ -287,14 +308,14 @@ export function ScanPage() {
     )
   }
 
-  if (entityTypesQuery.isLoading || !mangaType) {
+  if (entityTypesQuery.isLoading || !canIdentify) {
     return (
       <div className="flex flex-col gap-5">
         <TitreScan />
         <p className="text-textDim">
           {entityTypesQuery.isLoading
             ? 'Chargement...'
-            : 'La catégorie Manga n’existe pas sur cette installation.'}
+            : 'Aucune catégorie n’a de source sur cette installation.'}
         </p>
       </div>
     )

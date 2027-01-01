@@ -103,6 +103,23 @@ describe('a code typed elsewhere', () => {
   })
 })
 
+describe('a code that is not a book', () => {
+  const GAME = { ...typeDeCollection('VIDEO_GAME', 'Jeux vidéo'), hasMetadataProvider: true }
+  const BOARD = { ...typeDeCollection('BOARD_GAME', 'Jeux de société'), hasMetadataProvider: true }
+  const FILMS = { ...typeDeCollection('FILM', 'Films'), hasMetadataProvider: true }
+
+  it('is asked to each other category until one knows it, and is added there', async () => {
+    api.listEntityTypes.mockResolvedValue([FILMS, MANGA, GAME, BOARD])
+    metadata.lookupBarcode.mockImplementation((typeId: string) =>
+      Promise.resolve(typeId === BOARD.id ? { source: 'BGG', externalId: '13', title: 'Catan', imageUrl: null, attributes: { bggId: '13' } } : null),
+    )
+    rendre('/scan?code=4002051693602')
+
+    expect(await screen.findByRole('dialog', { name: 'Catan' })).toBeInTheDocument()
+    expect(metadata.lookupBarcode.mock.calls.map(([typeId]) => typeId)).toEqual([GAME.id, BOARD.id])
+  })
+})
+
 describe('a scanned volume', () => {
   it('is added as its volume of its series, in the edition its title names', async () => {
     rendre()

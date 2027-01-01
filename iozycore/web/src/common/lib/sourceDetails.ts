@@ -13,10 +13,10 @@ export function texte(valeur: unknown): string | null {
  * The source ids a work carries (`{ bggId: '822' }`): what names it for
  * `detailsOeuvre`. Empty for a work added by hand.
  */
-export function identifiantsSource(attributes: Record<string, unknown>): Record<string, string> {
+export function identifiantsSource(attributes: Record<string, unknown> | undefined): Record<string, string> {
   const identifiants: Record<string, string> = {}
   for (const cle of CLES_IDENTIFIANT) {
-    const valeur = texte(attributes[cle])
+    const valeur = texte(attributes?.[cle])
     if (valeur !== null) identifiants[cle] = valeur
   }
   return identifiants

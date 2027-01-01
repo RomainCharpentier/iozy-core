@@ -3,12 +3,16 @@ package com.iozycore.integration.http;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.iozycore.core.domain.catalog.EntityTypeFixtures;
+import com.iozycore.core.application.review.CatalogueCheck;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -19,6 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** A work no source knows: any account adds it, it waits for a check, an administrator settles. */
 class WorkReviewHttpContractTest extends HttpContractTestBase {
+
+    @Autowired
+    private CatalogueCheck check;
 
     private final String title = "Titre rare " + UUID.randomUUID();
 
@@ -57,6 +64,16 @@ class WorkReviewHttpContractTest extends HttpContractTestBase {
 
         add(true);
         mockMvc.perform(get("/api/works/" + id)).andExpect(jsonPath("$.toCheck").value(false));
+    }
+
+    @Test
+    void the_six_questions_are_counted_for_an_administrator_only() throws Exception {
+        String id = add(false);
+        mockMvc.perform(get("/api/admin/works/check")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/works/check").with(user(IDENTITE_ADMIN))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].answers[?(@.question == 'IMAGE')].weak[?(@.id == '" + id + "')].title").value(title));
+        assertThat(check.run(Instant.now())).isNotNegative();
+        assertThat(check.run(Instant.now())).as("nothing changed since").isZero();
     }
 
     @Test

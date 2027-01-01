@@ -8,6 +8,7 @@ import { useAuth } from '@/common/hooks/useAuth'
 import { listWorksToCheck } from '@/common/api/toCheck'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { BackupCard } from './BackupCard'
+import { CatalogueCard } from './CatalogueCard'
 import { HealthCard } from './HealthCard'
 
 interface AdminLink {
@@ -114,7 +115,9 @@ export function AdministrationPage() {
 
       {compte?.admin === true ? (
         <>
-          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS, { ...TO_CHECK, count: toCheck.data?.length }, DUPLICATES]} />
+          <Groupe titre="Ma collection" liens={[...MA_COLLECTION, TAGS, { ...TO_CHECK, count: toCheck.data?.length }, DUPLICATES]}>
+            <CatalogueCard />
+          </Groupe>
           <Groupe titre="Cette instance" liens={CETTE_INSTANCE}>
             <BackupCard />
             <HealthCard />

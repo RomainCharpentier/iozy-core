@@ -1,5 +1,6 @@
 package com.iozycore.core.api.admin;
 
+import com.iozycore.core.application.review.CatalogueCheck;
 import com.iozycore.core.application.review.WorkReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,6 +26,13 @@ import java.util.UUID;
 public class WorkReviewController {
 
     private final WorkReviewService reviews;
+    private final CatalogueCheck check;
+
+    @Operation(summary = "The six questions of a solid work, counted per category, with the works that lack an answer.")
+    @GetMapping("/check")
+    public List<CatalogueCheck.Category> check() {
+        return check.report();
+    }
 
     /** @param doubt why the language model doubts; null while it has not answered */
     public record ToCheckResponse(UUID id, String title, UUID entityTypeId, Map<String, Object> attributes,

@@ -160,6 +160,7 @@ export const queryKeys = {
     health: ['admin', 'health'] as const,
     duplicates: ['admin', 'duplicates'] as const,
     toCheck: ['admin', 'toCheck'] as const,
+    catalogueCheck: ['admin', 'catalogueCheck'] as const,
   },
   tierLists: {
     all: ['tierLists'] as const,

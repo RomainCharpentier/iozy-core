@@ -96,7 +96,7 @@ class WorkReviewServiceTest {
         }
     }
 
-    private static final class Reviews implements WorkReviewStore {
+    static final class Reviews implements WorkReviewStore {
         private record Line(Instant createdAt, Instant askedAt, String doubt) {
         }
 

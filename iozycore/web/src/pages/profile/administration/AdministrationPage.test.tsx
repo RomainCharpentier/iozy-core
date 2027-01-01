@@ -16,7 +16,7 @@
  * the screen unfindable except by typing the URL.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
@@ -27,7 +27,21 @@ vi.mock('@/common/hooks/useAuth', () => auth)
 
 const apiAdmin = vi.hoisted(() => ({ readBackupStatus: vi.fn(), readInstanceHealth: vi.fn() }))
 vi.mock('@/common/api/admin', () => apiAdmin)
-vi.mock('@/common/api/toCheck', () => ({ listWorksToCheck: () => Promise.resolve([{ id: 'a' }, { id: 'b' }]) }))
+vi.mock('@/common/api/toCheck', () => ({
+  listWorksToCheck: () => Promise.resolve([{ id: 'a' }, { id: 'b' }]),
+  readCatalogueCheck: () =>
+    Promise.resolve([
+      {
+        entityTypeId: 't1',
+        works: 2,
+        answers: [
+          { question: 'IDENTITY', asked: 2, weak: [] },
+          { question: 'FRENCH_TITLE', asked: 2, weak: [{ id: 'w1', title: 'Ticket to Ride', frenchTitle: 'Les Aventuriers du Rail' }] },
+        ],
+      },
+    ]),
+}))
+vi.mock('@/common/api/entityTypes', () => ({ listEntityTypes: () => Promise.resolve([{ id: 't1', label: 'Jeux de société' }]) }))
 
 function enrobage({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -79,6 +93,15 @@ describe('"Ma collection"', () => {
     expect(within(maCollection).getByRole('link', { name: /Éditions de référence/ })).toBeInTheDocument()
     expect(within(maCollection).getByRole('link', { name: /Tags/ })).toBeInTheDocument()
     expect(within(maCollection).getAllByRole('link')).toHaveLength(5)
+  })
+
+  it('counts the solid works and opens the ones that are not', async () => {
+    ecranPour(true)
+
+    const games = within(await screen.findByRole('region', { name: 'Jeux de société' }))
+    expect(games.getByRole('button', { name: /Identité 2 \/ 2/ })).toBeDisabled()
+    fireEvent.click(games.getByRole('button', { name: /Titre français 1 \/ 2/ }))
+    expect(games.getByRole('link', { name: /Ticket to Ride.*Les Aventuriers du Rail/ })).toHaveAttribute('href', '/entity/w1')
   })
 
   it('no longer contains the export, which belongs to the account', () => {

@@ -298,6 +298,7 @@ class WorkMergeHttpContractTest extends HttpContractTestBase {
                         "learned_barcode.entity_id", "learned_barcode.variant_id",
                         "variant.manga_edition_id", "market_price_observation.manga_edition_id",
                         // Goes away with the absorbed page: the kept one has its own state.
+                        "catalogue_check.entity_id",
                         "work_review.entity_id");
     }
 }

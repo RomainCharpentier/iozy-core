@@ -5157,4 +5157,5 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Plusieurs albums en un appel** : `quick-add` accepte `volumesUpTo`, tout ou rien, sans doubler ce qu'on a.
 - **Le scan demande la BD avant le manga** : sa source reconnaît un manga et se tait, l'inverse n'est pas vrai.
 - **La liste à cocher** est ouverte à la BD, pour les séries que la BnF tient mal.
+- **Essayé en direct** sur la copie des données : Blacksad ajouté en 7 s avec ses 7 albums. L'essai a corrigé trois défauts : le titre exact passe en tête de la recherche, un refus « trop rapide » de la BnF est retenté une fois, et un code du socle répond avant les sources (le tome 1 de One Piece revenait de Google Books sous le nom « Romance Dawn », sans numéro).
 - Reste : Astérix après le 26, Tintin (17 albums numérotés sur 24) et Le Chat sont incomplets à la BnF ; des albums n'ont aucune image ; la BnF met parfois plusieurs secondes et refuse les appels trop rapprochés (un par seconde).

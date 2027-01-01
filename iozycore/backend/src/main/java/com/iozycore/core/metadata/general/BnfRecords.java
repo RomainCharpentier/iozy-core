@@ -54,17 +54,35 @@ public final class BnfRecords {
         }
     }
 
+    private static final long REFUSED_MS = 4000;
+
     public record Page(int total, List<BnfRecord> records) {
     }
 
     /** @throws SourceUnavailableException when the BnF does not answer */
     public static Page search(String query, int start, int size) {
-        return parse(SourceHttp.get(URL.formatted(size, start), query));
+        return read(Duration.ofSeconds(6), query, start, size);
     }
 
     /** A hundred records of a common title take the BnF up to seven seconds, the first time they are asked. */
     public static Page searchPatiently(String query, int start, int size) {
-        return parse(SourceHttp.get(Duration.ofSeconds(20), URL.formatted(size, start), query));
+        return read(Duration.ofSeconds(20), query, start, size);
+    }
+
+    /** The BnF refuses a few seconds long a caller that asks too fast: one more try is enough. */
+    private static Page read(Duration patience, String query, int start, int size) {
+        String url = URL.formatted(size, start);
+        try {
+            return parse(SourceHttp.get(patience, url, query));
+        } catch (SourceHttp.InAHurry e) {
+            try {
+                Thread.sleep(REFUSED_MS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw e;
+            }
+            return parse(SourceHttp.get(patience, url, query));
+        }
     }
 
     /** The words of a title inside a query: a quote would end it. */

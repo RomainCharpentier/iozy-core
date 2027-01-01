@@ -26,6 +26,7 @@ class BnfComicsTest {
 
     private static final EntityType COMIC = EntityType.reconstitute(UUID.randomUUID(), "COMIC", "BD", Set.of(), Set.of());
     private static final BnfRecord THORGAL = set("34307115", "Thorgal", "", "Le Lombard", List.of("txt", "sti"), "", "Van Hamme", "Rosinski");
+    private static final BnfRecord SAGA = set("47582587", "Blacksad et Thorgal", "", "Le Lombard", List.of("txt", "sti"), "", "Van Hamme");
     private static final BnfRecord FIRST = album("40000001", "34307115", 1, "La magicienne trahie", "1980", "9782803604036", "");
     private static final BnfRecord SECOND = album("40000007", "34307115", 2, "L'île des mers gelées", "1981", "", "");
     private static final BnfRecord POLINA = new BnfRecord("cb42000000x", "Polina", "", List.of("Vivès"), "Casterman", "2011", "9782203026131",
@@ -43,7 +44,7 @@ class BnfComicsTest {
                 throw new SourceUnavailableException("The BnF answered 429");
             }
             List<BnfRecord> found = query.contains("persistentid") || query.contains("\"ens\"")
-                    ? query.contains("polina") || query.contains("cb42000000x") ? query.contains("persistentid") ? List.of(POLINA) : List.of() : List.of(THORGAL)
+                    ? query.contains("polina") || query.contains("cb42000000x") ? query.contains("persistentid") ? List.of(POLINA) : List.of() : query.contains("persistentid") ? List.of(THORGAL) : List.of(SAGA, THORGAL)
                     : query.contains("9782803604036") ? List.of(FIRST)
                     : query.contains("9782203026131") || query.contains("polina") ? List.of(POLINA)
                     : query.contains("thorgal") ? List.of(FIRST, SECOND) : List.of();

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,7 +95,8 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
             List<ComicSeries> alone = known.contains(ComicSeries.key(query)) ? List.of()
                     : ComicSeries.oneShots(ask(titled(query) + BOOKS, 1).records()).stream()
                     .filter(one -> !known.contains(ComicSeries.key(one.title()))).toList();
-            return Stream.concat(series.stream(), alone.stream()).limit(MAX_RESULTS).map(one -> candidate(one, null)).toList();
+            return Stream.concat(series.stream(), alone.stream())
+                    .sorted(Comparator.comparing(one -> !ComicSeries.key(one.title()).equals(ComicSeries.key(query)))).limit(MAX_RESULTS).map(one -> candidate(one, null)).toList();
         } catch (SourceUnavailableException e) {
             log.warn("No comic from the BnF: {}", e.getMessage());
             return List.of();

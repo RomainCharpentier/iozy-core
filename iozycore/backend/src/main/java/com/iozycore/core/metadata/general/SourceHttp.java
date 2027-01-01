@@ -18,6 +18,13 @@ final class SourceHttp {
     private SourceHttp() {
     }
 
+    /** The source refuses a caller that asks too fast. */
+    static final class InAHurry extends SourceUnavailableException {
+        private InAHurry(String message) {
+            super(message);
+        }
+    }
+
     static String get(String url, Object... parameters) {
         return get(Duration.ofSeconds(6), url, parameters);
     }
@@ -30,6 +37,9 @@ final class SourceHttp {
             HttpResponse<String> response = CLIENT.send(HttpRequest.newBuilder(uri).timeout(patience)
                     .header("User-Agent", "IozyCore (personal collection manager)").GET().build(),
                     HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 429) {
+                throw new InAHurry(uri.getHost() + " answered 429");
+            }
             if (response.statusCode() != 200) {
                 throw new SourceUnavailableException(uri.getHost() + " answered " + response.statusCode());
             }

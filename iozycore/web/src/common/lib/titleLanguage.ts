@@ -111,7 +111,7 @@ function languageValue(
 ): string | undefined {
   switch (language) {
     case 'FRENCH':
-      return frenchTitle
+      return typeof candidate.attributes.titleFrench === 'string' ? candidate.attributes.titleFrench : frenchTitle
     case 'ENGLISH':
       return typeof candidate.attributes.titleEnglish === 'string' ? candidate.attributes.titleEnglish : undefined
     case 'ROMAJI':

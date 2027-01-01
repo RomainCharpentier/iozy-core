@@ -53,7 +53,7 @@ class IgdbMetadataProviderTest {
 
     /** Trimmed from what IGDB answered for Celeste on 2026-11-06. */
     private static final String CELESTE = """
-            [{"id": 26226, "name": "Celeste",
+            [{"id": 26226, "name": "Celeste", "first_release_date": 1516838400,
               "platforms": [{"name": "Google Stadia"}, {"name": "PlayStation 4"}, {"name": "Nintendo Switch"}],
               "involved_companies": [
                 {"publisher": false, "developer": true, "company": {"name": "Extremely OK Games"}},
@@ -74,7 +74,7 @@ class IgdbMetadataProviderTest {
     void the_details_only_say_what_a_former_add_could_not_keep() throws Exception {
         Map<String, Object> details = new IgdbMetadataProvider(null).parseDetails(CELESTE);
 
-        assertThat(details).containsOnlyKeys("platforms", "publisher");
+        assertThat(details).containsOnlyKeys("releaseDate", "platforms", "publisher");
     }
 
     @Test

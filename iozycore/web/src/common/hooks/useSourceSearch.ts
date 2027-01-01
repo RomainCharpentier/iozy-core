@@ -36,7 +36,7 @@ export function useSourceSearch(types: EntityTypeDto[], text: string, enabled = 
   const foreign = isFrenchEnabled(composition)
     ? found
         .filter(({ type }) => collecteParTome(type.code))
-        .flatMap(({ type, works }) => works.slice(0, FRENCH_TITLES).map((work) => ({ type, work })))
+        .flatMap(({ type, works }) => works.slice(0, FRENCH_TITLES).filter((work) => !work.attributes.titleFrench).map((work) => ({ type, work })))
     : []
   const french = useQueries({
     queries: foreign.map(({ type, work }) => ({

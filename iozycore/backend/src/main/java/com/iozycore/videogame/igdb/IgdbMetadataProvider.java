@@ -16,6 +16,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -42,9 +45,9 @@ public class IgdbMetadataProvider implements MetadataProvider {
     private static final String COMPANY_AND_PLATFORM_FIELDS =
             "platforms.name,involved_companies.publisher,involved_companies.developer,involved_companies.company.name";
     private static final String SEARCH_BODY =
-            "search \"%s\"; fields name,cover.url," + COMPANY_AND_PLATFORM_FIELDS + "; limit 10;";
+            "search \"%s\"; fields name,first_release_date,cover.url," + COMPANY_AND_PLATFORM_FIELDS + "; limit 10;";
     private static final String DETAILS_BODY =
-            "where id = %s; fields " + COMPANY_AND_PLATFORM_FIELDS + "; limit 1;";
+            "where id = %s; fields first_release_date," + COMPANY_AND_PLATFORM_FIELDS + "; limit 1;";
 
     @Value("${igdb.client-id:}")
     private String clientId;
@@ -129,6 +132,7 @@ public class IgdbMetadataProvider implements MetadataProvider {
             return Map.of();
         }
         Map<String, Object> details = new HashMap<>();
+        putReleaseDate(root.get(0), details);
         putPlatformsAndCompanies(root.get(0), details);
         details.remove("platform");
         details.remove("studio");
@@ -146,11 +150,20 @@ public class IgdbMetadataProvider implements MetadataProvider {
 
             Map<String, Object> attributes = new HashMap<>();
             attributes.put("igdbId", igdbId);
+            putReleaseDate(item, attributes);
             putPlatformsAndCompanies(item, attributes);
 
             candidates.add(new MetadataCandidate("IGDB", igdbId, title, imageUrl, attributes));
         }
         return candidates;
+    }
+
+    /** The first release anywhere: the year tells two games of one title apart. IGDB gives seconds. */
+    private static void putReleaseDate(JsonNode item, Map<String, Object> attributes) {
+        long seconds = item.path("first_release_date").asLong(Long.MIN_VALUE);
+        if (seconds != Long.MIN_VALUE) {
+            attributes.put("releaseDate", LocalDate.ofInstant(Instant.ofEpochSecond(seconds), ZoneOffset.UTC).toString());
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.iozycore.core.metadata;
 
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.domain.catalog.SourceIds;
 import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.catalog.CatalogSearchService;
 import lombok.RequiredArgsConstructor;
@@ -136,8 +137,8 @@ public class MetadataSearchService {
      */
     public List<MetadataCandidate> search(EntityType entityType, String query, boolean includeOwned) {
         String cacheKey = cacheKey(entityType, query);
-        List<MetadataCandidate> rawResults = searchCache.get(cacheKey)
-                .orElseGet(() -> askAll(entityType, query, cacheKey));
+        List<MetadataCandidate> rawResults = complete(entityType, searchCache.get(cacheKey)
+                .orElseGet(() -> askAll(entityType, query, cacheKey)));
 
         if (includeOwned) {
             return rawResults;
@@ -148,6 +149,16 @@ public class MetadataSearchService {
         return rawResults.stream()
                 .filter(candidate -> !known.test(candidate.title(), candidate.attributes()))
                 .collect(Collectors.toList());
+    }
+
+    private List<MetadataCandidate> complete(EntityType entityType, List<MetadataCandidate> found) {
+        List<MetadataCandidate> works = found;
+        for (MetadataProvider provider : providers) {
+            if (!works.isEmpty() && provider.supports(entityType)) {
+                works = provider.complete(works);
+            }
+        }
+        return works;
     }
 
     /**
@@ -238,13 +249,17 @@ public class MetadataSearchService {
      * find the same title - richer attributes (titleEnglish/
      * titleRomaji/mediaType/startYear), useful to the resolution of the
      * French title and to the search for volumes that follow the selection.
+     * Two works of one title that a source tells apart both stay (see SourceIds).
      */
     private static List<MetadataCandidate> dedupeByTitle(List<MetadataCandidate> candidates) {
-        Map<String, MetadataCandidate> byTitle = new LinkedHashMap<>();
+        List<MetadataCandidate> kept = new ArrayList<>();
         for (MetadataCandidate candidate : candidates) {
-            byTitle.putIfAbsent(normalize(candidate.title()), candidate);
+            if (kept.stream().noneMatch(other -> normalize(other.title()).equals(normalize(candidate.title()))
+                    && !SourceIds.different(other.attributes(), candidate.attributes()))) {
+                kept.add(candidate);
+            }
         }
-        return new ArrayList<>(byTitle.values());
+        return kept;
     }
 
     /**
@@ -301,9 +316,9 @@ public class MetadataSearchService {
             if (!provider.supports(entityType)) {
                 continue;
             }
-            BarcodeLookup lookup = provider.lookupDetailed(barcode);
+            BarcodeLookup lookup = provider.lookupDetailed(entityType, barcode);
             if (lookup.candidate() != null) {
-                result = Optional.of(lookup.candidate());
+                result = Optional.of(complete(entityType, List.of(lookup.candidate())).get(0));
                 break;
             }
             tousOntRepondu &= lookup.conclusive();

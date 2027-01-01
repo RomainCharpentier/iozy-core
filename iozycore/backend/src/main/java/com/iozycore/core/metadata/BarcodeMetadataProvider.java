@@ -31,4 +31,9 @@ public interface BarcodeMetadataProvider {
     default BarcodeLookup lookupDetailed(String barcode) {
         return lookup(barcode).map(BarcodeLookup::found).orElseGet(BarcodeLookup::unavailable);
     }
+
+    /** The same, for a provider whose answer depends on the category. */
+    default BarcodeLookup lookupDetailed(EntityType entityType, String barcode) {
+        return lookupDetailed(barcode);
+    }
 }

@@ -53,4 +53,14 @@ public interface MetadataProvider {
     default Map<String, Object> details(Map<String, Object> attributes) {
         return Map.of();
     }
+
+    /** False for a source that only completes the works of the others: alone, it makes nothing to search. */
+    default boolean findsWorks() {
+        return true;
+    }
+
+    /** Adds what this source knows to works found by the others. Must never throw for a network outage. */
+    default List<MetadataCandidate> complete(List<MetadataCandidate> candidates) {
+        return candidates;
+    }
 }

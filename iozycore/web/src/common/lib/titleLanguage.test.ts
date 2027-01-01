@@ -120,3 +120,9 @@ describe('the remembered composition', () => {
     expect(isFrenchEnabled(composition(['FRENCH', false], ['ROMAJI', true], ['ENGLISH', true]))).toBe(false)
   })
 })
+
+it('takes the French title the source of a game gives with the work', () => {
+  const game = { source: 'BGG', externalId: '9209', title: 'Ticket to Ride', imageUrl: null, attributes: { titleFrench: 'Les Aventuriers du rail' } }
+  expect(resolvePrimaryTitle(game, getTitleComposition(), undefined)).toBe('Les Aventuriers du rail')
+  expect(candidateDisplayTitle(game, getTitleComposition(), undefined)).toBe('Les Aventuriers du rail (Ticket to Ride)')
+})

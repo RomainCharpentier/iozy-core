@@ -40,6 +40,19 @@ class MetadataSearchServiceTest {
     }
 
     @Test
+    void keeps_two_works_of_one_title_that_their_source_tells_apart() {
+        Entity first = Entity.create(MANGA.id(), "Resident Evil 4");
+        first.setAttribute("igdbId", "974");
+        MetadataSearchService service = new MetadataSearchService(List.of(new FakeMetadataProvider(List.of(
+                new MetadataCandidate("IGDB", "974", "Resident Evil 4", null, Map.of("igdbId", "974")),
+                new MetadataCandidate("IGDB", "132181", "Resident Evil 4", null, Map.of("igdbId", "132181"))))),
+                List.of(), new CatalogSearchService(new FakeEntityRepository(List.of(first))));
+
+        assertThat(service.search(MANGA, "resident evil 4", true)).hasSize(2);
+        assertThat(service.search(MANGA, "resident evil 4")).extracting(MetadataCandidate::externalId).containsExactly("132181");
+    }
+
+    @Test
     void barcode_lookup_is_not_filtered_by_the_collection_so_a_second_copy_can_still_be_attached() {
         Entity alreadyOwned = Entity.create(MANGA.id(), "Naruto");
         FakeEntityRepository repository = new FakeEntityRepository(List.of(alreadyOwned));

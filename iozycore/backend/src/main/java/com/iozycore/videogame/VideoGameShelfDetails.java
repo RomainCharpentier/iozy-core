@@ -1,11 +1,12 @@
 package com.iozycore.videogame;
 
 import com.iozycore.core.application.ShelfDetailsSource;
+import com.iozycore.core.metadata.general.WikidataTitles;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** The shelves of video games read the publisher and the consoles, which IGDB gives by its id. */
+/** The publisher, the consoles and the date of a video game, which IGDB gives by its id; Wikidata names it in French. */
 @Component
 public class VideoGameShelfDetails implements ShelfDetailsSource {
 
@@ -21,6 +22,6 @@ public class VideoGameShelfDetails implements ShelfDetailsSource {
 
     @Override
     public List<String> shelfKeys() {
-        return List.of("publisher", "platforms");
+        return List.of("publisher", "platforms", "releaseDate", WikidataTitles.FRENCH_TITLE);
     }
 }

@@ -2,17 +2,25 @@ package com.iozycore.videogame.igdb;
 
 import com.iozycore.core.metadata.CategorySources;
 import com.iozycore.core.metadata.MetadataSource;
+import com.iozycore.core.metadata.general.BnfCodeTitles;
+import com.iozycore.core.metadata.general.UpcItemDbCodeTitles;
+import com.iozycore.core.metadata.general.WikidataTitles;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-/** The only source of the video games. */
+/** IGDB finds the video games; the general sources give their French title and read their barcodes, without a key. */
 @Component
 public class VideoGameSources implements CategorySources {
 
     public static final MetadataSource IGDB = new MetadataSource("VIDEO_GAME", "IGDB", "IGDB");
+    private static final List<MetadataSource> GENERAL = List.of(
+            new MetadataSource("VIDEO_GAME", WikidataTitles.CODE, WikidataTitles.LABEL),
+            new MetadataSource("VIDEO_GAME", BnfCodeTitles.CODE, BnfCodeTitles.LABEL),
+            new MetadataSource("VIDEO_GAME", UpcItemDbCodeTitles.CODE, UpcItemDbCodeTitles.LABEL));
 
     private final boolean configured;
     private final boolean secretConfigured;
@@ -25,7 +33,12 @@ public class VideoGameSources implements CategorySources {
 
     @Override
     public List<MetadataSource> sources() {
-        return configured ? List.of(IGDB) : List.of();
+        return Stream.concat(configured ? Stream.of(IGDB) : Stream.empty(), GENERAL.stream()).toList();
+    }
+
+    @Override
+    public Map<String, String> wikidataPaths() {
+        return Map.of("igdbId", "p:P5794/pq:P9043");
     }
 
     /** IGDB needs both halves of its credentials. */

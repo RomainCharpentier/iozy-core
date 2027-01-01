@@ -1,5 +1,7 @@
 package com.iozycore.core.metadata;
 
+import com.iozycore.core.domain.catalog.EntityType;
+
 import java.util.List;
 import java.util.Map;
 
@@ -10,6 +12,20 @@ import java.util.Map;
 public interface CategorySources {
 
     List<MetadataSource> sources();
+
+    /**
+     * Where Wikidata keeps the ids of this universe, by attribute key: {@code {"bggId": "wdt:P2339"}}. It gives
+     * the French titles (see {@link com.iozycore.core.metadata.general.WikidataTitles}).
+     */
+    default Map<String, String> wikidataPaths() {
+        return Map.of();
+    }
+
+    /** A general source may be asked about this category: one of the universes lists it, and it is not switched off. */
+    static boolean feeds(List<CategorySources> universes, String code, EntityType type) {
+        return universes.stream().flatMap(universe -> universe.sources().stream())
+                .anyMatch(source -> source.code().equals(code) && source.feeds(type));
+    }
 
     /** What is wrong with a source: its key is not set, or it has spent its quota. */
     enum Problem { KEY_MISSING, QUOTA_REACHED }

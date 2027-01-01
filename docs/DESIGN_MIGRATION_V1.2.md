@@ -5113,3 +5113,12 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Même titre, identifiants différents** : deux œuvres. Les deux « Resident Evil 4 » coexistent, et l'année les distingue sous le titre. Renommer une œuvre vers ce titre n'est plus refusé dans ce cas.
 - **Sans identifiant**, le titre décide, comme avant.
 - La règle vit à un seul endroit (`SourceIds`, `EntityRepository.findSameWork`) : ajout, envies, import BGG, import d'une sauvegarde, recherche. Une clé d'attribut qui finit par « Id » est un identifiant de source.
+
+## Lot 546 : les jeux au niveau du manga (S4)
+
+- **Titre français** des jeux vidéo et des jeux de société : lu chez Wikidata (CC0, sans clé) à partir de l'identifiant IGDB ou BoardGameGeek, en un seul appel par recherche. Mesuré sur le socle : 137 jeux trouvés sur 137, 135 avec un titre français.
+- **Date de sortie** des jeux vidéo lue chez IGDB : l'année distingue les deux « Resident Evil 4 ». Les fiches déjà au catalogue la reçoivent par la tâche de fond, comme l'éditeur.
+- **Code-barres d'un jeu** : la BnF, puis UPCitemdb (100 questions par jour sans clé) donnent un titre, et la source de la catégorie retrouve l'œuvre. Le code reste sur la fiche : la fois d'après, aucune source n'est appelée.
+- Ces trois sources sont **générales** (`core/metadata/general`) : un univers les déclare dans ses sources, et elles s'éteignent une par une comme les autres.
+- Une source qui ne fait que compléter (Wikidata) ne rend pas une catégorie « cherchable » à elle seule.
+- L'exemplaire garde sa console, comme avant. Une édition « Collector » se note dans l'exemplaire : aucune source ouverte ne la donne de façon sûre.

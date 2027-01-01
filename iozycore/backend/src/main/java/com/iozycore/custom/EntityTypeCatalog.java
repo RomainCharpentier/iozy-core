@@ -46,7 +46,7 @@ public class EntityTypeCatalog {
 
     public DescribedType describe(EntityType type) {
         return new DescribedType(type,
-                metadataProviders.stream().anyMatch(provider -> provider.supports(type)),
+                metadataProviders.stream().anyMatch(provider -> provider.findsWorks() && provider.supports(type)),
                 releaseSources.stream().anyMatch(source -> source.supports(type)),
                 categorySources.stream().flatMap(universe -> universe.sources().stream())
                         .filter(source -> source.typeCode().equals(type.code()))

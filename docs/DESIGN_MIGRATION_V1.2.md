@@ -5172,3 +5172,13 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Un tome dont la BnF n'a pas la notice** (Naruto 20, One Piece 13) est là, sans code-barres : le 19 et le 21 existent.
 - **Retirés** : Historie, One Outs et Wolf's Rain, sans édition française à la BnF. « Kurosagi » devient « Kurosagi, livraison de cadavres », la seule œuvre de ce nom vendue en France.
 - **Verrou** : `KnownVolumesTest` refuse une série vide, un trou, un code faux ou un code donné à deux livres. Tous les identifiants ont été contrôlés chez AniList.
+
+## Lot 552 : les codes-barres que la BnF n'a pas
+
+- **90 codes de plus, 6 599 sur 6 754 tomes.** Il en reste 155 sans code : 100 tomes de kiosque et 55 introuvables.
+- **Le Sudoc, deuxième source** : données de l'Agence bibliographique de l'enseignement supérieur (licence ouverte), lues avec les mêmes règles que la BnF. Seules les notices faites par l'Abes ou la BnF servent, les autres ne sont pas libres. Il ne sert qu'à construire le socle : l'app ne l'interroge pas.
+- **Un code n'est cru que s'il a un seul numéro, l'éditeur de l'édition et aucun autre tome.** Entre deux tirages, celui qui suit ses voisins (One Piece 13).
+- **Un code faux corrigé** : la BnF range le 25 de « Hunter x Hunter » en deuxième 24. Le 24 et le 25 ont chacun le leur.
+- **Lu en plus dans la BnF** (`CHAIN_VERSION` 7) : deuxième ISBN d'une notice quand le premier est celui d'un autre tome (Zipang 30 et 31), sous-titre écrit en `$i` (« Vampire Knight : Mémoires » 8), « Panini France-Génération comics » reconnu comme Panini.
+- **Contrepartie** : douze premiers tirages Panini (Lone Wolf & Cub, Épisode G 1) cèdent la place à la réédition, une édition n'ayant qu'un code par tome.
+- **Sans code exprès** : les intégrales Hachette de kiosque (Naruto, Fairy Tail, Dragon Ball). Elles n'ont pas d'ISBN, et leur code de presse est le même pour toute la collection.

@@ -68,8 +68,10 @@ public class TomeSearchService {
      * 3 = the special editions of the BnF (205$a) apart from the plain run.
      * 4 = a title without its subtitle when the whole title gives nothing.
      * 5 = "éd." read as "édition", no digital imprint, a wrong publisher corrected by the ISBN block.
+     * 6 = seasons, arcs and sequels apart from the series, one-book stories.
+     * 7 = a subtitle written in $i, the second ISBN of a record when the first is another volume's.
      */
-    public static final int CHAIN_VERSION = 6;
+    public static final int CHAIN_VERSION = 7;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly

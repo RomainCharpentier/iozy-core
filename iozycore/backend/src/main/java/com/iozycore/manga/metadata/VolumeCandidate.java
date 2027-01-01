@@ -115,6 +115,7 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
             Map.entry("panini france", "Panini Manga"),
             Map.entry("panini comics", "Panini Manga"),
             Map.entry("generation comics panini france", "Panini Manga"),
+            Map.entry("panini france generation comics", "Panini Manga"),
             Map.entry("delcourt akata", "Delcourt"),
             Map.entry("soleil manga", "Soleil"),
             // The first Naruto (1999-2004) are filed under the name of the parent

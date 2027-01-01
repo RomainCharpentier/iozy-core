@@ -391,6 +391,22 @@ class BnfVolumeSearchProviderTest {
                 .extracting(VolumeCandidate::volumeNumber).containsExactly(2);
     }
 
+    /** Zipang 30 and 31 start with the same wrong ISBN; Vampire Knight writes its subtitle in $i, My Hero Academia in 225$i. */
+    @Test
+    void an_isbn_of_two_volumes_gives_way_to_their_own_and_a_subtitle_is_read_where_it_is_written() throws Exception {
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider();
+        assertThat(provider.parse(plusieursNotices(
+                record("200a", "Zipang", "200h", "30", "010a", "978-2-505-01320-4", "010a", "978-2-505-01220-7"),
+                record("200a", "Zipang", "200h", "31", "010a", "978-2-505-01320-4", "010a", "978-2-505-01221-4"),
+                record("200a", "Zipang", "200h", "32", "010a", "978-2-505-01222-1")), "Zipang"))
+                .extracting(VolumeCandidate::isbn).containsExactly("978-2-505-01220-7", "978-2-505-01221-4", "978-2-505-01222-1");
+
+        assertThat(provider.parse(plusieursNotices(record("200a", "Vampire knight", "200h", "8", "200i", "mémoires")),
+                "Vampire Knight : Mémoires")).extracting(VolumeCandidate::volumeNumber).containsExactly(8);
+        assertThat(provider.parse(plusieursNotices(record("200a", "Temps libre", "225a", "My hero academia", "225i", "team up mission",
+                "225v", "4")), "My Hero Academia : Team Up Mission")).extracting(VolumeCandidate::volumeNumber).containsExactly(4);
+    }
+
     /** A record as its few fields: "200a", "200e", "200h", "461t", "461v", "205a", "010a", each followed by its value. */
     private static String record(String... fields) {
         Map<String, StringBuilder> byTag = new LinkedHashMap<>();

@@ -13,7 +13,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
-import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.net.URI;
@@ -26,6 +25,7 @@ import java.text.Normalizer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
@@ -176,10 +176,39 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         return !nombre.find() || Integer.parseInt(nombre.group(1)) == 0;
     }
 
-    /** 010$a - the ISBN of the volume, in a dedicated MARC field. */
-    private static String isbnDe(Element record) {
-        Element field010 = firstDatafield(record, "010");
-        return field010 == null ? null : subfield(field010, "a");
+    /**
+     * 010$a - the ISBN of the volume, in a dedicated MARC field. Volumes 30 and 31 of "Zipang" both start with the
+     * same wrong one and give their own after it: a code said for two numbers is left for the next one of the record.
+     */
+    private static String isbnDe(Element record, Map<String, Set<String>> numbersByIsbn) {
+        List<String> codes = isbnsOf(record);
+        return codes.stream().filter(code -> numbersByIsbn.getOrDefault(code, Set.of()).size() < 2).findFirst()
+                .orElse(codes.isEmpty() ? null : codes.get(0));
+    }
+
+    private static List<String> isbnsOf(Element record) {
+        return datafields(record, "010").stream().flatMap(field -> subfields(field, "a").stream()).toList();
+    }
+
+    /** ISBN -> the volume numbers (200$h) it is said for, over the whole answer. */
+    private static Map<String, Set<String>> numbersByIsbn(List<Document> pages) {
+        Map<String, Set<String>> numbers = new HashMap<>();
+        for (Document page : pages) {
+            NodeList records = page.getElementsByTagName("mxc:record");
+            for (int i = 0; i < records.getLength(); i++) {
+                Element record = (Element) records.item(i);
+                Element title = firstDatafield(record, "200");
+                OptionalInt number = parseVolumeNumber(title == null ? null : subfield(title, "h"));
+                number.ifPresent(n -> isbnsOf(record)
+                        .forEach(code -> numbers.computeIfAbsent(code, k -> new HashSet<>()).add(String.valueOf(n))));
+            }
+        }
+        return numbers;
+    }
+
+    private static Document read(String xml) throws Exception {
+        return DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
     }
 
     /** The publication year: 214$d ("DL 2009") or, on records from before 2019, 210$d. */
@@ -284,8 +313,13 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         List<VolumeCandidate> turnedVolumes = new ArrayList<>();
         // The volumes whose $e names, after the searched subtitle, something more: "la grande aventure" + "Or et Argent".
         Map<String, List<VolumeCandidate>> arcs = new LinkedHashMap<>();
+        List<Document> documents = new ArrayList<>();
         for (String xml : pages) {
-            parseUnePage(xml, seriesTitle, excludedTitleFragments, candidates, differes, seriesConfirmees,
+            documents.add(read(xml));
+        }
+        Map<String, Set<String>> numbersByIsbn = numbersByIsbn(documents);
+        for (Document page : documents) {
+            parseUnePage(page, numbersByIsbn, seriesTitle, excludedTitleFragments, candidates, differes, seriesConfirmees,
                     parSousTitre, numerosSansSousTitre, withoutNumber, turnedVolumes, arcs);
         }
         arcs.values().forEach(candidates::addAll);
@@ -368,15 +402,12 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         return "";
     }
 
-    private void parseUnePage(String xml, String seriesTitle, List<String> excludedTitleFragments,
+    private void parseUnePage(Document document, Map<String, Set<String>> numbersByIsbn, String seriesTitle,
+                              List<String> excludedTitleFragments,
                               List<VolumeCandidate> candidates, List<Map.Entry<String, VolumeCandidate>> differes,
                               Set<String> seriesConfirmees, Map<String, List<VolumeCandidate>> parSousTitre,
                               Set<Integer> numerosSansSousTitre, List<VolumeCandidate> withoutNumber,
                               List<VolumeCandidate> turnedVolumes, Map<String, List<VolumeCandidate>> arcs) throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        Document document = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
-
         NodeList records = document.getElementsByTagName("mxc:record");
         for (int i = 0; i < records.getLength(); i++) {
             Element record = (Element) records.item(i);
@@ -458,6 +489,11 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
                     sousTitreConsomme = k;
                 }
             }
+            // "Vampire knight", volume 8, $i "mémoires": the subtitle is written as the title of the volume.
+            String ownTitle = subfield(titleField, "i");
+            if (!correspond && ownTitle != null && (titreBnf + normalizeForComparison(ownTitle)).equals(cherche)) {
+                correspond = true;
+            }
             // Or the reverse: the SUBTITLE searched in $a, and the parent series
             // in a $e - "Strong world" + $e "one piece film", the way
             // the BnF catalogs an anime comics film.
@@ -475,6 +511,12 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // in $v. This is how the BnF catalogs thirteen of the twenty volumes
             // of Boruto, and the first Dragon Ball of 1993.
             String serie = serieDeRattachement(record);
+            Element collection = firstDatafield(record, "225");
+            String part = collection == null ? null : subfield(collection, "i");
+            if (part != null && normalizeForComparison(subfield(collection, "a") + part).equals(cherche)) {
+                // "Temps libre", in the collection "My hero academia" + $i "team up mission".
+                serie = subfield(collection, "a") + " " + part;
+            }
             if (serie != null && !seasonName.isEmpty()) {
                 serie = SEASON.matcher(serie).replaceFirst("");
             }
@@ -535,7 +577,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             if (volumeNumber.isEmpty()) {
                 volumeNumber = parseVolumeNumber(numberInTitle);
             }
-            boolean oneBook = volumeNumber.isEmpty() && correspond && sousTitres.isEmpty() && isbnDe(record) != null;
+            boolean oneBook = volumeNumber.isEmpty() && correspond && sousTitres.isEmpty() && !isbnsOf(record).isEmpty();
             if (oneBook) {
                 volumeNumber = OptionalInt.of(1);
             }
@@ -595,7 +637,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // the most precise date of the two (see VolumeCandidate).
             Integer annee = anneeDe(record);
             VolumeCandidate candidate = new VolumeCandidate(finalEdition, volumeNumber.getAsInt(), coverUrl(record),
-                    displayTitle, isbnDe(record), annee, annee == null ? null : String.valueOf(annee));
+                    displayTitle, isbnDe(record, numbersByIsbn), annee, annee == null ? null : String.valueOf(annee));
             if (oneBook) {
                 withoutNumber.add(candidate);
             } else if (turnedRound) {

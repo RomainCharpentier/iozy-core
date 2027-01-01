@@ -95,7 +95,7 @@ Il commence avec S1 et grandit à chaque lot : des réponses de sources enregist
 
 ### Ce que le socle a le droit de contenir
 
-Le dépôt est public. Le socle livré ne garde que des faits dont la licence permet la copie : Wikidata (CC0), BnF (licence ouverte), et nos propres relevés. Ce qui vient d'IGDB, de BoardGameGeek ou de Google Books reste dans la base de chaque installation. À relire au lot S5, y compris pour les adresses d'images déjà présentes dans `knownWorks.json`.
+Le dépôt est public. Le socle livré ne garde que des faits dont la licence permet la copie : Wikidata (CC0), BnF (licence ouverte), Sudoc (licence ouverte, source « Agence bibliographique de l'enseignement supérieur », seulement les notices faites par l'Abes ou la BnF), et nos propres relevés. Ce qui vient d'IGDB, de BoardGameGeek ou de Google Books reste dans la base de chaque installation. À relire au lot S5, y compris pour les adresses d'images déjà présentes dans `knownWorks.json`.
 
 Wikidata sert de pont : il connaît les 76 mangas et les 57 jeux de société du socle par leur identifiant, avec un titre français pour 75 et 51 d'entre eux. À contrôler quand même : il dit « Boku no Hero Academia » et « Les Colons de Catane ».
 

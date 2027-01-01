@@ -55,6 +55,18 @@ class KnownVolumesTest {
                 .containsExactlyInAnyOrderElementsOf(IntStream.rangeClosed(1, last).boxed().toList());
     }
 
+    /** The books the BnF lacks or files under another number: from the Sudoc, or from the second code of their record. */
+    @ParameterizedTest
+    @CsvSource({"9782871298342, Naruto, 20", "9782723492584, One Piece, 13", "9782871294153, Hunter x Hunter, 12",
+            "9782505005230, Hunter x Hunter, 25", "9782845803268, Gantz, 5", "9782505012207, Zipang, 30",
+            "9782372874960, The Ancient Magus' Bride, 12"})
+    void a_book_the_bnf_lacks_is_recognized(String code, String title, int number) {
+        assertThat(VOLUMES.lookup(code)).get().satisfies(book -> {
+            assertThat(book.title()).isEqualTo(title);
+            assertThat(book.volume().number()).isEqualTo(number);
+        });
+    }
+
     /** What the builder must never ship: a series without volumes, a hole, a wrong code, or one code for two books. */
     @Test
     void every_shipped_series_has_its_volumes_and_every_code_names_one_book() throws Exception {
@@ -77,6 +89,6 @@ class KnownVolumesTest {
                     .ifPresent(run -> assertThat(run).as(title)
                             .containsAll(IntStream.rangeClosed(1, run.stream().mapToInt(n -> n).max().orElseThrow()).boxed().toList()));
         }
-        assertThat(codes).hasSizeGreaterThan(6400);
+        assertThat(codes).hasSizeGreaterThan(6590);
     }
 }

@@ -59,7 +59,10 @@ class KnownVolumesTest {
     @ParameterizedTest
     @CsvSource({"9782871298342, Naruto, 20", "9782723492584, One Piece, 13", "9782871294153, Hunter x Hunter, 12",
             "9782505005230, Hunter x Hunter, 25", "9782845803268, Gantz, 5", "9782505012207, Zipang, 30",
-            "9782372874960, The Ancient Magus' Bride, 12"})
+            "9782372874960, The Ancient Magus' Bride, 12",
+            "9782871296645, Inu-Yasha, 16", "9782723423007, Sailor Moon, 13", "9782752300720, Rainbow, 6",
+            "9782355929489, My Hero Academia, 1", "9782723495615, Tokyo Ghoul, 1",
+            "9782811637743, Card Captor Sakura, 6", "9791032707081, My Hero Academia : Team Up Mission, 1"})
     void a_book_the_bnf_lacks_is_recognized(String code, String title, int number) {
         assertThat(VOLUMES.lookup(code)).get().satisfies(book -> {
             assertThat(book.title()).isEqualTo(title);
@@ -89,6 +92,6 @@ class KnownVolumesTest {
                     .ifPresent(run -> assertThat(run).as(title)
                             .containsAll(IntStream.rangeClosed(1, run.stream().mapToInt(n -> n).max().orElseThrow()).boxed().toList()));
         }
-        assertThat(codes).hasSizeGreaterThan(6590);
+        assertThat(codes).hasSizeGreaterThan(6650);
     }
 }

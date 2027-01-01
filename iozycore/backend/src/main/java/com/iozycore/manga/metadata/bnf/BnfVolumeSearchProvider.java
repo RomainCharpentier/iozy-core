@@ -1,5 +1,6 @@
 package com.iozycore.manga.metadata.bnf;
 
+import com.iozycore.core.domain.shared.Barcodes;
 import com.iozycore.manga.metadata.MangaSources;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.VolumeCandidate;
@@ -35,6 +36,7 @@ import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Searches the real volumes of a manga series via the SRU catalog
@@ -177,17 +179,25 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     }
 
     /**
-     * 010$a - the ISBN of the volume, in a dedicated MARC field. Volumes 30 and 31 of "Zipang" both start with the
-     * same wrong one and give their own after it: a code said for two numbers is left for the next one of the record.
+     * 010$a - the ISBN of the volume, in a dedicated MARC field; 073$a is its barcode. Volumes 30 and 31 of "Zipang"
+     * both start with the same wrong one and give their own after it, and volume 6 of "Rainbow" repeats the ISBN of
+     * volume 4 above its own barcode: a code said for two numbers is left for the next one of the record.
      */
     private static String isbnDe(Element record, Map<String, Set<String>> numbersByIsbn) {
         List<String> codes = isbnsOf(record);
-        return codes.stream().filter(code -> numbersByIsbn.getOrDefault(code, Set.of()).size() < 2).findFirst()
+        return codes.stream().filter(code -> numbersByIsbn.getOrDefault(barcode(code), Set.of()).size() < 2).findFirst()
                 .orElse(codes.isEmpty() ? null : codes.get(0));
     }
 
     private static List<String> isbnsOf(Element record) {
-        return datafields(record, "010").stream().flatMap(field -> subfields(field, "a").stream()).toList();
+        // The 073 of a newsstand collection is a press code, the same for all its volumes.
+        return Stream.concat(datafields(record, "010").stream().flatMap(field -> subfields(field, "a").stream()),
+                datafields(record, "073").stream().flatMap(field -> subfields(field, "a").stream())
+                        .filter(code -> code.startsWith("97"))).toList();
+    }
+
+    private static String barcode(String isbn) {
+        return Barcodes.normalize(isbn).orElse(isbn);
     }
 
     /** ISBN -> the volume numbers (200$h) it is said for, over the whole answer. */
@@ -200,7 +210,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
                 Element title = firstDatafield(record, "200");
                 OptionalInt number = parseVolumeNumber(title == null ? null : subfield(title, "h"));
                 number.ifPresent(n -> isbnsOf(record)
-                        .forEach(code -> numbers.computeIfAbsent(code, k -> new HashSet<>()).add(String.valueOf(n))));
+                        .forEach(code -> numbers.computeIfAbsent(barcode(code), k -> new HashSet<>()).add(String.valueOf(n))));
             }
         }
         return numbers;

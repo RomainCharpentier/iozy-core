@@ -1,0 +1,55 @@
+# Les codes-barres que ni la BnF ni le Sudoc ne donnent, relevés un par un sur la fiche du livre.
+# Titre | édition | numéro | code | où il a été lu
+# KnownVolumesBuilder refuse une ligne fausse, en double, ou devenue inutile.
+Say I Love You | Pika Édition | 8 | 9782811621544 | https://www.pika.fr/livre/say-i-love-you-t08-9782811621544/
+Highschool of the Dead | Pika | 3 | 9782811601386 | https://www.pika.fr/livre/highschool-dead-t03-9782811601386/
+L'Attaque des Titans : Before the Fall | Pika Édition | 3 | 9782811618155 | https://www.pika.fr/livre/lattaque-des-titans-fall-t03-9782811618155/
+Card Captor Sakura: Clear Card Arc | Pika Édition | 6 | 9782811652067 | https://www.pika.fr/livre/card-captor-sakura-clear-card-arc-t06-9782811652067/
+Card Captor Sakura: Clear Card Arc | Pika Édition | 7 | 9782811653521 | https://www.pika.fr/livre/card-captor-sakura-clear-card-arc-t07-9782811653521/
+My Hero Academia : Team Up Mission | Ki-oon | 1 | 9791032707081 | https://www.ki-oon.com/series/my-hero-academia-team-up-mission
+My Hero Academia : Team Up Mission | Ki-oon | 2 | 9791032707685 | https://www.ki-oon.com/series/my-hero-academia-team-up-mission
+My Hero Academia : Team Up Mission | Ki-oon | 3 | 9791032710395 | https://www.ki-oon.com/series/my-hero-academia-team-up-mission
+My Hero Academia : Team Up Mission | Ki-oon | 5 | 9791032716342 | https://www.ki-oon.com/series/my-hero-academia-team-up-mission
+My Hero Academia : Team Up Mission | Ki-oon | 6 | 9791032719305 | https://www.ki-oon.com/series/my-hero-academia-team-up-mission
+My Hero Academia : Team Up Mission | Ki-oon | 7 | 9791032719800 | https://www.ki-oon.com/series/my-hero-academia-team-up-mission
+Inu-Yasha | Kana | 16 | 9782871296645 | https://www.kana.fr/produit/inu-yasha-t16/
+Sawako | Kana | 25 | 9782505067191 | https://www.kana.fr/produit/sawako-t25/
+Boruto | Kana | 17 | 9782505116646 | https://www.kana.fr/produit/boruto-naruto-next-generations-t17/
+Rent-a-Girlfriend | Noeve grafx | 3 | 9782490676903 | https://www.kazabul.com/product/show/9782490676903/rentagirlfriend-tome-03
+Rent-a-Girlfriend | Noeve grafx | 6 | 9782383160052 | https://www.kazabul.com/product/show/9782383160052/rentagirlfriend-tome-06
+Rent-a-Girlfriend | Noeve grafx | 7 | 9782383161110 | https://www.kazabul.com/product/show/9782383161110/rentagirlfriend-tome-07
+Rent-a-Girlfriend | Noeve grafx | 8 | 9782383161752 | https://www.kazabul.com/product/show/9782383161752/rentagirlfriend-tome-08
+Rent-a-Girlfriend | Noeve grafx | 9 | 9782383162766 | https://www.kazabul.com/product/show/9782383162766/rentagirlfriend-tome-09
+Rent-a-Girlfriend | Noeve grafx | 10 | 9782383163688 | https://www.kazabul.com/product/show/9782383163688/rentagirlfriend-tome-10
+Rent-a-Girlfriend | Noeve grafx | 11 | 9782383164876 | https://www.kazabul.com/product/show/9782383164876/rentagirlfriend-tome-11
+Rent-a-Girlfriend | Noeve grafx | 12 | 9782383165132 | https://www.kazabul.com/product/show/9782383165132/rentagirlfriend-tome-12
+Rent-a-Girlfriend : Really Shy! | Noeve grafx | 1 | 9782383160328 | https://export.side.fr/en/9782383160328-rent-a-really-shy-girlfriend-tome-01
+Rent-a-Girlfriend : Really Shy! | Noeve grafx | 2 | 9782383163237 | https://www.librairiesindependantes.com/product/9782383163237/
+Welcome to the Ballroom | Noeve grafx | 7 | 9782383165231 | https://www.manga-news.com/index.php/manga/Welcome-to-the-Ballroom/vol-7
+Host Club | Panini manga | 2 | 9782845387218 | https://catalogue.bnf.fr/ark:/12148/cb43463568j
+Rookies | Édition Tonkam | 8 | 9782845801035 | https://www.manga-news.com/index.php/manga/Rookies/vol-8
+Video Girl Aï | Tonkam | 4 | 9782910645052 | https://catalogue.bnf.fr/ark:/12148/cb35740921j
+Video Girl Aï | Tonkam | 5 | 9782910645113 | https://catalogue.bnf.fr/ark:/12148/cb357794062
+Video Girl Aï | Tonkam | 6 | 9782910645120 | https://catalogue.bnf.fr/ark:/12148/cb357619994
+Video Girl Aï | Tonkam | 7 | 9782910645144 | https://catalogue.bnf.fr/ark:/12148/cb35788791x
+Video Girl Aï | Deluxe Édition | 4 | 9782845802032 | https://inventaire.io/entity/isbn:9782845802032
+Gantz | Tonkam | 24 | 9782759502684 | https://openlibrary.org/isbn/9782759502684
+Spirale | Tonkam Édition | 2 | 9782845802445 | https://www.manga-news.com/index.php/manga/Spirale/vol-2
+Rosario + Vampire : Saison II | Tonkam | 2 | 9782759501618 | https://www.editions-delcourt.fr/mangas/series/serie-rosario-vampire/album-rosario-vampire-saison-ii-t02
+Médaka-Box | Tonkam | 15 | 9782756056753 | https://www.editions-delcourt.fr/mangas/series/serie-medaka-box/album-medaka-box-t15
+Prisonnier Riku | Édition Akata | 28 | 9782369743262 | https://www.manga-news.com/index.php/manga/Prisonnier-Riku/vol-28
+The Breaker: New Waves | Booken manga | 7 | 9782820900913 | https://librairie.citebd.org/livre/9782820900913-the-breaker-new-waves-tome-7-jin-hwan-park-geuk-jin-jeon/
+Dr. Slump | Glénat | 2 | 9782723419345 | https://openlibrary.org/isbn/9782723419345
+Dr. Slump | Glénat | 3 | 9782723419437 | https://openlibrary.org/isbn/9782723419437
+Dr. Slump | Glénat | 10 | 9782723423670 | https://openlibrary.org/isbn/9782723423670
+Sailor Moon | Glénat | 12 | 9782723422994 | https://openlibrary.org/isbn/9782723422994
+Sailor Moon | Glénat | 13 | 9782723423007 | https://openlibrary.org/isbn/9782723423007
+Sailor Moon | Glénat | 14 | 9782723423014 | https://openlibrary.org/isbn/9782723423014
+Black Jack | Glénat | 7 | 9782723426787 | https://www.manga-news.com/index.php/manga/Blackjack-Glenat/vol-8
+Astro Boy | Glénat | 10 | 9782723429313 | https://www.bedetheque.com/BD-Astro-Boy-Glenat-Tome-10-65503.html
+City Hunter | J'ai lu | 10 | 9782290043547 | https://www.manga-news.com/index.php/manga/City-Hunter/vol-10
+Zipang | Kana | 5 | 9782871298373 | https://www.manga-news.com/index.php/manga/Zipang/vol-5
+Battle Royale | Soleil | 14 | 9782849464021 | https://www.babelio.com/livres/Takami-Battle-Royale-tome-14/7971
+Candy Candy | TBC | 1 | 9782840910008 | https://livraddict.com/biblio/livre/candy-candy-tome-1.html
+Candy Candy | TBC | 2 | 9782840910015 | https://livraddict.com/biblio/livre/candy-candy-tome-2.html
+Candy Candy | TBC | 3 | 9782840910053 | https://livraddict.com/biblio/livre/candy-candy-tome-3.html

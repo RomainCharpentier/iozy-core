@@ -70,8 +70,9 @@ public class TomeSearchService {
      * 5 = "éd." read as "édition", no digital imprint, a wrong publisher corrected by the ISBN block.
      * 6 = seasons, arcs and sequels apart from the series, one-book stories.
      * 7 = a subtitle written in $i, the second ISBN of a record when the first is another volume's.
+     * 8 = the barcode in 073$a, when the ISBN is another volume's.
      */
-    public static final int CHAIN_VERSION = 7;
+    public static final int CHAIN_VERSION = 8;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly

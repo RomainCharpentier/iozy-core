@@ -401,6 +401,15 @@ class BnfVolumeSearchProviderTest {
                 record("200a", "Zipang", "200h", "32", "010a", "978-2-505-01222-1")), "Zipang"))
                 .extracting(VolumeCandidate::isbn).containsExactly("978-2-505-01220-7", "978-2-505-01221-4", "978-2-505-01222-1");
 
+        // Volume 6 of Rainbow repeats the ISBN of volume 4: its barcode is right.
+        assertThat(provider.parse(plusieursNotices(
+                record("200a", "Rainbow", "200h", "4", "010a", "2-7523-0051-4", "073a", "9782752300515"),
+                record("200a", "Rainbow", "200h", "6", "010a", "2-7523-0051-4", "073a", "9782752300720")), "Rainbow"))
+                .extracting(VolumeCandidate::isbn).containsExactly("2-7523-0051-4", "9782752300720");
+        // A press code is not the code of a book.
+        assertThat(provider.parse(plusieursNotices(record("200a", "Rainbow", "200h", "1", "073a", "3780382712995")), "Rainbow"))
+                .extracting(VolumeCandidate::isbn).containsOnlyNulls();
+
         assertThat(provider.parse(plusieursNotices(record("200a", "Vampire knight", "200h", "8", "200i", "mémoires")),
                 "Vampire Knight : Mémoires")).extracting(VolumeCandidate::volumeNumber).containsExactly(8);
         assertThat(provider.parse(plusieursNotices(record("200a", "Temps libre", "225a", "My hero academia", "225i", "team up mission",

@@ -5182,3 +5182,10 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Lu en plus dans la BnF** (`CHAIN_VERSION` 7) : deuxième ISBN d'une notice quand le premier est celui d'un autre tome (Zipang 30 et 31), sous-titre écrit en `$i` (« Vampire Knight : Mémoires » 8), « Panini France-Génération comics » reconnu comme Panini.
 - **Contrepartie** : douze premiers tirages Panini (Lone Wolf & Cub, Épisode G 1) cèdent la place à la réédition, une édition n'ayant qu'un code par tome.
 - **Sans code exprès** : les intégrales Hachette de kiosque (Naruto, Fairy Tail, Dragon Ball). Elles n'ont pas d'ISBN, et leur code de presse est le même pour toute la collection.
+
+## Lot 553 : les 55 derniers tomes
+
+- **54 codes de plus, 6 653 sur 6 754 tomes.** Il en reste 101 sans code, tous exprès : les 100 tomes de kiosque, et l'« Oshi no Ko » collector 15, dont le code est celui du tome ordinaire.
+- **`scripts/socle/tomes.txt`**, nouvelle liste : 52 codes lus un par un sur la fiche du livre (éditeur, notice, libraire, base de fans), chacun avec son adresse. Elle ne remplit qu'un tome vide ; une clé fausse, un titre inconnu ou une ligne devenue inutile arrête la construction.
+- **Code-barres de la notice BnF** (champ 073, `CHAIN_VERSION` 8) lu quand l'ISBN est celui d'un autre tome (Rainbow 4 et 6).
+- **Codes faux corrigés** : « My Hero Academia » 1 à 3 et 5 à 7 portaient les codes de « Team Up Mission », « Tokyo Ghoul » 1 celui du roman « Moments », de même Food Wars! 8, The Ancient Magus' Bride 1, Saint Seiya Épisode G 1, L'Attaque des Titans 3, Card Captor Sakura (2018) 6 et 7.

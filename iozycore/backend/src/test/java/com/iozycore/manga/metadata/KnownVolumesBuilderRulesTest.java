@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** When the builder of the shipped volumes believes a second source, and what becomes of a code said twice. */
 class KnownVolumesBuilderRulesTest {
@@ -51,6 +52,40 @@ class KnownVolumesBuilderRulesTest {
         KnownVolumesBuilder.unmix(editions, List.of(book("Kana", 24, "978-2-505-00356-4"), book("Kana", 24, "978-2-505-00523-0")),
                 List.of(book("Kana", 25, "978-2-505-00523-0")));
         assertThat(editions.get("Kana")).containsEntry(24, "9782505003564").containsEntry(25, "9782505005230");
+    }
+
+    @Test
+    void a_code_noted_by_hand_only_fills_a_volume_without_one() {
+        var lines = KnownVolumesBuilder.noted(List.of("# title | edition | number | code | source", "",
+                "Inu-Yasha | Kana | 16 | 9782871296645 | https://www.kana.fr/produit/inu-yasha-t16/"));
+        Map<String, Map<Integer, String>> editions = editions("Kana", Map.of(15, "9782871296546", 16, ""));
+        KnownVolumesBuilder.addNoted(editions, lines);
+        assertThat(editions.get("Kana")).containsEntry(16, "9782871296645");
+        assertThatThrownBy(() -> KnownVolumesBuilder.addNoted(editions, lines)).hasMessageContaining("nothing to fill");
+        assertThatThrownBy(() -> KnownVolumesBuilder.noted(List.of("Inu-Yasha | Kana | 16 | 9782871296646 | a wrong key")))
+                .hasMessageContaining("tomes.txt");
+    }
+
+    @Test
+    void a_volume_that_leaves_its_code_to_a_sequel_takes_its_own_back() {
+        List<VolumeCandidate> books = List.of(book("Ki-oon", 1, "979-10-327-0708-1"), book("Ki-oon", 1, "978-2-355-92948-9"),
+                book("Ki-oon roman", 1, "979-10-327-0390-8"));
+        Map<String, Map<Integer, String>> editions = editions("Ki-oon", Map.of(1, "9791032707081", 2, "9782355929472", 3, "9791032707685"),
+                "Ki-oon roman", Map.of(2, "9791032704707"));
+        KnownVolumesBuilder.takeBack(editions, "Ki-oon", "9791032707081", books);
+        KnownVolumesBuilder.takeBack(editions, "Ki-oon", "9791032707685", books);
+        assertThat(editions.get("Ki-oon")).containsExactlyInAnyOrderEntriesOf(Map.of(1, "9782355929489", 2, "9782355929472"));
+    }
+
+    @Test
+    void the_novel_of_a_series_does_not_pass_for_its_first_volume() {
+        Map<String, Map<Integer, String>> editions = editions("Glénat", Map.of(1, "9782344019948", 2, "9782723495622", 3, "9782344000014"));
+        KnownVolumesBuilder.leaveSpinOffs(editions, "Tokyo Ghoul", List.of(
+                new VolumeCandidate("Glénat", 1, null, "Moments T1", "978-2-344-01994-8", null),
+                new VolumeCandidate("Glénat", 1, null, "Tokyo ghoul T1", "978-2-7234-9561-5", null),
+                new VolumeCandidate("Glénat", 3, null, "Tokyo ghoul T3", "978-2-344-00001-4", null),
+                new VolumeCandidate("Glénat", 3, null, "Le ver T3", "978-2-7234-9563-9", null)));
+        assertThat(editions.get("Glénat")).containsEntry(1, "9782723495615").containsEntry(3, "9782344000014");
     }
 
     private static VolumeCandidate book(String edition, int number, String isbn) {

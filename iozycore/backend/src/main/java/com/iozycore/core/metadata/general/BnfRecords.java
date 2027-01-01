@@ -61,19 +61,24 @@ public final class BnfRecords {
 
     /** @throws SourceUnavailableException when the BnF does not answer */
     public static Page search(String query, int start, int size) {
-        return read(Duration.ofSeconds(6), query, start, size);
+        return parse(answerOf(Duration.ofSeconds(6), query, start, size));
     }
 
     /** A hundred records of a common title take the BnF up to seven seconds, the first time they are asked. */
     public static Page searchPatiently(String query, int start, int size) {
-        return read(Duration.ofSeconds(20), query, start, size);
+        return parse(answerOf(Duration.ofSeconds(20), query, start, size));
+    }
+
+    /** The same answer as the BnF wrote it, for a reader with its own rules. */
+    public static String answer(String query, int start, int size) {
+        return answerOf(Duration.ofSeconds(20), query, start, size);
     }
 
     /** The BnF refuses a few seconds long a caller that asks too fast: one more try is enough. */
-    private static Page read(Duration patience, String query, int start, int size) {
+    private static String answerOf(Duration patience, String query, int start, int size) {
         String url = URL.formatted(size, start);
         try {
-            return parse(SourceHttp.get(patience, url, query));
+            return SourceHttp.get(patience, url, query);
         } catch (SourceHttp.InAHurry e) {
             try {
                 Thread.sleep(REFUSED_MS);
@@ -81,7 +86,7 @@ public final class BnfRecords {
                 Thread.currentThread().interrupt();
                 throw e;
             }
-            return parse(SourceHttp.get(patience, url, query));
+            return SourceHttp.get(patience, url, query);
         }
     }
 

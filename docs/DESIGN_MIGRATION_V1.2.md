@@ -5189,3 +5189,10 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **`scripts/socle/tomes.txt`**, nouvelle liste : 52 codes lus un par un sur la fiche du livre (éditeur, notice, libraire, base de fans), chacun avec son adresse. Elle ne remplit qu'un tome vide ; une clé fausse, un titre inconnu ou une ligne devenue inutile arrête la construction.
 - **Code-barres de la notice BnF** (champ 073, `CHAIN_VERSION` 8) lu quand l'ISBN est celui d'un autre tome (Rainbow 4 et 6).
 - **Codes faux corrigés** : « My Hero Academia » 1 à 3 et 5 à 7 portaient les codes de « Team Up Mission », « Tokyo Ghoul » 1 celui du roman « Moments », de même Food Wars! 8, The Ancient Magus' Bride 1, Saint Seiya Épisode G 1, L'Attaque des Titans 3, Card Captor Sakura (2018) 6 et 7.
+
+## Lot 554 : une série japonaise trouvée sous son titre français
+
+- **Défaut** : « Natsume Arata no Kekkon » n'avait aucun tome, et la fiche accusait les fournisseurs. La BnF répondait pourtant ses onze notices, toutes rejetées : elles s'appellent « Pour le pire ».
+- **Le titre original de la notice (454$t) est lu.** Quand rien ne porte le titre demandé, les tomes sont cherchés sous le nom français de ces notices (`CHAIN_VERSION` 9).
+- **Un refus passager de la BnF (429) est redemandé une fois**, comme pour la BD : un seul refus vidait la fiche.
+- **La BnF donne aussi le titre français**, en premier : c'est un fait, là où Open Library et Google Books devinent. Mesuré sur quatorze séries : le champ est rempli pour dix d'entre elles (Sawako, Hell's Paradise, Call of the Night).

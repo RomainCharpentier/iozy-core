@@ -71,8 +71,9 @@ public class TomeSearchService {
      * 6 = seasons, arcs and sequels apart from the series, one-book stories.
      * 7 = a subtitle written in $i, the second ISBN of a record when the first is another volume's.
      * 8 = the barcode in 073$a, when the ISBN is another volume's.
+     * 9 = a series asked by its original title, found under its French one.
      */
-    public static final int CHAIN_VERSION = 8;
+    public static final int CHAIN_VERSION = 9;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly

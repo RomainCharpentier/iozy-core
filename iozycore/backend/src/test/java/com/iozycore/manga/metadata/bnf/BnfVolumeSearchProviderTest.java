@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -414,6 +415,52 @@ class BnfVolumeSearchProviderTest {
                 "Vampire Knight : Mémoires")).extracting(VolumeCandidate::volumeNumber).containsExactly(8);
         assertThat(provider.parse(plusieursNotices(record("200a", "Temps libre", "225a", "My hero academia", "225i", "team up mission",
                 "225v", "4")), "My Hero Academia : Team Up Mission")).extracting(VolumeCandidate::volumeNumber).containsExactly(4);
+    }
+
+    @Test
+    void a_series_asked_by_its_original_title_is_found_under_its_french_one() throws Exception {
+        String original = plusieursNotices(
+                record("200a", "Pour le pire", "454t", "Natsume Arata no kekkon"),
+                record("200a", "Pour le pire", "200h", "1", "454t", "Natsume Arata no kekkon", "461t", "Pour le pire", "461v", "1"),
+                record("200a", "Le procès", "200h", "2", "454t", "Natsume Arata no kekkon", "461t", "Pour le pire", "461v", "2"));
+        // Volume 3 does not say its original title: only the French one finds it.
+        String french = plusieursNotices(record("200a", "Pour le pire", "200h", "1"), record("200a", "Pour le pire", "200h", "2"),
+                record("200a", "Pour le pire", "200h", "3"));
+        List<String> asked = new ArrayList<>();
+        BnfVolumeSearchProvider provider = new BnfVolumeSearchProvider() {
+            @Override
+            List<String> ask(String seriesTitle, List<String> queries) {
+                asked.addAll(queries);
+                return List.of("Pour le pire".equals(seriesTitle) ? french : original);
+            }
+        };
+
+        assertThat(provider.searchVolumes("Natsume Arata no Kekkon", "Tarou Nogizaka", List.of()))
+                .extracting(VolumeCandidate::volumeNumber).containsExactly(1, 2, 3);
+        assertThat(provider.frenchTitleOf("Natsume Arata no Kekkon", "Tarou Nogizaka")).contains("Pour le pire");
+        asked.clear();
+        provider.frenchTitleOf("Vagabond", "Takehiko Inoue");
+        assertThat(asked).containsExactly("bib.title all \"Vagabond\" and bib.author all \"Inoe\"",
+                "bib.title all \"Vagabond\" and bib.author all \"Inoue\"");
+        // A series sold under its own name has that one.
+        assertThat(provider.frenchTitleOf("Pour le pire", "Tarou Nogizaka")).contains("Pour le pire");
+        // Without an author, "Pour le pire" alone is many books: only the records already found.
+        assertThat(provider.searchVolumes("Natsume Arata no Kekkon", null, List.of()))
+                .extracting(VolumeCandidate::volumeNumber).doesNotContain(3);
+    }
+
+    @Test
+    void the_french_title_is_the_one_most_records_bear_for_this_very_work() throws Exception {
+        String page = plusieursNotices(
+                record("200a", "Les carnets de l'apothicaire", "454t", "Kusuriya no hitorigoto"),
+                record("200a", "Les carnets de l'apothicaire T2", "454t", "Kusuriya no hitorigoto"),
+                record("200a", "Le guide", "454t", "Kusuriya no hitorigoto"),
+                record("200a", "Une enquête", "454t", "Kusuriya no hitorigoto : Maomao"));
+        assertThat(BnfVolumeSearchProvider.frenchTitle(List.of(page), "Kusuriya no Hitorigoto")).contains("Les carnets de l'apothicaire");
+        assertThat(BnfVolumeSearchProvider.frenchTitle(List.of(page), "Maomao")).isEmpty();
+        // The same name in both languages, a long vowel apart.
+        assertThat(BnfVolumeSearchProvider.frenchTitle(List.of(plusieursNotices(
+                record("200a", "Jigokuraku", "454t", "Jigokūraku"))), "Jigokuuraku")).isEmpty();
     }
 
     /** A record as its few fields: "200a", "200e", "200h", "461t", "461v", "205a", "010a", each followed by its value. */

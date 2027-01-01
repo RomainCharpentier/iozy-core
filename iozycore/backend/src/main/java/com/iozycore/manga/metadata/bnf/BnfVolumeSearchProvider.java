@@ -6,6 +6,7 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.SourceUnavailableException;
+import com.iozycore.core.metadata.general.BnfRecords;
 import com.iozycore.manga.metadata.VolumeSearchProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -16,22 +17,18 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -86,8 +83,6 @@ import java.util.stream.Stream;
 @Slf4j
 public class BnfVolumeSearchProvider implements VolumeSearchProvider {
 
-    private static final String SEARCH_URL =
-            "https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&maximumRecords=100&startRecord=%d&query=%s";
     /** Five pages at most: One Piece (112 volumes, several editions) fits
      *  in four; beyond that, it is a request that is too wide, not a series. */
     private static final int PAGE = 100;
@@ -107,10 +102,6 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     private static final Pattern NUMBER_IN_TITLE = Pattern.compile("(?iu)[\\s,:-]+(?:tome|volume|vol\\.?|t\\.?)\\s*(\\d{1,3})\\s*$");
     private static final Pattern ANNEE = Pattern.compile("(1[89]\\d{2}|20\\d{2})");
 
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
-
     @Override
     public boolean supports(EntityType entityType) {
         return MangaSources.BNF.feeds(entityType);
@@ -121,7 +112,38 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         if (seriesTitle == null || seriesTitle.isBlank()) {
             return List.of();
         }
-        String cql = buildQuery(seriesTitle, author);
+        try {
+            List<String> pages = ask(seriesTitle, queriesFor(seriesTitle, author));
+            List<VolumeCandidate> volumes = parse(pages, seriesTitle, excludedTitleFragments);
+            Optional<String> frenchTitle = volumes.isEmpty() ? frenchTitle(pages, seriesTitle) : Optional.empty();
+            if (frenchTitle.isEmpty()) {
+                return volumes;
+            }
+            // Asked again under that name: some volumes do not say the original title. Never without an author,
+            // "Pour le pire" alone is many books.
+            return parse(author == null || author.isBlank() ? pages : ask(frenchTitle.get(), queriesFor(frenchTitle.get(), author)),
+                    frenchTitle.get(), excludedTitleFragments);
+        } catch (SourceUnavailableException e) {
+            throw e;
+        } catch (Exception e) {
+            log.warn("BnF answer not readable for '{}': {}", seriesTitle, e.getMessage());
+            throw new SourceUnavailableException("La BnF n'a pas répondu : " + e.getMessage());
+        }
+    }
+
+    /** The name in France of a series: the one of its records, or the title itself when volumes bear it. */
+    Optional<String> frenchTitleOf(String title, String author) throws Exception {
+        // The family name alone, the title is then checked on each record. "Endou" is "Endo" at the BnF, "Inoue" is not "Inoe".
+        String familyName = author.trim().replaceFirst("^.*\\s", "");
+        List<String> pages = ask(title, Stream.of(sansVoyellesLongues(familyName), familyName).distinct()
+                .map(name -> buildQuery(title, name)).toList());
+        Optional<String> french = frenchTitle(pages, title);
+        return french.isEmpty() && !parse(pages, title, List.of()).isEmpty() ? Optional.of(title) : french;
+    }
+
+    /** The pages of the first of these queries that finds a record. */
+    List<String> ask(String seriesTitle, List<String> queries) {
+        String cql = seriesTitle;
         try {
             // Page by page (measured on 2026-09-05: One Piece returned 44 volumes
             // out of 112, the first 100 records only). One request per
@@ -129,39 +151,27 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // The author is tried in several spellings (see queriesFor): the
             // next one is only asked when the previous found NO record.
             List<String> pages = new ArrayList<>();
-            for (String query : queriesFor(seriesTitle, author)) {
+            for (String query : queries) {
                 cql = query;
-                String encodedQuery = URLEncoder.encode(cql, StandardCharsets.UTF_8);
                 int total = Integer.MAX_VALUE;
                 for (int debut = 1; debut <= Math.min(total, NOTICES_MAX); debut += PAGE) {
-                    HttpRequest request = HttpRequest.newBuilder()
-                            .uri(URI.create(SEARCH_URL.formatted(debut, encodedQuery)))
-                            .timeout(Duration.ofSeconds(10))
-                            .GET()
-                            .build();
-
-                    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                    if (response.statusCode() != 200) {
-                        // A source that refuses (429: the BnF limits the rate per
-                        // address) or that goes down has said nothing - it is not "no
-                        // volume": reported as such, TomeSearchService will not
-                        // cache this empty result (see searchVolumes).
-                        log.warn("The BnF answered {} for the volume search '{}'", response.statusCode(), cql);
-                        throw new SourceUnavailableException("La BnF a répondu " + response.statusCode());
-                    }
-                    Matcher nombre = NOMBRE_DE_NOTICES.matcher(response.body());
+                    // A refusal (429) is asked once more. A source that is down has said nothing, it is not "no volume":
+                    // the exception tells TomeSearchService not to cache this empty result (see searchVolumes).
+                    String answer = BnfRecords.answer(query, debut, PAGE);
+                    Matcher nombre = NOMBRE_DE_NOTICES.matcher(answer);
                     total = nombre.find() ? Integer.parseInt(nombre.group(1)) : 0;
                     // The covers are no longer checked here (Batch 127): see
                     // BnfCouverture - one per volume KEPT, never one per volume listed.
-                    pages.add(response.body());
+                    pages.add(answer);
                 }
                 if (!pages.isEmpty() && !pages.stream().allMatch(BnfVolumeSearchProvider::sansNotice)) {
                     break;
                 }
                 pages.clear();
             }
-            return parse(pages, seriesTitle, excludedTitleFragments);
+            return pages;
         } catch (SourceUnavailableException e) {
+            log.warn("BnF volume search failed for '{}': {}", cql, e.getMessage());
             throw e;
         } catch (Exception e) {
             // Best-effort by nature: an outage must never block the
@@ -170,6 +180,36 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             log.warn("BnF volume search failed for '{}': {}", cql, e.getMessage());
             throw new SourceUnavailableException("La BnF n'a pas répondu : " + e.getMessage());
         }
+    }
+
+    /**
+     * 454$t - the original title. "Natsume Arata no Kekkon" finds its eleven records, all named "Pour le pire": the
+     * name most of them bear, 461$t for a volume with a title of its own. Empty when it is the title asked for.
+     */
+    static Optional<String> frenchTitle(List<String> pages, String originalTitle) throws Exception {
+        String original = originalTitleKey(originalTitle);
+        Map<String, List<String>> names = new LinkedHashMap<>();
+        for (String page : pages) {
+            NodeList records = read(page).getElementsByTagName("mxc:record");
+            for (int i = 0; i < records.getLength(); i++) {
+                Element record = (Element) records.item(i);
+                Element title = firstDatafield(record, "200");
+                Element series = firstDatafield(record, "461");
+                String name = series != null && subfield(series, "t") != null ? subfield(series, "t")
+                        : title == null ? null : subfield(title, "a");
+                if (name != null && !estUnRomanJeunesse(record) && datafields(record, "454").stream()
+                        .flatMap(field -> subfields(field, "t").stream()).anyMatch(said -> originalTitleKey(said).equals(original))) {
+                    String plain = NUMBER_IN_TITLE.matcher(name).replaceFirst("").trim();
+                    names.computeIfAbsent(originalTitleKey(plain), key -> new ArrayList<>()).add(plain);
+                }
+            }
+        }
+        return names.entrySet().stream().max(Comparator.comparingInt(name -> name.getValue().size()))
+                .filter(name -> !name.getKey().equals(original)).map(name -> name.getValue().getFirst());
+    }
+
+    private static String originalTitleKey(String title) {
+        return sansVoyellesLongues(normalizeForComparison(title));
     }
 
     /** An answer page that announces no record at all. */

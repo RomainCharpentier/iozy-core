@@ -7,6 +7,7 @@ import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.shared.Barcodes;
 import com.iozycore.core.domain.shared.TexteRecherche;
+import com.iozycore.manga.metadata.KnownVolumes;
 import com.iozycore.manga.metadata.StoredVolumeSearch;
 import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
@@ -27,7 +28,8 @@ import java.util.stream.Collectors;
 
 /**
  * Gives each volume of the catalogue its ISBN and its release date, from the stored volume searches: the
- * searches already found them, and the volume never kept them. Reads the database only, no provider.
+ * searches already found them, and the volume never kept them. Reads the database only, no provider. A series not
+ * read yet takes them from the volumes shipped with the app: the BnF can take days to answer for a long one.
  */
 @Component
 @RequiredArgsConstructor
@@ -37,6 +39,7 @@ public class MangaVolumeFacts {
     private final EntityTypeRepository entityTypeRepository;
     private final EntityRepository entityRepository;
     private final VolumeSearchCacheRepository volumeSearchCacheRepository;
+    private final KnownVolumes knownVolumes;
 
     /** After the cover backfill of the same hour, which may have read a series again. */
     @Scheduled(initialDelayString = "${iozycore.covers.facts.initial-delay-ms:60000}",
@@ -72,7 +75,8 @@ public class MangaVolumeFacts {
         for (Entity work : works) {
             StoredVolumeSearch stored = storedByKey.get(StoredVolumeSearch.key(TexteRecherche.normaliser(work.title()),
                     TexteRecherche.normaliser(MangaCoverBackfill.authorOf(work))));
-            Map<UUID, Map<String, Object>> facts = stored == null ? Map.of() : factsOf(work, stored.volumes());
+            Map<UUID, Map<String, Object>> facts = factsOf(work, stored != null ? stored.volumes()
+                    : knownVolumes.supports(type) ? knownVolumes.volumesOf(work.attributes().get("malId")) : List.of());
             int changed = write(work, facts);
             if (changed == 0) {
                 continue;

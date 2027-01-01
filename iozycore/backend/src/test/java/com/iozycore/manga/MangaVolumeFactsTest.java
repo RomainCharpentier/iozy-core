@@ -5,6 +5,7 @@ import com.iozycore.core.domain.catalog.EntityTypeFixtures;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.testing.InMemoryEntityRepository;
 import com.iozycore.core.testing.InMemoryEntityTypeRepository;
+import com.iozycore.manga.metadata.KnownVolumes;
 import com.iozycore.manga.metadata.VolumeCandidate;
 import com.iozycore.manga.testing.InMemoryVolumeSearchCacheRepository;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class MangaVolumeFactsTest {
     private final InMemoryEntityRepository works = new InMemoryEntityRepository();
     private final InMemoryVolumeSearchCacheRepository cache = new InMemoryVolumeSearchCacheRepository();
     private final MangaVolumeFacts facts = new MangaVolumeFacts(
-            new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA), works, cache);
+            new InMemoryEntityTypeRepository(EntityTypeFixtures.MANGA), works, cache, new KnownVolumes());
     private final Entity naruto = Entity.create(EntityTypeFixtures.MANGA.id(), "Naruto");
 
     MangaVolumeFactsTest() {
@@ -69,6 +70,18 @@ class MangaVolumeFactsTest {
         works.save(naruto);
         facts.run();
         assertThat(attributes(one)).containsEntry("barcode", "9782871294146");
+    }
+
+    @Test
+    void a_series_not_read_yet_takes_the_codes_shipped_with_the_app() {
+        Entity onePiece = Entity.create(EntityTypeFixtures.MANGA.id(), "One Piece (Oda)");
+        onePiece.setAttribute("malId", "13");
+        Variant one = onePiece.addVariant("Tome 1", Map.of("volumeNumber", 1, "edition", "Glénat"));
+        works.save(onePiece);
+
+        assertThat(facts.run()).isEqualTo(1);
+        assertThat(works.findById(onePiece.id()).orElseThrow().variants()).filteredOn(v -> v.id().equals(one.id()))
+                .singleElement().satisfies(v -> assertThat(v.attributes()).containsEntry("barcode", "9782723488525"));
     }
 
     private Variant volume(int number, String edition) {

@@ -31,6 +31,7 @@ public class KnownVolumes implements VolumeSearchProvider {
     }
 
     private final Map<String, List<VolumeCandidate>> byTitle = new HashMap<>();
+    private final Map<String, List<VolumeCandidate>> bySeries = new HashMap<>();
     private final Map<String, Volume> byIsbn = new HashMap<>();
 
     public KnownVolumes() {
@@ -50,6 +51,7 @@ public class KnownVolumes implements VolumeSearchProvider {
                             byIsbn.put(isbn, new Volume(series, title, edition.getKey(), number));
                         }
                     }));
+            bySeries.put(work.path("id").asString(), volumes);
             for (String name : List.of(title, work.path("original").asString(title))) {
                 byTitle.putIfAbsent(TexteRecherche.pourRecherche(name), volumes);
             }
@@ -73,6 +75,11 @@ public class KnownVolumes implements VolumeSearchProvider {
     @Override
     public List<VolumeCandidate> searchVolumes(String seriesTitle, String author, List<String> excludedTitleFragments) {
         return byTitle.getOrDefault(TexteRecherche.pourRecherche(seriesTitle), List.of());
+    }
+
+    /** The volumes of the series that has this MyAnimeList id, whatever its title here. */
+    public List<VolumeCandidate> volumesOf(Object malId) {
+        return bySeries.getOrDefault(String.valueOf(malId), List.of());
     }
 
     Optional<MetadataCandidate> lookup(String barcode) {

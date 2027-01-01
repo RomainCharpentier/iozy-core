@@ -256,6 +256,15 @@ class MetadataHttpContractTest extends HttpContractTestBase {
     }
 
     @Test
+    void a_book_shipped_with_the_app_is_recognized_before_any_source_is_asked() throws Exception {
+        mockMvc.perform(get(META + "/lookup-barcode")
+                        .param("entityTypeId", "00000000-0000-0000-0000-000000000001").param("barcode", "9782723488525"))
+                .andExpect(jsonPath("$.source").value("IOZYCORE"))
+                .andExpect(jsonPath("$.title").value("One Piece"))
+                .andExpect(jsonPath("$.volume.number").value(1));
+    }
+
+    @Test
     void no_compatible_provider_for_a_barcode_is_404_not_a_server_error() throws Exception {
         // No barcode provider covers this universe: nothing to
         // query, so nothing found - and above all not a 500.

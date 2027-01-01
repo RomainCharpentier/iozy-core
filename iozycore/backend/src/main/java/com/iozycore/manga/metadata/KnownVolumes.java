@@ -3,8 +3,6 @@ package com.iozycore.manga.metadata;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.shared.Barcodes;
 import com.iozycore.core.domain.shared.TexteRecherche;
-import com.iozycore.core.metadata.BarcodeLookup;
-import com.iozycore.core.metadata.BarcodeMetadataProvider;
 import com.iozycore.core.metadata.MetadataCandidate;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -23,11 +21,11 @@ import java.util.Optional;
 /**
  * The French volumes of the common series, shipped with the app: editions, numbers and ISBNs read at the BnF
  * (catalogue/known-volumes.json, built by KnownVolumesBuilder). They complete the live sources, which stay
- * first, and recognize a book without any of them.
+ * first. For a scanned book it is the contrary: see {@link KnownVolumeCodes}.
  */
 @Component
 @Order(100)
-public class KnownVolumes implements VolumeSearchProvider, BarcodeMetadataProvider {
+public class KnownVolumes implements VolumeSearchProvider {
 
     private record Volume(Map<String, Object> series, String title, String edition, int number) {
     }
@@ -77,15 +75,9 @@ public class KnownVolumes implements VolumeSearchProvider, BarcodeMetadataProvid
         return byTitle.getOrDefault(TexteRecherche.pourRecherche(seriesTitle), List.of());
     }
 
-    @Override
-    public Optional<MetadataCandidate> lookup(String barcode) {
+    Optional<MetadataCandidate> lookup(String barcode) {
         return Barcodes.normalize(barcode).map(byIsbn::get).map(volume -> new MetadataCandidate("IOZYCORE", barcode,
                 volume.title(), null, volume.series(),
                 new MetadataCandidate.Volume(volume.title() + " " + volume.number(), volume.number(), volume.edition())));
-    }
-
-    @Override
-    public BarcodeLookup lookupDetailed(String barcode) {
-        return lookup(barcode).map(BarcodeLookup::found).orElseGet(BarcodeLookup::absent);
     }
 }

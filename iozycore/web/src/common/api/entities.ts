@@ -56,13 +56,14 @@ export function renameEntity(entityId: string, title: string): Promise<EntityRes
   return patch<EntityResponse>(`/entities/${entityId}/rename`, { title })
 }
 
-/** Completes the attributes of an existing Variant without overwriting those already
- * filled in (e.g. cover of the volume found afterwards, see "Retrouver
+/** Completes the attributes of an existing Variant, never what was typed by hand
+ * unless `origine` says a person is typing (e.g. cover of the volume found afterwards, see "Retrouver
  * les jaquettes manquantes" on Ma collection). */
 export function mergeVariantAttributes(
   entityId: string,
   variantId: string,
   attributes: Record<string, unknown>,
+  origine: OrigineAttributs = 'source',
 ): Promise<EntityResponse> {
-  return patch<EntityResponse>(`/entities/${entityId}/variants/${variantId}`, attributes)
+  return patch<EntityResponse>(`/entities/${entityId}/variants/${variantId}?origine=${origine}`, attributes)
 }

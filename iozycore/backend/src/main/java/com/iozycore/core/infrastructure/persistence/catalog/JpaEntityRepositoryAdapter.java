@@ -187,6 +187,13 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
     }
 
     @Override
+    public List<Coded> findByCode(String code) {
+        return variantJpaRepository.findCoded(code).stream()
+                .map(row -> new Coded(UUID.fromString(row[0]), row[1] == null ? null : UUID.fromString(row[1])))
+                .toList();
+    }
+
+    @Override
     public void deleteById(UUID id) {
         entityJpaRepository.deleteById(id);
     }

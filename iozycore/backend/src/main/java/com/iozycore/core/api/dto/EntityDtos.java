@@ -34,9 +34,11 @@ public final class EntityDtos {
         }
     }
 
-    public record VariantResponse(UUID id, String label, Map<String, Object> attributes, UUID mangaEditionId) {
+    public record VariantResponse(UUID id, String label, Map<String, Object> attributes, UUID mangaEditionId,
+                                  Set<String> champsSaisis) {
         public static VariantResponse from(Variant variant) {
-            return new VariantResponse(variant.id(), variant.label(), variant.attributes(), variant.mangaEditionId());
+            return new VariantResponse(variant.id(), variant.label(), variant.attributes(), variant.mangaEditionId(),
+                    variant.typedKeys());
         }
     }
 

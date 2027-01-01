@@ -2,6 +2,8 @@ package com.iozycore.core.domain.catalog;
 
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,7 +55,7 @@ class EntityTest {
         Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Death Note");
         Variant variant = entity.addVariant("Tome 1", Map.of("volumeNumber", 1, "edition", "Black Edition"));
 
-        entity.mergeVariantAttributes(variant.id(), Map.of("coverImageUrl", "https://example.com/tome1.jpg"));
+        entity.copyVariantFromSource(variant.id(), Map.of("coverImageUrl", "https://example.com/tome1.jpg"));
 
         Variant updated = entity.variants().get(0);
         assertEquals(1, updated.attributes().get("volumeNumber"));
@@ -68,7 +70,7 @@ class EntityTest {
         Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Death Note");
         Variant variant = entity.addVariant("Tome 1", Map.of("coverImageUrl", "https://example.com/old.jpg"));
 
-        entity.mergeVariantAttributes(variant.id(), Map.of("coverImageUrl", "https://example.com/new.jpg"));
+        entity.copyVariantFromSource(variant.id(), Map.of("coverImageUrl", "https://example.com/new.jpg"));
 
         assertEquals("https://example.com/new.jpg", entity.variants().get(0).attributes().get("coverImageUrl"));
     }
@@ -125,7 +127,7 @@ class EntityTest {
         Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Death Note");
 
         assertThrows(IllegalArgumentException.class,
-                () -> entity.mergeVariantAttributes(UUID.randomUUID(), Map.of("coverImageUrl", "https://example.com/x.jpg")));
+                () -> entity.copyVariantFromSource(UUID.randomUUID(), Map.of("coverImageUrl", "https://example.com/x.jpg")));
     }
 
     @Test
@@ -185,7 +187,7 @@ class EntityTest {
         UUID mangaEditionId = UUID.randomUUID();
         entity.linkVariantToEdition(variant.id(), mangaEditionId);
 
-        entity.mergeVariantAttributes(variant.id(), Map.of("coverImageUrl", "https://example.com/tome1.jpg"));
+        entity.copyVariantFromSource(variant.id(), Map.of("coverImageUrl", "https://example.com/tome1.jpg"));
 
         assertEquals(mangaEditionId, entity.variants().get(0).mangaEditionId());
     }
@@ -197,5 +199,20 @@ class EntityTest {
                 Map.of(), List.of(), Set.of());
 
         assertTrue(entity.pullDomainEvents().isEmpty());
+    }
+
+    @Test
+    void a_source_never_writes_over_what_was_typed_on_a_volume_until_the_field_is_cleared() {
+        Entity entity = Entity.create(UUID.randomUUID(), "Akira");
+        UUID volume = entity.addVariant("Tome 1", Map.of()).id();
+
+        entity.typeVariantAttributes(volume, Map.of("releaseDate", "1991"));
+        assertThat(entity.copyVariantFromSource(volume, Map.of("releaseDate", "1999", "barcode", "1"))).isTrue();
+        assertThat(entity.variants().get(0).attributes()).containsEntry("releaseDate", "1991").containsEntry("barcode", "1");
+        assertThat(entity.copyVariantFromSource(volume, Map.of("barcode", "1"))).isFalse();
+
+        entity.removeVariantAttribute(volume, "releaseDate");
+        entity.copyVariantFromSource(volume, Map.of("releaseDate", "1999"));
+        assertThat(entity.variants().get(0).attributes()).containsEntry("releaseDate", "1999");
     }
 }

@@ -5099,3 +5099,10 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Banc d'essai** : dix séries communes telles que les sources les listaient le 2026-12-31 (`src/test/resources/catalogue-bench/`). Une règle qui perd un tome de One Piece fait échouer la suite.
 - La version de la chaîne passe à 5 : les listes gardées sont relues à l'ouverture de chaque série.
 - Reste : le tome 21 de Chainsaw Man n'est connu des sources qu'en édition limitée.
+
+## Lot 544 : le tome garde son code et ses champs saisis (S2)
+
+- **Un champ saisi sur un tome est protégé**, comme sur une œuvre : la marque vit sur le tome (V73), une source n'écrit plus par-dessus, et vider le champ le rend à la source. L'export et l'import gardent la marque.
+- **Chaque tome reçoit son code et sa date** depuis les recherches déjà gardées en base, sans appel extérieur (`MangaVolumeFacts`, toutes les quinze minutes). Un code que deux tomes partagent n'est donné à aucun. Un tome rangé sans édition ne reçoit rien s'il peut appartenir à plusieurs.
+- **Le scan regarde d'abord le catalogue** : code appris, puis tome ou œuvre qui porte ce code, puis les sources. Un ISBN à dix chiffres est lu comme son ISBN à treize.
+- `PATCH /api/entities/{id}/variants/{id}` prend `origine` (`source` par défaut, `manuelle` pour une saisie).

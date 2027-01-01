@@ -70,7 +70,8 @@ public record ExportDocument(
      * in Batch 115: without it, a re-imported export lost this link, and
      * each "X of Y" started again from zero.
      */
-    public record VariantExport(UUID id, String label, Map<String, Object> attributes, UUID mangaEditionId) {
+    public record VariantExport(UUID id, String label, Map<String, Object> attributes, UUID mangaEditionId,
+                                List<String> champsSaisis) {
     }
 
     /** champsSaisis: the attribute keys typed by hand (Batch 130) - an import takes them back,

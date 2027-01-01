@@ -230,8 +230,9 @@ public class MangaCoverBackfill {
         for (Variant variant : List.copyOf(fresh.variants())) {
             // Still the cover read at the start: one chosen by hand meanwhile stays.
             if (covers.containsKey(variant.id()) && (coverOf(variant).isBlank() || coverOfAnotherEdition(candidates, variant))) {
-                fresh.mergeVariantAttributes(variant.id(), Map.of(COVER_IMAGE_URL, covers.get(variant.id())));
-                set++;
+                if (fresh.copyVariantFromSource(variant.id(), Map.of(COVER_IMAGE_URL, covers.get(variant.id())))) {
+                    set++;
+                }
             }
         }
         if (set > 0) {
@@ -290,7 +291,7 @@ public class MangaCoverBackfill {
         }
     }
 
-    private static String authorOf(Entity entity) {
+    static String authorOf(Entity entity) {
         String mangaka = textOf(entity, MANGAKA);
         return mangaka == null ? "" : mangaka;
     }
@@ -305,13 +306,13 @@ public class MangaCoverBackfill {
         return value instanceof Number number && number.intValue() > 0 ? number.intValue() : null;
     }
 
-    private static String editionOf(Variant variant) {
+    static String editionOf(Variant variant) {
         Object value = variant.attributes().get(EDITION);
         return value instanceof String s ? s.trim() : "";
     }
 
     /** The attributes are an untyped bag: the number arrives as a number from one provider, as text from another. */
-    private static Integer volumeNumberOf(Variant variant) {
+    static Integer volumeNumberOf(Variant variant) {
         Object value = variant.attributes().get(VOLUME_NUMBER);
         if (value instanceof Number number) {
             return number.intValue();

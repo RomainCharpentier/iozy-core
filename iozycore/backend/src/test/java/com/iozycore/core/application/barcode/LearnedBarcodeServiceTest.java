@@ -2,6 +2,7 @@ package com.iozycore.core.application.barcode;
 
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityType;
+import com.iozycore.core.domain.shared.Barcodes;
 import com.iozycore.core.metadata.BarcodeLookup;
 import com.iozycore.core.metadata.BarcodeMetadataProvider;
 import com.iozycore.core.metadata.MetadataCandidate;
@@ -67,9 +68,9 @@ class LearnedBarcodeServiceTest {
 
     @ParameterizedTest
     @CsvSource({"4006381333931,4006381333931", "96385074,96385074", "036000291452,0036000291452",
-            "978-2-505-01111-8,9782505011118"})
+            "978-2-505-01111-8,9782505011118", "2-87129-414-3,9782871294146"})
     void reads_a_code_with_a_right_check_digit(String scanned, String kept) {
-        assertThat(LearnedBarcodeService.normalize(scanned)).contains(kept);
+        assertThat(Barcodes.normalize(scanned)).contains(kept);
     }
 
     @ParameterizedTest
@@ -78,6 +79,24 @@ class LearnedBarcodeServiceTest {
         assertThatThrownBy(() -> service.learn(scanned, work.id(), null, null, true))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(table).isEmpty();
+    }
+
+    @Test
+    void a_volume_of_the_catalogue_is_found_by_its_code_without_asking_a_source() {
+        sourceAnswer = BarcodeLookup.unavailable();
+        Entity akira = works.findById(work.id()).orElseThrow();
+        akira.addVariant("Tome 2", Map.of("volumeNumber", 2, "barcode", ISBN));
+        works.save(akira);
+
+        assertThat(service.findLearned(books, "978-2-505-01111-8", false)).get().satisfies(found -> {
+            assertThat(found.externalId()).isEqualTo(work.id().toString());
+            assertThat(found.volume().number()).isEqualTo(2);
+        });
+
+        // Two volumes with the same code: it names neither.
+        akira.addVariant("Tome 3", Map.of("volumeNumber", 3, "barcode", ISBN));
+        works.save(akira);
+        assertThat(service.findLearned(books, ISBN, false)).isEmpty();
     }
 
     @Test

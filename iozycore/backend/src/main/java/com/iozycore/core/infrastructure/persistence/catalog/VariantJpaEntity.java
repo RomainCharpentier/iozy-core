@@ -5,7 +5,10 @@ import lombok.Getter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -29,15 +32,22 @@ public class VariantJpaEntity {
     @Column(name = "manga_edition_id")
     private UUID mangaEditionId;
 
+    /** The attribute keys typed by hand (V73). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "manual_attribute_keys", columnDefinition = "jsonb", nullable = false)
+    private List<String> manualAttributeKeys = new ArrayList<>();
+
     protected VariantJpaEntity() {
         // required by JPA
     }
 
-    public VariantJpaEntity(UUID id, UUID entityId, String label, Map<String, Object> attributes, UUID mangaEditionId) {
+    public VariantJpaEntity(UUID id, UUID entityId, String label, Map<String, Object> attributes, UUID mangaEditionId,
+                            Set<String> typedKeys) {
         this.id = id;
         this.entityId = entityId;
         this.label = label;
         this.attributes = attributes;
         this.mangaEditionId = mangaEditionId;
+        this.manualAttributeKeys = new ArrayList<>(typedKeys);
     }
 }

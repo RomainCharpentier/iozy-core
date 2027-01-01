@@ -220,7 +220,8 @@ public class ExportService {
                 .map(Tag::label)
                 .toList();
         List<ExportDocument.VariantExport> variants = entity.variants().stream()
-                .map(v -> new ExportDocument.VariantExport(v.id(), v.label(), v.attributes(), v.mangaEditionId()))
+                .map(v -> new ExportDocument.VariantExport(v.id(), v.label(), v.attributes(), v.mangaEditionId(),
+                        List.copyOf(v.typedKeys())))
                 .toList();
         return new ExportDocument.EntityExport(entity.id(), type != null ? type.code() : null,
                 type != null ? type.label() : null, entity.title(), attributes, tagLabels, variants,

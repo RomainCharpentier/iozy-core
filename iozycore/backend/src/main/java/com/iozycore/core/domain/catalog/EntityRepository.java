@@ -1,9 +1,12 @@
 package com.iozycore.core.domain.catalog;
 
+import com.iozycore.core.domain.shared.Barcodes;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Domain port for the persistence of Entity. The implementation
@@ -55,6 +58,22 @@ public interface EntityRepository {
                 .flatMap(entity -> entity.variants().stream())
                 .filter(variant -> mangaEditionId.equals(variant.mangaEditionId()))
                 .count();
+    }
+
+    /** What carries a barcode. @param variantId the precise volume, or null for the whole work */
+    record Coded(UUID entityId, UUID variantId) {
+    }
+
+    /**
+     * The works and volumes that carry this code ({@link Barcodes#normalize}). The default reads the whole
+     * catalogue: the real adapter overrides it with one query, which stops at two.
+     */
+    default List<Coded> findByCode(String code) {
+        return search(null, null, null).stream().flatMap(work -> Stream.concat(
+                work.variants().stream().filter(v -> code.equals(v.attributes().get(Barcodes.ATTRIBUTE)))
+                        .map(v -> new Coded(work.id(), v.id())),
+                Stream.of(work).filter(w -> code.equals(w.attributes().get(Barcodes.ATTRIBUTE)))
+                        .map(w -> new Coded(w.id(), null)))).toList();
     }
 
     void deleteById(UUID id);

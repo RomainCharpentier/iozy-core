@@ -160,13 +160,13 @@ public class EntityService {
     }
 
     /**
-     * Completes the attributes of a volume without overwriting those already
-     * filled in. A cover that a check finds unusable is left out.
+     * Completes or fixes the attributes of a volume, with the same rule as the work: a key typed
+     * by hand is never overwritten by a source. A cover that a check finds unusable is left out.
      * <p>
      * Not transactional: a cover check can be an HTTP probe (BnF), and it must
      * not hold a database connection. There is a single save.
      */
-    public Entity mergeVariantAttributes(UUID entityId, UUID variantId, Map<String, Object> attributes) {
+    public Entity mergeVariantAttributes(UUID entityId, UUID variantId, Map<String, Object> attributes, AttributeOrigin origin) {
         requireValues(attributes);
         Map<String, Object> kept = attributes;
         if (attributes.get(COVER_IMAGE_URL) instanceof String url
@@ -179,7 +179,11 @@ public class EntityService {
         if (entity.variants().stream().noneMatch(v -> v.id().equals(variantId))) {
             throw new NotFoundException("Élément introuvable.");
         }
-        entity.mergeVariantAttributes(variantId, kept);
+        if (origin == AttributeOrigin.SOURCE) {
+            entity.copyVariantFromSource(variantId, kept);
+        } else {
+            entity.typeVariantAttributes(variantId, kept);
+        }
         return entityRepository.save(entity);
     }
 }

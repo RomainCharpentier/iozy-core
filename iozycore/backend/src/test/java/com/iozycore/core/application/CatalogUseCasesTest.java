@@ -225,11 +225,12 @@ class CatalogUseCasesTest {
             entities.save(work);
 
             Entity merged = service.mergeVariantAttributes(work.id(), volume.id(),
-                    Map.of("coverImageUrl", "https://x/placeholder.png", "isbn", "123"));
+                    Map.of("coverImageUrl", "https://x/placeholder.png", "isbn", "123"), EntityService.AttributeOrigin.SOURCE);
 
             Map<String, Object> attributes = merged.variants().get(0).attributes();
             assertThat(attributes).containsEntry("isbn", "123").doesNotContainKey("coverImageUrl");
-            assertThatThrownBy(() -> service.mergeVariantAttributes(work.id(), UUID.randomUUID(), Map.of()))
+            assertThatThrownBy(() -> service.mergeVariantAttributes(work.id(), UUID.randomUUID(), Map.of(),
+                    EntityService.AttributeOrigin.SOURCE))
                     .isInstanceOf(NotFoundException.class);
         }
 

@@ -166,7 +166,7 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
         entityRepository.save(entity);
 
         Entity reloaded = entityRepository.findById(entity.id()).orElseThrow();
-        reloaded.mergeVariantAttributes(variant.id(), Map.of("coverImageUrl", "https://example.com/tome1.jpg"));
+        reloaded.copyVariantFromSource(variant.id(), Map.of("coverImageUrl", "https://example.com/tome1.jpg"));
         entityRepository.save(reloaded);
 
         Entity afterMerge = entityRepository.findById(entity.id()).orElseThrow();
@@ -220,7 +220,7 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
         newer.addVariant("Tome 12", Map.of("volumeNumber", 12));
         entityRepository.save(newer);
 
-        older.mergeVariantAttributes(five.id(), Map.of("coverImageUrl", "https://img/5.jpg"));
+        older.copyVariantFromSource(five.id(), Map.of("coverImageUrl", "https://img/5.jpg"));
         Entity saved = entityRepository.save(older);
 
         assertThat(saved.variants()).extracting(Variant::label).containsExactlyInAnyOrder("Tome 5", "Tome 12");

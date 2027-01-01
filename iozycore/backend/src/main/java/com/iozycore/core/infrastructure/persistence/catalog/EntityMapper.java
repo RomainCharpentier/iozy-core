@@ -19,7 +19,8 @@ public final class EntityMapper {
 
     public static com.iozycore.core.domain.catalog.Entity toDomain(EntityJpaEntity jpaEntity, List<VariantJpaEntity> jpaVariants) {
         List<Variant> variants = jpaVariants.stream()
-                .map(v -> new Variant(v.getId(), v.getLabel(), v.getAttributes(), v.getMangaEditionId()))
+                .map(v -> new Variant(v.getId(), v.getLabel(), v.getAttributes(), v.getMangaEditionId(),
+                        java.util.Set.copyOf(v.getManualAttributeKeys())))
                 .collect(Collectors.toList());
 
         return com.iozycore.core.domain.catalog.Entity.reconstitute(
@@ -48,7 +49,8 @@ public final class EntityMapper {
 
     public static List<VariantJpaEntity> toJpaVariants(com.iozycore.core.domain.catalog.Entity domainEntity) {
         return domainEntity.variants().stream()
-                .map(v -> new VariantJpaEntity(v.id(), domainEntity.id(), v.label(), v.attributes(), v.mangaEditionId()))
+                .map(v -> new VariantJpaEntity(v.id(), domainEntity.id(), v.label(), v.attributes(), v.mangaEditionId(),
+                        v.typedKeys()))
                 .collect(Collectors.toList());
     }
 }

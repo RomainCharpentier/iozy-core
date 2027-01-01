@@ -295,7 +295,7 @@ public class ImportService {
                             tomes.put(v.id(), tome.get().id());
                             libres.remove(tome.get());
                         } else {
-                            tomes.put(v.id(), oeuvre.addVariant(v.label(), v.attributes()).id());
+                            tomes.put(v.id(), addVolume(oeuvre, v));
                             tomesAjoutes++;
                             modifiee = true;
                         }
@@ -322,7 +322,7 @@ public class ImportService {
                         if (v.label() == null || v.label().isBlank()) {
                             continue;
                         }
-                        tomes.put(v.id(), oeuvre.addVariant(v.label(), v.attributes()).id());
+                        tomes.put(v.id(), addVolume(oeuvre, v));
                     }
                     tagsDe(e).forEach(oeuvre::addTag);
                     oeuvresACreer.add(e.id());
@@ -334,6 +334,14 @@ public class ImportService {
                 }
                 oeuvres.put(e.id(), oeuvre);
             }
+        }
+
+        private UUID addVolume(Entity work, ExportDocument.VariantExport line) {
+            UUID id = work.addVariant(line.label(), line.attributes()).id();
+            Map<String, Object> typed = new HashMap<>(line.attributes() == null ? Map.of() : line.attributes());
+            typed.keySet().retainAll(liste(line.champsSaisis()));
+            work.typeVariantAttributes(id, typed);
+            return id;
         }
 
         private List<UUID> tagsDe(ExportDocument.EntityExport e) {

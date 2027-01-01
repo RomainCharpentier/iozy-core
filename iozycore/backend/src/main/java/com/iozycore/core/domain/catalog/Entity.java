@@ -81,7 +81,7 @@ public class Entity {
 
     /**
      * Completes/corrects the attributes of the Series itself without overwriting those
-     * not concerned - same semantics as {@link #mergeVariantAttributes} at the
+     * not concerned - same semantics as {@link #typeVariantAttributes} at the
      * Volume level (UX audit "manual correction": until now, only the Volume
      * could get a cover fixed afterwards, never the Series). {@code
      * additionalAttributes} wins over keys already present - used
@@ -145,7 +145,7 @@ public class Entity {
     }
 
     public Variant addVariant(String label, Map<String, Object> variantAttributes) {
-        Variant variant = new Variant(UUID.randomUUID(), label, variantAttributes, null);
+        Variant variant = new Variant(UUID.randomUUID(), label, variantAttributes, null, Set.of());
         variants.add(variant);
         return variant;
     }
@@ -157,54 +157,69 @@ public class Entity {
         return variants.stream().filter(v -> v.label().equalsIgnoreCase(label)).findFirst();
     }
 
-    /**
-     * Completes the attributes of an existing Variant WITHOUT overwriting those already
-     * filled in (same merge logic as QuickAddService for the Entity) -
-     * typically to find afterwards the own cover of a volume added
-     * by manual entry (see "Find missing covers", My
-     * collection) without having to recreate the Variant. {@code additionalAttributes}
-     * wins over keys already present - used on purpose to replace
-     * a cover that was not found (null) with a cover that was found, never the reverse
-     * (a caller must only give fresh data that it wants to be
-     * saved, never an empty value to "erase" an existing attribute).
-     */
-    public void mergeVariantAttributes(UUID variantId, Map<String, Object> additionalAttributes) {
-        int index = -1;
-        for (int i = 0; i < variants.size(); i++) {
-            if (variants.get(i).id().equals(variantId)) {
-                index = i;
-                break;
-            }
-        }
-        if (index < 0) {
-            throw new IllegalArgumentException("Élément introuvable.");
-        }
+    /** What someone TYPES on a volume: written, and marked so that no source comes back to it. */
+    public void typeVariantAttributes(UUID variantId, Map<String, Object> typed) {
+        int index = indexOfVariant(variantId);
         Variant existing = variants.get(index);
         Map<String, Object> merged = new HashMap<>(existing.attributes());
-        merged.putAll(additionalAttributes);
-        variants.set(index, new Variant(existing.id(), existing.label(), merged, existing.mangaEditionId()));
+        merged.putAll(typed);
+        Set<String> typedKeys = new HashSet<>(existing.typedKeys());
+        typedKeys.addAll(typed.keySet());
+        variants.set(index, existing.with(merged, typedKeys));
+    }
+
+    /**
+     * What a SOURCE says of a volume: written except on the keys typed by hand.
+     *
+     * @return true when something changed
+     */
+    public boolean copyVariantFromSource(UUID variantId, Map<String, Object> fromSource) {
+        int index = indexOfVariant(variantId);
+        Variant existing = variants.get(index);
+        Map<String, Object> merged = new HashMap<>(existing.attributes());
+        fromSource.forEach((key, value) -> {
+            if (!existing.typedKeys().contains(key)) {
+                merged.put(key, value);
+            }
+        });
+        if (merged.equals(existing.attributes())) {
+            return false;
+        }
+        variants.set(index, existing.with(merged, existing.typedKeys()));
+        return true;
+    }
+
+    /** Clears a field of a volume: a source can fill it again (see {@link #removeAttribute}). */
+    public void removeVariantAttribute(UUID variantId, String key) {
+        int index = indexOfVariant(variantId);
+        Variant existing = variants.get(index);
+        Map<String, Object> left = new HashMap<>(existing.attributes());
+        left.remove(key);
+        Set<String> typedKeys = new HashSet<>(existing.typedKeys());
+        typedKeys.remove(key);
+        variants.set(index, existing.with(left, typedKeys));
+    }
+
+    private int indexOfVariant(UUID variantId) {
+        for (int i = 0; i < variants.size(); i++) {
+            if (variants.get(i).id().equals(variantId)) {
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("Élément introuvable.");
     }
 
     /**
      * Links an existing Volume to its catalog Edition ({@link MangaEdition}) - target
-     * model Series -> Edition -> Volume. Same search pattern as
-     * {@link #mergeVariantAttributes(UUID, Map)}. Never removes an existing link (no
+     * model Series -> Edition -> Volume. Never removes an existing link (no
      * need found for now) - a caller that resolves a more precise link can
      * simply call this method again with the new id.
      */
     public void linkVariantToEdition(UUID variantId, UUID mangaEditionId) {
-        int index = -1;
-        for (int i = 0; i < variants.size(); i++) {
-            if (variants.get(i).id().equals(variantId)) {
-                index = i;
-                break;
-            }
-        }
-        if (index < 0) {
-            throw new IllegalArgumentException("Élément introuvable.");
-        }
+        int index = indexOfVariant(variantId);
         Variant existing = variants.get(index);
-        variants.set(index, new Variant(existing.id(), existing.label(), existing.attributes(), mangaEditionId));
+        variants.set(index, new Variant(existing.id(), existing.label(), existing.attributes(), mangaEditionId,
+                existing.typedKeys()));
     }
 
     /**
@@ -213,7 +228,7 @@ public class Entity {
      * Edition -> Volume: a cataloged Volume exists independently of its ownership, see
      * Variant). The guard against Ownership/Experience that still reference it lives
      * in the application layer (VariantDeletionService), not here - same reason as for
-     * {@link #mergeVariantAttributes}: Entity does not know the repositories of the
+     * {@link #typeVariantAttributes}: Entity does not know the repositories of the
      * other aggregates.
      */
     public void removeVariant(UUID variantId) {

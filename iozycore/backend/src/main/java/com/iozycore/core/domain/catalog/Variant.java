@@ -1,6 +1,7 @@
 package com.iozycore.core.domain.catalog;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -15,17 +16,25 @@ import java.util.UUID;
  * on the web side); {@code mangaEditionId} is the target structured relation, filled
  * only once really resolved, never guessed - see
  * {@link Entity#linkVariantToEdition(UUID, UUID)}.
+ *
+ * @param typedKeys the attributes typed by hand: a source never writes over them
  */
 public record Variant(
         UUID id,
         String label,
         Map<String, Object> attributes,
-        UUID mangaEditionId
+        UUID mangaEditionId,
+        Set<String> typedKeys
 ) {
     public Variant {
         if (label == null || label.isBlank()) {
             throw new IllegalArgumentException("Le nom d'un élément ne peut pas être vide");
         }
         attributes = attributes == null ? Map.of() : Map.copyOf(attributes);
+        typedKeys = typedKeys == null ? Set.of() : Set.copyOf(typedKeys);
+    }
+
+    Variant with(Map<String, Object> newAttributes, Set<String> newTypedKeys) {
+        return new Variant(id, label, newAttributes, mangaEditionId, newTypedKeys);
     }
 }

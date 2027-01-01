@@ -117,12 +117,14 @@ public class EntityController {
         return EntityResponse.from(entityService.rename(entityId, request.title()));
     }
 
-    @Operation(summary = "Complete the attributes of an existing Variant without overwriting those already filled in "
-            + "(e.g. volume cover found afterwards, see \"Find missing covers\" on My collection)")
+    @Operation(summary = "Complete or fix the attributes of an existing Variant (e.g. volume cover found afterwards). "
+            + "origine=source (the default) leaves the keys typed by hand alone; origine=manuelle marks them so.")
     @PatchMapping("/{entityId}/variants/{variantId}")
     public EntityResponse mergeVariantAttributes(@PathVariable UUID entityId, @PathVariable UUID variantId,
+                                                  @RequestParam(required = false, defaultValue = "source") String origine,
                                                   @RequestBody Map<String, Object> attributes) {
-        return EntityResponse.from(entityService.mergeVariantAttributes(entityId, variantId, attributes));
+        return EntityResponse.from(entityService.mergeVariantAttributes(entityId, variantId, attributes,
+                EntityService.AttributeOrigin.parse(origine)));
     }
 
     @Operation(summary = "Delete a Volume (blocked if Ownerships/Experiences still reference it) - "

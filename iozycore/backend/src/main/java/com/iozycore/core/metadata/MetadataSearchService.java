@@ -137,7 +137,7 @@ public class MetadataSearchService {
      */
     public List<MetadataCandidate> search(EntityType entityType, String query, boolean includeOwned) {
         String cacheKey = cacheKey(entityType, query);
-        List<MetadataCandidate> rawResults = complete(entityType, searchCache.get(cacheKey)
+        List<MetadataCandidate> rawResults = complete(entityType, query, searchCache.get(cacheKey)
                 .orElseGet(() -> askAll(entityType, query, cacheKey)));
 
         if (includeOwned) {
@@ -151,11 +151,11 @@ public class MetadataSearchService {
                 .collect(Collectors.toList());
     }
 
-    private List<MetadataCandidate> complete(EntityType entityType, List<MetadataCandidate> found) {
+    private List<MetadataCandidate> complete(EntityType entityType, String query, List<MetadataCandidate> found) {
         List<MetadataCandidate> works = found;
         for (MetadataProvider provider : providers) {
-            if (!works.isEmpty() && provider.supports(entityType)) {
-                works = provider.complete(works);
+            if (provider.supports(entityType)) {
+                works = provider.complete(entityType, query, works);
             }
         }
         return works;
@@ -318,7 +318,7 @@ public class MetadataSearchService {
             }
             BarcodeLookup lookup = provider.lookupDetailed(entityType, barcode);
             if (lookup.candidate() != null) {
-                result = Optional.of(complete(entityType, List.of(lookup.candidate())).get(0));
+                result = Optional.of(complete(entityType, "", List.of(lookup.candidate())).get(0));
                 break;
             }
             tousOntRepondu &= lookup.conclusive();

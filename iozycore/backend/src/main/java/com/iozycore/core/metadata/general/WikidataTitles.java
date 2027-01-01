@@ -10,6 +10,7 @@ import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.metadata.TtlCache;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
  * Wikidata keeps its ids (see {@link CategorySources#wikidataPaths}).
  */
 @Component
+@Order(200)
 @RequiredArgsConstructor
 @Slf4j
 public class WikidataTitles implements MetadataProvider {
@@ -67,10 +69,10 @@ public class WikidataTitles implements MetadataProvider {
 
     /** Adds the French titles, in one call for the whole list. A silent Wikidata leaves the list as it is. */
     @Override
-    public List<MetadataCandidate> complete(List<MetadataCandidate> candidates) {
+    public List<MetadataCandidate> complete(EntityType entityType, String query, List<MetadataCandidate> candidates) {
         Map<String, TreeSet<String>> ids = new HashMap<>();
-        candidates.forEach(candidate -> SourceIds.of(candidate.attributes())
-                .forEach((key, id) -> ids.computeIfAbsent(key, k -> new TreeSet<>()).add(id)));
+        candidates.stream().filter(candidate -> !candidate.attributes().containsKey(FRENCH_TITLE))
+                .forEach(candidate -> SourceIds.of(candidate.attributes()).forEach((key, id) -> ids.computeIfAbsent(key, k -> new TreeSet<>()).add(id)));
         Map<String, String> titles = new HashMap<>();
         try {
             ids.forEach((key, values) -> titles.putAll(titles(key, values)));

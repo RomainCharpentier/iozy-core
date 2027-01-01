@@ -232,7 +232,7 @@ export interface YearFavoriteDto extends Omit<YearWorkDto, 'count'> {
 // --- Metadata ---
 export interface MetadataCandidateDto {
   /** LEARNED: a barcode this installation was taught, `externalId` is then the id of the work. */
-  source: 'LEARNED' | 'JIKAN' | 'MYANIMELIST' | 'ANILIST' | 'BGG' | 'IGDB' | 'OPEN_LIBRARY' | 'GOOGLE_BOOKS'
+  source: 'LEARNED' | 'JIKAN' | 'MYANIMELIST' | 'ANILIST' | 'BGG' | 'IGDB' | 'OPEN_LIBRARY' | 'GOOGLE_BOOKS' | 'IOZYCORE'
   externalId: string
   title: string
   imageUrl: string | null

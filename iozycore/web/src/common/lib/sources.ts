@@ -16,6 +16,7 @@ const NOMS: Record<string, string> = {
   BNF: 'BnF',
   BGG: 'BoardGameGeek',
   IGDB: 'IGDB',
+  IOZYCORE: 'IozyCore',
 }
 
 export function nomDeSource(code: string): string {

@@ -5,6 +5,7 @@ import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -46,6 +47,7 @@ import org.springframework.beans.factory.annotation.Value;
  * that would cost ten calls per keystroke.
  */
 @Component
+@Order(1)
 @RequiredArgsConstructor
 @Slf4j
 public class BggMetadataProvider implements MetadataProvider {

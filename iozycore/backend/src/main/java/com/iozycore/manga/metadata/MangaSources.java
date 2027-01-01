@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -32,6 +33,11 @@ public class MangaSources implements CategorySources {
     public MangaSources(@Value("${mal.client-id:}") String malClientId, GoogleBooksHttpClient googleBooks) {
         this.myAnimeListConfigured = !malClientId.isBlank();
         this.googleBooks = googleBooks;
+    }
+
+    @Override
+    public Optional<KnownWorkKeys> knownWorkKeys() {
+        return Optional.of(new KnownWorkKeys("MANGA", "malId", "startYear", false, "mangaka"));
     }
 
     @Override

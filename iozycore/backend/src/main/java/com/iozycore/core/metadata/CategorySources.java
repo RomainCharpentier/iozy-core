@@ -4,6 +4,7 @@ import com.iozycore.core.domain.catalog.EntityType;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Extension point: the sources of one universe, in the order they are asked.
@@ -19,6 +20,14 @@ public interface CategorySources {
      */
     default Map<String, String> wikidataPaths() {
         return Map.of();
+    }
+
+    /** Under which attributes this universe keeps what the shipped works say (see catalog.KnownWorks). */
+    record KnownWorkKeys(String typeCode, String id, String date, boolean wholeDate, String author) {
+    }
+
+    default Optional<KnownWorkKeys> knownWorkKeys() {
+        return Optional.empty();
     }
 
     /** A general source may be asked about this category: one of the universes lists it, and it is not switched off. */

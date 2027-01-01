@@ -64,7 +64,7 @@ class GeneralSourcesTest {
         List<MetadataCandidate> found = List.of(work("Ticket to Ride", "9209"), work("Dixit", "39856"), work("Heat", "366013"));
 
         for (int twice = 0; twice < 2; twice++) {
-            assertThat(wikidata.complete(found)).extracting(w -> w.attributes().get("titleFrench"))
+            assertThat(wikidata.complete(GAMES, "", found)).extracting(w -> w.attributes().get("titleFrench"))
                     // The same name keeps the writing of the source; no French name adds nothing.
                     .containsExactly("Les Aventuriers du rail", "Dixit", null);
         }
@@ -79,8 +79,8 @@ class GeneralSourcesTest {
         Wikidata wikidata = new Wikidata();
         wikidata.silent = true;
         List<MetadataCandidate> found = List.of(work("Ticket to Ride", "9209"));
-        assertThat(wikidata.complete(found)).isEqualTo(found);
-        wikidata.complete(List.of(work("X", "1\" } DROP")));
+        assertThat(wikidata.complete(GAMES, "", found)).isEqualTo(found);
+        wikidata.complete(GAMES, "", List.of(work("X", "1\" } DROP")));
         assertThat(wikidata.asked).hasSize(1);
     }
 

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /** BoardGameGeek finds the board games; the general sources give their French title and read their barcodes, without a key. */
@@ -26,6 +27,11 @@ public class BoardGameSources implements CategorySources {
 
     public BoardGameSources(@Value("${bgg.application-token:}") String key) {
         this.configured = !key.isBlank();
+    }
+
+    @Override
+    public Optional<KnownWorkKeys> knownWorkKeys() {
+        return Optional.of(new KnownWorkKeys("BOARD_GAME", "bggId", "yearPublished", false, "designers"));
     }
 
     @Override

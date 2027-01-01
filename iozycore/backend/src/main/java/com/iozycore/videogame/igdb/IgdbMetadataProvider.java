@@ -9,6 +9,7 @@ import com.iozycore.core.metadata.SourceUnavailableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
@@ -37,6 +38,7 @@ import java.util.Map;
  * search).
  */
 @Component
+@Order(1)
 @RequiredArgsConstructor
 @Slf4j
 public class IgdbMetadataProvider implements MetadataProvider {

@@ -106,19 +106,28 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
      * one; we adopt its label. Normalized key (see TexteRecherche)
      * to displayed label.
      */
-    private static final Map<String, String> RENAMED_PUBLISHERS = Map.of(
-            "kaze", "Kazé / Crunchyroll",
-            "kaze manga", "Kazé / Crunchyroll",
-            "crunchyroll", "Kazé / Crunchyroll",
+    private static final Map<String, String> RENAMED_PUBLISHERS = Map.ofEntries(
+            Map.entry("kaze", "Kazé / Crunchyroll"),
+            Map.entry("kaze manga", "Kazé / Crunchyroll"),
+            Map.entry("crunchyroll", "Kazé / Crunchyroll"),
+            // One run under three names of the same house: 20th Century Boys, volumes 1 to 22.
+            Map.entry("panini", "Panini Manga"),
+            Map.entry("panini france", "Panini Manga"),
+            Map.entry("panini comics", "Panini Manga"),
+            Map.entry("generation comics panini france", "Panini Manga"),
+            Map.entry("delcourt akata", "Delcourt"),
+            Map.entry("soleil manga", "Soleil"),
             // The first Naruto (1999-2004) are filed under the name of the parent
             // company of the time; mangacollec only knows Kana (measured on
             // 2026-09-05: ten volumes apart, 11 to 22).
-            "dargaud benelux kana", "Kana",
+            Map.entry("dargaud benelux kana", "Kana"),
             // A typo of the catalog, on a volume of One Piece.
-            "edition orinale", "Édition Originale",
+            Map.entry("edition orinale", "Édition Originale"),
             // The Black Edition of Death Note: the BnF writes "Dark édition" on volumes 4 and 5.
-            "dark edition", "Black Édition");
+            Map.entry("dark edition", "Black Édition"));
 
+    /** What a cataloguer adds after a publisher: "Kazé [éd., distrib.]". */
+    private static final Pattern CATALOGUER_NOTE = Pattern.compile("(?<=\\S)\\s*\\[[^\\]]*]");
     private static final Pattern SHORT_EDITION_WORD = Pattern.compile("(?iu)(?<!\\p{L})[ée]d\\.");
 
     /** The label to show: the name a renamed publisher has now, and "éd." written in full. */
@@ -126,7 +135,7 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
         if (edition == null) {
             return null;
         }
-        String written = SHORT_EDITION_WORD.matcher(edition).replaceAll("Édition");
+        String written = SHORT_EDITION_WORD.matcher(CATALOGUER_NOTE.matcher(edition).replaceAll("")).replaceAll("Édition");
         return RENAMED_PUBLISHERS.getOrDefault(TexteRecherche.normaliser(written), written);
     }
 

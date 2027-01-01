@@ -45,7 +45,7 @@ public class MetadataDetailsService {
 
     /** False when every source of this type is switched off: there is no answer to wait for. */
     public boolean canAsk(EntityType entityType) {
-        return providers.stream().anyMatch(provider -> provider.supports(entityType));
+        return providers.stream().anyMatch(provider -> provider.findsWorks() && provider.supports(entityType));
     }
 
     /**

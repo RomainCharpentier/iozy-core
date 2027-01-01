@@ -59,8 +59,12 @@ public interface MetadataProvider {
         return true;
     }
 
-    /** Adds what this source knows to works found by the others. Must never throw for a network outage. */
-    default List<MetadataCandidate> complete(List<MetadataCandidate> candidates) {
-        return candidates;
+    /**
+     * Adds what this source knows to the works found by the others. Must never throw for a network outage.
+     *
+     * @param query what was searched; empty for one work recognized by its barcode
+     */
+    default List<MetadataCandidate> complete(EntityType entityType, String query, List<MetadataCandidate> found) {
+        return found;
     }
 }

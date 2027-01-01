@@ -532,7 +532,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     private static final Pattern EDITION_WORD = Pattern.compile("(?iU)\\b[ée]d(?:\\.|itions?\\b)");
     /** An edition statement about the printing or the language: still the plain run of the publisher. */
     private static final Pattern PLAIN_RUN = Pattern.compile(
-            "(?iU)\\b(?:nouvelle|fran[çc]aise|r[ée][ée]d|revue|corrig[ée]e|augment[ée]e|\\d+\\s*(?:e|re|[èe]re|[èe]me)\\s+[ée]d)");
+            "(?iU)\\b(?:nouvelle|nouv\\.|fran[çc]aise|r[ée][ée]d|revue|corrig[ée]e|augment[ée]e|\\d+\\s*(?:e|re|[èe]re|[èe]me)\\s+[ée]d)");
 
     /**
      * 205$a, the edition statement: "Éd. prestige", "Éd. Hokage", "collector". Without it the

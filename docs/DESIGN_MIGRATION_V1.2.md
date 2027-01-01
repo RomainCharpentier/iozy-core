@@ -5122,3 +5122,19 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - Ces trois sources sont **générales** (`core/metadata/general`) : un univers les déclare dans ses sources, et elles s'éteignent une par une comme les autres.
 - Une source qui ne fait que compléter (Wikidata) ne rend pas une catégorie « cherchable » à elle seule.
 - L'exemplaire garde sa console, comme avant. Une édition « Collector » se note dans l'exemplaire : aucune source ouverte ne la donne de façon sûre.
+
+## Lot 547 : le socle livré avec l'app (S5)
+
+- **751 œuvres courantes** (230 mangas, 323 jeux vidéo, 198 jeux de société) avec leur identifiant, leur titre vendu en France, leur date et leur auteur : `catalogue/known-works.json`. Une installation sans aucune clé les trouve, par le titre français ou par le titre d'origine.
+- **Produit par un script, jamais à la main** : `backend/scripts/socle/build_works.py` lit trois listes de titres (relues une à une) et Wikidata (CC0). Chaque identifiant a été contrôlé chez AniList, IGDB et BoardGameGeek : seize romans, portages ou secondes éditions pris pour l'œuvre ont été écartés.
+- **Les tomes français** (éditions, numéros, ISBN) viennent de la BnF seule (licence ouverte), avec les règles mêmes de l'app : `catalogue/known-volumes.json`, produit par `KnownVolumesBuilder`. Ils complètent les sources et reconnaissent un livre scanné sans réseau.
+- Ce titre français l'emporte sur celui de Wikidata. Ces œuvres passent après les sources et ne s'affichent jamais en double ; éteindre toutes les sources d'une catégorie éteint toujours sa recherche.
+- **Panini, Delcourt et Soleil** : plusieurs noms à la BnF, une seule édition. 20th Century Boys passe de 13 tomes sur 22 à 22 sur 22.
+- Ce qui vient d'IGDB, de BoardGameGeek ou de Google Books n'est pas livré : leurs conditions ne le permettent pas.
+
+## Lot 548 : la veille du catalogue (S6)
+
+- **Administration** montre, par catégorie, combien d'œuvres répondent aux six questions (identité, titre français, image, édition, total, code-barres). Un nombre incomplet ouvre la liste des œuvres en cause.
+- **Une fois par jour**, une fiche qui a perdu une réponse, ou dont le titre vendu en France est un autre, rejoint « Corriger les œuvres » avec sa raison. Validée, elle ne revient pas tant que rien ne change (`catalogue_check`, V74).
+- Une question qui n'a pas de sens n'est pas posée : pas de total pour un jeu, ni d'identifiant pour une collection créée à la main.
+- Les mangas déjà au catalogue reçoivent leur titre français par la même tâche de fond que les jeux.

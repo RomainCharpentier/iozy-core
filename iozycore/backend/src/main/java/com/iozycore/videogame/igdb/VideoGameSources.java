@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /** IGDB finds the video games; the general sources give their French title and read their barcodes, without a key. */
@@ -29,6 +30,11 @@ public class VideoGameSources implements CategorySources {
                             @Value("${igdb.client-secret:}") String secret) {
         this.configured = !key.isBlank();
         this.secretConfigured = !secret.isBlank();
+    }
+
+    @Override
+    public Optional<KnownWorkKeys> knownWorkKeys() {
+        return Optional.of(new KnownWorkKeys("VIDEO_GAME", "igdbId", "releaseDate", true, "studio"));
     }
 
     @Override

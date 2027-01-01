@@ -19,11 +19,15 @@ final class SourceHttp {
     }
 
     static String get(String url, Object... parameters) {
+        return get(Duration.ofSeconds(6), url, parameters);
+    }
+
+    static String get(Duration patience, String url, Object... parameters) {
         Object[] encoded = java.util.Arrays.stream(parameters)
                 .map(value -> URLEncoder.encode(value.toString(), StandardCharsets.UTF_8)).toArray();
         URI uri = URI.create(url.formatted(encoded));
         try {
-            HttpResponse<String> response = CLIENT.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6))
+            HttpResponse<String> response = CLIENT.send(HttpRequest.newBuilder(uri).timeout(patience)
                     .header("User-Agent", "IozyCore (personal collection manager)").GET().build(),
                     HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {

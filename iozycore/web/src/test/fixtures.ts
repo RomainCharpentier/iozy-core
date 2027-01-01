@@ -139,6 +139,6 @@ export function typeDeCollection(code: string, label = code): EntityTypeDto {
     iconKey: null,
     aspectKey: null,
     sources: [],
-    builtIn: ['MANGA', 'VIDEO_GAME', 'BOARD_GAME'].includes(code),
+    builtIn: ['MANGA', 'COMIC', 'VIDEO_GAME', 'BOARD_GAME'].includes(code),
   }
 }

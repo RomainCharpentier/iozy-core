@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Check, Loader2, Search, X } from 'lucide-react'
-import { searchEntities } from '@/common/api/entities'
+import { quickAdd, searchEntities } from '@/common/api/entities'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { listAllOwnerships } from '@/common/api/ownerships'
 import { importerDepuisLEtagere } from '@/common/api/shelfImport'
@@ -16,6 +16,7 @@ import { queryKeys } from '@/common/lib/queryKeys'
 import { useToast } from '@/common/lib/toast'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { gradientFor } from '@/common/theme/gradient'
+import type { EntityResponse } from '@/common/types/api'
 import type { TomeAImporter } from '@/common/types/shelfImport'
 import { knownVolumes, shelvesToPick } from './pickable'
 import { PickVolumes } from './PickVolumes'
@@ -61,11 +62,13 @@ export function PickFromCatalogue({ title, whenEmpty = null }: { title?: string;
     shelves.filter((s) => collecteParTome(s.type.code) === byVolume).flatMap((s) => s.works.filter((w) => picked.has(w.id)))
   const series = pickedOf(true)
   const works = pickedOf(false)
-  const items: TomeAImporter[] = series.flatMap((work) =>
-    [...(volumes[work.id] ?? [])]
-      .sort((a, b) => a - b)
-      .map((volumeNumber) => ({ seriesTitle: work.title, volumeNumber, edition: knownVolumes(work)?.edition || undefined })),
+  const volumesOf = (work: EntityResponse) => [...(volumes[work.id] ?? [])].sort((a, b) => a - b)
+  const comicType = types.data?.find((type) => type.code === 'COMIC')?.id
+  const items: TomeAImporter[] = series.filter((work) => work.entityTypeId !== comicType).flatMap((work) =>
+    volumesOf(work).map((volumeNumber) => ({ seriesTitle: work.title, volumeNumber, edition: knownVolumes(work)?.edition || undefined })),
   )
+  // The import of a shelf only reads mangas: an album is added like anywhere else.
+  const albums = series.filter((work) => work.entityTypeId === comicType).flatMap((work) => volumesOf(work).map((volumeNumber) => ({ work, volumeNumber })))
 
   function clear() {
     setPicked(new Set())
@@ -78,6 +81,10 @@ export function PickFromCatalogue({ title, whenEmpty = null }: { title?: string;
       let added = 0
       if (works.length > 0) added += (await ownWorks(works.map((w) => w.id))).added
       for (let i = 0; i < items.length; i += MAX_VOLUMES) added += (await importerDepuisLEtagere(items.slice(i, i + MAX_VOLUMES))).added
+      for (const { work, volumeNumber } of albums) {
+        await quickAdd({ entityTypeId: work.entityTypeId, title: work.title, condition: 'NEW', volumeNumber })
+        added++
+      }
       return added
     },
     onSuccess: (added) => {
@@ -111,7 +118,7 @@ export function PickFromCatalogue({ title, whenEmpty = null }: { title?: string;
     })
   const wanted = filter.trim().toLocaleLowerCase('fr')
   const choosing = askVolumes && series.length > 0
-  const count = works.length + items.length
+  const count = works.length + items.length + albums.length
   const visible = shelves
     .map((s) => ({ ...s, works: s.works.filter((w) => w.title.toLocaleLowerCase('fr').includes(wanted)) }))
     .filter((s) => s.works.length > 0)

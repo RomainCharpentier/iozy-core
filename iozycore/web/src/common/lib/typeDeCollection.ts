@@ -19,7 +19,7 @@ import { queryKeys } from './queryKeys'
  * <p>By code and not by `hasMetadataProvider`: it is a property of the
  * MEDIUM, not of the availability of a provider.
  */
-const CODES_PAR_TOME = new Set(['MANGA'])
+const CODES_PAR_TOME = new Set(['MANGA', 'COMIC'])
 
 export function collecteParTome(code: string | null | undefined): boolean {
   return !!code && CODES_PAR_TOME.has(code)

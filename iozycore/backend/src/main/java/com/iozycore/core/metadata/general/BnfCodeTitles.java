@@ -24,7 +24,7 @@ public class BnfCodeTitles implements CodeTitleSource {
     }
 
     /** A record writes the code of an American maker with its first zero or without it. */
-    static String byCode(String code) {
+    public static String byCode(String code) {
         return code.startsWith("978") || code.startsWith("979") ? "bib.isbn adj \"" + code + "\""
                 : code.startsWith("0") ? "bib.ean any \"" + code + "\" or bib.ean any \"" + code.substring(1) + "\""
                 : "bib.ean any \"" + code + "\"";

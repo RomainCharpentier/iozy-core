@@ -9,12 +9,14 @@ import org.xml.sax.InputSource;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /** The catalogue of the BnF: every book, comic, film and record sold in France. No key; it refuses a fast caller. */
 public final class BnfRecords {
@@ -22,6 +24,7 @@ public final class BnfRecords {
     private static final String URL = "https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve"
             + "&maximumRecords=%d&startRecord=%d&query=%%s";
     private static final Pattern YEAR = Pattern.compile("(?:1[89]|20)\\d{2}");
+    private static final Pattern RANGE = Pattern.compile("\\d\\s*(?:-|à|&|et)\\s*\\d");
     private static final Pattern NUMBER = Pattern.compile("\\d{1,4}");
 
     private BnfRecords() {
@@ -35,10 +38,20 @@ public final class BnfRecords {
      * @param seriesId    the record of its series, as its eight digits
      * @param statement   what its edition says of itself: "Éd. de luxe"
      * @param set         a whole series or collection, not one object
+     * @param subtitle    "roman", "l'intégrale"
+     * @param content     how it speaks: "txt" words, "sti" drawings, "tdi" a film
+     * @param original    the language it was written in, when it is translated
+     * @param subjects    its classes: "805" and "741.5" are comics
+     * @param cover       the BnF has its cover (see {@link #coverUrl})
      */
     public record BnfRecord(String id, String title, String part, List<String> authors, String publisher, String year,
                             String code, String language, String series, Integer number, String seriesId,
-                            String statement, boolean set) {
+                            String statement, boolean set, String subtitle, List<String> content, String original,
+                            List<String> subjects, boolean cover) {
+
+        public String coverUrl() {
+            return cover ? "https://catalogue.bnf.fr/couverture?&appName=NE&idArk=ark:/12148/" + id + "&couverture=1" : null;
+        }
     }
 
     public record Page(int total, List<BnfRecord> records) {
@@ -47,6 +60,11 @@ public final class BnfRecords {
     /** @throws SourceUnavailableException when the BnF does not answer */
     public static Page search(String query, int start, int size) {
         return parse(SourceHttp.get(URL.formatted(size, start), query));
+    }
+
+    /** A hundred records of a common title take the BnF up to seven seconds, the first time they are asked. */
+    public static Page searchPatiently(String query, int start, int size) {
+        return parse(SourceHttp.get(Duration.ofSeconds(20), URL.formatted(size, start), query));
     }
 
     /** The words of a title inside a query: a quote would end it. */
@@ -91,8 +109,10 @@ public final class BnfRecords {
             }
         }
         String series = first(record, "461", "t").isEmpty() ? first(record, "225", "a") : first(record, "461", "t");
-        Matcher number = NUMBER.matcher((first(record, "461", "v") + " " + first(record, "225", "v") + " "
-                + first(record, "200", "h")).trim());
+        String numbers = Stream.of(first(record, "461", "v"), first(record, "225", "v"), first(record, "200", "h"))
+                .filter(text -> !text.isEmpty()).findFirst().orElse("");
+        // "1-4" is a box of four volumes, not the first one.
+        Matcher number = NUMBER.matcher(RANGE.matcher(numbers).find() ? "" : numbers);
         String publisher = first(record, "214", "c").isEmpty() ? first(record, "210", "c") : first(record, "214", "c");
         return new BnfRecord(record.getAttribute("id").replaceFirst("^.*/", ""), first(record, "200", "a"),
                 (first(record, "200", "h") + " " + first(record, "200", "i")).trim(), List.copyOf(authors),
@@ -100,7 +120,10 @@ public final class BnfRecords {
                 Barcodes.normalize(code).or(() -> Barcodes.normalize(isbn)).orElse(""), first(record, "101", "a"),
                 series.replaceAll("[\\s.,:;]+$", ""), number.find() ? Integer.valueOf(number.group()) : null,
                 first(record, "461", "0"), first(record, "205", "a"),
-                published.trim().endsWith("-") || published.trim().endsWith("-...."));
+                published.trim().endsWith("-") || published.trim().endsWith("-...."), first(record, "200", "e"),
+                all(record, "181", "c"), first(record, "101", "c"),
+                Stream.concat(all(record, "686", "a").stream(), all(record, "676", "a").stream()).toList(),
+                all(record, "856", "b").contains("Première de couverture"));
     }
 
     private static List<Element> fields(Element record, String tag) {
@@ -114,20 +137,29 @@ public final class BnfRecords {
         return kept;
     }
 
+    private static List<String> all(Element record, String tag, String code) {
+        return fields(record, tag).stream().flatMap(field -> subfields(field, code).stream()).filter(text -> !text.isEmpty()).toList();
+    }
+
     private static String first(Element record, String tag, String code) {
         return fields(record, tag).stream().map(field -> subfield(field, code)).filter(text -> !text.isEmpty())
                 .findFirst().orElse("");
     }
 
-    /** Without the two marks that hide an article from the sorting. */
     private static String subfield(Element field, String code) {
+        return subfields(field, code).stream().findFirst().orElse("");
+    }
+
+    /** Without the two marks that hide an article from the sorting. */
+    private static List<String> subfields(Element field, String code) {
+        List<String> kept = new ArrayList<>();
         NodeList subfields = field.getElementsByTagNameNS("*", "subfield");
         for (int i = 0; i < subfields.getLength(); i++) {
             if (code.equals(((Element) subfields.item(i)).getAttribute("code"))) {
-                return subfields.item(i).getTextContent().replaceAll("[\\x{0088}\\x{0089}\\x{0098}\\x{009C}]", "")
-                        .replaceAll("\\s+", " ").trim();
+                kept.add(subfields.item(i).getTextContent().replaceAll("[\\x{0088}\\x{0089}\\x{0098}\\x{009C}]", "")
+                        .replaceAll("\\s+", " ").trim());
             }
         }
-        return "";
+        return kept;
     }
 }

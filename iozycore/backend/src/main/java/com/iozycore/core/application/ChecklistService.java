@@ -47,7 +47,8 @@ public class ChecklistService {
         }
         Entity work = entities.findById(entityId).orElseThrow(() -> new NotFoundException("Œuvre introuvable."));
         EntityType type = entityTypes.require(work.entityTypeId());
-        if (universes.stream().flatMap(universe -> universe.sources().stream()).anyMatch(source -> source.typeCode().equals(type.code()))) {
+        if (universes.stream().filter(universe -> !universe.takesLists()).flatMap(universe -> universe.sources().stream())
+                .anyMatch(source -> source.typeCode().equals(type.code()))) {
             throw new IllegalStateException("Cette catégorie connaît déjà ses éléments.");
         }
         int added = 0;

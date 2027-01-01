@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { listComicAlbums } from '@/common/api/comics'
+import { listEntityTypes } from '@/common/api/entityTypes'
 import { searchVolumes } from '@/common/api/metadata'
 import { queryKeys } from '@/common/lib/queryKeys'
-import type { VolumeCandidateDto } from '@/common/types/api'
+import type { VolumeCandidateDto, VolumesResponseDto } from '@/common/types/api'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
+import { texte } from '@/common/lib/sourceDetails'
 
 /**
  * The volumes that a provider knows for this work, and that the catalog
@@ -38,10 +41,19 @@ export function useTomesProposes({
   const indices = indicesDe(attributs)
   const queryClient = useQueryClient()
   const cle = queryKeys.tomesProposes(entityTypeId, titre, indices.author)
+  const bnfId = texte(attributs.bnfId)
+  // A comic is found by its record: no edition to choose, one list of albums.
+  const type = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes }).data?.find((t) => t.id === entityTypeId)
+  const estBd = type?.code === 'COMIC'
+  const chercher = async (options: Parameters<typeof searchVolumes>[2] = {}): Promise<VolumesResponseDto> => {
+    if (!estBd) return searchVolumes(entityTypeId, titre, { ...indices, ...options })
+    const albums = bnfId ? await listComicAlbums(bnfId) : []
+    return { volumes: albums.map((a) => ({ edition: '', volumeNumber: a.number, title: a.title, imageUrl: a.imageUrl, alreadyOwned: false })), quotaExceeded: false }
+  }
   const requete = useQuery({
     queryKey: cle,
-    queryFn: () => searchVolumes(entityTypeId, titre, indices),
-    enabled: actif && titre.trim() !== '',
+    queryFn: () => chercher(),
+    enabled: actif && !!type && titre.trim() !== '',
     // An external provider that does not answer is not a failure of the
     // detail page: it stays usable, manual entry takes over.
     retry: false,
@@ -58,7 +70,7 @@ export function useTomesProposes({
    * replaces that of the normal request, without a second call.
    */
   const actualisation = useMutation({
-    mutationFn: () => searchVolumes(entityTypeId, titre, { ...indices, forceRefresh: true }),
+    mutationFn: () => chercher({ forceRefresh: true }),
     onSuccess: (data) => queryClient.setQueryData(cle, data),
   })
 
@@ -71,11 +83,12 @@ export function useTomesProposes({
    * list, it is not added to it.
    */
   const approfondissement = useMutation({
-    mutationFn: () => searchVolumes(entityTypeId, titre, { ...indices, deepSearch: true }),
+    mutationFn: () => chercher({ deepSearch: true }),
     onSuccess: (data) => queryClient.setQueryData(cle, data),
   })
 
   return {
+    estBd,
     candidats: (requete.data?.volumes ?? []) as VolumeCandidateDto[],
     fournisseurMuet: requete.data?.quotaExceeded ?? false,
     enCours: requete.isFetching || actualisation.isPending || approfondissement.isPending,

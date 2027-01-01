@@ -4,6 +4,7 @@ import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
 import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.catalog.VariantLabels;
+import com.iozycore.core.domain.work.DefaultWorkElements;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,13 @@ public class TomeResolver {
     public record Resolution(Variant variant, boolean matchedExisting) {
     }
 
+    /** The volume of this work, by its label; an element brought by a list has the number, under another label. */
+    Optional<Variant> find(Entity work, int volumeNumber, String edition) {
+        return work.findVariantByLabel(VariantLabels.of(volumeNumber, edition)).or(() -> edition != null && !edition.isBlank()
+                ? Optional.empty() : work.variants().stream().filter(variant -> variant.attributes().get("edition") == null
+                && Integer.valueOf(volumeNumber).equals(DefaultWorkElements.numberOf(variant.attributes()))).findFirst());
+    }
+
     /**
      * Returns volume {@code volumeNumber} of this work in this edition,
      * creating it if it is not yet cataloged, and linking it to its
@@ -63,7 +71,7 @@ public class TomeResolver {
      */
     public Resolution resoudre(Entity oeuvre, int volumeNumber, String edition, String jaquetteUrl) {
         String libelle = VariantLabels.of(volumeNumber, edition);
-        Optional<Variant> existant = oeuvre.findVariantByLabel(libelle);
+        Optional<Variant> existant = find(oeuvre, volumeNumber, edition);
         Variant tome = existant.orElseGet(
                 () -> oeuvre.addVariant(libelle, attributsDuTome(volumeNumber, edition, jaquetteUrl)));
 

@@ -232,7 +232,7 @@ export function usePropositionTomes({
                 Réessayer
               </button>
             )}
-            {peutActualiser && !byHand && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
+            {peutActualiser && !byHand && !proposes.estBd && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
           </div>
           {proposes.erreurAction && (
             <p role="alert" className="text-xs text-dangerText">
@@ -255,7 +255,7 @@ export function usePropositionTomes({
   }
 
   return {
-    cartesEditions: (
+    cartesEditions: !proposes.estBd && (
       <CartesEditions
         editions={editions.map((nom) => ({
           nom,
@@ -293,7 +293,7 @@ export function usePropositionTomes({
             double edition therefore stayed unfindable (Batch 123). */}
         {/* Five requests to the provider: same rule as "Actualiser"
             - administrator, and on a detail page only in edit mode. */}
-        {peutActualiser && (
+        {peutActualiser && !proposes.estBd && (
           <button
             type="button"
             onClick={proposes.chercherPlusEditions}
@@ -311,13 +311,13 @@ export function usePropositionTomes({
             // the same way.
             <h2 className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span className="font-display text-secondaire font-medium tracking-[-0.01em] text-textPrimary">
-                {editionActive || 'Édition non précisée'}
+                {editionActive || (proposes.estBd ? 'Albums' : 'Édition non précisée')}
               </span>
               <span className="text-mention text-faint">Quels tomes possèdes-tu ?</span>
               {/* The list comes from a cache that does not expire (see
                   useTomesProposes.actualiser): when it has holes, this is
                   where it is asked again from the source. */}
-              {peutActualiser && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
+              {peutActualiser && !proposes.estBd && <BoutonActualiserTomes enCours={proposes.actualisationEnCours} onClick={proposes.actualiser} />}
             </h2>
           }
           volumes={affiches.map(

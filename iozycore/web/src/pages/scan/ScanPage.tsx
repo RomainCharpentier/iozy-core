@@ -83,11 +83,14 @@ function TitreScan() {
   *  a pile of volumes, not just one. */
 const RETOUR_SCAN: EtatRetour = { retour: { to: '/scan', libelle: 'Scan' } }
 
-/** A book is asked to the category of books first, anything else to the others: the first that knows the code answers. */
+/** What a book can be, the surest answer first: the source of the comics never takes a manga for one. */
+const BOOKS = ['COMIC', 'MANGA']
+
+/** A book is asked to the categories of books first, anything else to the others: the first that knows the code answers. */
 function typesToAsk(types: EntityTypeDto[], code: string): EntityTypeDto[] {
   const book = /^97[89]/.test(code)
-  const withSource = types.filter((type) => type.hasMetadataProvider).sort((a, b) => Number(b.builtIn) - Number(a.builtIn))
-  const fitting = withSource.filter((type) => (type.code === 'MANGA' ? book : !book || !type.builtIn))
+  const withSource = types.filter((type) => type.hasMetadataProvider).sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || BOOKS.indexOf(a.code) - BOOKS.indexOf(b.code))
+  const fitting = withSource.filter((type) => (BOOKS.includes(type.code) ? book : !book || !type.builtIn))
   // A learned code answers whatever the category: one is always asked.
   return fitting.length > 0 ? fitting : withSource.slice(0, 1)
 }
@@ -165,7 +168,8 @@ export function ScanPage() {
       // both group volumes by this attribute.
       const edition =
         candidate.volume?.edition ??
-        (typeof candidate.attributes.publisher === 'string' ? candidate.attributes.publisher : undefined)
+        // A comic has one list of albums, whoever prints it.
+        (types.find((type) => type.id === typeId)?.code !== 'COMIC' && typeof candidate.attributes.publisher === 'string' ? candidate.attributes.publisher : undefined)
       if (candidate.source === 'LEARNED') {
         // The answer names one work of the catalogue: no title to compare.
         try {

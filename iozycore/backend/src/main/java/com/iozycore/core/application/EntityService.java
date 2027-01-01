@@ -58,10 +58,19 @@ public class EntityService {
         }
     }
 
-    /** @param byHand no source knows this work: a new page made from it waits for a check */
+    /**
+     * @param volumesUpTo the volumes from 1 to this one, instead of one volume; {@code null} for a single copy
+     * @param byHand      no source knows this work: a new page made from it waits for a check
+     */
     public record QuickAdd(UUID entityTypeId, String title, OwnershipCondition condition,
                            Map<String, Object> attributes, Integer volumeNumber, String edition,
-                           String volumeImageUrl, LocalDate acquiredAt, String platform, boolean byHand) {
+                           String volumeImageUrl, LocalDate acquiredAt, String platform, boolean byHand,
+                           Integer volumesUpTo) {
+        public QuickAdd(UUID entityTypeId, String title, OwnershipCondition condition, Map<String, Object> attributes,
+                        Integer volumeNumber, String edition, String volumeImageUrl, LocalDate acquiredAt, String platform,
+                        boolean byHand) {
+            this(entityTypeId, title, condition, attributes, volumeNumber, edition, volumeImageUrl, acquiredAt, platform, byHand, null);
+        }
     }
 
     /**
@@ -90,6 +99,10 @@ public class EntityService {
     }
 
     private QuickAddResult add(QuickAdd command, Map<String, Object> attributes) {
+        if (command.volumesUpTo() != null) {
+            return quickAddService.addVolumesUpTo(command.volumesUpTo(), command.entityTypeId(), command.title(),
+                    command.condition(), attributes, command.edition());
+        }
         return quickAddService.addNewEntityWithOwnership(
                 command.entityTypeId(), command.title(), command.condition(), attributes,
                 command.volumeNumber(), command.edition(), command.volumeImageUrl(), null,

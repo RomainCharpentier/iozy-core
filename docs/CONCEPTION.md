@@ -170,13 +170,14 @@ Tables principales : `entity_type`, `entity`, `variant`, `ownership`, `experienc
 
 ## 10. Architecture logicielle
 
-**Modulith DDD, un cœur et quatre univers** (Lot 133, décision utilisateur : séparer par type de collection, garder le DDD, laisser la possibilité de sortir un module en service) :
+**Modulith DDD, un cœur et cinq univers** (Lot 133, décision utilisateur : séparer par type de collection, garder le DDD, laisser la possibilité de sortir un module en service) :
 
 ```
 com.iozycore
   core/        catalogue générique, possessions, envies, tier lists, comptes, partage,
                export, statistiques, annonces - et les points d'extension
   manga/       tomes, éditions, sources, analyse d'achat, reconnaissance
+  comic/       la BD : séries et albums de la BnF (Lot 550)
   videogame/   IGDB
   boardgame/   BGG
   custom/      les types définis dans iozycore, sans fournisseur

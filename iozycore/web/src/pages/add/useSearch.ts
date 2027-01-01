@@ -36,8 +36,8 @@ export function useSearch({ text, typeId, tagId }: { text: string; typeId?: stri
   // A tag is a word of the installation: no source knows it. A code is not a title.
   const sources = useSourceSearch(asked, text, !estInvite && !tagId && !code)
 
-  // The series already known to have no volume, from what the server keeps: no source is asked.
-  const series = sources.find((s) => collecteParTome(s.type.code))
+  // The mangas already known to have no volume, from what the server keeps: no source is asked.
+  const series = sources.find((s) => s.type.code === 'MANGA')
   const titles = (series?.works ?? []).map((w) => ({ title: w.title, author: indicesDe(w.candidate.attributes).author }))
   const withoutVolumes = useQuery({
     queryKey: queryKeys.metadata.sansTomes(series?.type.id ?? '', titles.map((t) => t.title).join('|')),

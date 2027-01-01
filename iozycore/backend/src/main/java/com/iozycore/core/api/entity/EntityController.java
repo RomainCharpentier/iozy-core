@@ -42,10 +42,10 @@ public class EntityController {
         QuickAddResult result = entityService.quickAdd(new EntityService.QuickAdd(
                 request.entityTypeId(), request.title(), request.condition(), request.attributesOrEmpty(),
                 request.volumeNumber(), request.edition(), request.volumeImageUrl(),
-                request.acquiredAt(), request.platform(), request.byHand()));
+                request.acquiredAt(), request.platform(), request.byHand(), request.volumesUpTo()));
         return new QuickAddResponse(
                 result.entityId(), result.matchedExistingEntity(), result.variantId(), result.matchedExistingVariant(),
-                result.ownershipId(), result.wishRemoved());
+                result.ownershipId(), result.wishRemoved(), result.added());
     }
 
     public record ChecklistRequest(List<ChecklistService.Item> items) {

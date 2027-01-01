@@ -24,11 +24,12 @@ public final class EntityDtos {
      * cover of THIS specific volume (see VolumeCandidate), different from the
      * cover of the series possibly present in attributes.
      * No price: a user never types one, the copy gets the new price the
-     * providers know (see PaidPriceFromProviders). */
+     * providers know (see PaidPriceFromProviders).
+     * volumesUpTo: the volumes from 1 to this one in one call, those already owned left out. */
     public record QuickAddRequest(UUID entityTypeId, String title, OwnershipCondition condition,
                                    Map<String, Object> attributes, Integer volumeNumber, String edition,
                                    String volumeImageUrl, LocalDate acquiredAt,
-                                   String platform, boolean byHand) {
+                                   String platform, boolean byHand, Integer volumesUpTo) {
         public Map<String, Object> attributesOrEmpty() {
             return attributes == null ? Map.of() : attributes;
         }
@@ -61,6 +62,6 @@ public final class EntityDtos {
      * ownershipId and wishRemoved are what an undo needs, as in AcquiredDto. */
     public record QuickAddResponse(UUID entityId, boolean matchedExistingEntity,
                                     UUID variantId, boolean matchedExistingVariant,
-                                    UUID ownershipId, boolean wishRemoved) {
+                                    UUID ownershipId, boolean wishRemoved, int added) {
     }
 }

@@ -85,6 +85,8 @@ Chaque lot se livre seul, et chacun améliore ce qu'on voit.
 | **S7. Le mélange API et saisie** | Une collection créée à la main peut cocher des API ; un objet local se relie après coup ; liste à cocher | Une collection de test mêle dix objets d'API et dix objets saisis, avec un seul total ; un rechargement n'écrase aucune saisie |
 | **S8. La BD** | Le cinquième univers | Elle passe le contrat |
 
+**Livrés** : S1 à S8, lots 543 à 550 du journal (`docs/DESIGN_MIGRATION_V1.2.md`), avec ce qui reste ouvert pour chacun.
+
 S1 et S2 d'abord : ils touchent les séries les plus possédées, et les données sont déjà là. Dans S2, la protection passe avant la copie : sinon les API écraseraient ce qui a été saisi sur un tome.
 
 ### Le banc d'essai

@@ -29,10 +29,22 @@ export function detailsQuery(work: ToRegister) {
   return {
     queryKey: queryKeys.metadata.details(work.type.id, JSON.stringify(ids)),
     queryFn: () => detailsOeuvre(work.type.id, ids),
-    enabled: !collecteParTome(work.type.code) && Object.keys(ids).length > 0,
+    enabled: work.type.code !== 'MANGA' && Object.keys(ids).length > 0,
     staleTime: Infinity,
     retry: false,
   }
+}
+
+/** The first albums of a comic, in one call. Its details are only read when a screen already asked them: the server completes the series. */
+function registerAlbums(work: ToRegister, volumes: number, queryClient: QueryClient) {
+  const details = queryClient.getQueryData<Record<string, unknown>>(detailsQuery(work).queryKey) ?? {}
+  return quickAdd({
+    entityTypeId: work.type.id,
+    title: work.title,
+    condition: 'NEW',
+    attributes: { ...details, ...work.attributes, ...(work.cover && { [COVER_IMAGE_ATTRIBUTE_KEY]: work.cover }) },
+    volumesUpTo: volumes,
+  })
 }
 
 /** Writes the work, and says which copies it made: empty when they cannot be told from others. */
@@ -40,7 +52,7 @@ export async function registerWork(work: ToRegister, volumes: number, queryClien
   const { type, title } = work
   if (collecteParTome(type.code)) {
     const wished = new Set((await listWishlist()).map((w) => w.variantId))
-    const report = await importerDepuisLEtagere(
+    const report = type.code === 'COMIC' ? await registerAlbums(work, volumes, queryClient) : await importerDepuisLEtagere(
       Array.from({ length: volumes }, (_, i) => ({
         seriesTitle: title,
         volumeNumber: i + 1,
@@ -49,7 +61,7 @@ export async function registerWork(work: ToRegister, volumes: number, queryClien
         ...(i === 0 && { attributes: work.attributes, coverImageUrl: work.cover ?? undefined }),
       })),
     )
-    const entityId = report.items[0].entityId
+    const entityId = 'entityId' in report ? report.entityId : report.items[0].entityId
     // The volumes are in: a failure here only costs the "Annuler".
     const owned = (await listOwnerships(entityId).catch(() => [])).filter((o) => o.status === 'OWNED')
     // Other copies are there (added elsewhere meanwhile): "Annuler" must not take them.

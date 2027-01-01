@@ -15,7 +15,6 @@ import { comparableText } from '@/common/lib/comparableText'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
 import { queryKeys } from '@/common/lib/queryKeys'
-import { collecteParTome } from '@/common/lib/typeDeCollection'
 import type { EntityResponse, EntityTypeDto } from '@/common/types/api'
 import type { Mine } from './composeHome'
 import { Owned } from './Featured'
@@ -120,8 +119,8 @@ export function Newcomer({ mine, types, onPick }: { mine: Mine[]; types: EntityT
   const searching = typed !== ''
   const owned = new Set(mine.map(workKey))
   const arriving = !searching && mine.length === 0
-  // A photo of a shelf reads volumes.
-  const photo = types.some((type) => collecteParTome(type.code))
+  // A photo of a shelf reads mangas.
+  const photo = types.some((type) => type.code === 'MANGA')
   const shown = searching ? results() : known
   const waiting = searching ? asked !== typed || sources.some((s) => s.isFetching) : catalogue.isPending || ownerships.isPending
   const silent = searching && sources.some((s) => s.isError)

@@ -3,7 +3,6 @@ import { fetchFrenchTitle, searchMetadata } from '@/common/api/metadata'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { candidateDisplayTitle, isFrenchEnabled, resolvePrimaryTitle, useTitleComposition } from '@/common/lib/titleLanguage'
-import { collecteParTome } from '@/common/lib/typeDeCollection'
 import type { EntityTypeDto, MetadataCandidateDto } from '@/common/types/api'
 
 /** The source of the mangas does not know their French titles: each one is a search of its own. */
@@ -35,7 +34,7 @@ export function useSourceSearch(types: EntityTypeDto[], text: string, enabled = 
   const found = sourced.map((type, i) => ({ type, answer: answers[i], works: asking ? (answers[i].data ?? []).filter((c) => !c.volume) : [] }))
   const foreign = isFrenchEnabled(composition)
     ? found
-        .filter(({ type }) => collecteParTome(type.code))
+        .filter(({ type }) => type.code === 'MANGA')
         .flatMap(({ type, works }) => works.slice(0, FRENCH_TITLES).filter((work) => !work.attributes.titleFrench).map((work) => ({ type, work })))
     : []
   const french = useQueries({

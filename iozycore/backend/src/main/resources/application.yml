@@ -123,6 +123,19 @@ iozycore:
       # Between two BGG calls (also between the cover reads of one game).
       pause-ms: 2000
       refresh-after-days: 30
+  comic-albums:
+    # The albums of the comics, read from the BnF into the catalogue: at once
+    # when a series is added, then again after refresh-after-days for the new
+    # ones. A few series per run, the run stops at the first silent answer.
+    # Off on the e2e stack.
+    backfill:
+      enabled: ${COMIC_ALBUMS_BACKFILL_ENABLED:${RELEASES_REFRESH_ENABLED:true}}
+      initial-delay-ms: ${COMIC_ALBUMS_BACKFILL_INITIAL_DELAY_MS:360000}
+      every-ms: 3600000
+      series-per-run: ${COMIC_ALBUMS_BACKFILL_SERIES_PER_RUN:10}
+      # A series takes about five calls, and the BnF limits the rate per address.
+      pause-ms: 5000
+      refresh-after-days: 30
   video-game-franchises:
     # The licence of the video games (lot 211), read from IGDB into a shared
     # cache. Does nothing without the IGDB key. Same rules as above.

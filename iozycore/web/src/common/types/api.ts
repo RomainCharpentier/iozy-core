@@ -25,6 +25,8 @@ export interface QuickAddRequest {
   platform?: string
   /** No source knows this work: its new page waits for a check. */
   byHand?: boolean
+  /** The volumes from 1 to this one in one call; those already owned are left out. */
+  volumesUpTo?: number
   /** One single use: canceling the removal of a volume by giving back its
    *  original date rather than replacing it with today (see EntityDetailPage).
    *  Absent = today, like any add. */
@@ -42,6 +44,8 @@ export interface QuickAddResponse {
   /** What "Annuler" takes back, and whether the add closed a wish. */
   ownershipId: UUID
   wishRemoved: boolean
+  /** How many copies it made: fewer than asked when some were already owned. */
+  added: number
 }
 
 export interface VariantDto {

@@ -1,4 +1,4 @@
-import { Book, Disc3, Film, Gamepad2, Grip, Layers, Library, Music, Popcorn, Shirt, Sparkles, Trophy, type LucideIcon } from 'lucide-react'
+import { Book, BookImage, Disc3, Film, Gamepad2, Grip, Layers, Library, Music, Popcorn, Shirt, Sparkles, Trophy, type LucideIcon } from 'lucide-react'
 import type { EntityTypeDto } from '@/common/types/api'
 
 export interface EntityTypeVisual {
@@ -113,6 +113,7 @@ const ICONS: Record<string, LucideIcon> = Object.fromEntries(UNIVERSE_ICONS.map(
  * adapts. */
 const BY_CODE: Record<string, EntityTypeVisual> = {
   MANGA: { ...COLOR_TOKENS.terracotta, icon: Library, aspectClassName: 'aspect-[2/3]' },
+  COMIC: { ...COLOR_TOKENS.cyan, icon: BookImage, aspectClassName: 'aspect-[3/4]' },
   VIDEO_GAME: { ...COLOR_TOKENS.indigo, icon: Layers, aspectClassName: 'aspect-[3/4]' },
   BOARD_GAME: { ...COLOR_TOKENS.foret, icon: Grip, aspectClassName: 'aspect-square' },
   BOOK: { ...COLOR_TOKENS.ambre, icon: Book, aspectClassName: 'aspect-[2/3]' },

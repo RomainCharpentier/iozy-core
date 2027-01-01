@@ -5147,3 +5147,14 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Liste à cocher** : collée ou lue dans un fichier (titre, numéro, année, code, image), ou un simple nombre. Elle donne son total à ce qu'aucune source ne couvre. L'apporter deux fois n'ajoute rien.
 - **Le scan interroge toutes les catégories** : il ne demandait que le manga, et les codes-barres des jeux du lot 546 restaient inatteignables. Un article de boutique dit de quel univers il parle : « Catan Board Game » n'est pas le jeu vidéo Catan.
 - Mesuré par un contrat HTTP : dix objets d'une source et dix saisis font un total de vingt, et un rechargement n'écrase aucune saisie.
+
+## Lot 550 : la BD, cinquième univers (S8)
+
+- **Une catégorie « BD »** livrée avec l'app (`comic/`, V75), sans clé : la BnF donne les séries, les albums, leur titre, leur éditeur, leur année et leur code-barres ; Open Library prête les images qui manquent.
+- **Une série, pas douze notices** : la BnF a une notice par éditeur, par réédition et par édition de luxe. `ComicSeries` les réunit par titre et par auteur. La liste la plus longue numérote ; une autre ne comble un trou que si elle donne les mêmes titres aux mêmes numéros. Un album numéroté de deux façons garde le numéro le plus donné.
+- **Mesuré sur les notices réelles de douze séries** : Thorgal, Largo Winch, Les Tuniques bleues (64), Blake et Mortimer, Gaston, Titeuf, Blacksad, XIII et Lanfeust de Troy n'ont aucun trou.
+- **Le total vient tout seul** : ajouter une série met tous ses albums au catalogue, possédés ou non, et une relecture chaque mois apporte les nouveaux. Ce qui est saisi n'est jamais touché.
+- **Plusieurs albums en un appel** : `quick-add` accepte `volumesUpTo`, tout ou rien, sans doubler ce qu'on a.
+- **Le scan demande la BD avant le manga** : sa source reconnaît un manga et se tait, l'inverse n'est pas vrai.
+- **La liste à cocher** est ouverte à la BD, pour les séries que la BnF tient mal.
+- Reste : Astérix après le 26, Tintin (17 albums numérotés sur 24) et Le Chat sont incomplets à la BnF ; des albums n'ont aucune image ; la BnF met parfois plusieurs secondes et refuse les appels trop rapprochés (un par seconde).

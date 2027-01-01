@@ -23,11 +23,11 @@ import java.util.UUID;
 public class EntityTypeService {
 
     /**
-     * The types seeded by V1__init_schema.sql. The universes (manga, video
-     * game, board game) find them by code, so deleting one would break them
+     * The types seeded by the migrations V1 and V75. The universes (manga, video
+     * game, board game, comic) find them by code, so deleting one would break them
      * for every account, even while no work uses it yet.
      */
-    public static final Set<String> BUILT_IN_CODES = Set.of("MANGA", "VIDEO_GAME", "BOARD_GAME");
+    public static final Set<String> BUILT_IN_CODES = Set.of("MANGA", "VIDEO_GAME", "BOARD_GAME", "COMIC");
 
     private final EntityTypeRepository entityTypeRepository;
     private final EntityRepository entityRepository;

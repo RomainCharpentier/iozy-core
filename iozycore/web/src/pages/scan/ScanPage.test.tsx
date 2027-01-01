@@ -120,6 +120,32 @@ describe('a code that is not a book', () => {
   })
 })
 
+describe('a book', () => {
+  const COMIC = { ...typeDeCollection('COMIC', 'BD'), hasMetadataProvider: true }
+
+  it('is asked to the comics first, then to the mangas', async () => {
+    api.listEntityTypes.mockResolvedValue([MANGA, COMIC])
+    metadata.lookupBarcode.mockResolvedValue(null)
+    rendre('/scan?code=9782723488525')
+    await waitFor(() => expect(metadata.lookupBarcode.mock.calls.map(([typeId]) => typeId)).toEqual([COMIC.id, MANGA.id]))
+  })
+
+  it('adds an album without an edition: its publisher is not one', async () => {
+    api.listEntityTypes.mockResolvedValue([MANGA, COMIC])
+    metadata.lookupBarcode.mockResolvedValue({
+      source: 'BNF',
+      externalId: 'cb34307115f',
+      title: 'Thorgal',
+      imageUrl: null,
+      attributes: { bnfId: 'cb34307115f', publisher: 'Le Lombard' },
+      volume: { sourceTitle: 'Aniel', number: 36, edition: null },
+    })
+    rendre('/scan?code=9782803673889')
+    await userEvent.click(await screen.findByRole('button', { name: 'Je l’achète' }))
+    expect(api.quickAdd.mock.calls[0][0]).toMatchObject({ entityTypeId: COMIC.id, title: 'Thorgal', volumeNumber: 36, edition: undefined })
+  })
+})
+
 describe('a scanned volume', () => {
   it('is added as its volume of its series, in the edition its title names', async () => {
     rendre()

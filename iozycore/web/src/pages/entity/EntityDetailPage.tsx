@@ -1654,7 +1654,7 @@ export function EntityDetailPage() {
           {!estInvite && entityType?.hasMetadataProvider && Object.keys(identifiantsSource(entity.attributes)).length === 0 && (
             <LinkToSource work={entity} />
           )}
-          {!estInvite && entityType?.builtIn === false && <ChecklistSection entityId={entityId} />}
+          {!estInvite && (entityType?.builtIn === false || entityType?.code === 'COMIC') && <ChecklistSection entityId={entityId} />}
           {/* Always there, unlike the old covers button that
               only appeared when something was missing: a work whose images
               are all in place still has information to ask again

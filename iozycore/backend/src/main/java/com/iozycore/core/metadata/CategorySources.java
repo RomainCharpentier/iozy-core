@@ -20,6 +20,11 @@ public interface CategorySources {
         return true;
     }
 
+    /** A list brought by hand may complete the works of this universe: its sources do not know every element. */
+    default boolean takesLists() {
+        return false;
+    }
+
     /** How a shop names an object of this universe ("Nintendo Switch"), a regular expression; empty when it has no word for it. */
     default String shopWords() {
         return "";

@@ -2,6 +2,7 @@ package com.iozycore.core.application;
 
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.wishlist.WishlistEntry;
 import com.iozycore.core.domain.wishlist.WishlistEntryRepository;
 import com.iozycore.core.domain.ownership.Ownership;
@@ -16,7 +17,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Orchestration of path 1 ("the hurried collector", step 5):
@@ -48,6 +51,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class QuickAddService {
 
+    private static final int MAX_VOLUMES = 500;
+
     private final EntityRepository entityRepository;
     private final OwnershipRepository ownershipRepository;
     private final CatalogEntityResolver catalogEntityResolver;
@@ -62,7 +67,7 @@ public class QuickAddService {
      * wishRemoved are what an undo needs. */
     public record QuickAddResult(UUID entityId, boolean matchedExistingEntity,
                                   UUID variantId, boolean matchedExistingVariant,
-                                  UUID ownershipId, boolean wishRemoved) {
+                                  UUID ownershipId, boolean wishRemoved, int added) {
     }
 
     @Transactional
@@ -166,6 +171,38 @@ public class QuickAddService {
         return true;
     }
 
+    /**
+     * The volumes from 1 to this one, all or none. The ones already owned stay as they are: saying
+     * "I have the first ten" again adds nothing.
+     *
+     * @return the answer of the first volume added; no copy in it when they were all there
+     */
+    @Transactional
+    public QuickAddResult addVolumesUpTo(int last, UUID entityTypeId, String title, OwnershipCondition condition,
+                                         Map<String, Object> prefilledAttributes, String edition) {
+        if (last < 1 || last > MAX_VOLUMES) {
+            throw new IllegalArgumentException("Le nombre de tomes doit être compris entre 1 et " + MAX_VOLUMES + ".");
+        }
+        CatalogEntityResolver.Resolution work = catalogEntityResolver.resolveOrCreate(entityTypeId, title, prefilledAttributes);
+        UUID workId = work.entity().id();
+        Set<UUID> owned = ownershipRepository.findByEntityId(workId).stream().filter(Ownership::isActive)
+                .flatMap(copy -> copy.variantId().stream()).collect(Collectors.toSet());
+        QuickAddResult first = null;
+        int added = 0;
+        for (int number = 1; number <= last; number++) {
+            Entity now = entityRepository.findById(workId).orElseThrow();
+            UUID there = tomeResolver.find(now, number, edition).map(Variant::id).orElse(null);
+            if (there == null || !owned.contains(there)) {
+                QuickAddResult one = addNewEntityWithOwnership(entityTypeId, title, condition, prefilledAttributes, number, edition);
+                first = first == null ? one : first;
+                added++;
+            }
+        }
+        return first == null ? new QuickAddResult(workId, true, null, true, null, false, 0)
+                : new QuickAddResult(workId, work.matchedExisting(), first.variantId(), first.matchedExistingVariant(),
+                        first.ownershipId(), first.wishRemoved(), added);
+    }
+
     /** Full variant with the console of this copy, when its owner said it. */
     public QuickAddResult addNewEntityWithOwnership(UUID entityTypeId, String title, OwnershipCondition condition,
                                                       Map<String, Object> prefilledAttributes,
@@ -218,7 +255,7 @@ public class QuickAddService {
         ownership.pullDomainEvents().forEach(eventPublisher::publishEvent);
 
         return new QuickAddResult(entity.id(), matchedExisting, variantId, matchedExistingVariant,
-                ownership.id(), wishRemoved);
+                ownership.id(), wishRemoved, 1);
     }
 
     /**

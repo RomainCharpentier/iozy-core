@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -426,6 +427,38 @@ class TomeSearchServiceTest {
                 .containsExactly(1, 2, 3);
         assertThat(result.volumes().stream().filter(v -> v.edition().equals("Kana")).count()).isEqualTo(5);
         assertThat(result.volumes()).extracting(VolumeCandidate::edition).doesNotContain("Edition Hokage");
+    }
+
+    private static VolumeCandidate kana(String edition, int number, String block, int year) {
+        return new VolumeCandidate(edition, number, null, "", block + String.format("%05d", number), year);
+    }
+
+    @Test
+    void volumes_that_fill_the_holes_of_an_edition_join_it_but_a_named_edition_never_does() {
+        List<VolumeCandidate> found = new ArrayList<>();
+        IntStream.rangeClosed(1, 9).filter(n -> n != 5).forEach(n -> found.add(kana("Tonkam", n, "97827560", 2015)));
+        found.add(kana("Éditions Delcourt", 5, "97827560", 2016));
+        found.add(kana("Éditions Delcourt", 10, "97827560", 2016));
+        assertThat(TomeSearchService.finaliser(found)).hasSize(10).extracting(VolumeCandidate::edition).containsOnly("Tonkam");
+
+        found.removeLast();
+        found.removeLast();
+        found.add(kana("Perfect Édition", 5, "97827560", 2016));
+        assertThat(TomeSearchService.finaliser(found)).extracting(VolumeCandidate::edition).contains("Perfect Édition");
+    }
+
+    @Test
+    void a_new_run_that_misses_one_record_does_not_lend_its_codes_to_the_old_one() {
+        List<VolumeCandidate> found = new ArrayList<>();
+        IntStream.rangeClosed(1, 19).forEach(n -> found.add(kana("Kana", n, "97828712", 1998)));
+        IntStream.rangeClosed(1, 12).filter(n -> n != 10).forEach(n -> found.add(kana("Kana", n, "97825051", 2021)));
+        assertThat(TomeSearchService.finaliser(found)).filteredOn(volume -> "Kana".equals(volume.edition()))
+                .hasSize(19).allMatch(volume -> volume.isbn().startsWith("97828712"));
+        // Saint Seiya: it is the old run that misses the tenth, and the new one that has it.
+        found.removeIf(volume -> volume.volumeNumber() == 10);
+        found.add(kana("Kana", 10, "97825051", 2021));
+        assertThat(TomeSearchService.finaliser(found)).filteredOn(volume -> "Kana".equals(volume.edition()))
+                .hasSize(18).allMatch(volume -> volume.isbn().startsWith("97828712"));
     }
 
     @Test

@@ -5160,3 +5160,15 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Essayé en direct** sur la copie des données : Blacksad ajouté en 7 s avec ses 7 albums. L'essai a corrigé trois défauts : le titre exact passe en tête de la recherche, un refus « trop rapide » de la BnF est retenté une fois, et un code du socle répond avant les sources (le tome 1 de One Piece revenait de Google Books sous le nom « Romance Dawn », sans numéro).
 - **Les codes du socle vont aussi aux tomes déjà là** : la recopie (S2) attendait une relecture à la BnF, qui dépasse son délai sur les longues séries. Mesuré sur la vraie collection : de 0 à 206 tomes sur 213 avec leur ISBN.
 - Reste : Astérix après le 26, Tintin (17 albums numérotés sur 24) et Le Chat sont incomplets à la BnF ; des albums n'ont aucune image ; la BnF met parfois plusieurs secondes et refuse les appels trop rapprochés (un par seconde).
+
+## Lot 551 : le socle manga sans série vide
+
+- **252 séries, 6 781 tomes, 6 532 codes-barres** (206 séries et 5 618 tomes au lot 547). Aucune série vide, aucun numéro manquant dans l'édition principale. Le socle compte maintenant 773 œuvres.
+- **Les règles ont changé, pas les données** : tout reste produit par `build_works.py` et `KnownVolumesBuilder`. Les mêmes règles servent à la recherche de l'app (`CHAIN_VERSION` 6 : les recherches gardées sont refaites).
+- **Un autre nom** : `manga.txt` accepte `| autre nom` et `~ auteur`. « Hajime no Ippo », « Kakegurui » ou « Zatch Bell! » retrouvent la série vendue en France.
+- **Ce que la BnF écrit autrement** est lu : récit en un tome sans numéro, saisons et arcs numérotés depuis 1 (« Saison 3 », « Arc Or Et Argent »), titre et sous-titre inversés, numéro dans le titre, tome vendu avec un DVD.
+- **Une suite ne prête plus ses codes à sa série mère** : 40 tomes de « The Lost Canvas », « Saintia Shô », « Épisode G » et « Dark Wing » étaient rangés sous « Saint Seiya ». Même défaut pour GTO, Gunnm, Innocent, Shaman King, Rosario + Vampire et Card Captor Sakura. Les suites sont devenues des séries du socle.
+- **Une réédition ne se mêle plus à l'ancienne** quand il manque une notice à l'une des deux (Saint Seiya 1997 et 2011, Yuyu Hakusho 1997 et 2021).
+- **Un tome dont la BnF n'a pas la notice** (Naruto 20, One Piece 13) est là, sans code-barres : le 19 et le 21 existent.
+- **Retirés** : Historie, One Outs et Wolf's Rain, sans édition française à la BnF. « Kurosagi » devient « Kurosagi, livraison de cadavres », la seule œuvre de ce nom vendue en France.
+- **Verrou** : `KnownVolumesTest` refuse une série vide, un trou, un code faux ou un code donné à deux livres. Tous les identifiants ont été contrôlés chez AniList.

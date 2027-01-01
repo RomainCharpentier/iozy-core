@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -68,7 +69,7 @@ public class TomeSearchService {
      * 4 = a title without its subtitle when the whole title gives nothing.
      * 5 = "éd." read as "édition", no digital imprint, a wrong publisher corrected by the ISBN block.
      */
-    public static final int CHAIN_VERSION = 5;
+    public static final int CHAIN_VERSION = 6;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly
@@ -782,13 +783,18 @@ public class TomeSearchService {
         return unifies;
     }
 
-    /** Do these few volumes carry on this longer edition: same ISBN blocks, and the very next numbers? */
+    /** Do these few volumes carry on this longer edition, or fill its holes: same ISBN blocks, and no number twice? */
     private static boolean continues(List<VolumeCandidate> volumes, List<VolumeCandidate> main) {
         Set<String> blocks = main.stream().map(TomeSearchService::prefixeIsbn).collect(Collectors.toSet());
         List<Integer> numbers = volumes.stream().map(VolumeCandidate::volumeNumber).distinct().sorted().toList();
-        int last = main.stream().mapToInt(VolumeCandidate::volumeNumber).max().orElse(0);
-        return volumes.size() < main.size() && numbers.get(0) == last + 1
-                && numbers.get(numbers.size() - 1) == last + numbers.size()
+        Set<Integer> known = main.stream().map(VolumeCandidate::volumeNumber).collect(Collectors.toSet());
+        int last = Collections.max(known);
+        List<Integer> next = numbers.stream().filter(number -> number > last).toList();
+        // A house that changed its name: Médaka-Box is Tonkam, but volumes 15 and 20 to 22 say Delcourt.
+        boolean fillsHoles = numbers.stream().noneMatch(known::contains)
+                && !VolumeCandidate.isNamedEdition(volumes.get(0).edition()) && !VolumeCandidate.isNamedEdition(main.get(0).edition());
+        return volumes.size() < main.size() && (next.size() == numbers.size() || fillsHoles)
+                && (next.isEmpty() || next.get(next.size() - 1) == last + next.size())
                 && volumes.stream().map(TomeSearchService::prefixeIsbn).allMatch(block -> block != null && blocks.contains(block));
     }
 
@@ -1011,10 +1017,14 @@ public class TomeSearchService {
      * <ul>
      *   <li><b>all</b> the numbers of the block already exist in the main
      *       edition - a block that brings new volumes is its
-     *       continuation, not a duplicate;</li>
+     *       continuation, not a duplicate. One in ten may be a hole of
+     *       the main edition: the Saint Seiya of 1997 has no record for
+     *       volume 10, and took the codes of the one of 2011;</li>
      *   <li>and these numbers form a series <b>continuous from 1</b> -
      *       this is the shape of a reissue (double, omnibus, perfect),
-     *       which always starts again at volume 1.</li>
+     *       which always starts again at volume 1. One hole in ten is a
+     *       record the catalogue lacks: the 2021 Yuyu Hakusho, 12 volumes
+     *       without the tenth, lent its codes to the one of 1997.</li>
      * </ul>
      *
      * <p>"Doubt": the 2022 block carries {1, 2}, both present in the
@@ -1028,15 +1038,12 @@ public class TomeSearchService {
         // under another ISBN prefix (measured on 2026-09-05: One Piece
         // returned "Glenat (2000)" and "Glenat (2006)", one volume each).
         // A reissue has at least two - the double edition of Doubt.
-        if (numeros.size() < 2 || !numerosPrincipaux.containsAll(numeros)) {
+        long added = numeros.stream().filter(number -> !numerosPrincipaux.contains(number)).count();
+        if (numeros.size() < 2 || added > numeros.size() / 10) {
             return false;
         }
-        for (int n = 1; n <= numeros.size(); n++) {
-            if (!numeros.contains(n)) {
-                return false;
-            }
-        }
-        return true;
+        int last = Collections.max(numeros);
+        return numeros.contains(1) && last - numeros.size() <= last / 10;
     }
 
     private static String nommerBloc(String edition, List<VolumeCandidate> tomes, String prefixe) {

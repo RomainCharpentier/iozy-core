@@ -13,12 +13,15 @@ import tools.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Builds the French volumes shipped with the app, src/main/resources/catalogue/known-volumes.json, from the
@@ -59,6 +62,9 @@ class KnownVolumesBuilder {
                             volume.isbn() == null ? "" : Barcodes.normalize(volume.isbn()).orElse(""));
                 }
             }
+            // Volumes 19 and 21 exist, so does 20: the BnF lacks its record, not the shop.
+            List<VolumeCandidate> run = mainRun(TomeSearchService.finaliser(found));
+            holes(run).forEach(number -> editions.get(run.get(0).edition()).put(number, ""));
             // A barcode said for two volumes names neither of them.
             Set<String> codes = new HashSet<>();
             Set<String> repeated = editions.values().stream().flatMap(edition -> edition.values().stream())
@@ -70,11 +76,29 @@ class KnownVolumesBuilder {
                 series.put(id, editions);
             }
         }
+        leaveToTheSequel(series, works);
         Files.writeString(out, series.entrySet().stream().map(e -> json.writeValueAsString(e.getKey()) + ": "
                 + json.writeValueAsString(e.getValue())).collect(Collectors.joining(",\n", "{\n", "\n}\n")));
     }
 
-    /** By each author until one is found, under the French title, then under the original one. */
+    /** "Dark wing" 2 is filed under "Saint Seiya" and under "Saint Seiya : Dark Wing": the book is the one of the longer title. */
+    private static void leaveToTheSequel(Map<String, Map<String, Map<Integer, String>>> series, JsonNode works) {
+        Map<String, String> titles = new TreeMap<>();
+        works.forEach(work -> titles.put(work.path("id").asString(), work.path("title").asString()));
+        Map<String, Set<String>> owners = new TreeMap<>();
+        series.forEach((id, editions) -> editions.values().forEach(edition -> edition.values().stream().filter(code -> !code.isEmpty())
+                .forEach(code -> owners.computeIfAbsent(code, k -> new TreeSet<>()).add(id))));
+        owners.forEach((code, ids) -> {
+            String owner = ids.stream().max(Comparator.comparingInt(id -> titles.get(id).length())).orElseThrow();
+            ids.stream().filter(id -> !id.equals(owner)).forEach(id -> {
+                System.out.println("KNOWN " + code + " leaves " + titles.get(id) + " for " + titles.get(owner));
+                series.get(id).values().forEach(edition -> edition.values().remove(code));
+                series.get(id).values().removeIf(Map::isEmpty);
+            });
+        });
+    }
+
+    /** Under the French title, else under the original one; and under each other name written on the books. */
     private List<VolumeCandidate> ask(JsonNode work, JsonNode works) throws InterruptedException {
         String title = work.path("title").asString();
         List<String> otherWorks = new ArrayList<>();
@@ -83,15 +107,54 @@ class KnownVolumesBuilder {
                 otherWorks.add(other.path("title").asString());
             }
         }
-        for (String name : work.has("original") ? List.of(title, work.path("original").asString()) : List.of(title)) {
-            for (JsonNode author : work.path("by")) {
-                List<VolumeCandidate> found = search(name, author.asString(), otherWorks);
-                if (!found.isEmpty()) {
-                    return found;
-                }
-            }
+        List<VolumeCandidate> found = byEachAuthor(title, work, otherWorks);
+        if (found.isEmpty() && work.has("original")) {
+            found = byEachAuthor(work.path("original").asString(), work, otherWorks);
         }
-        return List.of();
+        List<VolumeCandidate> all = new ArrayList<>(found);
+        for (JsonNode name : work.path("also")) {
+            all.addAll(byEachAuthor(name.asString(), work, otherWorks));
+        }
+        // Some records have no author: the title alone finds them, and only a book that fills a hole is believed.
+        List<VolumeCandidate> run = mainRun(TomeSearchService.finaliser(all));
+        if (!holes(run).isEmpty()) {
+            Set<String> blocks = run.stream().map(KnownVolumesBuilder::block).collect(Collectors.toSet());
+            search(title, "", otherWorks).stream()
+                    .filter(volume -> holes(run).contains(volume.volumeNumber()) && volume.isbn() != null && blocks.contains(block(volume)))
+                    .filter(volume -> BnfVolumeSearchProvider.addedWords(volume.title().replaceFirst(" T\\d+$", ""), title).isEmpty())
+                    .filter(volume -> VolumeCandidate.editionKey(volume.edition()).equals(VolumeCandidate.editionKey(run.get(0).edition())))
+                    .forEach(all::add);
+        }
+        return all;
+    }
+
+    /** The plain edition with the most volumes. */
+    private static List<VolumeCandidate> mainRun(List<VolumeCandidate> volumes) {
+        return volumes.stream().filter(volume -> !VolumeCandidate.isNamedEdition(volume.edition())
+                        && !TomeSearchService.EDITION_INCONNUE.equals(volume.edition()))
+                .collect(Collectors.groupingBy(VolumeCandidate::edition)).values().stream()
+                .max(Comparator.comparingInt(List::size)).orElse(List.of());
+    }
+
+    private static Set<Integer> holes(List<VolumeCandidate> run) {
+        Set<Integer> holes = IntStream.rangeClosed(1, run.stream().mapToInt(VolumeCandidate::volumeNumber).max().orElse(0))
+                .boxed().collect(Collectors.toCollection(TreeSet::new));
+        run.forEach(volume -> holes.remove(volume.volumeNumber()));
+        return holes;
+    }
+
+    /** The publisher of an ISBN: its first digits. */
+    private static String block(VolumeCandidate volume) {
+        return volume.isbn() == null ? "" : Barcodes.normalize(volume.isbn()).orElse("").replaceAll("^(.{8}).*", "$1");
+    }
+
+    private List<VolumeCandidate> byEachAuthor(String name, JsonNode work, List<String> otherWorks) throws InterruptedException {
+        // Every author: half of Undead Unluck is filed under "Tozuka", the other half under "Totsuka".
+        List<VolumeCandidate> found = new ArrayList<>();
+        for (JsonNode author : work.path("by")) {
+            found.addAll(search(name, author.asString(), otherWorks));
+        }
+        return found;
     }
 
     private List<VolumeCandidate> search(String title, String author, List<String> otherWorks) throws InterruptedException {

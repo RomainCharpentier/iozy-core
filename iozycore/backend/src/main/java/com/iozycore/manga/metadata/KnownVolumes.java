@@ -52,9 +52,9 @@ public class KnownVolumes implements VolumeSearchProvider {
                         }
                     }));
             bySeries.put(work.path("id").asString(), volumes);
-            for (String name : List.of(title, work.path("original").asString(title))) {
-                byTitle.putIfAbsent(TexteRecherche.pourRecherche(name), volumes);
-            }
+            List<String> names = new ArrayList<>(List.of(title, work.path("original").asString(title)));
+            work.path("also").forEach(name -> names.add(name.asString()));
+            names.forEach(name -> byTitle.putIfAbsent(TexteRecherche.pourRecherche(name), volumes));
         }
     }
 

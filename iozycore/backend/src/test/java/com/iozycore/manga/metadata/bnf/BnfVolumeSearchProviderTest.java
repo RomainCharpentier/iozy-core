@@ -5,7 +5,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -386,6 +389,106 @@ class BnfVolumeSearchProviderTest {
 
         assertThat(new BnfVolumeSearchProvider().parse(plusieursNotices(box, volume), "One Piece"))
                 .extracting(VolumeCandidate::volumeNumber).containsExactly(2);
+    }
+
+    /** A record as its few fields: "200a", "200e", "200h", "461t", "461v", "205a", "010a", each followed by its value. */
+    private static String record(String... fields) {
+        Map<String, StringBuilder> byTag = new LinkedHashMap<>();
+        for (int i = 0; i < fields.length; i += 2) {
+            byTag.computeIfAbsent(fields[i].substring(0, 3), tag -> new StringBuilder())
+                    .append("<mxc:subfield code=\"").append(fields[i].charAt(3)).append("\">").append(fields[i + 1]).append("</mxc:subfield>");
+        }
+        byTag.put("214", new StringBuilder("<mxc:subfield code=\"c\">Kana</mxc:subfield>"));
+        return "<srw:record><srw:recordData><mxc:record xmlns:mxc=\"info:lc/xmlns/marcxchange-v2\">" + byTag.entrySet().stream()
+                .map(field -> "<mxc:datafield tag=\"" + field.getKey() + "\">" + field.getValue() + "</mxc:datafield>")
+                .collect(Collectors.joining()) + "</mxc:record></srw:recordData></srw:record>";
+    }
+
+    private static List<String> volumes(String title, List<String> otherWorks, String... records) throws Exception {
+        return new BnfVolumeSearchProvider().parse(plusieursNotices(records), title, otherWorks).stream()
+                .map(volume -> volume.edition() + " " + volume.volumeNumber()).toList();
+    }
+
+    @Test
+    void a_story_in_one_book_is_its_volume_one_unless_the_series_has_numbers() throws Exception {
+        String set = record("200a", "Look back");
+        String book = record("200a", "Look back", "010a", "978-2-8203-4455-7");
+        assertThat(volumes("Look Back", List.of(), set, book)).containsExactly("Kana 1");
+        assertThat(volumes("Look Back", List.of(), book, record("200a", "Look back", "200h", "2"))).containsExactly("Kana 2");
+    }
+
+    @Test
+    void each_season_is_an_edition_whose_numbers_start_again() throws Exception {
+        assertThat(volumes("Ippo", List.of(), record("200a", "Ippo", "200h", "1"),
+                record("200a", "Ippo, saison 3", "200e", "la défense suprême", "200h", "1"),
+                record("200a", "Un titre", "461t", "Ippo, saison 3", "461v", "2")))
+                .containsExactly("Kana 1", "Saison 3 1", "Saison 3 2");
+    }
+
+    @Test
+    void a_volume_with_its_own_title_takes_the_number_it_has_in_the_series() throws Exception {
+        assertThat(volumes("Cobra: The Space Pirate", List.of(),
+                record("200a", "Magic doll", "200h", "Part 1", "461t", "Cobra, the space pirate", "461v", "11")))
+                .containsExactly("Kana 11");
+    }
+
+    @Test
+    void the_title_may_be_written_subtitle_first_or_with_other_accents() throws Exception {
+        assertThat(volumes("Samurai Deeper Kyo", List.of(), record("200a", "Kyô", "200e", "samurai deeper", "200h", "4")))
+                .containsExactly("Kana 4");
+        assertThat(volumes("Card Captor Sakura", List.of(), record("200a", "Sakura", "200e", "card captor", "200h", "1"),
+                record("200a", "Card captor Sakura", "200h", "1"), record("200a", "Sakura", "200e", "card captor", "200h", "2")))
+                .containsExactly("Kana 1", "Kana 2");
+        assertThat(volumes("Haikyu!!", List.of(), record("200a", "Haikyū !!", "200h", "5"))).containsExactly("Kana 5");
+    }
+
+    @Test
+    void the_number_may_be_written_in_the_title_and_a_disc_may_come_with_the_book() throws Exception {
+        assertThat(volumes("Call of the Night", List.of(), record("200a", "Call of the night - Tome 6"),
+                record("200a", "Call of the Night T28"),
+                record("200a", "Call of the night", "200b", "Multimédia multisupport", "200h", "19", "215a", "1 vol. (185 p.)"),
+                record("200a", "Call of the night", "200b", "Multimédia multisupport", "200h", "3", "215a", "2 DVD vidéo")))
+                .containsExactly("Kana 6", "Kana 28", "Kana 19");
+    }
+
+    @Test
+    void the_arcs_of_a_series_that_start_again_at_one_are_its_editions() throws Exception {
+        assertThat(volumes("Pokémon : La Grande Aventure", List.of(),
+                record("200a", "Pokémon", "200e", "la grande aventure", "200h", "1", "461t", "Pokémon", "461v", "1"),
+                record("200a", "Pokémon Épée et Bouclier", "200h", "5", "225a", "Pokémon"),
+                record("200a", "Pokémon", "200e", "la grande aventure", "200e", "Or et Argent", "200h", "1"),
+                record("200a", "Pokémon", "200e", "la grande aventure", "200e", "Or et Argent", "200h", "2"),
+                record("200a", "Pokémon", "200e", "la grande aventure", "200e", "Diamant &amp; Perle", "200h", "1"),
+                record("200a", "Pokémon", "200e", "la grande aventure", "200e", "Diamant et Perle", "200h", "2")))
+                .containsExactlyInAnyOrder("Kana 1", "Arc Or Et Argent 1", "Arc Or Et Argent 2", "Arc Diamant Et Perle 1", "Arc Diamant Et Perle 2");
+    }
+
+    @Test
+    void a_sequel_named_after_the_searched_subtitle_leaves_its_series() throws Exception {
+        String[] books = {record("200a", "Saint Seiya", "200e", "the lost canvas", "200h", "1"),
+                record("200a", "Saint Seiya", "200e", "the lost canvas", "200e", "chronicles", "200h", "2")};
+        assertThat(volumes("Saint Seiya : The Lost Canvas", List.of("Saint Seiya : The Lost Canvas Chronicles"), books))
+                .containsExactly("Kana 1");
+    }
+
+    @Test
+    void another_work_filed_under_the_name_of_the_series_lends_it_no_volume() throws Exception {
+        String[] books = {"010a", "978-2-302-09075-0"};
+        assertThat(volumes("Gambling School", List.of(), record("200a", "Gambling school", "200h", "13", books[0], books[1]),
+                record("200a", "Gambling school twin", "200h", "13", "461t", "Gambling school", "461v", "13"))).containsExactly("Kana 13");
+        assertThat(volumes("Shaman King", List.of(), record("200a", "Shaman king 0", "200h", "1", "461t", "Shaman king", "461v", "1")))
+                .isEmpty();
+        assertThat(volumes("Soul Eater", List.of(), record("200a", "Soul Eater Perfect Edition - T14", "461t", "Soul eater", "461v", "14")))
+                .containsExactly("Perfect Édition 14");
+        assertThat(volumes("NonNonBâ", List.of(), record("200a", "NonNonBâ", "225a", "Collection Pierre", "225v", "19e livre",
+                "010a", "978-2-915492-25-5"))).containsExactly("Kana 1");
+    }
+
+    @Test
+    void a_sequel_is_left_out_however_its_title_is_cut_and_a_bare_edition_word_names_nothing() throws Exception {
+        assertThat(volumes("The Breaker", List.of("The Breaker: New Waves"),
+                record("200a", "The breaker", "200e", "ultimate, new waves", "200h", "6"),
+                record("200a", "The breaker", "200h", "7", "205a", "Édition"))).containsExactly("Kana 7");
     }
 
     private static String tome(String serie, String sousTitre, String numero) {

@@ -1,6 +1,7 @@
 # Titre vendu en France = autre nom à chercher chez Wikidata (facultatif)
+# puis, facultatifs : | autre nom sur les livres ou à la BnF ~ auteur que Wikidata ne donne pas, ou écrit autrement
 Ajin
-Akame ga Kill!
+Red Eyes Sword: Akame ga Kill! = Akame ga Kill!
 Alice in Borderland
 Blue Spring Ride
 Bakuman = Bakuman.
@@ -11,10 +12,11 @@ Beelzebub
 Black Lagoon
 Bungô Stray Dogs = Bungo Stray Dogs
 Card Captor Sakura = Cardcaptor Sakura
+Card Captor Sakura: Clear Card Arc = #98374 @2016 ~ CLAMP
 Chihayafuru
-Cobra
+Cobra | Cobra: The Space Pirate
 Cowboy Bebop
-Darling in the Franxx
+Darling in the Franxx ~ Kentaro Yabuki
 Deadman Wonderland
 Dragon Ball Super
 Dr. Slump
@@ -24,11 +26,11 @@ Erased
 Fire Punch
 Dragon Quest : La Quête de Daï = Dragon Quest: The Adventure of Dai
 Food Wars! = Food Wars!: Shokugeki no Soma
-Gintama
+Gintama | Gin Tama
 Girls' Last Tour
 Given
 Adieu Eri = Goodbye, Eri
-Hajime no Ippo
+Ippo = Hajime no Ippo
 Happiness
 Hell's Paradise = Hell's Paradise: Jigokuraku
 Hikaru no Go
@@ -37,33 +39,53 @@ I"s
 Initial D
 Issak
 Kaguya-sama: Love is War
-Kakegurui
+Gambling School = Kakegurui
 Reborn!
 Ken le survivant = Fist of the North Star
 Kids on the Slope
 Sawako = Kimi ni Todoke
 K-On!
 Last Game
-Saint Seiya : The Lost Canvas = Saint Seiya: The Lost Canvas - The Myth of Hades
+Saint Seiya = #1045 | Les Chevaliers du zodiaque
+Saint Seiya : The Lost Canvas = #1047 ~ Shiori Teshirogi
+Saint Seiya : Épisode G = #1046 ~ Megumu Okada
+Saint Seiya : Épisode G Assassin = #67297 ~ Megumu Okada
+Saint Seiya : The Lost Canvas Chronicles = #25916 | Saint Seiya: Chronicles ~ Shiori Teshirogi
+Saint Seiya : Saintia Shô = #54761 ~ Chimaki Kuori
+Saint Seiya : Dark Wing = #133521 ~ Kenji Saito
+GTO : Paradise Lost = #70589
+GTO : Shonan 14 Days = #14531 ~ Tōru Fujisawa
+Gunnm : Mars Chronicle = #81507 ~ Yukito Kishiro
+Gunnm : Last Order = #770 ~ Yukito Kishiro
+Innocent Rouge = #93699 ~ Shin'ichi Sakamoto
+Shaman King : The Superstar = #114353 | Shaman King: The Super Star ~ Hiroyuki Takei
+Shaman King Flowers = #16572 ~ Hiroyuki Takei
+Shaman King : Red Crimson = #114665 ~ Hiroyuki Takei
+L'Attaque des Titans : Before the Fall = #57795 ~ Hajime Isayama
+Gambling School Twin = #95347 ~ Kei Saiki
+Vampire Knight : Mémoires = #59505 ~ Matsuri Hino
+Kaiju n° 8 : Side B = #165811 ~ Kentaro Hidano
+My Hero Academia : Team Up Mission = #120881 ~ Yoco Akiyama
+Rent-a-Girlfriend : Really Shy! = #128534 ~ Reiji Miyajima
+Rosario + Vampire : Saison II = #3403 ~ Akihisa Ikeda
 Les Enfants de la baleine = Children of the Whales
 Les Gouttes de Dieu = Drops of God
 Liar Game
-Lone Wolf and Cub
+Lone Wolf & Cub = Lone Wolf and Cub
 Look Back
 Love Hina
 Magi = Magi: The Labyrinth of Magic
 Maison Ikkoku
 Master Keaton
 Mashle = Mashle: Magic and Muscles
-Medaka Box = Medaka Box @2009
+Médaka-Box = Medaka Box @2009
 MÄR
 Mob Psycho 100 = Mob Psycho 100 @2012
 Mushishi
 Sexy Cosplay Doll = My Dress-Up Darling
 Nausicaä de la vallée du vent = Nausicaä of the Valley of the Wind
-Negima! Le Maître magicien = Negima! Magister Negi Magi
+Le Maître magicien Negima! = Negima! Magister Negi Magi
 Nisekoi
-One Outs
 Orange
 Host Club = Ouran High School Host Club
 Paradise Kiss
@@ -82,7 +104,8 @@ Sun-Ken Rock
 Le Péché originel de Takopi = Takopi's Original Sin
 Terra Formars
 The Ancient Magus' Bride
-The Breaker
+The Breaker ~ Jeon Geuk-jin
+The Breaker: New Waves = #22651 @2010 ~ Jeon Geuk-jin
 Tokyo Mew Mew
 Tokyo Revengers
 Tomie
@@ -91,20 +114,19 @@ Tower of God
 Trigun
 Tsubasa Reservoir Chronicle = Tsubasa: Reservoir Chronicle
 Twin Star Exorcists
-Undead Unluck
+Undead Unluck ~ Yoshifumi Totsuka
 Spirale = Uzumaki
 Vampire Knight
 Video Girl Aï = Video Girl Ai
 Welcome to the Ballroom
 Wind Breaker
 Witch Hat Atelier
-Wolf's Rain
 World Trigger
 xxxHolic
 Yotsuba&!
 Yona, Princesse de l'aube = Yona of the Dawn
-Yu Yu Hakusho
-Zatch Bell!
+Yuyu Hakusho = Yu Yu Hakusho
+Zatchbell! = Zatch Bell! | Konjiki no Gash Bell!! | Gash Bell!! | Zatch Bell!
 Zetman
 Ashita no Joe
 Astro Boy
@@ -122,19 +144,18 @@ Candy Candy
 Cesare
 Dragon Head
 Ghost in the Shell
-High School of the Dead = Highschool of the Dead
-Historie
+Highschool of the Dead | High School of the Dead
 Innocent
 Jormungand
-Kurosagi
+Kurosagi, livraison de cadavres = The Kurosagi Corpse Delivery Service
 La Rose de Versailles = The Rose of Versailles
 Lovely Complex
 L'Histoire des 3 Adolf = Adolf
 Mirai Nikki = Future Diary
-NonNonBâ = NonNonBa
+NonNonBâ = #16629 ~ Shigeru Mizuki
 Peach Girl
 Quartier lointain = A Distant Neighborhood
-Samurai 8 : La Légende d'Hachimaru = Samurai 8: The Tale of Hachimaru
+Samurai 8 : La Légende de Hachimaru = Samurai 8: The Tale of Hachimaru | Samurai 8
 Say I Love You
 Silver Spoon
 Skip Beat!
@@ -144,11 +165,11 @@ Thermae Romae
 Übel Blatt
 Yawara! = Yawara!
 Zipang
-Gloutons et Dragons = Delicious in Dungeon
+Gloutons & Dragons = Delicious in Dungeon | Gloutons et Dragons
 Boruto = Boruto: Naruto Next Generations
-Wotakoi
+Otaku Otaku = #89087 | Wotakoi ~ Fujita
 Ranking of Kings
-Mission: Yozakura Family
+Mission: Yozakura Family | Mission Yozakura Family
 Kagurabachi
 The Elusive Samurai
 Call of the Night
@@ -156,7 +177,10 @@ Komi cherche ses mots = Komi Can't Communicate
 Rent-a-Girlfriend
 The Quintessential Quintuplets
 Choujin X
-Zom 100: Bucket List of the Dead
+Bucket List of the Dead = Zom 100: Bucket List of the Dead | 100 Bucket List of the Dead
+# Noms à la BnF, pour des titres déjà connus de l'arrivée
+Eyeshield 21 = #43 | Eye Shield 21
+
 # Années que Wikidata donne fausses, pour des titres déjà connus de l'arrivée
 Akira = #664 @1982
 Claymore = #583 @2001

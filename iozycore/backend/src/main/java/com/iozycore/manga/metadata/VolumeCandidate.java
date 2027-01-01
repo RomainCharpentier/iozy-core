@@ -120,7 +120,14 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
             // The first Naruto (1999-2004) are filed under the name of the parent
             // company of the time; mangacollec only knows Kana (measured on
             // 2026-09-05: ten volumes apart, 11 to 22).
+            Map.entry("dargaud benelux", "Kana"),
             Map.entry("dargaud benelux kana", "Kana"),
+            Map.entry("dargaud lombard kana", "Kana"),
+            Map.entry("taifu", "Taifu Comics"),
+            // Sakka is the manga collection of Casterman.
+            Map.entry("sakka", "Casterman"),
+            // The town, where the record has no publisher: the ISBN tells which one it is.
+            Map.entry("paris", "Édition inconnue"),
             // A typo of the catalog, on a volume of One Piece.
             Map.entry("edition orinale", "Édition Originale"),
             // The Black Edition of Death Note: the BnF writes "Dark édition" on volumes 4 and 5.
@@ -144,7 +151,7 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
      * nothing apart; "Crunchyroll" is "Kazé / Crunchyroll", whoever wrote it.
      */
     public static String editionKey(String edition) {
-        String name = TexteRecherche.normaliser(editionLabel(edition));
+        String name = TexteRecherche.normaliser(editionLabel(edition)).replace("deluxe", "de luxe");
         String withoutTheWord = name.replaceAll("\\beditions?\\b", " ").replaceAll("\\s+", " ").trim();
         return withoutTheWord.isEmpty() ? name : withoutTheWord;
     }
@@ -157,6 +164,17 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
      */
     public static boolean isForSomeVolumes(String edition) {
         return FOR_SOME_VOLUMES.matcher(TexteRecherche.normaliser(edition)).find();
+    }
+
+    /** The words that name an edition of its own, on a record: see BnfVolumeSearchProvider. */
+    public static final Pattern NAMED_EDITION = Pattern.compile(
+            "(?iu)\\b(?:[ée]ditions?|[ée]d\\.|deluxe|luxe|perfect|double|collector|int[ée]grale|kanzenban|ultimate"
+            + "|full ?colou?r|couleur|nouvelle|coffret|r[ée][ée]dition|grand format|poche|kiosque|black|star|prestige"
+            + "|anniversaire|jubil[ée]|originale?|first|premium|compl[eè]te|omnibus|variant|jaquette|hokage|log|kai|^arc)\\b");
+
+    /** "Perfect Édition" or "L'intégrale", not "Pika Édition", which is only the publisher. */
+    public static boolean isNamedEdition(String edition) {
+        return NAMED_EDITION.matcher(editionKey(edition)).find();
     }
 
     public String key() {

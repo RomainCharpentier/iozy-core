@@ -38,6 +38,13 @@ class KnownWorksTest {
         }
         assertThat(WORKS.complete(VIDEO_GAME, "resident evil 4", List.of())).singleElement().satisfies(work ->
                 assertThat(work.attributes()).containsEntry("releaseDate", "2005-01-11"));
+        // By the name of the anime, when the French books bear another one.
+        for (String query : List.of("ippo", "hajime no ippo")) {
+            assertThat(WORKS.complete(type("MANGA"), query, List.of())).anySatisfy(work ->
+                    assertThat(work.attributes()).containsEntry("malId", "7"));
+        }
+        assertThat(WORKS.complete(type("MANGA"), "gloutons et dragons", List.of())).singleElement().satisfies(work ->
+                assertThat(work.attributes()).containsEntry("titleFrench", "Gloutons & Dragons"));
         assertThat(WORKS.complete(type("DVD"), "zelda", List.of())).isEmpty();
     }
 

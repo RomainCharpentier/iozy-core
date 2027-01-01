@@ -3,6 +3,7 @@ package com.iozycore.manga.metadata.bnf;
 import com.iozycore.manga.metadata.MangaSources;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.manga.metadata.VolumeCandidate;
+import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.manga.metadata.VolumeSearchProvider;
 import lombok.extern.slf4j.Slf4j;
@@ -21,8 +22,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
@@ -98,6 +101,8 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     private static final Pattern VOLUME_NUMBER = Pattern.compile("(\\d+)");
     /** 215$a of a box set: "12 vol.", where a volume says "187 p." or "1 vol. (192 p.)". */
     private static final Pattern SEVERAL_VOLUMES = Pattern.compile("^\\s*(?:[2-9]|\\d{2,})\\s+vol\\b");
+    private static final Pattern SEASON = Pattern.compile("(?iu)[\\s,.:-]+saison\\s+(\\d{1,2})[\\s.]*$", Pattern.MULTILINE);
+    private static final Pattern NUMBER_IN_TITLE = Pattern.compile("(?iu)[\\s,:-]+(?:tome|volume|vol\\.?|t\\.?)\\s*(\\d{1,3})\\s*$");
     private static final Pattern ANNEE = Pattern.compile("(1[89]\\d{2}|20\\d{2})");
 
     private final HttpClient httpClient = HttpClient.newBuilder()
@@ -193,7 +198,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     }
 
     private static String buildQuery(String seriesTitle, String author) {
-        String query = "bib.title all \"" + nomDeSerie(seriesTitle).replace("\"", "") + "\"";
+        String query = "bib.title all \"" + nomDeSerie(seriesTitle).replace("\"", " ") + "\"";
         if (author != null && !author.isBlank()) {
             query += " and bib.author all \"" + author.replace("\"", "") + "\"";
         }
@@ -274,9 +279,21 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         // by this $e; and the numbers of the volumes without any $e (see below).
         Map<String, List<VolumeCandidate>> parSousTitre = new LinkedHashMap<>();
         Set<Integer> numerosSansSousTitre = new HashSet<>();
+        // Believed only for lack of better: a book without a number, and a title written the other way round.
+        List<VolumeCandidate> withoutNumber = new ArrayList<>();
+        List<VolumeCandidate> turnedVolumes = new ArrayList<>();
+        // The volumes whose $e names, after the searched subtitle, something more: "la grande aventure" + "Or et Argent".
+        Map<String, List<VolumeCandidate>> arcs = new LinkedHashMap<>();
         for (String xml : pages) {
             parseUnePage(xml, seriesTitle, excludedTitleFragments, candidates, differes, seriesConfirmees,
-                    parSousTitre, numerosSansSousTitre);
+                    parSousTitre, numerosSansSousTitre, withoutNumber, turnedVolumes, arcs);
+        }
+        arcs.values().forEach(candidates::addAll);
+        if (arcs.values().stream().filter(books -> books.size() > 1).count() > (numerosSansSousTitre.isEmpty() ? 2 : 1)) {
+            // Three runs or more: "Pokémon, la grande aventure" starts again at 1 with each game.
+            candidates.replaceAll(book -> withItsArc(book, seriesTitle));
+        } else {
+            arcs.forEach((arc, books) -> parSousTitre.computeIfAbsent(normalizeForComparison(arc), key -> new ArrayList<>()).addAll(books));
         }
         for (Map.Entry<String, VolumeCandidate> differe : differes) {
             if (seriesConfirmees.contains(differe.getKey())) {
@@ -296,13 +313,66 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
                 candidates.removeAll(groupe);
             }
         }
-        return candidates;
+        removeOtherWorksNamedAfter(seriesTitle, candidates);
+        Set<Integer> numbers = candidates.stream().map(VolumeCandidate::volumeNumber).collect(Collectors.toSet());
+        turnedVolumes.stream().filter(volume -> !numbers.contains(volume.volumeNumber())).forEach(candidates::add);
+        // A story told in one book ("Look Back") has no number: it is the first volume, and the only one.
+        return candidates.isEmpty() ? withoutNumber : candidates;
+    }
+
+    /** Each arc is an edition, "Arc Or Et Argent": its numbers are not the ones of the plain run. */
+    private static VolumeCandidate withItsArc(VolumeCandidate book, String seriesTitle) {
+        String arc = addedWords(withoutNumber(book.title()), seriesTitle).toLowerCase().replace("&", "et");
+        return arc.isEmpty() || VolumeCandidate.isNamedEdition(book.edition()) ? book
+                : new VolumeCandidate("Arc " + capitalizeWords(arc), book.volumeNumber(), book.imageUrl(), book.title(), book.isbn(),
+                        book.annee(), book.releaseDate());
+    }
+
+    /** The title of a candidate without the "T3" added to it. */
+    private static String withoutNumber(String title) {
+        return title.replaceFirst(" T\\d+$", "");
+    }
+
+    /**
+     * "Gambling school twin" 13 is no volume 13 of "Gambling school": a book that adds words to the name of the
+     * series gives way to the one that bears the name alone, or its own title. Only for one or two books: a whole
+     * run ("Fruits basket, une corbeille de fruits") is how the publisher writes the series.
+     */
+    private static void removeOtherWorksNamedAfter(String seriesTitle, List<VolumeCandidate> candidates) {
+        Map<String, List<VolumeCandidate>> byAddedWords = new LinkedHashMap<>();
+        List<VolumeCandidate> plainBooks = new ArrayList<>();
+        for (VolumeCandidate candidate : candidates) {
+            String added = normalizeForComparison(addedWords(withoutNumber(candidate.title()), seriesTitle));
+            if (!added.isEmpty()) {
+                byAddedWords.computeIfAbsent(added, key -> new ArrayList<>()).add(candidate);
+            } else {
+                plainBooks.add(candidate);
+            }
+        }
+        byAddedWords.values().stream().filter(books -> books.size() > 2).forEach(plainBooks::addAll);
+        Set<String> plain = plainBooks.stream().filter(book -> book.isbn() != null).map(VolumeCandidate::key).collect(Collectors.toSet());
+        byAddedWords.values().stream().filter(books -> books.size() < 3).flatMap(List::stream)
+                .filter(book -> plain.contains(book.key()) && !VolumeCandidate.isNamedEdition(book.edition()))
+                .forEach(candidates::remove);
+    }
+
+    /** What a title adds to the name of the series: "twin" in "Gambling school twin", nothing in "Le briseur". */
+    public static String addedWords(String title, String seriesTitle) {
+        for (String name : List.of(normalizeForComparison(seriesTitle), normalizeForComparison(nomDeSerie(seriesTitle)))) {
+            for (int end = 1; end < title.length(); end++) {
+                if (!Character.isLetterOrDigit(title.charAt(end)) && normalizeForComparison(title.substring(0, end)).equals(name)) {
+                    return title.substring(end).replaceAll("^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]+$", "");
+                }
+            }
+        }
+        return "";
     }
 
     private void parseUnePage(String xml, String seriesTitle, List<String> excludedTitleFragments,
                               List<VolumeCandidate> candidates, List<Map.Entry<String, VolumeCandidate>> differes,
                               Set<String> seriesConfirmees, Map<String, List<VolumeCandidate>> parSousTitre,
-                              Set<Integer> numerosSansSousTitre) throws Exception {
+                              Set<Integer> numerosSansSousTitre, List<VolumeCandidate> withoutNumber,
+                              List<VolumeCandidate> turnedVolumes, Map<String, List<VolumeCandidate>> arcs) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         DocumentBuilder builder = factory.newDocumentBuilder();
         Document document = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
@@ -325,7 +395,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // ("Ressource électronique"): we only keep paper,
             // and the records that say nothing (some volumes have no $b).
             String nature = subfield(titleField, "b");
-            if (nature != null && !nature.toLowerCase().contains("texte imprim")) {
+            if (nature != null && !nature.toLowerCase().contains("texte imprim") && !isBookWithDisc(record, nature)) {
                 continue;
             }
             // A collection of children's NOVELS is never an edition of the
@@ -340,6 +410,12 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             if (isBoxSet(record)) {
                 // "One piece. 1" (2021) is a box of the first twelve volumes: its number is not a volume's.
                 continue;
+            }
+            // "Twin Star Exorcists T28", "Call of the night - Tome 6": the number is written in the title.
+            Matcher titled = NUMBER_IN_TITLE.matcher(rawTitle);
+            String numberInTitle = titled.find() ? titled.group(1) : null;
+            if (numberInTitle != null) {
+                rawTitle = titled.replaceFirst("");
             }
             // Case-insensitive comparison (checked manually: the
             // BnF sometimes indexes "Dragon ball" in lowercase depending on the
@@ -361,12 +437,23 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // edition (see below).
             String cherche = normalizeForComparison(seriesTitle);
             String serieCourte = normalizeForComparison(nomDeSerie(seriesTitle));
+            // "Ippo, saison 3" is the series "Ippo", whose numbers start again at 1: the season is its edition.
+            Matcher season = SEASON.matcher(rawTitle + "\n" + (serieDeRattachement(record) == null ? "" : serieDeRattachement(record)));
+            String seasonName = !SEASON.matcher(seriesTitle).find() && season.find() ? "Saison " + season.group(1) : "";
+            if (!seasonName.isEmpty()) {
+                rawTitle = SEASON.matcher(rawTitle).replaceFirst("");
+            }
             String titreBnf = normalizeForComparison(rawTitle);
             List<String> sousTitres = subfields(titleField, "e");
             int sousTitreConsomme = -1;
             boolean correspond = titreBnf.equals(cherche);
+            // The other way round: "Samurai Deeper Kyo" is $a "Kyô" + $e "samurai deeper". Only for the numbers the title
+            // itself lacks: "Sakura" + "card captor" is the comic of the anime, next to "Card captor Sakura".
+            boolean turnedRound = false;
             for (int k = 0; !correspond && k < sousTitres.size(); k++) {
-                if ((titreBnf + normalizeForComparison(sousTitres.get(k))).equals(cherche)) {
+                String sousTitre = normalizeForComparison(sousTitres.get(k));
+                turnedRound = (sousTitre + titreBnf).equals(cherche);
+                if (turnedRound || (titreBnf + sousTitre).equals(cherche)) {
                     correspond = true;
                     sousTitreConsomme = k;
                 }
@@ -388,6 +475,9 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // in $v. This is how the BnF catalogs thirteen of the twenty volumes
             // of Boruto, and the first Dragon Ball of 1993.
             String serie = serieDeRattachement(record);
+            if (serie != null && !seasonName.isEmpty()) {
+                serie = SEASON.matcher(serie).replaceFirst("");
+            }
             boolean parLaSerie = !correspond && serie != null
                     && (normalizeForComparison(serie).equals(cherche)
                         || normalizeForComparison(serie).equals(serieCourte));
@@ -397,6 +487,10 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // Generations". Without this guard, the sequel invited itself into the
             // list as a "Two Blue Vortex edition" of volumes 1 to 3.
             String sousTitreCherche = cherche.startsWith(serieCourte) ? cherche.substring(serieCourte.length()) : "";
+            if (parLaSerie && normalizeForComparison(serie).equals(cherche)) {
+                // "Blue rose", volume 8 of "Cobra, the space pirate": the series says the whole title, nothing to confirm.
+                sousTitreCherche = "";
+            }
             if (parLaSerie && !sousTitres.isEmpty() && !sousTitreCherche.isEmpty()) {
                 parLaSerie = false;
                 for (int k = 0; k < sousTitres.size(); k++) {
@@ -413,7 +507,9 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // rejected at once.
             boolean differe = false;
             if (parLaSerie && sousTitres.isEmpty() && !sousTitreCherche.isEmpty()) {
-                if (titreBnf.equals(serieCourte)) {
+                String ownWords = addedWords(rawTitle, seriesTitle);
+                if (titreBnf.equals(serieCourte) || (!ownWords.isEmpty() && !DESIGNATION_D_EDITION.matcher(ownWords).find())) {
+                    // "Pokémon Épée et Bouclier", in the collection "Pokémon", is not "Pokémon, la grande aventure" either.
                     parLaSerie = false;
                 } else {
                     differe = true;
@@ -431,9 +527,17 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // 200$h: volume number, in a dedicated MARC field - never a
             // whole "series" record (without a precise volume), which has nothing to
             // offer here. Failing that, the number in the series (461$v/225$v).
-            OptionalInt volumeNumber = parseVolumeNumber(subfield(titleField, "h"));
+            // A volume with its own title says there the part of THAT title ("Magic doll, part 1" is volume 11).
+            OptionalInt volumeNumber = parseVolumeNumber(parLaSerie ? numeroDansLaSerie(record, serieCourte) : subfield(titleField, "h"));
             if (volumeNumber.isEmpty()) {
-                volumeNumber = parseVolumeNumber(numeroDansLaSerie(record));
+                volumeNumber = parseVolumeNumber(parLaSerie ? subfield(titleField, "h") : numeroDansLaSerie(record, serieCourte));
+            }
+            if (volumeNumber.isEmpty()) {
+                volumeNumber = parseVolumeNumber(numberInTitle);
+            }
+            boolean oneBook = volumeNumber.isEmpty() && correspond && sousTitres.isEmpty() && isbnDe(record) != null;
+            if (oneBook) {
+                volumeNumber = OptionalInt.of(1);
             }
             if (volumeNumber.isEmpty()) {
                 continue;
@@ -443,7 +547,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             if (sousTitreConsomme >= 0) {
                 partsEdition.remove(sousTitreConsomme);
             }
-            String edition = editionName(partsEdition);
+            String edition = seasonName.isEmpty() ? editionName(partsEdition) : seasonName;
             // A DERIVED product is not a volume (batch 144): "Naruto, grand
             // livre d'Uzumaki" T1 and T2 - an art book - is cataloged as
             // a volume, with a $e that designates no edition; it took
@@ -454,6 +558,15 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             // stays a volume.
             if (edition.isBlank() && estUnProduitDerive(partsEdition)) {
                 continue;
+            }
+            String added = parLaSerie ? addedWords(rawTitle, seriesTitle) : "";
+            if (added.matches("\\d{1,4}") && Integer.parseInt(added) != volumeNumber.getAsInt()) {
+                // "Shaman king 0", volume 1, filed under "Shaman king": another work.
+                continue;
+            }
+            if (edition.isBlank() && DESIGNATION_D_EDITION.matcher(added).find()) {
+                // "Soul Eater Perfect Edition - T14": the edition is written in the title.
+                edition = capitalizeWords(added);
             }
             if (edition.isBlank()) {
                 edition = specialEdition(record);
@@ -466,7 +579,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
 
             // KNOWN spin-off/side-story/sequel (see RelatedSeriesService) -
             // same logic as GoogleBooksVolumeSearchProvider.
-            if (matchesKnownRelatedSeries(displayTitle, excludedTitleFragments)) {
+            if (matchesKnownRelatedSeries(rawTitle + " " + String.join(" ", sousTitres), excludedTitleFragments)) {
                 continue;
             }
 
@@ -483,8 +596,14 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
             Integer annee = anneeDe(record);
             VolumeCandidate candidate = new VolumeCandidate(finalEdition, volumeNumber.getAsInt(), coverUrl(record),
                     displayTitle, isbnDe(record), annee, annee == null ? null : String.valueOf(annee));
-            if (differe) {
+            if (oneBook) {
+                withoutNumber.add(candidate);
+            } else if (turnedRound) {
+                turnedVolumes.add(candidate);
+            } else if (differe) {
                 differes.add(Map.entry(normalizeForComparison(serie), candidate));
+            } else if (sousTitreConsomme >= 0 && !partsEdition.isEmpty() && edition.isBlank()) {
+                arcs.computeIfAbsent(String.join(" ", partsEdition).toLowerCase().replace("&", "et"), key -> new ArrayList<>()).add(candidate);
             } else {
                 candidates.add(candidate);
                 if (edition.isBlank() && !partsEdition.isEmpty()) {
@@ -505,10 +624,7 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
      * volumes 21, 24, 29 - and each became a separate edition, with one volume, next
      * to the 29 of Ki-oon, where mangacollec knows only one.
      */
-    private static final Pattern DESIGNATION_D_EDITION = Pattern.compile(
-            "(?iu)\\b(?:[ée]ditions?|[ée]d\\.|deluxe|luxe|perfect|double|collector|int[ée]grale|kanzenban|ultimate"
-            + "|full ?colou?r|couleur|nouvelle|coffret|r[ée][ée]dition|grand format|poche|kiosque|black|star|prestige"
-            + "|anniversaire|jubil[ée]|originale?|first|premium|compl[eè]te|omnibus|variant|jaquette|hokage|log|kai)\\b");
+    private static final Pattern DESIGNATION_D_EDITION = VolumeCandidate.NAMED_EDITION;
 
     /** 200$e (repeatable - e.g. "full color" AND "l'enfance de Goku" in two
      * distinct subfields for the same record): only the parts that
@@ -540,12 +656,16 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
      */
     private static String specialEdition(Element record) {
         for (Element field : datafields(record, "205")) {
-            for (String statement : subfields(field, "a")) {
+            for (String written : subfields(field, "a")) {
+                String statement = written.replaceAll("[\\[\\]]", "");
                 boolean named = EDITION_WORD.matcher(statement).find();
                 if ((!named && !DESIGNATION_D_EDITION.matcher(statement).find()) || PLAIN_RUN.matcher(statement).find()) {
                     continue;
                 }
                 String label = capitalizeWords(EDITION_WORD.matcher(statement).replaceAll("Édition"));
+                if (label.equals("Édition")) {
+                    continue;
+                }
                 return named ? label : "Édition " + label;
             }
         }
@@ -599,12 +719,14 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         return titre == null || titre.isBlank() ? null : titre;
     }
 
-    private static String numeroDansLaSerie(Element record) {
+    private static String numeroDansLaSerie(Element record, String serieCourte) {
         Element ensemble = firstDatafield(record, "461");
         String numero = ensemble == null ? null : subfield(ensemble, "v");
         if (numero == null || numero.isBlank()) {
+            // Only if the collection is the series: "NonNonBâ" is book 19 of "Collection Pierre", not volume 19.
             Element collection = firstDatafield(record, "225");
-            numero = collection == null ? null : subfield(collection, "v");
+            String name = collection == null ? null : subfield(collection, "a");
+            numero = name != null && normalizeForComparison(name).contains(serieCourte) ? subfield(collection, "v") : null;
         }
         return numero;
     }
@@ -654,6 +776,13 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
         return extent != null && SEVERAL_VOLUMES.matcher(extent).find();
     }
 
+    /** A volume sold with a DVD ("1 vol. (185 p.) ; 1 DVD vidéo") is no printed text for the BnF, and a volume all the same. */
+    private static boolean isBookWithDisc(Element record, String nature) {
+        Element physical = firstDatafield(record, "215");
+        String extent = physical == null ? null : subfield(physical, "a");
+        return nature.toLowerCase().contains("multisupport") && extent != null && extent.trim().startsWith("1 vol.");
+    }
+
     private static List<Element> datafields(Element record, String tag) {
         List<Element> trouves = new ArrayList<>();
         NodeList datafields = record.getElementsByTagName("mxc:datafield");
@@ -697,9 +826,9 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
     /** Removes every space/hyphen and lowercases before comparison - see
      * the caller. "Cardcaptor" (a single word) and "Card captor" (two words)
      * both give "cardcaptor", no matter where the cut falls. */
-    /** Neither case, nor spaces, nor punctuation: "Boruto: Naruto" and "Boruto : Naruto" are the same title. */
+    /** Neither case, nor accents ("Haikyū !!"), nor spaces, nor punctuation: "Boruto: Naruto" and "Boruto : Naruto" are the same title. */
     private static String normalizeForComparison(String text) {
-        return text.trim().toLowerCase().replaceAll("[^\\p{L}\\p{N}]+", "");
+        return Normalizer.normalize(text, Normalizer.Form.NFD).toLowerCase().replaceAll("[^\\p{L}\\p{N}]+", "");
     }
 
     /** Whole word comparison (?U to recognize accented letters
@@ -708,11 +837,17 @@ public class BnfVolumeSearchProvider implements VolumeSearchProvider {
      * inside another unrelated word. */
     private static boolean matchesKnownRelatedSeries(String title, List<String> excludedTitleFragments) {
         for (String fragment : excludedTitleFragments) {
-            if (Pattern.compile("(?iU)\\b" + Pattern.quote(fragment) + "\\b").matcher(title).find()) {
+            // Or all its words: "The Breaker: New Waves" is written "The breaker" + "ultimate, new waves".
+            if (Pattern.compile("(?iU)\\b" + Pattern.quote(fragment) + "\\b").matcher(title).find()
+                    || hasAllWords(title, fragment)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean hasAllWords(String title, String words) {
+        return Arrays.asList(TexteRecherche.normaliser(title).split(" ")).containsAll(List.of(TexteRecherche.normaliser(words).split(" ")));
     }
 
     /** "full color" -> "Full Color" - the BnF indexes collection

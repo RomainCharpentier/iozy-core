@@ -33,7 +33,7 @@ public class KnownWorks implements MetadataProvider {
     public static final String SOURCE = "IOZYCORE";
     private static final int MAX_RESULTS = 10;
 
-    private record Work(String title, String original, Map<String, Object> attributes) {
+    private record Work(String title, String original, List<String> names, Map<String, Object> attributes) {
     }
 
     private final Map<String, List<Work>> byType = new HashMap<>();
@@ -67,7 +67,10 @@ public class KnownWorks implements MetadataProvider {
         if (line.has("by")) {
             attributes.put(keys.author(), line.path("by").path(0).asString());
         }
-        Work work = new Work(line.path("title").asString(), line.path("original").asString(""), attributes);
+        // Every name it is searched by: the one sold in France, the original one, the others written on the books.
+        List<String> names = new ArrayList<>(List.of(line.path("title").asString(), line.path("original").asString("")));
+        line.path("also").forEach(name -> names.add(name.asString()));
+        Work work = new Work(names.get(0), names.get(1), names.stream().map(TexteRecherche::pourRecherche).toList(), attributes);
         byType.computeIfAbsent(keys.typeCode(), k -> new ArrayList<>()).add(work);
         bySourceId.put(keys.id() + " " + id, work);
     }
@@ -128,12 +131,10 @@ public class KnownWorks implements MetadataProvider {
     }
 
     private static boolean speaksOf(Work work, String words) {
-        return TexteRecherche.contientChaqueMot(TexteRecherche.pourRecherche(work.title()), words)
-                || TexteRecherche.contientChaqueMot(TexteRecherche.pourRecherche(work.original()), words);
+        return work.names().stream().anyMatch(name -> TexteRecherche.contientChaqueMot(name, words));
     }
 
     private static boolean sameTitle(String title, Work work) {
-        String key = TexteRecherche.pourRecherche(title);
-        return key.equals(TexteRecherche.pourRecherche(work.title())) || key.equals(TexteRecherche.pourRecherche(work.original()));
+        return work.names().contains(TexteRecherche.pourRecherche(title));
     }
 }

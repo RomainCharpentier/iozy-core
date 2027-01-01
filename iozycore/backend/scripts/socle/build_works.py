@@ -30,7 +30,7 @@ def sparql(query):
     for wait in (0, 5, 20):
         time.sleep(wait)
         try:
-            request = urllib.request.Request('https://query.wikidata.org/sparql', body, {'User-Agent': 'IozyCore catalogue builder'})
+            request = urllib.request.Request('https://query.wikidata.org/sparql', body, {'User-Agent': 'catalogue-builder/1.0'})
             rows = json.load(urllib.request.urlopen(request, timeout=60))['results']['bindings']
             return [{k: v['value'] for k, v in row.items()} for row in rows]
         except OSError as error:
@@ -93,10 +93,13 @@ def main():
     out, doubts = {}, []
     for kind, (name, id_key, path, authors) in KINDS.items():
         titles = {work['attributes'][id_key]: work['title'] for work in arrival[kind]}
-        asked, years, typed = {}, {}, set()
+        asked, years, typed, also, written_by = {}, {}, set(), {}, {}
         for line in (HERE / name).read_text(encoding='utf-8').splitlines():
             if line.strip() and not line.startswith('#'):
-                # "French title = name on Wikidata @year", or "= #id" for a name that two works share.
+                # "French title = name on Wikidata @year", or "= #id" for a name that two works share. Then
+                # "| another name on the books" and "~ an author Wikidata does not give".
+                line, _, author = line.partition(' ~ ')
+                line, *names = (part.strip() for part in line.split(' | '))
                 line, _, year = line.partition(' @')
                 title, _, other = (part.strip() for part in line.partition(' = '))
                 if other.startswith('#'):
@@ -104,14 +107,20 @@ def main():
                     typed.add(other[1:])
                 else:
                     asked[other or title] = title
+                name_or_id = other.lstrip('#') or title
                 if year:
-                    years[other.lstrip('#')] = year.strip()
+                    years[name_or_id] = year.strip()
+                if names:
+                    also[name_or_id] = names
+                if author:
+                    written_by[name_or_id] = author.strip()
         found = find_ids(list(asked), path)
         for label, title in asked.items():
             if label in found:
                 titles.setdefault(found[label], title)
-                if label in years:
-                    years[found[label]] = years[label]
+                for typed_facts in (years, also, written_by):
+                    if label in typed_facts:
+                        typed_facts[found[label]] = typed_facts[label]
             else:
                 doubts.append(f'{kind}: no work named "{label}"')
         known = facts(list(titles), path, authors)
@@ -130,10 +139,14 @@ def main():
             work = {'id': work_id, 'title': title}
             if original and key(original) != key(title):
                 work['original'] = original
+            if work_id in also:
+                work['also'] = also[work_id]
             if date[:4].isdigit():
                 work['date'] = date
             if fact.get('by'):
                 work['by'] = sorted(set(fact['by'].split('|')))[:3]
+            if work_id in written_by and written_by[work_id] not in work.get('by', []):
+                work['by'] = work.get('by', []) + [written_by[work_id]]
             works.append(work)
         out[kind] = sorted(works, key=lambda w: key(w['title']))
         print(kind, len(works), 'works,', sum('date' in w for w in works), 'dated,', sum('by' in w for w in works), 'with an author')

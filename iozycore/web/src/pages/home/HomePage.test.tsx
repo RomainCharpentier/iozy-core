@@ -49,7 +49,7 @@ vi.mock('./sort/knownWorks.json', () => ({
 }))
 vi.mock('@/common/api/wishlist', () => api)
 vi.mock('@/common/api/purchases', () => api)
-vi.mock('@/pages/to-buy/frise/ReminderButton', () => ({ ReminderButton: () => <button type="button">Me prévenir</button> }))
+vi.mock('@/common/components/ReminderButton', () => ({ ReminderButton: () => <button type="button">Me prévenir</button> }))
 vi.mock('./DemandesAmis', () => ({ DemandesAmis: () => null }))
 vi.mock('./FilAmis', () => ({ FilAmis: () => <section aria-label="Tes amis" /> }))
 const account = vi.hoisted(() => ({ compte: {} as Record<string, unknown>, modifierCompte: vi.fn() }))

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Euro } from 'lucide-react'
@@ -16,7 +16,7 @@ import { NEWCOMER } from '@/common/hooks/useIdees'
 import { coverOfLine, dateDeLaLigne, grouperLignes } from '@/common/lib/groupesAAcheter'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { formatReleaseDate, isoLocal } from '@/common/lib/releaseDate'
-import { ReminderButton } from '@/pages/to-buy/frise/ReminderButton'
+import { ReminderButton } from '@/common/components/ReminderButton'
 import type { ToBuyLineDto } from '@/common/types/api'
 import type { Reco } from './composeHome'
 
@@ -39,7 +39,8 @@ export function ArrivalEnd({ collection, recos, searchingIdeas }: { collection: 
   const { compte } = useAuth()
   // The works were added a moment ago: the list kept from before is too old.
   const toBuy = useQuery({ queryKey: queryKeys.purchases.toBuy, queryFn: listToBuy, staleTime: 0 })
-  const { sortis, suite, bientot } = grouperLignes(toBuy.data ?? [], isoLocal(new Date()))
+  const [today] = useState(() => isoLocal(new Date()))
+  const { sortis, suite, bientot } = grouperLignes(toBuy.data ?? [], today)
   const missing = [...suite, ...sortis]
   const missingCount = missing.reduce((sum, line) => sum + line.elements.length, 0)
   const numbered = missing.filter((line) => line.elements.some((element) => element.number !== null)).slice(0, SERIES)

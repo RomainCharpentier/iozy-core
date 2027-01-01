@@ -77,6 +77,17 @@ def facts(ids, path, authors):
     return works
 
 
+def english_authors(ids, path, authors):
+    """id -> the authors of the works whose authors have no French label."""
+    found = {}
+    for part in chunks(ids, 60):
+        for row in sparql(f'''SELECT ?id (GROUP_CONCAT(DISTINCT ?a; separator="|") AS ?by) WHERE {{
+                VALUES ?id {{ {' '.join(map(quoted, part))} }} ?work {path} ?id . ?work {authors} ?w .
+                ?w rdfs:label ?a FILTER(lang(?a) = "en") }} GROUP BY ?id'''):
+            found[row['id']] = row['by']
+    return found
+
+
 def main():
     arrival = json.loads(ARRIVAL.read_text(encoding='utf-8'))
     out, doubts = {}, []
@@ -104,6 +115,8 @@ def main():
             else:
                 doubts.append(f'{kind}: no work named "{label}"')
         known = facts(list(titles), path, authors)
+        for work_id, by in english_authors([i for i, fact in known.items() if not fact.get('by')], path, authors).items():
+            known[work_id]['by'] = by
         works = []
         for work_id, title in titles.items():
             fact = known.get(work_id, {} if work_id in typed else None)

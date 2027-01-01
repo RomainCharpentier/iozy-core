@@ -13,8 +13,10 @@ import tools.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -57,6 +59,11 @@ class KnownVolumesBuilder {
                             volume.isbn() == null ? "" : Barcodes.normalize(volume.isbn()).orElse(""));
                 }
             }
+            // A barcode said for two volumes names neither of them.
+            Set<String> codes = new HashSet<>();
+            Set<String> repeated = editions.values().stream().flatMap(edition -> edition.values().stream())
+                    .filter(code -> !codes.add(code)).collect(Collectors.toSet());
+            editions.values().forEach(edition -> edition.replaceAll((number, code) -> repeated.contains(code) ? "" : code));
             System.out.println("KNOWN " + work.path("title").asString() + " " + editions.entrySet().stream()
                     .map(e -> e.getKey() + "=" + e.getValue().size() + "/" + ((TreeMap<Integer, String>) e.getValue()).lastKey()).toList());
             if (!editions.isEmpty()) {

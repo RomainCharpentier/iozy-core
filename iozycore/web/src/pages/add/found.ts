@@ -3,6 +3,7 @@ import type { SourceWork } from '@/common/hooks/useSourceSearch'
 import { comparableText } from '@/common/lib/comparableText'
 import { coverImageUrlFrom } from '@/common/lib/coverImage'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
+import { otherSourceWork, sameSourceWork } from '@/common/lib/sourceDetails'
 import { collecteParTome } from '@/common/lib/typeDeCollection'
 import { workKey } from '@/common/lib/workKey'
 import type { EntityResponse, EntityTypeDto, MetadataCandidateDto, WorkProgressDto } from '@/common/types/api'
@@ -53,9 +54,12 @@ export function fromEntity(entity: EntityResponse, type: EntityTypeDto, mine: My
   }
 }
 
-export function fromSource({ candidate, title, longTitle }: SourceWork, type: EntityTypeDto, mine: MyWorks): Found {
+/** @param here the works of this category the installation found: one of them may be this work, or only its namesake */
+export function fromSource({ candidate, title, longTitle }: SourceWork, type: EntityTypeDto, mine: MyWorks, here: Found[]): Found {
   const key = workKey({ entityTypeId: type.id, title })
-  const own = mine(undefined, key)
+  const page = here.find((work) => sameSourceWork(work.attributes, candidate.attributes))
+  if (page) return { ...page, candidate }
+  const own = here.some((work) => work.key === key && otherSourceWork(work.attributes, candidate.attributes)) ? undefined : mine(undefined, key)
   return {
     key,
     title,
@@ -74,10 +78,16 @@ function totalOf(attributes: Record<string, unknown>, type: EntityTypeDto): numb
   return collecteParTome(type.code) ? indicesDe(attributes).totalVolumes : undefined
 }
 
-/** The same work told by two sources is shown once; the first one told wins. */
+/** The same work told by two sources is shown once; the first one told wins. Two namesakes are two works. */
 export function onlyOnce(works: Found[]): Found[] {
-  const seen = new Set<string>()
-  return works.filter((work) => !seen.has(work.key) && !!seen.add(work.key))
+  const kept: Found[] = []
+  for (const work of works) {
+    const namesakes = kept.filter((other) => workKey({ entityTypeId: other.type.id, title: other.title }) === workKey({ entityTypeId: work.type.id, title: work.title }))
+    if (kept.some((other) => other.type.id === work.type.id && sameSourceWork(other.attributes, work.attributes))) continue
+    if (namesakes.some((other) => !otherSourceWork(other.attributes, work.attributes))) continue
+    kept.push(namesakes.length > 0 ? { ...work, key: `${work.key} ${namesakes.length + 1}` } : work)
+  }
+  return kept
 }
 
 /** How far a title is from what is typed: 0 is the title itself, 1 holds its words, 2 is a guess of the source. */

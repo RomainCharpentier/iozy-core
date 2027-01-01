@@ -55,7 +55,7 @@ export function useSearch({ text, typeId, tagId }: { text: string; typeId?: stri
         .filter(({ entity, work }) => text !== '' || estInvite || !!work.mine || entity.variants.length > 0 || !collecteParTome(type.code))
         .map(({ work }) => work)
       const elsewhere = sources.find((s) => s.type.id === type.id)?.works ?? []
-      return { type, works: onlyOnce([...here, ...elsewhere.map((w) => fromSource(w, type, mine))]) }
+      return { type, works: onlyOnce([...here, ...elsewhere.map((w) => fromSource(w, type, mine, here))]) }
     })
     .filter((shelf) => shelf.works.length > 0)
   const all = shelves.flatMap((shelf) => shelf.works)

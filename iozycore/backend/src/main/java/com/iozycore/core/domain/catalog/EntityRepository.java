@@ -4,6 +4,7 @@ import com.iozycore.core.domain.shared.Barcodes;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -34,6 +35,26 @@ public interface EntityRepository {
      * cataloged before creating a duplicate. The exact spelling wins.
      */
     Optional<Entity> findByTypeAndTitle(UUID entityTypeId, String title);
+
+    /** Every work of this title, same rule: two works can share one (see {@link SourceIds}). */
+    default List<Entity> findAllByTypeAndTitle(UUID entityTypeId, String title) {
+        return findByTypeAndTitle(entityTypeId, title).stream().toList();
+    }
+
+    /** The work that has this id at a source ("bggId", "822"). The real adapter overrides it with one query. */
+    default Optional<Entity> findBySourceId(UUID entityTypeId, String key, String id) {
+        return findAllByType(entityTypeId).stream()
+                .filter(work -> id.equals(SourceIds.of(work.attributes()).get(key))).findFirst();
+    }
+
+    /** The work these attributes speak of: by its ids first, then by its title, unless the ids say it is another one. */
+    default Optional<Entity> findSameWork(UUID entityTypeId, String title, Map<String, Object> attributes) {
+        return SourceIds.of(attributes).entrySet().stream()
+                .map(id -> findBySourceId(entityTypeId, id.getKey(), id.getValue()))
+                .flatMap(Optional::stream).findFirst()
+                .or(() -> findAllByTypeAndTitle(entityTypeId, title).stream()
+                        .filter(work -> !SourceIds.different(work.attributes(), attributes)).findFirst());
+    }
 
     /** Used to refresh a client after a bulk import (e.g. BGG collection). */
     List<Entity> findAllByType(UUID entityTypeId);

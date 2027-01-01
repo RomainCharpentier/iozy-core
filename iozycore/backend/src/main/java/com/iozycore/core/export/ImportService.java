@@ -12,6 +12,7 @@ import com.iozycore.core.domain.follow.FollowedWorkRepository;
 
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.SourceIds;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.domain.catalog.Relationship;
@@ -270,8 +271,10 @@ public class ImportService {
                     continue;
                 }
                 // A backup gives back what it holds: two works that differ by an accent stay two works.
-                Optional<Entity> existante = entityRepository.findByTypeAndTitle(typeId, e.title())
-                        .filter(found -> found.title().equalsIgnoreCase(e.title()));
+                Map<String, Object> described = e.attributes() == null ? Map.of() : e.attributes();
+                Optional<Entity> existante = entityRepository.findSameWork(typeId, e.title(), described)
+                        .filter(found -> found.title().equalsIgnoreCase(e.title())
+                                || SourceIds.same(found.attributes(), described));
                 Entity oeuvre;
                 boolean modifiee = false;
                 if (existante.isPresent()) {

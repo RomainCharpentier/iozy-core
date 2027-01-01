@@ -4,6 +4,7 @@ import com.iozycore.core.application.QuickAddService.QuickAddResult;
 import com.iozycore.core.application.review.WorkReviewService;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.SourceIds;
 import com.iozycore.core.domain.ownership.OwnershipCondition;
 import com.iozycore.core.domain.work.WorkRemarks;
 import com.iozycore.core.metadata.CoverImageCheck;
@@ -142,15 +143,16 @@ public class EntityService {
 
     /**
      * The domain refuses an empty title (400), and a title another work of the category already has is a
-     * conflict (409). Its editions take the new title: left on the old one, a new work of that name would get them.
+     * conflict (409), unless a source tells the two apart. Its editions take the new title: left on the old one, a new work of that name would get them.
      */
     @Transactional
     public Entity rename(UUID entityId, String title) {
         Entity entity = get(entityId);
         String trimmed = title == null ? "" : title.trim();
         if (!trimmed.equalsIgnoreCase(entity.title())
-                && entityRepository.findByTypeAndTitle(entity.entityTypeId(), trimmed)
-                        .filter(other -> !other.id().equals(entityId)).isPresent()) {
+                && entityRepository.findAllByTypeAndTitle(entity.entityTypeId(), trimmed).stream()
+                        .anyMatch(other -> !other.id().equals(entityId)
+                                && !SourceIds.different(other.attributes(), entity.attributes()))) {
             throw new IllegalStateException("Une œuvre de cette catégorie porte déjà ce titre.");
         }
         entity.rename(trimmed);

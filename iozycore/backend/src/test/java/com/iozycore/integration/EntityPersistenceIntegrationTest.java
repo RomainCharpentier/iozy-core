@@ -210,6 +210,26 @@ class EntityPersistenceIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void a_work_is_found_by_its_id_then_by_its_title_and_a_volume_by_its_code() {
+        UUID type = EntityTypeFixtures.MANGA.id();
+        String title = "Pokémon " + UUID.randomUUID();
+        Entity red = Entity.create(type, title);
+        red.setAttribute("malId", "red-" + red.id());
+        Variant one = red.addVariant("Tome 1", Map.of("barcode", "code-" + red.id()));
+        entityRepository.save(red);
+        Entity blue = Entity.create(type, title);
+        blue.setAttribute("malId", "blue-" + blue.id());
+        entityRepository.save(blue);
+
+        assertThat(entityRepository.findSameWork(type, "Autre titre", blue.attributes())).get().returns(blue.id(), Entity::id);
+        assertThat(entityRepository.findSameWork(type, title.toLowerCase(), Map.of("malId", "green"))).isEmpty();
+        assertThat(entityRepository.findAllByTypeAndTitle(type, title)).hasSize(2);
+        assertThat(entityRepository.findByCode("code-" + red.id()))
+                .containsExactly(new EntityRepository.Coded(red.id(), one.id()));
+        assertThat(entityRepository.findByCode("unknown")).isEmpty();
+    }
+
+    @Test
     void saving_an_older_copy_of_a_work_keeps_the_volumes_added_since() {
         // The cover of volume 5 is saved in the background while volume 12 is wished.
         Entity entity = Entity.create(EntityTypeFixtures.MANGA.id(), "Naruto " + UUID.randomUUID());

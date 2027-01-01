@@ -22,6 +22,18 @@ export function identifiantsSource(attributes: Record<string, unknown>): Record<
   return identifiants
 }
 
+/** One source gives them the same id: the same work, whatever the titles. */
+export function sameSourceWork(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const [x, y] = [identifiantsSource(a), identifiantsSource(b)]
+  return Object.keys(x).some((cle) => x[cle] === y[cle])
+}
+
+/** One source gives them two ids: two works, even under one title ("Resident Evil 4", 2005 and 2023). */
+export function otherSourceWork(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const [x, y] = [identifiantsSource(a), identifiantsSource(b)]
+  return !sameSourceWork(a, b) && Object.keys(x).some((cle) => cle in y)
+}
+
 /**
  * A search candidate completed with the details of its work (batch 160).
  *

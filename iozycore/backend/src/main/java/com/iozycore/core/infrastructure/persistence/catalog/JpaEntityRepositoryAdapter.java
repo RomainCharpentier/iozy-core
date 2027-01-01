@@ -73,11 +73,17 @@ public class JpaEntityRepositoryAdapter implements EntityRepository {
 
     @Override
     public Optional<Entity> findByTypeAndTitle(UUID entityTypeId, String title) {
-        return entityJpaRepository.findSameWork(entityTypeId, title)
-                .map(jpaEntity -> {
-                    List<VariantJpaEntity> variants = variantJpaRepository.findByEntityId(jpaEntity.getId());
-                    return EntityMapper.toDomain(jpaEntity, variants);
-                });
+        return findAllByTypeAndTitle(entityTypeId, title).stream().findFirst();
+    }
+
+    @Override
+    public List<Entity> findAllByTypeAndTitle(UUID entityTypeId, String title) {
+        return withVariants(entityJpaRepository.findByTitle(entityTypeId, title));
+    }
+
+    @Override
+    public Optional<Entity> findBySourceId(UUID entityTypeId, String key, String id) {
+        return withVariants(entityJpaRepository.findBySourceId(entityTypeId, key, id).stream().toList()).stream().findFirst();
     }
 
     @Override

@@ -31,8 +31,8 @@ import java.util.UUID;
  * the same Entity for the same work - no second parallel catalog
  * reserved for wishes.
  * <p>
- * Deduplication: by (type, trimmed title), whatever the case and the
- * accents. The given attributes complete the missing ones and
+ * Deduplication: by the id at a source, then by (type, trimmed title), whatever the case and the
+ * accents; one title with two ids is two works. The given attributes complete the missing ones and
  * never overwrite those already filled in - an earlier manual entry
  * survives a later metadata search.
  */
@@ -54,8 +54,8 @@ public class CatalogEntityResolver {
     @Transactional
     public Resolution resolveOrCreate(UUID entityTypeId, String title, Map<String, Object> prefilledAttributes) {
         String normalizedTitle = title.trim();
-        Optional<Entity> existing = entityRepository.findByTypeAndTitle(entityTypeId, normalizedTitle);
         Map<String, Object> attributes = new HashMap<>(prefilledAttributes == null ? Map.of() : prefilledAttributes);
+        Optional<Entity> existing = entityRepository.findSameWork(entityTypeId, normalizedTitle, attributes);
         // A remark is private to its account: every account reads the work.
         attributes.remove(WorkRemarks.EXPORT_KEY);
 

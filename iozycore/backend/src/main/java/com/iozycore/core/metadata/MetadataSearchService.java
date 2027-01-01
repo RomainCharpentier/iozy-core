@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
 /**
@@ -142,10 +143,10 @@ public class MetadataSearchService {
             return rawResults;
         }
 
-        Set<String> alreadyOwnedTitles = catalogue.titresConnus(entityType.id());
+        BiPredicate<String, Map<String, Object>> known = catalogue.known(entityType.id());
 
         return rawResults.stream()
-                .filter(candidate -> !alreadyOwnedTitles.contains(normalize(candidate.title())))
+                .filter(candidate -> !known.test(candidate.title(), candidate.attributes()))
                 .collect(Collectors.toList());
     }
 

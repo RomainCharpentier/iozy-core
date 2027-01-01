@@ -32,9 +32,14 @@ public class InMemoryEntityRepository implements EntityRepository {
 
     @Override
     public Optional<Entity> findByTypeAndTitle(UUID entityTypeId, String title) {
+        return findAllByTypeAndTitle(entityTypeId, title).stream().findFirst();
+    }
+
+    @Override
+    public List<Entity> findAllByTypeAndTitle(UUID entityTypeId, String title) {
         return store.values().stream()
                 .filter(e -> e.entityTypeId().equals(entityTypeId) && e.title().equalsIgnoreCase(title))
-                .findFirst();
+                .toList();
     }
 
     @Override

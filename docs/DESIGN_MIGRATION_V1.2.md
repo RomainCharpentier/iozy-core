@@ -5106,3 +5106,10 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Chaque tome reçoit son code et sa date** depuis les recherches déjà gardées en base, sans appel extérieur (`MangaVolumeFacts`, toutes les quinze minutes). Un code que deux tomes partagent n'est donné à aucun. Un tome rangé sans édition ne reçoit rien s'il peut appartenir à plusieurs.
 - **Le scan regarde d'abord le catalogue** : code appris, puis tome ou œuvre qui porte ce code, puis les sources. Un ISBN à dix chiffres est lu comme son ISBN à treize.
 - `PATCH /api/entities/{id}/variants/{id}` prend `origine` (`source` par défaut, `manuelle` pour une saisie).
+
+## Lot 545 : une œuvre se reconnaît par son identifiant (S3)
+
+- **Même identifiant chez une source** (`malId`, `igdbId`, `bggId`) : même œuvre, quel que soit le titre. Un réimport BGG sous un autre titre ne double plus rien.
+- **Même titre, identifiants différents** : deux œuvres. Les deux « Resident Evil 4 » coexistent, et l'année les distingue sous le titre. Renommer une œuvre vers ce titre n'est plus refusé dans ce cas.
+- **Sans identifiant**, le titre décide, comme avant.
+- La règle vit à un seul endroit (`SourceIds`, `EntityRepository.findSameWork`) : ajout, envies, import BGG, import d'une sauvegarde, recherche. Une clé d'attribut qui finit par « Id » est un identifiant de source.

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { WorkProgressDto } from '@/common/types/api'
 import { typeDeCollection } from '@/test/fixtures'
-import { bestAnswer, factsOf, type Found } from './found'
+import { bestAnswer, factsOf, fromSource, myWorks, onlyOnce, type Found } from './found'
 import { readVolume } from '@/common/lib/readVolume'
 
 const MANGA = typeDeCollection('MANGA')
@@ -31,4 +31,13 @@ it('reads a volume number after a title, not a year nor a number alone', () => {
 it('says nothing of an unknown total', () => {
   expect(factsOf(found('X', { total: 74 }))).toContain('74 tomes')
   expect(factsOf(found('X'))).toBe('')
+})
+
+it('shows two namesakes that a source tells apart, and one work told twice once', () => {
+  const one = found('Resident Evil 4', { type: GAME, attributes: { igdbId: '974' }, entityId: 'page' })
+  const source = (title: string, igdbId: string) => ({ candidate: { attributes: { igdbId }, imageUrl: null }, title, longTitle: title }) as never
+  const told = (title: string, id: string) => fromSource(source(title, id), GAME, myWorks([]), [one])
+  const shown = onlyOnce([one, told('Biohazard 4', '974'), told('Resident Evil 4', '132181')])
+  expect(shown.map((w) => [w.attributes.igdbId, w.entityId])).toEqual([['974', 'page'], ['132181', undefined]])
+  expect(new Set(shown.map((w) => w.key)).size).toBe(2)
 })

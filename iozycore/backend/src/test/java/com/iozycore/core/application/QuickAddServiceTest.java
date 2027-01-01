@@ -59,6 +59,26 @@ class QuickAddServiceTest {
     }
 
     @Test
+    void the_id_at_a_source_names_a_work_better_than_its_title() {
+        InMemoryEntityRepository works = new InMemoryEntityRepository();
+        CatalogEntityResolver resolver = new CatalogEntityResolver(works);
+        UUID type = EntityTypeFixtures.MANGA.id();
+        Entity first = resolver.resolveOrCreate(type, "Resident Evil 4", Map.of("igdbId", "974")).entity();
+
+        // One title, two ids: two works.
+        Entity remake = resolver.resolveOrCreate(type, "Resident Evil 4", Map.of("igdbId", "132181")).entity();
+        assertThat(remake.id()).isNotEqualTo(first.id());
+        // One id, another title: the same work, which keeps its title.
+        assertThat(resolver.resolveOrCreate(type, "Biohazard 4", Map.of("igdbId", 974)).entity())
+                .returns(first.id(), Entity::id).returns("Resident Evil 4", Entity::title);
+        assertThat(resolver.resolveOrCreate(type, "resident evil 4", Map.of("igdbId", "132181")).entity().id())
+                .isEqualTo(remake.id());
+        // No id to tell them apart: the title still finds a work rather than making a third.
+        assertThat(resolver.resolveOrCreate(type, "Resident Evil 4", Map.of()).matchedExisting()).isTrue();
+        assertThat(works.count()).isEqualTo(2);
+    }
+
+    @Test
     void a_different_title_never_matches_an_existing_entity() {
         QuickAddService service = newService();
 

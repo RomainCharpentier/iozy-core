@@ -8,7 +8,7 @@ import { listEntityTypes } from '@/common/api/entityTypes'
 import { queryKeys } from '@/common/lib/queryKeys'
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
 import { creatorFrom } from '@/common/lib/creatorInfo'
-import { avecDetails, identifiantsSource } from '@/common/lib/sourceDetails'
+import { avecDetails, identifiantsSource, otherSourceWork } from '@/common/lib/sourceDetails'
 import { isSeriesOngoing, statutAffiche } from '@/common/lib/seriesInfo'
 import { useTeinteJaquette } from '@/common/lib/teinte/useTeinteJaquette'
 import { usePleinCadre } from '@/common/components/pleinCadre/usePleinCadre'
@@ -71,6 +71,9 @@ export function ApercuOeuvrePage() {
   const typesQuery = useQuery({ queryKey: queryKeys.entityTypes.all, queryFn: listEntityTypes })
   const type = typesQuery.data?.find((t) => t.id === entityTypeId)
 
+  const etatRecu = useLocation().state
+  const candidatRecu = (etatRecu as { candidat?: MetadataCandidateDto } | null)?.candidat ?? null
+
   /**
    * Does this work ALREADY have a detail page?
    *
@@ -88,7 +91,8 @@ export function ApercuOeuvrePage() {
     enabled: entityTypeId !== '' && titre !== '',
   })
   const ficheExistante = ficheExistanteQuery.data?.find(
-    (e) => e.entityTypeId === entityTypeId && e.title.trim().toLowerCase() === titre.trim().toLowerCase(),
+    (e) => e.entityTypeId === entityTypeId && e.title.trim().toLowerCase() === titre.trim().toLowerCase()
+      && !otherSourceWork(e.attributes, candidatRecu?.attributes ?? {}),
   )
   useEffect(() => {
     if (ficheExistante) navigate(`/entity/${ficheExistante.id}`, { replace: true })
@@ -101,8 +105,6 @@ export function ApercuOeuvrePage() {
   // never a dependency - on reload it is absent and the search
   // below finds it again. This is what sets this screen apart from the old
   // draft, which only existed through its `location.state`.
-  const etatRecu = useLocation().state
-  const candidatRecu = (etatRecu as { candidat?: MetadataCandidateDto } | null)?.candidat ?? null
   // A visitor who arrives with the candidate in hand does not need the search:
   // it only goes out to a provider again to find what is already here.
   const rechercheQuery = useQuery({

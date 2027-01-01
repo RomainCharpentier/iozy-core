@@ -23,9 +23,15 @@ public interface EntityJpaRepository extends JpaRepository<EntityJpaEntity, UUID
               AND lower(regexp_replace(normalize(title, NFD), '[\\u0300-\\u036f]', '', 'g'))
                 = lower(regexp_replace(normalize(CAST(:title AS text), NFD), '[\\u0300-\\u036f]', '', 'g'))
             ORDER BY (lower(title) = lower(CAST(:title AS text))) DESC, id
-            LIMIT 1
             """)
-    Optional<EntityJpaEntity> findSameWork(@Param("entityTypeId") UUID entityTypeId, @Param("title") String title);
+    List<EntityJpaEntity> findByTitle(@Param("entityTypeId") UUID entityTypeId, @Param("title") String title);
+
+    @Query(nativeQuery = true, value = """
+            SELECT * FROM entity WHERE entity_type_id = :entityTypeId AND attributes ->> :key = :id ORDER BY id LIMIT 1
+            """)
+    Optional<EntityJpaEntity> findBySourceId(@Param("entityTypeId") UUID entityTypeId, @Param("key") String key,
+                                             @Param("id") String id);
+
     List<EntityJpaEntity> findByEntityTypeId(UUID entityTypeId);
     boolean existsByEntityTypeId(UUID entityTypeId);
 

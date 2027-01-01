@@ -2,14 +2,15 @@ package com.iozycore.core.metadata.catalog;
 
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityRepository;
+import com.iozycore.core.domain.catalog.SourceIds;
 import com.iozycore.core.domain.shared.TexteRecherche;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import java.util.function.BiPredicate;
 
 /**
  * Retrieval VIA THE IOZYCORE DATABASE - the fourth module of metadata
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
  * What the instance already knows goes through here: the cross-type search of the
  * catalog (title, type, tag - the "Search" screen queries it at the
  * same time as the external providers, see SearchPage on the web side) and the
- * titles already known for a type, which {@code MetadataSearchService} uses
+ * works already known for a type, which {@code MetadataSearchService} uses
  * so as not to propose again for adding what is already owned.
  * <p>
  * Read only. Making a work EXIST (identify-or-create) remains a use
@@ -37,13 +38,13 @@ public class CatalogSearchService {
     }
 
     /**
-     * The titles already in the catalog for this type, under their
-     * comparison key (accents and punctuation folded, see TexteRecherche) - the
-     * same rule as the deduplication of quick add.
+     * Is this work already in the catalog for this type? By its id at a source, or by its title (accents and
+     * punctuation folded) unless the ids differ - the same rule as the deduplication of quick add.
      */
-    public Set<String> titresConnus(UUID entityTypeId) {
-        return entityRepository.findAllByType(entityTypeId).stream()
-                .map(entity -> TexteRecherche.normaliser(entity.title()))
-                .collect(Collectors.toSet());
+    public BiPredicate<String, Map<String, Object>> known(UUID entityTypeId) {
+        List<Entity> works = entityRepository.findAllByType(entityTypeId);
+        return (title, attributes) -> works.stream().anyMatch(work -> SourceIds.same(work.attributes(), attributes)
+                || (TexteRecherche.normaliser(work.title()).equals(TexteRecherche.normaliser(title))
+                        && !SourceIds.different(work.attributes(), attributes)));
     }
 }

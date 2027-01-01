@@ -5087,3 +5087,15 @@ Question du propriétaire (2026-12-31) : que se passe-t-il si on quitte l'arriv�
 - **Changer ses catégories** depuis les réglages, avec trois œuvres ou plus, n'engage pas ce rappel.
 - **Corrigé au passage** : une collection relue pendant le tri comptait deux fois ce qu'on venait de garder.
 - Reste ouvert, pour le jour où un serveur de mail est réglé : pas de bouton « Renvoyer », et une invitation d'ami morte entre-temps ne le dit pas.
+
+## Lot 543 : une édition est une édition (S1)
+
+Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.md`).
+
+- **« éd. » se lit « édition »** : L'Attaque des Titans (34 tomes) et Fairy Tail (63) ne sont plus coupés en deux.
+- **Le bloc ISBN l'emporte sur un éditeur faux** : les tomes 76 et 77 de Kingdom, rangés sous un label vidéo, rejoignent Meian. La règle ne joue que pour des numéros qui suivent exactement la série : une édition spéciale recommence au tome 1 et reste à part.
+- **Le numérique est écarté** : « 12-21 » doublait Vinland Saga.
+- **Les éditeurs renommés ont leur total** : une édition « Crunchyroll » lit la liste « Kazé / Crunchyroll » (Chainsaw Man, Dandadan).
+- **Banc d'essai** : dix séries communes telles que les sources les listaient le 2026-12-31 (`src/test/resources/catalogue-bench/`). Une règle qui perd un tome de One Piece fait échouer la suite.
+- La version de la chaîne passe à 5 : les listes gardées sont relues à l'ouverture de chaque série.
+- Reste : le tome 21 de Chainsaw Man n'est connu des sources qu'en édition limitée.

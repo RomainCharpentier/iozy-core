@@ -36,7 +36,7 @@ export function findBestCoverMatch(
 }
 
 /** The case, the accents and the word "édition" vary with the provider: "Pika Édition" is "Pika". */
-const editionKey = (edition: string) => edition.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s*\beditions?\b\s*/g, ' ').trim()
+const editionKey = (edition: string) => edition.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s*\b(?:editions?\b|ed\.)\s*/g, ' ').trim()
 
 /** What a backfill pass gave for ONE series. */
 export interface ResultatRattrapage {

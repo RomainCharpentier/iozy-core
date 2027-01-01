@@ -1,6 +1,5 @@
 package com.iozycore.manga;
 
-import com.iozycore.core.domain.shared.TexteRecherche;
 import com.iozycore.manga.domain.MangaEdition;
 import com.iozycore.manga.domain.TotalSource;
 import com.iozycore.manga.metadata.VolumeCandidate;
@@ -32,8 +31,8 @@ import java.util.Optional;
  * fewer volumes).
  *
  * <h2>Never guessed</h2>
- * The volumes must be listed under the SAME edition name (case, accents and
- * punctuation folded). A list that stops below a volume already in the
+ * The volumes must be listed under the SAME edition name (see
+ * {@link VolumeCandidate#editionKey}). A list that stops below a volume already in the
  * catalogue does not know the whole edition: nothing is written.
  *
  * <h2>Out, not announced</h2>
@@ -58,13 +57,13 @@ final class EditionTotalRule {
     static Optional<Found> fromCandidates(String editionName, List<VolumeCandidate> candidates,
                                           int highestKnownVolume, Integer originalTotal, boolean originalFinished,
                                           LocalDate today) {
-        String wanted = normalize(editionName);
+        String wanted = VolumeCandidate.editionKey(editionName);
         if (wanted.isEmpty() || VolumeCandidate.isForSomeVolumes(editionName)) {
             return Optional.empty();
         }
         int highest = 0;
         for (VolumeCandidate candidate : candidates) {
-            if (candidate.volumeNumber() > 0 && wanted.equals(normalize(candidate.edition()))
+            if (candidate.volumeNumber() > 0 && wanted.equals(VolumeCandidate.editionKey(candidate.edition()))
                     && isOut(candidate.releaseDate(), today)) {
                 highest = Math.max(highest, candidate.volumeNumber());
             }
@@ -146,9 +145,5 @@ final class EditionTotalRule {
             return true;
         }
         return true;
-    }
-
-    private static String normalize(String value) {
-        return value == null ? "" : TexteRecherche.normaliser(value).trim();
     }
 }

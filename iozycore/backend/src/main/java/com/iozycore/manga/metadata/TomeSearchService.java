@@ -66,8 +66,9 @@ public class TomeSearchService {
      * 2 = no box set among the volumes, the cover of the latest printing.
      * 3 = the special editions of the BnF (205$a) apart from the plain run.
      * 4 = a title without its subtitle when the whole title gives nothing.
+     * 5 = "éd." read as "édition", no digital imprint, a wrong publisher corrected by the ISBN block.
      */
-    public static final int CHAIN_VERSION = 4;
+    public static final int CHAIN_VERSION = 5;
 
     /**
      * The age after which a durable row is read again. 30 days: the nightly
@@ -772,35 +773,56 @@ public class TomeSearchService {
 
     public static final String EDITION_INCONNUE = "Édition inconnue";
 
-    /**
-     * A publisher that changed its name stays the same publisher (Batch 127). Kazé
-     * became Crunchyroll in 2022: the BnF says "Kazé" on volumes 1 to
-     * 11 of "Chainsaw Man" and Google Books "Crunchyroll" on the
-     * following ones, and the screen made two editions of them. Mangacollec - the
-     * user's reference - writes them "Kazé / Crunchyroll", as a single
-     * one; we adopt its label. Normalized key (see TexteRecherche)
-     * to displayed label.
-     */
-    private static final Map<String, String> EDITEURS_RENOMMES = Map.of(
-            "kaze", "Kazé / Crunchyroll",
-            "kaze manga", "Kazé / Crunchyroll",
-            "crunchyroll", "Kazé / Crunchyroll",
-            // The first Naruto (1999-2004) are filed under the name of the parent
-            // company of the time; mangacollec only knows Kana (measured on
-            // 2026-09-05: ten volumes apart, 11 to 22).
-            "dargaud benelux kana", "Kana",
-            // A typo of the catalog, on a volume of One Piece.
-            "edition orinale", "Édition Originale",
-            // The Black Edition of Death Note: the BnF writes "Dark édition" on volumes 4 and 5.
-            "dark edition", "Black Édition");
-
     static List<VolumeCandidate> unifierLesEditeursRenommes(List<VolumeCandidate> candidates) {
         List<VolumeCandidate> unifies = new ArrayList<>(candidates.size());
         for (VolumeCandidate candidate : candidates) {
-            String libelle = EDITEURS_RENOMMES.get(TexteRecherche.normaliser(candidate.edition()));
+            String libelle = VolumeCandidate.editionLabel(candidate.edition());
             unifies.add(libelle == null || libelle.equals(candidate.edition()) ? candidate : renommer(candidate, libelle));
         }
         return unifies;
+    }
+
+    /** Do these few volumes carry on this longer edition: same ISBN blocks, and the very next numbers? */
+    private static boolean continues(List<VolumeCandidate> volumes, List<VolumeCandidate> main) {
+        Set<String> blocks = main.stream().map(TomeSearchService::prefixeIsbn).collect(Collectors.toSet());
+        List<Integer> numbers = volumes.stream().map(VolumeCandidate::volumeNumber).distinct().sorted().toList();
+        int last = main.stream().mapToInt(VolumeCandidate::volumeNumber).max().orElse(0);
+        return volumes.size() < main.size() && numbers.get(0) == last + 1
+                && numbers.get(numbers.size() - 1) == last + numbers.size()
+                && volumes.stream().map(TomeSearchService::prefixeIsbn).allMatch(block -> block != null && blocks.contains(block));
+    }
+
+    /** Digital imprints: their volumes are files, and they repeat the numbers of the paper edition. */
+    private static final Set<String> DIGITAL_IMPRINTS = Set.of("12 21");
+
+    private static List<VolumeCandidate> withoutDigital(List<VolumeCandidate> candidates) {
+        return candidates.stream()
+                .filter(candidate -> !DIGITAL_IMPRINTS.contains(TexteRecherche.normaliser(candidate.edition())))
+                .toList();
+    }
+
+    /**
+     * A wrong publisher in a record: volumes 76 and 77 of "Kingdom" came out under a video label, in the
+     * ISBN block of Meian, whose list stopped at 75. The ISBN wins when the small group only brings the
+     * numbers that directly follow the edition of its block. A special edition repeats
+     * numbers of the plain run, so it never qualifies.
+     */
+    static List<VolumeCandidate> joinTheEditionOfTheirIsbnBlock(List<VolumeCandidate> candidates) {
+        Map<String, List<VolumeCandidate>> byEdition = new LinkedHashMap<>();
+        for (VolumeCandidate candidate : candidates) {
+            byEdition.computeIfAbsent(cleEdition(candidate.edition()), key -> new ArrayList<>()).add(candidate);
+        }
+        Map<String, String> joins = new LinkedHashMap<>();
+        byEdition.forEach((key, volumes) -> {
+            if (!VolumeCandidate.isForSomeVolumes(volumes.get(0).edition())) {
+                byEdition.values().stream().filter(main -> main != volumes && continues(volumes, main)).findFirst()
+                        .ifPresent(main -> joins.put(key, main.get(0).edition()));
+            }
+        });
+        return joins.isEmpty() ? candidates : candidates.stream()
+                .map(candidate -> joins.containsKey(cleEdition(candidate.edition()))
+                        ? renommer(candidate, joins.get(cleEdition(candidate.edition()))) : candidate)
+                .toList();
     }
 
     /**
@@ -811,10 +833,11 @@ public class TomeSearchService {
      * deduplication, which would merge their two volumes 1), deduplicate.
      */
     static List<VolumeCandidate> finaliser(List<VolumeCandidate> candidates) {
-        List<VolumeCandidate> result = unifierLesEditeursRenommes(candidates);
+        List<VolumeCandidate> result = unifierLesEditeursRenommes(withoutDigital(candidates));
         result = rattacherLesEditionsInconnues(result);
         result = elaguerLesInconnues(result);
         result = uniformiserLesEditions(result);
+        result = joinTheEditionOfTheirIsbnBlock(result);
         result = separerLesEditionsHomonymes(result);
         return dedupeVolumesPreferringImage(result);
     }

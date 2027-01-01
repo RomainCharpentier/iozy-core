@@ -2,6 +2,7 @@ package com.iozycore.manga.metadata;
 
 import com.iozycore.core.domain.shared.TexteRecherche;
 
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -96,9 +97,45 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
         return editionKey(edition) + "|" + volumeNumber;
     }
 
-    /** The name of an edition as a key: "Pika Édition" is "Pika", the word itself tells nothing apart. */
+    /**
+     * A publisher that changed its name stays the same publisher (Batch 127). Kazé
+     * became Crunchyroll in 2022: the BnF says "Kazé" on volumes 1 to
+     * 11 of "Chainsaw Man" and Google Books "Crunchyroll" on the
+     * following ones, and the screen made two editions of them. Mangacollec - the
+     * user's reference - writes them "Kazé / Crunchyroll", as a single
+     * one; we adopt its label. Normalized key (see TexteRecherche)
+     * to displayed label.
+     */
+    private static final Map<String, String> RENAMED_PUBLISHERS = Map.of(
+            "kaze", "Kazé / Crunchyroll",
+            "kaze manga", "Kazé / Crunchyroll",
+            "crunchyroll", "Kazé / Crunchyroll",
+            // The first Naruto (1999-2004) are filed under the name of the parent
+            // company of the time; mangacollec only knows Kana (measured on
+            // 2026-09-05: ten volumes apart, 11 to 22).
+            "dargaud benelux kana", "Kana",
+            // A typo of the catalog, on a volume of One Piece.
+            "edition orinale", "Édition Originale",
+            // The Black Edition of Death Note: the BnF writes "Dark édition" on volumes 4 and 5.
+            "dark edition", "Black Édition");
+
+    private static final Pattern SHORT_EDITION_WORD = Pattern.compile("(?iu)(?<!\\p{L})[ée]d\\.");
+
+    /** The label to show: the name a renamed publisher has now, and "éd." written in full. */
+    public static String editionLabel(String edition) {
+        if (edition == null) {
+            return null;
+        }
+        String written = SHORT_EDITION_WORD.matcher(edition).replaceAll("Édition");
+        return RENAMED_PUBLISHERS.getOrDefault(TexteRecherche.normaliser(written), written);
+    }
+
+    /**
+     * The name of an edition as a key: "Pika Édition" and "Pika éd." are "Pika", the word itself tells
+     * nothing apart; "Crunchyroll" is "Kazé / Crunchyroll", whoever wrote it.
+     */
     public static String editionKey(String edition) {
-        String name = TexteRecherche.normaliser(edition);
+        String name = TexteRecherche.normaliser(editionLabel(edition));
         String withoutTheWord = name.replaceAll("\\beditions?\\b", " ").replaceAll("\\s+", " ").trim();
         return withoutTheWord.isEmpty() ? name : withoutTheWord;
     }

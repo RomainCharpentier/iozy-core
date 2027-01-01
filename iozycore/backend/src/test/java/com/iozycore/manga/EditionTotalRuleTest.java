@@ -57,6 +57,12 @@ class EditionTotalRuleTest {
     }
 
     @Test
+    void a_renamed_publisher_still_finds_its_total() {
+        assertThat(EditionTotalRule.fromCandidates("Crunchyroll", List.of(candidate("Kazé / Crunchyroll", 22)), 1, null, false, TODAY))
+                .contains(new EditionTotalRule.Found(22, false));
+    }
+
+    @Test
     void a_collector_edition_of_a_few_volumes_has_no_total() {
         assertThat(EditionTotalRule.fromCandidates("Édition Collector",
                 List.of(candidate("Édition Collector", 1), candidate("Édition Collector", 43)), 1, 43, true, TODAY))

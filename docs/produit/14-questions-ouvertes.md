@@ -237,6 +237,8 @@ Voir [08](08-decisions-a-revoir.md), point 8. Dépend de ce que tu collectionnes
 
 **Question à te poser** : y a-t-il une collection que tu tiens ailleurs (livres, BD, films, vinyles, figurines) et que tu aimerais avoir ici ?
 
+**Révision (2027-01-01).** L'ordre proposé est dans [17](17-strategie-catalogue.md) : réparer l'existant, puis la BD, puis les cartes Pokémon.
+
 ### Q11 - Les notifications : jusqu'où ?
 
 | Niveau | Effort | Limite |

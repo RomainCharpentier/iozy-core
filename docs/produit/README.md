@@ -61,6 +61,7 @@ Rien de la v1 n'est effacé. Les fiches remplacées, refusées ou reportées res
 | 14 | [Questions ouvertes](14-questions-ouvertes.md) | Les décisions qui te reviennent (révisé) |
 | 15 | [Produits comparables](15-produits-comparables.md) | Ce que font les autres, et les places libres |
 | 16 | [Fiches de la révision](16-fiches-de-la-revision.md) | Les quatorze propositions nouvelles |
+| 17 | [Stratégie du catalogue](17-strategie-catalogue.md) | Des fiches solides dans chaque catégorie, et l'ordre des prochaines |
 
 | Dossier | Contenu |
 |---|---|

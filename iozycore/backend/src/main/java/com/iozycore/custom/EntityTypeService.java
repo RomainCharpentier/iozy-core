@@ -27,37 +27,43 @@ public class EntityTypeService {
      * game, board game) find them by code, so deleting one would break them
      * for every account, even while no work uses it yet.
      */
-    static final Set<String> BUILT_IN_CODES = Set.of("MANGA", "VIDEO_GAME", "BOARD_GAME");
+    public static final Set<String> BUILT_IN_CODES = Set.of("MANGA", "VIDEO_GAME", "BOARD_GAME");
 
     private final EntityTypeRepository entityTypeRepository;
     private final EntityRepository entityRepository;
 
     /** Variant with visual identity - see EntityType.colorKey/iconKey. */
     public EntityType create(String code, String label, Set<String> allowedExperienceTypes,
-                              Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey) {
+                              Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey,
+                              Set<String> enabledSources) {
         EntityType candidate = EntityType.create(code, label, allowedExperienceTypes, customFieldKeys, colorKey,
-                iconKey, aspectKey);
+                iconKey, aspectKey).withEnabledSources(enabledSources);
         entityTypeRepository.findByCode(candidate.code()).ifPresent(existing -> {
             throw new IllegalStateException("Un type avec le code " + candidate.code() + " existe déjà");
         });
         return entityTypeRepository.save(candidate);
     }
 
-    /** @param disabledSources the sources switched off, null to leave them as they are */
+    /**
+     * @param disabledSources for a type of a universe, its sources switched off; null to leave them as they are
+     * @param enabledSources for a type of one's own, the sources it ticks; null to leave them as they are
+     */
     public EntityType update(UUID id, String label, Set<String> allowedExperienceTypes,
                               Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey,
-                              Set<String> disabledSources) {
+                              Set<String> disabledSources, Set<String> enabledSources) {
         EntityType existing = entityTypeRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Catégorie introuvable."));
         EntityType updated = existing.withUpdatedFields(label, allowedExperienceTypes, customFieldKeys,
                 colorKey, iconKey, aspectKey);
-        return entityTypeRepository.save(
-                disabledSources == null ? updated : updated.withDisabledSources(disabledSources));
+        if (BUILT_IN_CODES.contains(existing.code())) {
+            return entityTypeRepository.save(disabledSources == null ? updated : updated.withDisabledSources(disabledSources));
+        }
+        return entityTypeRepository.save(enabledSources == null ? updated : updated.withEnabledSources(enabledSources));
     }
 
     public EntityType create(String code, String label, Set<String> allowedExperienceTypes,
                               Set<String> customFieldKeys) {
-        return create(code, label, allowedExperienceTypes, customFieldKeys, null, null, null);
+        return create(code, label, allowedExperienceTypes, customFieldKeys, null, null, null, null);
     }
 
     public EntityType update(UUID id, String label, Set<String> allowedExperienceTypes,

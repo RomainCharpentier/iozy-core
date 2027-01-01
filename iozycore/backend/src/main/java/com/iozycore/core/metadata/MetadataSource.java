@@ -9,8 +9,11 @@ import com.iozycore.core.domain.catalog.EntityType;
  */
 public record MetadataSource(String typeCode, String code, String label) {
 
-    /** This source may be asked about this category: it covers it, and it is not switched off. */
+    /**
+     * This source may be asked about this category: it covers it and is not switched off, or a category of
+     * one's own ticked it.
+     */
     public boolean feeds(EntityType type) {
-        return typeCode.equals(type.code()) && !type.disabledSources().contains(code);
+        return typeCode.equals(type.code()) ? !type.disabledSources().contains(code) : type.enabledSources().contains(code);
     }
 }

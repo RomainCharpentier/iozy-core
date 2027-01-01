@@ -6,6 +6,7 @@ import com.iozycore.core.domain.catalog.EntityTypeRepository;
 import com.iozycore.core.application.insights.ReleaseSource;
 import com.iozycore.core.metadata.CategorySources;
 import com.iozycore.core.metadata.MetadataProvider;
+import com.iozycore.core.metadata.MetadataSource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -48,9 +49,20 @@ public class EntityTypeCatalog {
         return new DescribedType(type,
                 metadataProviders.stream().anyMatch(provider -> provider.findsWorks() && provider.supports(type)),
                 releaseSources.stream().anyMatch(source -> source.supports(type)),
-                categorySources.stream().flatMap(universe -> universe.sources().stream())
-                        .filter(source -> source.typeCode().equals(type.code()))
-                        .map(source -> new SourceSwitch(source.code(), source.label(), source.feeds(type)))
+                sourcesOf(type).stream().map(source -> new SourceSwitch(source.code(), source.label(), source.feeds(type)))
                         .toList());
+    }
+
+    /** What a category not created yet may tick. */
+    public List<SourceSwitch> sourcesToTick() {
+        return CategorySources.lent(categorySources).stream()
+                .map(source -> new SourceSwitch(source.code(), source.label(), false)).toList();
+    }
+
+    private List<MetadataSource> sourcesOf(EntityType type) {
+        List<MetadataSource> own = categorySources.stream().flatMap(universe -> universe.sources().stream())
+                .filter(source -> source.typeCode().equals(type.code())).toList();
+        return own.isEmpty() && !EntityTypeService.BUILT_IN_CODES.contains(type.code())
+                ? CategorySources.lent(categorySources) : own;
     }
 }

@@ -7,7 +7,7 @@ import { expect, it, vi } from 'vitest'
 import { typeDeCollection } from '@/test/fixtures'
 import { EntityTypeFormPage } from './EntityTypeFormPage'
 
-const api = vi.hoisted(() => ({ listEntityTypes: vi.fn(), createEntityType: vi.fn(), updateEntityType: vi.fn() }))
+const api = vi.hoisted(() => ({ listEntityTypes: vi.fn(), createEntityType: vi.fn(), updateEntityType: vi.fn(), listSourcesToTick: vi.fn() }))
 vi.mock('@/common/api/entityTypes', () => api)
 vi.mock('@/common/hooks/useAuth', () => ({ useAuth: () => ({ compte: { admin: true } }) }))
 
@@ -36,6 +36,23 @@ it('sends the sources that are off, the one just switched and the one already of
   await userEvent.click(screen.getByRole('switch', { name: 'BnF' }))
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   expect(api.updateEntityType).toHaveBeenCalledWith(manga.id, expect.objectContaining({ disabledSources: ['JIKAN', 'BNF'] }))
+})
+
+it('ticks the sources of a new category', async () => {
+  api.listEntityTypes.mockResolvedValue([])
+  api.listSourcesToTick.mockResolvedValue([{ code: 'BNF', label: 'BnF', enabled: false }])
+  api.createEntityType.mockResolvedValue(typeDeCollection('FILMS', 'Films'))
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <EntityTypeFormPage mode="create" />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await userEvent.type(await screen.findByLabelText(/^Nom/), 'Films')
+  await userEvent.click(await screen.findByRole('switch', { name: 'BnF' }))
+  await userEvent.click(screen.getByRole('button', { name: /Créer/ }))
+  expect(api.createEntityType).toHaveBeenCalledWith(expect.objectContaining({ label: 'Films', enabledSources: ['BNF'] }))
 })
 
 it('reads and types an experience in French, and stores its code', async () => {

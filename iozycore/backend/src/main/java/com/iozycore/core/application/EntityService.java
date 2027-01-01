@@ -118,11 +118,30 @@ public class EntityService {
         }
         Entity entity = get(entityId);
         if (origin == AttributeOrigin.SOURCE) {
+            requireFreeIds(entity, attributes);
             entity.recopierDepuisLaSource(attributes);
         } else {
             entity.saisirAttributs(attributes);
         }
         return entityRepository.save(entity);
+    }
+
+    /** A work that gets its first id at a source is recognized: it waits for no check. Two works never share one. */
+    private void requireFreeIds(Entity entity, Map<String, Object> attributes) {
+        Map<String, String> known = SourceIds.of(entity.attributes());
+        boolean linked = false;
+        for (Map.Entry<String, String> id : SourceIds.of(attributes).entrySet()) {
+            if (known.containsKey(id.getKey())) {
+                continue;
+            }
+            if (entityRepository.findBySourceId(entity.entityTypeId(), id.getKey(), id.getValue()).isPresent()) {
+                throw new IllegalStateException("Cette œuvre est déjà au catalogue.");
+            }
+            linked = true;
+        }
+        if (linked && known.isEmpty() && workReviews != null) {
+            workReviews.confirm(entity.id());
+        }
     }
 
     /** Removing an attribute has its own call: an empty value would end as a 500 further down. */

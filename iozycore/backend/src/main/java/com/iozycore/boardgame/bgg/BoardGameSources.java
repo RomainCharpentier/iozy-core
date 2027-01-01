@@ -35,6 +35,11 @@ public class BoardGameSources implements CategorySources {
     }
 
     @Override
+    public String shopWords() {
+        return "board ?game|card ?game|dice ?game|party ?game|jeux? de (?:soci[ée]t[ée]|cartes|plateau|d[ée]s)|brettspiel";
+    }
+
+    @Override
     public List<MetadataSource> sources() {
         return Stream.concat(configured ? Stream.of(BGG) : Stream.empty(), GENERAL.stream()).toList();
     }

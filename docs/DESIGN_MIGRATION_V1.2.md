@@ -5138,3 +5138,12 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Une fois par jour**, une fiche qui a perdu une réponse, ou dont le titre vendu en France est un autre, rejoint « Corriger les œuvres » avec sa raison. Validée, elle ne revient pas tant que rien ne change (`catalogue_check`, V74).
 - Une question qui n'a pas de sens n'est pas posée : pas de total pour un jeu, ni d'identifiant pour une collection créée à la main.
 - Les mangas déjà au catalogue reçoivent leur titre français par la même tâche de fond que les jeux.
+
+## Lot 549 : une collection mêle sources et saisie (S7)
+
+- **Une catégorie créée à la main coche ses sources**, dès sa création ou plus tard : BnF, IGDB, BoardGameGeek, Wikidata, UPCitemdb. Les sources du manga ne se prêtent pas : elles lisent un livre comme le tome d'une série.
+- **La BnF devient une source générale** (`BnfRecords`, `BnfWorks`) : films, disques, livres, par titre ou par code-barres. Une notice est un objet tel qu'il a été vendu.
+- **Relier à une source** : sur une fiche saisie, on choisit la bonne œuvre, et seuls les champs vides se remplissent. Le rechargement ne relie plus tout seul une fiche sans identifiant, sauf même code-barres. Un identifiant déjà porté par une autre fiche est refusé (409).
+- **Liste à cocher** : collée ou lue dans un fichier (titre, numéro, année, code, image), ou un simple nombre. Elle donne son total à ce qu'aucune source ne couvre. L'apporter deux fois n'ajoute rien.
+- **Le scan interroge toutes les catégories** : il ne demandait que le manga, et les codes-barres des jeux du lot 546 restaient inatteignables. Un article de boutique dit de quel univers il parle : « Catan Board Game » n'est pas le jeu vidéo Catan.
+- Mesuré par un contrat HTTP : dix objets d'une source et dix saisis font un total de vingt, et un rechargement n'écrase aucune saisie.

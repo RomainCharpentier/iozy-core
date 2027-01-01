@@ -52,6 +52,19 @@ export function removeEntityAttribute(entityId: string, key: string): Promise<vo
  * detail page) - never breaks the Editions/Volumes already attached (see migration
  * "Series -> Edition by ID": their link goes through entityId, never through a
  * title match). */
+export interface ChecklistItem {
+  title?: string
+  number?: number
+  year?: string
+  code?: string
+  imageUrl?: string
+}
+
+/** Every element a work has, owned or not, for a category that no source covers. */
+export function addChecklist(id: string, items: ChecklistItem[]): Promise<{ added: number; completed: number }> {
+  return post(`/entities/${id}/checklist`, { items })
+}
+
 export function renameEntity(entityId: string, title: string): Promise<EntityResponse> {
   return patch<EntityResponse>(`/entities/${entityId}/rename`, { title })
 }

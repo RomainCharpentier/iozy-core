@@ -36,11 +36,13 @@ public class EntityTypeJpaEntity {
 
     /**
      * {@code disabledSources}: absent when all the sources are on, so that a version
-     * from before the switches still reads the row.
+     * from before the switches still reads the row. {@code enabledSources}: the sources
+     * a type of one's own borrows from the universes.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record SchemaJson(List<String> customFieldKeys, List<String> allowedExperienceTypes,
-                             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> disabledSources) {
+                             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> disabledSources,
+                             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> enabledSources) {
     }
 
     /** Chosen visual identity (V15) - nullable: NULL = default visual

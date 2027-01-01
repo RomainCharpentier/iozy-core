@@ -1,9 +1,10 @@
 import { COVER_IMAGE_ATTRIBUTE_KEY } from './coverImage'
 import type { MetadataCandidateDto } from '@/common/types/api'
 
-/** The keys under which the provider id lives, depending on the collection
- * type (see the internals of useBrouillonInspecteur). */
-export const CLES_IDENTIFIANT = ['malId', 'igdbId', 'bggId']
+/** The id of a work at a source ends with "Id" ("bggId"), the same rule as the server (SourceIds). */
+function estIdentifiant(cle: string): boolean {
+  return cle.endsWith('Id')
+}
 
 export function texte(valeur: unknown): string | null {
   return typeof valeur === 'string' && valeur.trim() !== '' ? valeur.trim() : null
@@ -15,9 +16,9 @@ export function texte(valeur: unknown): string | null {
  */
 export function identifiantsSource(attributes: Record<string, unknown> | undefined): Record<string, string> {
   const identifiants: Record<string, string> = {}
-  for (const cle of CLES_IDENTIFIANT) {
-    const valeur = texte(attributes?.[cle])
-    if (valeur !== null) identifiants[cle] = valeur
+  for (const [cle, brut] of Object.entries(attributes ?? {})) {
+    const valeur = texte(brut)
+    if (valeur !== null && estIdentifiant(cle)) identifiants[cle] = valeur
   }
   return identifiants
 }

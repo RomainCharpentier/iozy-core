@@ -44,7 +44,7 @@ public class EntityTypeController {
     public EntityTypeResponse create(@RequestBody CreateEntityTypeRequest request) {
         EntityType created = entityTypeService.create(request.code(), request.label(),
                 request.allowedExperienceTypes(), request.customFieldKeys(), request.colorKey(), request.iconKey(),
-                request.aspectKey());
+                request.aspectKey(), request.enabledSources());
         return reponse(created);
     }
 
@@ -55,6 +55,12 @@ public class EntityTypeController {
         return entityTypeCatalog.listAll().stream()
                 .map(EntityTypeController::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Operation(summary = "The outside sources a type of one's own may tick")
+    @GetMapping("/sources")
+    public List<EntityTypeCatalog.SourceSwitch> sourcesToTick() {
+        return entityTypeCatalog.sourcesToTick();
     }
 
     @Operation(summary = "Get a type by its identifier")
@@ -70,7 +76,7 @@ public class EntityTypeController {
     public EntityTypeResponse update(@PathVariable UUID id, @RequestBody UpdateEntityTypeRequest request) {
         EntityType updated = entityTypeService.update(id, request.label(), request.allowedExperienceTypes(),
                 request.customFieldKeys(), request.colorKey(), request.iconKey(), request.aspectKey(),
-                request.disabledSources());
+                request.disabledSources(), request.enabledSources());
         return reponse(updated);
     }
 

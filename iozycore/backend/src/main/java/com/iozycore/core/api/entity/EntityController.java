@@ -4,6 +4,7 @@ import com.iozycore.core.api.dto.EntityDtos.EntityResponse;
 import com.iozycore.core.api.dto.EntityDtos.QuickAddRequest;
 import com.iozycore.core.api.dto.EntityDtos.QuickAddResponse;
 import com.iozycore.core.application.EntityDeletionService;
+import com.iozycore.core.application.ChecklistService;
 import com.iozycore.core.application.EntityService;
 import com.iozycore.core.application.QuickAddService.QuickAddResult;
 import com.iozycore.core.application.VariantDeletionService;
@@ -31,6 +32,7 @@ public class EntityController {
     private final EntityDeletionService entityDeletionService;
     private final VariantDeletionService variantDeletionService;
     private final CatalogSearchService catalogue;
+    private final ChecklistService checklists;
 
     @Operation(summary = "Quick add (path 1): creates an Entity and its initial Ownership, "
             + "or attaches a new Ownership to an existing Entity if the title already matches (deduplication)")
@@ -44,6 +46,16 @@ public class EntityController {
         return new QuickAddResponse(
                 result.entityId(), result.matchedExistingEntity(), result.variantId(), result.matchedExistingVariant(),
                 result.ownershipId(), result.wishRemoved());
+    }
+
+    public record ChecklistRequest(List<ChecklistService.Item> items) {
+    }
+
+    @Operation(summary = "Gives a work its list to tick, for a category that no source covers: each item is an element, "
+            + "owned or not. An element already there, by its number or its name, is completed.")
+    @PostMapping("/{id}/checklist")
+    public ChecklistService.Result checklist(@PathVariable UUID id, @RequestBody ChecklistRequest request) {
+        return checklists.add(id, request.items());
     }
 
     @Operation(summary = "Get an Entity by its id")

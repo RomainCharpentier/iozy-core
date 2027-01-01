@@ -1,8 +1,13 @@
 import { get, post, patch, del } from './client'
-import type { CreateEntityTypeRequest, EntityTypeDto, UpdateEntityTypeRequest } from '@/common/types/api'
+import type { CreateEntityTypeRequest, EntityTypeDto, SourceSwitchDto, UpdateEntityTypeRequest } from '@/common/types/api'
 
 export function listEntityTypes(): Promise<EntityTypeDto[]> {
   return get<EntityTypeDto[]>('/entity-types')
+}
+
+/** What a type of one's own may tick. */
+export function listSourcesToTick(): Promise<SourceSwitchDto[]> {
+  return get<SourceSwitchDto[]>('/entity-types/sources')
 }
 
 export function createEntityType(body: CreateEntityTypeRequest): Promise<EntityTypeDto> {

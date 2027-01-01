@@ -49,6 +49,7 @@ export function faitsDeLOeuvre(code: string | undefined, attributes: Record<stri
             ['Auteur', creatorFrom(attributes)],
             ['Éditeur', editeur],
             ['Sortie', sortie ? formatReleaseDate(sortie) : null],
+            ['Année', sortie ? null : texte(attributes.yearPublished)],
           ]
   return candidats.filter(([, valeur]) => Boolean(valeur)).map(([libelle, valeur]) => ({ libelle, valeur }))
 }

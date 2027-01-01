@@ -24,13 +24,14 @@ public record EntityType(
         String colorKey,
         String iconKey,
         String aspectKey,
-        Set<String> disabledSources
+        Set<String> disabledSources,
+        Set<String> enabledSources
 ) {
 
     /** Signature from before the switches of the sources: all of them are on. */
     public EntityType(UUID id, String code, String label, Set<String> allowedExperienceTypes,
                        Set<String> customFieldKeys, String colorKey, String iconKey, String aspectKey) {
-        this(id, code, label, allowedExperienceTypes, customFieldKeys, colorKey, iconKey, aspectKey, Set.of());
+        this(id, code, label, allowedExperienceTypes, customFieldKeys, colorKey, iconKey, aspectKey, Set.of(), Set.of());
     }
 
     /** Historic constructor (without visual identity) - kept so that
@@ -72,12 +73,20 @@ public record EntityType(
         // Sorted: the caches use this set in their keys.
         disabledSources = Collections.unmodifiableSortedSet(
                 new TreeSet<>(disabledSources == null ? Set.of() : disabledSources));
+        enabledSources = Collections.unmodifiableSortedSet(
+                new TreeSet<>(enabledSources == null ? Set.of() : enabledSources));
     }
 
     /** The same type, with these sources switched off (codes of MetadataSource) and all the others on. */
     public EntityType withDisabledSources(Set<String> codes) {
         return new EntityType(id, code, label, allowedExperienceTypes, customFieldKeys, colorKey, iconKey, aspectKey,
-                codes);
+                codes, enabledSources);
+    }
+
+    /** The same type of one's own, helped by these sources of other universes (codes of MetadataSource), and no other. */
+    public EntityType withEnabledSources(Set<String> codes) {
+        return new EntityType(id, code, label, allowedExperienceTypes, customFieldKeys, colorKey, iconKey, aspectKey,
+                disabledSources, codes);
     }
 
     private static String normalizeKey(String key) {
@@ -130,7 +139,7 @@ public record EntityType(
                                          Set<String> newCustomFieldKeys, String newColorKey, String newIconKey,
                                          String newAspectKey) {
         return new EntityType(id, code, newLabel, newAllowedExperienceTypes, newCustomFieldKeys, newColorKey,
-                newIconKey, newAspectKey, disabledSources);
+                newIconKey, newAspectKey, disabledSources, enabledSources);
     }
 
     public boolean allows(String experienceType) {

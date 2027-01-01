@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { listEntityTypes, createEntityType, updateEntityType } from '@/common/api/entityTypes'
+import { listEntityTypes, listSourcesToTick, createEntityType, updateEntityType } from '@/common/api/entityTypes'
 import { experienceCode, libelleExperienceType } from '@/common/lib/experiences'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { EntityTypeDto } from '@/common/types/api'
@@ -102,8 +102,9 @@ function EntityTypeForm({
   const [codeEditedByHand, setCodeEditedByHand] = useState(false)
   const [allowedExperienceTypes, setAllowedExperienceTypes] = useState<string[]>(existing?.allowedExperienceTypes ?? [])
   const [customFieldKeys, setCustomFieldKeys] = useState<string[]>(existing?.customFieldKeys ?? [])
-  const sources = existing?.sources ?? []
-  const [disabledSources, setDisabledSources] = useState(sources.filter((s) => !s.enabled).map((s) => s.code))
+  const toTick = useQuery({ queryKey: queryKeys.entityTypes.sources, queryFn: listSourcesToTick, enabled: mode === 'create' })
+  const sources = existing?.sources ?? toTick.data ?? []
+  const [ticked, setTicked] = useState((existing?.sources ?? []).filter((s) => s.enabled).map((s) => s.code))
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -116,6 +117,7 @@ function EntityTypeForm({
             colorKey: colorKey ?? undefined,
             iconKey: iconKey ?? undefined,
             aspectKey: aspectKey ?? undefined,
+            enabledSources: ticked,
           })
         : updateEntityType(id!, {
             label: label.trim(),
@@ -124,7 +126,9 @@ function EntityTypeForm({
             colorKey: colorKey ?? undefined,
             iconKey: iconKey ?? undefined,
             aspectKey: aspectKey ?? undefined,
-            disabledSources,
+            ...(existing?.builtIn
+              ? { disabledSources: sources.map((s) => s.code).filter((code) => !ticked.includes(code)) }
+              : { enabledSources: ticked }),
           }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.entityTypes.all })
@@ -214,9 +218,9 @@ function EntityTypeForm({
                   <input
                     type="checkbox"
                     role="switch"
-                    checked={!disabledSources.includes(source.code)}
+                    checked={ticked.includes(source.code)}
                     onChange={(e) =>
-                      setDisabledSources((off) => (e.target.checked ? off.filter((code) => code !== source.code) : [...off, source.code]))
+                      setTicked((on) => (e.target.checked ? [...on, source.code] : on.filter((code) => code !== source.code)))
                     }
                     className="h-5 w-5 accent-accent"
                   />

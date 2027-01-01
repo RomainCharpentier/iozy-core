@@ -41,12 +41,23 @@ describe('recognize the work among the candidates', () => {
       .toBe('Naruto')
   })
 
-  it('without an id, accepts the exact title ignoring accents and case', () => {
+  it('without an id, links alone only on the same barcode', () => {
+    const candidats = [candidat('Catan'), candidat('Les Colons de Catane', { barcode: '4002051693602' })]
+
+    expect(candidatCorrespondant(candidats, { title: 'Catan', attributes: {} })).toBeNull()
+    expect(candidatCorrespondant(candidats, { title: 'Catan', attributes: { barcode: '4002051693602' } })?.title).toBe('Les Colons de Catane')
+  })
+
+  it('never goes to another id of the same source', () => {
+    expect(candidatCorrespondant([candidat('Naruto', { malId: '99' })], { title: 'Naruto', attributes: { malId: '11' } })).toBeNull()
+  })
+
+  it('with an id the source does not give back, accepts the exact title ignoring accents and case', () => {
     const candidats = [candidat('Bleach'), candidat("L'Attaque des Titans"), candidat('Ōoku')]
 
-    expect(candidatCorrespondant(candidats, { title: "l'attaque des titans", attributes: {} })?.title)
+    expect(candidatCorrespondant(candidats, { title: "l'attaque des titans", attributes: { bggId: '7' } })?.title)
       .toBe("L'Attaque des Titans")
-    expect(candidatCorrespondant(candidats, { title: 'Ooku', attributes: {} })?.title).toBe('Ōoku')
+    expect(candidatCorrespondant(candidats, { title: 'Ooku', attributes: { bggId: '7' } })?.title).toBe('Ōoku')
   })
 
   it('does not go as far as ignoring punctuation', () => {

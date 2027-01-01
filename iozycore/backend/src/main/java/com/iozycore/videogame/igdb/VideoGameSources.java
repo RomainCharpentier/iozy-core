@@ -38,6 +38,11 @@ public class VideoGameSources implements CategorySources {
     }
 
     @Override
+    public String shopWords() {
+        return "nintendo|switch|wii|[23]ds|game ?boy|game ?cube|play ?station|ps[1-5]|xbox|sega|video ?game|jeu vid[ée]o";
+    }
+
+    @Override
     public List<MetadataSource> sources() {
         return Stream.concat(configured ? Stream.of(IGDB) : Stream.empty(), GENERAL.stream()).toList();
     }

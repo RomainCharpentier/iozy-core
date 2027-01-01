@@ -107,6 +107,7 @@ export const queryKeys = {
   },
   entityTypes: {
     all: ['entityTypes'] as const,
+    sources: ['entityTypes', 'sources'] as const,
   },
   /** The to-buy page (batch 216): the list, the month spent and the budget. */
   purchases: {

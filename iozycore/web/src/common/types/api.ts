@@ -341,8 +341,10 @@ export interface EntityTypeDto {
   iconKey: string | null
   /** Cover format (see UNIVERSE_ASPECTS) - null = default format of the type. */
   aspectKey: string | null
-  /** The outside sources of this category, in the order they are asked. Empty for a type of one's own. */
+  /** The outside sources of this category, in the order they are asked; for a type of one's own, the ones it may tick. */
   sources: SourceSwitchDto[]
+  /** A universe of the app, which knows its own elements; a type of one's own takes a list to tick. */
+  builtIn: boolean
 }
 
 export interface SourceSwitchDto {
@@ -359,6 +361,8 @@ export interface CreateEntityTypeRequest {
   colorKey?: string
   iconKey?: string
   aspectKey?: string
+  /** The codes of the sources it ticks (see listSourcesToTick). */
+  enabledSources?: string[]
 }
 
 /** The code can never be changed after creation (see EntityTypeService on the backend side). */
@@ -373,6 +377,8 @@ export interface UpdateEntityTypeRequest {
   aspectKey?: string
   /** The codes of the sources switched off. Absent = left as they are. */
   disabledSources?: string[]
+  /** For a type of one's own: the sources it ticks. Absent = left as they are. */
+  enabledSources?: string[]
 }
 
 export interface BggImportResult {

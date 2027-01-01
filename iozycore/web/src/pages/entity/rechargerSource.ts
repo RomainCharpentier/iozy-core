@@ -1,5 +1,5 @@
 import { COVER_IMAGE_ATTRIBUTE_KEY, coverImageUrlFrom } from '@/common/lib/coverImage'
-import { CLES_IDENTIFIANT, texte } from '@/common/lib/sourceDetails'
+import { identifiantsSource, otherSourceWork, sameSourceWork, texte } from '@/common/lib/sourceDetails'
 import type { MetadataCandidateDto } from '@/common/types/api'
 
 /**
@@ -46,31 +46,27 @@ function normaliser(titre: string): string {
  * Which of these candidates IS this work?
  *
  * The provider id first (malId/igdbId/bggId, already stored since
- * the add): it is the only safe match. Failing that, the exact title, ignoring
- * accents and case - never an "approximately" match, which would quietly copy
+ * the add): it is the only safe match. Failing that, for a source that gives no
+ * id, the exact title, ignoring accents and case - never an "approximately" match, which would quietly copy
  * the information of a spin-off onto the parent series.
  */
 export function candidatCorrespondant(
   candidats: MetadataCandidateDto[],
   oeuvre: OeuvreARecharger,
 ): MetadataCandidateDto | null {
-  const identifiants = CLES_IDENTIFIANT.map((cle) => texte(oeuvre.attributes[cle])).filter(
-    (valeur): valeur is string => valeur !== null,
+  const identifiants = Object.values(identifiantsSource(oeuvre.attributes))
+  const parIdentifiant = candidats.find(
+    (candidat) => identifiants.includes(candidat.externalId) || sameSourceWork(candidat.attributes, oeuvre.attributes),
   )
-  if (identifiants.length > 0) {
-    const parIdentifiant = candidats.find(
-      (candidat) =>
-        identifiants.includes(candidat.externalId) ||
-        CLES_IDENTIFIANT.some((cle) => {
-          const valeur = texte(candidat.attributes[cle])
-          return valeur !== null && identifiants.includes(valeur)
-        }),
-    )
-    if (parIdentifiant) return parIdentifiant
+  if (parIdentifiant) return parIdentifiant
+  // Typed by hand: only the same barcode links it without asking (see LinkToSource).
+  if (identifiants.length === 0) {
+    const code = texte(oeuvre.attributes.barcode)
+    return candidats.find((candidat) => code !== null && texte(candidat.attributes.barcode) === code) ?? null
   }
 
   const titre = normaliser(oeuvre.title)
-  return candidats.find((candidat) => normaliser(candidat.title) === titre) ?? null
+  return candidats.find((candidat) => normaliser(candidat.title) === titre && !otherSourceWork(candidat.attributes, oeuvre.attributes)) ?? null
 }
 
 /**

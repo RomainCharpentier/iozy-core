@@ -40,6 +40,12 @@ public class MangaSources implements CategorySources {
         return Optional.of(new KnownWorkKeys("MANGA", "malId", "startYear", false, "mangaka"));
     }
 
+    /** They read a book as the volume of a series, and its author as a mangaka. */
+    @Override
+    public boolean lendsItsSources() {
+        return false;
+    }
+
     @Override
     public List<MetadataSource> sources() {
         return Stream.of(ANILIST, JIKAN, MYANIMELIST, BNF, GOOGLE_BOOKS, OPEN_LIBRARY)

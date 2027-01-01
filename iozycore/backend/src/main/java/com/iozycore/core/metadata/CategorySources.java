@@ -2,6 +2,7 @@ package com.iozycore.core.metadata;
 
 import com.iozycore.core.domain.catalog.EntityType;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +14,24 @@ import java.util.Optional;
 public interface CategorySources {
 
     List<MetadataSource> sources();
+
+    /** A category of one's own may tick these sources. Not the ones that only know how to read one universe. */
+    default boolean lendsItsSources() {
+        return true;
+    }
+
+    /** How a shop names an object of this universe ("Nintendo Switch"), a regular expression; empty when it has no word for it. */
+    default String shopWords() {
+        return "";
+    }
+
+    /** What a category of one's own may tick, each source once. */
+    static List<MetadataSource> lent(List<CategorySources> universes) {
+        Map<String, MetadataSource> byCode = new LinkedHashMap<>();
+        universes.stream().filter(CategorySources::lendsItsSources).flatMap(universe -> universe.sources().stream())
+                .forEach(source -> byCode.putIfAbsent(source.code(), source));
+        return List.copyOf(byCode.values());
+    }
 
     /**
      * Where Wikidata keeps the ids of this universe, by attribute key: {@code {"bggId": "wdt:P2339"}}. It gives

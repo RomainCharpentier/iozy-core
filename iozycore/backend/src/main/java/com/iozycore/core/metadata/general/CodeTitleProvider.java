@@ -9,6 +9,7 @@ import com.iozycore.core.metadata.CategorySources;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
 import com.iozycore.core.metadata.SourceUnavailableException;
+import com.iozycore.core.metadata.TtlCache;
 import com.iozycore.core.metadata.general.CodeTitleSource.CodeTitle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +17,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -44,6 +46,8 @@ public class CodeTitleProvider implements BarcodeMetadataProvider {
     private final List<CodeTitleSource> codeSources;
     private final List<MetadataProvider> providers;
     private final List<CategorySources> universes;
+    /** One scan asks several categories: the shop is asked once. */
+    private final TtlCache<String, Optional<CodeTitle>> titles = new TtlCache<>(Duration.ofHours(1), 500);
 
     @Override
     public boolean supports(EntityType entityType) {
@@ -59,17 +63,20 @@ public class CodeTitleProvider implements BarcodeMetadataProvider {
     @Override
     public BarcodeLookup lookupDetailed(EntityType type, String barcode) {
         String code = Barcodes.normalize(barcode).orElse(null);
+        boolean book = code != null && (code.startsWith("978") || code.startsWith("979"));
         // A book is never a game: its ISBN would only find the novel of the same name.
-        if (code == null || code.startsWith("978") || code.startsWith("979")) {
+        if (code == null || book && type.enabledSources().isEmpty()) {
             return BarcodeLookup.absent();
         }
         boolean everyoneAnswered = true;
         for (CodeTitleSource source : codeSources) {
-            if (!CategorySources.feeds(universes, source.sourceCode(), type)) {
+            // BnfWorks already asked the BnF for a category of one's own.
+            boolean asked = source instanceof BnfCodeTitles && !type.enabledSources().isEmpty();
+            if (asked || !CategorySources.feeds(universes, source.sourceCode(), type)) {
                 continue;
             }
             try {
-                Optional<MetadataCandidate> found = source.titleOf(code).flatMap(title -> work(type, title, source));
+                Optional<MetadataCandidate> found = titleOf(source, code).filter(title -> !ofAnotherUniverse(type, title)).flatMap(title -> work(type, title, source));
                 if (found.isPresent()) {
                     return BarcodeLookup.found(withCode(found.get(), code));
                 }
@@ -79,6 +86,30 @@ public class CodeTitleProvider implements BarcodeMetadataProvider {
             }
         }
         return everyoneAnswered ? BarcodeLookup.absent() : BarcodeLookup.unavailable();
+    }
+
+    private Optional<CodeTitle> titleOf(CodeTitleSource source, String code) {
+        String key = source.sourceCode() + " " + code;
+        return titles.get(key).orElseGet(() -> {
+            Optional<CodeTitle> title = source.titleOf(code);
+            titles.put(key, title);
+            return title;
+        });
+    }
+
+    /** "Catan Board Game" is not the video game of the same name. */
+    private boolean ofAnotherUniverse(EntityType type, CodeTitle title) {
+        return universes.stream().noneMatch(universe -> speaksOf(universe, title) && covers(universe, type))
+                && universes.stream().anyMatch(universe -> speaksOf(universe, title) && !covers(universe, type));
+    }
+
+    private static boolean covers(CategorySources universe, EntityType type) {
+        return !type.enabledSources().isEmpty() || universe.sources().stream().anyMatch(source -> source.typeCode().equals(type.code()));
+    }
+
+    private static boolean speaksOf(CategorySources universe, CodeTitle title) {
+        return !universe.shopWords().isEmpty()
+                && java.util.regex.Pattern.compile("(?i)\\b(?:" + universe.shopWords() + ")\\b").matcher(title.title()).find();
     }
 
     private Optional<MetadataCandidate> work(EntityType type, CodeTitle title, CodeTitleSource source) {

@@ -120,6 +120,32 @@ class GeneralSourcesTest {
     }
 
     @Test
+    void a_board_game_is_not_the_video_game_of_the_same_name() {
+        EntityType videoGames = new EntityType(UUID.randomUUID(), "VIDEO_GAME", "Jeux vidéo", Set.of(), Set.of());
+        CategorySources video = new CategorySources() {
+            @Override
+            public List<MetadataSource> sources() {
+                return List.of(new MetadataSource("VIDEO_GAME", "UPCITEMDB", "UPCitemdb"));
+            }
+        };
+        MetadataProvider igdb = new MetadataProvider() {
+            @Override
+            public boolean supports(EntityType type) {
+                return true;
+            }
+
+            @Override
+            public List<MetadataCandidate> search(String query) {
+                return List.of(work("Catan", "1"));
+            }
+        };
+        CodeTitleProvider provider = new CodeTitleProvider(List.of(source("UPCITEMDB", new CodeTitle("Catan Board Game", "Kosmos", false))),
+                List.of(igdb), List.of(video, new com.iozycore.boardgame.bgg.BoardGameSources("")));
+
+        assertThat(provider.lookupDetailed(videoGames, "0824968717912").knownAbsent()).isTrue();
+    }
+
+    @Test
     void the_words_of_a_shop_are_taken_off_a_title() {
         assertThat(CodeTitleProvider.withoutShopWords(new CodeTitle("Mario Kart 8 Deluxe - Nintendo Switch Game", "Nintendo", false)))
                 .isEqualTo("Mario Kart 8 Deluxe");
@@ -131,14 +157,41 @@ class GeneralSourcesTest {
 
     @Test
     void reads_the_title_of_a_bnf_record_and_of_a_shop_article() {
-        assertThat(BnfCodeTitles.parse("""
-                <r xmlns:mxc="info:lc/xmlns/marcxchange-v2"><mxc:datafield tag="200"><mxc:subfield code="a">The \u0098legend\u009c of Zelda</mxc:subfield>
-                <mxc:subfield code="b">Ressource</mxc:subfield><mxc:subfield code="i">Breath of the wild</mxc:subfield></mxc:datafield></r>"""))
+        assertThat(BnfCodeTitles.title(BnfRecords.parse("""
+                <r xmlns:mxc="info:lc/xmlns/marcxchange-v2"><mxc:record id="ark:/12148/cb1"><mxc:datafield tag="200"><mxc:subfield code="a">The \u0098legend\u009c of Zelda</mxc:subfield>
+                <mxc:subfield code="b">Ressource</mxc:subfield><mxc:subfield code="i">Breath of the wild</mxc:subfield></mxc:datafield></mxc:record></r>""")))
                 .contains(new CodeTitle("The legend of Zelda Breath of the wild", "", true));
-        assertThat(BnfCodeTitles.parse("<r/>")).isEmpty();
+        assertThat(BnfCodeTitles.title(BnfRecords.parse("<r/>"))).isEmpty();
         assertThat(UpcItemDbCodeTitles.parse("{\"items\":[{\"title\":\"Catan\",\"brand\":\"Kosmos\"}]}"))
                 .contains(new CodeTitle("Catan", "Kosmos", false));
         assertThat(UpcItemDbCodeTitles.parse("{\"items\":[]}")).isEmpty();
+    }
+
+    @Test
+    void the_bnf_finds_any_object_for_a_category_of_ones_own() {
+        List<BnfRecords.BnfRecord> records = BnfRecords.parse("""
+                <r xmlns:mxc="info:lc/xmlns/marcxchange-v2">
+                <mxc:record id="ark:/12148/cb42284376s"><mxc:datafield tag="073"><mxc:subfield code="a">3384442032803</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="200"><mxc:subfield code="a">Le fabuleux destin d'Amélie Poulain</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="210"><mxc:subfield code="c">TF1 vidéo [éd., distrib.]</mxc:subfield><mxc:subfield code="d">[DL 2010]</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="702"><mxc:subfield code="a">Jeunet</mxc:subfield><mxc:subfield code="b">Jean-Pierre</mxc:subfield></mxc:datafield></mxc:record>
+                <mxc:record id="ark:/12148/cb37127367q"><mxc:datafield tag="200"><mxc:subfield code="a">Blacksad</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="210"><mxc:subfield code="d">2000-</mxc:subfield></mxc:datafield></mxc:record></r>""").records();
+        BnfWorks bnf = new BnfWorks() {
+            @Override
+            List<BnfRecords.BnfRecord> ask(String query) {
+                return records;
+            }
+        };
+        EntityType films = new EntityType(UUID.randomUUID(), "FILM", "Films", Set.of(), Set.of()).withEnabledSources(Set.of("BNF"));
+
+        assertThat(bnf.supports(films)).isTrue();
+        assertThat(bnf.supports(GAMES)).isFalse();
+        // The record of a whole series is not an object one owns.
+        assertThat(bnf.search("amélie")).singleElement().satisfies(film -> assertThat(film.attributes()).isEqualTo(Map.of(
+                "bnfId", "cb42284376s", "author", "Jean-Pierre Jeunet", "publisher", "TF1 vidéo", "yearPublished", "2010",
+                "barcode", "3384442032803")));
+        assertThat(bnf.lookupDetailed("3384442032803").candidate().externalId()).isEqualTo("cb42284376s");
     }
 
     private static CodeTitleSource source(String code, CodeTitle title) {

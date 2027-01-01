@@ -15,5 +15,7 @@ export function creatorFrom(attributes: Record<string, unknown> | undefined): st
   // A board game's designers, from BGG (batch 160).
   const designers = attributes?.designers
   if (typeof designers === 'string' && designers.length > 0) return designers
+  const author = attributes?.author
+  if (typeof author === 'string' && author.length > 0) return author
   return null
 }

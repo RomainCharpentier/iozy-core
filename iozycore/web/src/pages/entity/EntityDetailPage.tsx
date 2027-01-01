@@ -78,6 +78,8 @@ import { WorkBoard } from './WorkBoard'
 import { TotalOeuvre, WorkCount } from './WorkCount'
 import { RelatedWorks } from './RelatedWorks'
 import { LikedWith } from './LikedWith'
+import { ChecklistSection } from './ChecklistSection'
+import { LinkToSource } from './LinkToSource'
 import { VoletFiche } from './VoletFiche'
 import { AjoutDirect } from './AjoutDirect'
 import {
@@ -1649,6 +1651,10 @@ export function EntityDetailPage() {
               relationshipsTo={relToQuery.data ?? []}
             />
           </Carte>
+          {!estInvite && entityType?.hasMetadataProvider && Object.keys(identifiantsSource(entity.attributes)).length === 0 && (
+            <LinkToSource work={entity} />
+          )}
+          {!estInvite && entityType?.builtIn === false && <ChecklistSection entityId={entityId} />}
           {/* Always there, unlike the old covers button that
               only appeared when something was missing: a work whose images
               are all in place still has information to ask again

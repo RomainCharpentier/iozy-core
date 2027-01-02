@@ -72,6 +72,10 @@ public class KnownAlbums {
         return Optional.ofNullable(byId.get(id)).map(Series::albums).orElse(List.of());
     }
 
+    Optional<String> startYear(String id) {
+        return Optional.ofNullable(byId.get(id)).map(series -> (String) series.attributes().get("startYear"));
+    }
+
     /**
      * What the BnF answered today, with the albums and the barcodes it does not give. The shipped numbers were checked: an
      * album the BnF puts elsewhere ("Achille Talon" is one or two off) stays where it is. A list marked as whole takes none:

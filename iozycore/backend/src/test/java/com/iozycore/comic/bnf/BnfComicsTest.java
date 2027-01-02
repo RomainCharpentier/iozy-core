@@ -154,6 +154,12 @@ class BnfComicsTest {
     }
 
     @Test
+    void a_series_found_bears_the_shipped_year() {
+        assertThat(bnf("{\"cb34307115x\": {\"title\": \"Thorgal\", \"startYear\": \"1977\", \"albums\": []}}").search("Thorgal").getFirst().attributes())
+                .containsEntry("startYear", "1977");
+    }
+
+    @Test
     void a_series_found_shows_the_first_cover_its_shipped_albums_have() {
         BnfComics comics = bnf("""
             {"cb34307115x": {"title": "Thorgal", "albums": [{"number": 1}, {"number": 2, "cover": "two"}, {"number": 3, "cover": "three"}]}}""");

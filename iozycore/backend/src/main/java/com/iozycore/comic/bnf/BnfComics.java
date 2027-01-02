@@ -254,12 +254,13 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
         return "bib.title all \"" + BnfRecords.words(TexteRecherche.normaliser(title)).replace(" et ", " ") + "\"";
     }
 
-    private static MetadataCandidate candidate(ComicSeries series, BnfRecord album) {
+    private MetadataCandidate candidate(ComicSeries series, BnfRecord album) {
         Map<String, Object> attributes = new HashMap<>();
         attributes.put(ID, series.id());
         attributes.put("author", String.join(", ", series.authors().stream().limit(2).toList()));
         attributes.put("publisher", series.publisher());
-        attributes.put("startYear", series.startYear());
+        // The record of "XIII" says 2003, one of its albums 1991.
+        attributes.put("startYear", shipped.startYear(series.id()).orElse(series.startYear()));
         attributes.values().removeIf(""::equals);
         Integer number = series.alone() ? Integer.valueOf(1) : album == null ? null : album.number();
         return new MetadataCandidate(BnfCodeTitles.CODE, series.id(), series.title(), album == null ? null : album.coverUrl(), attributes,

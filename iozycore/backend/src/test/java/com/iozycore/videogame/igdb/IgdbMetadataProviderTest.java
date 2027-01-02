@@ -1,12 +1,15 @@
 package com.iozycore.videogame.igdb;
 
 import com.iozycore.core.metadata.MetadataCandidate;
+import com.iozycore.core.metadata.SourceUnavailableException;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class IgdbMetadataProviderTest {
 
@@ -84,6 +87,52 @@ class IgdbMetadataProviderTest {
                 """;
 
         assertThat(new IgdbMetadataProvider(null).parse(body).get(0).attributes()).doesNotContainKey("publisher");
+    }
+
+    /** IGDB, with what it answers to the names and to its own search. */
+    private static IgdbMetadataProvider answering(String named, String searched, List<String> asked) {
+        return new IgdbMetadataProvider(null) {
+            @Override
+            String post(String url, String body) {
+                synchronized (asked) {
+                    asked.add(body);
+                }
+                String answer = body.startsWith("search") ? searched : named;
+                if (answer == null) {
+                    throw new SourceUnavailableException("IGDB answered 429");
+                }
+                return answer;
+            }
+        };
+    }
+
+    @Test
+    void a_game_is_found_by_its_translated_name_which_the_search_of_igdb_ignores() {
+        List<String> asked = new ArrayList<>();
+        String goblet = "[{\"id\": 3942, \"name\": \"Harry Potter and the Goblet of Fire\"}]";
+        String translated = """
+                [{"name": "named", "result": []},
+                 {"name": "translated", "result": [{"id": 7, "game": {"id": 3942, "name": "Harry Potter and the Goblet of Fire"}}]}]""";
+
+        assertThat(answering(translated, "[]", asked).search("Harry Potter :  la \"Coupe*")).extracting(MetadataCandidate::externalId).containsExactly("3942");
+        assertThat(asked).hasSize(2).anyMatch(body -> body.contains("name ~ \"Harry Potter: la Coupe\"* & game.game_type") && body.contains("game.cover.url,game.platforms.name"));
+        // Found twice, it is listed once.
+        assertThat(answering(translated, goblet, asked).search("goblet")).hasSize(1);
+    }
+
+    @Test
+    void one_answer_of_igdb_is_enough_and_none_is_a_silence() {
+        String game = "[{\"id\": 1, \"name\": \"Diablo\"}]";
+
+        assertThat(answering(null, game, new ArrayList<>()).search("diablo")).hasSize(1);
+        assertThat(answering(game, null, new ArrayList<>()).search("diablo")).hasSize(1);
+        assertThatThrownBy(() -> answering(null, null, new ArrayList<>()).search("diablo")).isInstanceOf(SourceUnavailableException.class);
+    }
+
+    @Test
+    void the_details_bring_the_cover_of_a_game_found_without_it() throws Exception {
+        assertThat(new IgdbMetadataProvider(null).parseDetails(SAMPLE_RESPONSE))
+                .containsEntry("coverImageUrl", "https://images.igdb.com/igdb/image/upload/t_cover_big/co3p2d.jpg");
     }
 
     @Test

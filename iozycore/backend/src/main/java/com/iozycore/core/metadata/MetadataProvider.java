@@ -15,7 +15,10 @@ public interface MetadataProvider {
 
     boolean supports(EntityType entityType);
 
-    /** Must never throw an exception for a network outage: see MetadataSearchService. */
+    /**
+     * @throws SourceUnavailableException when the source did not answer: the others still do, and the silence is
+     *                                    not remembered as "no such work" (see MetadataSearchService)
+     */
     List<MetadataCandidate> search(String query);
 
     /**

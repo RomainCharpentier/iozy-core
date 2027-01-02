@@ -22,8 +22,14 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.stream.Stream;
 
 /**
  * Queries the IGDB API (v4, JSON + Apicalypse query language), which
@@ -44,12 +50,23 @@ import java.util.Map;
 public class IgdbMetadataProvider implements MetadataProvider {
 
     private static final String GAMES_URL = "https://api.igdb.com/v4/games";
+    private static final String MULTI_URL = "https://api.igdb.com/v4/multiquery";
     private static final String COMPANY_AND_PLATFORM_FIELDS =
             "platforms.name,involved_companies.publisher,involved_companies.developer,involved_companies.company.name";
     private static final String SEARCH_BODY =
             "search \"%s\"; fields name,first_release_date,cover.url," + COMPANY_AND_PLATFORM_FIELDS + "; limit 10;";
+    /**
+     * The games of this name or translated name, the best known first, without their add-ons and special editions.
+     * The search of IGDB alone answers nothing to "Harry Potter et la Coupe de feu", and ten other games to "Diablo".
+     */
+    private static final String NAMED_BODY = """
+            query games "named" { fields name,first_release_date,cover.url,%2$s;
+              where name ~ "%1$s"* & game_type = (0,4,8,9,10) & version_parent = null; sort total_rating_count desc; limit 10; };
+            query alternative_names "translated" { fields %3$s;
+              where name ~ "%1$s"* & game.game_type = (0,4,8,9,10) & game.version_parent = null; limit 20; };
+            """;
     private static final String DETAILS_BODY =
-            "where id = %s; fields first_release_date," + COMPANY_AND_PLATFORM_FIELDS + "; limit 1;";
+            "where id = %s; fields first_release_date,cover.url," + COMPANY_AND_PLATFORM_FIELDS + "; limit 1;";
 
     @Value("${igdb.client-id:}")
     private String clientId;
@@ -59,39 +76,73 @@ public class IgdbMetadataProvider implements MetadataProvider {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ExecutorService sideBySide = Executors.newVirtualThreadPerTaskExecutor();
 
     @Override
     public boolean supports(EntityType entityType) {
         return VideoGameSources.IGDB.feeds(entityType);
     }
 
+    /** Two questions side by side. One answer is enough; without any, IGDB is silent. */
     @Override
     public List<MetadataCandidate> search(String query) {
-        try {
-            String accessToken = tokenProvider.getAccessToken();
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(GAMES_URL))
-                    .timeout(Duration.ofSeconds(8))
-                    .header("Client-ID", clientId)
-                    .header("Authorization", "Bearer " + accessToken)
-                    .POST(HttpRequest.BodyPublishers.ofString(
-                            SEARCH_BODY.formatted(query.replace("\"", "'"))))
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                log.warn("IGDB answered {} for the query '{}'", response.statusCode(), query);
-                return List.of();
+        // Inside quotes for IGDB, and without the French space before a colon.
+        String words = query.replaceAll("[\"\\\\*]", " ").replaceAll("\\s+:", ":").replaceAll("\\s+", " ").trim();
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        String fields = COMPANY_AND_PLATFORM_FIELDS;
+        String named = NAMED_BODY.formatted(words, fields, ("name,first_release_date,cover.url," + fields).replaceAll("(^|,)", "$1game."));
+        List<CompletableFuture<List<MetadataCandidate>>> answers = Stream.of(
+                        CompletableFuture.supplyAsync(() -> games(MULTI_URL, named), sideBySide),
+                        CompletableFuture.supplyAsync(() -> games(GAMES_URL, SEARCH_BODY.formatted(words)), sideBySide)).toList();
+        Map<String, MetadataCandidate> byId = new LinkedHashMap<>();
+        SourceUnavailableException silence = null;
+        for (CompletableFuture<List<MetadataCandidate>> answer : answers) {
+            try {
+                answer.join().forEach(game -> byId.putIfAbsent(game.externalId(), game));
+            } catch (CompletionException e) {
+                log.warn("IGDB for '{}': {}", query, e.getMessage());
+                silence = new SourceUnavailableException(e.getMessage(), e);
             }
+        }
+        if (byId.isEmpty() && silence != null) {
+            throw silence;
+        }
+        return List.copyOf(byId.values());
+    }
 
-            return parse(response.body());
-        } catch (IgdbUnavailableException e) {
-            log.warn("IGDB unavailable for the query '{}': {}", query, e.getMessage());
-            return List.of();
+    /** One call to IGDB; the tests answer in its place. */
+    String post(String url, String body) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(8))
+                .header("Client-ID", clientId)
+                .header("Authorization", "Bearer " + tokenProvider.getAccessToken())
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        // Four calls a second, and a search is two: the next second has room.
+        for (int again = 0; response.statusCode() == 429 && again < 2; again++) {
+            Thread.sleep(500);
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        }
+        if (response.statusCode() != 200) {
+            throw new SourceUnavailableException("IGDB answered " + response.statusCode());
+        }
+        return response.body();
+    }
+
+    private List<MetadataCandidate> games(String url, String body) {
+        try {
+            return parse(post(url, body));
+        } catch (SourceUnavailableException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new SourceUnavailableException("IGDB call interrupted");
         } catch (Exception e) {
-            log.warn("Call to IGDB failed for '{}': {}", query, e.getMessage());
-            return List.of();
+            throw new SourceUnavailableException("IGDB call failed: " + e.getMessage(), e);
         }
     }
 
@@ -106,18 +157,7 @@ public class IgdbMetadataProvider implements MetadataProvider {
             return Map.of();
         }
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(GAMES_URL))
-                    .timeout(Duration.ofSeconds(8))
-                    .header("Client-ID", clientId)
-                    .header("Authorization", "Bearer " + tokenProvider.getAccessToken())
-                    .POST(HttpRequest.BodyPublishers.ofString(DETAILS_BODY.formatted(igdbId.toString().trim())))
-                    .build();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                throw new SourceUnavailableException("IGDB answered " + response.statusCode());
-            }
-            return parseDetails(response.body());
+            return parseDetails(post(GAMES_URL, DETAILS_BODY.formatted(igdbId.toString().trim())));
         } catch (SourceUnavailableException e) {
             throw e;
         } catch (InterruptedException e) {
@@ -136,6 +176,11 @@ public class IgdbMetadataProvider implements MetadataProvider {
         Map<String, Object> details = new HashMap<>();
         putReleaseDate(root.get(0), details);
         putPlatformsAndCompanies(root.get(0), details);
+        // A game found by its French name alone comes without its cover.
+        String cover = normalizeCoverUrl(root.get(0).path("cover").path("url").asString(null));
+        if (cover != null) {
+            details.put("coverImageUrl", cover);
+        }
         details.remove("platform");
         details.remove("studio");
         return details;
@@ -145,7 +190,11 @@ public class IgdbMetadataProvider implements MetadataProvider {
         JsonNode root = objectMapper.readTree(body);
         List<MetadataCandidate> candidates = new ArrayList<>();
 
-        for (JsonNode item : root) {
+        List<JsonNode> games = new ArrayList<>();
+        // Several questions at once come back as "result" lists; a translated name holds its game.
+        root.forEach(one -> (one.has("result") ? one.path("result") : List.of(one))
+                .forEach(game -> games.add(game.path("game").isObject() ? game.path("game") : game)));
+        for (JsonNode item : games) {
             String igdbId = item.path("id").asString("");
             String title = item.path("name").asString("");
             String imageUrl = normalizeCoverUrl(item.path("cover").path("url").asString(null));

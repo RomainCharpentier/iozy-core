@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
@@ -170,10 +171,13 @@ public class MetadataSearchService {
      * until it is quick again: it is still asked each time, so it comes back by itself. When the others
      * found nothing, the slow ones are waited for: their answer is then the only one.
      *
-     * <p>Only the complete answer is cached, when the last source is done: the next identical search has it.
+     * <p>Only the complete answer is cached, when the last source is done: the next identical search has it. A
+     * source that failed is asked again: BGG refuses a caller for a minute, and every game typed then was
+     * "not found" for fifteen (measured on 2027-01-02, 71 searches out of 110).
      */
     private List<MetadataCandidate> askAll(EntityType entityType, String query, String cacheKey) {
         long start = System.nanoTime();
+        AtomicBoolean everyoneAnswered = new AtomicBoolean(true);
         Map<MetadataProvider, CompletableFuture<List<MetadataCandidate>>> answers = new LinkedHashMap<>();
         for (MetadataProvider provider : providers) {
             if (provider.supports(entityType)) {
@@ -185,13 +189,16 @@ public class MetadataSearchService {
                     return found;
                 }, sideBySide).exceptionally(e -> {
                     log.warn("{} failed for '{}': {}", provider.getClass().getSimpleName(), query, e.getMessage());
+                    everyoneAnswered.set(false);
                     return List.of();
                 }));
             }
         }
         CompletableFuture<List<MetadataCandidate>> complete = allOf(answers.values()).thenApply(done -> {
             List<MetadataCandidate> all = merge(answers.values());
-            searchCache.put(cacheKey, all);
+            if (everyoneAnswered.get()) {
+                searchCache.put(cacheKey, all);
+            }
             return all;
         });
 

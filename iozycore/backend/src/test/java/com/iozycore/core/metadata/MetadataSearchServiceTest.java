@@ -174,6 +174,30 @@ class MetadataSearchServiceTest {
     }
 
     @Test
+    void a_source_that_was_down_is_asked_again_instead_of_being_remembered_as_knowing_nothing() {
+        boolean[] down = {true};
+        MetadataProvider source = new MetadataProvider() {
+            @Override
+            public boolean supports(EntityType entityType) {
+                return true;
+            }
+
+            @Override
+            public List<MetadataCandidate> search(String query) {
+                if (down[0]) {
+                    throw new SourceUnavailableException("429");
+                }
+                return List.of(candidate("Ligretto"));
+            }
+        };
+        MetadataSearchService service = new MetadataSearchService(List.of(source), List.of(), new CatalogSearchService(new FakeEntityRepository(List.of())));
+
+        assertThat(service.search(MANGA, "ligretto")).isEmpty();
+        down[0] = false;
+        assertThat(service.search(MANGA, "ligretto")).hasSize(1);
+    }
+
+    @Test
     void does_not_call_the_barcode_provider_again_for_a_repeated_identical_barcode() {
         FakeEntityRepository repository = new FakeEntityRepository(List.of());
         FakeBarcodeProvider barcodeProvider = new FakeBarcodeProvider(candidate("Naruto"));

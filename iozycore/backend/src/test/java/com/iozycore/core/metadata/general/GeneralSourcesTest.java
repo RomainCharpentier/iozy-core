@@ -75,6 +75,32 @@ class GeneralSourcesTest {
     }
 
     @Test
+    void wikidata_finds_the_work_of_a_french_name_no_source_gave() {
+        List<String> asked = new ArrayList<>();
+        WikidataTitles wikidata = new WikidataTitles(List.of(UNIVERSE)) {
+            @Override
+            String ask(String query) {
+                asked.add(query);
+                return query.contains("gsrsearch") ? """
+                        {"results": {"bindings": [
+                          {"work": {"value": "Q1"}, "id": {"value": "24480"}, "fr": {"value": "Les Piliers de la Terre"}, "en": {"value": "The Pillars of the Earth"}},
+                          {"work": {"value": "Q1"}, "id": {"value": "902"}, "fr": {"value": "Les Piliers de la Terre"}, "en": {"value": "The Pillars of the Earth"}}]}}""" : "{}";
+            }
+        };
+
+        List<MetadataCandidate> found = wikidata.complete(GAMES, "L'Les piliers de la \"Terre", List.of(work("Terra", "5")));
+
+        // Two ids for one game: the first one given.
+        assertThat(found).extracting(MetadataCandidate::title).containsExactly("Terra", "The Pillars of the Earth");
+        assertThat(found.get(1).attributes()).containsEntry("bggId", "902").containsEntry("titleFrench", "Les Piliers de la Terre");
+        assertThat(asked.get(1)).contains("\"les piliers de la terre haswbstatement:P2339\"");
+        int calls = asked.size();
+        wikidata.complete(GAMES, "les piliers de la terre", List.of());
+        wikidata.complete(GAMES, "Terra", List.of(work("Terra", "5")));
+        assertThat(asked).as("kept, and not asked when the work is there").hasSize(calls);
+    }
+
+    @Test
     void a_silent_wikidata_leaves_the_search_as_it_is_and_no_strange_id_reaches_the_query() {
         Wikidata wikidata = new Wikidata();
         wikidata.silent = true;

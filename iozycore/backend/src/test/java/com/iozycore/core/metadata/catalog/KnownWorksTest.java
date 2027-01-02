@@ -36,8 +36,14 @@ class KnownWorksTest {
                     .containsEntry("bggId", "9209").containsEntry("titleFrench", "Les Aventuriers du Rail")
                     .containsEntry("yearPublished", "2004"));
         }
-        assertThat(WORKS.complete(VIDEO_GAME, "resident evil 4", List.of())).singleElement().satisfies(work ->
-                assertThat(work.attributes()).containsEntry("releaseDate", "2005-01-11"));
+        // The game of 2005 and the one of 2023, told apart by their dates.
+        assertThat(WORKS.complete(VIDEO_GAME, "resident evil 4", List.of())).extracting(work -> work.attributes().get("releaseDate"))
+                .contains("2005-01-11").hasSize(2);
+        // No source finds these two by the name on their box.
+        assertThat(WORKS.complete(VIDEO_GAME, "dragon quest viii l'odyssée du roi maudit", List.of())).singleElement().satisfies(work ->
+                assertThat(work.attributes()).containsEntry("igdbId", "1819"));
+        assertThat(WORKS.complete(BOARD_GAME, "blanc manger coco", List.of())).singleElement().satisfies(work ->
+                assertThat(work.attributes()).containsEntry("bggId", "193328"));
         // By the name of the anime, when the French books bear another one.
         for (String query : List.of("ippo", "hajime no ippo")) {
             assertThat(WORKS.complete(type("MANGA"), query, List.of())).anySatisfy(work ->
@@ -60,7 +66,7 @@ class KnownWorksTest {
     }
 
     @Test
-    void the_shipped_file_has_five_hundred_works_each_named_once() throws Exception {
+    void the_shipped_file_has_its_works_each_named_once() throws Exception {
         JsonNode file = new ObjectMapper().readTree(getClass().getResourceAsStream("/catalogue/known-works.json"));
         int count = 0;
         for (JsonNode type : file) {
@@ -71,6 +77,6 @@ class KnownWorksTest {
                 count++;
             }
         }
-        assertThat(count).isGreaterThan(500);
+        assertThat(count).isGreaterThan(2350);
     }
 }

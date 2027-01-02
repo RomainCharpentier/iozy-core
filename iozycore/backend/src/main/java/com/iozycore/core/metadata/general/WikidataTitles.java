@@ -16,12 +16,16 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The French title of a work, read on Wikidata (CC0, no key) from the id it has at another source. IGDB
@@ -35,6 +39,7 @@ import java.util.stream.Collectors;
 public class WikidataTitles implements MetadataProvider {
 
     public static final String CODE = "WIKIDATA";
+    private static final int SHORTEST = 3;
     public static final String LABEL = "Wikidata";
     /** The name a work has in the French shops. */
     public static final String FRENCH_TITLE = "titleFrench";
@@ -46,10 +51,22 @@ public class WikidataTitles implements MetadataProvider {
             OPTIONAL { ?work rdfs:label ?fr FILTER(lang(?fr) = "fr") }
             OPTIONAL { ?work rdfs:label ?mul FILTER(lang(?mul) = "mul") } }""";
 
+    /** The works whose French name has these words, as the search page of Wikidata finds them: accents and commas may be missing. */
+    private static final String NAMED = """
+            SELECT DISTINCT ?work ?id ?fr ?mul ?en WHERE { SERVICE wikibase:mwapi {
+            bd:serviceParam wikibase:endpoint "www.wikidata.org" ; wikibase:api "Generator" ; mwapi:generator "search" ;
+            mwapi:gsrsearch "%s haswbstatement:%s" ; mwapi:gsrlimit "20" . ?work wikibase:apiOutputItem mwapi:title . }
+            ?work %s ?id .
+            OPTIONAL { ?work rdfs:label ?fr FILTER(lang(?fr) = "fr") }
+            OPTIONAL { ?work rdfs:label ?mul FILTER(lang(?mul) = "mul") }
+            OPTIONAL { ?work rdfs:label ?en FILTER(lang(?en) = "en") } }""";
+
     private final List<CategorySources> universes;
     private final ObjectMapper objectMapper = new ObjectMapper();
     /** By "igdbId 7346"; an id without a French title is kept too, as "". */
     private final TtlCache<String, String> cache = new TtlCache<>(Duration.ofHours(24), 5000);
+    /** By "igdbId plantes contre zombies". */
+    private final TtlCache<String, List<MetadataCandidate>> namedCache = new TtlCache<>(Duration.ofHours(24), 500);
 
     @Override
     public boolean supports(EntityType entityType) {
@@ -61,13 +78,16 @@ public class WikidataTitles implements MetadataProvider {
         return false;
     }
 
-    /** Wikidata finds no work here: it only names the ones the other sources found. */
+    /** Alone, Wikidata makes nothing to search: see {@link #complete}. */
     @Override
     public List<MetadataCandidate> search(String query) {
         return List.of();
     }
 
-    /** Adds the French titles, in one call for the whole list. A silent Wikidata leaves the list as it is. */
+    /**
+     * Adds the French titles, in one call for the whole list, then the works of the French name that was typed
+     * when no source gave one. A silent Wikidata leaves the list as it is.
+     */
     @Override
     public List<MetadataCandidate> complete(EntityType entityType, String query, List<MetadataCandidate> candidates) {
         Map<String, TreeSet<String>> ids = new HashMap<>();
@@ -79,7 +99,49 @@ public class WikidataTitles implements MetadataProvider {
         } catch (SourceUnavailableException e) {
             log.warn("No French title: {}", e.getMessage());
         }
-        return candidates.stream().map(candidate -> named(candidate, titles)).toList();
+        List<MetadataCandidate> works = new ArrayList<>(candidates.stream().map(candidate -> named(candidate, titles)).toList());
+        // "L'Ordre du Phénix": Wikidata knows no word of one letter.
+        String words = TexteRecherche.normaliser(query).replaceAll("(^| )\\p{L}(?= |$)", "").trim();
+        if (words.length() >= SHORTEST && works.stream().noneMatch(work -> isNamed(work, TexteRecherche.normaliser(query)))) {
+            try {
+                universes.stream().filter(universe -> CategorySources.feeds(List.of(universe), CODE, entityType))
+                        .flatMap(universe -> universe.wikidataPaths().entrySet().stream())
+                        .flatMap(path -> worksNamed(words, path.getKey(), path.getValue()).stream())
+                        .filter(work -> works.stream().noneMatch(other -> SourceIds.same(other.attributes(), work.attributes())))
+                        .toList().forEach(works::add);
+            } catch (SourceUnavailableException e) {
+                log.warn("No work by its French title: {}", e.getMessage());
+            }
+        }
+        return works;
+    }
+
+    private static boolean isNamed(MetadataCandidate work, String words) {
+        return words.equals(TexteRecherche.normaliser(work.title()))
+                || words.equals(TexteRecherche.normaliser(String.valueOf(work.attributes().get(FRENCH_TITLE))));
+    }
+
+    /** @param words already without accents nor punctuation: nothing in it can end the query */
+    private List<MetadataCandidate> worksNamed(String words, String key, String path) {
+        return namedCache.get(key + " " + words).orElseGet(() -> {
+            // A game has one id per console at IGDB: the first one given is the game itself.
+            Map<String, JsonNode> rows = new LinkedHashMap<>();
+            for (JsonNode row : objectMapper.readTree(ask(NAMED.formatted(words, path.replaceFirst("^.*?(P\\d+).*$", "$1"), path))).path("results").path("bindings")) {
+                rows.merge(text(row, "work"), row, (one, other) -> Comparator.comparingInt((JsonNode r) -> text(r, "id").length())
+                        .thenComparing(r -> text(r, "id")).compare(one, other) <= 0 ? one : other);
+            }
+            List<MetadataCandidate> works = rows.values().stream().map(row -> {
+                String french = Stream.of("fr", "mul", "en").map(name -> text(row, name)).filter(name -> !name.isEmpty()).findFirst().orElse("");
+                String original = Stream.of("en", "mul", "fr").map(name -> text(row, name)).filter(name -> !name.isEmpty()).findFirst().orElse("");
+                return new MetadataCandidate(CODE, text(row, "id"), original, null, Map.of(key, text(row, "id"), FRENCH_TITLE, french));
+            }).filter(work -> !work.title().isEmpty()).toList();
+            namedCache.put(key + " " + words, works);
+            return works;
+        });
+    }
+
+    private static String text(JsonNode row, String name) {
+        return row.path(name).path("value").asString("");
     }
 
     private static MetadataCandidate named(MetadataCandidate candidate, Map<String, String> titles) {

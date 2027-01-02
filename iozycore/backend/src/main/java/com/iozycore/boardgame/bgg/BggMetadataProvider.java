@@ -3,6 +3,7 @@ package com.iozycore.boardgame.bgg;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
+import com.iozycore.core.metadata.SourceUnavailableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -84,14 +85,14 @@ public class BggMetadataProvider implements MetadataProvider {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                log.warn("BGG answered {} for the query '{}'", response.statusCode(), query);
-                return List.of();
+                throw new SourceUnavailableException("BGG answered " + response.statusCode());
             }
 
             return classerParPertinence(parse(response.body()), query);
+        } catch (SourceUnavailableException e) {
+            throw e;
         } catch (Exception e) {
-            log.warn("Call to BGG failed for '{}': {}", query, e.getMessage());
-            return List.of();
+            throw new SourceUnavailableException("Call to BGG failed: " + e.getMessage(), e);
         }
     }
 

@@ -93,8 +93,9 @@ public class KnownAlbums {
             if (shipped == null && !titles.contains(ComicSeries.key(live.title()))) {
                 albums.put(live.number(), live);
             } else if (shipped != null && ComicSeries.sameTitle(shipped, live)) {
-                albums.put(live.number(), live.codes().isEmpty()
-                        ? new ComicAlbum(live.number(), live.title(), shipped.codes(), live.year(), live.publisher(), live.coverUrl()) : live);
+                // Its barcodes were checked too: the BnF gives the one of a book of three albums to the first of them.
+                albums.put(live.number(), shipped.codes().isEmpty() ? live
+                        : new ComicAlbum(live.number(), live.title(), shipped.codes(), live.year(), live.publisher(), live.coverUrl()));
             }
         }
         return List.copyOf(albums.values());

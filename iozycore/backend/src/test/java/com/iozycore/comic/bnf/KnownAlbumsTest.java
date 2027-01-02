@@ -46,6 +46,18 @@ class KnownAlbumsTest {
         assertThat(codes).hasSizeGreaterThan(6500);
     }
 
+    @Test
+    void the_checked_barcodes_stay_when_the_bnf_answers() {
+        KnownAlbums shipped = new KnownAlbums(new ObjectMapper().readTree("""
+                {"cb34307115f": {"title": "Thorgal", "albums": [{"number": 1, "title": "Un", "codes": ["9782803600001"]}, {"number": 2, "title": "Deux"}]}}
+                """));
+
+        assertThat(shipped.completing("cb34307115f", List.of(new ComicAlbum(1, "Un", List.of("9782803600002"), "1980", "Le Lombard", "cover"),
+                new ComicAlbum(2, "Deux", List.of("9782803600003"), "1982", "Le Lombard", null))))
+                .containsExactly(new ComicAlbum(1, "Un", List.of("9782803600001"), "1980", "Le Lombard", "cover"),
+                        new ComicAlbum(2, "Deux", List.of("9782803600003"), "1982", "Le Lombard", null));
+    }
+
     private static JsonNode works() throws Exception {
         return new ObjectMapper().readTree(KnownAlbumsTest.class.getResourceAsStream("/catalogue/known-works.json")).path("COMIC");
     }

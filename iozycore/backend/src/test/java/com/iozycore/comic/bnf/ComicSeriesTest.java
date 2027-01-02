@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** The BnF has one record per publisher of a series and one per printing of an album: one series comes out, numbered once. */
 class ComicSeriesTest {
@@ -184,6 +185,11 @@ class ComicSeriesTest {
                 tale.seriesId(), "", false, "", DRAWN, "", List.of(subject), false, List.of());
     }
 
+    private static BnfRecord drawings(String title, int number) {
+        return new BnfRecord("cb7" + number + "x", title, "", List.of(), "", "2004", "", "fre", "Thorgal", number, "34307115", "", false,
+                "[planches originales]", List.of("txt"), "", List.of(), false, List.of());
+    }
+
     private static BnfRecord tale(int number) {
         return new BnfRecord("cb8" + number + "x", "Conte " + number, "", List.of(), "Le Lombard", "2019", "", "fre", "Thorgal", number, "55555555",
                 "", false, "", DRAWN, "", List.of("809"), false, List.of());
@@ -202,6 +208,24 @@ class ComicSeriesTest {
 
         assertThat(albums).extracting(ComicAlbum::title).containsExactly("Un", "Deux", "Trois");
         assertThat(albums.get(1).codes()).isEmpty();
+    }
+
+    @Test
+    void a_book_of_several_albums_does_not_give_its_barcode_to_one_of_them() {
+        BnfRecord subtitled = new BnfRecord("cb2x", "Thorgal", "1", List.of(), "Le Lombard", "2013", "9782803600002", "fre", "Thorgal", 1, "43719076",
+                "", false, "l'intégrale", DRAWN, "", List.of(), false, List.of());
+        BnfRecord named = new BnfRecord("cb3x", "Un", "", List.of(), "Le Lombard", "1992", "9782803600003", "fre", "L'intégrale Thorgal", 1, "35000000",
+                "", false, "", DRAWN, "", List.of(), false, List.of());
+
+        assertThat(THORGAL.albums(List.of(album("1", "34307115", 1, "Un", "1980", "9782803600001", ""), subtitled, named)))
+                .extracting(ComicAlbum::title, ComicAlbum::codes).containsExactly(tuple("Un", List.of("9782803600001")));
+    }
+
+    @Test
+    void the_drawings_of_an_album_give_its_title_and_year_and_no_album_after_the_last_one() {
+        assertThat(THORGAL.albums(List.of(album("1", "34307115", 1, "Un", "1980", "", ""), drawings("Deux", 2),
+                album("3", "34307115", 3, "Trois", "2010", "", ""), drawings("Trois", 3), drawings("Quatre", 4))))
+                .extracting(ComicAlbum::title, ComicAlbum::year).containsExactly(tuple("Un", "1980"), tuple("Deux", "2004"), tuple("Trois", "2004"));
     }
 
     @Test

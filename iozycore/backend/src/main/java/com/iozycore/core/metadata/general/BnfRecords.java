@@ -134,7 +134,9 @@ public final class BnfRecords {
     private static BnfRecord read(Element record) {
         String code = first(record, "073", "a");
         String isbn = first(record, "010", "a");
-        String published = first(record, "214", "d").isEmpty() ? first(record, "210", "d") : first(record, "214", "d");
+        List<String> dates = Stream.of("214", "210").map(tag -> all(record, tag, "d")).filter(found -> !found.isEmpty()).findFirst().orElse(List.of(""));
+        // "Dupuis, 1966 -, 1985": since when the publisher has this address, then the year of the book.
+        String published = dates.getFirst().endsWith("-") && !dates.getLast().endsWith("-") ? dates.getLast() : dates.getFirst();
         Matcher year = YEAR.matcher(published);
         Set<String> authors = new LinkedHashSet<>();
         for (String tag : List.of("700", "701", "702")) {

@@ -35,6 +35,10 @@ public record ComicSeries(String title, String id, List<BnfRecord> records, bool
     /** An edition for collectors, with its own numbers. */
     private static final Pattern SPECIAL = Pattern.compile("luxe|limit|integr|double|special|millesim|collector|anniv|tirage|"
             + "petit|grand format|noir et blanc|compact");
+    /** Several albums in one book: "Achille Talon, l'intégrale", "L'intégrale Barbe-Rouge". Its barcode is none of theirs. */
+    private static final Pattern COLLECTED = Pattern.compile("\\bintegrales?\\b");
+    /** They date an album, but some of them never became one: "Le Vagabond des limbes" 32. */
+    private static final String DRAWINGS = "planches originales";
     /** The book clubs and the press renumber the series they sell again. */
     private static final Pattern CLUB = Pattern.compile("france loisirs|hachette collect|j ai lu|altaya|atlas|niffle|figaro|"
             + "le soir|de agostini|rombaldi|noyelles|succes du livre|le monde|caraib");
@@ -73,6 +77,15 @@ public record ComicSeries(String title, String id, List<BnfRecord> records, bool
     static boolean ordinary(BnfRecord record) {
         return !SPECIAL.matcher(TexteRecherche.normaliser(record.statement())).find()
                 && !CLUB.matcher(TexteRecherche.normaliser(record.publisher())).find();
+    }
+
+    /** A printing of one album, as sold. */
+    static boolean isAlbum(BnfRecord record) {
+        return ofOneAlbum(record) && !TexteRecherche.normaliser(record.subtitle()).contains(DRAWINGS);
+    }
+
+    private static boolean ofOneAlbum(BnfRecord record) {
+        return ordinary(record) && !COLLECTED.matcher(TexteRecherche.normaliser(record.subtitle() + " " + record.series())).find();
     }
 
     /** One title by other people is another series. */
@@ -165,7 +178,7 @@ public record ComicSeries(String title, String id, List<BnfRecord> records, bool
             }
         });
         // "Les aventures de Buck Danny", filed as plain text: an album of the same title there is the same book.
-        List<BnfRecord> sold = printings.stream().filter(printing -> ordinary(printing) && (french.contains(printing)
+        List<BnfRecord> sold = printings.stream().filter(printing -> ofOneAlbum(printing) && (french.contains(printing)
                 || isFrench(printing) && longerName(printing))).toList();
         return withoutSharedTitle(kept.values().stream().map(album -> withOtherPrintings(album, kept.values(), sold)).toList());
     }
@@ -205,7 +218,7 @@ public record ComicSeries(String title, String id, List<BnfRecord> records, bool
     }
 
     private static Set<Integer> sold(Map<Integer, List<BnfRecord>> set) {
-        return set.entrySet().stream().filter(album -> album.getValue().stream().anyMatch(ComicSeries::ordinary)).map(Map.Entry::getKey)
+        return set.entrySet().stream().filter(album -> album.getValue().stream().anyMatch(ComicSeries::isAlbum)).map(Map.Entry::getKey)
                 .collect(Collectors.toSet());
     }
 
@@ -223,8 +236,8 @@ public record ComicSeries(String title, String id, List<BnfRecord> records, bool
 
     /** The album as sold; out of special editions alone, only its title is kept. */
     private ComicAlbum sold(int number, List<BnfRecord> printings) {
-        List<BnfRecord> ordinary = printings.stream().filter(ComicSeries::ordinary).toList();
-        return ordinary.isEmpty() ? new ComicAlbum(number, album(number, printings).title(), List.of(), "", "", null) : album(number, ordinary);
+        return printings.stream().anyMatch(ComicSeries::isAlbum) ? album(number, printings.stream().filter(ComicSeries::ofOneAlbum).toList())
+                : new ComicAlbum(number, album(number, printings).title(), List.of(), "", "", null);
     }
 
     private static boolean isSpecial(ComicAlbum album) {

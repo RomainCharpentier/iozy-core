@@ -194,6 +194,14 @@ class GeneralSourcesTest {
     }
 
     @Test
+    void the_year_of_a_book_is_not_the_one_its_publisher_moved_in() {
+        assertThat(BnfRecords.parse("""
+                <r xmlns:mxc="info:lc/xmlns/marcxchange-v2"><mxc:record id="ark:/12148/cb34839007h"><mxc:datafield tag="200"><mxc:subfield code="a">Choc 235</mxc:subfield></mxc:datafield>
+                <mxc:datafield tag="210"><mxc:subfield code="c">Dupuis</mxc:subfield><mxc:subfield code="d">1966 -</mxc:subfield><mxc:subfield code="d">1985</mxc:subfield></mxc:datafield></mxc:record></r>""")
+                .records()).extracting(BnfRecords.BnfRecord::year).containsExactly("1985");
+    }
+
+    @Test
     void the_bnf_finds_any_object_for_a_category_of_ones_own() {
         List<BnfRecords.BnfRecord> records = BnfRecords.parse("""
                 <r xmlns:mxc="info:lc/xmlns/marcxchange-v2">

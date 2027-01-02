@@ -5217,3 +5217,14 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Les romans sont retirés** des éditions d'« Overlord », de « Spice & Wolf » et des « Carnets de l'apothicaire » (Ofelbe, Lumen).
 - **Écartées** : sept séries dont les sources n'ont que des bouts, ou que l'on ne sait pas séparer de leurs suites (« Scum's Wish », « Baki the Grappler », « Hidamari ga Kikoeru »).
 - **Limites** : 151 tomes sans code, dont celui de « Magical Girl of the End » 3 (la BnF lui donne celui de « Prisonnier Riku » 3). Quelques séries livrées sont plus courtes que la réponse en direct, qui les complète (« Hinamatsuri » : 6 livrés, puis 17).
+
+## Lot 557 : jeux vidéo et jeux de société trouvés sous leur nom français
+
+- **Mesure avant de corriger** : sur 237 jeux vidéo courants cherchés par leur titre français, 139 n'étaient pas dans la réponse. Cause : la recherche d'IGDB ignore les noms traduits, et ne donne même pas « Diablo » ou « SimCity » dans ses dix réponses.
+- **IGDB est aussi interrogé par nom exact** (nom, noms traduits), le plus connu d'abord, à côté de sa recherche. Une des deux réponses suffit, et un refus passager est redemandé.
+- **Wikidata cherche le nom français** quand aucune source ne l'a donné, accents et ponctuation facultatifs (« South Park : Le Bâton de la vérité »). Vaut aussi pour les jeux de société.
+- **Après** : 220 sur 237 par les seules sources, au lieu de 98. La liste livrée donne le reste.
+- **Le socle passe de 323 à 1 125 jeux vidéo et de 198 à 684 jeux de société.** Titres tapés à la main, le reste lu sur Wikidata ; IGDB et BoardGameGeek n'ont servi qu'au contrôle des numéros. Deux éditions secondaires livrées par erreur (« Inside », « Resident Evil 7 ») ont laissé la place au vrai jeu.
+- **Une panne n'est plus gardée comme « rien trouvé »** : BoardGameGeek refuse pendant une minute celui qui demande trop vite, et l'app retenait quinze minutes une réponse vide. Sans ce refus, 37 titres français sur 40 viennent de BoardGameGeek, et les trois autres de la liste livrée.
+- **La fiche d'un jeu trouvé par son nom français reçoit sa jaquette** d'IGDB.
+- **Limites** : 177 jeux de société livrés n'ont pas d'année (Wikidata ne la donne pas). Wikidata échange les deux suites de « Phoenix Wright » : le socle a les bons noms.

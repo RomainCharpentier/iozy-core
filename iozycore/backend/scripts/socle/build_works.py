@@ -18,6 +18,8 @@ KINDS = {
     'VIDEO_GAME': ('jeux-video.txt', 'igdbId', 'p:P5794/pq:P9043', 'wdt:P178'),
     'BOARD_GAME': ('jeux-de-societe.txt', 'bggId', 'wdt:P2339', 'wdt:P287'),
 }
+# Wikidata gives these games the id of another one (the two Phoenix Wright are swapped): nothing is read there for them.
+SWAPPED = {('VIDEO_GAME', '1427'), ('VIDEO_GAME', '1428'), ('BOARD_GAME', '331106')}
 
 
 def key(text):
@@ -123,7 +125,7 @@ def main():
                         typed_facts[found[label]] = typed_facts[label]
             else:
                 doubts.append(f'{kind}: no work named "{label}"')
-        known = facts(list(titles), path, authors)
+        known = facts([i for i in titles if (kind, i) not in SWAPPED], path, authors)
         for work_id, by in english_authors([i for i, fact in known.items() if not fact.get('by')], path, authors).items():
             known[work_id]['by'] = by
         works = []
@@ -141,7 +143,7 @@ def main():
                 work['original'] = original
             if work_id in also:
                 work['also'] = also[work_id]
-            if date[:4].isdigit():
+            if date[:4].isdigit() and date > '1000':
                 work['date'] = date
             if fact.get('by'):
                 work['by'] = sorted(set(fact['by'].split('|')))[:3]

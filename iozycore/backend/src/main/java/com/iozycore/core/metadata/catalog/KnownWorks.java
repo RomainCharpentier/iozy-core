@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,7 +92,10 @@ public class KnownWorks implements MetadataProvider {
         return List.of();
     }
 
-    /** Names the works found as they are sold in France, then adds the ones of this name that no source gave. */
+    /**
+     * Names the works found as they are sold in France, then adds the ones of this name that no source gave.
+     * The works that bear exactly the name asked for come first: "Louve" was the seventh, after "Petite Louve".
+     */
     @Override
     public List<MetadataCandidate> complete(EntityType type, String query, List<MetadataCandidate> found) {
         List<MetadataCandidate> works = new ArrayList<>();
@@ -108,6 +112,7 @@ public class KnownWorks implements MetadataProvider {
                     .forEach(work -> works.add(new MetadataCandidate(SOURCE,
                             SourceIds.of(work.attributes()).values().iterator().next(),
                             work.original().isEmpty() ? work.title() : work.original(), null, work.attributes())));
+            works.sort(Comparator.comparing(work -> !bears(work, words)));
         }
         return works;
     }
@@ -128,6 +133,11 @@ public class KnownWorks implements MetadataProvider {
         attributes.put(WikidataTitles.FRENCH_TITLE, known.title());
         return new MetadataCandidate(candidate.source(), candidate.externalId(), candidate.title(), candidate.imageUrl(),
                 attributes, candidate.volume());
+    }
+
+    private boolean bears(MetadataCandidate candidate, String words) {
+        return TexteRecherche.pourRecherche(candidate.title()).equals(words)
+                || ofId(candidate.attributes()).filter(work -> work.names().contains(words)).isPresent();
     }
 
     private static boolean speaksOf(Work work, String words) {

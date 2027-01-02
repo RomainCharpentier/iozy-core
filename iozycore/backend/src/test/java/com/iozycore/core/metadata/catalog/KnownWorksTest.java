@@ -69,6 +69,14 @@ class KnownWorksTest {
     }
 
     @Test
+    void puts_the_work_of_this_very_name_first_and_keeps_the_order_of_the_others() {
+        List<MetadataCandidate> found = List.of(new MetadataCandidate("BNF", "a", "Petite Louve", null, Map.of("bnfId", "a")),
+                new MetadataCandidate("BNF", "b", "La Louve", null, Map.of("bnfId", "b")));
+        assertThat(WORKS.complete(type("COMIC"), "louve", found)).extracting(MetadataCandidate::title)
+                .startsWith("Louve", "Petite Louve", "La Louve");
+    }
+
+    @Test
     void the_shipped_file_has_its_works_each_named_once() throws Exception {
         JsonNode file = new ObjectMapper().readTree(getClass().getResourceAsStream("/catalogue/known-works.json"));
         int count = 0;

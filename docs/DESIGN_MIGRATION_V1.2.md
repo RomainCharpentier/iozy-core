@@ -5235,3 +5235,14 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Une seule question pour tous les résultats sans image** (`MetadataProvider.covers`), vingt jeux à la fois chez BoardGameGeek, cinquante chez IGDB. Gardée un jour.
 - **Jamais bloquante** : deux secondes au plus, et une source muette laisse la tuile telle quelle.
 - **Mesuré** : 390 jaquettes sur 397 résultats, réponse en 0,7 à 0,9 s (médiane), aucun refus de BoardGameGeek sur 25 recherches à la suite.
+
+## Lot 559 : 324 séries de BD livrées avec l'app
+
+- **324 séries, 4 960 albums, 6 742 codes-barres** (`catalogue/known-comics.json`, produit par `KnownComicsBuilder`). Séries choisies à la main (`bd.txt`), numéros, titres et codes lus à la BnF ; les albums qu'elle numérote mal ou oublie sont corrigés dans `albums.txt`. Wikipédia n'a servi qu'au contrôle.
+- **Les albums livrés s'affichent tout de suite** (`GET /api/comics/albums/shipped`) : les 30 de « XIII » en trois secondes, même quand la BnF en met douze. Sa réponse complète ensuite.
+- **Lecture de la BnF corrigée par cause**, donc aussi pour les séries non livrées : une série coupée en plusieurs notices, « & » et « et », les ajouts entre crochets du catalogueur, un sous-titre répété pris pour le titre, les DVD pris pour des albums, une série homonyme d'un album (« Kriss de Valnor » dans « Thorgal »), un nom plus long sur les vieux tirages (« Les aventures de Buck Danny »).
+- **Une panne de la BnF n'est plus lue comme « aucune BD »** : la recherche redemande au lieu de retenir une réponse vide.
+- **Le titre exact passe devant**, pour toutes les catégories : « Louve » était septième, derrière « Petite Louve ».
+- **Des jaquettes dans la recherche** : 245 séries sur 324 montrent celle d'un de leurs albums, sans question de plus.
+- **Aucun code d'un autre livre** : un titre courant ramenait des romans (« Le Banquet », « Le Cheval de Troie », les romans de Largo Winch et de Nestor Burma). Il faut maintenant le nom de la série, son éditeur ou son auteur. Les 21 codes que la BnF donne à deux livres sont retirés des deux.
+- **Limites** : 230 albums sans code, surtout dans les vieilles séries (Ric Hochet, Buck Danny, Achille Talon). L'année d'une série est celle du plus ancien tirage connu de la BnF, parfois après la vraie (« XIII » : 1991). Les 25 premiers « Tanguy et Laverdure » manquent, et une trentaine de séries que la BnF range trop mal sont écartées (« Batman », « Mickey », « Sandman », « Bécassine »).

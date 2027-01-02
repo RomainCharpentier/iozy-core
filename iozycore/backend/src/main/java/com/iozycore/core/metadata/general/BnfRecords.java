@@ -73,7 +73,12 @@ public final class BnfRecords {
 
     /** The same answer as the BnF wrote it, for a reader with its own rules. */
     public static String answer(String query, int start, int size) {
-        return answerOf(Duration.ofSeconds(20), query, start, size);
+        return answer(query, start, size, Duration.ofSeconds(20));
+    }
+
+    /** For a caller nobody waits for: on a slow day a hundred records take the BnF thirteen seconds. */
+    public static String answer(String query, int start, int size, Duration patience) {
+        return answerOf(patience, query, start, size);
     }
 
     /**
@@ -149,7 +154,9 @@ public final class BnfRecords {
         return new BnfRecord(record.getAttribute("id").replaceFirst("^.*/", ""), first(record, "200", "a"),
                 (first(record, "200", "h") + " " + first(record, "200", "i")).trim(), List.copyOf(authors),
                 publisher.replaceAll("\\[(?:éd|distrib)[^\\]]*]|^\\[|]$", "").trim(), year.find() ? year.group() : "",
-                Barcodes.normalize(code).or(() -> Barcodes.normalize(isbn)).orElse(""), first(record, "101", "a"),
+                Barcodes.normalize(code).or(() -> Barcodes.normalize(isbn)).orElse(""),
+                // "und": nobody noted the language, on many albums of the 1980s.
+                first(record, "101", "a").replace("und", ""),
                 series.replaceAll("[\\s.,:;]+$", ""), number.find() ? Integer.valueOf(number.group()) : null,
                 first(record, "461", "0"), first(record, "205", "a"),
                 published.trim().endsWith("-") || published.trim().endsWith("-...."), first(record, "200", "e"),

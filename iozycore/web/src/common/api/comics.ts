@@ -10,3 +10,8 @@ export interface ComicAlbumDto {
 export function listComicAlbums(bnfId: string): Promise<ComicAlbumDto[]> {
   return get<ComicAlbumDto[]>(`/comics/albums${buildQuery({ bnfId })}`)
 }
+
+/** The albums of a common series shipped with the app: at once, while `listComicAlbums` asks the BnF. */
+export function shippedComicAlbums(bnfId: string): Promise<ComicAlbumDto[]> {
+  return get<ComicAlbumDto[]>(`/comics/albums/shipped${buildQuery({ bnfId })}`)
+}

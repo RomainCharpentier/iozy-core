@@ -4,6 +4,7 @@
 
 Only facts one may copy go in: the French titles are typed in the lists, and everything else (ids, year,
 authors, original title) is read on Wikidata, which is CC0. Nothing comes from IGDB, BoardGameGeek or AniList.
+The comics are those of known-comics.json, built before by KnownComicsBuilder out of bd.txt and the BnF.
 What needs a human eye is printed at the end.
 """
 import json, pathlib, re, sys, time, unicodedata, urllib.parse, urllib.request
@@ -152,6 +153,12 @@ def main():
             works.append(work)
         out[kind] = sorted(works, key=lambda w: key(w['title']))
         print(kind, len(works), 'works,', sum('date' in w for w in works), 'dated,', sum('by' in w for w in works), 'with an author')
+    comics = json.loads(OUT.with_name('known-comics.json').read_text(encoding='utf-8'))
+    out['COMIC'] = sorted(({'id': i, 'title': s['title'], **({'also': s['also']} if s.get('also') else {}),
+                            **({'date': s['startYear']} if s.get('startYear') else {}),
+                            **({'by': s['author'].split(', ')} if s.get('author') else {})}
+                           for i, s in comics.items()), key=lambda w: key(w['title']))
+    print('COMIC', len(out['COMIC']), 'works')
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text('{\n' + ',\n'.join(f'{json.dumps(kind)}: [\n' + ',\n'.join(
         json.dumps(work, ensure_ascii=False) for work in works) + '\n]' for kind, works in out.items()) + '\n}\n',

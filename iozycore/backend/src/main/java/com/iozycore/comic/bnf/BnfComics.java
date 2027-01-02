@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -44,14 +45,13 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
     private static final String BOOKS = " and bib.recordtype any \"mon\"" + FRENCH;
     private static final int PAGE = 100;
     private static final int MAX_RESULTS = 20;
-    /** Above this, the authors are added to the question: a page takes seconds, and the BnF refuses a caller in a hurry. */
-    private static final int TOO_MANY = 200;
     private static final int MOST = 500;
     private static final long APART_MS = 1000;
     /** When the next call may leave. */
     private static final AtomicLong NEXT = new AtomicLong();
 
     private final EntityTypeRepository entityTypes;
+    private final KnownAlbums shipped;
     private final TtlCache<String, List<ComicAlbum>> albums = new TtlCache<>(Duration.ofHours(24), 200);
 
     @Override
@@ -78,6 +78,11 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
         return BnfRecords.searchPatiently(query, start, PAGE);
     }
 
+    /** How many printings are read for one series: a page takes seconds, and the BnF refuses a caller in a hurry. */
+    int most() {
+        return MOST;
+    }
+
     Map<String, String> covers(Collection<String> isbns) {
         return entityTypes.findByCode(ComicSources.COMIC).filter(ComicSources.OPEN_LIBRARY::feeds)
                 .map(type -> OpenLibraryImages.coversOf(isbns)).orElse(Map.of());
@@ -88,19 +93,23 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
         if (BnfRecords.words(query).isEmpty()) {
             return List.of();
         }
-        try {
-            List<ComicSeries> series = ComicSeries.among(ask(titled(query) + SETS, 1).records());
-            List<String> known = series.stream().map(one -> ComicSeries.key(one.title())).toList();
-            // The exact series is there: an album of the same name would only be one of its special editions.
-            List<ComicSeries> alone = known.contains(ComicSeries.key(query)) ? List.of()
-                    : ComicSeries.oneShots(ask(titled(query) + BOOKS, 1).records()).stream()
-                    .filter(one -> !known.contains(ComicSeries.key(one.title()))).toList();
-            return Stream.concat(series.stream(), alone.stream())
-                    .sorted(Comparator.comparing(one -> !ComicSeries.key(one.title()).equals(ComicSeries.key(query)))).limit(MAX_RESULTS).map(one -> candidate(one, null)).toList();
-        } catch (SourceUnavailableException e) {
-            log.warn("No comic from the BnF: {}", e.getMessage());
-            return List.of();
-        }
+        List<ComicSeries> series = ComicSeries.among(ask(titled(query) + SETS, 1).records());
+        List<String> known = series.stream().map(one -> ComicSeries.key(one.title())).toList();
+        // The exact series is there: an album of the same name would only be one of its special editions.
+        List<ComicSeries> alone = known.contains(ComicSeries.key(query)) ? List.of()
+                : ComicSeries.oneShots(ask(titled(query) + BOOKS, 1).records()).stream()
+                .filter(one -> !known.contains(ComicSeries.key(one.title()))).toList();
+        return Stream.concat(series.stream(), alone.stream())
+                .sorted(Comparator.comparing(one -> !ComicSeries.key(one.title()).equals(ComicSeries.key(query)))).limit(MAX_RESULTS).map(one -> candidate(one, null)).toList();
+    }
+
+    /** The one of the first album that has one, when its albums are known without any call. */
+    @Override
+    public Map<String, String> covers(List<Map<String, Object>> works) {
+        Map<String, String> covers = new HashMap<>();
+        works.stream().map(work -> String.valueOf(work.get(ID))).forEach(id -> known(id).orElse(List.of()).stream()
+                .map(ComicAlbum::coverUrl).filter(Objects::nonNull).findFirst().ifPresent(url -> covers.put(id, url)));
+        return covers;
     }
 
     /** The cover of a series is the one of its first album. */
@@ -131,6 +140,10 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
         if (code == null) {
             return BarcodeLookup.absent();
         }
+        Optional<MetadataCandidate> known = shipped.lookup(code);
+        if (known.isPresent()) {
+            return BarcodeLookup.found(known.get());
+        }
         try {
             BnfRecord album = ask(BnfCodeTitles.byCode(code), 1).records().stream().filter(ComicSeries::isComic).findFirst().orElse(null);
             if (album == null) {
@@ -143,21 +156,30 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
         }
     }
 
-    /** What was read less than a day ago, without any call. */
+    /** What was read less than a day ago, or is shipped with the app, without any call. */
     public Optional<List<ComicAlbum>> known(String id) {
-        return albums.get(id);
+        return albums.get(id).or(() -> Optional.of(shipped.of(id)).filter(albums -> !albums.isEmpty()));
     }
 
     /**
      * @param id the record of a series, or of an album that is alone
-     * @throws SourceUnavailableException when the BnF does not answer
+     * @throws SourceUnavailableException when the BnF does not answer, for a series that is not shipped
      */
     public List<ComicAlbum> albumsOf(String id) {
         if (!isId(id)) {
             return List.of();
         }
         return albums.get(id).orElseGet(() -> {
-            List<ComicAlbum> read = read(id);
+            List<ComicAlbum> read;
+            try {
+                read = shipped.completing(id, read(id));
+            } catch (SourceUnavailableException e) {
+                if (shipped.of(id).isEmpty()) {
+                    throw e;
+                }
+                log.warn("The shipped albums, without the BnF: {}", e.getMessage());
+                return shipped.of(id);
+            }
             albums.put(id, read);
             return read;
         });
@@ -186,15 +208,19 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
                 .findFirst().orElse(new ComicSeries(album.title(), album.id(), List.of(album), true));
     }
 
+    /**
+     * The authors are only added to the question when its answer is too long to be read: they are the ones of the
+     * first albums, and the series goes on without them (Spirou lost the twelve albums of Fournier and Nic Broca).
+     */
     private List<BnfRecord> printings(ComicSeries series) {
         String query = titled(ComicSeries.key(series.title())) + BOOKS;
         BnfRecords.Page page = ask(query, 1);
-        if (page.total() > TOO_MANY && !series.authors().isEmpty()) {
+        if (page.total() > most() && !series.authors().isEmpty()) {
             query += " and bib.author any \"" + BnfRecords.words(String.join(" ", series.authors())) + "\"";
             page = ask(query, 1);
         }
         List<BnfRecord> found = new ArrayList<>(page.records());
-        for (int start = PAGE + 1; start <= Math.min(page.total(), MOST); start += PAGE) {
+        for (int start = PAGE + 1; start <= Math.min(page.total(), most()); start += PAGE) {
             found.addAll(ask(query, start).records());
         }
         return found;
@@ -223,8 +249,9 @@ public class BnfComics implements MetadataProvider, BarcodeMetadataProvider {
                         : series.stream().filter(one -> ComicSeries.key(one.title()).equals(ComicSeries.key(album.series()))).findFirst());
     }
 
-    private static String titled(String title) {
-        return "bib.title all \"" + BnfRecords.words(TexteRecherche.normaliser(title)) + "\"";
+    static String titled(String title) {
+        // "Orcs & gobelins" does not hold the word "et", and the other words are enough.
+        return "bib.title all \"" + BnfRecords.words(TexteRecherche.normaliser(title)).replace(" et ", " ") + "\"";
     }
 
     private static MetadataCandidate candidate(ComicSeries series, BnfRecord album) {

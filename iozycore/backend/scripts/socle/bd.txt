@@ -1,0 +1,329 @@
+# Les séries de BD courantes en France, sous le titre de leurs couvertures.
+# "| autre nom à la BnF" et "~ auteur" quand le titre seul ne suffit pas.
+# "| =cb34308641m" : la notice elle-même, quand la recherche ne trouve pas la série.
+Astérix
+Lucky Luke
+Lucky Luke (Dupuis) | =cb34308641m ~ Morris, René Goscinny
+Les Aventures de Lucky Luke d'après Morris
+Spirou et Fantasio
+Gaston
+Blake et Mortimer
+Thorgal
+Blacksad
+XIII
+Largo Winch
+Titeuf
+Blueberry
+Valérian
+Yoko Tsuno
+Les Schtroumpfs
+Johan et Pirlouit
+Benoît Brisefer
+Boule et Bill
+Cubitus
+Léonard
+Achille Talon
+Iznogoud
+Le Petit Spirou
+Cédric
+Kid Paddle
+Game Over
+Les Tuniques bleues
+Ric Hochet
+Michel Vaillant
+Buck Danny
+Tanguy et Laverdure
+Alix
+Lefranc
+Jhen
+Natacha
+Gil Jourdan | Une Enquête de Gil Jourdan
+Tif et Tondu
+Quick et Flupke
+Sammy
+Papyrus
+Les Petits Hommes
+Le Scrameustache
+Marsupilami
+Chlorophylle
+Robin Dubois
+Rahan
+Rubrique-à-brac
+Les Bidochon
+Les Dingodossiers
+Le Génie des alpages
+Gai-Luron
+Le Chat
+L'Agent 212
+Les Femmes en blanc
+Les Psy
+Cupidon
+Pierre Tombal
+Mélusine
+Lanfeust de Troy
+Lanfeust des étoiles
+Lanfeust Odyssey
+Cixi de Troy
+Trolls de Troy
+Les Conquérants de Troy
+La Quête de l'oiseau du temps
+Les Légendaires
+Les Légendaires : Origines
+Les Blagues de Toto
+L'Élève Ducobu
+Parker et Badger
+Tamara
+Les Nombrils
+Lou !
+Les Sisters
+Mortelle Adèle
+Les Carnets de Cerise
+Ariol
+Anatole Latuile
+Tom-Tom et Nana
+Seuls
+Zombillénium
+La Rose écarlate
+Louca
+Dad
+Les Profs
+Les Pompiers
+Les Gendarmes
+Les Blondes
+Les Rugbymen
+Les Foot Maniacs
+Les Fondus de moto
+Joe Bar Team
+Litteul Kévin
+Calvin et Hobbes
+Garfield
+Le Transperceneige
+L'Incal
+La Caste des Méta-Barons
+Les Technopères
+Avant l'Incal
+Après l'Incal
+Final Incal
+Sillage
+Aldébaran
+Orbital
+Universal War One
+Universal War Two
+Aquablue
+Le Cycle de Cyann
+Golden City
+Carmen Mc Callum
+Le Vagabond des limbes
+Le Scorpion
+Murena
+Les Aigles de Rome
+Alix Senator
+Le Chant des Stryges
+Le Maître de jeu
+Le Clan des chimères
+Les Arcanes du Midi-Minuit
+Okko
+Kaamelott
+Donjon Zénith
+Donjon Parade
+Donjon Monsters
+Le Donjon de Naheulbeuk
+Garulfo
+De cape et de crocs
+Le Chat du rabbin
+Petit Vampire
+Grand Vampire
+Les Formidables Aventures de Lapinot
+Les Passagers du vent
+Les Compagnons du crépuscule
+Les Tours de Bois-Maury
+Jeremiah
+Comanche
+Bernard Prince
+Bruno Brazil
+Corto Maltese
+Le Lama blanc
+Juan Solo
+Bouncer
+Blue Estate
+Undertaker
+Durango
+Mac Coy
+Jerry Spring
+Les Pionniers du Nouveau Monde
+Buddy Longway
+L'Assassin qu'elle mérite
+Le Tueur
+I.R.$. | IRS | I.R.S.
+Lady S
+Insiders
+Le Triangle secret
+Les Gardiens du sang
+Le Décalogue
+Le Troisième Testament
+Sambre
+La Guerre des Sambre
+Balade au bout du monde
+Magasin général
+Pico Bogue
+Ernest et Rebecca
+Jérôme K. Jérôme Bloche
+Théodore Poussin
+Soda
+Berceuse assassine
+Nestor Burma
+Adèle Blanc-Sec
+Le Cri du peuple
+C'était la guerre des tranchées
+Notre mère la guerre
+Il était une fois en France
+L'Arabe du futur
+Les Vieux Fourneaux
+Persepolis
+Maus
+Aya de Yopougon
+Les Cahiers d'Esther
+Le Photographe
+Ralph Azham
+Long John Silver
+Barbe-Rouge
+Barracuda
+L'Épervier
+Le Grand Mort
+La Nef des fous
+Algernon Woodcock
+Nains
+Elfes
+Orcs et Gobelins
+Mages
+Atalante | Atalante, la légende
+Marlysa
+Arawn
+Wollodrïn
+Ténèbres
+Chroniques de la Lune noire
+Les Chroniques de la Lune noire
+La Complainte des landes perdues | =cb36161089f ~ Jean Dufaux, Grzegorz Rosinski
+Le Trône d'argile
+Le Troisième œil
+Siegfried
+Le Crépuscule des dieux
+Le Château des animaux
+Le Château des étoiles
+Jour J
+Hauteville House
+Empire
+Wunderwaffen
+Le Grand Duc | =cb43473581z ~ Yann, Romain Hugault
+Dent d'ours
+Airborne 44
+Mattéo
+La Ballade de Magdalena
+Blast
+Lydie
+Les Ogres-Dieux | =cb442728088 ~ Hubert, Bertrand Gatignol
+Les Indes fourbes
+Les Enfants de la résistance
+Le Loup en slip
+La Brigade des cauchemars
+Klaw
+Frnck
+Aubépine
+Les Mythics
+Amulet | =cb414288198 ~ Kazu Kibuishi
+Bone
+Walking Dead
+Saga
+Hellboy
+Sin City
+Locke & Key | =cb42399530m ~ Joe Hill, Gabriel Rodriguez
+Y, le dernier homme
+V pour Vendetta
+From Hell
+Preacher
+Invincible
+Spawn
+Descender
+Black Hammer
+Gideon Falls
+Paper Girls
+Monstress
+The Boys
+Tintin
+La Bête est morte
+Sylvain et Sylvette
+La Jeunesse de Thorgal | =cb43521677n ~ Yann, Roman Surzhenko
+Kriss de Valnor | =cb423354366 ~ Yves Sente, Giulio De Vita
+Louve | =cb425433527 ~ Yann, Roman Surzhenko
+La Jeunesse de Blueberry
+XIII Mystery
+Percevan
+Yakari
+Petit Poilu
+Les P'tits Diables
+Les Campbell
+Traquemage
+Les Spectaculaires | Une aventure des Spectaculaires
+Jolies Ténèbres
+Tyler Cross | =cb44494904d ~ Fabien Nury, Brüno
+Shi
+Ira Dei
+Katanga
+Bootblack
+Le Roy des Ribauds
+Médée
+Alix Origines
+Imbattable
+Bergères guerrières
+Les Filles au chocolat
+Sorceline
+Miss Charity
+Enola Holmes
+Sapiens
+Culottées
+Vasco
+Messire Guillaume
+Alvin
+Abélard
+Green Manor
+Le Guide du mauvais père
+Silex and the City
+Kid Lucky | Les aventures de Kid Lucky d'après Morris
+Rantanplan
+Agrippine | =cb41376324v ~ Claire Bretécher
+Les Frustrés
+Le Retour à la terre
+Le Combat ordinaire
+Monsieur Jean
+Jérôme Moucherot
+Isaac le pirate
+Ratafia
+Lincoln
+Chambres noires
+Niklos Koda
+Le Cercle de Minsk
+Black Op
+Sisco
+Wayne Shelton
+Dantès
+Empire USA
+Le Codex angélique
+Rapaces
+Requiem, chevalier vampire | =cb39257878t ~ Pat Mills, Olivier Ledroit
+Djinn
+Le Fléau des dieux
+Kookaburra
+Ekhö, monde miroir
+Nocturnes rouges
+La Geste des chevaliers dragons
+Crusades
+Oukase
+Le Dernier Templier
+Assassin's Creed
+World of Warcraft
+Oracle
+Androïdes
+Conquêtes
+Terres d'Ogon
+Ogres
+West Legends

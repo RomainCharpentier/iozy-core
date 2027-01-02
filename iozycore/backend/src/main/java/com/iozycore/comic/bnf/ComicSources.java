@@ -7,6 +7,7 @@ import com.iozycore.core.metadata.general.OpenLibraryImages;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 /** The BnF knows the series, the albums and their barcodes; Open Library adds covers. No key. */
 @Component
@@ -24,6 +25,11 @@ public class ComicSources implements CategorySources {
     @Override
     public boolean lendsItsSources() {
         return false;
+    }
+
+    @Override
+    public Optional<KnownWorkKeys> knownWorkKeys() {
+        return Optional.of(new KnownWorkKeys(COMIC, BnfComics.ID, "startYear", false, "author"));
     }
 
     /** The BnF forgets the number of some albums. */

@@ -1,11 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { listComicAlbums } from '@/common/api/comics'
+import { type ComicAlbumDto, listComicAlbums, shippedComicAlbums } from '@/common/api/comics'
 import { listEntityTypes } from '@/common/api/entityTypes'
 import { searchVolumes, shippedVolumes } from '@/common/api/metadata'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { VolumeCandidateDto, VolumesResponseDto } from '@/common/types/api'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
 import { texte } from '@/common/lib/sourceDetails'
+
+const volumesDe = (albums: ComicAlbumDto[]): VolumesResponseDto => ({
+  volumes: albums.map((a) => ({ edition: '', volumeNumber: a.number, title: a.title, imageUrl: a.imageUrl, alreadyOwned: false })),
+  quotaExceeded: false,
+})
 
 /**
  * The volumes that a provider knows for this work, and that the catalog
@@ -47,8 +52,7 @@ export function useTomesProposes({
   const estBd = type?.code === 'COMIC'
   const chercher = async (options: Parameters<typeof searchVolumes>[2] = {}): Promise<VolumesResponseDto> => {
     if (!estBd) return searchVolumes(entityTypeId, titre, { ...indices, ...options })
-    const albums = bnfId ? await listComicAlbums(bnfId) : []
-    return { volumes: albums.map((a) => ({ edition: '', volumeNumber: a.number, title: a.title, imageUrl: a.imageUrl, alreadyOwned: false })), quotaExceeded: false }
+    return volumesDe(bnfId ? await listComicAlbums(bnfId) : [])
   }
   const requete = useQuery({
     queryKey: cle,
@@ -60,8 +64,8 @@ export function useTomesProposes({
   })
   const shipped = useQuery({
     queryKey: [...cle, 'shipped'],
-    queryFn: () => shippedVolumes(entityTypeId, titre, indices.malId ?? ''),
-    enabled: actif && !!type && !estBd && !!indices.malId && titre.trim() !== '',
+    queryFn: async () => (estBd ? volumesDe(await shippedComicAlbums(bnfId ?? '')) : shippedVolumes(entityTypeId, titre, indices.malId ?? '')),
+    enabled: actif && !!type && !!(estBd ? bnfId : indices.malId) && titre.trim() !== '',
     staleTime: Infinity,
     retry: false,
   })

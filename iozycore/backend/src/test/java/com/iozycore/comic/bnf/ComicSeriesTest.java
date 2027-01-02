@@ -59,6 +59,65 @@ class ComicSeriesTest {
     }
 
     @Test
+    void the_brackets_of_the_cataloguer_are_not_in_the_title() {
+        assertThat(THORGAL.albums(List.of(album("1", "34307115", 1, "[1]", "1980", "", ""), album("2", "34307115", 2, "[2] Bienvenue", "1981", "", ""),
+                album("3", "34307115", 3, "Le loup en [slip]", "1982", "", "")))).extracting(ComicAlbum::title)
+                .containsExactly("", "Bienvenue", "Le loup en slip");
+    }
+
+    @Test
+    void a_subtitle_most_albums_bear_is_not_their_title() {
+        assertThat(THORGAL.albums(java.util.stream.IntStream.rangeClosed(1, 5).mapToObj(i -> album("1" + i, "34307115", i,
+                i == 5 ? "Le dernier" : "Fils des âges farouches", "198" + i, "", "")).toList())).extracting(ComicAlbum::title)
+                .containsExactly("", "", "", "", "Le dernier");
+    }
+
+    @Test
+    void the_first_album_of_a_series_named_after_an_album_gives_it_no_barcode() {
+        BnfRecord other = new BnfRecord("cb5x", "Kriss de Valnor", "Tome 1", List.of(), "Le Lombard", "2010", "9782803627516", "fre",
+                "Les mondes de Thorgal", null, "55555555", "", false, "Je n'oublie rien !", DRAWN, "", List.of("805"), false, List.of());
+
+        assertThat(THORGAL.albums(List.of(album("1", "34307115", 1, "Kriss de Valnor", "2004", "9782803620036", ""), other)))
+                .singleElement().extracting(ComicAlbum::codes).isEqualTo(List.of("9782803620036"));
+    }
+
+    @Test
+    void an_old_printing_under_a_longer_name_gives_its_barcode() {
+        BnfRecord old = new BnfRecord("cb5x", "La magicienne trahie", "", List.of(), "Le Lombard", "1979", "9782803600000", "fre",
+                "Les exploits de Thorgal", 1, "55555555", "", false, "", List.of("txt"), "", List.of(), false, List.of());
+
+        assertThat(THORGAL.albums(List.of(album("1", "34307115", 1, "La magicienne trahie", "1980", "", ""), old)))
+                .singleElement().extracting(ComicAlbum::codes).isEqualTo(List.of("9782803600000"));
+    }
+
+    @Test
+    void the_question_leaves_the_word_and_out() {
+        assertThat(BnfComics.titled("Orcs et Gobelins")).isEqualTo("bib.title all \"orcs gobelins\"");
+    }
+
+    @Test
+    void an_undetermined_language_is_no_language() {
+        String xml = "<r><record id=\"ark:/12148/cb1\"><datafield tag=\"101\"><subfield code=\"a\">und</subfield></datafield>"
+                + "<datafield tag=\"200\"><subfield code=\"a\">Tigres volants</subfield></datafield></record></r>";
+
+        assertThat(com.iozycore.core.metadata.general.BnfRecords.parse(xml).records()).singleElement()
+                .extracting(BnfRecord::language).isEqualTo("");
+    }
+
+    @Test
+    void two_writings_of_a_title_are_one_key() {
+        assertThat(ComicSeries.key("Ernest & Rebecca")).isEqualTo(ComicSeries.key("Ernest et Rebecca"));
+        assertThat(ComicSeries.key("L'œuf")).isEqualTo(ComicSeries.key("L'Oeuf"));
+    }
+
+    @Test
+    void the_cartoon_on_dvd_gives_no_barcode_to_the_album() {
+        assertThat(THORGAL.albums(List.of(album("1", "34307115", 1, "La magicienne trahie", "1980", "9782803635092", ""),
+                album("2", "34307115", 1, "La magicienne trahie", "2003", "3309450018465", "")))).singleElement()
+                .extracting(ComicAlbum::codes).isEqualTo(List.of("9782803635092"));
+    }
+
+    @Test
     void another_record_fills_the_holes_only_when_it_numbers_the_albums_the_same_way() {
         List<BnfRecord> main = List.of(album("1", "34307115", 1, "Un", "1980", "", ""), album("2", "34307115", 2, "Deux", "1981", "", ""),
                 album("3", "34307115", 4, "Quatre", "1983", "", ""), album("4", "34307115", 987, "Erreur", "1990", "", ""),
@@ -70,6 +129,69 @@ class ComicSeriesTest {
                 .containsExactly("Un", "Deux", "Trois", "Quatre");
         assertThat(THORGAL.albums(Stream.concat(main.stream(), apart.stream()).toList())).extracting(ComicAlbum::number)
                 .containsExactly(1, 2, 4);
+    }
+
+    @Test
+    void a_record_with_several_writings_of_the_title_is_one_list() {
+        // "Yoko Tsuno" and "Yoko Tsuno électronicienne" are one record of the BnF.
+        BnfRecord other = album("2", "99999999", 2, "Deux", "1981", "", "");
+        BnfRecord written = new BnfRecord("cb5x", "Trois", "", List.of(), "Le Lombard", "1982", "", "fre", "Thorgal le Viking", 3, "99999999",
+                "", false, "", DRAWN, "", List.of(), false, List.of());
+
+        assertThat(THORGAL.albums(List.of(album("1", "99999999", 1, "Un", "1980", "", ""), other, written))).extracting(ComicAlbum::title)
+                .containsExactly("Un", "Deux", "Trois");
+    }
+
+    @Test
+    void a_longer_name_is_the_series_when_its_albums_have_the_same_titles() {
+        List<BnfRecord> main = List.of(album("1", "34307115", 2, "Deux", "1980", "", ""), album("2", "34307115", 3, "Trois", "1981", "", ""));
+
+        assertThat(THORGAL.albums(Stream.concat(main.stream(), longer("Un", "Deux", "Trois")).toList())).extracting(ComicAlbum::title)
+                .containsExactly("Un", "Deux", "Trois");
+        assertThat(THORGAL.albums(Stream.concat(main.stream(), longer("La jeunesse", "Ailleurs", "Plus loin")).toList())).extracting(ComicAlbum::title)
+                .containsExactly("Deux", "Trois");
+    }
+
+    @Test
+    void the_albums_another_publisher_sold_meanwhile_fill_the_hole() {
+        List<BnfRecord> main = List.of(album("1", "34307115", 1, "Un", "1980", "", ""), album("2", "34307115", 4, "Quatre", "1990", "", ""));
+
+        assertThat(THORGAL.albums(Stream.concat(main.stream(), Stream.of(album("3", "88888888", 2, "Deux", "1985", "", ""),
+                album("4", "88888888", 3, "Trois", "1986", "", ""))).toList())).extracting(ComicAlbum::title)
+                .containsExactly("Un", "Deux", "Trois", "Quatre");
+        assertThat(THORGAL.albums(Stream.concat(main.stream(), Stream.of(album("3", "88888888", 2, "Intégrale 2", "2008", "", ""),
+                album("4", "88888888", 3, "Intégrale 3", "2009", "", ""))).toList())).extracting(ComicAlbum::title).containsExactly("Un", "Quatre");
+    }
+
+    @Test
+    void the_picture_books_of_the_same_name_are_not_the_series() {
+        List<BnfRecord> tales = List.of(tale(1), tale(2), tale(3));
+
+        assertThat(THORGAL.albums(Stream.concat(tales.stream(), Stream.of(album("1", "34307115", 1, "Un", "1980", "", ""))).toList()))
+                .extracting(ComicAlbum::title).containsExactly("Un");
+    }
+
+    @Test
+    void an_album_filed_with_the_childrens_books_by_mistake_stays_in_its_series() {
+        List<BnfRecord> records = List.of(tale(1), tale(2), filed(3, "805"));
+
+        assertThat(THORGAL.albums(records)).extracting(ComicAlbum::number).containsExactly(1, 2, 3);
+    }
+
+    private static BnfRecord filed(int number, String subject) {
+        BnfRecord tale = tale(number);
+        return new BnfRecord(tale.id(), tale.title(), "", List.of(), tale.publisher(), tale.year(), "", "fre", tale.series(), number,
+                tale.seriesId(), "", false, "", DRAWN, "", List.of(subject), false, List.of());
+    }
+
+    private static BnfRecord tale(int number) {
+        return new BnfRecord("cb8" + number + "x", "Conte " + number, "", List.of(), "Le Lombard", "2019", "", "fre", "Thorgal", number, "55555555",
+                "", false, "", DRAWN, "", List.of("809"), false, List.of());
+    }
+
+    private static Stream<BnfRecord> longer(String... titles) {
+        return java.util.stream.IntStream.range(0, titles.length).mapToObj(i -> new BnfRecord("cb9" + i + "x", titles[i], "", List.of(), "Dargaud",
+                "2003", "", "fre", "Les aventures du grand Thorgal", i + 1, "77777777", "", false, "", DRAWN, "", List.of(), false, List.of()));
     }
 
     @Test

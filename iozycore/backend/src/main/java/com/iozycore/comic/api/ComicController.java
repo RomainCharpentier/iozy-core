@@ -1,6 +1,7 @@
 package com.iozycore.comic.api;
 
 import com.iozycore.comic.bnf.BnfComics;
+import com.iozycore.comic.bnf.ComicAlbum;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,9 +34,19 @@ public class ComicController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'identifiant de la série n'est pas lisible.");
         }
         try {
-            return comics.albumsOf(bnfId).stream().map(album -> new AlbumResponse(album.number(), album.title(), album.coverUrl())).toList();
+            return answer(comics.albumsOf(bnfId));
         } catch (SourceUnavailableException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "La BnF ne répond pas.");
         }
+    }
+
+    @Operation(summary = "The same albums as they are known without asking the BnF: at once, and empty for a series that is not shipped.")
+    @GetMapping("/albums/shipped")
+    public List<AlbumResponse> shippedAlbums(@RequestParam String bnfId) {
+        return answer(comics.known(bnfId).orElse(List.of()));
+    }
+
+    private static List<AlbumResponse> answer(List<ComicAlbum> albums) {
+        return albums.stream().map(album -> new AlbumResponse(album.number(), album.title(), album.coverUrl())).toList();
     }
 }

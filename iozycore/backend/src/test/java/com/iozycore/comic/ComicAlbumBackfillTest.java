@@ -2,6 +2,7 @@ package com.iozycore.comic;
 
 import com.iozycore.comic.bnf.BnfComics;
 import com.iozycore.comic.bnf.ComicAlbum;
+import com.iozycore.comic.bnf.KnownAlbums;
 import com.iozycore.core.application.review.CatalogueCheck.Question;
 import com.iozycore.core.domain.catalog.Entity;
 import com.iozycore.core.domain.catalog.EntityType;
@@ -33,7 +34,7 @@ class ComicAlbumBackfillTest {
     private final List<String> asked = new ArrayList<>();
     private String silent = "";
     private boolean cached;
-    private final BnfComics source = new BnfComics(types) {
+    private final BnfComics source = new BnfComics(types, new KnownAlbums()) {
         @Override
         public List<ComicAlbum> albumsOf(String id) {
             asked.add(id);

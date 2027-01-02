@@ -1,6 +1,7 @@
 package com.iozycore.core.metadata.catalog;
 
 import com.iozycore.boardgame.bgg.BoardGameSources;
+import com.iozycore.comic.bnf.ComicSources;
 import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.manga.metadata.MangaSources;
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class KnownWorksTest {
 
     private static final KnownWorks WORKS = new KnownWorks(List.of(new MangaSources("", null), new VideoGameSources("", ""),
-            new BoardGameSources("")));
+            new BoardGameSources(""), new ComicSources()));
     private static final EntityType BOARD_GAME = type("BOARD_GAME");
     private static final EntityType VIDEO_GAME = type("VIDEO_GAME");
 
@@ -51,6 +52,8 @@ class KnownWorksTest {
         }
         assertThat(WORKS.complete(type("MANGA"), "gloutons et dragons", List.of())).singleElement().satisfies(work ->
                 assertThat(work.attributes()).containsEntry("titleFrench", "Gloutons & Dragons"));
+        assertThat(WORKS.complete(type("COMIC"), "boule et bill", List.of())).singleElement().satisfies(work ->
+                assertThat(work.attributes()).containsKeys("bnfId", "startYear", "author"));
         assertThat(WORKS.complete(type("DVD"), "zelda", List.of())).isEmpty();
     }
 
@@ -77,6 +80,6 @@ class KnownWorksTest {
                 count++;
             }
         }
-        assertThat(count).isGreaterThan(2350);
+        assertThat(count).isGreaterThan(2650);
     }
 }

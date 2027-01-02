@@ -5246,3 +5246,15 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Des jaquettes dans la recherche** : 245 séries sur 324 montrent celle d'un de leurs albums, sans question de plus.
 - **Aucun code d'un autre livre** : un titre courant ramenait des romans (« Le Banquet », « Le Cheval de Troie », les romans de Largo Winch et de Nestor Burma). Il faut maintenant le nom de la série, son éditeur ou son auteur. Les 21 codes que la BnF donne à deux livres sont retirés des deux.
 - **Limites** : 230 albums sans code, surtout dans les vieilles séries (Ric Hochet, Buck Danny, Achille Talon). L'année d'une série est celle du plus ancien tirage connu de la BnF, parfois après la vraie (« XIII » : 1991). Les 25 premiers « Tanguy et Laverdure » manquent, et une trentaine de séries que la BnF range trop mal sont écartées (« Batman », « Mickey », « Sandman », « Bécassine »).
+
+## Lot 560 : un code-barres pour chaque album de BD livré
+
+- **Plus aucun album sans code** : 324 séries, 4 987 albums, 7 031 codes-barres, tous différents. Il en manquait 230.
+- **289 codes relevés un par un** dans `scripts/socle/codes.txt`, chacun avec la page où il a été lu : Sudoc, catalogues suisses RERO et swisscovery, BnF, pages de libraires, Wikipédia pour un seul (« Chlorophylle » 11). Aucun n'est déduit de ses voisins. 168 sont aussi connus d'Open Library, qui ne les contredit pas ; elle n'a servi qu'au contrôle.
+- **Une ligne relevée tranche** quand la BnF donne un code à deux albums (« Garfield » 49 et 51), et « -978… » retire un code mal placé. Une ligne fausse, ou devenue inutile, arrête la construction.
+- **Codes faux retirés** : ceux des intégrales, que la BnF range sous un album (« Barbe-Rouge », « Achille Talon », « Ric Hochet », « Blueberry »). La règle vaut aussi pour les séries non livrées. « Les Combats d'Agrippine » ne donne plus son code à « Agrippine ».
+- **Les codes contrôlés restent** quand la BnF répond en direct : elle remettait les siens à leur place.
+- **Tif et Tondu** : 45 vrais albums, au lieu des 13 tomes de l'intégrale.
+- **Cinq albums retirés, jamais parus ou à paraître** : « Le Vagabond des limbes » 32 (seules ses planches existent), « Alix » 46, « Jhen » 21, « Seuls » 17, « L'Épervier » 11. Dix titres corrigés.
+- **L'année d'un livre** n'est plus celle où l'éditeur a changé d'adresse (« Dupuis, 1966 -, 1985 »).
+- **Limites** : les codes des vieux albums sont souvent ceux d'un tirage récent, le premier n'en avait pas. Un album réédité depuis le relevé peut avoir un code de plus. Sept albums n'ont plus d'année, ou ont celle d'une réédition.

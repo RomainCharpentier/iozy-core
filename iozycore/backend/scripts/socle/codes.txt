@@ -1,0 +1,301 @@
+# Les codes-barres des albums que la BnF ne donne pas, et ceux qu'elle donne au mauvais album, relevés un par un.
+# série | numéro | code | où il a été lu ; « -978… » : ce code n'est pas celui de cet album
+# KnownComicsBuilder refuse une ligne fausse, en double, ou devenue inutile.
+# Sudoc (Abes, licence ouverte), RERO et swisscovery (catalogues suisses), pages d'éditeurs et de libraires.
+Achille Talon | 2 | 9782205050110 | https://www.ludum.fr/bd/achille-talon-tome-2-achille-talon-aggrave-son-cas-1000052
+Achille Talon | 3 | 9782205050134 | https://www.ludum.fr/bd/achille-talon-tome-3-achille-talon-persiste-et-signe-1000053
+Achille Talon | 4 | 9782205005059 | https://www.bandedessinee.info/Achille-Talon-Achille-Talon-Mon-fils-a-moi-4-bd
+Achille Talon | 4 | 9782205050127 | https://www.ludum.fr/bd/achille-talon-tome-4-achille-talon-mon-fils-a-moi--1000050
+Achille Talon | 5 | 9782205050158 | https://www.ludum.fr/bd/achille-talon-tome-5-l-indispensable-achille-talon-1000054
+Achille Talon | 6 | 9782205006414 | https://www.ludum.fr/bd/achille-talon-tome-6-achille-talon-au-pouvoir-1000015
+Achille Talon | 8 | 9782205006971 | https://www.ludum.fr/bd/achille-talon-tome-8-achille-talon-meprise-l-obstacle-1000017
+Achille Talon | 9 | 9782205007534 | https://www.ludum.fr/bd/achille-talon-tome-9-les-petits-desseins-d-achille-talon-1000018
+Achille Talon | 10 | 9782205008319 | https://www.ludum.fr/bd/achille-talon-tome-10-le-roi-de-la-science-diction-1000019
+Achille Talon | 25 | 9782205017014 | https://www.sudoc.fr/151567476
+Achille Talon | 26 | 9782205017106 | https://www.ludum.fr/bd/achille-talon-tome-26-achille-talon-et-l-arme-du-crocodile-1000034
+Achille Talon | 29 | 9782205019247 | https://www.ludum.fr/bd/achille-talon-tome-29-achille-talon-et-la-loi-du-bidouble-1000038
+Achille Talon | 32 | 9782205022513 | https://www.ludum.fr/bd/achille-talon-tome-32-achille-talon-et-la-traversee-du-disert-1000040
+Achille Talon | 33 | 9782205024319 | https://www.ludum.fr/bd/achille-talon-tome-33-achille-talon-et-la-vie-secrete-du-journal-polite-1000042
+Achille Talon | 35 | 9782205050219 | https://www.sudoc.fr/140053107
+Achille Talon | 35 | 9782205025668 | https://www.sudoc.fr/140053107
+Achille Talon | 38 | 9782205030426 | https://bib.rero.ch/global/documents/165698
+Achille Talon | 38 | 9782205050196 | https://www.ludum.fr/bd/achille-talon-tome-38-achille-talon-contre-docteur-chacal-et-mister-bide--1000057
+Achille Talon | 40 | 9782205035414 | https://bib.rero.ch/global/documents/204230
+Achille Talon | 40 | 9782205050165 | https://www.ludum.fr/bd/achille-talon-tome-39-achille-talon-et-le-monstre-de-l-etang-tacule-1000056
+Achille Talon | 42 | 9782205045826 | https://www.ludum.fr/bd/achille-talon-tome-42-le-musee-achille-talon-1000046
+Aldébaran | 1 | 9782205073362 | https://www.bandedessinee.info/Aldebaran-Catastrophe-La-1-bd
+Aldébaran | 1 | 9782205060225 | https://www.bandedessinee.info/Aldebaran-Catastrophe-La-1-bd
+Aldébaran | 1 | 9782205049671 | https://www.ludum.fr/bd/aldebaran-tome-1-la-catastrophe-1016926
+Aldébaran | 1 | 9782205041866 | https://bib.rero.ch/global/documents/290747
+Alix | 45 | 9782203292970 | https://www.ludum.fr/bd/alix-tome-45-le-secret-de-cesar-1007490
+Aquablue | 11 | 9782756004006 | https://www.sudoc.fr/116430680
+Aquablue | 11 | 9782756004464 | https://www.sudoc.fr/111447771
+Assassin's Creed | 2 | 9782918771012 | https://www.sudoc.fr/151799636
+Barbe-Rouge | 6 | 9782205001884 | https://www.ludum.fr/bd/barbe-rouge-tome-5-le-vaisseau-fantome-1000414
+Barbe-Rouge | 8 | 9782205002713 | https://www.ludum.fr/bd/barbe-rouge-tome-7-le-piege-espagnol-1000416
+Barbe-Rouge | 10 | 9782205004595 | https://www.ludum.fr/bd/barbe-rouge-tome-10-mort-ou-vif-1000418
+Barbe-Rouge | 11 | 9782205005271 | https://www.ludum.fr/bd/barbe-rouge-tome-11-le-tresor-de-barbe-rouge-1000419
+Barbe-Rouge | 13 | 9782205006056 | https://www.ludum.fr/bd/barbe-rouge-tome-13-barbe-rouge-a-la-rescousse-1000420
+Barbe-Rouge | 16 | 9782205006988 | https://www.bandedessinee.info/Barbe-Rouge-Captive-des-Mores-La-16-bd
+Barbe-Rouge | 17 | 9782205007756 | https://www.ludum.fr/bd/barbe-rouge-tome-17-le-vaisseau-de-l-enfer-1000423
+Barbe-Rouge | 24 | 9782803900398 | https://www.bandedessinee.info/Barbe-Rouge-23-bd
+Barbe-Rouge | 34 | 9782205050097 | https://www.ludum.fr/bd/barbe-rouge-tome-27-le-secret-d-elisa-davis-partie-1-1000433
+Barbe-Rouge | 35 | 9782205054101 | https://www.ludum.fr/bd/barbe-rouge-tome-28-le-secret-d-elisa-davis-partie-2-1000434
+Bernard Prince | 1 | 9782803613793 | https://www.sudoc.fr/153388021
+Bernard Prince | 2 | 9782803613564 | https://www.sudoc.fr/15378279X
+Bernard Prince | 3 | 9782803612796 | https://www.sudoc.fr/15378315X
+Bernard Prince | 4 | 9782803612987 | https://www.sudoc.fr/153784369
+Bernard Prince | 5 | 9782803613267 | https://www.sudoc.fr/153794399
+Bernard Prince | 6 | 9782803613441 | https://www.sudoc.fr/153794852
+Bernard Prince | 7 | 9782803613786 | https://www.sudoc.fr/153795514
+Bernard Prince | 8 | 9782803613274 | https://www.sudoc.fr/153799315
+Bernard Prince | 10 | 9782803612543 | https://www.sudoc.fr/153799714
+Bernard Prince | 14 | 9782803601837 | https://www.bandedessinee.info/Bernard-Prince-Piege-aux-100-000-dards-Le-15-bd
+Bernard Prince | 14 | 9782803614943 | https://www.sudoc.fr/13971359X
+Bernard Prince | 15 | 9782803607891 | https://bib.rero.ch/global/documents/1756312
+Bernard Prince | 17 | 9782803613816 | https://bib.rero.ch/global/documents/1192455
+Blueberry | 5 | -9782205026221 | recueil de plusieurs albums, https://catalogue.bnf.fr/ark:/12148/cb349549061
+Blueberry | 9 | -9782205026238 | recueil de plusieurs albums, https://catalogue.bnf.fr/ark:/12148/cb349549092
+Blueberry | 13 | -9782205026245 | recueil de plusieurs albums, https://catalogue.bnf.fr/ark:/12148/cb349549139
+Blueberry | 17 | -9782205026252 | recueil de plusieurs albums, https://catalogue.bnf.fr/ark:/12148/cb349549150
+Blueberry | 21 | -9782205026269 | recueil de plusieurs albums, https://catalogue.bnf.fr/ark:/12148/cb34954916b
+Boule et Bill | 13 | 9782800141992 | https://www.sudoc.fr/12987423X
+Bruno Brazil | 1 | 9782803611461 | https://www.sudoc.fr/187507813
+Bruno Brazil | 1 | 9782803622047 | https://www.sudoc.fr/112553249
+Bruno Brazil | 5 | 9782803613359 | https://www.sudoc.fr/158004426
+Bruno Brazil | 6 | 9782803613595 | https://www.sudoc.fr/13970180X
+Buck Danny | 3 | 9782800111995 | https://www.ludum.fr/bd/buck-danny-tome-3-la-revanche-des-fils-du-ciel-1001190
+Buck Danny | 4 | -9782800112220 | c'est le n° 26, https://catalogue.bnf.fr/ark:/12148/cb37158196m
+Buck Danny | 5 | 9782800112015 | https://www.sudoc.fr/155990632
+Buck Danny | 6 | 9782800112022 | https://www.sudoc.fr/15560578X
+Buck Danny | 9 | 9782800112053 | https://www.sudoc.fr/082730598
+Buck Danny | 9 | 9782800100463 | https://www.bandedessinee.info/Buck-Danny-Gangsters-du-petrole-Les-9-bd
+Buck Danny | 10 | 9782800112060 | https://www.ludum.fr/bd/buck-danny-tome-10-pilotes-d-essai-1001196
+Buck Danny | 11 | 9782800112077 | https://www.sudoc.fr/155901028
+Buck Danny | 14 | 9782800112107 | https://www.ludum.fr/bd/buck-danny-tome-14-patrouille-a-l-aube-1001202
+Buck Danny | 15 | 9782800112114 | https://www.ludum.fr/bd/buck-danny-tome-15-nc-22654-ne-repond-plus-1001203
+Buck Danny | 19 | 9782800112152 | https://www.ludum.fr/bd/buck-danny-tome-19-le-tigre-de-malaisie-1001209
+Buck Danny | 20 | 9782800112169 | https://www.ludum.fr/bd/buck-danny-tome-20-s-o-s-soucoupes-volantes-1001206
+Buck Danny | 21 | 9782800112176 | https://www.ludum.fr/bd/buck-danny-tome-21-un-prototype-a-disparu-1001208
+Buck Danny | 24 | 9782800112206 | https://www.ludum.fr/bd/buck-danny-tome-24-prototype-fx-13-1001213
+Buck Danny | 25 | 9782800112213 | https://www.ludum.fr/bd/buck-danny-tome-25-escadrille-zz-1001214
+Buck Danny | 26 | 9782800112220 | https://www.ludum.fr/bd/buck-danny-tome-26-le-retour-des-tigres-volants-1001211
+Buck Danny | 28 | 9782800112244 | https://www.ludum.fr/bd/buck-danny-tome-28-tigres-volants-contre-pirates-1001215
+Buck Danny | 29 | 9782800112251 | https://www.ludum.fr/bd/buck-danny-tome-29-operation-mercury-1001217
+Buck Danny | 33 | 9782800112299 | https://www.ludum.fr/bd/buck-danny-tome-33-le-mystere-des-avions-fantomes-1001221
+Buck Danny | 35 | 9782800112312 | https://www.ludum.fr/bd/buck-danny-tome-35-l-escadrille-de-la-mort-1001222
+Buck Danny | 36 | 9782800112329 | https://www.ludum.fr/bd/buck-danny-tome-36-les-anges-bleus-1001224
+Buck Danny | 44 | 9782800118864 | https://www.ludum.fr/bd/buck-danny-tome-44-les-agresseurs-1001232
+Buck Danny | 48 | 9782800125909 | https://www.sudoc.fr/15560239X
+Chlorophylle | 2 | 9782803603060 | https://www.bandedessinee.info/Pas-de-salami-pour-Celimene
+Chlorophylle | 5 | 9782803603091 | https://www.abebooks.com/9782803603091/Zizanion-terrible-2803603098/plp
+Chlorophylle | 11 | 9782803605705 | https://fr.wikipedia.org/wiki/Walli
+Chlorophylle | 12 | 9782803606047 | https://www.bandedessinee.info/Chlorophylle-12-bd
+Comanche | 12 | 9782205039856 | https://www.sudoc.fr/292829892
+Cubitus | 9 | 9782803604371 | https://bib.rero.ch/global/documents/1374476
+Cubitus | 15 | 9782803606078 | https://bib.rero.ch/global/documents/1156595
+Cubitus | 30 | 9782803611195 | https://bib.rero.ch/global/documents/402214
+Cubitus | 31 | 9782803610921 | https://bib.rero.ch/global/documents/402226
+Cubitus | 36 | 9782803613878 | https://bib.rero.ch/global/documents/401779
+Cubitus | 37 | 9782803613885 | https://bib.rero.ch/global/documents/1355875
+Culottées | 1 | 9782070601387 | https://www.sudoc.fr/228906946
+Culottées | 1 | 9782075211956 | https://www.sudoc.fr/279094035
+Culottées | 2 | 9782075079846 | https://www.sudoc.fr/228906946
+Culottées | 2 | 9782075212007 | https://www.sudoc.fr/279094035
+Donjon Monsters | 19 | 9782413095019 | https://bib.rero.ch/global/documents/2365899
+Elfes | 36 | 9782302104761 | https://www.sudoc.fr/299655695
+Elfes | 37 | 9782302104228 | https://www.sudoc.fr/301782628
+Ernest et Rebecca | 9 | 9782803673124 | https://www.sudoc.fr/25263084X
+Garfield | 10 | -9782205059786 | donné aussi au n° 5, https://catalogue.bnf.fr/ark:/12148/cb40984689w, https://catalogue.bnf.fr/ark:/12148/cb409859142
+Garfield | 49 | 9782205062946 | https://www.ludum.fr/bd/garfield-tome-49-a-table--1007202
+Garfield | 51 | 9782205064230 | https://www.sudoc.fr/149914571
+Gil Jourdan | 4 | 9782800112794 | https://www.bandedessinee.info/Gil-Jourdan-Cargos-du-crepuscule-Les-4-bd
+Gil Jourdan | 4 | 9782800101194 | https://www.bandedessinee.info/Gil-Jourdan-Cargos-du-crepuscule-Les-4-bd
+Gil Jourdan | 5 | 9782800112800 | https://www.bandedessinee.info/Gil-Jourdan-Enfer-de-Xique-Xique-L-5-bd
+Gil Jourdan | 5 | 9782800101200 | https://www.bandedessinee.info/Gil-Jourdan-Enfer-de-Xique-Xique-L-5-bd
+Gil Jourdan | 6 | 9782800112817 | https://www.bandedessinee.info/Gil-Jourdan-6-bd
+Gil Jourdan | 6 | 9782800101217 | https://www.bandedessinee.info/Gil-Jourdan-6-bd
+Gil Jourdan | 7 | 9782800112824 | https://www.bandedessinee.info/Gil-Jourdan-Moines-rouges-Les-7-bd
+Gil Jourdan | 7 | 9782800101224 | https://www.bandedessinee.info/Gil-Jourdan-Moines-rouges-Les-7-bd
+Gil Jourdan | 8 | 9782800112831 | https://www.bandedessinee.info/Gil-Jourdan-3-taches-Les-8-bd
+Gil Jourdan | 8 | 9782800101231 | https://www.bandedessinee.info/Gil-Jourdan-3-taches-Les-8-bd
+Gil Jourdan | 9 | 9782800101248 | https://www.bandedessinee.info/Gil-Jourdan-Gant-a-trois-doigts-Le-9-bd
+Gil Jourdan | 10 | 9782800112855 | https://www.bandedessinee.info/Gil-Jourdan-Chinois-a-2-roues-Le-10-bd
+Gil Jourdan | 10 | 9782800101255 | https://www.bandedessinee.info/Gil-Jourdan-Chinois-a-2-roues-Le-10-bd
+Gil Jourdan | 11 | 9782800101262 | https://www.bandedessinee.info/Gil-Jourdan-Chaud-et-froid-11-bd
+Gil Jourdan | 12 | 9782800101279 | https://bib.rero.ch/global/documents/2161100
+Gil Jourdan | 13 | 9782800101286 | https://www.sudoc.fr/274059592
+Gil Jourdan | 13 | 9782800112886 | https://www.bandedessinee.info/Gil-Jourdan-13-bd
+Gil Jourdan | 14 | 9782800101293 | https://bib.rero.ch/global/documents/2161088
+Gil Jourdan | 15 | 9782800103198 | https://bib.rero.ch/global/documents/2161085
+Golden City | 1 | 9782840552611 | https://bib.rero.ch/global/documents/762371
+Golden City | 2 | 9782840554295 | https://bib.rero.ch/global/documents/554666
+Golden City | 3 | 9782840555483 | https://bib.rero.ch/global/documents/554668
+Golden City | 17 | 9782413090953 | https://bib.rero.ch/global/documents/2364423
+Hauteville House | 11 | 9782756048086 | https://www.sudoc.fr/181064529
+Iznogoud | 6 | 9782205040609 | https://bib.rero.ch/global/documents/534241
+Jeremiah | 8 | 9782800118789 | https://catalogue.bnf.fr/ark:/12148/cb356009326
+Jerry Spring | 15 | 9782800106731 | https://catalogue.bnf.fr/ark:/12148/cb34642052h
+Johan et Pirlouit | 1 | 9782800100951 | https://www.ludum.fr/bd/johan-et-pirlouit-tome-1-le-chatiment-de-basenhau-1015043
+Johan et Pirlouit | 2 | 9782800100968 | https://www.sudoc.fr/149151152
+Johan et Pirlouit | 5 | 9782800100999 | https://www.sudoc.fr/14325071X
+Johan et Pirlouit | 6 | 9782800101002 | https://www.sudoc.fr/143253026
+Johan et Pirlouit | 10 | 9782800101040 | https://www.sudoc.fr/149151225
+Johan et Pirlouit | 13 | 9782800101071 | https://www.sudoc.fr/149151268
+Johan et Pirlouit | 15 | 9782803615698 | https://www.sudoc.fr/252839536
+Johan et Pirlouit | 15 | 9782803611621 | https://www.sudoc.fr/149151284
+Johan et Pirlouit | 17 | 9782803616800 | https://www.sudoc.fr/149151306
+Jour J | 18 | 9782756051567 | https://www.sudoc.fr/18366275X
+Jour J | 49 | 9782413040583 | https://www.sudoc.fr/271751630
+Kaamelott | 10 | 9782203216563 | https://www.sudoc.fr/267576870
+L'Élève Ducobu | 30 | 9782808218740 | https://bib.rero.ch/global/documents/2442938
+La Complainte des landes perdues | 8 | 9782505019794 | https://www.sudoc.fr/182377644
+Lady S | 9 | 9782800157566 | https://bib.rero.ch/global/documents/1443731
+Le Donjon de Naheulbeuk | 25 | 9782353258673 | https://www.sudoc.fr/242331076
+Le Petit Spirou | 19 | 9791034749140 | https://www.ludum.fr/bd/le-petit-spirou-tome-19-on-parle-pas-la-bouche-pleine--1020604
+Lefranc | 37 | 9782203296305 | https://www.ludum.fr/bd/lefranc-le-rayon-de-la-mort-1009062
+Léonard | 6 | 9782803617043 | https://catalogue.bnf.fr/ark:/12148/cb409263508
+Léonard | 6 | 9782803621330 | https://catalogue.bnf.fr/ark:/12148/cb400979475
+Léonard | 6 | 9782205017434 | https://catalogue.bnf.fr/ark:/12148/cb347498350
+Les Aigles de Rome | 9 | 9782505142683 | https://www.ludum.fr/bd/les-aigles-de-rome-tome-9-1016664
+Les Arcanes du Midi-Minuit | 17 | 9782302103603 | https://bib.rero.ch/global/documents/2340754
+Les Blondes | 12 | 9782302010901 | https://www.livreshebdo.fr/livres/les-blondes-volume-12-coucou-qui-cest-soleil-9782302010901
+Les Femmes en blanc | 35 | 9782800153148 | https://www.sudoc.fr/174609655
+Les Femmes en blanc | 39 | 9782800170299 | https://www.sudoc.fr/200761498
+Les Filles au chocolat | 13 | 9782822240901 | https://www.ludum.fr/bd/les-filles-au-chocolat-tome-13-c-ur-chocolate-1014550
+Les Foot Maniacs | 21 | 9791041101009 | https://bib.rero.ch/global/documents/2446605
+Les Frustrés | 2 | 9782901076049 | https://www.sudoc.fr/056376359
+Les Frustrés | 2 | 9782290350164 | https://www.sudoc.fr/094389241
+Les Frustrés | 3 | 9782901076391 | https://catalogue.bnf.fr/ark:/12148/cb37685825s
+Les Mythics | 24 | 9782413085126 | https://bib.rero.ch/global/documents/2289539
+Les Mythics | 27 | 9782413090915 | https://bib.rero.ch/global/documents/2355567
+Les P'tits Diables | 10 | 9782302007963 | https://bib.rero.ch/global/documents/1029648
+Les Pionniers du Nouveau Monde | 4 | 9782723408967 | https://www.sudoc.fr/130041203
+Les Pionniers du Nouveau Monde | 7 | 9782723417440 | https://www.sudoc.fr/130050237
+Les Pionniers du Nouveau Monde | 7 | 9782723425070 | https://bib.rero.ch/global/documents/470924
+Les Pionniers du Nouveau Monde | 10 | 9782723423731 | https://bib.rero.ch/global/documents/842822
+Les Pionniers du Nouveau Monde | 11 | 9782723426848 | https://bib.rero.ch/global/documents/470946
+Les Pionniers du Nouveau Monde | 14 | 9782723440431 | https://www.sudoc.fr/072252561
+Les Profs | 29 | 9791041117963 | https://www.ludum.fr/bd/les-profs-tome-29-amis-des-betes-1008018
+Les Psy | 11 | 9782800133515 | https://bib.rero.ch/global/documents/650615
+Les Psy | 20 | 9782800157535 | https://www.sudoc.fr/183706811
+Les Technopères | 3 | 9782731614220 | https://www.sudoc.fr/06075186X
+Lincoln | 2 | 9782940334261 | https://www.sudoc.fr/113626673
+Lincoln | 5 | 9782888901518 | https://www.sudoc.fr/117224480
+Lincoln | 6 | 9782888903253 | https://www.sudoc.fr/14310764X
+Lincoln | 9 | 9782888907428 | https://www.sudoc.fr/225376032
+Lucky Luke | 32 | 9782884710473 | https://www.ludum.fr/bd/lucky-luke-tome-32-le-pont-sur-le-mississippi-1004373
+Lucky Luke (Dupuis) | 3 | 9782800114439 | https://www.ludum.fr/bd/lucky-luke-tome-3-arizona-1004269
+Lucky Luke (Dupuis) | 8 | 9782800114705 | https://www.ludum.fr/bd/lucky-luke-tome-8-phil-defer-1004298
+Lucky Luke (Dupuis) | 27 | 9782800114675 | https://www.sudoc.fr/010871675
+Magasin général | 8 | 9782203049222 | https://www.sudoc.fr/16599715X
+Mages | 14 | 9782302105539 | https://www.ludum.fr/bd/mages-tome-14-hellgorn-1005412
+Maus | 1 | 9782080660299 | https://bib.rero.ch/global/documents/1533943
+Michel Vaillant | 47 | 9782390602705 | https://www.ludum.fr/bd/michel-vaillant-tome-47-panique-a-monaco-1004642
+Michel Vaillant | 61 | 9782800153926 | https://www.ludum.fr/bd/michel-vaillant-tome-61-la-fievre-de-bercy-1004647
+Murena | 10 | 9782505071204 | https://www.sudoc.fr/228273617
+Murena | 10 | 9782505066644 | https://www.sudoc.fr/220943591
+Nains | 26 | 9782302104143 | https://www.sudoc.fr/299959538
+Nains | 27 | 9782302104792 | https://www.sudoc.fr/299978788
+Natacha | 1 | 9782800108490 | https://www.ludum.fr/bd/natacha-tome-1-natacha-hotesse-de-l-air-1004759
+Natacha | 2 | 9782800108506 | https://www.ludum.fr/bd/natacha-tome-2-natacha-et-le-maharadjah-1004760
+Nestor Burma | 10 | 9782203108905 | https://bib.rero.ch/global/documents/1605579
+Okko | 2 | 9782756000596 | https://www.sudoc.fr/130362654
+Orcs et Gobelins | 33 | 9782302107441 | https://www.sudoc.fr/297292498
+Percevan | 3 | 9782723404426 | https://www.sudoc.fr/178674710
+Percevan | 16 | 9782931027059 | swisscovery 991048199119705501
+Percevan | 17 | 9782931027400 | swisscovery 991170845720305501
+Percevan | 18 | 9782355747595 | swisscovery 991173082121905501
+Pierre Tombal | 29 | 9782800152196 | https://www.sudoc.fr/170180247
+Pierre Tombal | 29 | 9782800164656 | https://www.ludum.fr/bd/pierre-tombal-tome-29-des-os-et-des-bas-1004900
+Quick et Flupke | 1 | 9782203324039 | https://bib.rero.ch/global/documents/508469
+Ralph Azham | 9 | 9782800167022 | https://www.sudoc.fr/195697979
+Rantanplan | 3 | 9782940012107 | https://bib.rero.ch/global/documents/288874
+Rantanplan | 12 | 9782940144402 | https://bib.rero.ch/global/documents/386844
+Rantanplan | 13 | 9782940144471 | https://www.sudoc.fr/29995756X
+Ric Hochet | 1 | 9782803601042 | https://bib.rero.ch/global/documents/1313337
+Ric Hochet | 2 | 9782803601035 | https://bib.rero.ch/global/documents/913620
+Ric Hochet | 3 | 9782803601073 | https://www.bandedessinee.info/Ric-Hochet-Defi-a-Ric-Hochet-3-bd
+Ric Hochet | 4 | 9782803601059 | https://www.bandedessinee.info/Ric-Hochet-Ombre-du-Cameleon-L-4-bd
+Ric Hochet | 5 | 9782803614264 | https://bib.rero.ch/global/documents/794757
+Ric Hochet | 6 | 9782803601080 | https://bib.rero.ch/global/documents/417183
+Ric Hochet | 7 | 9782803600786 | https://bib.rero.ch/global/documents/417175
+Ric Hochet | 8 | 9782803600793 | https://bib.rero.ch/global/documents/1352513
+Ric Hochet | 9 | 9782803600809 | https://bib.rero.ch/global/documents/746317
+Ric Hochet | 10 | 9782803600816 | https://bib.rero.ch/global/documents/746354
+Ric Hochet | 11 | 9782803600823 | https://bib.rero.ch/global/documents/1191441
+Ric Hochet | 12 | 9782803600830 | https://www.bandedessinee.info/Ric-Hochet-Spectres-de-la-nuit-Les-11-bd
+Ric Hochet | 13 | 9782803600847 | https://bib.rero.ch/global/documents/417029
+Ric Hochet | 14 | 9782803600854 | https://www.bandedessinee.info/Ric-Hochet-Ric-Hochet-contre-le-Bourreau-14-bd
+Ric Hochet | 15 | 9782803600861 | https://bib.rero.ch/global/documents/794760
+Ric Hochet | 16 | 9782803600878 | https://bib.rero.ch/global/documents/1310674
+Ric Hochet | 17 | 9782803600885 | https://bib.rero.ch/global/documents/746377
+Ric Hochet | 18 | 9782803600892 | https://bib.rero.ch/global/documents/417182
+Ric Hochet | 19 | 9782803600779 | https://bib.rero.ch/global/documents/417049
+Ric Hochet | 21 | 9782803600922 | https://bib.rero.ch/global/documents/1313804
+Ric Hochet | 22 | 9782803600915 | https://bib.rero.ch/global/documents/1313721
+Ric Hochet | 33 | 9782803601028 | https://bib.rero.ch/global/documents/417065
+Ric Hochet | 43 | 9782803606160 | https://bib.rero.ch/global/documents/746379
+Ric Hochet | 60 | 9782803613489 | https://bib.rero.ch/global/documents/392576
+Ric Hochet | 61 | 9782803613991 | https://bib.rero.ch/global/documents/478456
+Ric Hochet | 63 | 9782803615186 | https://bib.rero.ch/global/documents/794803
+Ric Hochet | 64 | 9782803616343 | https://bib.rero.ch/global/documents/503932
+Ric Hochet | 76 | 9782803625284 | https://bib.rero.ch/global/documents/975749
+Robin Dubois | 11 | 9782803605613 | https://www.sudoc.fr/198181582
+Robin Dubois | 16 | 9782803613687 | https://bib.rero.ch/global/documents/921200
+Robin Dubois | 17 | 9782803611874 | https://bib.rero.ch/global/documents/590015
+Sillage | 2 | 9782756004297 | https://www.sudoc.fr/127141170
+Sillage | 2 | 9782840552604 | https://bib.rero.ch/global/documents/783451
+Sillage | 3 | 9782840554486 | https://www.ludum.fr/bd/sillage-tome-3-engrenages-1005282
+Sillage | 4 | 9782840556701 | https://www.ludum.fr/bd/sillage-tome-4-le-signe-des-demons-1005283
+Sillage | 5 | 9782840557487 | https://www.sudoc.fr/068685289
+Sillage | 25 | 9782413088516 | https://www.sudoc.fr/298166054
+Spirou et Fantasio | 13 | 9782800100159 | https://catalogue.bnf.fr/ark:/12148/cb455893100
+Sylvain et Sylvette | 7 | 9782205055795 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-7-le-voleur-envole-1007156
+Sylvain et Sylvette | 8 | 9782205055368 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-8-drole-de-corrida-1007153
+Sylvain et Sylvette | 9 | 9782205056495 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-9-du-poisson-au-menu-1007160
+Sylvain et Sylvette | 10 | 9782205054491 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-10-la-lettre-des-comperes-1007141
+Sylvain et Sylvette | 11 | 9782205053845 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-11-la-cle-perdue-1007135
+Sylvain et Sylvette | 12 | 9782205056501 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-12-le-bonhomme-de-neige-1007162
+Sylvain et Sylvette | 41 | 9782803613465 | https://www.sudoc.fr/146301536
+Sylvain et Sylvette | 41 | 9782205054125 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-41-la-machine-infernale-1007138
+Sylvain et Sylvette | 42 | 9782205052893 | https://www.ludum.fr/bd/sylvain-et-sylvette-tome-42-magie-dans-la-foret-1007129
+Terres d'Ogon | 3 | 9782302091658 | https://www.ludum.fr/bd/terres-d-ogon-tome-3-ma-a-kuru-1005580
+Terres d'Ogon | 4 | 9782302091467 | https://www.ludum.fr/bd/terres-d-ogon-tome-4-mystic-1005579
+Tif et Tondu | 4 | 9782800113463 | https://bib.rero.ch/global/documents/1316074
+Tif et Tondu | 5 | -9782800150963 | volume 10 de l'intégrale, https://catalogue.bnf.fr/ark:/12148/cb42515903j
+Tif et Tondu | 5 | 9782800113470 | https://bib.rero.ch/global/documents/1316013
+Tif et Tondu | 6 | 9782800113487 | https://bib.rero.ch/global/documents/1316019
+Tif et Tondu | 7 | 9782800113494 | https://bib.rero.ch/global/documents/1316026
+Tif et Tondu | 8 | 9782800113500 | https://bib.rero.ch/global/documents/1316077
+Tif et Tondu | 9 | 9782800113517 | https://bib.rero.ch/global/documents/1316073
+Tif et Tondu | 11 | 9782800113531 | https://bib.rero.ch/global/documents/1316027
+Tif et Tondu | 12 | 9782800113548 | https://bib.rero.ch/global/documents/1316029
+Tif et Tondu | 13 | 9782800102436 | https://bib.rero.ch/global/documents/1316014
+Tif et Tondu | 14 | 9782800113562 | https://bib.rero.ch/global/documents/782134
+Tif et Tondu | 15 | 9782800113579 | https://bib.rero.ch/global/documents/525068
+Tif et Tondu | 16 | 9782800113586 | https://bib.rero.ch/global/documents/1316011
+Tif et Tondu | 17 | 9782800102474 | https://bib.rero.ch/global/documents/1316018
+Tif et Tondu | 18 | 9782800113609 | https://bib.rero.ch/global/documents/525066
+Tif et Tondu | 19 | 9782800103006 | https://www.abebooks.com/9782800103006/Tif-Tondu-19-Sorti-Abimes-2800103000/plp
+Tif et Tondu | 20 | 9782800113623 | https://bib.rero.ch/global/documents/1316003
+Tif et Tondu | 21 | 9782800113630 | https://bib.rero.ch/global/documents/525067
+Tif et Tondu | 22 | 9782800113647 | https://bib.rero.ch/global/documents/1316015
+Tif et Tondu | 23 | 9782800113654 | https://bib.rero.ch/global/documents/1316009
+Tif et Tondu | 24 | 9782800113661 | https://bib.rero.ch/global/documents/525063
+Tif et Tondu | 25 | 9782800113678 | https://bib.rero.ch/global/documents/525062
+Tif et Tondu | 27 | 9782800113692 | https://bib.rero.ch/global/documents/1316088
+Tif et Tondu | 28 | 9782800113708 | https://bib.rero.ch/global/documents/1316004
+Tif et Tondu | 29 | 9782800113715 | https://bib.rero.ch/global/documents/1316008
+Tif et Tondu | 30 | 9782800113722 | https://bib.rero.ch/global/documents/1316010
+Tif et Tondu | 31 | 9782800113739 | https://bib.rero.ch/global/documents/1316076
+Trolls de Troy | 18 | 9782302027039 | https://www.sudoc.fr/180827634
+Trolls de Troy | 27 | 9782302093690 | https://www.ludum.fr/bd/trolls-de-troy-tome-27-un-conte-de-nool-1008999
+Tyler Cross | 1 | 9782205070064 | https://www.sudoc.fr/172244412
+Valérian | 15 | 9782205039016 | https://catalogue.bnf.fr/ark:/12148/cb354681304
+Vasco | 21 | 9782803620913 | https://bib.rero.ch/global/documents/727164
+Walking Dead | 22 | 9782756066363 | https://www.sudoc.fr/183530489
+Wayne Shelton | 12 | 9782505019404 | https://www.sudoc.fr/182797201
+Wunderwaffen | 27 | 9782302108127 | https://actualitte.com/livres/905519/extraits/la-legion-des-morts-richard-d-nolane-maza-9782302108127
+Wunderwaffen | 28 | 9782302108134 | https://bdstore.ch/livres-bd/126556-wunderwaffen-t28-tempete-a-l-est-9782302108134.html
+XIII | 26 | 9782505069904 | https://www.sudoc.fr/241277442

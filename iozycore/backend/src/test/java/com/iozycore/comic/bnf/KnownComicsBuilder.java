@@ -1,5 +1,6 @@
 package com.iozycore.comic.bnf;
 
+import com.iozycore.core.domain.shared.Barcodes;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.SourceUnavailableException;
 import com.iozycore.core.metadata.general.BnfRecords;
@@ -32,8 +33,9 @@ import java.util.stream.Stream;
 /**
  * Builds the comics shipped with the app, catalogue/known-comics.json, out of scripts/socle/bd.txt and the BnF (open
  * licence), with the rules of the app. An album the BnF leaves out of its series, or gives another number, is named in
- * scripts/socle/albums.txt: its barcodes are those of the books of this title by the same authors. Not a test: it runs only when asked, {@code -Dtest=KnownComicsBuilder
- * -Dknown.comics=out.json}. Every answer of the BnF is kept next to it: another run asks nothing twice, and nothing at all
+ * scripts/socle/albums.txt: its barcodes are those of the books of this title by the same authors. The barcodes it lacks, or
+ * puts on the wrong album, are in scripts/socle/codes.txt, each with the page it was read on. Not a test: it runs only when
+ * asked, {@code -Dtest=KnownComicsBuilder -Dknown.comics=out.json}. Every answer of the BnF is kept next to it: another run asks nothing twice, and nothing at all
  * with {@code -Dknown.comics.offline=true}, to see what a change of the rules does.
  */
 @EnabledIfSystemProperty(named = "known.comics", matches = ".+")
@@ -115,26 +117,69 @@ class KnownComicsBuilder {
                 }
             }
         }
+        addNoted(series.values(), noted(Files.readAllLines(Path.of("scripts/socle/codes.txt"))));
         // One code for two books: nobody knows which one is right, neither keeps it.
-        Map<String, Long> uses = codes(series).collect(Collectors.groupingBy(code -> code, Collectors.counting()));
+        Map<String, Long> uses = series.values().stream().flatMap(KnownComicsBuilder::albums).flatMap(album -> codes(album).stream()).collect(Collectors.groupingBy(code -> code, Collectors.counting()));
         uses.entrySet().stream().filter(code -> code.getValue() > 1).forEach(code -> {
             System.out.println("COMIC # " + code.getKey() + " names several books");
-            albums(series).forEach(album -> album.computeIfPresent("codes", (key, codes) -> {
-                List<String> left = ((List<?>) codes).stream().map(String::valueOf).filter(one -> !one.equals(code.getKey())).toList();
-                return left.isEmpty() ? null : left;
-            }));
+            series.values().stream().flatMap(KnownComicsBuilder::albums)
+                    .forEach(album -> setCodes(album, codes(album).stream().filter(one -> !one.equals(code.getKey())).toList()));
         });
         Files.writeString(out, series.entrySet().stream().map(one -> json.writeValueAsString(one.getKey()) + ": "
                 + json.writeValueAsString(one.getValue())).collect(Collectors.joining(",\n", "{\n", "\n}\n")));
     }
 
-    @SuppressWarnings("unchecked")
-    private static Stream<Map<String, Object>> albums(Map<String, Map<String, Object>> series) {
-        return series.values().stream().flatMap(one -> ((List<Map<String, Object>>) one.get("albums")).stream());
+    /** A line of codes.txt: series | number | code | where it was read. "-978…" is not the code of this album. */
+    record Noted(String series, int number, String code, boolean wrong) {
     }
 
-    private static Stream<String> codes(Map<String, Map<String, Object>> series) {
-        return albums(series).flatMap(album -> ((List<?>) album.getOrDefault("codes", List.of())).stream()).map(String::valueOf);
+    static List<Noted> noted(List<String> lines) {
+        return lines.stream().filter(line -> !line.isBlank() && !line.startsWith("#")).map(line -> {
+            String[] parts = line.split("\\s*\\|\\s*");
+            String code = parts.length == 4 ? parts[2].replaceFirst("^-", "") : "";
+            if (Barcodes.normalize(code).filter(code::equals).isEmpty()) {
+                throw new IllegalStateException("codes.txt: " + line);
+            }
+            return new Noted(parts[0], Integer.parseInt(parts[1]), code, parts[2].startsWith("-"));
+        }).sorted(Comparator.comparing(line -> !line.wrong())).toList();
+    }
+
+    /** A barcode read on the page of a book is that book's, whatever the BnF says. A line that changes nothing stops the build. */
+    static void addNoted(Collection<Map<String, Object>> series, List<Noted> lines) {
+        for (Noted line : lines) {
+            Map<String, Object> album = series.stream().filter(one -> one.get("title").equals(line.series())).flatMap(KnownComicsBuilder::albums)
+                    .filter(one -> one.get("number").equals(line.number())).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("codes.txt: no such album: " + line));
+            List<Map<String, Object>> holders = series.stream().flatMap(KnownComicsBuilder::albums).filter(one -> codes(one).contains(line.code())).toList();
+            if (line.wrong() ? !holders.contains(album) : holders.equals(List.of(album))) {
+                throw new IllegalStateException("codes.txt: nothing to do for " + line);
+            }
+            holders.stream().filter(one -> one == album == line.wrong()).forEach(one -> {
+                System.out.println("COMIC - " + line.code() + " is not " + one.get("number") + " " + one.get("title") + ", for " + line);
+                setCodes(one, codes(one).stream().filter(code -> !code.equals(line.code())).toList());
+            });
+            if (!line.wrong() && !holders.contains(album)) {
+                setCodes(album, Stream.concat(codes(album).stream(), Stream.of(line.code())).toList());
+            }
+        }
+    }
+
+    private static void setCodes(Map<String, Object> album, List<String> codes) {
+        if (codes.isEmpty()) {
+            album.remove("codes");
+        } else {
+            album.put("codes", codes);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Stream<Map<String, Object>> albums(Map<String, Object> series) {
+        return ((List<Map<String, Object>>) series.get("albums")).stream();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> codes(Map<String, Object> album) {
+        return (List<String>) album.getOrDefault("codes", List.of());
     }
 
     /** "Largo Winch" and "Nestor Burma" were novels first, and the BnF files both under one name: their publishers tell. */
@@ -225,11 +270,11 @@ class KnownComicsBuilder {
     }
 
     /** An album known by its title: the barcodes are those of its printings, the last one first. */
-    private static List<BnfRecords.BnfRecord> printed(BnfRecords.Page page, String title) {
+    private static List<BnfRecords.BnfRecord> printed(BnfRecords.Page page, String series, String title) {
         // A book sold in French: "Le Fils d'Astérix" is a language course too, and a part work of the press.
-        return page.records().stream().filter(one -> ComicSeries.ordinary(one) && one.code().matches("(9782|97910).+")
+        return page.records().stream().filter(one -> ComicSeries.isAlbum(one) && one.code().matches("(9782|97910).+")
                         && (one.language().isEmpty() || one.language().equals("fre"))
-                        && Stream.of(one.title(), one.part().replaceFirst("^(?i)(?:tome|vol\\.?|t\\.?)? ?\\d+ ?", ""), one.subtitle()).anyMatch(text -> same(ComicSeries.key(text), ComicSeries.key(title))))
+                        && Stream.of(one.title(), one.part().replaceFirst("^(?i)(?:tome|vol\\.?|t\\.?)? ?\\d+ ?", ""), one.subtitle()).anyMatch(text -> same(series, ComicSeries.key(text), ComicSeries.key(title))))
                 .sorted(Comparator.comparing(BnfRecords.BnfRecord::year).reversed()).toList();
     }
 
@@ -248,11 +293,11 @@ class KnownComicsBuilder {
                 || (one.number() == null || one.number() == number) // "Michel Brazier" 3 is not "La Jeunesse de Blueberry" 7
                 && (publishers.contains(publisher(one.code())) || one.content().contains("sti")
                         && one.authors().stream().anyMatch(List.of(authors.split(", "))::contains));
-        List<BnfRecords.BnfRecord> printings = printed(bnf.ask(BnfComics.titled(title) + " and bib.author any \"" + BnfRecords.words(authors) + "\"", 1), title)
+        List<BnfRecords.BnfRecord> printings = printed(bnf.ask(BnfComics.titled(title) + " and bib.author any \"" + BnfRecords.words(authors) + "\"", 1), name, title)
                 .stream().filter(ofTheSeries).toList();
         if (printings.isEmpty()) {
             // "XIII" has other authors since its 20th album: then the name of the series says it is the right book.
-            printings = printed(bnf.ask(BnfComics.titled(name + " " + title), 1), title).stream().filter(ofTheSeries).toList();
+            printings = printed(bnf.ask(BnfComics.titled(name + " " + title), 1), name, title).stream().filter(ofTheSeries).toList();
         }
         System.out.println("COMIC + " + series + " " + number + " " + title + " " + printings.stream()
                 .map(one -> one.code() + " " + one.authors() + " " + one.title() + " " + one.publisher() + " " + one.year() + " " + one.series() + " " + one.number()).toList());
@@ -267,9 +312,9 @@ class KnownComicsBuilder {
         return code.substring(0, country + (range < 20 ? 2 : range >= 35 && range < 40 ? 5 : range < 70 ? 3 : range < 84 ? 4 : range < 90 ? 5 : range < 95 ? 6 : 7));
     }
 
-    /** "Achille Talon et le trésor de Virgule" is "Le Trésor de Virgule". */
-    private static boolean same(String one, String other) {
-        return one.equals(other) || Math.min(one.length(), other.length()) >= 8 && (one.endsWith(" " + other) || other.endsWith(" " + one));
+    /** "Achille Talon et le trésor de Virgule" is "Le Trésor de Virgule", but "Les Combats d'Agrippine" is not "Agrippine". */
+    static boolean same(String series, String one, String other) {
+        return one.equals(other) || !one.equals(series) && !other.equals(series) && Math.min(one.length(), other.length()) >= 8 && (one.endsWith(" " + other) || other.endsWith(" " + one));
     }
 
     private static String kept(Path answers, String query, int start) {

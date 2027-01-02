@@ -209,7 +209,8 @@ docker compose down -v     # arrête et supprime aussi les volumes (repart à z�
   (voir `.env.example`) et un vrai nom de domaine pointant vers le NAS.
 - `scripts/socle/` — les œuvres et les tomes livrés avec l'app (`src/main/resources/catalogue`). Sources : Wikidata
   (CC0), Bibliothèque nationale de France et Agence bibliographique de l'enseignement supérieur, Sudoc (licence ouverte) ;
-  `tomes.txt` donne les codes-barres relevés un par un, chacun avec sa page
+  `tomes.txt` (manga) et `codes.txt` (BD) donnent les codes-barres relevés un par un, chacun avec sa page : Sudoc,
+  catalogues suisses RERO et swisscovery, éditeurs et libraires
 - `scripts/jdd.sh` (et `jdd.sql`) — le jeu de données de la base locale, voir « Lancer l'API en local »
 - `scripts/backup.sh`, `backup-nightly.sh`, `restore.sh` — la sauvegarde de nuit
   et la restauration de la pile du NAS (service `backup` de

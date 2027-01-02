@@ -65,7 +65,6 @@ Aldébaran | 5 | La Créature
 Alix | 37 | Veni vidi vici
 Alix | 39 | Le Dieu sans nom
 Alix | 45 | Le Secret de César
-Alix | 46 | L'hydre de Pompei
 Alix Senator | 17 | Le Maitre des Masques
 Amulet | * |
 Amulet | 1 | Le Gardien de la pierre
@@ -302,7 +301,7 @@ Gil Jourdan | 15 | Sur la piste d'un 33 tours
 Gil Jourdan | 16 | Entre deux eaux
 Golden City | 17 | Métamorphose
 Hauteville House | 11 | La Hague
-Hellboy | 18 |
+Hellboy | 18 | Le Club de la lanterne d'argent
 Insiders | 9 | Narco business
 Insiders | 10 | African Connection
 Insiders | 11 | Death Penalty
@@ -313,13 +312,13 @@ Iznogoud | 30 | De père en fils !
 Iznogoud | 31 | Moi, calife...
 Iznogoud | 32 | Des bougies pour Iznogoud
 Iznogoud | 33 | Iznogoud et la sœur du calife
+Jeremiah | 8 | Les Eaux de colère
 Jerry Spring | 1 | Golden Creek
 Jerry Spring | 8 | Les Trois Barbus de Sonoyta
 Jerry Spring | 15 | Mon ami Red
 Jerry Spring | 22 | Colère apache
 Jérôme Moucherot | 6 | Une quête intérieure tout en extérieur, histoire de pas salir chez soi
 Jhen | 20 | La Louve céleste
-Jhen | 21 | Le Prince noir
 Johan et Pirlouit | 1 | Le Châtiment de Basenhau
 Johan et Pirlouit | 2 | Le Maître de Roucybeuf
 Johan et Pirlouit | 3 | Le Lutin du Bois aux Roches
@@ -351,7 +350,6 @@ L'Épervier | 7 | La Mission
 L'Épervier | 8 | Corsaire du Roy
 L'Épervier | 9 | Coulez la Méduse !
 L'Épervier | 10 | La Princesse indienne
-L'Épervier | 11 | Redcoat
 La Caste des Méta-Barons | 1 | Othon le trisaïeul
 La Complainte des landes perdues | * |
 La Complainte des landes perdues | 1 | Sioban
@@ -424,6 +422,7 @@ Le Donjon de Naheulbeuk | 25 | Sixième saison, partie 7
 Le Fléau des dieux | 4 | Vae victis
 Le Fléau des dieux | 5 | Dei ex machina
 Le Fléau des dieux | 6 | Exit
+Le Génie des alpages | 1 | Le Génie des alpages
 Le Grand Duc | * |
 Le Grand Duc | 1 | Les Sorcières de la nuit
 Le Grand Duc | 2 | Camarade Lilya
@@ -444,6 +443,7 @@ Le Vagabond des limbes | 27 | Le Monde à l'envers
 Le Vagabond des limbes | 28 | Le Carnaval des animonstres
 Lefranc | 4 | Le Repaire du loup
 Lefranc | 37 | Le Rayon de la Mort
+Léonard | 6 | Génie en balade
 Les Aigles de Rome | 9 | Livre IX
 Les Arcanes du Midi-Minuit | 17 | L'Affaire du baiser perdu
 Les Aventures de Lucky Luke d'après Morris | * |
@@ -481,7 +481,7 @@ Les Mythics | 18 | Le pardon
 Les Mythics | 19 | Hypérion
 Les Mythics | 20 | Thétys
 Les Mythics | 24 | Rhéa
-Les Mythics | 27 | Les heros
+Les Mythics | 27 | Les Héros
 Les Ogres-Dieux | * |
 Les Ogres-Dieux | 1 | Petit
 Les Ogres-Dieux | 2 | Demi-sang
@@ -650,7 +650,7 @@ Petit Poilu | 20 | Madame Minuscule
 Petit Poilu | 21 | Chandelle-sur-Trouille
 Petit Poilu | 22 | Mic-Mac chez Monsieur Range-Tout
 Petit Poilu | 23 | Duel de bulles
-Petit Poilu | 24 | Les Saveurs d'Outoupousse
+Petit Poilu | 24 | Les Sauveurs d'Outoupousse
 Petit Poilu | 25 | Pas de bain pour Antidouche !
 Petit Poilu | 26 | Grosso Modo !
 Petit Poilu | 27 | Tout pour moi, rien pour tous !
@@ -685,20 +685,21 @@ Requiem, chevalier vampire | 9 | La Cité des pirates
 Requiem, chevalier vampire | 10 | Bain de sang
 Requiem, chevalier vampire | 11 | Amours défuntes
 Requiem, chevalier vampire | 12 | La Chute de Dracula
+Ric Hochet | 11 | Cauchemar pour Ric Hochet
 Ric Hochet | 13 | Les Compagnons du diable
-Ric Hochet | 21 | Le Trio maléfique
+Ric Hochet | 21 | Alerte ! Extra-terrestres !
 Robin Dubois | 11 | Ça va pas, la tête ?
 Robin Dubois | 12 | Les jeux sont faits
 Robin Dubois | 13 | T'as d'beaux yeux, tu sais !
 Robin Dubois | 14 | Qu'est-ce qu'elle a, ma gueule ?
 Robin Dubois | 16 | Des "oh" et des "bah"
 Robin Dubois | 17 | Tu viens, shérif ?
-Seuls | 17 | Hyperguerre
 Siegfried | 1 | Siegfried
 Sillage | 4 | Le Signe des démons
 Sillage | 5 | J.V.J.
 Sillage | 25 | Alliances
 Spirou et Fantasio | 11 | Le gorille a bonne mine
+Spirou et Fantasio | 13 | Le Voyageur du Mésozoïque
 Sylvain et Sylvette | 33 | Le Dragon volant
 Sylvain et Sylvette | 41 | La Machine infernale
 Tamara | * |
@@ -721,6 +722,52 @@ Tamara | 16 | Taille adulte
 Tanguy et Laverdure | 14 | Projet Wingman
 Terres d'Ogon | 3 |
 Terres d'Ogon | 4 |
+Tif et Tondu | * |
+Tif et Tondu | 1 | La Villa "sans-souci"
+Tif et Tondu | 2 | Le Trésor d'Alaric
+Tif et Tondu | 3 | Oscar et ses mystères
+Tif et Tondu | 4 | Tif et Tondu contre la Main blanche
+Tif et Tondu | 5 | Le Retour de Choc
+Tif et Tondu | 6 | Passez muscade
+Tif et Tondu | 7 | Plein gaz
+Tif et Tondu | 8 | La Villa du Long-Cri
+Tif et Tondu | 9 | Choc au Louvre
+Tif et Tondu | 10 | Les Flèches de nulle part
+Tif et Tondu | 11 | La Poupée ridicule
+Tif et Tondu | 12 | Le Réveil de Toar
+Tif et Tondu | 13 | Le Grand Combat
+Tif et Tondu | 14 | La Matière verte
+Tif et Tondu | 15 | Tif rebondit
+Tif et Tondu | 16 | L'Ombre sans corps
+Tif et Tondu | 17 | Tif et Tondu contre le Cobra
+Tif et Tondu | 18 | Le Roc maudit
+Tif et Tondu | 19 | Sorti des abîmes
+Tif et Tondu | 20 | Les Ressuscités
+Tif et Tondu | 21 | Le Scaphandrier mort
+Tif et Tondu | 22 | Un plan démoniaque
+Tif et Tondu | 23 | Tif et Tondu à New York
+Tif et Tondu | 24 | Aventure birmane
+Tif et Tondu | 25 | Le Retour de la bête
+Tif et Tondu | 26 | Le Gouffre interdit
+Tif et Tondu | 27 | Les Passe-montagnes
+Tif et Tondu | 28 | Métamorphoses
+Tif et Tondu | 29 | Le Sanctuaire oublié
+Tif et Tondu | 30 | Échecs et match
+Tif et Tondu | 31 | Swastika
+Tif et Tondu | 32 | Traitement de choc
+Tif et Tondu | 33 | Choc 235
+Tif et Tondu | 34 | Le Fantôme du samouraï
+Tif et Tondu | 35 | Dans les griffes de la Main blanche
+Tif et Tondu | 36 | Magdalena
+Tif et Tondu | 37 | Les Phalanges de Jeanne d'Arc
+Tif et Tondu | 38 | La Tentation du bien
+Tif et Tondu | 39 | Coups durs
+Tif et Tondu | 40 | Prise d'otages
+Tif et Tondu | 41 | À feu et à sang
+Tif et Tondu | 42 | L'Assassin des trois villes sœurs
+Tif et Tondu | 43 | Les Vieilles Dames aux cent maisons
+Tif et Tondu | 44 | Fort Cigogne
+Tif et Tondu | 45 | Le Mystère de la chambre 43
 Tintin | 1 | Tintin au pays des Soviets
 Trolls de Troy | 26 | La ballade de la mer qui mouille
 Trolls de Troy | 27 | Un conte de Nööl
@@ -729,6 +776,7 @@ Tyler Cross | 1 | Black Rock
 Tyler Cross | 2 | Angola
 Tyler Cross | 3 | Miami
 Universal War One | 6 | Le Patriarche
+Valérian | 15 | Les Armes vivantes
 Walking Dead | 12 | Un monde parfait
 Walking Dead | 22 | Une autre vie
 Wayne Shelton | 12 | No Return

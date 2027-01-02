@@ -43,7 +43,7 @@ class KnownAlbumsTest {
                 assertThat(codes.add(code)).as(title + " " + album).isTrue();
             }));
         }
-        assertThat(codes).hasSizeGreaterThan(6500);
+        assertThat(codes).hasSizeGreaterThan(7000);
     }
 
     @Test

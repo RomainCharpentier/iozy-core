@@ -28,6 +28,10 @@ public record MetadataCandidate(
         this(source, externalId, title, imageUrl, attributes, null);
     }
 
+    MetadataCandidate withImage(String url) {
+        return new MetadataCandidate(source, externalId, title, url, attributes, volume);
+    }
+
     /**
      * The volume a candidate describes, as the source gives it.
      * <p>

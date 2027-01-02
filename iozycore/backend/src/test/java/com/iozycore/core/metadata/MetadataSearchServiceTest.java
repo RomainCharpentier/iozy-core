@@ -53,6 +53,28 @@ class MetadataSearchServiceTest {
     }
 
     @Test
+    void a_work_without_a_cover_gets_it_from_the_source_of_its_id_and_a_silence_there_is_no_error() {
+        List<MetadataCandidate> found = List.of(new MetadataCandidate("BGG", "13", "Catan", null, Map.of("bggId", "13")),
+                new MetadataCandidate("BGG", "14", "Other", "https://own", Map.of("bggId", "14")));
+        FakeMetadataProvider provider = new FakeMetadataProvider(found) {
+            @Override
+            public Map<String, String> covers(List<Map<String, Object>> works) {
+                assertThat(works).containsExactly(Map.of("bggId", "13"));
+                return Map.of("13", "https://cover");
+            }
+        };
+        FakeMetadataProvider silent = new FakeMetadataProvider(List.of()) {
+            @Override
+            public Map<String, String> covers(List<Map<String, Object>> works) {
+                throw new SourceUnavailableException("429");
+            }
+        };
+
+        assertThat(new MetadataSearchService(List.of(provider, silent), List.of(), new CatalogSearchService(new FakeEntityRepository(List.of())))
+                .search(MANGA, "catan")).extracting(MetadataCandidate::imageUrl).containsExactly("https://cover", "https://own");
+    }
+
+    @Test
     void barcode_lookup_is_not_filtered_by_the_collection_so_a_second_copy_can_still_be_attached() {
         Entity alreadyOwned = Entity.create(MANGA.id(), "Naruto");
         FakeEntityRepository repository = new FakeEntityRepository(List.of(alreadyOwned));
@@ -340,7 +362,7 @@ class MetadataSearchServiceTest {
     /** callCount is not a record component on purpose: it must stay
      * mutable so that the cache tests can check how many times
      * the "provider" was really called (so not served by the cache). */
-    private static final class FakeMetadataProvider implements MetadataProvider {
+    private static class FakeMetadataProvider implements MetadataProvider {
         private final List<MetadataCandidate> results;
         int callCount = 0;
 

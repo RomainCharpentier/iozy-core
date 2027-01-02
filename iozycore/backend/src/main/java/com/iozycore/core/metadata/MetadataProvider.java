@@ -57,6 +57,16 @@ public interface MetadataProvider {
         return Map.of();
     }
 
+    /**
+     * The covers of works found without one, asked all at once: BGG gives none with its search, and a work only the
+     * shipped list knows has none either.
+     *
+     * @return by the id of the work at this source; empty by default
+     */
+    default Map<String, String> covers(List<Map<String, Object>> works) {
+        return Map.of();
+    }
+
     /** False for a source that only completes the works of the others: alone, it makes nothing to search. */
     default boolean findsWorks() {
         return true;

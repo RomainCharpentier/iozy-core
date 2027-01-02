@@ -6,6 +6,7 @@ import com.iozycore.core.domain.catalog.EntityType;
 import com.iozycore.core.metadata.MetadataCandidate;
 import com.iozycore.core.metadata.MetadataProvider;
 import com.iozycore.core.metadata.SourceUnavailableException;
+import com.iozycore.core.metadata.TtlCache;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -67,6 +68,11 @@ public class IgdbMetadataProvider implements MetadataProvider {
             """;
     private static final String DETAILS_BODY =
             "where id = %s; fields first_release_date,cover.url," + COMPANY_AND_PLATFORM_FIELDS + "; limit 1;";
+
+    private static final String COVERS_BODY = "where id = (%s); fields name,cover.url; limit 50;";
+
+    /** By id; empty for a game IGDB has no cover of. */
+    private final TtlCache<String, String> covers = new TtlCache<>(Duration.ofHours(24), 500);
 
     @Value("${igdb.client-id:}")
     private String clientId;
@@ -166,6 +172,21 @@ public class IgdbMetadataProvider implements MetadataProvider {
         } catch (Exception e) {
             throw new SourceUnavailableException("IGDB call failed: " + e.getMessage());
         }
+    }
+
+    @Override
+    public Map<String, String> covers(List<Map<String, Object>> works) {
+        List<String> missing = works.stream().map(work -> String.valueOf(work.get("igdbId")))
+                .filter(id -> id.matches("\\d+") && covers.get(id).isEmpty()).distinct().limit(50).toList();
+        if (!missing.isEmpty()) {
+            List<MetadataCandidate> games = games(GAMES_URL, COVERS_BODY.formatted(String.join(",", missing)));
+            missing.forEach(id -> covers.put(id, games.stream().filter(game -> id.equals(game.externalId()) && game.imageUrl() != null)
+                    .findFirst().map(MetadataCandidate::imageUrl).orElse("")));
+        }
+        Map<String, String> found = new HashMap<>();
+        works.stream().map(work -> String.valueOf(work.get("igdbId"))).forEach(id -> covers.get(id).filter(url -> !url.isEmpty())
+                .ifPresent(url -> found.put(id, url)));
+        return found;
     }
 
     Map<String, Object> parseDetails(String body) throws Exception {

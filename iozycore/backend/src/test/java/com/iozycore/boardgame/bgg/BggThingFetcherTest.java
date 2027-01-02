@@ -31,6 +31,14 @@ class BggThingFetcherTest {
         assertThat(result).doesNotContain("Klaus Teuber"); // designer, not a category/mechanic
     }
 
+    @Test
+    void reads_several_games_of_one_answer() {
+        assertThat(new BggThingFetcher().parseThings("""
+                <items><item type="boardgame" id="13"><image>https://a/13.png</image></item>
+                <item type="boardgame" id="822"><image>https://a/822.png</image></item></items>"""))
+                .hasSize(2).extractingByKey("822").extracting(BggThing::imageUrl).isEqualTo("https://a/822.png");
+    }
+
     private static final String CARCASSONNE = """
             <?xml version="1.0" encoding="utf-8"?>
             <items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">

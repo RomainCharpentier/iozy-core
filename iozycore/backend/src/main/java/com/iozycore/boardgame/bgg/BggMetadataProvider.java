@@ -44,8 +44,8 @@ import org.springframework.beans.factory.annotation.Value;
  * The search endpoint returns no image and no number of players or
  * duration - only id/title/year. The rest needs a second call per game to
  * /xmlapi2/thing (see BggThingFetcher). It is made in {@link #details}, for
- * the one game being added or opened (batch 160), never for every result:
- * that would cost ten calls per keystroke.
+ * the one game being added or opened (batch 160); the covers of the results
+ * are asked in one call for all of them ({@link #covers}).
  */
 @Component
 @Order(1)
@@ -113,6 +113,18 @@ public class BggMetadataProvider implements MetadataProvider {
             return Map.of();
         }
         return detailsOf(thingFetcher.fetchThing(bggId.toString().trim()));
+    }
+
+    @Override
+    public Map<String, String> covers(List<Map<String, Object>> works) {
+        Map<String, String> covers = new HashMap<>();
+        thingFetcher.fetchThings(works.stream().map(work -> String.valueOf(work.get("bggId"))).filter(id -> id.matches("\\d+")).toList())
+                .forEach((id, thing) -> {
+                    if (thing.imageUrl() != null) {
+                        covers.put(id, thing.imageUrl());
+                    }
+                });
+        return covers;
     }
 
     static Map<String, Object> detailsOf(BggThing thing) {

@@ -5228,3 +5228,10 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Une panne n'est plus gardée comme « rien trouvé »** : BoardGameGeek refuse pendant une minute celui qui demande trop vite, et l'app retenait quinze minutes une réponse vide. Sans ce refus, 37 titres français sur 40 viennent de BoardGameGeek, et les trois autres de la liste livrée.
 - **La fiche d'un jeu trouvé par son nom français reçoit sa jaquette** d'IGDB.
 - **Limites** : 177 jeux de société livrés n'ont pas d'année (Wikidata ne la donne pas). Wikidata échange les deux suites de « Phoenix Wright » : le socle a les bons noms.
+
+## Lot 558 : des jaquettes dans la recherche des jeux
+
+- **Défaut vu à l'écran** : aucun jeu de société n'avait sa boîte dans la recherche, et un jeu vidéo connu de la seule liste livrée non plus. BoardGameGeek ne donne pas d'image quand on cherche.
+- **Une seule question pour tous les résultats sans image** (`MetadataProvider.covers`), vingt jeux à la fois chez BoardGameGeek, cinquante chez IGDB. Gardée un jour.
+- **Jamais bloquante** : deux secondes au plus, et une source muette laisse la tuile telle quelle.
+- **Mesuré** : 390 jaquettes sur 397 résultats, réponse en 0,7 à 0,9 s (médiane), aucun refus de BoardGameGeek sur 25 recherches à la suite.

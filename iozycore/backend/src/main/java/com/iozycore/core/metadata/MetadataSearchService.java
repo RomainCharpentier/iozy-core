@@ -11,9 +11,11 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -142,14 +144,35 @@ public class MetadataSearchService {
                 .orElseGet(() -> askAll(entityType, query, cacheKey)));
 
         if (includeOwned) {
-            return rawResults;
+            return withCovers(entityType, rawResults);
         }
 
         BiPredicate<String, Map<String, Object>> known = catalogue.known(entityType.id());
 
-        return rawResults.stream()
+        return withCovers(entityType, rawResults.stream()
                 .filter(candidate -> !known.test(candidate.title(), candidate.attributes()))
-                .collect(Collectors.toList());
+                .collect(Collectors.toList()));
+    }
+
+    /** A cover is worth a short wait, never an error: a source that is late has it for the next search. */
+    private List<MetadataCandidate> withCovers(EntityType entityType, List<MetadataCandidate> works) {
+        List<Map<String, Object>> bare = works.stream().filter(work -> work.imageUrl() == null).map(MetadataCandidate::attributes).toList();
+        if (bare.isEmpty()) {
+            return works;
+        }
+        Map<String, String> covers = new HashMap<>();
+        for (MetadataProvider provider : providers) {
+            if (provider.supports(entityType)) {
+                covers.putAll(CompletableFuture.supplyAsync(() -> provider.covers(bare), sideBySide)
+                        .completeOnTimeout(Map.of(), PATIENCE.toMillis(), TimeUnit.MILLISECONDS)
+                        .exceptionally(e -> {
+                            log.warn("No cover from {}: {}", provider.getClass().getSimpleName(), e.getMessage());
+                            return Map.of();
+                        }).join());
+            }
+        }
+        return works.stream().map(work -> work.imageUrl() != null ? work : SourceIds.of(work.attributes()).values().stream()
+                .map(covers::get).filter(Objects::nonNull).findFirst().map(work::withImage).orElse(work)).toList();
     }
 
     private List<MetadataCandidate> complete(EntityType entityType, String query, List<MetadataCandidate> found) {

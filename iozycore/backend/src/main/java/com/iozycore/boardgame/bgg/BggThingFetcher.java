@@ -17,9 +17,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -28,8 +30,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * players, playing time, designers, categories and mechanics. The search
  * endpoint gives none of these (see BggMetadataProvider).
  *
- * <p>Called for one game at a time, never for every search result: when a
- * game is added or its preview is opened (batch 160), and by Discover.
+ * <p>Called for one game when it is added or its preview is opened (batch 160),
+ * and by Discover; for the covers of a search, once for all its results.
  *
  * <p>Answers are kept for a day. Opening the preview, then adding the game,
  * then reloading it costs one call, not three. Only answers are kept: a
@@ -57,33 +59,45 @@ public class BggThingFetcher {
      * @throws SourceUnavailableException when BGG did not answer
      */
     public BggThing fetchThing(String bggId) {
-        Optional<BggThing> cached = cache.get(bggId);
-        if (cached.isPresent()) {
-            return cached.get();
+        return fetchThings(List.of(bggId)).getOrDefault(bggId, emptyThing());
+    }
+
+    /** Several games in one call, by id. BGG takes twenty at once. */
+    Map<String, BggThing> fetchThings(List<String> bggIds) {
+        Map<String, BggThing> things = new HashMap<>();
+        bggIds.forEach(id -> cache.get(id).ifPresent(thing -> things.put(id, thing)));
+        List<String> missing = bggIds.stream().filter(id -> !things.containsKey(id)).distinct().limit(20).toList();
+        if (!missing.isEmpty()) {
+            things.putAll(ask(missing));
         }
+        return things;
+    }
+
+    private Map<String, BggThing> ask(List<String> bggIds) {
+        String asked = String.join(",", bggIds);
         if ((applicationToken == null || applicationToken.isBlank()) && missingTokenLogged.compareAndSet(false, true)) {
             log.warn("No bgg.application-token configured - unauthenticated BGG /thing calls, "
                     + "not compliant with BGG's current terms (see boardgamegeek.com/using_the_xml_api)");
         }
         try {
             HttpRequest request = BggAuthorization.applyToken(HttpRequest.newBuilder()
-                            .uri(URI.create(THING_URL.formatted(bggId)))
+                            .uri(URI.create(THING_URL.formatted(asked)))
                             .timeout(Duration.ofSeconds(8))
                             .GET(),
                     applicationToken).build();
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                throw new SourceUnavailableException("BGG answered " + response.statusCode() + " for /thing?id=" + bggId);
+                throw new SourceUnavailableException("BGG answered " + response.statusCode() + " for /thing?id=" + asked);
             }
 
-            BggThing thing = parseThing(response.body());
-            cache.put(bggId, thing);
-            return thing;
+            Map<String, BggThing> things = parseThings(response.body());
+            bggIds.forEach(id -> cache.put(id, things.computeIfAbsent(id, unknown -> emptyThing())));
+            return things;
         } catch (SourceUnavailableException e) {
             throw e;
         } catch (Exception e) {
-            throw new SourceUnavailableException("BGG /thing call failed for id " + bggId + ": " + e.getMessage(), e);
+            throw new SourceUnavailableException("BGG /thing call failed for id " + asked + ": " + e.getMessage(), e);
         }
     }
 
@@ -91,8 +105,13 @@ public class BggThingFetcher {
         return parseThing(xmlBody).categoriesAndMechanics();
     }
 
-    /** An unreadable answer gives an empty game, not an error: BGG did answer. */
     BggThing parseThing(String xmlBody) {
+        return parseThings(xmlBody).values().stream().findFirst().orElse(emptyThing());
+    }
+
+    /** An unreadable answer gives no game, not an error: BGG did answer. */
+    Map<String, BggThing> parseThings(String xmlBody) {
+        Map<String, BggThing> things = new LinkedHashMap<>();
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -100,45 +119,47 @@ public class BggThingFetcher {
                     .parse(new org.xml.sax.InputSource(new java.io.StringReader(xmlBody)));
 
             NodeList items = document.getElementsByTagName("item");
-            if (items.getLength() == 0) {
-                return emptyThing();
+            for (int i = 0; i < items.getLength(); i++) {
+                Element item = (Element) items.item(i);
+                things.put(item.getAttribute("id"), thing(item));
             }
-            Element item = (Element) items.item(0);
-
-            List<String> designers = new ArrayList<>();
-            Set<String> categoriesAndMechanics = new LinkedHashSet<>();
-            List<String> publishers = new ArrayList<>();
-            NodeList links = item.getElementsByTagName("link");
-            for (int i = 0; i < links.getLength(); i++) {
-                Element link = (Element) links.item(i);
-                String type = link.getAttribute("type");
-                String value = link.getAttribute("value").trim();
-                if (value.isEmpty()) {
-                    continue;
-                }
-                if ("boardgamecategory".equals(type) || "boardgamemechanic".equals(type)) {
-                    categoriesAndMechanics.add(value);
-                } else if ("boardgamedesigner".equals(type) && !"(Uncredited)".equals(value)) {
-                    designers.add(value);
-                } else if ("boardgamepublisher".equals(type) && !value.startsWith("(")) {
-                    // "(Self-Published)", "(Web published)", "(Public Domain)": not a publisher one can shelve under.
-                    publishers.add(value);
-                }
-            }
-
-            return new BggThing(
-                    childText(item, "image"),
-                    childValue(item, "yearpublished"),
-                    positiveNumber(childValue(item, "minplayers")),
-                    positiveNumber(childValue(item, "maxplayers")),
-                    positiveNumber(childValue(item, "playingtime")),
-                    List.copyOf(designers),
-                    categoriesAndMechanics,
-                    List.copyOf(publishers));
         } catch (Exception e) {
             log.warn("Unreadable BGG /thing response: {}", e.getMessage());
-            return emptyThing();
         }
+        return things;
+    }
+
+    private static BggThing thing(Element item) {
+        List<String> designers = new ArrayList<>();
+        Set<String> categoriesAndMechanics = new LinkedHashSet<>();
+        List<String> publishers = new ArrayList<>();
+        NodeList links = item.getElementsByTagName("link");
+        for (int i = 0; i < links.getLength(); i++) {
+            Element link = (Element) links.item(i);
+            String type = link.getAttribute("type");
+            String value = link.getAttribute("value").trim();
+            if (value.isEmpty()) {
+                continue;
+            }
+            if ("boardgamecategory".equals(type) || "boardgamemechanic".equals(type)) {
+                categoriesAndMechanics.add(value);
+            } else if ("boardgamedesigner".equals(type) && !"(Uncredited)".equals(value)) {
+                designers.add(value);
+            } else if ("boardgamepublisher".equals(type) && !value.startsWith("(")) {
+                // "(Self-Published)", "(Web published)", "(Public Domain)": not a publisher one can shelve under.
+                publishers.add(value);
+            }
+        }
+
+        return new BggThing(
+                childText(item, "image"),
+                childValue(item, "yearpublished"),
+                positiveNumber(childValue(item, "minplayers")),
+                positiveNumber(childValue(item, "maxplayers")),
+                positiveNumber(childValue(item, "playingtime")),
+                List.copyOf(designers),
+                categoriesAndMechanics,
+                List.copyOf(publishers));
     }
 
     private static BggThing emptyThing() {

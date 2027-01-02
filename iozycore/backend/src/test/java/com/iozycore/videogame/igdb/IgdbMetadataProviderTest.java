@@ -136,6 +136,17 @@ class IgdbMetadataProviderTest {
     }
 
     @Test
+    void the_covers_of_several_games_are_one_question_asked_once() {
+        List<String> asked = new ArrayList<>();
+        IgdbMetadataProvider igdb = answering("[{\"id\": 7, \"name\": \"Seven\", \"cover\": {\"url\": \"//images.igdb.com/igdb/image/upload/t_thumb/co7.jpg\"}}]", null, asked);
+        List<Map<String, Object>> works = List.of(Map.of("igdbId", "7"), Map.of("igdbId", "8"), Map.of("igdbId", "1; fields *"));
+
+        assertThat(igdb.covers(works)).containsOnlyKeys("7").extractingByKey("7").asString().endsWith("t_cover_big/co7.jpg");
+        assertThat(igdb.covers(works)).hasSize(1);
+        assertThat(asked).singleElement().asString().contains("where id = (7,8)");
+    }
+
+    @Test
     void the_details_ask_nothing_without_a_numeric_id() {
         assertThat(new IgdbMetadataProvider(null).details(Map.of("igdbId", "1; fields *"))).isEmpty();
         assertThat(new IgdbMetadataProvider(null).details(Map.of())).isEmpty();

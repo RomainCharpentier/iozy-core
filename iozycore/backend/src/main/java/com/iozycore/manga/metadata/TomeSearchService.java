@@ -908,7 +908,15 @@ public class TomeSearchService {
         result = uniformiserLesEditions(result);
         result = joinTheEditionOfTheirIsbnBlock(result);
         result = separerLesEditionsHomonymes(result);
-        return dedupeVolumesPreferringImage(result);
+        return withoutSlips(dedupeVolumesPreferringImage(result));
+    }
+
+    /** "Reincarnated as a sword" 115 comes after 17 at the BnF: a slip of the record, not a volume. */
+    private static List<VolumeCandidate> withoutSlips(List<VolumeCandidate> candidates) {
+        return candidates.stream().filter(volume -> VolumeCandidate.isNamedEdition(volume.edition()) || volume.volumeNumber() <= 50
+                || candidates.stream().anyMatch(other -> other.volumeNumber() < volume.volumeNumber()
+                && other.volumeNumber() >= volume.volumeNumber() - 50)
+                || candidates.stream().noneMatch(other -> other.volumeNumber() < volume.volumeNumber())).toList();
     }
 
     /** The ISBN blocks whose edition we know: prefix -> name, without ever keeping "Édition inconnue". */

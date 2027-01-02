@@ -33,6 +33,8 @@ class KnownVolumesTest {
         });
         assertThat(new KnownVolumeCodes(VOLUMES).lookupDetailed("9780000000002").knownAbsent()).isTrue();
         assertThat(VOLUMES.searchVolumes("Ajin Gaiden", "", List.of())).isEmpty();
+        assertThat(VOLUMES.searchVolumes("Ajin", "Gamon SAKURAI", List.of())).isEqualTo(ajin);
+        assertThat(VOLUMES.searchVolumes("Ajin", "Somebody Else", List.of())).isEmpty();
     }
 
     /** The series sold in France under another name than the anime, or that the BnF files in a way of its own. */
@@ -47,7 +49,9 @@ class KnownVolumesTest {
             "Goodbye, Eri | Kazé / Crunchyroll | 1", "Zom 100: Bucket List of the Dead | Kana | 19",
             "Shaman King: The Super Star | Kana | 10", "Shaman King | Kana | 32", "Wotakoi | Kana | 11", "GTO | Pika | 25",
             "Saint Seiya: The Lost Canvas | Kurokawa | 25", "Saint Seiya | Kana | 28", "Pokémon Adventures | Arc Or et Argent | 3",
-            "The Kurosagi Corpse Delivery Service | Pika | 21", "Gintama | Kana | 77", "Détective Conan | Kana | 107"})
+            "The Kurosagi Corpse Delivery Service | Pika | 21", "Gintama | Kana | 77", "Détective Conan | Kana | 107",
+            "Land of the Lustrous | Glénat | 13", "Coq de combat | Delcourt | 34", "Sanctuary | Kabuto | 12", "Overlord | Ototo | 18",
+            "Fairy Tail : 100 Years Quest | Pika | 20", "Boy's Abyss | Kana | 18", "Reincarnated as a Sword | Ototo | 17"})
     void a_series_is_whole_by_the_name_of_its_anime_too(String title, String edition, int last) {
         assertThat(VOLUMES.searchVolumes(title, "", List.of()))
                 .filteredOn(volume -> VolumeCandidate.editionKey(edition).equals(VolumeCandidate.editionKey(volume.edition())))
@@ -92,6 +96,6 @@ class KnownVolumesTest {
                     .ifPresent(run -> assertThat(run).as(title)
                             .containsAll(IntStream.rangeClosed(1, run.stream().mapToInt(n -> n).max().orElseThrow()).boxed().toList()));
         }
-        assertThat(codes).hasSizeGreaterThan(6650);
+        assertThat(codes).hasSizeGreaterThan(10470);
     }
 }

@@ -117,6 +117,11 @@ public record VolumeCandidate(String edition, int volumeNumber, String imageUrl,
             Map.entry("generation comics panini france", "Panini Manga"),
             Map.entry("panini france generation comics", "Panini Manga"),
             Map.entry("delcourt akata", "Delcourt"),
+            Map.entry("groupe delcourt", "Delcourt"),
+            // The company behind Meian: same ISBN blocks, "Grand Blue" goes from one to the other and back.
+            Map.entry("idp home video music", "Meian"),
+            Map.entry("noeve", "Noeve grafx"),
+            Map.entry("edition noeve", "Noeve grafx"),
             Map.entry("soleil manga", "Soleil"),
             // The first Naruto (1999-2004) are filed under the name of the parent
             // company of the time; mangacollec only knows Kana (measured on

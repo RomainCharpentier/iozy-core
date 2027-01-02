@@ -5206,3 +5206,14 @@ Premier lot de la stratégie du catalogue (`docs/produit/17-strategie-catalogue.
 - **Un titre français deviné n'est plus cru** s'il ne traduit pas l'original (« Claymore » pour « Angel Densetsu »). Si la BnF ne répond pas, le titre d'origine reste.
 - **Un éditeur qui change de nom garde une seule édition** : Delcourt puis Delcourt-Tonkam.
 - **Après** : 149 sur 209, et 158 sur les 209 autres, jamais regardées pendant la mise au point des noms. Reste connu : « Hoshi no Samidare » a deux noms à la BnF, un seul est suivi ; « Watamote » n'a aucun nom français chez AniList.
+
+## Lot 556 : 300 séries de plus livrées avec l'app
+
+- **Le socle passe de 252 à 552 mangas, 10 631 tomes, 10 480 codes-barres.** Ce sont les séries populaires trouvées à la BnF par la mesure du lot 555, complétées par le Sudoc : « Coq de combat » a ses 34 tomes là où l'app en trouvait 19.
+- **Les tomes livrés s'affichent tout de suite** (`GET /api/metadata/volumes/shipped`). Jusque-là, même une série livrée attendait les sources, de 3 à 56 secondes. Leur réponse arrive ensuite, avec les jaquettes ; un tome coché entre-temps le reste.
+- **Un homonyme ne reçoit plus les tomes d'un autre** : « Veil » et « Doubt » sont deux mangas chacun, l'auteur les sépare.
+- **Un même éditeur, une seule édition** : IDP est la société de Meian, « Noeve » est Noeve Grafx, « Groupe Delcourt » est Delcourt. « Grand Blue » était coupé en deux.
+- **Un numéro aberrant est écarté** : la BnF note un tome 115 de « Reincarnated as a Sword » après le 17, l'app montrait 98 trous.
+- **Les romans sont retirés** des éditions d'« Overlord », de « Spice & Wolf » et des « Carnets de l'apothicaire » (Ofelbe, Lumen).
+- **Écartées** : sept séries dont les sources n'ont que des bouts, ou que l'on ne sait pas séparer de leurs suites (« Scum's Wish », « Baki the Grappler », « Hidamari ga Kikoeru »).
+- **Limites** : 151 tomes sans code, dont celui de « Magical Girl of the End » 3 (la BnF lui donne celui de « Prisonnier Riku » 3). Quelques séries livrées sont plus courtes que la réponse en direct, qui les complète (« Hinamatsuri » : 6 livrés, puis 17).

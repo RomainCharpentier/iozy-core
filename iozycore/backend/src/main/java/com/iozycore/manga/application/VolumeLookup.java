@@ -8,6 +8,7 @@ import com.iozycore.core.domain.catalog.Variant;
 import com.iozycore.core.domain.ownership.Ownership;
 import com.iozycore.core.domain.ownership.OwnershipRepository;
 import com.iozycore.manga.metadata.FrenchTitleService;
+import com.iozycore.manga.metadata.KnownVolumes;
 import com.iozycore.manga.metadata.RelatedSeriesService;
 import com.iozycore.manga.metadata.TomeSearchService;
 import com.iozycore.manga.metadata.VolumeCandidate;
@@ -36,6 +37,7 @@ public class VolumeLookup {
     private final FrenchTitleService frenchTitleService;
     private final TomeSearchService tomeSearchService;
     private final RelatedSeriesService relatedSeriesService;
+    private final KnownVolumes knownVolumes;
     private final EntityTypeLookup entityTypeLookup;
     private final EntityRepository entityRepository;
     private final OwnershipRepository ownershipRepository;
@@ -84,16 +86,26 @@ public class VolumeLookup {
                         query.totalVolumes(), query.malId())
                 : tomeSearchService.searchVolumes(entityType, query.title(), query.author(), reload, excluded,
                         query.totalVolumes(), query.malId());
-        Set<String> ownedKeys = ownedVolumeKeys(query.entityTypeId(), query.title());
+        return new FoundVolumes(marked(result.volumes(), query.entityTypeId(), query.title()), result.providerUnavailable());
+    }
+
+    /** The volumes shipped with the app, without a cover and without asking anyone: shown while the sources answer. */
+    public FoundVolumes shippedVolumes(UUID entityTypeId, String title, String malId) {
+        List<VolumeCandidate> shipped = knownVolumes.supports(entityTypeLookup.require(entityTypeId))
+                ? knownVolumes.volumesOf(malId) : List.of();
+        return new FoundVolumes(marked(shipped, entityTypeId, title), false);
+    }
+
+    private List<FoundVolume> marked(List<VolumeCandidate> found, UUID entityTypeId, String title) {
+        Set<String> ownedKeys = ownedVolumeKeys(entityTypeId, title);
         // Sorted by number, and the sort is STABLE: editions keep the order of
         // their first appearance (the provider's one first), only the volumes are
         // sorted. BnF returns them in the order of its catalog.
-        List<FoundVolume> volumes = result.volumes().stream()
+        return found.stream()
                 .sorted(Comparator.comparingInt(VolumeCandidate::volumeNumber))
                 .map(candidate -> new FoundVolume(candidate,
                         ownedKeys.contains(VolumeCandidate.key(candidate.edition(), candidate.volumeNumber()))))
                 .collect(Collectors.toList());
-        return new FoundVolumes(volumes, result.providerUnavailable());
     }
 
     /** Among these series, the ones already known to have no volume (cache only, no provider call). */

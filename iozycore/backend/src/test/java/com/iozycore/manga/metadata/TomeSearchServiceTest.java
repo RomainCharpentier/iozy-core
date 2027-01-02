@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** The volumes and editions of a manga - tests taken out of MetadataSearchServiceTest in Batch 132. */
 class TomeSearchServiceTest {
@@ -476,6 +477,16 @@ class TomeSearchServiceTest {
                 .containsExactly(1, 2, 3);
         assertThat(result.volumes().stream().filter(v -> v.edition().equals("Kana")).count()).isEqualTo(5);
         assertThat(result.volumes()).extracting(VolumeCandidate::edition).doesNotContain("Edition Hokage");
+    }
+
+    @Test
+    void a_number_far_after_all_the_others_is_a_slip_of_the_record() {
+        List<VolumeCandidate> found = List.of(kana("Meian", 16, "97823827", 2022), kana("IDP home video music", 17, "97823850", 2023),
+                kana("Meian", 115, "97823827", 2024));
+        assertThat(TomeSearchService.finaliser(found)).extracting(VolumeCandidate::edition, VolumeCandidate::volumeNumber)
+                .containsExactly(tuple("Meian", 16), tuple("Meian", 17));
+        // Alone, it is the only volume that the sources know.
+        assertThat(TomeSearchService.finaliser(List.of(kana("Glénat", 115, "97827234", 2024)))).hasSize(1);
     }
 
     private static VolumeCandidate kana(String edition, int number, String block, int year) {

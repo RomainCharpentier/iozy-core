@@ -120,6 +120,18 @@ public class MangaMetadataController {
         boolean reload = forceRefresh && estAdministrateur();
         FoundVolumes found = volumeLookup.volumes(new VolumeQuery(entityTypeId, title, author, deepSearch,
                 malId, originalTitle, titleRomaji, totalVolumes), reload);
+        return answer(found);
+    }
+
+    @Operation(summary = "The volumes of a common series shipped with the app, without a cover: answers at once, without "
+            + "calling a provider, while /volumes reads the sources. Empty for a series that is not shipped.")
+    @GetMapping("/volumes/shipped")
+    public VolumesResponse shippedVolumes(@RequestParam UUID entityTypeId, @RequestParam String title,
+                                          @RequestParam String malId) {
+        return answer(volumeLookup.shippedVolumes(entityTypeId, title, malId));
+    }
+
+    private static VolumesResponse answer(FoundVolumes found) {
         List<VolumeCandidateResponse> candidates = found.volumes().stream()
                 .map(volume -> VolumeCandidateResponse.from(volume.candidate(), volume.alreadyOwned()))
                 .collect(Collectors.toList());

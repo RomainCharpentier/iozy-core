@@ -23,6 +23,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -31,7 +35,7 @@ import java.util.stream.IntStream;
  * BnF (open licence) and with the very rules of the app. The Sudoc (open licence too) only gives the codes that the
  * BnF lacks, and scripts/socle/tomes.txt the last ones, each read on the page of its book. Not a test: it runs only
  * when asked. What each said is kept next to the result, so it goes on where it stopped and a change of the rules asks
- * nothing again.
+ * nothing again. A series already shipped is kept as it is, unless -Dknown.volumes.all=true.
  *
  * <pre>mvn test -Dtest=KnownVolumesBuilder -Dknown.volumes=/path/known-volumes.json</pre>
  */
@@ -56,16 +60,25 @@ class KnownVolumesBuilder {
         noted.stream().filter(line -> !known.contains(line.title())).findFirst().ifPresent(line -> {
             throw new IllegalStateException("tomes.txt: no such work: " + line.title());
         });
+        JsonNode shipped = Boolean.getBoolean("known.volumes.all") ? json.createObjectNode()
+                : json.readTree(getClass().getResourceAsStream("/catalogue/known-volumes.json"));
+        if (!Boolean.getBoolean("known.volumes.offline")) {
+            askTheBnf(works.valueStream().filter(work -> !said.has(work.path("id").asString())
+                    && !shipped.has(work.path("id").asString())).toList(), works, said, answers);
+        }
         // malId -> edition -> volume number -> ISBN, "" when the BnF gives none.
         Map<String, Map<String, Map<Integer, String>>> series = new TreeMap<>();
         for (JsonNode work : works) {
             String id = work.path("id").asString();
             if (!said.has(id)) {
-                if (Boolean.getBoolean("known.volumes.offline")) {
-                    continue;
+                if (shipped.has(id)) {
+                    Map<String, Map<Integer, String>> editions = new TreeMap<>();
+                    shipped.path(id).properties().forEach(edition -> edition.getValue().properties().forEach(volume ->
+                            editions.computeIfAbsent(edition.getKey(), k -> new TreeMap<>())
+                                    .put(Integer.valueOf(volume.getKey()), volume.getValue().asString())));
+                    series.put(id, editions);
                 }
-                said.set(id, json.valueToTree(ask(work, works)));
-                Files.writeString(answers, json.writeValueAsString(said));
+                continue;
             }
             List<VolumeCandidate> found = read(said.path(id));
             Map<String, Map<Integer, String>> editions = new TreeMap<>();
@@ -90,6 +103,8 @@ class KnownVolumesBuilder {
             }
             giveBack(claims, editions);
             leaveSpinOffs(editions, work.path("title").asString(), found);
+            // Ofelbe and Lumen sell the novels of "Overlord" and of "Les carnets de l'apothicaire", not their manga.
+            editions.keySet().removeAll(Set.of("Ofelbe", "Lumen"));
             addNoted(editions, noted.stream().filter(line -> line.title().equals(work.path("title").asString())).toList());
             // One volume without a code recognizes nothing, and its number is in another edition.
             editions.values().removeIf(edition -> editions.size() > 1 && edition.size() == 1 && edition.containsValue(""));
@@ -104,6 +119,23 @@ class KnownVolumesBuilder {
         leaveToTheSequel(series, books, works);
         Files.writeString(out, series.entrySet().stream().map(e -> json.writeValueAsString(e.getKey()) + ": "
                 + json.writeValueAsString(e.getValue())).collect(Collectors.joining(",\n", "{\n", "\n}\n")));
+    }
+
+    /** Three series at a time: the BnF answers in several seconds, and refuses more. */
+    private void askTheBnf(List<JsonNode> asked, JsonNode works, ObjectNode said, Path answers) throws Exception {
+        try (ExecutorService threeAtATime = Executors.newFixedThreadPool(3)) {
+            List<Callable<Void>> questions = asked.stream().map(work -> (Callable<Void>) () -> {
+                JsonNode found = json.valueToTree(ask(work, works));
+                synchronized (said) {
+                    said.set(work.path("id").asString(), found);
+                    Files.writeString(answers, json.writeValueAsString(said));
+                }
+                return null;
+            }).toList();
+            for (Future<Void> answer : threeAtATime.invokeAll(questions)) {
+                answer.get();
+            }
+        }
     }
 
     private record Volume(String edition, int number) {

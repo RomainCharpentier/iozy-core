@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { listComicAlbums } from '@/common/api/comics'
 import { listEntityTypes } from '@/common/api/entityTypes'
-import { searchVolumes } from '@/common/api/metadata'
+import { searchVolumes, shippedVolumes } from '@/common/api/metadata'
 import { queryKeys } from '@/common/lib/queryKeys'
 import type { VolumeCandidateDto, VolumesResponseDto } from '@/common/types/api'
 import { indicesDe } from '@/common/lib/indicesOeuvre'
@@ -58,6 +58,13 @@ export function useTomesProposes({
     // detail page: it stays usable, manual entry takes over.
     retry: false,
   })
+  const shipped = useQuery({
+    queryKey: [...cle, 'shipped'],
+    queryFn: () => shippedVolumes(entityTypeId, titre, indices.malId ?? ''),
+    enabled: actif && !!type && !estBd && !!indices.malId && titre.trim() !== '',
+    staleTime: Infinity,
+    retry: false,
+  })
 
   /**
    * "Actualiser depuis la source": the same search, asking the
@@ -89,7 +96,7 @@ export function useTomesProposes({
 
   return {
     estBd,
-    candidats: (requete.data?.volumes ?? []) as VolumeCandidateDto[],
+    candidats: (requete.data?.volumes ?? shipped.data?.volumes ?? []) as VolumeCandidateDto[],
     fournisseurMuet: requete.data?.quotaExceeded ?? false,
     enCours: requete.isFetching || actualisation.isPending || approfondissement.isPending,
     aEchoue: requete.isError,

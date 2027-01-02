@@ -53,3 +53,5 @@ Battle Royale | Soleil | 14 | 9782849464021 | https://www.babelio.com/livres/Tak
 Candy Candy | TBC | 1 | 9782840910008 | https://livraddict.com/biblio/livre/candy-candy-tome-1.html
 Candy Candy | TBC | 2 | 9782840910015 | https://livraddict.com/biblio/livre/candy-candy-tome-2.html
 Candy Candy | TBC | 3 | 9782840910053 | https://livraddict.com/biblio/livre/candy-candy-tome-3.html
+# Retiré à la main de « Magical Girl of the End » 3 : la BnF lui donne 9782369740339, qui est celui de « Prisonnier Riku » 3
+# (https://side-ecom-prod-export.cdi.ch/en/9782369740339-prisonnier-riku-tome-3-la-loi-du-plus-fort). À refaire après known.volumes.all.

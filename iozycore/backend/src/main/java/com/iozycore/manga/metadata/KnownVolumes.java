@@ -13,10 +13,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The French volumes of the common series, shipped with the app: editions, numbers and ISBNs read at the BnF
@@ -30,7 +33,10 @@ public class KnownVolumes implements VolumeSearchProvider {
     private record Volume(Map<String, Object> series, String title, String edition, int number) {
     }
 
-    private final Map<String, List<VolumeCandidate>> byTitle = new HashMap<>();
+    private record Series(Set<String> authorWords, List<VolumeCandidate> volumes) {
+    }
+
+    private final Map<String, Series> byTitle = new HashMap<>();
     private final Map<String, List<VolumeCandidate>> bySeries = new HashMap<>();
     private final Map<String, Volume> byIsbn = new HashMap<>();
 
@@ -54,7 +60,9 @@ public class KnownVolumes implements VolumeSearchProvider {
             bySeries.put(work.path("id").asString(), volumes);
             List<String> names = new ArrayList<>(List.of(title, work.path("original").asString(title)));
             work.path("also").forEach(name -> names.add(name.asString()));
-            names.forEach(name -> byTitle.putIfAbsent(TexteRecherche.pourRecherche(name), volumes));
+            Set<String> authorWords = new HashSet<>();
+            work.path("by").forEach(author -> authorWords.addAll(words(author.asString())));
+            names.forEach(name -> byTitle.putIfAbsent(TexteRecherche.pourRecherche(name), new Series(authorWords, volumes)));
         }
     }
 
@@ -71,10 +79,20 @@ public class KnownVolumes implements VolumeSearchProvider {
         return MangaSources.BNF.feeds(entityType);
     }
 
-    /** The whole title only: a spin-off never receives the volumes of its series. */
+    private static List<String> words(String name) {
+        return List.of(TexteRecherche.pourRecherche(name).split(" +"));
+    }
+
+    /**
+     * The whole title only: a spin-off never receives the volumes of its series. And an author who shares no name with
+     * ours wrote another "Veil" or another "Doubt".
+     */
     @Override
     public List<VolumeCandidate> searchVolumes(String seriesTitle, String author, List<String> excludedTitleFragments) {
-        return byTitle.getOrDefault(TexteRecherche.pourRecherche(seriesTitle), List.of());
+        Series series = byTitle.get(TexteRecherche.pourRecherche(seriesTitle));
+        boolean another = series == null || author != null && !author.isBlank()
+                && Collections.disjoint(series.authorWords(), words(author));
+        return another ? List.of() : series.volumes();
     }
 
     /** The volumes of the series that has this MyAnimeList id, whatever its title here. */

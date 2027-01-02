@@ -182,3 +182,8 @@ export function searchVolumes(
     signal,
   )
 }
+
+/** The volumes of a common series shipped with the app: at once and without covers, while `searchVolumes` asks the sources. */
+export function shippedVolumes(entityTypeId: string, title: string, malId: string): Promise<VolumesResponseDto> {
+  return get<VolumesResponseDto>(`/metadata/volumes/shipped${buildQuery({ entityTypeId, title, malId })}`)
+}
